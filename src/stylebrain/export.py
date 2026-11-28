@@ -243,7 +243,7 @@ def check(file: str | Path, expect_seconds: float | None = None, width: int = 10
         if abs(loud["lufs"] - lufs) > 1.5:
             way = "quiet" if loud["lufs"] < lufs else "loud"
             c.problems.append(f"too {way}: {loud['lufs']:g} LUFS, aim for {lufs:g}")
-        if loud["peak"] is not None and loud["peak"] > PEAK + 0.05:
+        if loud["peak"] is not None and loud["peak"] > PEAK + 0.25:   # encoding the sound adds about 0.1 dB over the limiter
             c.problems.append(f"peaks reach {loud['peak']:g} dB and may distort after upload (keep under {PEAK:g})")
 
     filters = "blackdetect=d=0.1:pix_th=0.04,freezedetect=n=0.003:d=2"
