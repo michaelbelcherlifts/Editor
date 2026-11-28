@@ -886,5 +886,58 @@
    }
   ],
   "about": "Tall, wide-spaced capitals fading in, as in cinematic military and gym edits."
+ },
+ {
+  "id": "weight-tag",
+  "kind": "text",
+  "name": "Weight tag, both units",
+  "template": "weight_tag",
+  "params": {
+   "lbs": 365
+  },
+  "beats": [
+   "number",
+   "credibility",
+   "setup"
+  ],
+  "energy": 2,
+  "creators": [
+   "Dylan Turner"
+  ],
+  "sfx": [],
+  "about": "The weight held at the top in yellow, '365 LBS / 166 KG', for the whole lift (the tracker slot). From Dylan Turner's commercial-gym reels (43K to 62K likes, Nov 2026)."
+ },
+ {
+  "id": "quoted-dialogue",
+  "kind": "text",
+  "name": "Quoted dialogue",
+  "template": "dialogue",
+  "params": {
+   "lines": [
+    {
+     "text": "What are you going for?",
+     "at": 0.5
+    },
+    {
+     "text": "Single.",
+     "at": 1.8
+    },
+    {
+     "text": "I got it!",
+     "at": 3.0
+    }
+   ]
+  },
+  "beats": [
+   "setup",
+   "joke",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [
+   "Dylan Turner"
+  ],
+  "sfx": [],
+  "about": "Each line someone says, in quotes, as it is said, one at a time, in the pop-up slot. For real moments with strangers or teammates where the talk is the story."
  }
 ]
