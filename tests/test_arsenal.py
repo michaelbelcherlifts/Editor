@@ -340,3 +340,22 @@ def test_arsenal_plan_offers_options_per_beat_without_repeats():
         arsenal.plan([{"label": "intro", "start": 0}])
     with pytest.raises(EditError):
         arsenal.plan([])
+
+
+def test_round8_next_episode_weather_low_hp_and_menu_fit():
+    html, _ = build("pixel_next", {"number": 4, "title": "Meet day", "line": "Follow so you don't miss it."})
+    assert "EP. 4: MEET DAY" in html and "Follow so you" in html
+    for kind in ("rain", "snow"):
+        html, d = build("pixel_weather", {"kind": kind, "amount": 20})
+        assert html.count("<i ") == 20 and d > 0
+    html, _ = build("pixel_hud", {"name": "X", "hp_from": 50, "hp_to": 10})
+    assert "f<=.2" in html                       # the bar blinks when nearly out
+    short, _ = build("pixel_menu", {"options": ["A", "B"], "size": 60})
+    long, _ = build("pixel_menu", {"options": ["DEADLIFT", "BENCH PRESS", "SQUAT", "MILE"], "size": 60})
+    assert "font-size:60px" in short and "font-size:60px" not in long   # long options shrink to fit
+    for t, params in [("pixel_next", {"title": " "}), ("pixel_weather", {"kind": "hail"}),
+                      ("pixel_weather", {"amount": 1})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    plan = arsenal.plan([{"label": "next loop", "start": 0}], 3)
+    assert {o["id"] for o in plan[0]["options"]} & {"px-next-episode", "px-comment-prompt"}

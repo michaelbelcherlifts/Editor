@@ -2215,5 +2215,159 @@
     "sfx": [],
     "style": "pixel",
     "about": "An alternative grade only, not the default: his colour look is the signature look (docs/signature-look.md). Richer colour, soft tone steps and a light pull toward the palette's colours, strength 0.6. Made on test pictures, not checked on his footage."
+  },
+  {
+    "id": "px-next-episode",
+    "kind": "graphic",
+    "name": "Next episode end card",
+    "template": "pixel_next",
+    "params": {
+      "series": "ROAD TO PLATFORM",
+      "number": 4,
+      "title": "Meet day",
+      "line": "Follow so you don't miss it."
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [
+      "noah anderson"
+    ],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      },
+      {
+        "tag": "blip",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "Names the next episode and asks for the follow in his words. Series mechanic: every episode ends on the next one."
+  },
+  {
+    "id": "px-comment-prompt",
+    "kind": "graphic",
+    "name": "Comment picks the next episode",
+    "template": "pixel_menu",
+    "params": {
+      "prompt": "What should I max next?",
+      "options": [
+        "SQUAT",
+        "BENCH",
+        "DEADLIFT",
+        "MILE"
+      ],
+      "moves": [
+        0.7,
+        1.1,
+        1.5
+      ],
+      "duration": 3.0,
+      "x": 0.42,
+      "size": 48
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [
+      "noah anderson"
+    ],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.7
+      },
+      {
+        "tag": "select",
+        "at": 1.1
+      },
+      {
+        "tag": "select",
+        "at": 1.5
+      }
+    ],
+    "style": "pixel",
+    "about": "A menu of what comes next with the cursor moving, and his question to answer in the comments. Series mechanic: the comment prompt feeds the next episode."
+  },
+  {
+    "id": "px-rain",
+    "kind": "graphic",
+    "name": "Pixel rain",
+    "template": "pixel_weather",
+    "params": {
+      "kind": "rain",
+      "amount": 70
+    },
+    "beats": [
+      "emotion",
+      "turn"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Pixel rain at a slant with a cool tint over the shot. A low point: a missed lift, a bad session, the drive home."
+  },
+  {
+    "id": "px-snow",
+    "kind": "graphic",
+    "name": "Pixel snow",
+    "template": "pixel_weather",
+    "params": {
+      "kind": "snow",
+      "amount": 50,
+      "tint": false
+    },
+    "beats": [
+      "emotion",
+      "setup"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Square flakes drifting down. Winter Arc episodes, cold early mornings."
+  },
+  {
+    "id": "px-hud-low",
+    "kind": "graphic",
+    "name": "HP nearly out",
+    "template": "pixel_hud",
+    "params": {
+      "name": "MICHAEL",
+      "level": 51,
+      "hp_from": 60,
+      "hp_to": 12,
+      "max_hp": 180,
+      "side": "player",
+      "drain_at": 0.3,
+      "drain": 0.8,
+      "duration": 3.0
+    },
+    "beats": [
+      "emotion",
+      "turn",
+      "joke"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 1.2
+      },
+      {
+        "tag": "blip",
+        "at": 1.7
+      }
+    ],
+    "style": "pixel",
+    "about": "His HP bar drains into the red and blinks. The last set of a long day, the end of a cut, a run he regrets."
   }
 ]

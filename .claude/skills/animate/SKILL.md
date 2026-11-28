@@ -29,7 +29,8 @@ same opening line on frame 1) and `pixel_map` (our lifter walking to this episod
 `pixel_compare` is the me-against-them scoreboard and `pixel_timer` a rest countdown (`speed` squeezes
 it). `pixelate --colours 16` makes footage look like an old handheld's screen. `pixel_clock` is a
 time-of-day card, `pixel_checklist --reward` a quest log, and `px-save-prompt` asks for the save on a
-value beat. `house-pixel-*` looks are an alternative grade only, never the default: colour grading belongs to
+value beat. Series end on `pixel_next` (the next episode, his follow line) or `px-comment-prompt`;
+low points get `pixel_weather` (rain, snow) or `px-hud-low`. `house-pixel-*` looks are an alternative grade only, never the default: colour grading belongs to
 the signature look (`docs/signature-look.md`), which Michael picks. `stylebrain shake CLIP --at HIT` jolts the
 picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
 blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.

@@ -16,6 +16,7 @@ Sans and Press Start 2P (both SIL OFL, bundled in `fonts/`).
   (a lift as a move card, a ticked checklist, a rep tally, macros or an end card as an item bag).
 - pixel_talk: two-person dialogue as speech bubbles on each speaker's side.
 - pixel_nametag, pixel_progress: a name tag and a series progress bar ("WEEK 3/12").
+- pixel_next, pixel_weather: the next-episode end card, and pixel rain or snow for a low point.
 - pixel_clock: a time-of-day card ("4:30 AM / THE GYM") with a sun or moon.
 - pixel_compare, pixel_timer, pixel_map, pixel_episode: me-against-them bars, a rest countdown,
   a route map with our sprite walking to the next stop, and the series opener ("EP. 7") on frame 1.
@@ -147,7 +148,8 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
               width: int = 1080, height: int = 1920):
     """A battle status box: name, level, an HP bar that drains (or fills) from hp_from to hp_to
     at drain_at over `drain` seconds, colour stepping green, yellow, red. side enemy sits top-left;
-    side player sits lower right and shows HP numbers and an EXP bar (exp 0 to 1).
+    side player sits lower right and shows HP numbers and an EXP bar (exp 0 to 1). Under a fifth
+    of its HP the bar blinks, as an old handheld does when you are nearly out.
     """
     if side not in ("enemy", "player"):
         raise EditError("side is enemy or player")
@@ -182,6 +184,7 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
           "const bar=document.getElementById('bar'),nm=document.getElementById('nm');"
           "window.seek=t=>{const k=Math.min(Math.max((t-T0)/D,0),1);const hp=A+(B-A)*k;const f=hp/M;"
           "bar.style.width=(f*100)+'%';bar.style.background=f>.5?C[0]:f>.2?C[1]:C[2];"
+          "bar.style.visibility=(f<=.2&&f>0&&Math.floor(t*4)%2===1)?'hidden':'visible';"
           "if(nm)nm.textContent=Math.round(hp)+'/'+Math.round(M);};window.seek(0);")
     return _page(body, css, width, height, js), float(max(duration, drain_at + drain + 0.4))
 
@@ -239,13 +242,20 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
     cells = "".join(f"<div class='op'><span class='cu'>&#9654;</span>{escape(o.upper())}</div>" for o in options)
     left_w = (x - 0.04) * sw
     right_gap = sw * (1 - rail() + 0.01) if height > width else sw * 0.04   # clear of the buttons on a vertical frame
+    # Long options shrink the type so every option stays inside the box.
+    psize = size
+    longest = max(len(o) for o in options) + 1.6
+    room = sw * (1 - x) - right_gap - 4 * u - (columns - 1) * 2 * u
+    if columns * longest * 0.56 * size > room:
+        size = int(room / (columns * longest * 0.56))
+        u = max(3.0, size / 8)
     css = (_faces() + _box_css(".mn", p, u) + _box_css(".pr", p, u) +
            f".mn{{position:absolute;left:{x * sw:.0f}px;right:{right_gap:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;display:grid;grid-template-columns:repeat({columns},1fr);"
            f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
            f".pr{{position:absolute;left:{sw * 0.04:.0f}px;width:{left_w - sw * 0.04 - 2 * u:.0f}px;top:{y * 100:.1f}%;"
            f"transform:translateY(-50%);box-sizing:border-box;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};"
-           f"font-size:{size * 0.9:.0f}px;font-weight:600;line-height:1.3}}"
+           f"font-size:{psize * 0.9:.0f}px;font-weight:600;line-height:1.3}}"
            f".cu{{visibility:hidden;color:{p['text']};margin-right:{u * 0.6:.0f}px;font-size:.8em}}"
            "@keyframes bi{from{opacity:0}to{opacity:1}}")
     js = (f"const M={json.dumps(moves)},P={json.dumps(pick_at)};const ops=document.querySelectorAll('.op');"
@@ -856,6 +866,63 @@ def pixel_clock(time: str = "4:30 AM", place: str = "THE GYM", night: bool | Non
     body = (f"<div class='ck'>{sprite_svg('moon' if night else 'sun', size * 0.16)}"
             f"<div><div class='tm'>{escape(time.upper())}</div>{pl}</div></div>")
     return _page(body, css, width, height), float(duration)
+
+
+def pixel_next(series: str = "ROAD TO PLATFORM", number: int = 4, title: str = "Meet day", line: str = "",
+               palette: str = "fire", size: int = 58, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """The end card that names the next episode: "NEXT" tab, "EP. 4: MEET DAY" and the series name,
+    with a blinking arrow, in the pop-up slot. line adds his own words in the text box below
+    ("Follow so you don't miss it."). Series mechanic: every episode ends on the next one."""
+    if number < 0 or not title.strip():
+        raise EditError("pixel_next needs an episode number and a title")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    y = _popup_y(width, height)
+    css = (_faces() + _box_css(".nx", p, u) +
+           f".nx{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2.4 * u:.0f}px {3 * u:.0f}px;font-family:{PIXEL};font-weight:700;"
+           f"animation:si .3s steps(6) both}}@keyframes si{{from{{transform:translate(130%,-50%)}}to{{transform:translateY(-50%)}}}}"
+           f".tg{{position:absolute;left:{2 * u:.0f}px;top:-{size * 0.9:.0f}px;padding:{u * 0.6:.0f}px {2 * u:.0f}px;"
+           f"background:{p['accent']};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.45:.0f}px;text-shadow:none}}"
+           f".ep{{font-size:{size:.0f}px;line-height:1.2}}.sr{{font-size:{size * 0.7:.0f}px;font-weight:500;margin-top:{u:.0f}px}}"
+           f".ar{{position:absolute;right:{3 * u:.0f}px;bottom:{2 * u:.0f}px;color:{p['accent']};font-family:{PRESS};"
+           f"font-size:{size * 0.5:.0f}px;animation:bl .5s steps(1) infinite}}@keyframes bl{{50%{{visibility:hidden}}}}")
+    body = (f"<div class='nx'><span class='tg'>NEXT</span><div class='ep'>EP. {int(number)}: {escape(title.upper())}</div>"
+            f"<div class='sr'>{escape(series.upper())}</div><span class='ar'>&#9654;</span></div>")
+    if not line.strip():
+        return _page(body, css, width, height), float(duration)
+    dlg, _d = pixel_dialogue(line, palette=palette, size=size, at=0.6, hold=30, width=width, height=height)
+    return (dlg.replace("</style>", css + "</style>", 1).replace("<div class='bx'>", body + "<div class='bx'>", 1),
+            float(duration))
+
+
+def pixel_weather(kind: str = "rain", amount: int = 60, speed: float = 1.0, tint: bool = True, duration: float = 4.0,
+                  seed: int = 7, width: int = 1080, height: int = 1920):
+    """Pixel weather over the whole shot: rain (short streaks falling at a slant) or snow (square
+    flakes drifting down), in steps, with a light blue-grey tint over the picture when tint is on.
+    For a low point: a missed lift, a bad day, the walk home. amount is how many drops or flakes."""
+    import random
+    if kind not in ("rain", "snow"):
+        raise EditError("weather kind is rain or snow")
+    if not 5 <= amount <= 400 or speed <= 0:
+        raise EditError("amount is 5 to 400, and speed above 0")
+    sw, sh, _ = _stage(width, height)
+    rnd = random.Random(seed)
+    drops = [(rnd.random() * sw, rnd.random(), 0.6 + rnd.random() * 0.8) for _ in range(amount)]
+    size = (6, 30) if kind == "rain" else (12, 12)
+    colour = "rgba(200,220,255,.75)" if kind == "rain" else "rgba(248,248,255,.9)"
+    body = ("<div class='tn'></div>" if tint else "") + "".join(
+        f"<i style='left:{x:.0f}px;width:{size[0] * z:.0f}px;height:{size[1] * z:.0f}px' data-o='{o:.3f}' data-z='{z:.2f}'></i>"
+        for x, o, z in drops)
+    css = (f"i{{position:absolute;top:0;background:{colour}}}"
+           + (".tn{position:absolute;inset:0;background:rgba(60,80,120,.22)}" if tint else ""))
+    fall = (sh * 1.1) / ((1.6 if kind == "rain" else 0.35) * speed)   # seconds per screen height, inverted below
+    js = (f"const D=document.querySelectorAll('i'),H={sh * 1.1:.0f},V={sh * 1.1 / fall:.4f},K='{kind}';"
+          "window.seek=t=>{const s=Math.floor(t*12)/12;D.forEach((d,i)=>{const o=+d.dataset.o,z=+d.dataset.z;"
+          "let y=((o*H+s*V*H*z)%H)-40;let x=K==='rain'?-y*0.18:Math.sin(s*2+i)*10;"
+          "d.style.transform=`translate(${Math.round(x/6)*6}px,${Math.round(y/6)*6}px)`;});};window.seek(0);")
+    return _page(body, css, width, height, js), float(duration)
 
 
 def pixel_sprite(sprite: str = "ball", x: float = 0.5, y: float = 0.5, scale: float = 12, motion: str = "pop",
