@@ -14,6 +14,8 @@ Sans and Press Start 2P (both SIL OFL, bundled in `fonts/`).
 - pixel_sprite: our own sprites (capture ball, sparkle, star, heart, dumbbell).
 - pixel_movecard, pixel_checklist, pixel_counter, pixel_bag: the explainers in the house look
   (a lift as a move card, a ticked checklist, a rep tally, macros or an end card as an item bag).
+- pixel_talk: two-person dialogue as speech bubbles on each speaker's side.
+- pixel_nametag, pixel_progress: a name tag and a series progress bar ("WEEK 3/12").
 - pixel_trainer_card, pixel_badge: a profile card for intros and a badge award for milestones.
 - pixel_transition: battle-style screen transitions (flashes, sliding bars, closing grid,
   spinning ball, slash band with VS, swirl), covering the frame at the middle (the cut).
@@ -429,7 +431,7 @@ def pixel_counter(label: str = "REPS", start: int = 0, end: int = 5, times: list
     total = end if total is None else total
     if y is None:
         from .placement import SLOTS
-        y = SLOTS["tracker"].y[0] if height > width else 0.06
+        y = SLOTS["tracker"].y[0] + 0.012 if height > width else 0.06   # the frame's shadow clear of the top bar
     p = _pal(palette)
     u = max(3.0, size / 8)
     pip_row = ("<div class='pp'>" + "".join(f"<i data-k='{k}'></i>" for k in range(1, total + 1)) + "</div>"
@@ -552,6 +554,126 @@ def pixel_badge(name: str = "SQUAT", colour: str = "gold", line: str | None = No
     if line.strip():
         body += f"<div class='ln'>{escape(line)}</div>"
     return _page(body, css, width, height), float(max(duration, at + 1.6))
+
+
+def pixel_talk(lines: list[dict] | None = None, speakers: dict | None = None, palette: str = "fire",
+               cps: float = 40.0, size: int = 58, linger: float = 0.5, duration: float | None = None,
+               width: int = 1080, height: int = 1920):
+    """Two-person dialogue as pixel speech bubbles, one per spoken line, on the speaker's side of
+    the frame with the tail pointing at them, typing on from the line's first word.
+    lines: [{"who", "text", "start", "end"}] in seconds. speakers: {"who": "left"|"right"} (the
+    first speaker defaults to left, the next to right). Each bubble stays half a second after its
+    line (`linger`) and gives way to the next; no blank of a few frames between two (it flickers).
+
+    From the study: MekLuvin's top Shorts and Dylan Turner's best reels are real exchanges with
+    strangers captioned as quoted dialogue, and MekLuvin's hits change text less often
+    (17.5 changes per 10 s against 27.9), so one bubble per line, not two words at a time."""
+    lines = lines or [{"who": "ME", "text": "How many pull-ups can you do?", "start": 0.2, "end": 1.6},
+                      {"who": "HIM", "text": "Like five.", "start": 1.9, "end": 2.6},
+                      {"who": "ME", "text": "Do five right now and the shake is yours.", "start": 2.9, "end": 4.6}]
+    for ln in lines:
+        if not {"who", "text", "start", "end"} <= set(ln) or float(ln["end"]) <= float(ln["start"]):
+            raise EditError("each line needs who, text, start and end, with end after start")
+    lines = sorted(lines, key=lambda ln: float(ln["start"]))
+    sides = dict(speakers or {})
+    for ln in lines:
+        if ln["who"] not in sides:
+            sides[ln["who"]] = "left" if "left" not in sides.values() else "right"
+    if any(v not in ("left", "right") for v in sides.values()):
+        raise EditError("each speaker's side is left or right")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    reach = (rail() - 0.01) if height > width else 0.96
+    from .placement import SLOTS
+    top = SLOTS["popup"].y[0] if height > width else 0.30
+    plan = []
+    for i, ln in enumerate(lines):
+        s0, e0 = float(ln["start"]), float(ln["end"]) + linger
+        if i + 1 < len(lines):
+            nxt = float(lines[i + 1]["start"])
+            e0 = nxt if nxt - e0 < 0.4 else min(e0, nxt)   # close short blanks, never overlap
+        plan.append({"t": str(ln["text"]), "a": round(s0, 3), "b": round(e0, 3), "side": sides[ln["who"]]})
+    end = duration if duration is not None else round(plan[-1]["b"] + 0.1, 3)
+    bw = sw * (reach - 0.05) * 0.72
+    css = (_faces() + _box_css(".tb", p, u) +
+           f".tb{{position:absolute;top:{top * 100:.1f}%;max-width:{bw:.0f}px;box-sizing:border-box;"
+           f"padding:{1.8 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:600;line-height:1.3;"
+           f"visibility:hidden;white-space:pre-wrap}}.tb.l{{left:{sw * 0.05:.0f}px}}.tb.r{{right:{sw * (1 - reach):.0f}px}}"
+           f".tb:after{{content:'';position:absolute;bottom:-{8 * u:.0f}px;border:{3 * u:.0f}px solid transparent;"
+           f"border-top:{5 * u:.0f}px solid {p['frame']}}}.tb.l:after{{left:{4 * u:.0f}px}}.tb.r:after{{right:{4 * u:.0f}px}}")
+    body = "".join(f"<div class='tb {'l' if q['side'] == 'left' else 'r'}'></div>" for q in plan)
+    js = (f"const Q={json.dumps(plan)},C={cps};const B=document.querySelectorAll('.tb');"
+          "window.seek=t=>{Q.forEach((q,i)=>{const on=t>=q.a&&t<q.b;B[i].style.visibility=on?'visible':'hidden';"
+          "if(on){const n=Math.min(q.t.length,Math.max(1,Math.floor((t-q.a)*C)+1));B[i].textContent=q.t.slice(0,n);}});};window.seek(0);")
+    return _page(body, css, width, height, js), float(end)
+
+
+def pixel_nametag(name: str = "MICHAEL", title: str = "ARMY POWERLIFTER", palette: str = "fire", size: int = 56,
+                  sprite: str | None = "dumbbell", y: float | None = None, duration: float = 3.0,
+                  width: int = 1080, height: int = 1920):
+    """A name tag (the lower third of a vertical video): name in a pixel box with a small sprite,
+    the title on a dark strip under it. Steps in from the left, steps out at the end.
+    Sits at the middle of the pop-up slot on a vertical frame: clear of a speech bubble at the top
+    of the slot and of the captions below."""
+    if not name.strip():
+        raise EditError("pixel_nametag needs a name")
+    if sprite is not None and sprite not in SPRITES:
+        raise EditError(f"sprite is one of {', '.join(SPRITES)}, or none")
+    from .placement import SLOTS
+    y = (0.48 if height > width else 0.72) if y is None else y
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    out = max(duration - 0.3, 0.4)
+    icon = f"<span class='ic'>{sprite_svg(sprite, size * 0.09)}</span>" if sprite else ""
+    css = (_faces() + _box_css(".nt", p, u) +
+           f".tg{{position:absolute;left:{sw * 0.05:.0f}px;top:{y * 100:.1f}%;font-family:{PIXEL};"
+           f"animation:in .3s steps(6) both,out .3s steps(6) {out:.2f}s forwards}}"
+           f"@keyframes in{{from{{transform:translateX(-{sw:.0f}px)}}to{{transform:none}}}}"
+           f"@keyframes out{{to{{transform:translateX(-{sw:.0f}px)}}}}"
+           f".nt{{display:inline-flex;align-items:center;gap:{1.6 * u:.0f}px;padding:{1.4 * u:.0f}px {2.6 * u:.0f}px;"
+           f"font-size:{size}px;font-weight:700}}.ic svg{{display:block}}"
+           f".tt{{display:inline-block;margin:{1.6 * u:.0f}px 0 0 {2 * u:.0f}px;padding:{0.8 * u:.0f}px {1.8 * u:.0f}px;"
+           f"background:{p['dark']};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.42:.0f}px;"
+           f"animation:bi .1s steps(1) .3s both}}@keyframes bi{{from{{visibility:hidden}}to{{visibility:visible}}}}")
+    tt = f"<br><span class='tt'>{escape(title.upper())}</span>" if title.strip() else ""
+    return _page(f"<div class='tg'><div class='nt'>{icon}{escape(name.upper())}</div>{tt}</div>", css,
+                 width, height), float(duration)
+
+
+def pixel_progress(label: str = "ROAD TO PLATFORM", step: int = 3, steps: int = 12, unit: str = "WEEK",
+                   from_step: int | None = None, fill_at: float = 0.6, palette: str = "fire", size: int = 46,
+                   duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A series progress bar at the top: the label, "WEEK 3/12" and a bar of segments, the new
+    segment filling in steps at fill_at (from from_step, default step - 1). For a running series:
+    the road to a meet, a 100-day challenge, a cut. Sits in the tracker slot."""
+    if not 1 <= step <= steps <= 40:
+        raise EditError("step is between 1 and steps (up to 40)")
+    start = step - 1 if from_step is None else from_step
+    if not 0 <= start <= step:
+        raise EditError("from_step is between 0 and step")
+    from .placement import SLOTS
+    y = SLOTS["tracker"].y[0] + 0.012 if height > width else 0.06
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.9)
+    segs = "".join(f"<i data-k='{k}'></i>" for k in range(1, steps + 1))
+    css = (_faces() + _box_css(".pg", p, u) +
+           f".pg{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;"
+           f"padding:{1.6 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           "animation:dn .25s steps(5) both}@keyframes dn{from{transform:translateY(-160%)}to{transform:none}}"
+           f".hd{{display:flex;justify-content:space-between}}#n{{color:{p['accent']}}}"
+           f".br{{display:flex;gap:{u * 0.6:.0f}px;margin-top:{u:.0f}px;height:{size * 0.45:.0f}px}}"
+           f".br i{{flex:1;background:{p['shadow']};border:{u * 0.5:.0f}px solid {p['text']}}}.br i.on{{background:{p['accent']}}}"
+           ".br i.new{background:#f8d030}")
+    js = (f"const A={start},B={step},T={fill_at};const I=document.querySelectorAll('.br i'),N=document.getElementById('n');"
+          "window.seek=t=>{const c=t>=T?B:A;N.textContent=c;I.forEach(i=>{const k=+i.dataset.k;"
+          "i.className=k<=c?((k>A&&t-T<0.6&&Math.floor((t-T)*8)%2===0)?'new':'on'):'';});};window.seek(0);")
+    body = (f"<div class='pg'><div class='hd'><span>{escape(label.upper())}</span><span>{escape(unit.upper())} "
+            f"<span id='n'>{start}</span>/{steps}</span></div><div class='br'>{segs}</div></div>")
+    return _page(body, css, width, height, js), float(max(duration, fill_at + 1.0))
 
 
 def pixel_sprite(sprite: str = "ball", x: float = 0.5, y: float = 0.5, scale: float = 12, motion: str = "pop",

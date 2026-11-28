@@ -725,6 +725,12 @@ def cmd_pixelate(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`, or use `transition --kind pixel` on a cut")
 
 
+def cmd_shake(args) -> None:
+    from .bake import shake
+    out = shake(args.clip, args.out, _secs(args.at), args.duration, args.amount)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a thud on the same frame)")
+
+
 def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
@@ -2471,6 +2477,10 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--start", help="from this time in the clip (default: the start)"),
         A("--end", help="to this time (default: the end)"), A("--block", type=int, default=24,
         help="block size on a 1080-wide frame"))
+    add("shake", cmd_shake, "a copy of a clip with the picture shaking on a hit, dying away",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
+        A("--duration", type=float, default=0.3), A("--amount", type=float, default=0.025,
+        help="largest jolt as a share of the frame"))
     add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),

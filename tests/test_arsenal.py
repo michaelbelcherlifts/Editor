@@ -248,3 +248,29 @@ def test_pixel_dissolve_and_pixelate(tmp_path):
     assert info(out).width == 320
     with pytest.raises(EditError):
         bake.pixelate(str(src), str(tmp_path / "c.mp4"), 0.6, 0.2)
+
+
+def test_round4_dialogue_bubbles_name_tag_progress_and_shake(tmp_path):
+    import subprocess
+    from stylebrain import bake
+    from stylebrain.media import info
+    html, d = build("pixel_talk", {"lines": [{"who": "A", "text": "One", "start": 0.0, "end": 1.0},
+                                             {"who": "B", "text": "Two", "start": 1.6, "end": 2.0}]})
+    assert "tb l" in html and "tb r" in html and d == pytest.approx(2.6)
+    # a short blank between two lines is closed so the bubbles don't flicker
+    html, _ = build("pixel_talk", {"lines": [{"who": "A", "text": "One", "start": 0.0, "end": 1.0},
+                                             {"who": "A", "text": "Two", "start": 1.2, "end": 2.0}]})
+    assert '"b": 1.2' in html
+    for t, params in [("pixel_nametag", {}), ("pixel_progress", {"step": 5, "steps": 10})]:
+        html, d = build(t, params)
+        assert d > 0 and "Pixelify Sans" in html
+    for t, params in [("pixel_talk", {"lines": [{"who": "A", "text": "x", "start": 1, "end": 0.5}]}),
+                      ("pixel_talk", {"lines": [{"who": "A", "text": "x", "start": 0, "end": 1}], "speakers": {"A": "up"}}),
+                      ("pixel_nametag", {"name": " "}), ("pixel_progress", {"step": 13, "steps": 12})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    assert info(bake.shake(str(src), str(tmp_path / "s.mp4"), 0.3)).width == 320
+    with pytest.raises(EditError):
+        bake.shake(str(src), str(tmp_path / "t.mp4"), 0.3, amount=0.5)
