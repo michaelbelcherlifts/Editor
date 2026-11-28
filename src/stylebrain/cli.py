@@ -308,13 +308,16 @@ def cmd_effect_render(args) -> None:
 
 
 def cmd_effect_place(args) -> None:
-    from .effects import render_effect
+    from .effects import render_effect, start_frame
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
     r = render_effect(args.name, _values(args.set), None, edit.fps, *_anim_size(args))
+    start = start_frame(args.name, at, r.frames, args.hit, args.early)
     label = args.label or f"{args.name}@{args.at}"
-    o = Overlay(label, str(Path(r.path).resolve()), at, r.frames, args.track)
+    o = Overlay(label, str(Path(r.path).resolve()), start, r.frames, args.track)
     _save(store, edit, edit.add_overlay(o), f"place effect {args.name!r} at {args.at}")
+    if start != at:
+        print(f"  starts {at - start} frames before {args.at} so its peak lands there")
     print(f"  rendered {r.path}")
 
 
@@ -2023,7 +2026,11 @@ def main(argv: list[str] | None = None) -> None:
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
-        A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"), *size)
+        A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
+        A("--hit", action="store_true", help="--at is where its peak lands (a transition's covered frame), "
+          "e.g. the cut or a music hit"),
+        A("--early", type=int, default=0, help="start this many frames sooner (1 for a music hit, up to 3 "
+          "for a text box before its line)"), *size)
     span = [A("video"), A("--start", required=True), A("--end", required=True)]
     add("ref-fetch", cmd_ref_fetch, "download a reference video for private study", A("url"),
         A("--dest", default="references"))
