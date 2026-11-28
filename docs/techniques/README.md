@@ -15,8 +15,10 @@ says plainly when a number comes from a guide or a single video.
 | note | covers | status |
 |---|---|---|
 | [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
+| [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | round 3, subtitle standards; measuring inconclusive |
+| [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
 
-Planned rounds: text animation timing; caption timing against speech; speed
+Planned rounds: text animation timing; placement on Instagram Reels; captions snapped to cuts; speed
 ramp curves; match cuts and cut on action; retention edits (pattern
 interrupts, re-hooks) measured second by second; colour; Resolve techniques
 (Fusion, Fairlight, scripting); frame-by-frame breakdowns of each reference
@@ -39,3 +41,5 @@ YouTube). It plays the video once and records picture change, loudness and
 sound onsets about every 5 ms, then `avana()` reports cuts a minute, how
 often a cut lands within a frame of a sound onset against chance, and the
 offset from each cut to the nearest onset. See the file's header.
+`data/technique-research/textmap.js` grabs frames by seeking and shows them
+with a line every 10% of the height, for reading where text sits.

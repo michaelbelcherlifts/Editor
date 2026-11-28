@@ -1,0 +1,111 @@
+# Where captions, pop-ups and graphics go
+
+Two questions: where on the screen, and when in the video. The answers are
+built into the editor as a template (`src/stylebrain/placement.py`):
+`stylebrain placement` prints it, `placement-guide` draws it, and `build`,
+`export` and `placement-check` check every overlay against it.
+
+## The apps cover part of every video
+
+Instagram Reels, TikTok and YouTube Shorts draw their own buttons and text on
+top of the video. Anything under them is unreadable. None of the three
+publishes these areas for ordinary posts; Meta, TikTok and Google publish them
+only for ads. The numbers below follow the organic measurements in the
+guides, with a margin, as "always covered", and the ad templates as
+"sometimes covered" (an expanded caption, a long title, an ad's button).
+Shares of a 1080x1920 frame:
+
+| app | always covered | sometimes covered |
+|---|---|---|
+| Instagram Reels | top 8% (Reels header); bottom 20% (name, caption, audio line); right 13% from 48% down (like, comment, share, audio) | 65 to 80% down (expanded caption, ad button); 8 to 14% down |
+| TikTok | top 7% (Following / For You); bottom 17% (name, caption, sound); right 12% from 44% down | 66 to 83% down (long caption, ad button); 7 to 12.5% down |
+| YouTube Shorts | top 6%; bottom 20% (channel, title, Subscribe); right 14% from 45% down | 75 to 80% down (open description, ad); 6 to 10% down |
+
+**The safe box for a reel posted to all three:** 8% to 80% down, 6% to 94%
+across, and left of 86% across below the middle of the frame. Words that
+matter most (the hook, a number) do best between 14% and 65% down, clear of
+even the sometimes-covered areas.
+
+Sources: the guides compared by Solid Labs, Vidova, AdaptlyPost, Shino and
+ToolsWebPro (2026), which disagree by up to 340 px at the bottom; Solid Labs
+checked that the official numbers (Meta 14% / 35% / 6%, TikTok's in-feed
+template, Google's Shorts ads) are for ads.
+
+## Where reference creators put text (measured 28 Nov 2026)
+
+Seven Shorts were opened in the browser pane and looked at frame by frame,
+with a line every 10% of the height (`data/technique-research/textmap.js`,
+`txgrab` and `txshow`).
+
+| Short | views | what is on screen, and where (share of the height from the top) |
+|---|---|---|
+| Jeff Nippard, "Everyone Is Confused About Shoulder Training" | 12M | small plain white captions, sentence case, no outline, at 18 to 22% on a full frame or at the seam (44 to 50%) of a split frame; charts in a box filling the lower half of a split |
+| Russel Orhii, "-20 aura" | 53K | one hook, "I ALMOST LOST IT ALL", big yellow condensed capitals in two lines at 8 to 30%, above his head, on frame 1 and gone by 5 s; nothing else |
+| Russel Orhii, protein (sponsored) | 65K | small yellow captions at 78 to 80% the whole way (only clear of YouTube's bar, not Instagram's); a "760LBS" callout at 15 to 20% on the lift |
+| Noah Anderson, "Can I eat 5,000 calories in one day?" | 346K | a calorie counter at 12 to 16%, centred, on screen from 8 s to the end and changing on each food; one-word white captions at 67 to 69%; the "Over/Under 5,000" hook at 38 to 45% at 4 s |
+| Vince Wilkinson, "3 factors for getting lean" | 64K | no captions; two before-and-after photos side by side at 58 to 88% on frame 1 only; his face at 25 to 50% |
+| The Tren Twins, "When someone asks who's the stronger twin" | 2.1M | no text at all |
+| Vince Wilkinson, "Any questions?" (round 1) | 262K | wordless lifting to music, no text |
+
+Seven Shorts from five creators is a first sample. What they agree on:
+
+1. **Nothing important sits in the bottom 20%.** Only one of seven (a
+   sponsored one) puts captions below 75%, and those would sit under
+   Instagram's caption line.
+2. **The hook goes in the top third, on frame 1, and leaves within about
+   5 seconds.** It sits above the head, never over the face.
+3. **A running number (calories, a day count, a total) lives at the top,
+   12 to 18%, and stays.** It changes on each beat, so it doubles as the
+   video's progress bar.
+4. **Captions go about two thirds down (58 to 74%), small, and only while
+   someone talks.** The wordless lifting Shorts have none. The big
+   bouncy word-by-word look is absent from all seven.
+5. **Pop-ups (photos, charts, a card) go in the middle band, beside or below
+   the face, for a beat.** Faces sit at 25 to 50%, so a pop-up takes the
+   space next to or under the face, not over it.
+6. **A lift on screen gets no text over the bar path.** Text that names the
+   lift (a weight, "PR") goes above the head.
+
+## The template
+
+| slot | where (share of the height) | when |
+|---|---|---|
+| hook | 10 to 30% | on frame 1, gone by about 3 to 5 s |
+| tracker (counter, day number, running total) | 10 to 18% | from its start to the end, changing on each beat |
+| callout (a weight, a PR) | 12 to 24% | a second or two on the beat it names |
+| pop-up (photo, chart, card, notification) | 34 to 62% | 1 to 3 s, beside the face |
+| caption | 58 to 74% | while he talks |
+| house text box (pixel RPG dialogue, menu) | 63 to 78% | his own line, typed from its first syllable |
+
+What changed in the editor because of this:
+
+- The house pixel text box and menu sat at 80% down (their box reached 85%),
+  under Instagram's name and caption line and YouTube's title. On a vertical
+  frame they now sit at 70.5% (63 to 78%), and the box runs from 5% to 80%
+  across so its right end and arrow are not under the like and share buttons.
+  Landscape keeps 80% and the full width. `y` still sets it by hand. Before and
+  after over his deadlift reel: `/mnt/project-files/style-brain/placement/`.
+- Cards (muscle diagram, charts, end card) used to keep out of 70 to 92%,
+  which on a vertical frame is where the apps' caption line is, and let them
+  run over the house captions at 59 to 65%. On a vertical frame they now keep
+  out of 56 to 80% and below the top bar.
+- `build` and `export` read each overlay's own pixels (its transparency) and
+  say when one lands under an app's buttons, when two on screen together
+  cover each other, when the first text arrives after half a second, and when
+  three graphics start within two seconds. They never move anything.
+
+## In the house pixel RPG look
+
+- The text box is the caption slot's partner: when the box is up, it is the
+  caption, so do not run captions under it.
+- The battle HUD's enemy box (top left) is a tracker: keep it in 10 to 18%.
+  The player box (lower right) must stay left of 86% across: the like and
+  share buttons are there on every app.
+- Emotes (!, ?, ...) go above the head, in the callout band, not over the face.
+
+## Next to measure
+
+- The same frame-by-frame look at Instagram Reels from his creators (Dylan
+  Turner, Adam Yu), since Instagram is his main app.
+- Caption size: what share of the width a caption line takes.
+- When pop-ups come in against the beats of speech (on the word, before it).

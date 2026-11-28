@@ -49,7 +49,7 @@ def _save(store: Store, before: EditList, after: EditList, message: str) -> None
     if saved:
         print(f"  length {format_time(before.duration, before.fps)} -> {format_time(after.duration, after.fps)}")
     lost = len(before.overlays) - len(after.overlays)
-    if lost > 0:
+    if lost > 0 and saved:       # not when an overlay was simply taken off by name
         print(f"  note: {lost} overlay(s) sat on the removed part and were removed with it")
 
 
@@ -417,7 +417,44 @@ def cmd_build(args) -> None:
         notes.remember_build(store, project.GetCurrentTimeline(), store.head())
     print(report.text())
     cut_reps = _rep_problems(edit)
+    _placement_lines(edit)
     if not report.ok or cut_reps:
+        sys.exit(1)
+
+
+def _placement_lines(edit: EditList, platform: str = "all") -> None:
+    """On a vertical edit, print overlays that land under the apps' buttons or on each other (advice, never a failure)."""
+    from . import placement
+    w, h = _wh(None, edit)
+    if h <= w or not edit.overlays:
+        return
+    rep = placement.check(edit, platform)
+    if rep.problems or rep.notes:
+        print("placement (where the apps draw their buttons; `stylebrain placement` shows the template):")
+        print(rep.text())
+
+
+def cmd_placement(args) -> None:
+    from . import placement
+    print(placement.describe(args.platform))
+
+
+def cmd_placement_guide(args) -> None:
+    from . import placement
+    w, h = _wh(args.size)
+    out = placement.guide(args.out, args.platform, w, h)
+    print(f"wrote {out}: red is always covered by the app, orange sometimes; cyan boxes are the slots. "
+          "Put it on the top video track in Resolve and switch that track off before export.")
+
+
+def cmd_placement_check(args) -> None:
+    from . import placement
+    edit = _store(args).load()
+    rep = placement.check(edit, args.platform)
+    print(rep.text())
+    for name, box in rep.boxes.items():
+        print(f"  {name}: {box[1] * 100:.0f} to {box[3] * 100:.0f}% down, {box[0] * 100:.0f} to {box[2] * 100:.0f}% across")
+    if rep.problems:
         sys.exit(1)
 
 
@@ -478,6 +515,23 @@ def cmd_reps(args) -> None:
         print(f"check sheet (start, far point, end of each rep): {reps.sheet(args.video, found, args.sheet)}")
 
 
+def cmd_rep_trim(args) -> None:
+    """End pieces just after the lockout of their last rep, so the re-rack and dead air are gone."""
+    from . import reps
+    store = _store(args); edit = store.load()
+    spare = [s for s in reps.idle(edit, tail=args.tail) if args.piece in (None, s[0])]
+    if not spare:
+        print("Nothing to trim: no measured piece runs on after its last rep"
+              + (f" (piece {args.piece})" if args.piece else "") + ".")
+        return
+    for _, _, _, line in spare:
+        print(f"  trimmed: {line}")
+    after = edit.remove_ranges([(a, b) for _, a, b, _ in spare])
+    if reps.check(after)[0]:
+        raise EditError("that trim would cut into a rep; nothing was changed")
+    _save(store, edit, after, f"end {len(spare)} piece(s) at lockout")
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -488,6 +542,11 @@ def cmd_rep_check(args) -> None:
         print(f"check by eye (the rep times for this clip were marked unsure): {line}")
     for source in unmeasured:
         print(f"not measured: {source} (run `stylebrain reps {source}` if it shows a lift)")
+    spare = reps.idle(edit)
+    for _, _, _, line in spare:
+        print(f"dead air: {line}")
+    if spare:
+        print("`stylebrain rep-trim` ends those pieces just after lockout (add --piece N for one).")
     if not problems:
         print("No measured rep is cut into." if len(unmeasured) < len({s.source for s in edit.segments})
               else "Nothing to check yet: no clip in this edit has had its reps measured.")
@@ -659,6 +718,13 @@ def cmd_speed(args) -> None:
     print("\n".join(lines))
 
 
+def cmd_pixelate(args) -> None:
+    from .bake import pixelate
+    out = pixelate(args.clip, args.out, _secs(args.start) if args.start else None,
+                   _secs(args.end) if args.end else None, args.block)
+    print(f"wrote {out}; put it in with `broll` or `replace`, or use `transition --kind pixel` on a cut")
+
+
 def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
@@ -707,6 +773,7 @@ def cmd_export(args) -> None:
     export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
     _rep_problems(edit)
+    _placement_lines(edit)
     if args.no_check:
         return
     c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"))
@@ -2103,7 +2170,15 @@ def main(argv: list[str] | None = None) -> None:
         A("--box", metavar="x0,y0,x1,y1", help="where the bar is, as shares of the frame (left,top,right,bottom)"),
         A("--sheet", help="save the frame at each rep's start, far point and end to this image"),
         A("--json", action="store_true"))
-    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep")
+    plat = A("--platform", default="all", choices=["all", "reels", "tiktok", "shorts"], help="which app's buttons to clear (default: all three)")
+    add("placement", cmd_placement, "where captions, pop-ups and graphics go on a vertical video: safe box, slots, covered areas", plat)
+    add("placement-guide", cmd_placement_guide, "a transparent picture of the covered areas and slots to lay over the edit",
+        plat, A("--out", default="exports/placement-guide.png"), A("--size", help="WIDTHxHEIGHT, default the edit's frame or 1080x1920"))
+    add("placement-check", cmd_placement_check, "which overlays land under an app's buttons or on each other", plat)
+    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
+    add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
+        A("--piece", type=int, help="only this piece (number from rep-check)"),
+        A("--tail", type=float, default=0.35, help="seconds of lockout to keep after the last rep (default 0.35)"))
     add("loop-check", cmd_loop_check, "how cleanly a short runs from its end back into its opening",
         A("--transcript", help="word timings of the clip"), A("--video", help="the clip, to check the last frame and sound"),
         A("--seconds", type=float, help="length when no video is given"), A("--json", action="store_true"))
@@ -2344,9 +2419,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--ramp", type=float, default=0.0, help="seconds of source to ease in and out of the speed"),
         A("--smooth", action="store_true", help="make in-between frames by motion interpolation (slower to render)"),
         A("--sound", action="store_true", help="keep the clip's own sound, pitch kept (no ramps)"))
-    add("transition", cmd_transition, "a whip pan or zoom blur over a cut, baked into the frames on each side",
+    add("pixelate", cmd_pixelate, "a copy of a clip with the picture made blocky (the house pixel look)",
+        A("clip"), A("--out", required=True), A("--start", help="from this time in the clip (default: the start)"),
+        A("--end", help="to this time (default: the end)"), A("--block", type=int, default=24,
+        help="block size on a 1080-wide frame"))
+    add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",

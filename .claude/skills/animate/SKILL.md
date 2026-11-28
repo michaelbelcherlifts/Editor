@@ -16,7 +16,14 @@ text boxes that type on, HP bars, level-up windows, command menus, location sign
 (`pixel_*` templates, `--style pixel` in the arsenal, marked * in listings). Never put
 the franchise's name or logo on screen, and do not rip game art: everything is drawn
 here. Use the general set only when he asks, and drop the pixel style for ads and
-brand deals unless he says otherwise.
+brand deals unless he says otherwise. Boxes carry his own words; game-script catchphrases
+are `parody` entries, shown only with `--parody`, and used only when he asks.
+
+Explainers in the house look: `pixel_movecard` (a lift's numbers), `pixel_checklist` (ticked cues;
+set `ticks` to his words), `pixel_counter` (rep tally; set `times` to the lockouts from `reps`),
+`pixel_bag` (macros, a meal, or an end card with `line` as his call to action), `pixel_trainer_card`
+(intro) and `pixel_badge` (milestones). The footage itself: `stylebrain pixelate CLIP --out` makes a
+blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
 
 ## The arsenal first
 
@@ -51,6 +58,8 @@ Run `uv run stylebrain templates` for the list. Today:
 | `counter` | Rep counter ticking on each rep, or a day counter | `ticks` (rep times) or `value`, `label`, `total` |
 | `hud_card` | Game-style stake and payoff cards: `mission` (the goal), `passed`, `failed` (frame darkens), `warning` (hazard bar for "Do NOT let a ... see this" hooks). Our own look, never a game's logo or font | `text`, `kind`, `sub` (e.g. "+RESPECT"), `duration`, `y` |
 | `checklist` | A numbered checklist ("pass all five...") ticking or crossing item by item, timed to the voice-over | `items` (text, or {text, pass: false}), `ticks`, `title` |
+| `weight_tag` | The weight held at the top in both units ("365 LBS / 166 KG"), yellow, for a whole lift (tracker slot) | `lbs` or `kg`, `duration`, `y` |
+| `dialogue` | Each spoken line in quotes as it is said, one at a time (pop-up slot): real moments with strangers or teammates | `lines` ([{text, at, end}]), `y` |
 | `meet_lights` | The three referee lights of a meet, white or red, lighting in turn | `lights` = ["white","white","red"], `label` (e.g. "GOOD LIFT") |
 | `clipper` | Vertical frame: bands round a fitted landscape clip, headline on top | `headline`, `sub`, `duration`, `accent_words` |
 | `lift_diagram` | Muscle diagram preset for a lift | `lift` (bench, squat, deadlift, sumo_deadlift, rdl, overhead_press, row, pull_up, dip, hip_thrust, lunge, close_grip_bench, low_bar_squat), `only` |
@@ -64,8 +73,21 @@ Run `uv run stylebrain templates` for the list. Today:
 | `html` | Any hand-written animation file | `path`, `duration`, plus `{{placeholders}}` |
 
 Cards (`muscle_diagram`, `lift_diagram`, `end_card`, `compare_chart`) stay out of the
-running-caption band (70% to 92% down the frame) so they never cover captions. Pass
+running-caption band so they never cover captions: 70% to 92% down a landscape frame,
+56% to 80% down a vertical one (where they also stay below the apps' top bar). Pass
 `keep_clear` as another [top, bottom] band if captions sit elsewhere, or `null` to turn it off.
+
+## Where it goes on a vertical video
+
+Read `docs/techniques/placement.md`. `uv run stylebrain placement` prints the template:
+the safe box every app leaves clear (8% to 80% down, 6% to 94% across, and left of 86%
+below the middle, where the like and share buttons are) and a slot for each kind of
+text, measured from reference creators: hook 10 to 30% on frame 1, tracker or counter
+10 to 18%, callout 12 to 24%, pop-up 34 to 62% beside the face, captions 58 to 74%,
+the house text box 63 to 78%. Put a graphic in its slot (`y` on most templates).
+`build` and `export` print any overlay that lands under an app's buttons or on another
+overlay; `placement-check` lists every overlay's box, and `placement-guide` draws the
+template as a picture to lay over the edit in Resolve (switch that track off before export).
 
 Every graphic should serve a story beat (stakes, turn or payoff). Say which one when
 offering it.

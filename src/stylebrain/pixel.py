@@ -12,6 +12,9 @@ Sans and Press Start 2P (both SIL OFL, bundled in `fonts/`).
 - pixel_banner: the location sign that drops in at the top-left (chapter titles).
 - pixel_emote: the "!" (or ?, ..., heart, anger) bubble over someone's head.
 - pixel_sprite: our own sprites (capture ball, sparkle, star, heart, dumbbell).
+- pixel_movecard, pixel_checklist, pixel_counter, pixel_bag: the explainers in the house look
+  (a lift as a move card, a ticked checklist, a rep tally, macros or an end card as an item bag).
+- pixel_trainer_card, pixel_badge: a profile card for intros and a badge award for milestones.
 - pixel_transition: battle-style screen transitions (flashes, sliding bars, closing grid,
   spinning ball, slash band with VS, swirl), covering the frame at the middle (the cut).
 
@@ -26,6 +29,7 @@ from html import escape
 
 from .edl import EditError
 from .pagekit import _page, _stage, font_faces
+from .placement import dialogue_y, rail
 
 PIXEL = "'Pixelify Sans','Press Start 2P',monospace"
 PRESS = "'Press Start 2P','Pixelify Sans',monospace"
@@ -81,13 +85,17 @@ window.seek(0);
 
 
 def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fire", cps: float = 30.0,
-                   hold: float = 1.0, size: int = 66, y: float = 0.80, at: float = 0.2, arrow: bool = True,
+                   hold: float = 1.0, size: int = 66, y: float | None = None, at: float = 0.2, arrow: bool = True,
                    instant: bool = False, width: int = 1080, height: int = 1920):
     """The RPG text box at the bottom: text types on letter by letter, page after page, and the
     arrow blinks when a page is done. text is a string (pages split on a blank line or " | ")
     or a list of pages. speaker adds a name tab. cps is letters per second. instant puts the box
     and the whole first page on the very first frame (a hook has to read on frame 1); later pages type.
+    y is the box's centre; by default 0.705 on a vertical frame (the dialogue slot, clear of every
+    app's name and caption line, docs/techniques/placement.md) and 0.80 on a landscape one.
     """
+    if y is None:
+        y = dialogue_y(width, height)
     pages = text if isinstance(text, list) else [t for t in str(text).replace(" | ", "\n\n").split("\n\n")]
     pages = [p.strip() for p in pages if p.strip()]
     if not pages:
@@ -103,16 +111,17 @@ def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fir
         plan.append({"text": page, "start": round(-len(page) / cps - 0.1 if whole else t, 3), "cps": cps, "arrow": arrow})
         t += (0 if whole else len(page) / cps) + hold
     duration = t + 0.2
-    box_w = sw * 0.92
+    # On a vertical frame the box stops short of the like and share buttons on the right (placement.rail).
+    left_x, box_w = (sw * 0.05, sw * (rail() - 0.06)) if height > width else (sw * 0.04, sw * 0.92)
     lines_h = size * 1.35 * 2 + 4 * u
     name = (f"<div class='nm'>{escape(speaker)}</div>" if speaker else "")
     fade = "" if instant else "animation:bi .12s steps(2) both"
     css = (_faces() + _box_css(".bx", p, u) + _box_css(".nm", p, u * 0.8) +
-           f".bx{{position:absolute;left:{(sw - box_w) / 2:.0f}px;width:{box_w:.0f}px;top:{y * 100:.1f}%;"
+           f".bx{{position:absolute;left:{left_x:.0f}px;width:{box_w:.0f}px;top:{y * 100:.1f}%;"
            f"height:{lines_h:.0f}px;transform:translateY(-50%);box-sizing:border-box;padding:{2.2 * u:.0f}px {3 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;line-height:1.35;font-weight:500;"
            + fade + "}"
-           f".nm{{position:absolute;left:{(sw - box_w) / 2 + 2 * u:.0f}px;top:calc({y * 100:.1f}% - {lines_h / 2 + size * 1.25 + 3 * u:.0f}px);"
+           f".nm{{position:absolute;left:{left_x + 2 * u:.0f}px;top:calc({y * 100:.1f}% - {lines_h / 2 + size * 1.25 + 3 * u:.0f}px);"
            f"padding:{u:.0f}px {2.5 * u:.0f}px;font-family:{PIXEL};font-size:{size * 0.8:.0f}px;font-weight:700;"
            + fade + "}"
            f"#tx{{white-space:pre-wrap}}#ar{{position:absolute;right:{3 * u:.0f}px;bottom:{1.6 * u:.0f}px;"
@@ -207,12 +216,14 @@ def pixel_levelup(line: str = "NEW PR!", stats: list[dict] | None = None, palett
 
 
 def pixel_menu(options: list[str] | None = None, moves: list[float] | None = None, pick_at: float | None = None,
-               palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float = 0.80,
+               palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float | None = None,
                duration: float = 3.0, prompt: str = "", width: int = 1080, height: int = 1920):
     """A command menu with the arrow cursor: it moves to the next option at each time in `moves`,
     and the chosen option blinks at pick_at. prompt adds a box on the left ("What will
-    MICHAEL do?").
+    MICHAEL do?"). y is the menu's centre, by default the dialogue slot (see pixel_dialogue).
     """
+    if y is None:
+        y = dialogue_y(width, height)
     options = options or ["LIFT", "EAT", "SLEEP", "RUN"]
     if not options:
         raise EditError("pixel_menu needs options")
@@ -222,8 +233,9 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
     moves = sorted(float(m) for m in (moves or []))
     cells = "".join(f"<div class='op'><span class='cu'>&#9654;</span>{escape(o.upper())}</div>" for o in options)
     left_w = (x - 0.04) * sw
+    right_gap = sw * (1 - rail() + 0.01) if height > width else sw * 0.04   # clear of the buttons on a vertical frame
     css = (_faces() + _box_css(".mn", p, u) + _box_css(".pr", p, u) +
-           f".mn{{position:absolute;left:{x * sw:.0f}px;right:{sw * 0.04:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f".mn{{position:absolute;left:{x * sw:.0f}px;right:{right_gap:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;display:grid;grid-template-columns:repeat({columns},1fr);"
            f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
            f".pr{{position:absolute;left:{sw * 0.04:.0f}px;width:{left_w - sw * 0.04 - 2 * u:.0f}px;top:{y * 100:.1f}%;"
@@ -240,10 +252,14 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
 
 
 def pixel_banner(text: str, palette: str = "fire", size: int = 66, duration: float = 2.5, sign: bool = True,
-                 width: int = 1080, height: int = 1920):
+                 x: float = 0.06, y: float = 0.15, width: int = 1080, height: int = 1920):
     """The location sign that drops in at the top-left, holds and slides away: chapter titles
     ("LEG DAY", "MEET DAY", "THE KITCHEN"). sign=True draws it as a wooden signboard.
+    x and y are its top-left corner as shares of the frame. The default sits below the apps' top
+    bars (the first 14% of a reel): at the old 4% the sign was under Instagram's top bar.
     """
+    if not (0 <= x < 0.9 and 0 <= y < 0.9):
+        raise EditError("the sign's x and y are shares of the frame, such as 0.06 and 0.15")
     if not text.strip():
         raise EditError("pixel_banner needs text")
     p = _pal(palette)
@@ -257,11 +273,11 @@ def pixel_banner(text: str, palette: str = "fire", size: int = 66, duration: flo
     else:
         look = _box_css(".bn", p, u)
     css = (_faces() + look +
-           f".bn{{position:absolute;left:{sw * 0.04:.0f}px;top:{sh * 0.04:.0f}px;padding:{1.6 * u:.0f}px {3.4 * u:.0f}px;"
+           f".bn{{position:absolute;left:{sw * x:.0f}px;top:{sh * y:.0f}px;padding:{1.6 * u:.0f}px {3.4 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;font-weight:700;"
            f"animation:dn .3s steps(5) both,up .3s steps(5) {out:.2f}s forwards}}"
-           "@keyframes dn{from{transform:translateY(-160%)}to{transform:none}}"
-           "@keyframes up{to{transform:translateY(-160%)}}")
+           f"@keyframes dn{{from{{transform:translateY(-{sh * y + 400:.0f}px)}}to{{transform:none}}}}"
+           f"@keyframes up{{to{{transform:translateY(-{sh * y + 400:.0f}px)}}}}")
     return _page(f"<div class='bn'>{escape(text)}</div>", css, width, height), float(duration)
 
 
@@ -277,8 +293,32 @@ SPRITES = {
     "heart": [".RR...RR.", "RRRR.RRWR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."],
     "dumbbell": ["KK.......KK", "KGK.....KGK", "KGKKKKKKKGK", "KGGGGGGGGGK", "KGKKKKKKKGK", "KGK.....KGK", "KK.......KK"],
     "exclaim": [".KKK.", "KWWWK", "KWWWK", "KWWWK", ".KWK.", ".KWK.", "..K..", ".KKK.", ".KWK.", ".KKK."],
+    "check": ["......N", ".....NN", "N...NN.", "NN.NN..", ".NNN...", "..N...."],
+    "lifter": [
+        "GG........GG", "GGKKKKKKKKGG", "GG.S....S.GG", "...S.HH.S...", "...SHHHHS...", "...SKSSKS...",
+        "...SSSSSS...", "...UUUUUU...", "...UUUUUU...", "...UUUUUU...", "....KKKK....", "....KKKK....",
+        "....S..S....", "....S..S....", "...KK..KK...",
+    ],
+    "badge": [
+        "...KKKKK...", "..KLLBBBK..", ".KLLBBBBBK.", "KLLBBWBBBBK", "KLBBWWWBBBK", "KBBBBWBBBBK",
+        "KBBBBBBBBDK", "KBBBBBBBDDK", ".KBBBBBDDK.", "..KBBBDDK..", "...KKKKK...",
+    ],
 }
-_SPRITE_COLOURS = {"K": "#202028", "R": "#e83828", "W": "#f8f8f8", "Y": "#f8d030", "G": "#a0a8b0"}
+_SPRITE_COLOURS = {"K": "#202028", "R": "#e83828", "W": "#f8f8f8", "Y": "#f8d030", "G": "#a0a8b0",
+                   "N": "#38a050", "S": "#f0b888", "H": "#583020", "U": "#3870b8",
+                   "B": "#e83828", "L": "#f8a8a0", "D": "#a02018"}
+# Badge colours: light, body, dark.
+BADGE_COLOURS = {"red": ("#f8a8a0", "#e83828", "#a02018"), "blue": ("#a8d0f8", "#3878d8", "#204890"),
+                 "green": ("#b8f0a8", "#48b048", "#286828"), "gold": ("#f8f0a8", "#e8b828", "#987010"),
+                 "purple": ("#d8b8f8", "#8858d0", "#503088"), "grey": ("#e0e0e0", "#a0a0a8", "#606068"),
+                 "bronze": ("#f0c8a0", "#c07838", "#784018")}
+
+
+def badge_svg(px: float, colour: str = "gold") -> str:
+    if colour not in BADGE_COLOURS:
+        raise EditError(f"badge colour is one of {', '.join(BADGE_COLOURS)}")
+    lt, body, dk = BADGE_COLOURS[colour]
+    return sprite_svg("badge", px, {"L": lt, "B": body, "D": dk})
 
 
 def sprite_svg(name: str, px: float, colours: dict | None = None) -> str:
@@ -289,6 +329,229 @@ def sprite_svg(name: str, px: float, colours: dict | None = None) -> str:
     w, h = len(rows[0]), len(rows)
     return (f"<svg width='{w * px:.0f}' height='{h * px:.0f}' viewBox='0 0 {w} {h}' shape-rendering='crispEdges'>"
             f"{''.join(rects)}</svg>")
+
+
+def _popup_y(width: int, height: int) -> float:
+    """Centre of the pop-up slot on a vertical frame (beside the face, above the captions); middle on landscape."""
+    from .placement import SLOTS
+    a, b = SLOTS["popup"].y
+    return round((a + b) / 2, 3) if height > width else 0.45
+
+
+def _side_box(width: int, height: int, share: float) -> tuple[float, float]:
+    """Left edge and width for a box `share` of the frame wide, kept left of the buttons on a vertical frame."""
+    sw, _, _ = _stage(width, height)
+    reach = rail() - 0.01 if height > width else 0.96
+    w = min(share, reach - 0.05)
+    return sw * 0.05, sw * w
+
+
+def pixel_movecard(name: str = "SQUAT", kind: str = "LEGS", stats: list | None = None, note: str = "",
+                   palette: str = "fire", size: int = 56, y: float | None = None, duration: float = 3.5,
+                   width: int = 1080, height: int = 1920):
+    """A lift shown as a move card: its name with a type tag, then its numbers row by row
+    (stats: [[label, value], ...], e.g. weight, sets x reps, RPE) and a one-line note.
+    Steps in from the left; sits in the pop-up slot."""
+    stats = stats if stats is not None else [["WEIGHT", "260 KG"], ["SETS", "3 x 3"], ["RPE", "8"]]
+    if not name.strip():
+        raise EditError("pixel_movecard needs a name")
+    if any(not isinstance(r, (list, tuple)) or len(r) != 2 for r in stats):
+        raise EditError("each stat is [label, value]")
+    y = _popup_y(width, height) if y is None else y
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.78)
+    rows = "".join(f"<div class='r' style='animation-delay:{0.35 + 0.18 * i:.2f}s'><span>{escape(str(a).upper())}</span>"
+                   f"<span class='v'>{escape(str(b))}</span></div>" for i, (a, b) in enumerate(stats))
+    nt = f"<div class='nt' style='animation-delay:{0.35 + 0.18 * len(stats):.2f}s'>{escape(note)}</div>" if note else ""
+    css = (_faces() + _box_css(".mc", p, u) +
+           f".mc{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2 * u:.0f}px {3 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           "animation:si .3s steps(6) both}@keyframes si{from{transform:translate(-130%,-50%)}to{transform:translateY(-50%)}}"
+           f".hd{{display:flex;justify-content:space-between;align-items:center;border-bottom:{u:.0f}px solid {p['frame2']};"
+           f"padding-bottom:{u:.0f}px;margin-bottom:{u:.0f}px;font-size:{size * 1.15:.0f}px}}"
+           f".tg{{font-family:{PRESS};font-size:{size * 0.42:.0f}px;color:#f8f8f8;background:{p['accent']};"
+           f"padding:{u * 0.8:.0f}px {1.4 * u:.0f}px;text-shadow:none}}"
+           ".r,.nt{display:flex;justify-content:space-between;line-height:1.45;animation:ri .01s steps(1) both}"
+           f".v{{color:{p['accent']}}}.nt{{font-size:{size * 0.8:.0f}px;font-weight:500;margin-top:{u * 0.6:.0f}px}}"
+           "@keyframes ri{from{visibility:hidden}to{visibility:visible}}")
+    body = (f"<div class='mc'><div class='hd'><span>{escape(name.upper())}</span><span class='tg'>{escape(kind.upper())}</span>"
+            f"</div>{rows}{nt}</div>")
+    return _page(body, css, width, height), float(duration)
+
+
+def pixel_checklist(items: list[str] | None = None, ticks: list[float] | None = None, title: str = "",
+                    palette: str = "fire", size: int = 54, y: float | None = None, duration: float | None = None,
+                    width: int = 1080, height: int = 1920):
+    """A checklist window: each item gets a pixel tick at its time in `ticks` (default one every
+    0.6 s from 0.6 s). title adds a header. For form cues, a warm-up, a meet-day list."""
+    items = items or ["BRACE", "BAR OVER MIDFOOT", "PUSH THE FLOOR"]
+    if not items:
+        raise EditError("pixel_checklist needs items")
+    ticks = [float(t) for t in ticks] if ticks else [0.6 + 0.6 * i for i in range(len(items))]
+    if len(ticks) != len(items):
+        raise EditError("give one tick time per item")
+    y = _popup_y(width, height) if y is None else y
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.78)
+    check = sprite_svg("check", size * 0.13)
+    rows = "".join(f"<div class='r'><span class='bx'><span class='ck' style='animation-delay:{t:.2f}s'>{check}</span></span>"
+                   f"<span>{escape(it)}</span></div>" for it, t in zip(items, ticks))
+    hd = f"<div class='hd'>{escape(title)}</div>" if title else ""
+    css = (_faces() + _box_css(".cl", p, u) +
+           f".cl{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2 * u:.0f}px {3 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           "animation:bi .12s steps(2) both}@keyframes bi{from{opacity:0}to{opacity:1}}"
+           f".hd{{font-size:{size * 1.1:.0f}px;margin-bottom:{u:.0f}px;color:{p['accent']}}}"
+           f".r{{display:flex;align-items:center;gap:{2 * u:.0f}px;line-height:1.5}}"
+           f".bx{{flex:none;width:{size * 0.8:.0f}px;height:{size * 0.8:.0f}px;border:{u * 0.8:.0f}px solid {p['text']};"
+           f"box-sizing:border-box;position:relative;background:#fff}}"
+           f".ck{{position:absolute;left:-{u * 0.2:.0f}px;bottom:-{u * 0.2:.0f}px;animation:ck .2s steps(3) both}}"
+           ".ck svg{display:block}@keyframes ck{from{transform:scale(0)}60%{transform:scale(1.4)}to{transform:scale(1)}}")
+    end = duration if duration is not None else max(ticks) + 1.2
+    return _page(f"<div class='cl'>{hd}{rows}</div>", css, width, height), float(end)
+
+
+def pixel_counter(label: str = "REPS", start: int = 0, end: int = 5, times: list[float] | None = None,
+                  at: float = 0.5, step: float = 0.8, total: int | None = None, pips: bool = True,
+                  palette: str = "fire", size: int = 52, x: float = 0.05, y: float | None = None,
+                  duration: float | None = None, width: int = 1080, height: int = 1920):
+    """A rep tally (or any count) in a small window at the top: "REPS 3/5" with a row of pips
+    filling. The count goes up at each time in `times` (put them on the lockouts), or every
+    `step` seconds from `at`. total shows "/N" (default: end). Sits in the tracker slot."""
+    if end <= start:
+        raise EditError("end must be above start")
+    n = end - start
+    times = [float(t) for t in times] if times else [at + step * i for i in range(n)]
+    if len(times) != n:
+        raise EditError(f"give {n} times, one per count")
+    total = end if total is None else total
+    if y is None:
+        from .placement import SLOTS
+        y = SLOTS["tracker"].y[0] if height > width else 0.06
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    pip_row = ("<div class='pp'>" + "".join(f"<i data-k='{k}'></i>" for k in range(1, total + 1)) + "</div>"
+               if pips and 0 < total <= 12 else "")
+    css = (_faces() + _box_css(".ct", p, u) +
+           f".ct{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%;box-sizing:border-box;padding:{1.6 * u:.0f}px {2.6 * u:.0f}px;"
+           f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:dn .25s steps(5) both}}"
+           "@keyframes dn{from{transform:translateY(-140%)}to{transform:none}}"
+           f"#n{{color:{p['accent']};display:inline-block}}.pp{{display:flex;gap:{u * 0.8:.0f}px;margin-top:{u * 0.6:.0f}px}}"
+           f".pp i{{width:{size * 0.38:.0f}px;height:{size * 0.38:.0f}px;background:{p['shadow']};border:{u * 0.5:.0f}px solid {p['text']}}}"
+           f".pp i.on{{background:{p['accent']}}}")
+    js = (f"const T={json.dumps(times)},S={start},N=document.getElementById('n'),P=document.querySelectorAll('.pp i');"
+          "window.seek=t=>{let c=S;let last=-9;for(const x of T)if(t>=x){c++;last=x;}N.textContent=c;"
+          "N.style.transform=(t-last<0.12)?'scale(1.35)':'none';"
+          "P.forEach(p=>p.className=(+p.dataset.k<=c)?'on':'');};window.seek(0);")
+    body = (f"<div class='ct'><div>{escape(label.upper())} <span id='n'>{start}</span>/{total}</div>{pip_row}</div>")
+    end_t = duration if duration is not None else max(times) + 1.0
+    return _page(body, css, width, height, js), float(end_t)
+
+
+def pixel_bag(items: list | None = None, title: str = "BAG", moves: list[float] | None = None, line: str = "",
+              palette: str = "fire", size: int = 54, duration: float = 4.0, width: int = 1080, height: int = 1920):
+    """An item bag window: a pocket name on top and the items with amounts (items: [[name, amount], ...]),
+    the cursor moving down at each time in `moves`. For macros, a meal, a supplement stack, gym-bag
+    essentials. line adds his own words in the text box below (an end card: "Full plan in my bio")."""
+    items = items if items is not None else [["PROTEIN", "220 G"], ["CARBS", "380 G"], ["FAT", "80 G"], ["WATER", "4 L"]]
+    if not items or any(not isinstance(r, (list, tuple)) or len(r) != 2 for r in items):
+        raise EditError("each item is [name, amount]")
+    moves = sorted(float(m) for m in (moves or []))
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.78)
+    y = _popup_y(width, height)
+    rows = "".join(f"<div class='bgi'><span class='bgc'>&#9654;</span><span class='bgn'>{escape(str(a).upper())}</span>"
+                   f"<span class='bgq'>{escape(str(b))}</span></div>" for a, b in items)
+    css = (_faces() + _box_css(".bgb", p, u) + _box_css(".bgt", p, u) +
+           f".bgw{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:si .3s steps(6) both}}"
+           "@keyframes si{from{transform:translate(0,40%);opacity:0}to{transform:translateY(-50%);opacity:1}}"
+           f".bgt{{display:inline-block;padding:{u:.0f}px {3 * u:.0f}px;margin-bottom:{2 * u:.0f}px;font-size:{size * 0.95:.0f}px;"
+           f"background:{p['frame']};color:#f8f8f8;text-shadow:{u * 0.6:.1f}px {u * 0.6:.1f}px 0 {p['dark']}}}"
+           f".bgb{{box-sizing:border-box;padding:{2 * u:.0f}px {2.6 * u:.0f}px}}"
+           ".bgi{display:flex;align-items:baseline;line-height:1.5}.bgn{flex:1}"
+           f".bgq{{color:{p['accent']}}}.bgc{{visibility:hidden;width:{size * 0.9:.0f}px;font-size:.75em}}")
+    js = (f"const M={json.dumps(moves)};const its=document.querySelectorAll('.bgi');"
+          "const old=window.seek;window.seek=t=>{if(old)old(t);let k=0;for(const m of M)if(t>=m)k++;k=Math.min(k,its.length-1);"
+          "its.forEach((o,i)=>o.querySelector('.bgc').style.visibility=i===k?'visible':'hidden');};window.seek(0);")
+    body = f"<div class='bgw'><div class='bgt'>{escape(title.upper())}</div><div class='bgb'>{rows}</div></div>"
+    if not line.strip():
+        return _page(body, css, width, height, js), float(duration)
+    dlg, _d = pixel_dialogue(line, palette=palette, size=size + 6, at=0.5, hold=30, width=width, height=height)
+    html = dlg.replace("</style>", css + "</style>", 1).replace("<div class='bx'>", body + "<div class='bx'>", 1)
+    return html.replace("</body>", f"<script>{js}</script></body>", 1), float(duration)
+
+
+def pixel_trainer_card(name: str = "MICHAEL", title: str = "POWERLIFTER", rows: list | None = None,
+                       badges: int = 8, earned: int = 3, badge_colours: list[str] | None = None,
+                       palette: str = "sea", size: int = 50, duration: float = 4.0,
+                       width: int = 1080, height: int = 1920):
+    """A profile card for an intro: our own pixel lifter on the left, his name, a title and his
+    numbers on the right (rows: [[label, value], ...]), and a row of badges (`earned` of `badges`
+    in colour, the rest greyed). Flips in like a card turned over."""
+    rows = rows if rows is not None else [["TOTAL", "742 KG"], ["DOTS", "516"], ["MEETS", "12"]]
+    if any(not isinstance(r, (list, tuple)) or len(r) != 2 for r in rows):
+        raise EditError("each row is [label, value]")
+    if not 0 <= earned <= badges <= 12:
+        raise EditError("badges is up to 12, and earned between 0 and badges")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.84)
+    y = _popup_y(width, height)
+    colours = badge_colours or ["gold", "red", "blue", "green", "purple", "bronze"]
+    bad = "".join(badge_svg(size * 0.085, colours[i % len(colours)] if i < earned else "grey") for i in range(badges))
+    info = "".join(f"<div class='r'><span>{escape(str(a).upper())}</span><span class='v'>{escape(str(b))}</span></div>"
+                   for a, b in rows)
+    css = (_faces() + _box_css(".tc", p, u) +
+           f".tc{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;"
+           f"padding:{2.4 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           "animation:fl .45s steps(6) both}"
+           "@keyframes fl{from{transform:translateY(-50%) scaleX(0)}to{transform:translateY(-50%) scaleX(1)}}"
+           f".tp{{display:flex;justify-content:space-between;font-size:{size * 0.62:.0f}px;font-family:{PRESS};"
+           f"color:{p['frame']};margin-bottom:{2 * u:.0f}px;padding-bottom:{1.4 * u:.0f}px;border-bottom:{u * 0.7:.0f}px solid {p['frame2']}}}"
+           f".md{{display:flex;gap:{3 * u:.0f}px;align-items:center}}"
+           f".av{{flex:none;background:{p['frame2']};padding:{1.4 * u:.0f}px;border:{u * 0.7:.0f}px solid {p['frame']}}}"
+           f".av svg{{display:block}}.in{{flex:1}}.nm{{font-size:{size * 1.3:.0f}px;line-height:1.2}}"
+           f".r{{display:flex;justify-content:space-between;line-height:1.4}}.v{{color:{p['accent']}}}"
+           f".bd{{display:flex;flex-wrap:wrap;gap:{u:.0f}px;margin-top:{2.4 * u:.0f}px;padding-top:{1.6 * u:.0f}px;"
+           f"border-top:{u * 0.7:.0f}px solid {p['frame2']}}}.bd svg{{display:block}}")
+    body = (f"<div class='tc'><div class='tp'><span>{escape(title.upper())}</span><span>ID CARD</span></div>"
+            f"<div class='md'><div class='av'>{sprite_svg('lifter', size * 0.26)}</div>"
+            f"<div class='in'><div class='nm'>{escape(name.upper())}</div>{info}</div></div>"
+            f"<div class='bd'>{bad}</div></div>")
+    return _page(body, css, width, height), float(duration)
+
+
+def pixel_badge(name: str = "SQUAT", colour: str = "gold", line: str | None = None, palette: str = "fire",
+                scale: float = 22, at: float = 0.2, duration: float = 3.5, width: int = 1080, height: int = 1920):
+    """A badge award: our own pixel badge spins in, sparkles around it, then a line in a box
+    under it (by default "<NAME> BADGE"). For a milestone: first 600 total, 100 days of training."""
+    if not name.strip():
+        raise EditError("pixel_badge needs a name")
+    line = f"{name.upper()} BADGE" if line is None else line
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = 6.0
+    y = 0.36 if height > width else 0.40
+    spark = sprite_svg("sparkle", scale * 0.5)
+    sparks = "".join(f"<div class='sk' style='left:{dx}%;top:{dy}%;animation-delay:{at + 0.55 + 0.15 * i:.2f}s'>{spark}</div>"
+                     for i, (dx, dy) in enumerate([(-30, -10), (105, 5), (-15, 85), (95, 80)]))
+    css = (_faces() + _box_css(".ln", p, u) +
+           f".bw{{position:absolute;left:50%;top:{y * 100:.1f}%;transform:translate(-50%,-50%)}}"
+           f".bg{{animation:sp .6s steps(8) {at:.2f}s both}}.bg svg{{display:block}}"
+           "@keyframes sp{from{transform:scale(0) rotateY(0)}70%{transform:scale(1.15) rotateY(720deg)}to{transform:scale(1) rotateY(720deg)}}"
+           ".sk{position:absolute;opacity:0;animation:tw .9s steps(4) both}"
+           "@keyframes tw{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(.4)}}"
+           f".ln{{position:absolute;left:50%;top:calc({y * 100:.1f}% + {scale * 7.5:.0f}px);transform:translateX(-50%);white-space:nowrap;"
+           f"padding:{1.6 * u:.0f}px {3.4 * u:.0f}px;font-family:{PIXEL};font-size:60px;font-weight:700;"
+           f"animation:bi .15s steps(2) {at + 0.65:.2f}s both}}@keyframes bi{{from{{opacity:0}}to{{opacity:1}}}}")
+    body = f"<div class='bw'><div class='bg'>{badge_svg(scale, colour)}</div>{sparks}</div>"
+    if line.strip():
+        body += f"<div class='ln'>{escape(line)}</div>"
+    return _page(body, css, width, height), float(max(duration, at + 1.6))
 
 
 def pixel_sprite(sprite: str = "ball", x: float = 0.5, y: float = 0.5, scale: float = 12, motion: str = "pop",

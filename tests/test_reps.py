@@ -209,3 +209,37 @@ def test_reps_and_rep_check_from_the_command_line(tmp_path, monkeypatch, capsys)
     with pytest.raises(SystemExit):
         main(["rep-check"])
     assert "cuts rep 1" in capsys.readouterr().out
+
+
+def test_dead_air_after_the_last_rep_is_listed_and_trimmed(tmp_path, monkeypatch, capsys):
+    # His three-gyms v3: piece two held the re-rack for a second after the second rep.
+    from stylebrain.cli import main
+    monkeypatch.chdir(tmp_path)
+    for name in ("a.mp4", "b.mp4"):
+        (tmp_path / name).write_bytes(b"")
+    reps.save({"video": "a.mp4", "reps": [{"start": 2.0, "turn": 3.0, "end": 4.0, "depth": 0.07},
+                                          {"start": 4.4, "turn": 5.4, "end": 6.4, "depth": 0.07}]}, tmp_path)
+    edit = EditList(fps=30.0, segments=(Segment("a.mp4", 30, 240), Segment("b.mp4", 0, 60)))   # a: 1.0s to 8.0s
+    found = reps.idle(edit, tmp_path)
+    assert [(n, a, b) for n, a, b, _ in found] == [(1, 172, 210)] and "runs 1.60s past" in found[0][3]
+    assert reps.idle(EditList(fps=30.0, segments=(Segment("a.mp4", 30, 200),)), tmp_path) == []   # 0.27s is a held lockout
+    reps.save({"video": "a.mp4", "unsure": True, "reps": [{"start": 2.0, "turn": 3.0, "end": 4.0, "depth": 0.01}]},
+              tmp_path / "x")
+    assert reps.idle(edit, tmp_path / "x") == []                 # never trims on times that were marked unsure
+    main(["new", "t", "--source", "a.mp4", "--fps", "30", "--frames", "300"])
+    main(["cut", "0", "1"])
+    capsys.readouterr()
+    main(["rep-check"])
+    out = capsys.readouterr().out
+    assert "dead air: piece 1 (a.mp4) runs 3.60s past" in out and "rep-trim" in out
+    main(["rep-trim"])
+    out = capsys.readouterr().out
+    assert "trimmed: piece 1" in out and "end 1 piece(s) at lockout" in out
+    from stylebrain.cli import _store
+    import argparse
+    after = _store(argparse.Namespace(project=None)).load()
+    assert after.duration == round(5.75 * 30)                    # 1.0s to 6.75s: both reps and a held lockout
+    main(["rep-check"])
+    assert "dead air" not in capsys.readouterr().out
+    main(["rep-trim"])
+    assert "Nothing to trim" in capsys.readouterr().out

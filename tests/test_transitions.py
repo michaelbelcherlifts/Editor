@@ -21,7 +21,7 @@ def test_blur_smears_a_sharp_edge_and_leaves_zero_alone():
     f = np.zeros((20, 40, 3), dtype=np.uint8)
     f[:, 30:] = 255  # off-centre, so the zoom smear moves it too
     assert (transitions.blur_frame(f, 0, "whip") == f).all()
-    for kind in transitions.KINDS:
+    for kind in ("whip", "zoom"):   # the pixel kind makes blocks, not a smear (test_arsenal covers it)
         b = transitions.blur_frame(f, 1.0, kind)
         mids = ((b > 30) & (b < 225)).sum()
         assert b.shape == f.shape and mids > 0, kind

@@ -12,6 +12,9 @@
   clip, with a headline in the top band.
 - hud_card: game-style stakes and payoff cards (mission, passed, failed) and a
   hazard-striped warning card for "don't let X see this" hooks.
+- weight_tag, dialogue: the "real moment in a commercial gym" look (Dylan Turner, @dt.1k):
+  the weight held in a yellow label at the top in both units, and each spoken line shown
+  in quotes as it is said.
 
 All draw on a transparent page and are stepped by the renderer. Counting numbers
 use `window.seek`, so they land on exact values on every frame.
@@ -255,7 +258,7 @@ def end_card(items: list[dict], title: str = "", duration: float = 4.0, accent: 
                     f"<div class='l'>{escape(str(it['label']))}</div></div>")
     cols = min(len(items), 2 if sw < sh else 4)
     want = 260 + 230 * -(-len(items) // cols)
-    top, h = keep_clear_box(sh, want, keep_clear)
+    top, h = keep_clear_box(sh, want, keep_clear, width_px=sw)
     hold = duration - 0.4
     css = (f".card{{position:absolute;left:50%;top:{top:.0f}px;min-height:{h:.0f}px;max-height:{h:.0f}px;"
            f"width:{min(sw * 0.86, 1500):.0f}px;transform:translateX(-50%);box-sizing:border-box;padding:40px 48px;"
@@ -503,3 +506,53 @@ def hud_card(text: str, kind: str = "mission", sub: str = "", duration: float = 
                       "@keyframes fade{from{opacity:0}to{opacity:1}}")
         body = f"{dim}<div class='h'><div class='t'>{escape(text)}</div>{sub_html}</div>"
     return _page(body, css, width, height), float(duration)
+
+
+LB_PER_KG = 2.20462
+
+
+def weight_tag(lbs: float | None = None, kg: float | None = None, duration: float = 5.0, y: float = 0.12,
+               size: int = 78, colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """The weight held in a label at the top, in both units ("365 LBS / 166 KG"). Give lbs or kg; the
+    other is worked out and rounded to a whole number."""
+    if (lbs is None) == (kg is None):
+        raise EditError("weight_tag needs lbs or kg, not both")
+    value = float(lbs if lbs is not None else kg)
+    if value <= 0:
+        raise EditError("weight_tag needs a weight above zero")
+    lb = round(value) if lbs is not None else round(value * LB_PER_KG)
+    k = round(value) if kg is not None else round(value / LB_PER_KG)
+    text = f"{lb} LBS / {k} KG"
+    css = (f".w{{position:absolute;left:0;right:0;top:{y * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           f"font-size:{size}px;font-weight:900;color:{colour};letter-spacing:.02em;"
+           f"-webkit-text-stroke:{max(3, size // 16)}px #000;paint-order:stroke fill;"
+           "text-shadow:0 6px 0 rgba(0,0,0,.5);animation:in .25s ease-out both}"
+           "@keyframes in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}")
+    return _page(f"<div class='w'>{escape(text)}</div>", css, width, height), float(duration)
+
+
+def dialogue(lines: list, duration: float | None = None, y: float = 0.40, size: int = 64,
+             colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """Spoken lines shown in quotes as they are said, one at a time. lines: [{text, at, end}] in seconds;
+    `end` defaults to the next line's start, or 1.6 s after the last. Sits above the caption band."""
+    if not lines:
+        raise EditError("dialogue needs at least one line")
+    rows = []
+    for i, ln in enumerate(lines):
+        if not isinstance(ln, dict) or not str(ln.get("text", "")).strip() or "at" not in ln:
+            raise EditError("each dialogue line needs text and at")
+        at = float(ln["at"])
+        nxt = float(lines[i + 1]["at"]) if i + 1 < len(lines) and isinstance(lines[i + 1], dict) and "at" in lines[i + 1] else at + 1.6
+        end = float(ln.get("end", nxt))
+        if at < 0 or end <= at or (rows and at < rows[-1][0]):
+            raise EditError("dialogue lines need rising start times, each ending after it starts")
+        rows.append((at, end, str(ln["text"]).strip().strip('"')))
+    top = min(y, CAPTION_BAND[0] - 0.12)
+    css = (f".q{{position:absolute;left:6%;right:6%;top:{top * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           f"font-size:{size}px;font-weight:900;line-height:1.05;color:{colour};text-transform:uppercase;"
+           f"-webkit-text-stroke:{max(3, size // 16)}px #000;paint-order:stroke fill;opacity:0}}"
+           "@keyframes on{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}"
+           "@keyframes off{from{opacity:1}to{opacity:0}}")
+    body = "".join(f"<div class='q' style='animation:on .12s ease-out {a:.3f}s forwards,off .1s linear {b:.3f}s forwards'>"
+                   f"&ldquo;{escape(t)}&rdquo;</div>" for a, b, t in rows)
+    return _page(body, css, width, height), float(duration if duration is not None else rows[-1][1] + 0.2)

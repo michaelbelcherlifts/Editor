@@ -154,8 +154,8 @@ def muscle_diagram(highlights: list, title: str = "", duration: float | None = N
         rows.append(f"<div class='row' style='animation-delay:{at:.3f}s'>"
                     f"<i style='background:{colour}'></i>{escape(h.get('label') or default_label)}</div>")
     card_w = 560 if len(views) == 1 else 860
-    _, sh, _ = _stage(width, height)
-    card_top, card_h = keep_clear_box(sh, 940, keep_clear)
+    sw, sh, _ = _stage(width, height)
+    card_top, card_h = keep_clear_box(sh, 940, keep_clear, width_px=sw)
     pos = "right:4%" if side == "right" else "left:4%"
     slide = 80 if side == "right" else -80
     css = (":root{--base:#8b8f98;--body:#c9ccd3}"
@@ -231,13 +231,14 @@ TEMPLATES = {
 }
 
 from .kinetic import (burst, clipper, counter, end_card, hud_card, kinetic_scatter, kinetic_type,  # noqa: E402
-                      mid_captions, plain_captions, spaced_title, title_bar)
+                      mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue)
 from .explainers import checklist, compare_chart, form_cue, lift_diagram, meet_lights, tempo_counter  # noqa: E402
 from .looks import big_title, house_captions, house_hook, notification  # noqa: E402
 
 TEMPLATES.update({
     "kinetic_type": kinetic_type, "kinetic_scatter": kinetic_scatter, "mid_captions": mid_captions, "title_bar": title_bar,
     "end_card": end_card, "counter": counter, "clipper": clipper, "hud_card": hud_card,
+    "weight_tag": weight_tag, "dialogue": dialogue,
     "lift_diagram": lift_diagram, "form_cue": form_cue, "tempo_counter": tempo_counter,
     "compare_chart": compare_chart, "checklist": checklist, "meet_lights": meet_lights,
     "spaced_title": spaced_title, "plain_captions": plain_captions, "burst": burst,
@@ -249,12 +250,16 @@ from .textfx import caption_style, text_fx, wipe  # noqa: E402
 
 TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
 
-from .pixel import (pixel_banner, pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu,  # noqa: E402
-                    pixel_sprite, pixel_transition)
+from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
+                    pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
+                    pixel_sprite, pixel_trainer_card, pixel_transition)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
-                  "pixel_emote": pixel_emote, "pixel_transition": pixel_transition})
+                  "pixel_emote": pixel_emote, "pixel_transition": pixel_transition,
+                  "pixel_movecard": pixel_movecard, "pixel_checklist": pixel_checklist,
+                  "pixel_counter": pixel_counter, "pixel_bag": pixel_bag,
+                  "pixel_trainer_card": pixel_trainer_card, "pixel_badge": pixel_badge})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:
