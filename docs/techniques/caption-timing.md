@@ -41,9 +41,15 @@ eye around each word.
   caption does not flicker off and on between quick lines, and a group is held
   at least 0.3 s unless the next one starts sooner
   (`looks.caption_windows`).
-- Not yet: moving a caption change that lands 1 or 2 frames off a picture cut
-  onto the cut. The caption template does not see the cuts; autopilot does,
-  so it belongs there.
+- New (round 4): caption changes sit on picture cuts. Autopilot's
+  `place_captions` moves a caption's in-time onto a cut when the speech starts
+  within half a second after it (with nothing said across the cut), and onto
+  the cut when the word starts 1 or 2 frames before it
+  (`autopilot.snap_to_cuts`). `house_captions` also takes `cuts`: a group
+  still showing at a cut ends on the cut instead of lingering half a second
+  over the next shot (once it has shown 0.3 s). A caption that changes a frame
+  or two off a cut reads as a mistake; on the cut it reads as part of the edit.
+  Speech that runs across a cut is left alone, so the words stay in sync.
 
 ## In the house pixel RPG look
 
