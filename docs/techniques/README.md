@@ -17,10 +17,11 @@ says plainly when a number comes from a guide or a single video.
 | [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
 | [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot |
 | [speed-ramps.md](speed-ramps.md) | slow and fast speeds, ramp shape (sharp in, gentle out), where the slow part lands, frame rate, motion blur | round 5, editing guides; ramp lengths not yet measured |
+| [cut-on-action.md](cut-on-action.md) | movement on each side of a cut: still cuts, cutting into or out of motion, lift montages vs skits | round 6, 4 Shorts measured |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
 
 Planned rounds: text animation timing; placement on Instagram Reels; ramp
-lengths measured on Shorts; match cuts and cut on action; retention edits (pattern
+lengths measured on Shorts; match cuts; retention edits (pattern
 interrupts, re-hooks) measured second by second; colour; Resolve techniques
 (Fusion, Fairlight, scripting); frame-by-frame breakdowns of each reference
 creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,

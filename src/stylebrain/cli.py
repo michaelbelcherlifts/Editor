@@ -551,6 +551,12 @@ def cmd_rep_trim(args) -> None:
     _save(store, edit, after, f"end {len(spare)} piece(s) at lockout")
 
 
+def cmd_cut_motion(args) -> None:
+    from . import cutflow
+    edit = _store(args).load()
+    print(cutflow.text(cutflow.motion_at_cuts(edit), edit.fps))
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -2266,6 +2272,7 @@ def main(argv: list[str] | None = None) -> None:
     add("placement-guide", cmd_placement_guide, "a transparent picture of the covered areas and slots to lay over the edit",
         plat, A("--out", default="exports/placement-guide.png"), A("--size", help="WIDTHxHEIGHT, default the edit's frame or 1080x1920"))
     add("placement-check", cmd_placement_check, "which overlays land under an app's buttons or on each other", plat)
+    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment")
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
         A("--piece", type=int, help="only this piece (number from rep-check)"),
