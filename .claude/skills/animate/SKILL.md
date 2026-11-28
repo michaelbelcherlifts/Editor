@@ -22,7 +22,10 @@ are `parody` entries, shown only with `--parody`, and used only when he asks.
 Explainers in the house look: `pixel_movecard` (a lift's numbers), `pixel_checklist` (ticked cues;
 set `ticks` to his words), `pixel_counter` (rep tally; set `times` to the lockouts from `reps`),
 `pixel_bag` (macros, a meal, or an end card with `line` as his call to action), `pixel_trainer_card`
-(intro) and `pixel_badge` (milestones). The footage itself: `stylebrain pixelate CLIP --out` makes a
+(intro) and `pixel_badge` (milestones). `pixel_talk` puts a real exchange in speech bubbles on each
+speaker's side (fill `lines` from the transcript), `pixel_nametag` says who is talking and
+`pixel_progress` shows where an episode sits in a series. `stylebrain shake CLIP --at HIT` jolts the
+picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
 blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
 
 ## The arsenal first

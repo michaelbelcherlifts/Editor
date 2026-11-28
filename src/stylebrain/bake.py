@@ -1,5 +1,5 @@
 """Effects baked into footage with ffmpeg, for things Resolve scripting cannot keyframe:
-punch-ins, speed changes and the pixelated picture of the house look."""
+punch-ins, speed changes, a screen shake on a hit and the pixelated picture of the house look."""
 
 from __future__ import annotations
 
@@ -74,5 +74,26 @@ def pixelate(src: str, out: str, start: float | None = None, end: float | None =
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf, "-map", "[v]"]
     if has_audio(src):
         cmd += ["-map", "0:a", "-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def shake(src: str, out: str, at: float, duration: float = 0.3, amount: float = 0.025) -> str:
+    """Shake the picture for `duration` seconds from `at` (a hit: a plate slam, a PR lockout), dying
+    away. amount is the largest jolt as a share of the frame's short side. The frame is zoomed in
+    just enough that the edges never show."""
+    if duration <= 0 or not 0 < amount <= 0.1:
+        raise EditError("shake needs a duration above 0 and an amount up to 0.1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    a = max(2, round(amount * min(w, h)))
+    k = f"between(t,{at},{at + duration})*(1-(t-{at})/{duration})"
+    x = f"{a}+{a}*{k}*sin(t*97)"
+    y = f"{a}+{a}*{k}*cos(t*83)"
+    vf = f"scale={w + 2 * a}:{h + 2 * a},crop={w}:{h}:'{x}':'{y}'"
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out

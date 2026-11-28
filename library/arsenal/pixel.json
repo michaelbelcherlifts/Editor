@@ -1773,5 +1773,165 @@
     ],
     "style": "pixel",
     "about": "A pixel badge spins in with sparkles and his line under it. Milestones: a total, a streak, a first meet."
+  },
+  {
+    "id": "px-talk",
+    "kind": "caption",
+    "name": "Dialogue bubbles",
+    "template": "pixel_talk",
+    "params": {
+      "lines": [
+        {
+          "who": "ME",
+          "text": "How many pull-ups can you do?",
+          "start": 0.2,
+          "end": 1.6
+        },
+        {
+          "who": "HIM",
+          "text": "Like five.",
+          "start": 1.9,
+          "end": 2.6
+        },
+        {
+          "who": "ME",
+          "text": "Do five right now and the shake is yours.",
+          "start": 2.9,
+          "end": 4.6
+        }
+      ]
+    },
+    "beats": [
+      "hook",
+      "joke",
+      "setup",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [
+      "mekluvin",
+      "dylan turner"
+    ],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.2
+      },
+      {
+        "tag": "blip",
+        "at": 1.9
+      },
+      {
+        "tag": "blip",
+        "at": 2.9
+      }
+    ],
+    "style": "pixel",
+    "about": "A real exchange with someone in the gym, each line in a bubble on the speaker's side, typed on from its first word. Their hits are stranger moments captioned as quoted dialogue, with fewer text changes than their flops. Fill lines from the transcript times."
+  },
+  {
+    "id": "px-talk-solo",
+    "kind": "caption",
+    "name": "Speech bubble line",
+    "template": "pixel_talk",
+    "params": {
+      "lines": [
+        {
+          "who": "ME",
+          "text": "Nobody warns you about week 3.",
+          "start": 0.1,
+          "end": 1.8
+        }
+      ]
+    },
+    "beats": [
+      "hook",
+      "joke"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "One of his lines as a speech bubble pointing at him: a hook or an aside, instead of the bottom text box."
+  },
+  {
+    "id": "px-nametag",
+    "kind": "graphic",
+    "name": "Name tag",
+    "template": "pixel_nametag",
+    "params": {
+      "name": "MICHAEL",
+      "title": "ARMY POWERLIFTER"
+    },
+    "beats": [
+      "setup",
+      "hook"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Who is talking: name box with a sprite and a title strip. Also for a guest or a coach."
+  },
+  {
+    "id": "px-series-progress",
+    "kind": "graphic",
+    "name": "Series progress bar",
+    "template": "pixel_progress",
+    "params": {
+      "label": "ROAD TO PLATFORM",
+      "step": 3,
+      "steps": 12,
+      "unit": "WEEK"
+    },
+    "beats": [
+      "setup",
+      "stakes",
+      "chapter"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "Where this episode sits in a running series; the new segment fills in. Road to platform, a 100-day run, a cut."
+  },
+  {
+    "id": "px-shake-hit",
+    "kind": "cut",
+    "name": "Screen shake on the hit",
+    "how": [
+      "stylebrain shake CLIP --out OUT.mp4 --at {at} --duration 0.3 (then `replace` the moment with it)",
+      "stylebrain sfx-place thud --at {at} (the sound's loudest moment lands on the frame)"
+    ],
+    "beats": [
+      "lift",
+      "payoff",
+      "joke"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The picture jolts on a plate slam or a lockout and settles in 0.3 s, with a thud on the same frame. Use once or twice a video."
   }
 ]
