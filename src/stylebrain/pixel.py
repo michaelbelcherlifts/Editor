@@ -160,8 +160,12 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
     u = max(3.0, size / 8)
     nums = side == "player" if show_numbers is None else show_numbers
     w = sw * 0.72
+    # The player box sits lower right; on a vertical frame it keeps its right edge left of the buttons.
+    right = sw * (1 - rail() + 0.01) if height > width else sw * 0.05
+    if side == "player":
+        w = min(w, sw - right - sw * 0.05)
     pos = (f"left:{sw * 0.05:.0f}px;top:{sh * 0.12:.0f}px" if side == "enemy"
-           else f"right:{sw * 0.05:.0f}px;top:{sh * 0.56:.0f}px")
+           else f"right:{right:.0f}px;top:{sh * 0.56:.0f}px")
     css = (_faces() + _box_css(".hd", p, u) +
            f".hd{{position:absolute;{pos};width:{w:.0f}px;box-sizing:border-box;padding:{1.8 * u:.0f}px {2.6 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:sl .35s steps(6) both}}"

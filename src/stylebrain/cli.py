@@ -301,6 +301,19 @@ def cmd_effect_list(args) -> None:
         print(f"{e['name']} ({e['template']})" + (f": {e['about']}" if e.get("about") else ""))
 
 
+def cmd_arsenal_check(args) -> None:
+    from . import arsenal
+    entries = [e for e in arsenal.load() if not args.style or args.style == "any" or (e.get("style") or "general") == args.style]
+    rows = arsenal.check(entries)
+    bad = [r for r in rows if r["problems"]]
+    for r in rows:
+        if r["problems"] or args.all:
+            where = (f"{r['box'][1] * 100:.0f} to {r['box'][3] * 100:.0f}% down, {r['box'][0] * 100:.0f} to "
+                     f"{r['box'][2] * 100:.0f}% across") if r["box"] else "nothing drawn"
+            print(f"{r['id']}: {where}" + "".join(f"\n    problem: {p}" for p in r["problems"]))
+    print(f"{len(rows)} graphics checked on a vertical frame; {len(bad)} land under an app's buttons or bars")
+
+
 def cmd_arsenal_plan(args) -> None:
     from . import arsenal
     rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
@@ -2152,6 +2165,9 @@ def main(argv: list[str] | None = None) -> None:
     add("effect-list", cmd_effect_list, "list saved effects")
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
+    add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
+        A("--style", default="pixel", help="pixel (default), general or any"), A("--all", action="store_true",
+        help="list every graphic's box, not only the problems"))
     add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
         A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
         A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),

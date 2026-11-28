@@ -321,7 +321,8 @@
    "entry": "glitch",
    "exit": "glitch_out",
    "look": "outline",
-   "size": 140
+   "size": 140,
+   "y": 0.38
   },
   "beats": [
    "turn",
@@ -349,7 +350,8 @@
    "accent": "#ffe14a",
    "color": "#ffe14a",
    "family": "heavy",
-   "size": 190
+   "size": 190,
+   "y": 0.36
   },
   "beats": [
    "number",
@@ -402,7 +404,7 @@
    "uppercase": false,
    "size": 76,
    "x": 0.06,
-   "y": 0.08,
+   "y": 0.14,
    "align": "left",
    "duration": 6
   },
@@ -552,7 +554,7 @@
    "uppercase": false,
    "size": 54,
    "x": 0.06,
-   "y": 0.84,
+   "y": 0.72,
    "align": "left",
    "duration": 3
   },
@@ -799,8 +801,9 @@
    "look": "pill",
    "box": "#ffffff",
    "color": "#111111",
-   "size": 76,
-   "y": 0.8
+   "size": 60,
+   "y": 0.7,
+   "x": 0.44
   },
   "beats": [
    "cta"
@@ -871,7 +874,8 @@
   "template": "spaced_title",
   "params": {
    "text": "discipline over motivation",
-   "size": 110
+   "size": 110,
+   "y": 0.38
   },
   "beats": [
    "title",
