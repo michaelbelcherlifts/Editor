@@ -64,8 +64,21 @@ Run `uv run stylebrain templates` for the list. Today:
 | `html` | Any hand-written animation file | `path`, `duration`, plus `{{placeholders}}` |
 
 Cards (`muscle_diagram`, `lift_diagram`, `end_card`, `compare_chart`) stay out of the
-running-caption band (70% to 92% down the frame) so they never cover captions. Pass
+running-caption band so they never cover captions: 70% to 92% down a landscape frame,
+56% to 80% down a vertical one (where they also stay below the apps' top bar). Pass
 `keep_clear` as another [top, bottom] band if captions sit elsewhere, or `null` to turn it off.
+
+## Where it goes on a vertical video
+
+Read `docs/techniques/placement.md`. `uv run stylebrain placement` prints the template:
+the safe box every app leaves clear (8% to 80% down, 6% to 94% across, and left of 86%
+below the middle, where the like and share buttons are) and a slot for each kind of
+text, measured from reference creators: hook 10 to 30% on frame 1, tracker or counter
+10 to 18%, callout 12 to 24%, pop-up 34 to 62% beside the face, captions 58 to 74%,
+the house text box 63 to 78%. Put a graphic in its slot (`y` on most templates).
+`build` and `export` print any overlay that lands under an app's buttons or on another
+overlay; `placement-check` lists every overlay's box, and `placement-guide` draws the
+template as a picture to lay over the edit in Resolve (switch that track off before export).
 
 Every graphic should serve a story beat (stakes, turn or payoff). Say which one when
 offering it.

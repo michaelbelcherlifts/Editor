@@ -26,6 +26,7 @@ from html import escape
 
 from .edl import EditError
 from .pagekit import _page, _stage, font_faces
+from .placement import dialogue_y, rail
 
 PIXEL = "'Pixelify Sans','Press Start 2P',monospace"
 PRESS = "'Press Start 2P','Pixelify Sans',monospace"
@@ -81,13 +82,17 @@ window.seek(0);
 
 
 def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fire", cps: float = 30.0,
-                   hold: float = 1.0, size: int = 66, y: float = 0.80, at: float = 0.2, arrow: bool = True,
+                   hold: float = 1.0, size: int = 66, y: float | None = None, at: float = 0.2, arrow: bool = True,
                    instant: bool = False, width: int = 1080, height: int = 1920):
     """The RPG text box at the bottom: text types on letter by letter, page after page, and the
     arrow blinks when a page is done. text is a string (pages split on a blank line or " | ")
     or a list of pages. speaker adds a name tab. cps is letters per second. instant puts the box
     and the whole first page on the very first frame (a hook has to read on frame 1); later pages type.
+    y is the box's centre; by default 0.705 on a vertical frame (the dialogue slot, clear of every
+    app's name and caption line, docs/techniques/placement.md) and 0.80 on a landscape one.
     """
+    if y is None:
+        y = dialogue_y(width, height)
     pages = text if isinstance(text, list) else [t for t in str(text).replace(" | ", "\n\n").split("\n\n")]
     pages = [p.strip() for p in pages if p.strip()]
     if not pages:
@@ -103,16 +108,17 @@ def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fir
         plan.append({"text": page, "start": round(-len(page) / cps - 0.1 if whole else t, 3), "cps": cps, "arrow": arrow})
         t += (0 if whole else len(page) / cps) + hold
     duration = t + 0.2
-    box_w = sw * 0.92
+    # On a vertical frame the box stops short of the like and share buttons on the right (placement.rail).
+    left_x, box_w = (sw * 0.05, sw * (rail() - 0.06)) if height > width else (sw * 0.04, sw * 0.92)
     lines_h = size * 1.35 * 2 + 4 * u
     name = (f"<div class='nm'>{escape(speaker)}</div>" if speaker else "")
     fade = "" if instant else "animation:bi .12s steps(2) both"
     css = (_faces() + _box_css(".bx", p, u) + _box_css(".nm", p, u * 0.8) +
-           f".bx{{position:absolute;left:{(sw - box_w) / 2:.0f}px;width:{box_w:.0f}px;top:{y * 100:.1f}%;"
+           f".bx{{position:absolute;left:{left_x:.0f}px;width:{box_w:.0f}px;top:{y * 100:.1f}%;"
            f"height:{lines_h:.0f}px;transform:translateY(-50%);box-sizing:border-box;padding:{2.2 * u:.0f}px {3 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;line-height:1.35;font-weight:500;"
            + fade + "}"
-           f".nm{{position:absolute;left:{(sw - box_w) / 2 + 2 * u:.0f}px;top:calc({y * 100:.1f}% - {lines_h / 2 + size * 1.25 + 3 * u:.0f}px);"
+           f".nm{{position:absolute;left:{left_x + 2 * u:.0f}px;top:calc({y * 100:.1f}% - {lines_h / 2 + size * 1.25 + 3 * u:.0f}px);"
            f"padding:{u:.0f}px {2.5 * u:.0f}px;font-family:{PIXEL};font-size:{size * 0.8:.0f}px;font-weight:700;"
            + fade + "}"
            f"#tx{{white-space:pre-wrap}}#ar{{position:absolute;right:{3 * u:.0f}px;bottom:{1.6 * u:.0f}px;"
@@ -207,12 +213,14 @@ def pixel_levelup(line: str = "NEW PR!", stats: list[dict] | None = None, palett
 
 
 def pixel_menu(options: list[str] | None = None, moves: list[float] | None = None, pick_at: float | None = None,
-               palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float = 0.80,
+               palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float | None = None,
                duration: float = 3.0, prompt: str = "", width: int = 1080, height: int = 1920):
     """A command menu with the arrow cursor: it moves to the next option at each time in `moves`,
     and the chosen option blinks at pick_at. prompt adds a box on the left ("What will
-    MICHAEL do?").
+    MICHAEL do?"). y is the menu's centre, by default the dialogue slot (see pixel_dialogue).
     """
+    if y is None:
+        y = dialogue_y(width, height)
     options = options or ["LIFT", "EAT", "SLEEP", "RUN"]
     if not options:
         raise EditError("pixel_menu needs options")
@@ -222,8 +230,9 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
     moves = sorted(float(m) for m in (moves or []))
     cells = "".join(f"<div class='op'><span class='cu'>&#9654;</span>{escape(o.upper())}</div>" for o in options)
     left_w = (x - 0.04) * sw
+    right_gap = sw * (1 - rail() + 0.01) if height > width else sw * 0.04   # clear of the buttons on a vertical frame
     css = (_faces() + _box_css(".mn", p, u) + _box_css(".pr", p, u) +
-           f".mn{{position:absolute;left:{x * sw:.0f}px;right:{sw * 0.04:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f".mn{{position:absolute;left:{x * sw:.0f}px;right:{right_gap:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;display:grid;grid-template-columns:repeat({columns},1fr);"
            f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
            f".pr{{position:absolute;left:{sw * 0.04:.0f}px;width:{left_w - sw * 0.04 - 2 * u:.0f}px;top:{y * 100:.1f}%;"

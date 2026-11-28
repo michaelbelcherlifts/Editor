@@ -255,7 +255,7 @@ def end_card(items: list[dict], title: str = "", duration: float = 4.0, accent: 
                     f"<div class='l'>{escape(str(it['label']))}</div></div>")
     cols = min(len(items), 2 if sw < sh else 4)
     want = 260 + 230 * -(-len(items) // cols)
-    top, h = keep_clear_box(sh, want, keep_clear)
+    top, h = keep_clear_box(sh, want, keep_clear, width_px=sw)
     hold = duration - 0.4
     css = (f".card{{position:absolute;left:50%;top:{top:.0f}px;min-height:{h:.0f}px;max-height:{h:.0f}px;"
            f"width:{min(sw * 0.86, 1500):.0f}px;transform:translateX(-50%);box-sizing:border-box;padding:40px 48px;"
