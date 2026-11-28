@@ -424,7 +424,15 @@ def _rep_problems(edit: EditList) -> list[str]:
 
 def cmd_reps(args) -> None:
     from . import reps
-    result = reps.measure(args.video, tuple(args.between) if args.between else None)
+    box = None
+    if args.box:
+        try:
+            box = tuple(float(x) for x in args.box.split(","))
+        except ValueError:
+            box = ()
+        if len(box) != 4:
+            raise EditError("--box is x0,y0,x1,y1 as shares of the frame, such as 0.2,0.25,0.95,0.5")
+    result = reps.measure(args.video, tuple(args.between) if args.between else None, box)
     saved = reps.save(result)
     if args.json:
         print(json.dumps(result, indent=2))
@@ -2039,7 +2047,8 @@ def main(argv: list[str] | None = None) -> None:
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
     add("reps", cmd_reps, "find where each rep of a lift starts and ends in a clip (a local script, no frames to read)",
         A("video"), A("--between", type=float, nargs=2, metavar=("START", "END"),
-                      help="roughly where the set is, in seconds; needed for a single rep"),
+                      help="roughly where the set is, in seconds; safest for a single rep"),
+        A("--box", metavar="x0,y0,x1,y1", help="where the bar is, as shares of the frame (left,top,right,bottom)"),
         A("--sheet", help="save the frame at each rep's start, far point and end to this image"),
         A("--json", action="store_true"))
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep")

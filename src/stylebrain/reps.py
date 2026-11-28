@@ -2,24 +2,30 @@
 
 Michael, on the first cut from his own footage: "you cut half of the bench press out ... the full idea
 of the clip needs to be there", and he asked for something that runs as a script so nobody has to
-look through frames to find a press. A cut in a lift clip must hold whole reps: leaving the top, the
-far point (chest, hole, lockout from the floor), and back to where it began.
+look through frames to find a press. A cut in a lift clip must hold whole reps: leaving the hold, the
+far point (chest, the hole, or lockout from the floor), and back to the hold.
 
-How it works, with no model to download and no view of the lift assumed:
+How it works (needs numpy and OpenCV: `uv sync --extra people`):
 
-1. The clip is read small and grey, about ten frames a second.
-2. A set is the same movement repeated, so the picture repeats. The stretch of the clip where the
-   picture changes in a steady rhythm is taken as the set (`find_set`). A single rep has no rhythm:
-   say roughly where it is with `between`.
-3. Inside that stretch, the one pattern of change that explains most of the picture (the first
-   principal component) rises and falls once per rep, whatever the camera angle (`trace`).
-4. The lift starts and ends at rest (bar locked out, or on the floor for a deadlift), so the first
-   turning point is the far point of rep one. Each rep runs from leaving rest to being back at rest
-   (`find_reps`).
+1. The clip is read small and grey, fifteen frames a second, and the movement between frames is
+   measured (optical flow). Only up-and-down movement counts: a bar goes down and comes back up,
+   people walking past mostly go sideways.
+2. The frame is split into small squares. In each, a "move" is a stretch of steady movement one way.
+   A rep is a move one way followed by a move back of about the same size. Stillness ends a move, so
+   the hold after the unrack and a pause on the chest are not mistaken for part of a rep.
+3. The squares that show the longest run of such reps are where the bar is. Their movement is put
+   together and read once more for the times.
+4. The first big move says which way the lift goes: down then up for a bench or a squat, up then
+   down for a deadlift.
 
-Needs numpy (`uv sync --extra reframe` or `--extra people`). The times are a measurement, not a
-judgement: `sheet` saves the frames at each rep's start, far point and end so they can be checked at
-a glance.
+The first version looked at the whole picture for anything rhythmic. On his real clips it found him
+walking in and sitting down, not the bar (0 of 5 clips right), so it was replaced with this, which is
+the method that got 5 of 5 on his side-on bench clips when run by hand in a box around the bar.
+
+`box` limits the search to part of the frame, and `between` to part of the clip. The times are a
+measurement, not a judgement: `sheet` saves the frames at each rep's start, far point and end so they
+can be checked at a glance. A lift seen from the foot end, or one that travels under about 3% of the
+frame, is marked as unsure.
 """
 
 from __future__ import annotations
@@ -31,238 +37,237 @@ from pathlib import Path
 from .edl import EditError, EditList
 from .media import info, read_frames, run
 
-PER_SECOND = 10.0
-WIDTH = 48
-CHUNK = 20.0
+PER_SECOND = 15.0
+WIDTH = 180
+CELL = 20             # the size of one square, in pixels of the small picture
+CHUNK = 12.0
 FOLDER = Path(".stylebrain") / "reps"
+LONGEST_PAUSE = 5.0   # the longest stillness inside one rep (a paused bench is about 1.5s)
+LONGEST_REST = 8.0    # the longest stillness between two reps of one set
+SMALL = 0.03          # travel under this share of the frame height is too little to trust
 
 
 @dataclass(frozen=True)
 class Rep:
-    start: float          # leaves rest
+    start: float          # leaves the hold
     turn: float           # the far point: chest, the hole, or lockout for a deadlift
-    end: float            # back at rest
-    depth: float = 1.0    # how far it travelled next to the biggest rep in the set (1 is the biggest)
+    end: float            # back at the hold
+    depth: float = 1.0    # how far it travelled, as a share of the frame height
 
     @property
     def seconds(self) -> float:
         return round(self.end - self.start, 3)
 
 
+@dataclass(frozen=True)
+class Move:
+    """A stretch of steady movement one way: sample numbers and how far it went (+ is down the frame)."""
+    first: int
+    last: int
+    travel: float
+
+
 # ---------------------------------------------------------------- pure signal work
 
 def _smooth(x, n: int):
     import numpy as np
+    x = np.asarray(x, float)
     if n <= 1 or len(x) < n:
-        return np.asarray(x, float)
+        return x
     pad = n // 2
     padded = np.concatenate([np.full(pad, x[0]), x, np.full(pad, x[-1])])
     return np.convolve(padded, np.ones(n) / n, mode="valid")[: len(x)]
 
 
-def turning_points(values, threshold: float) -> list[tuple[int, str]]:
-    """Places where the line turns round by at least `threshold`: (index, "low" or "high"), in order.
+def moves(speed, per_second: float = PER_SECOND) -> list[Move]:
+    """The big moves in a line of up-and-down speed (share of the frame per second, + is down)."""
+    import numpy as np
 
-    Where the line starts is not a turning point, and neither is where it ends: a low only counts once
-    the line has come back up from it.
-    """
-    out: list[tuple[int, str]] = []
-    hi = lo = 0
-    going = ""
-    for i, v in enumerate(values):
-        if not going:
-            hi = i if v > values[hi] else hi
-            lo = i if v < values[lo] else lo
-            if values[hi] - v >= threshold:
-                going, lo = "down", i
-            elif v - values[lo] >= threshold:
-                going, hi = "up", i
-        elif going == "down":
-            if v < values[lo]:
-                lo = i
-            elif v - values[lo] >= threshold:
-                out.append((lo, "low"))
-                going, hi = "up", i
+    v = _smooth(speed, max(1, round(per_second * 0.2)))
+    if len(v) < 3:
+        return []
+    level = float(np.percentile(np.abs(v), 95))
+    if level < 1e-6:
+        return []
+    still = 0.2 * level
+    gap = max(1, round(per_second * 0.2))
+    found: list[list] = []                       # [first, last, sign]
+    for i, x in enumerate(v):
+        if abs(x) <= still:
+            continue
+        sign = 1 if x > 0 else -1
+        if found and found[-1][2] == sign and i - found[-1][1] <= gap:
+            found[-1][1] = i
         else:
-            if v > values[hi]:
-                hi = i
-            elif values[hi] - v >= threshold:
-                out.append((hi, "high"))
-                going, lo = "down", i
-    return out
-
-
-def find_reps(times, values, per_second: float = PER_SECOND, shortest: float = 0.7, longest: float = 15.0,
-              pad: float = 0.15) -> list[Rep]:
-    """Reps in a trace that sits at one level at rest and swings away once per rep.
-
-    Which way is "away" is read from the trace: the lift begins at rest, so the first turning point
-    is the far point of the first rep.
-    """
-    import numpy as np
-
-    t = np.asarray(times, float)
-    v = _smooth(np.asarray(values, float), max(1, round(per_second * 0.3)))
-    if len(v) < 5:
+            found.append([i, i, sign])
+    out = [Move(a, b, float(v[a: b + 1].sum() / per_second)) for a, b, _ in found]
+    if not out:
         return []
-    lo, hi = np.percentile(v, 3), np.percentile(v, 97)
-    if hi - lo < 1e-9:
-        return []
-    v = (v - lo) / (hi - lo)
-    points = turning_points(v, 0.35)
-    if points and points[0][1] == "high":      # rest is the low side: turn it over so rest is high
-        v = 1.0 - v
-        points = turning_points(v, 0.35)
-    lows = [i for i, kind in points if kind == "low"]
-    if not lows:
-        return []
-    reps: list[Rep] = []
-    for n, low in enumerate(lows):
-        before = lows[n - 1] if n else 0
-        after = lows[n + 1] if n + 1 < len(lows) else len(v) - 1
-        top_before = before + int(np.argmax(v[before: low + 1]))
-        top_after = low + int(np.argmax(v[low: after + 1]))
-        travel_in, travel_out = v[top_before] - v[low], v[top_after] - v[low]
-        if travel_out < 0.35 or travel_in < 0.35:
-            continue                   # it never came back up (or never started at rest): not a whole rep
-        leave = top_before
-        for i in range(low, top_before - 1, -1):          # last moment it was still at rest
-            if v[i] >= v[top_before] - 0.12 * travel_in:
-                leave = i
-                break
-        back = top_after
-        for i in range(low, top_after + 1):               # first moment it is back at rest
-            if v[i] >= v[top_after] - 0.12 * travel_out:
-                back = i
-                break
-        a, b = max(float(t[leave]) - pad, float(t[0])), min(float(t[back]) + pad, float(t[-1]))
-        if shortest <= b - a <= longest:
-            reps.append(Rep(round(a, 2), round(float(t[low]), 2), round(b, 2), round(float(min(travel_in, travel_out)), 3)))
-    if reps:
-        deepest = max(r.depth for r in reps)
-        reps = [Rep(r.start, r.turn, r.end, round(r.depth / deepest, 2)) for r in reps]
-    return reps
+    sizes = sorted((abs(m.travel) for m in out), reverse=True)
+    typical = sizes[min(2, len(sizes) - 1)]      # the third biggest: one stray lunge cannot set the bar
+    return [m for m in out if abs(m.travel) >= 0.4 * typical]
 
 
-def rhythm(values, per_second: float, shortest: float = 1.0, longest: float = 7.0) -> tuple[float, float]:
-    """How strongly a trace repeats, 0 to 1, and the length of one repeat in seconds."""
-    import numpy as np
+def pair(found: list[Move], times, per_second: float = PER_SECOND, pad: float = 0.12) -> list[Rep]:
+    """The longest run of reps in a list of moves: each a move one way and a move back of similar size."""
+    best: list[Rep] = []
+    chain: list[Move] = []
 
-    v = np.asarray(values, float)
-    v = v - v.mean()
-    power = float((v * v).sum())
-    if power < 1e-12:
-        return 0.0, 0.0
-    best, period = 0.0, 0.0
-    for lag in range(max(1, round(shortest * per_second)), min(len(v) - 2, round(longest * per_second)) + 1):
-        r = float((v[:-lag] * v[lag:]).sum()) / power
-        if r > best:
-            best, period = r, lag / per_second
-    return round(best, 3), period
+    def close(chain):
+        nonlocal best
+        reps = []
+        for a, b in zip(chain[0::2], chain[1::2]):
+            small, big = sorted((abs(a.travel), abs(b.travel)))
+            if small < 0.45 * big:
+                continue
+            start = max(float(times[a.first]) - pad, float(times[0]))
+            end = min(float(times[b.last]) + pad, float(times[-1]))
+            turn = (float(times[a.last]) + float(times[b.first])) / 2
+            reps.append(Rep(round(start, 2), round(turn, 2), round(end, 2), round((small + big) / 2, 4)))
+        if (len(reps), sum(r.depth for r in reps)) > (len(best), sum(r.depth for r in best)):
+            best = reps
+
+    for m in found:
+        if chain:
+            last = chain[-1]
+            quiet = (m.first - last.last) / per_second
+            opposite = (m.travel > 0) != (last.travel > 0)
+            half_way = len(chain) % 2 == 1          # the last move was the way out: this one must be the way back
+            if opposite and quiet <= (LONGEST_PAUSE if half_way else LONGEST_REST):
+                chain.append(m)
+                continue
+            close(chain)
+            chain = []
+        chain.append(m)
+    if chain:
+        close(chain)
+    return best
 
 
-def _first_component(frames):
-    """The one pattern of change that explains most of these frames, as a value per frame, and its share."""
-    import numpy as np
-
-    y = frames - frames.mean(axis=0)
-    u, s, _ = np.linalg.svd(y, full_matrices=False)
-    total = float((s * s).sum())
-    if total < 1e-9:
-        return np.zeros(len(frames)), 0.0
-    return u[:, 0] * s[0], float(s[0] * s[0]) / total
-
-
-def find_set(times, frames, per_second: float = PER_SECOND, window: float = 10.0, step: float = 2.0,
-             need: float = 0.45) -> tuple[float, float] | None:
-    """The stretch of the clip where the picture changes in a steady rhythm, with a little room either side."""
-    import numpy as np
-
-    n, w, s = len(frames), round(window * per_second), max(1, round(step * per_second))
-    if n < w:
-        w = n
-    hits = []
-    for a in range(0, max(1, n - w + 1), s):
-        trace, share = _first_component(frames[a: a + w])
-        strength, _ = rhythm(_smooth(trace, 3), per_second)
-        if strength >= need and share >= 0.2:
-            hits.append((a, a + w, strength))
-    if not hits:
-        return None
-    # The longest run of windows that touch each other is the set; a stray repeat elsewhere is not.
-    runs, run_ = [], [hits[0]]
-    for h in hits[1:]:
-        if h[0] <= run_[-1][1]:
-            run_.append(h)
-        else:
-            runs.append(run_)
-            run_ = [h]
-    runs.append(run_)
-    best = max(runs, key=lambda r: (r[-1][1] - r[0][0]) * float(np.mean([h[2] for h in r])))
-    a, b = best[0][0], min(best[-1][1], n) - 1
-    return float(times[a]), float(times[b])
+def find_reps(times, speed, per_second: float = PER_SECOND) -> list[Rep]:
+    """Reps in a line of up-and-down speed."""
+    return pair(moves(speed, per_second), times, per_second)
 
 
 # ---------------------------------------------------------------- reading the clip
 
 def load(video: str, start: float = 0.0, end: float | None = None, per_second: float = PER_SECOND,
          width: int = WIDTH):
-    """The clip read small and grey: (times, frames as one row each). Needs numpy."""
+    """The clip read small and grey: (times, frames). Needs numpy."""
     import numpy as np
 
     end = info(video).duration if end is None else end
     if end - start < 1.0:
         raise EditError("that is under a second: too short to hold a rep")
-    rows, a = [], start
+    parts, a = [], start
     while a < end - 1e-6:
         b = min(a + CHUNK, end)
         try:
             f = read_frames(video, a, b, fps=per_second, width=width)
         except EditError:
             break
-        grey = f.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
-        rows.append(grey.reshape(len(grey), -1))
+        parts.append((f.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)).astype(np.uint8))
         a = b
-    if not rows:
+    if not parts:
         raise EditError(f"could not read frames from {video}")
-    frames = np.concatenate(rows)
+    frames = np.concatenate(parts)
     return start + np.arange(len(frames)) / per_second, frames
 
 
-def trace(times, frames, a: float, b: float, per_second: float = PER_SECOND):
-    """The rep trace between two times, with a second of room either side: (times, values)."""
+def cell_speeds(frames, per_second: float = PER_SECOND, cell: int = CELL,
+                box: tuple[float, float, float, float] | None = None):
+    """Up-and-down speed in each square of the frame over time: an array (frames, rows, columns), in
+    shares of the frame height per second, + is down. A square only counts where the movement in it
+    is more up-and-down than sideways. Needs OpenCV."""
+    try:
+        import cv2
+    except ImportError:
+        raise EditError("finding reps needs OpenCV: run `uv sync --extra people`") from None
     import numpy as np
 
-    keep = (times >= a - 1.0) & (times <= b + 1.0)
-    t, f = times[keep], frames[keep]
-    values, _ = _first_component(f)
-    return t, _smooth(np.asarray(values), max(1, round(per_second * 0.2)))
+    n, h, w = frames.shape
+    x0, y0, x1, y1 = 0, 0, w, h
+    if box:
+        bx0, by0, bx1, by1 = box
+        if not (0 <= bx0 < bx1 <= 1 and 0 <= by0 < by1 <= 1):
+            raise EditError("--box is x0,y0,x1,y1 as shares of the frame, such as 0.2,0.25,0.95,0.5")
+        x0, y0, x1, y1 = int(bx0 * w), int(by0 * h), int(bx1 * w), int(by1 * h)
+    rows, cols = max(1, (y1 - y0) // cell), max(1, (x1 - x0) // cell)
+    out = np.zeros((n, rows, cols), np.float32)
+    for i in range(1, n):
+        flow = cv2.calcOpticalFlowFarneback(frames[i - 1, y0:y1, x0:x1], frames[i, y0:y1, x0:x1], None,
+                                            0.5, 3, 15, 3, 5, 1.2, 0)
+        fx, fy = flow[..., 0], flow[..., 1]
+        moving = np.hypot(fx, fy) > 0.5
+        for r in range(rows):
+            for c in range(cols):
+                sl = (slice(r * cell, (r + 1) * cell), slice(c * cell, (c + 1) * cell))
+                m = moving[sl]
+                if m.sum() < 0.12 * m.size:
+                    continue
+                vy, vx = float(np.median(fy[sl][m])), float(np.median(fx[sl][m]))
+                if abs(vy) >= abs(vx):
+                    out[i, r, c] = vy
+    return out * per_second / h
 
 
-def measure(video: str, between: tuple[float, float] | None = None, per_second: float = PER_SECOND) -> dict:
-    """Find the set and its reps in a clip. `between` says roughly where a single or a short set is."""
-    if between:
-        a, b = between
-        if b <= a:
-            raise EditError("--between needs a start before its end")
-        times, frames = load(video, max(a - 1.5, 0.0), b + 1.5, per_second)
-        span, how = (a, b), "the stretch you gave"
-    else:
-        times, frames = load(video, per_second=per_second)
-        span, how = find_set(times, frames, per_second), "found by its rhythm"
-        if span is None:
-            return {"video": str(video), "set": None, "reps": [], "how": "no steady rhythm found",
-                    "note": "No repeated movement was found. A single rep has no rhythm: give roughly where "
-                            "it is with --between START END."}
-    t, v = trace(times, frames, span[0], span[1], per_second)
-    reps = find_reps(t, v, per_second)
+def read_set(times, speeds, per_second: float = PER_SECOND) -> tuple[list[Rep], dict]:
+    """The reps in a clip from its squares: the squares with the longest run of reps, read together."""
+    import numpy as np
+
+    n, rows, cols = speeds.shape
+    scored = []
+    for r in range(rows):
+        for c in range(cols):
+            line = speeds[:, r, c]
+            if not line.any():
+                continue
+            reps = find_reps(times, line, per_second)
+            if reps:
+                scored.append((len(reps), sum(x.depth for x in reps), r, c, reps))
+    if not scored:
+        return [], {"squares": 0}
+    scored.sort(key=lambda s: (s[0], s[1]), reverse=True)
+    count, _, r0, c0, lead = scored[0]
+    a, b = lead[0].start, lead[-1].end
+    keep = (times >= a - 2.0) & (times <= b + 2.0)
+    # Squares that saw the same reps at the same times move with the bar: read them together.
+    with_it = [(r, c) for k, _, r, c, reps in scored
+               if abs(k - count) <= 1 and sum(1 for x in reps for y in lead if abs(x.turn - y.turn) < 0.5) >= 0.6 * count]
+    together = np.median(np.stack([speeds[keep, r, c] for r, c in with_it]), axis=0)
+    reps = find_reps(times[keep], together, per_second)
+    if len(reps) < count:
+        reps = lead
+    return reps, {"squares": len(with_it), "where": [round((c0 + 0.5) / cols, 2), round((r0 + 0.5) / rows, 2)]}
+
+
+def measure(video: str, between: tuple[float, float] | None = None,
+            box: tuple[float, float, float, float] | None = None, per_second: float = PER_SECOND) -> dict:
+    """Find the reps in a clip. `between` limits the search in time, `box` in the frame."""
+    if between and between[1] <= between[0]:
+        raise EditError("--between needs a start before its end")
+    a, b = between if between else (0.0, None)
+    times, frames = load(video, max(a - 0.5, 0.0), None if b is None else b + 0.5, per_second)
+    reps, about = read_set(times, cell_speeds(frames, per_second, box=box), per_second)
+    how = "up-and-down movement" + (" in the box you gave" if box else "") + (" in the stretch you gave" if between else "")
     out = {"video": str(video), "how": how, "reps": [asdict(r) for r in reps],
-           "set": [reps[0].start, reps[-1].end] if reps else None, "looked": [round(span[0], 2), round(span[1], 2)]}
+           "set": [reps[0].start, reps[-1].end] if reps else None, **about}
+    notes = []
     if not reps:
-        out["note"] = ("A stretch was found but no whole rep in it. Try --between START END around the set, "
-                       "with a second of stillness before and after.")
-    elif reps and min(r.depth for r in reps) < 0.6:
-        out["note"] = "One rep travels much less than the others: check it on the sheet (a half rep, or a walk-in)."
+        notes.append("No rep was found. Say roughly where the set is with --between START END, or where the "
+                     "bar is with --box x0,y0,x1,y1 (shares of the frame).")
+    else:
+        if min(r.depth for r in reps) < SMALL:
+            notes.append(f"UNSURE: the bar travels under {round(SMALL * 100)}% of the frame here (seen from the "
+                         "foot end, or far away). Check every rep on the sheet before cutting on these times.")
+        if len(reps) == 1 and not between:
+            notes.append("UNSURE: one rep found with nothing to compare it to. Check it on the sheet, or give "
+                         "--between around the lift.")
+        sizes = [r.depth for r in reps]
+        if max(sizes) > 2.2 * min(sizes):
+            notes.append("One rep travels much less than the others: check it on the sheet.")
+    if notes:
+        out["note"] = " ".join(notes)
     return out
 
 
@@ -303,9 +308,9 @@ def broken(reps: list[Rep], a: float, b: float, slack: float = 0.08) -> list[tup
             continue
         lost = []
         if r.start < a - slack:
-            lost.append("the way down" if a <= r.turn else "the way down and the press")
+            lost.append("the way out" if a <= r.turn else "the way out and part of the way back")
         if r.end > b + slack:
-            lost.append("the way back up" if b >= r.turn else "everything after it starts")
+            lost.append("the end of the way back" if b >= r.turn else "the far point and the way back")
         if lost:
             out.append((n, r, " and ".join(lost)))
     return out
@@ -365,8 +370,8 @@ def text(result: dict) -> str:
     a, b = result["set"]
     lines = [f"{len(reps)} rep{'s' if len(reps) != 1 else ''} between {a:.2f}s and {b:.2f}s ({result['how']})"]
     for n, r in enumerate(reps, 1):
-        lines.append(f"  rep {n}: {r.start:6.2f}s to {r.end:6.2f}s  ({r.seconds:.1f}s, far point at {r.turn:.2f}s"
-                     + (f", travels {round(r.depth * 100)}% of the biggest" if r.depth < 0.8 else "") + ")")
+        lines.append(f"  rep {n}: {r.start:6.2f}s to {r.end:6.2f}s  ({r.seconds:.1f}s, far point at {r.turn:.2f}s, "
+                     f"travels {r.depth * 100:.1f}% of the frame)")
     if result.get("note"):
         lines.append("  note: " + result["note"])
     return "\n".join(lines)

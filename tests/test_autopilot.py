@@ -169,7 +169,12 @@ def test_transcribe_uses_the_first_tool_found(tmp_path, monkeypatch):
     tool.write_text("#!/bin/sh\nwhile [ $# -gt 0 ]; do [ \"$1\" = --output_dir ] && out=$2; shift; done\n"
                     "echo '{\"segments\":[{\"words\":[{\"word\":\" hi\",\"start\":0.1,\"end\":0.4}]}]}' > \"$out/audio.json\"\n")
     tool.chmod(tool.stat().st_mode | stat.S_IEXEC)
-    real = os.path.dirname(shutil.which("ffmpeg"))
+    # Only ffmpeg and ffprobe come from the real machine: on a Mac where mlx_whisper sits beside
+    # ffmpeg, the real tool was found first and transcribed the test tone as nothing.
+    real = str(tmp_path / "tools")
+    os.mkdir(real)
+    for name in ("ffmpeg", "ffprobe"):
+        os.symlink(shutil.which(name), os.path.join(real, name))
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{real}{os.pathsep}/usr/bin{os.pathsep}/bin")
     path, words = transcribe(str(clip))
     assert path.name == "clip.words.json" and words == [Word("hi", 0.1, 0.4)]
