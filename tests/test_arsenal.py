@@ -274,3 +274,28 @@ def test_round4_dialogue_bubbles_name_tag_progress_and_shake(tmp_path):
     assert info(bake.shake(str(src), str(tmp_path / "s.mp4"), 0.3)).width == 320
     with pytest.raises(EditError):
         bake.shake(str(src), str(tmp_path / "t.mp4"), 0.3, amount=0.5)
+
+
+def test_round5_compare_timer_map_episode_and_few_colours(tmp_path):
+    import subprocess
+    from stylebrain import bake
+    html, d = build("pixel_compare", {"rows": [["5K", 24.5, 21.0, "24:30", "21:00", True], ["SQUAT", 260, 140]]})
+    assert "24:30" in html and d > 1
+    assert "class='w' data-f='1.000'" in html   # the faster 5K and the bigger squat each get the full, coloured bar
+    html, d = build("pixel_timer", {"seconds": 180, "speed": 45})
+    assert d == pytest.approx(4.5)
+    html, d = build("pixel_map", {"stops": ["GYM 1", "GYM 2", "GYM 3"], "at_stop": 2})
+    assert "GYM 3" in html and "st cur" in html
+    assert "EP. 7" in build("pixel_episode", {"number": 7, "line": "Same line every week."})[0]
+    for t, params in [("pixel_compare", {"rows": [["x", 0, 0]]}), ("pixel_timer", {"seconds": 0}),
+                      ("pixel_map", {"stops": ["one"]}), ("pixel_map", {"at_stop": 9}), ("pixel_episode", {"series": ""})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    out = bake.pixelate(str(src), str(tmp_path / "b.mp4"), block=8, colours=8)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    assert len(raw) == 320 * 180 * 3
+    with pytest.raises(EditError):
+        bake.pixelate(str(src), str(tmp_path / "c.mp4"), colours=2)
