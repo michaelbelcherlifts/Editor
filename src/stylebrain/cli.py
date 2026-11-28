@@ -417,7 +417,44 @@ def cmd_build(args) -> None:
         notes.remember_build(store, project.GetCurrentTimeline(), store.head())
     print(report.text())
     cut_reps = _rep_problems(edit)
+    _placement_lines(edit)
     if not report.ok or cut_reps:
+        sys.exit(1)
+
+
+def _placement_lines(edit: EditList, platform: str = "all") -> None:
+    """On a vertical edit, print overlays that land under the apps' buttons or on each other (advice, never a failure)."""
+    from . import placement
+    w, h = _wh(None, edit)
+    if h <= w or not edit.overlays:
+        return
+    rep = placement.check(edit, platform)
+    if rep.problems or rep.notes:
+        print("placement (where the apps draw their buttons; `stylebrain placement` shows the template):")
+        print(rep.text())
+
+
+def cmd_placement(args) -> None:
+    from . import placement
+    print(placement.describe(args.platform))
+
+
+def cmd_placement_guide(args) -> None:
+    from . import placement
+    w, h = _wh(args.size)
+    out = placement.guide(args.out, args.platform, w, h)
+    print(f"wrote {out}: red is always covered by the app, orange sometimes; cyan boxes are the slots. "
+          "Put it on the top video track in Resolve and switch that track off before export.")
+
+
+def cmd_placement_check(args) -> None:
+    from . import placement
+    edit = _store(args).load()
+    rep = placement.check(edit, args.platform)
+    print(rep.text())
+    for name, box in rep.boxes.items():
+        print(f"  {name}: {box[1] * 100:.0f} to {box[3] * 100:.0f}% down, {box[0] * 100:.0f} to {box[2] * 100:.0f}% across")
+    if rep.problems:
         sys.exit(1)
 
 
@@ -707,6 +744,7 @@ def cmd_export(args) -> None:
     export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
     _rep_problems(edit)
+    _placement_lines(edit)
     if args.no_check:
         return
     c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"))
@@ -2103,6 +2141,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--box", metavar="x0,y0,x1,y1", help="where the bar is, as shares of the frame (left,top,right,bottom)"),
         A("--sheet", help="save the frame at each rep's start, far point and end to this image"),
         A("--json", action="store_true"))
+    plat = A("--platform", default="all", choices=["all", "reels", "tiktok", "shorts"], help="which app's buttons to clear (default: all three)")
+    add("placement", cmd_placement, "where captions, pop-ups and graphics go on a vertical video: safe box, slots, covered areas", plat)
+    add("placement-guide", cmd_placement_guide, "a transparent picture of the covered areas and slots to lay over the edit",
+        plat, A("--out", default="exports/placement-guide.png"), A("--size", help="WIDTHxHEIGHT, default the edit's frame or 1080x1920"))
+    add("placement-check", cmd_placement_check, "which overlays land under an app's buttons or on each other", plat)
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep")
     add("loop-check", cmd_loop_check, "how cleanly a short runs from its end back into its opening",
         A("--transcript", help="word timings of the clip"), A("--video", help="the clip, to check the last frame and sound"),

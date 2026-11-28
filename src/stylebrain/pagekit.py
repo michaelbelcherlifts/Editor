@@ -65,6 +65,9 @@ def with_font(html: str, name: str | None) -> str:
 # Running captions sit in this band of the frame (fractions of its height). Cards and
 # panels keep out of it so they never cover the words being spoken.
 CAPTION_BAND = (0.70, 0.92)
+# On a vertical frame captions sit higher, above the apps' name and caption line (the caption
+# slot in placement.py), and the top 8% is under the apps' top bar.
+VERTICAL_CAPTION_BAND = (0.56, 0.80)
 
 
 def _stage(width: int, height: int) -> tuple[float, float, float]:
@@ -84,12 +87,17 @@ def _page(body: str, css: str, width: int = 1920, height: int = 1080, script: st
             f"{css}</style></head><body><div id='stage'>{body}</div>{js}</body></html>")
 
 
-def keep_clear_box(height_px: float, want: float, keep_clear, margin: float = 0.04) -> tuple[float, float]:
+def keep_clear_box(height_px: float, want: float, keep_clear, margin: float = 0.04,
+                   width_px: float | None = None) -> tuple[float, float]:
     """Top and height (design pixels) for a centred card that stays above `keep_clear`.
 
     keep_clear is a [top, bottom] band as fractions of the frame height (the caption
     zone by default), or None to centre the card with no limit. The card shrinks to fit.
+    Given width_px, a vertical frame with the default band uses the vertical caption band and
+    keeps the card below the apps' top bar.
     """
+    if width_px and height_px > width_px and keep_clear is CAPTION_BAND:
+        keep_clear, margin = VERTICAL_CAPTION_BAND, max(margin, 0.09)
     if keep_clear is None:
         h = min(want, height_px * (1 - 2 * margin))
         return (height_px - h) / 2, h

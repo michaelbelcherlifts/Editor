@@ -154,8 +154,8 @@ def muscle_diagram(highlights: list, title: str = "", duration: float | None = N
         rows.append(f"<div class='row' style='animation-delay:{at:.3f}s'>"
                     f"<i style='background:{colour}'></i>{escape(h.get('label') or default_label)}</div>")
     card_w = 560 if len(views) == 1 else 860
-    _, sh, _ = _stage(width, height)
-    card_top, card_h = keep_clear_box(sh, 940, keep_clear)
+    sw, sh, _ = _stage(width, height)
+    card_top, card_h = keep_clear_box(sh, 940, keep_clear, width_px=sw)
     pos = "right:4%" if side == "right" else "left:4%"
     slide = 80 if side == "right" else -80
     css = (":root{--base:#8b8f98;--body:#c9ccd3}"

@@ -242,7 +242,7 @@ def compare_chart(bars: list[dict], title: str = "", unit: str = "", duration: f
         raise EditError("compare_chart needs at least one value above 0")
     sw, sh, _ = _stage(width, height)
     want = 170 + 150 * len(bars)
-    top, h = keep_clear_box(sh, want, keep_clear)
+    top, h = keep_clear_box(sh, want, keep_clear, width_px=sw)
     row_h = (h - (110 if title else 50)) / len(bars)
     rows = []
     for i, b in enumerate(bars):
@@ -293,7 +293,7 @@ def checklist(items: list, ticks: list[float] | None = None, title: str = "", du
     duration = float(duration or ticks[-1] + 1.6)
     sw, sh, _ = _stage(width, height)
     want = 140 + 120 * len(rows) + (90 if title else 0)
-    top, h = keep_clear_box(sh, want, keep_clear)
+    top, h = keep_clear_box(sh, want, keep_clear, width_px=sw)
     out = max(duration - 0.4, ticks[-1] + 0.2)
     li = []
     for n, (r, t) in enumerate(zip(rows, ticks), 1):
