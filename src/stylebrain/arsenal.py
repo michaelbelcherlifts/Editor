@@ -283,7 +283,7 @@ def check(entries: list[dict] | None = None, width: int = 540, height: int = 960
         from playwright.sync_api import sync_playwright
     except ImportError:
         raise EditError("checking needs playwright; run `uv sync --all-extras`") from None
-    full = ("pixel_weather", "wipe", "pixel_transition", "letterbox")   # cover the frame on purpose
+    full = ("pixel_weather", "pixel_flash", "wipe", "pixel_transition", "letterbox")   # cover the frame on purpose
     entries = [e for e in (entries if entries is not None else load())
                if "template" in e and e["kind"] != "transition" and e["template"] not in full]
     hard = [z for z in zones(platform) if z.hard]
