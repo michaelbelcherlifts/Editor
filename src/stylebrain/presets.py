@@ -36,6 +36,10 @@ PRESETS: dict[str, dict] = {
         "about": "plain bold white, 1-2 words, no outline or colour (Blaze Kennedy study); music-led and cinematic reels",
         "template": "plain_captions", "params": {"max_words": 2, "size": 76, "y": 0.60, "font": "montserrat"},
         "pause_min_gap": 0.5},
+    "pixel": {
+        "about": "the house pixel RPG look: Pixelify Sans with a hard pixel shadow, a yellow box jumping to the spoken word, 2-3 words",
+        "template": "caption_style", "params": {"style": "box_active", "family": "pixel", "max_words": 3, "size": 84, "y": 0.62},
+        "pause_min_gap": 0.4},
     "clean": {
         "about": "no captions on screen (a subtitle file is still written); lifts and music-led reels",
         "template": None, "params": {},

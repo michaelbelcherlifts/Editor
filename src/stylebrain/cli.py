@@ -259,7 +259,7 @@ def cmd_render(args) -> None:
 
 def cmd_arsenal(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
     if args.json:
         print(json.dumps(found, indent=1))
         return
@@ -281,7 +281,7 @@ def cmd_arsenal_show(args) -> None:
 
 def cmd_arsenal_sheet(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
     out = arsenal.sheet(found, args.out, args.width, args.height, args.columns)
     print(f"{out}: {sum('template' in e for e in found)} graphics")
 
@@ -1999,7 +1999,8 @@ def main(argv: list[str] | None = None) -> None:
     add("templates", cmd_templates, "list animation templates")
     pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
-            A("--style", help="pixel (the house look), general, or any (default)")]
+            A("--style", help="pixel (the house look), general, or any (default)"),
+            A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",

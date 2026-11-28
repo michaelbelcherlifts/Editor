@@ -141,6 +141,15 @@ def test_pixel_house_style():
     assert pixel._spiral(3, 3)[-1] == (1, 1) and len(pixel._spiral(4, 7)) == 28
 
 
+def test_parody_lines_are_opt_in():
+    ids = {e["id"] for e in arsenal.search(style="pixel")}
+    assert "px-text-box" in ids and "px-used-move" not in ids
+    assert "px-used-move" in {e["id"] for e in arsenal.search(style="pixel", parody=True)}
+    assert arsenal.get("px-used-move")["parody"] is True
+    html, _ = build("pixel_levelup", {})
+    assert "NEW PR!" in html and "grew to" not in html
+
+
 def test_pixel_dialogue_types_on_and_transition_covers(tmp_path):
     pytest.importorskip("playwright")
     np = pytest.importorskip("numpy")

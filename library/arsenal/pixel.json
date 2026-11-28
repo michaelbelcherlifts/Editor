@@ -1,5 +1,105 @@
 [
  {
+  "id": "px-text-box",
+  "kind": "text",
+  "name": "Text box (his words)",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "This one cue fixed my bench."
+  },
+  "beats": [
+   "hook",
+   "talk",
+   "value",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "The house text box with his own line typed on. The default way to put a sentence on screen."
+ },
+ {
+  "id": "px-text-box-two",
+  "kind": "text",
+  "name": "Two-page text box",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "Most people bench with flared elbows. | Tuck them and the bar moves."
+  },
+  "beats": [
+   "value",
+   "turn"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "Two of his lines, one page each: a setup and its turn."
+ },
+ {
+  "id": "px-text-box-hook",
+  "kind": "text",
+  "name": "Frame-1 hook box",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "I tested every bench cue for 30 days.",
+   "y": 0.22,
+   "cps": 60
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "The hook typed fast near the top on the first frame, so it reads before the swipe."
+ },
+ {
+  "id": "px-label-pop",
+  "kind": "text",
+  "name": "Pixel label pop",
+  "template": "text_fx",
+  "params": {
+   "text": "ELBOWS UNDER THE BAR",
+   "entry": "pop",
+   "look": "pixelbox",
+   "family": "pixel",
+   "size": 70,
+   "y": 0.3
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "A short teaching point popping in, in a pixel box."
+ },
+ {
   "id": "px-wild-appeared",
   "kind": "text",
   "name": "\"A wild ... appeared!\"",
@@ -20,7 +120,8 @@
    }
   ],
   "style": "pixel",
-  "about": "The encounter line in the RPG text box, typed on. Introduces the challenge."
+  "about": "The encounter line in the RPG text box, typed on. Introduces the challenge. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-used-move",
@@ -43,7 +144,8 @@
    }
   ],
   "style": "pixel",
-  "about": "Announces the lift like a battle move, right before the rep."
+  "about": "Announces the lift like a battle move, right before the rep. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-super-effective",
@@ -65,7 +167,8 @@
    }
   ],
   "style": "pixel",
-  "about": "The payoff line after a good rep or a tip that works."
+  "about": "The payoff line after a good rep or a tip that works. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-critical-hit",
@@ -88,7 +191,8 @@
    }
   ],
   "style": "pixel",
-  "about": "For the PR or the punchline."
+  "about": "For the PR or the punchline. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-not-effective",
@@ -106,7 +210,8 @@
   "creators": [],
   "sfx": [],
   "style": "pixel",
-  "about": "For the mistake, the myth or the failed attempt."
+  "about": "For the mistake, the myth or the failed attempt. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-fainted",
@@ -129,7 +234,8 @@
    }
   ],
   "style": "pixel",
-  "about": "After leg day, a hard set, a fail."
+  "about": "After leg day, a hard set, a fail. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-got-away",
@@ -147,7 +253,8 @@
   "creators": [],
   "sfx": [],
   "style": "pixel",
-  "about": "Bailing on a rep, skipping cardio, the ending gag."
+  "about": "Bailing on a rep, skipping cardio, the ending gag. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-obtained",
@@ -170,7 +277,8 @@
    }
   ],
   "style": "pixel",
-  "about": "The item-get pair of lines, for food, gear and supplements."
+  "about": "The item-get pair of lines, for food, gear and supplements. Game-script parody line: opt-in, use rarely.",
+  "parody": true
  },
  {
   "id": "px-coach-says",
@@ -194,7 +302,7 @@
    }
   ],
   "style": "pixel",
-  "about": "Text box with a name tab, for a coaching line or a quote."
+  "about": "His own words in the text box with a name tab, for a coaching line or a quote."
  },
  {
   "id": "px-dialogue-dmg",
@@ -295,7 +403,9 @@
   "kind": "graphic",
   "name": "Level up",
   "template": "pixel_levelup",
-  "params": {},
+  "params": {
+   "line": "NEW PR!"
+  },
   "beats": [
    "payoff",
    "number"
@@ -309,7 +419,7 @@
    }
   ],
   "style": "pixel",
-  "about": "\"grew to Lv. N!\" then the stat window: +gains, then new totals. For PRs and meet results."
+  "about": "A short line in the text box (\"NEW PR!\") then the stat window: +gains, then new totals. For PRs and meet results."
  },
  {
   "id": "px-menu-choice",
@@ -317,7 +427,7 @@
   "name": "Command menu",
   "template": "pixel_menu",
   "params": {
-   "prompt": "What will MICHAEL do?",
+   "prompt": "Today's plan",
    "options": [
     "LIFT",
     "EAT",
@@ -352,7 +462,7 @@
    }
   ],
   "style": "pixel",
-  "about": "The four-option menu; the cursor moves and he picks one."
+  "about": "A four-option menu; the cursor moves and one gets picked. For choices, plans, this-or-that."
  },
  {
   "id": "px-menu-yesno",
@@ -1204,7 +1314,7 @@
   "how": [
    "px-emote-exclaim over him (0.0)",
    "px-tr-flashes then px-tr-bars on the cut (0.6)",
-   "px-wild-appeared on the new shot",
+   "px-text-box with his hook line on the new shot",
    "px-hud-boss for the lift"
   ],
   "beats": [
@@ -1238,7 +1348,7 @@
    "px-ball-throw",
    "px-ball-wobble (three clicks)",
    "px-sparkle",
-   "px-obtained or a pixel_dialogue \"Gotcha! ... was caught!\""
+   "px-text-box with his line (\"Got it.\")"
   ],
   "beats": [
    "payoff",
@@ -1291,7 +1401,7 @@
   "kind": "pairing",
   "name": "PR level-up",
   "how": [
-   "px-critical-hit on the lockout",
+   "tr-flash on the lockout",
    "px-levelup after it",
    "px-sparkle"
   ],
@@ -1356,7 +1466,7 @@
    }
   ],
   "style": "pixel",
-  "about": "\"What will MICHAEL do?\" then the wrong answer."
+  "about": "A menu with the cursor resting on the sensible option, then jumping to the silly one."
  },
  {
   "id": "px-cut-pixelate",

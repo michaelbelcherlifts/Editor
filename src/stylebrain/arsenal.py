@@ -49,9 +49,11 @@ def get(entry_id: str, root: Path = ROOT) -> dict:
 
 def search(kind: str | None = None, beat: str | None = None, energy: str | None = None,
            creator: str | None = None, find: str | None = None, style: str | None = None,
-           root: Path = ROOT) -> list[dict]:
+           parody: bool = False, root: Path = ROOT) -> list[dict]:
     """Filter the arsenal. energy is one number or a range such as 3-5. style "pixel" is the
-    house look; "any" or None gives everything. House-style entries come first."""
+    house look; "any" or None gives everything. House-style entries come first.
+    Parody entries (game-script catchphrases) are left out unless parody=True: Michael wants
+    the games' look, not their lines, so those are opt-in and used rarely."""
     lo, hi = 1, 5
     if energy:
         try:
@@ -70,6 +72,8 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
         if creator and creator.lower() not in [c.lower() for c in e.get("creators", [])]:
             continue
         if find and find.lower() not in json.dumps(e).lower():
+            continue
+        if e.get("parody") and not parody:
             continue
         if style and style != "any" and (e.get("style") or "general") != style:
             continue

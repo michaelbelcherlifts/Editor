@@ -169,10 +169,11 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
     return _page(body, css, width, height, js), float(max(duration, drain_at + drain + 0.4))
 
 
-def pixel_levelup(name: str = "MICHAEL", level: int = 51, stats: list[dict] | None = None, palette: str = "fire",
+def pixel_levelup(line: str = "NEW PR!", stats: list[dict] | None = None, palette: str = "fire",
                   size: int = 60, duration: float = 4.5, width: int = 1080, height: int = 1920):
-    """The level-up moment: a dialogue line "NAME grew to Lv. N!" then a stat window where each
-    stat shows +gain, then flips to its new total. stats: [{"label", "value", "gain"}].
+    """The level-up moment: a short line in the text box (his words, "NEW PR!" by default) then a
+    stat window where each stat shows +gain, then flips to its new total.
+    stats: [{"label", "value", "gain"}].
     """
     stats = stats or [{"label": "SQUAT", "value": 260, "gain": 5}, {"label": "BENCH", "value": 182, "gain": 2.5},
                       {"label": "DEADLIFT", "value": 300, "gain": 5}, {"label": "TOTAL", "value": 742, "gain": 12.5}]
@@ -182,7 +183,8 @@ def pixel_levelup(name: str = "MICHAEL", level: int = 51, stats: list[dict] | No
     p = _pal(palette)
     sw, sh, _ = _stage(width, height)
     u = max(3.0, size / 8)
-    line = f"{name.upper()} grew to Lv. {int(level)}!"
+    if not line.strip():
+        raise EditError("pixel_levelup needs a line")
     dlg, _d = pixel_dialogue(line, palette=palette, size=size, cps=34, hold=10, width=width, height=height)
     flip = 0.6 + len(line) / 34 + 1.0
     rows = "".join(
