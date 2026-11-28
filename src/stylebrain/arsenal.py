@@ -157,3 +157,85 @@ def sheet(entries: list[dict], out: str | Path, width: int = 540, height: int = 
          f"xstack=inputs={len(tiles)}:layout={layout},scale=iw*{scale:.3f}:-2", "-frames:v", "1", str(out)])
     return out
 
+
+
+# Story beats (story.BEATS and the arsenal's own words) to the arsenal beats that serve them,
+# and the energy band each wants.
+BEAT_PICKS = {
+    "hook": (("hook",), "3-5"),
+    "setup": (("setup", "chapter", "title"), "1-3"),
+    "stakes": (("stakes", "number"), "2-4"),
+    "escalation": (("stakes", "turn", "lift"), "3-5"),
+    "turn": (("turn", "joke"), "3-5"),
+    "low point": (("emotion", "turn"), "1-3"),
+    "value": (("value", "list"), "1-3"),
+    "lift": (("lift", "number"), "3-5"),
+    "joke": (("joke",), "2-5"),
+    "payoff": (("payoff", "number"), "4-5"),
+    "next loop": (("cta", "loop"), "1-3"),
+    "cta": (("cta",), "1-3"),
+}
+
+
+def plan(beats: list[dict], duration: float | None = None, style: str = "pixel", per: int = 3,
+         transition_gap: float = 8.0, root: Path = ROOT) -> list[dict]:
+    """Options from the arsenal for each story beat of an edit: beats are [{"label", "start"}] as
+    `stylebrain beats` takes them (each runs to the next one's start). For each beat, up to `per`
+    entries that serve it, in the house look first (an entry named for the beat, such as a hook box
+    on the hook, leads), with no entry offered twice across the video, and a transition offered on
+    a beat change at most once every `transition_gap` seconds (measured reels change scene on a
+    chapter, not on every line). Nothing is placed: these are options for
+    Michael (creative choices are his). Parody entries are never offered."""
+    if not beats:
+        raise EditError("give the beats, e.g. [{\"label\": \"hook\", \"start\": 0}, ...]")
+    ordered = sorted(beats, key=lambda b: float(b["start"]))
+    for b in ordered:
+        if b.get("label") not in BEAT_PICKS:
+            raise EditError(f"unknown beat {b.get('label')!r}; use {', '.join(BEAT_PICKS)}")
+    end = float(duration) if duration is not None else float(ordered[-1]["start"]) + 5
+    used, out, last_tr = set(), [], 0.0
+    for i, b in enumerate(ordered):
+        start = float(b["start"])
+        stop = float(ordered[i + 1]["start"]) if i + 1 < len(ordered) else end
+        wanted, energy = BEAT_PICKS[b["label"]]
+        options = []
+        for want in wanted:
+            for e in search(beat=want, energy=energy, style=style, root=root):
+                if e["id"] in used or e["kind"] == "transition" or any(o["id"] == e["id"] for o in options):
+                    continue
+                options.append(e)
+        key = b["label"].split()[0]
+        options = sorted(options, key=lambda o: key not in o["id"])[:per]
+        used.update(o["id"] for o in options)
+        row = {"label": b["label"], "start": start, "end": stop,
+               "options": [{"id": o["id"], "kind": o["kind"], "name": o["name"],
+                            "place": _place_step(o, start, stop)} for o in options]}
+        if i > 0 and b["label"] != ordered[i - 1]["label"] and start - last_tr >= transition_gap:
+            tr = [e for e in search(kind="transition", style=style, root=root) if e["id"] not in used]
+            if tr:
+                used.add(tr[0]["id"])
+                last_tr = start
+                row["transition"] = {"id": tr[0]["id"], "name": tr[0]["name"],
+                                     "place": f"stylebrain effect-place {tr[0]['id']} --at {start:.2f} --hit"}
+        out.append(row)
+    return out
+
+
+def _place_step(e: dict, start: float, end: float) -> str:
+    if "template" in e:
+        return f"stylebrain effect-place {e['id']} --at {start:.2f}"
+    return " / ".join(h.replace("{at}", f"{start:.2f}").replace("{end}", f"{end:.2f}") for h in e.get("how", []))
+
+
+def plan_text(rows: list[dict]) -> str:
+    lines = ["Options from the arsenal for each beat (nothing placed; pick what fits):"]
+    for r in rows:
+        lines.append(f"{r['start']:6.2f}s to {r['end']:.2f}s  {r['label']}")
+        if r.get("transition"):
+            t = r["transition"]
+            lines.append(f"    into it: {t['id']} ({t['name']}): {t['place']}")
+        for o in r["options"] or []:
+            lines.append(f"    {o['id']} ({o['kind']}): {o['name']}\n        {o['place']}")
+        if not r["options"]:
+            lines.append("    nothing in the arsenal for this beat yet")
+    return "\n".join(lines)

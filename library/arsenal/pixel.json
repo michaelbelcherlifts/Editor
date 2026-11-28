@@ -2202,9 +2202,9 @@
   {
     "id": "px-grade",
     "kind": "cut",
-    "name": "House pixel colour grade",
+    "name": "Pixel palette grade (alternative)",
     "how": [
-      "stylebrain look-use house-pixel-fire (or house-pixel-leaf, house-pixel-sea; make others with `stylebrain look-pixel NAME --palette P`)",
+      "stylebrain look-use house-pixel-fire, only if he picks it over his signature look (or house-pixel-leaf, house-pixel-sea; make others with `stylebrain look-pixel NAME --palette P`)",
       "stylebrain look-preview house-pixel-fire --video CLIP --out check.jpg (check skin on his footage first)"
     ],
     "beats": [
@@ -2214,6 +2214,6 @@
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "Richer colour, soft tone steps and a light pull toward the palette's colours, at strength 0.6. Made on test pictures, not yet checked on his footage."
+    "about": "An alternative grade only, not the default: his colour look is the signature look (docs/signature-look.md). Richer colour, soft tone steps and a light pull toward the palette's colours, strength 0.6. Made on test pictures, not checked on his footage."
   }
 ]

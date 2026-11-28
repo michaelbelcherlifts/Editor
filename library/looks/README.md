@@ -9,5 +9,5 @@ The `creator-*` looks were made this way from the creator study (browser samples
 assuming a typical phone clip, at strength 0.8. They match overall tone, brightness, saturation
 and balance only. Check each on his own footage with `look-preview` before using it.
 
-The `house-pixel-*` looks are the house pixel grade (`uv run stylebrain look-pixel NAME --palette fire|leaf|sea|...`): richer colour,
+The `house-pixel-*` looks are an alternative pixel-palette grade, not the default (his colour look is the signature look, `docs/signature-look.md`) (`uv run stylebrain look-pixel NAME --palette fire|leaf|sea|...`): richer colour,
 soft tone steps and a light pull toward the pixel palette, strength 0.6. Made on test pictures; check skin on his footage first.

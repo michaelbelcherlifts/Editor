@@ -319,3 +319,24 @@ def test_round6_clock_quest_reward_and_house_grade(tmp_path):
     assert min(vals) >= 0 and max(vals) <= 1
     with pytest.raises(EditError):
         look.from_palette("t", "pink", base=tmp_path)
+
+
+def test_arsenal_plan_offers_options_per_beat_without_repeats():
+    beats = [{"label": "hook", "start": 0}, {"label": "setup", "start": 2.5}, {"label": "value", "start": 6},
+             {"label": "lift", "start": 12}, {"label": "payoff", "start": 16}, {"label": "next loop", "start": 20}]
+    rows = arsenal.plan(beats, 23)
+    assert [r["label"] for r in rows] == [b["label"] for b in beats]
+    ids = [o["id"] for r in rows for o in r["options"]]
+    assert len(ids) == len(set(ids)) and all(len(r["options"]) <= 3 for r in rows)
+    assert rows[0]["options"][0]["id"] == "px-text-box-hook"
+    assert not any(arsenal.get(i).get("parody") for i in ids)
+    assert all(arsenal.get(i).get("style") == "pixel" for i in ids)
+    trs = [r["start"] for r in rows if r.get("transition")]
+    assert trs and all(b - a >= 8 for a, b in zip([0.0, *trs], trs))
+    assert "--hit" in rows[3]["transition"]["place"]
+    assert rows[-1]["end"] == 23
+    assert "effect-place" in arsenal.plan_text(rows)
+    with pytest.raises(EditError):
+        arsenal.plan([{"label": "intro", "start": 0}])
+    with pytest.raises(EditError):
+        arsenal.plan([])

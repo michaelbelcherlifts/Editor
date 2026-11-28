@@ -301,6 +301,12 @@ def cmd_effect_list(args) -> None:
         print(f"{e['name']} ({e['template']})" + (f": {e['about']}" if e.get("about") else ""))
 
 
+def cmd_arsenal_plan(args) -> None:
+    from . import arsenal
+    rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
+    print(json.dumps(rows, indent=2) if args.json else arsenal.plan_text(rows))
+
+
 def cmd_effect_render(args) -> None:
     from .effects import render_effect
     r = render_effect(args.name, _values(args.set), args.out, args.fps, *_anim_size(args))
@@ -2146,6 +2152,11 @@ def main(argv: list[str] | None = None) -> None:
     add("effect-list", cmd_effect_list, "list saved effects")
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
+    add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
+        A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
+        A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),
+        A("--style", default="pixel", help="pixel (the house look), general or any"),
+        A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"))
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
         A("--hit", action="store_true", help="--at is where its peak lands (a transition's covered frame), "
