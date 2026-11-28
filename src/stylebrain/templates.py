@@ -252,7 +252,7 @@ TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wi
 
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
-                    pixel_compare, pixel_episode, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
+                    pixel_clock, pixel_compare, pixel_episode, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
                     pixel_transition)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
@@ -263,7 +263,7 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_trainer_card": pixel_trainer_card, "pixel_badge": pixel_badge,
                   "pixel_talk": pixel_talk, "pixel_nametag": pixel_nametag, "pixel_progress": pixel_progress,
                   "pixel_compare": pixel_compare, "pixel_timer": pixel_timer, "pixel_map": pixel_map,
-                  "pixel_episode": pixel_episode})
+                  "pixel_episode": pixel_episode, "pixel_clock": pixel_clock})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:

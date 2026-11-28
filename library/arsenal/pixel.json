@@ -2106,5 +2106,114 @@
     ],
     "style": "pixel",
     "about": "The footage itself looks like an old handheld's screen for a moment: a flashback, a 'loading' beat, an intro."
+  },
+  {
+    "id": "px-save-prompt",
+    "kind": "graphic",
+    "name": "Save this? prompt",
+    "template": "pixel_menu",
+    "params": {
+      "prompt": "Save this for leg day?",
+      "options": [
+        "YES",
+        "NO"
+      ],
+      "columns": 1,
+      "moves": [],
+      "pick_at": 1.2,
+      "duration": 2.6
+    },
+    "beats": [
+      "cta",
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A save call to action as a menu choice, YES picked. His teaching reels get saved about 10x more (instagram-insights), so ask on the value beat. Write the prompt in his words."
+  },
+  {
+    "id": "px-quest-log",
+    "kind": "graphic",
+    "name": "Quest log",
+    "template": "pixel_checklist",
+    "params": {
+      "title": "QUEST: 600 TOTAL",
+      "items": [
+        "SQUAT 230",
+        "BENCH 150",
+        "DEADLIFT 220"
+      ],
+      "reward": "REWARD: MEET DAY"
+    },
+    "beats": [
+      "stakes",
+      "setup",
+      "list"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.6
+      },
+      {
+        "tag": "chime",
+        "at": 2.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A goal with its steps ticked off and a reward line blinking in. Opens a quest (the underdog launch: 'day 1, follow along') or recaps one."
+  },
+  {
+    "id": "px-clock",
+    "kind": "text",
+    "name": "Time-of-day card",
+    "template": "pixel_clock",
+    "params": {
+      "time": "4:30 AM",
+      "place": "THE GYM"
+    },
+    "beats": [
+      "hook",
+      "setup",
+      "chapter"
+    ],
+    "energy": 2,
+    "creators": [
+      "vince wilkinson"
+    ],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Moon or sun sprite, the time and the place, in the hook slot. Early-morning and day-in-the-life openers."
+  },
+  {
+    "id": "px-grade",
+    "kind": "cut",
+    "name": "House pixel colour grade",
+    "how": [
+      "stylebrain look-use house-pixel-fire (or house-pixel-leaf, house-pixel-sea; make others with `stylebrain look-pixel NAME --palette P`)",
+      "stylebrain look-preview house-pixel-fire --video CLIP --out check.jpg (check skin on his footage first)"
+    ],
+    "beats": [
+      "chapter"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Richer colour, soft tone steps and a light pull toward the palette's colours, at strength 0.6. Made on test pictures, not yet checked on his footage."
   }
 ]

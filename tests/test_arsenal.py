@@ -299,3 +299,23 @@ def test_round5_compare_timer_map_episode_and_few_colours(tmp_path):
     assert len(raw) == 320 * 180 * 3
     with pytest.raises(EditError):
         bake.pixelate(str(src), str(tmp_path / "c.mp4"), colours=2)
+
+
+def test_round6_clock_quest_reward_and_house_grade(tmp_path):
+    from stylebrain import look
+    from stylebrain.pixel import sprite_svg
+    moon, sun = sprite_svg("moon", 60 * 0.16), sprite_svg("sun", 60 * 0.16)
+    assert moon in build("pixel_clock", {"time": "4:30 AM"})[0]
+    assert sun in build("pixel_clock", {"time": "7:15 PM"})[0]
+    assert moon in build("pixel_clock", {"time": "9 PM"})[0]
+    html, d = build("pixel_checklist", {"items": ["A", "B"], "ticks": [0.5, 1.0], "reward": "REWARD: MEET DAY"})
+    assert "REWARD: MEET DAY" in html and d == pytest.approx(3.0)
+    with pytest.raises(EditError):
+        build("pixel_clock", {"time": " "})
+    path = look.from_palette("t", "fire", base=tmp_path)
+    rows = [l for l in path.read_text().splitlines() if l[:1].isdigit()]
+    assert len(rows) == 17 ** 3
+    vals = [float(v) for r in rows for v in r.split()]
+    assert min(vals) >= 0 and max(vals) <= 1
+    with pytest.raises(EditError):
+        look.from_palette("t", "pink", base=tmp_path)

@@ -842,6 +842,12 @@ def cmd_look_preview(args) -> None:
     print(f"{out}: before, after" + (", reference" if args.reference else ""))
 
 
+def cmd_look_pixel(args) -> None:
+    from .look import from_palette
+    path = from_palette(args.name, args.palette, args.strength)
+    print(f"saved {path}; check it with `stylebrain look-preview {args.name} --video CLIP --out PREVIEW.jpg`")
+
+
 def cmd_look_from_style(args) -> None:
     from . import look, style
     src = Path(args.style)
@@ -2176,6 +2182,8 @@ def main(argv: list[str] | None = None) -> None:
         A("name"), A("--style", required=True, help="saved style name, or a profile .json file"),
         A("--footage", help="your own clip, measured so the look starts from it"),
         A("--strength", type=float, default=0.8, help="0 to 1"))
+    add("look-pixel", cmd_look_pixel, "make the house pixel colour grade from one of the pixel palettes",
+        A("name"), A("--palette", default="fire"), A("--strength", type=float, default=0.6, help="0 to 1"))
     add("look-preview", cmd_look_preview, "before / after / reference image for a look", A("name"),
         A("--video", required=True), A("--at", default="0"), A("--out", required=True),
         A("--reference"), A("--ref-at", default="0"))

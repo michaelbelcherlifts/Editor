@@ -27,7 +27,9 @@ speaker's side (fill `lines` from the transcript), `pixel_nametag` says who is t
 `pixel_progress` shows where an episode sits in a series. Series also get `pixel_episode` (EP. N and his
 same opening line on frame 1) and `pixel_map` (our lifter walking to this episode's stop);
 `pixel_compare` is the me-against-them scoreboard and `pixel_timer` a rest countdown (`speed` squeezes
-it). `pixelate --colours 16` makes footage look like an old handheld's screen. `stylebrain shake CLIP --at HIT` jolts the
+it). `pixelate --colours 16` makes footage look like an old handheld's screen. `pixel_clock` is a
+time-of-day card, `pixel_checklist --reward` a quest log, and `px-save-prompt` asks for the save on a
+value beat. The house grade is `look-use house-pixel-fire` (check skin on his footage first). `stylebrain shake CLIP --at HIT` jolts the
 picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
 blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
 
