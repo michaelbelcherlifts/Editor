@@ -172,6 +172,13 @@ def test_each_kind_of_sound_gets_its_own_track(lib, tmp_path):
     assert report.ok and "3 sound effects (pop on A2: 1, whoosh on A3: 2)" in report.text()
     t = project.timelines[-1]
     assert len(t.audio[2]) == 1 and len(t.audio[3]) == 1
+    # His Sony clips carry four mono channels and Resolve gives each a track: sounds go above them.
+    sony = Project(fps="30")
+    sony.pool.channels = 4
+    report = build_timeline(Resolve(sony), edit, "t", sound_mix=[(k, str(p), c) for k, p, c in parts])
+    assert report.ok and "pop on A5: 1, whoosh on A6: 2" in report.text()
+    t = sony.timelines[-1]
+    assert len(t.audio[4]) == 1 and len(t.audio[5]) == 1 and len(t.audio[6]) == 1
     many = edit
     for n, tag in enumerate(["thud", "click", "riser", "hit"]):
         many = many.add_sound(Sound(f"x{n}", parts[0][1].as_posix(), 10 * n, 5, 0.0, f"kind{n}"))

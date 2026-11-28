@@ -103,6 +103,7 @@ class MediaPool:
         self.project, self.end_inclusive, self.missing = project, end_inclusive, set(missing)
         self.root = Folder()
         self.imported, self.deleted = [], []
+        self.channels = 1          # sound channels each clip carries: a camera with 4 mono channels fills A1 to A4
 
     def GetRootFolder(self):
         return self.root
@@ -126,7 +127,17 @@ class MediaPool:
         for i in infos:
             length = i["endFrame"] - i["startFrame"] + (1 if self.end_inclusive else 0)
             item = Item(i["recordFrame"], length)
-            (t.audio if i.get("mediaType") == 2 else t.tracks)[i["trackIndex"]].append(item)
+            if i.get("mediaType") == 2:
+                # Like Resolve, sound does not land on a track that already holds something there.
+                if any(o.start < item.start + length and item.start < o.start + o.duration
+                       for o in t.audio[i["trackIndex"]]):
+                    continue
+                t.audio[i["trackIndex"]].append(item)
+            else:
+                t.tracks[i["trackIndex"]].append(item)
+                if i["trackIndex"] == 1:
+                    for extra in range(2, self.channels + 1):
+                        t.audio.setdefault(extra, []).append(Item(i["recordFrame"], length))
             out.append(item)
         return out
 

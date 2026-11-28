@@ -80,6 +80,27 @@ def _loudness(path: str | Path) -> dict:
             "peak": float(peak.group(1)) if peak and peak.group(1) != "-inf" else None}
 
 
+def _finished_sound(mix: Path, gain: float, out: Path) -> Path:
+    """The mix at its final level, with peaks held under the ceiling, as the sound that goes in the file.
+
+    The limiter works on samples, but the check reads the true peak after encoding, and on real music
+    that came out up to 0.8 dB higher (a reel at -14 LUFS peaked at -0.2 dB under a -1 dB limiter).
+    So the limiter runs at four times the sample rate, the encoded result is measured, and the limit
+    is lowered until the peak really is under the ceiling.
+    """
+    under = 0.5
+    for _ in range(4):
+        limit = 10 ** ((PEAK - under) / 20)
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(mix), "-af",
+             f"volume={gain:.2f}dB,aresample=192000,alimiter=limit={limit:.4f}:level=disabled,aresample=48000",
+             "-c:a", "aac", "-b:a", "192k", str(out)])
+        peak = _loudness(out)["peak"]
+        if peak is None or peak <= PEAK:
+            break
+        under += peak - PEAK + 0.2
+    return out
+
+
 def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 1920, fit: str = "fill",
            lufs: float = LUFS, sounds: bool = True, music: bool = True) -> Path:
     """Render the whole edit to one mp4."""
@@ -133,15 +154,12 @@ def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 192
         run(mix_cmd + ["-filter_complex", graph, "-map", "[m]", "-t", f"{total:.4f}", "-ar", "48000", str(full)])
         measured = _loudness(full)["lufs"]
         gain = 0.0 if measured is None or measured < -60 else lufs - measured
-        cmd += ["-i", str(full)]
-        limit = 10 ** (PEAK / 20)
-        chains.append(f"[{n}:a]volume={gain:.2f}dB,alimiter=limit={limit:.4f}:level=disabled,"
-                      f"aresample=48000[a]")
-        run(cmd + ["-filter_complex", ";".join(chains), "-map", "[v]", "-map", "[a]", "-t", f"{total:.4f}",
+        cmd += ["-i", str(_finished_sound(full, gain, work / "sound.m4a"))]
+        run(cmd + ["-filter_complex", ";".join(chains), "-map", "[v]", "-map", f"{n}:a", "-t", f"{total:.4f}",
                    "-r", f"{edit.fps:g}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                    "-maxrate", "12M", "-bufsize", "24M",
                    "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                   "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+                   "-c:a", "copy", "-movflags", "+faststart", str(out)])
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return out
@@ -243,7 +261,7 @@ def check(file: str | Path, expect_seconds: float | None = None, width: int = 10
         if abs(loud["lufs"] - lufs) > 1.5:
             way = "quiet" if loud["lufs"] < lufs else "loud"
             c.problems.append(f"too {way}: {loud['lufs']:g} LUFS, aim for {lufs:g}")
-        if loud["peak"] is not None and loud["peak"] > PEAK + 0.5:
+        if loud["peak"] is not None and loud["peak"] > PEAK + 0.1:
             c.problems.append(f"peaks reach {loud['peak']:g} dB and may distort after upload (keep under {PEAK:g})")
 
     filters = "blackdetect=d=0.1:pix_th=0.04,freezedetect=n=0.003:d=2"
