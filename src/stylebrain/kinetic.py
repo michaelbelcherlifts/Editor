@@ -27,6 +27,7 @@ from html import escape
 
 from .edl import EditError
 from .pagekit import CAPTION_BAND, HEAVY, _page, _stage, font_faces, keep_clear_box
+from .placement import rail
 
 _PUNCT = ".,!?;:\"'"
 
@@ -114,6 +115,8 @@ def kinetic_type(words: list[dict] | None = None, text: str | None = None, durat
 
 # Where words land within one set, as frame fractions (centre of each word), in order.
 _SLOTS = [(0.24, 0.20), (0.76, 0.20), (0.50, 0.44), (0.28, 0.62), (0.72, 0.80), (0.50, 0.88)]
+# On a vertical frame the same build stays above the caption bar and left of the like and share buttons.
+_SLOTS_V = [(0.30, 0.16), (0.70, 0.24), (0.47, 0.34), (0.42, 0.50), (0.52, 0.61), (0.42, 0.72)]
 
 
 def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, duration: float | None = None,
@@ -147,7 +150,8 @@ def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, du
         end = sets[si + 1][0][1] if si + 1 < len(sets) else total
         for k, (t, start, _e) in enumerate(group):
             is_hot = _key(t) in hot
-            pos = positions[n] if positions and n < len(positions) else _SLOTS[k % len(_SLOTS)]
+            slots = _SLOTS_V if height > width else _SLOTS
+            pos = positions[n] if positions and n < len(positions) else slots[k % len(slots)]
             n += 1
             if (layer == "back" and is_hot) or (layer == "front" and not is_hot):
                 continue
@@ -156,6 +160,9 @@ def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, du
             if len(pos) > 2:                                       # [x, y, scale]
                 px *= float(pos[2])
             px = min(px, 0.86 * sw / max(0.78 * len(word), 1))
+            if height > width and float(pos[1]) > 0.42:              # keep clear of the buttons on the right
+                room = 2 * max(min(float(pos[0]), rail() - 0.02 - float(pos[0])), 0.05)
+                px = min(px, room * sw / max(0.78 * len(word), 1))
             rot = (-tilt if _key(t) in tilted else 0.0)
             style = ("text-shadow:0 0 0 transparent" if is_hot
                      else "text-shadow:0 6px 22px rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.18)")

@@ -42,6 +42,11 @@ lists options for each story beat (house look first, nothing repeated, a transit
 chapter change every 8 s or more) with the command to place each. It places nothing: show
 Michael the options and place what he picks.
 
+After adding or changing an arsenal entry, run `uv run stylebrain arsenal-check` (`--style any`
+for the whole arsenal). It draws every graphic on a vertical frame and lists any that run under
+the like and share buttons, the name and caption line or the top bar on Reels, TikTok or Shorts.
+Fix the entry's `x`, `y` or `size` until it reports none; full-frame entries (weather, wipes) are skipped.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

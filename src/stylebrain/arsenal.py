@@ -239,3 +239,79 @@ def plan_text(rows: list[dict]) -> str:
         if not r["options"]:
             lines.append("    nothing in the arsenal for this beat yet")
     return "\n".join(lines)
+
+
+_BOX_JS = """() => {
+  // The box around what is actually drawn: text by its glyphs (not its full-width line box),
+  // boxes, bars and sprites by their own boxes.
+  const W = window.innerWidth, H = window.innerHeight;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  const seen = el => { for (let e = el; e && e.id !== 'stage'; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility !== 'visible' || +cs.opacity < 0.05) return false; }
+    return true; };
+  const add = r => { const a = Math.max(r.left, 0), b = Math.max(r.top, 0), c = Math.min(r.right, W), d = Math.min(r.bottom, H);
+    if (r.width < 1 || r.height < 1 || c <= a || d <= b) return;
+    x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+  for (const el of document.querySelectorAll('#stage *')) {
+    if (!seen(el)) continue;
+    const cs = getComputedStyle(el), tag = el.tagName.toLowerCase();
+    const painted = tag === 'svg' || tag === 'img' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none';
+    if (painted && !el.closest('svg') ) add(el.getBoundingClientRect());
+  }
+  const walk = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.textContent.trim() || !seen(n.parentElement) || n.parentElement.closest('style,script')) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const q of r.getClientRects()) add(q);
+  }
+  return x1 > x0 ? [x0 / W, y0 / H, x1 / W, y1 / H] : null;
+}"""
+
+
+def check(entries: list[dict] | None = None, width: int = 540, height: int = 960, platform: str = "all",
+          samples: tuple[float, ...] = (0.3, 0.6, 0.85)) -> list[dict]:
+    """Every visual entry drawn on a vertical frame at a few moments, and where its pixels land
+    against the apps' covered areas (placement.zones): a box per entry, and a problem for each one
+    that runs under a button, a name line or a top bar on any app. Full-frame entries
+    (transitions, weather) are skipped. One browser for the lot, so it takes a minute, not ten."""
+    from .placement import _overlap, _platform_of, zones
+    from .render import _SEEK, _browser
+    from .templates import build
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("checking needs playwright; run `uv sync --all-extras`") from None
+    full = ("pixel_weather", "wipe", "pixel_transition", "letterbox")   # cover the frame on purpose
+    entries = [e for e in (entries if entries is not None else load())
+               if "template" in e and e["kind"] != "transition" and e["template"] not in full]
+    hard = [z for z in zones(platform) if z.hard]
+    out = []
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        for e in entries:
+            params = {**e.get("params", {})}
+            if e["template"] != "html":
+                params.update(width=width, height=height)
+            html, duration = build(e["template"], params)
+            page.set_content(html, wait_until="load")
+            page.evaluate("document.fonts.ready")
+            boxes = []
+            for f in samples:
+                page.evaluate(_SEEK, f * duration * 1000.0)
+                b = page.evaluate(_BOX_JS)
+                if b:
+                    boxes.append(b)
+            row = {"id": e["id"], "box": None, "problems": []}
+            if boxes:
+                box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+                row["box"] = tuple(round(v, 3) for v in box)
+                if (box[2] - box[0]) * (box[3] - box[1]) <= 0.85:
+                    for z in hard:
+                        if _overlap(box, z.box) > 0.08:
+                            row["problems"].append(f"runs under {z.name} on {_platform_of(z)}")
+            out.append(row)
+        browser.close()
+    return out

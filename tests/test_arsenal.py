@@ -359,3 +359,17 @@ def test_round8_next_episode_weather_low_hp_and_menu_fit():
             build(t, params)
     plan = arsenal.plan([{"label": "next loop", "start": 0}], 3)
     assert {o["id"] for o in plan[0]["options"]} & {"px-next-episode", "px-comment-prompt"}
+
+
+def test_arsenal_check_flags_text_under_the_buttons_and_passes_the_library():
+    pytest.importorskip("playwright")
+    from stylebrain import arsenal
+    bad = {"id": "low-line", "kind": "text", "template": "text_fx",
+           "params": {"text": "FOLLOW FOR PART 2", "look": "pill", "size": 76, "y": 0.86, "duration": 2}}
+    good = {"id": "mid-line", "kind": "text", "template": "text_fx",
+            "params": {"text": "PR", "size": 90, "y": 0.4, "duration": 2}}
+    rows = {r["id"]: r for r in arsenal.check([bad, good])}
+    assert rows["low-line"]["problems"] and not rows["mid-line"]["problems"]
+    # every graphic in the house look stays clear of the apps on a vertical frame
+    pixel = [e for e in arsenal.load() if e.get("style") == "pixel"]
+    assert [r["id"] for r in arsenal.check(pixel) if r["problems"]] == []
