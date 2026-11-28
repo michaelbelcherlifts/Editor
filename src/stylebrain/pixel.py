@@ -16,6 +16,7 @@ Sans and Press Start 2P (both SIL OFL, bundled in `fonts/`).
   (a lift as a move card, a ticked checklist, a rep tally, macros or an end card as an item bag).
 - pixel_talk: two-person dialogue as speech bubbles on each speaker's side.
 - pixel_nametag, pixel_progress: a name tag and a series progress bar ("WEEK 3/12").
+- pixel_clock: a time-of-day card ("4:30 AM / THE GYM") with a sun or moon.
 - pixel_compare, pixel_timer, pixel_map, pixel_episode: me-against-them bars, a rest countdown,
   a route map with our sprite walking to the next stop, and the series opener ("EP. 7") on frame 1.
 - pixel_trainer_card, pixel_badge: a profile card for intros and a badge award for milestones.
@@ -303,6 +304,8 @@ SPRITES = {
         "...SSSSSS...", "...UUUUUU...", "...UUUUUU...", "...UUUUUU...", "....KKKK....", "....KKKK....",
         "....S..S....", "....S..S....", "...KK..KK...",
     ],
+    "sun": ["...Y...", ".Y.Y.Y.", "..YYY..", "YYYWYYY", "..YYY..", ".Y.Y.Y.", "...Y..."],
+    "moon": ["..YYY..", ".YYK...", "YYK....", "YYK....", "YYK....", ".YYK...", "..YYY.."],
     "badge": [
         "...KKKKK...", "..KLLBBBK..", ".KLLBBBBBK.", "KLLBBWBBBBK", "KLBBWWWBBBK", "KBBBBWBBBBK",
         "KBBBBBBBBDK", "KBBBBBBBDDK", ".KBBBBBDDK.", "..KBBBDDK..", "...KKKKK...",
@@ -385,10 +388,11 @@ def pixel_movecard(name: str = "SQUAT", kind: str = "LEGS", stats: list | None =
 
 
 def pixel_checklist(items: list[str] | None = None, ticks: list[float] | None = None, title: str = "",
-                    palette: str = "fire", size: int = 54, y: float | None = None, duration: float | None = None,
+                    reward: str = "", palette: str = "fire", size: int = 54, y: float | None = None, duration: float | None = None,
                     width: int = 1080, height: int = 1920):
     """A checklist window: each item gets a pixel tick at its time in `ticks` (default one every
-    0.6 s from 0.6 s). title adds a header. For form cues, a warm-up, a meet-day list."""
+    0.6 s from 0.6 s). title adds a header. reward adds a line that blinks in after the last tick
+    (a quest log: "QUEST: 600 TOTAL", the goals, "REWARD: ..."). For form cues, a warm-up, a meet-day list."""
     items = items or ["BRACE", "BAR OVER MIDFOOT", "PUSH THE FLOOR"]
     if not items:
         raise EditError("pixel_checklist needs items")
@@ -403,7 +407,12 @@ def pixel_checklist(items: list[str] | None = None, ticks: list[float] | None = 
     rows = "".join(f"<div class='r'><span class='bx'><span class='ck' style='animation-delay:{t:.2f}s'>{check}</span></span>"
                    f"<span>{escape(it)}</span></div>" for it, t in zip(items, ticks))
     hd = f"<div class='hd'>{escape(title)}</div>" if title else ""
+    if reward.strip():
+        rows += f"<div class='rw' style='animation-delay:{max(ticks) + 0.4:.2f}s'>{escape(reward)}</div>"
     css = (_faces() + _box_css(".cl", p, u) +
+           f".rw{{margin-top:{u:.0f}px;padding-top:{u:.0f}px;border-top:{u * 0.6:.0f}px solid {p['frame2']};"
+           f"color:{p['accent']};animation:rb .5s steps(4) both}}"
+           "@keyframes rb{0%,50%{visibility:hidden}25%,75%,100%{visibility:visible}}" +
            f".cl{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {3 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
            "animation:bi .12s steps(2) both}@keyframes bi{from{opacity:0}to{opacity:1}}"
@@ -413,7 +422,7 @@ def pixel_checklist(items: list[str] | None = None, ticks: list[float] | None = 
            f"box-sizing:border-box;position:relative;background:#fff}}"
            f".ck{{position:absolute;left:-{u * 0.2:.0f}px;bottom:-{u * 0.2:.0f}px;animation:ck .2s steps(3) both}}"
            ".ck svg{display:block}@keyframes ck{from{transform:scale(0)}60%{transform:scale(1.4)}to{transform:scale(1)}}")
-    end = duration if duration is not None else max(ticks) + 1.2
+    end = duration if duration is not None else max(ticks) + (2.0 if reward.strip() else 1.2)
     return _page(f"<div class='cl'>{hd}{rows}</div>", css, width, height), float(end)
 
 
@@ -819,6 +828,33 @@ def pixel_episode(series: str = "ROAD TO PLATFORM", number: int = 1, line: str =
            f"background:{p['accent']};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.5:.0f}px;text-shadow:none}}"
            f".ln{{font-size:{size * 0.72:.0f}px;font-weight:500;margin-top:{u * 0.6:.0f}px}}")
     body = f"<div class='ep'><span class='tb'>EP. {int(number)}</span>{escape(series.upper())}{ln}</div>"
+    return _page(body, css, width, height), float(duration)
+
+
+def pixel_clock(time: str = "4:30 AM", place: str = "THE GYM", night: bool | None = None, palette: str = "night",
+                size: int = 60, duration: float = 2.5, width: int = 1080, height: int = 1920):
+    """A time-of-day card in the hook slot: a sun or moon sprite, the time in big pixel digits
+    and a place under it ("4:30 AM / THE GYM"). night defaults from the time (before 6 AM or
+    from 8 PM). Drops in like the location sign. For the early-morning and day-in-the-life beats."""
+    import re
+    if not time.strip():
+        raise EditError("pixel_clock needs a time")
+    if night is None:
+        m = re.match(r"\s*(\d{1,2})(?::\d{2})?\s*([AaPp])?", time)
+        hour = (int(m.group(1)) % 12 + (12 if m.group(2) and m.group(2).lower() == "p" else 0)) if m else 12
+        night = hour < 6 or hour >= 20
+    from .placement import SLOTS
+    y = SLOTS["hook"].y[0] + 0.012 if height > width else 0.08
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    css = (_faces() + _box_css(".ck", p, u) +
+           f".ck{{position:absolute;left:5%;top:{y * 100:.1f}%;display:flex;align-items:center;gap:{2.4 * u:.0f}px;"
+           f"padding:{1.6 * u:.0f}px {3 * u:.0f}px;font-family:{PIXEL};font-weight:700;animation:dn .3s steps(5) both}}"
+           "@keyframes dn{from{transform:translateY(-200%)}to{transform:none}}.ck svg{display:block}"
+           f".tm{{font-family:{PRESS};font-size:{size:.0f}px;color:{p['accent']}}}.pl{{font-size:{size * 0.7:.0f}px;margin-top:{u:.0f}px}}")
+    pl = f"<div class='pl'>{escape(place.upper())}</div>" if place.strip() else ""
+    body = (f"<div class='ck'>{sprite_svg('moon' if night else 'sun', size * 0.16)}"
+            f"<div><div class='tm'>{escape(time.upper())}</div>{pl}</div></div>")
     return _page(body, css, width, height), float(duration)
 
 
