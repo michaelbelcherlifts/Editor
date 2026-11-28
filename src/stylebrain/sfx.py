@@ -97,6 +97,11 @@ BASICS = {
     "click": ("anoisesrc=color=white:duration=0.03", "highpass=f=2000,afade=t=out:st=0:d=0.03,volume=0.6", ["click", "tick"]),
     "whoosh": ("anoisesrc=color=pink:duration=0.45", "bandpass=f=1200:width_type=o:w=2,afade=t=in:st=0:d=0.25,afade=t=out:st=0.25:d=0.2,volume=1.5", ["whoosh", "cut", "zoom"]),
     "thud": ("sine=frequency=58:duration=0.3", "afade=t=out:st=0.02:d=0.28,volume=1.2", ["thud", "hit", "impact"]),
+    "blip": ("aevalsrc=0.35*sgn(sin(2*PI*1320*t)):d=0.035", "afade=t=out:st=0.02:d=0.015", ["blip", "text", "8bit"]),
+    "chime": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.12)\\,784\\,if(lt(t\\,0.24)\\,988\\,1319)))*t)):d=0.5",
+              "afade=t=out:st=0.3:d=0.2", ["chime", "levelup", "8bit"]),
+    "select": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.04)\\,988\\,1976))*t)):d=0.09", "afade=t=out:st=0.06:d=0.03",
+               ["select", "menu", "8bit"]),
     "riser": ("anoisesrc=color=white:duration=1.2", "highpass=f=800,afade=t=in:st=0:d=1.15,afade=t=out:st=1.15:d=0.05,volume=0.7", ["riser", "build"]),
 }
 

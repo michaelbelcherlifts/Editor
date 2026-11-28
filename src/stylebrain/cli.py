@@ -259,14 +259,15 @@ def cmd_render(args) -> None:
 
 def cmd_arsenal(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style)
     if args.json:
         print(json.dumps(found, indent=1))
         return
     for e in found:
         who = f" [{', '.join(e['creators'])}]" if e.get("creators") else ""
-        print(f"{e['id']:<26} {e['kind']:<10} e{e['energy']} {','.join(e['beats']):<24} {e['name']}{who}")
-    print(f"{len(found)} of {len(arsenal.load())} entries")
+        tag = "*" if e.get("style") == arsenal.HOUSE_STYLE else " "
+        print(f"{tag}{e['id']:<26} {e['kind']:<10} e{e['energy']} {','.join(e['beats']):<24} {e['name']}{who}")
+    print(f"{len(found)} of {len(arsenal.load())} entries (* = house pixel style)")
 
 
 def cmd_arsenal_show(args) -> None:
@@ -280,7 +281,7 @@ def cmd_arsenal_show(args) -> None:
 
 def cmd_arsenal_sheet(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style)
     out = arsenal.sheet(found, args.out, args.width, args.height, args.columns)
     print(f"{out}: {sum('template' in e for e in found)} graphics")
 
@@ -1988,8 +1989,9 @@ def main(argv: list[str] | None = None) -> None:
             A("--height", type=int, help="default: as for --width, else 1920")]
     sets = A("--set", action="append", metavar="KEY=VALUE", help="change one setting (repeatable)")
     add("templates", cmd_templates, "list animation templates")
-    pick = [A("--kind", choices=["text", "caption", "transition", "cut", "pairing"]), A("--beat"),
-            A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word")]
+    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing"]), A("--beat"),
+            A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
+            A("--style", help="pixel (the house look), general, or any (default)")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",

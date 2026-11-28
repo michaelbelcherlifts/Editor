@@ -249,6 +249,13 @@ from .textfx import caption_style, text_fx, wipe  # noqa: E402
 
 TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
 
+from .pixel import (pixel_banner, pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu,  # noqa: E402
+                    pixel_sprite, pixel_transition)
+
+TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
+                  "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
+                  "pixel_emote": pixel_emote, "pixel_transition": pixel_transition})
+
 
 def build(name: str, params: dict) -> tuple[str, float]:
     if name not in TEMPLATES:

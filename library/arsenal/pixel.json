@@ -1,0 +1,1378 @@
+[
+ {
+  "id": "px-wild-appeared",
+  "kind": "text",
+  "name": "\"A wild ... appeared!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "A wild 600 KG TOTAL appeared!"
+  },
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "The encounter line in the RPG text box, typed on. Introduces the challenge."
+ },
+ {
+  "id": "px-used-move",
+  "kind": "text",
+  "name": "\"MICHAEL used ...!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "MICHAEL used DEADLIFT!"
+  },
+  "beats": [
+   "setup",
+   "lift"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "Announces the lift like a battle move, right before the rep."
+ },
+ {
+  "id": "px-super-effective",
+  "kind": "text",
+  "name": "\"It's super effective!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "It's super effective!"
+  },
+  "beats": [
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "The payoff line after a good rep or a tip that works."
+ },
+ {
+  "id": "px-critical-hit",
+  "kind": "text",
+  "name": "\"A critical hit!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "A critical hit!"
+  },
+  "beats": [
+   "payoff",
+   "joke"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.05
+   }
+  ],
+  "style": "pixel",
+  "about": "For the PR or the punchline."
+ },
+ {
+  "id": "px-not-effective",
+  "kind": "text",
+  "name": "\"It's not very effective...\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "It's not very effective..."
+  },
+  "beats": [
+   "joke",
+   "turn"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "For the mistake, the myth or the failed attempt."
+ },
+ {
+  "id": "px-fainted",
+  "kind": "text",
+  "name": "\"... fainted!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "MICHAEL's legs fainted!"
+  },
+  "beats": [
+   "joke",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0.6
+   }
+  ],
+  "style": "pixel",
+  "about": "After leg day, a hard set, a fail."
+ },
+ {
+  "id": "px-got-away",
+  "kind": "text",
+  "name": "\"Got away safely!\"",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "Got away safely!"
+  },
+  "beats": [
+   "joke",
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Bailing on a rep, skipping cardio, the ending gag."
+ },
+ {
+  "id": "px-obtained",
+  "kind": "text",
+  "name": "Item get",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "MICHAEL obtained a PROTEIN SHAKE! | MICHAEL put the PROTEIN SHAKE in the BAG."
+  },
+  "beats": [
+   "value",
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "chime",
+    "at": 0.2
+   }
+  ],
+  "style": "pixel",
+  "about": "The item-get pair of lines, for food, gear and supplements."
+ },
+ {
+  "id": "px-coach-says",
+  "kind": "text",
+  "name": "Speaker text box",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "Keep your elbows under the bar. | Every rep. No exceptions.",
+   "speaker": "COACH"
+  },
+  "beats": [
+   "value",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "Text box with a name tab, for a coaching line or a quote."
+ },
+ {
+  "id": "px-dialogue-dmg",
+  "kind": "text",
+  "name": "Four-green handheld box",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "Day 1 of cutting.",
+   "palette": "dmg"
+  },
+  "beats": [
+   "setup",
+   "title"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "The earliest handheld's four greens."
+ },
+ {
+  "id": "px-dialogue-night",
+  "kind": "text",
+  "name": "Night box",
+  "template": "pixel_dialogue",
+  "params": {
+   "text": "It's 4 AM. The gym is empty.",
+   "palette": "night"
+  },
+  "beats": [
+   "setup",
+   "emotion"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Dark box with light text, for late or early sessions."
+ },
+ {
+  "id": "px-hud-boss",
+  "kind": "graphic",
+  "name": "Boss HP bar draining",
+  "template": "pixel_hud",
+  "params": {
+   "name": "405 BENCH",
+   "level": 99,
+   "hp_from": 100,
+   "hp_to": 0,
+   "drain_at": 0.4,
+   "drain": 1.4,
+   "duration": 2.5
+  },
+  "beats": [
+   "stakes",
+   "payoff",
+   "lift"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.4
+   }
+  ],
+  "style": "pixel",
+  "about": "The lift is the boss. Its HP drains as the rep goes up."
+ },
+ {
+  "id": "px-hud-player",
+  "kind": "graphic",
+  "name": "Player status",
+  "template": "pixel_hud",
+  "params": {
+   "name": "MICHAEL",
+   "level": 51,
+   "hp_from": 180,
+   "hp_to": 40,
+   "max_hp": 180,
+   "side": "player",
+   "exp": 0.85,
+   "drain_at": 0.5,
+   "drain": 1.0
+  },
+  "beats": [
+   "stakes",
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "His own HP and EXP. HP drops through the set, for fatigue jokes."
+ },
+ {
+  "id": "px-levelup",
+  "kind": "graphic",
+  "name": "Level up",
+  "template": "pixel_levelup",
+  "params": {},
+  "beats": [
+   "payoff",
+   "number"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "chime",
+    "at": 0.4
+   }
+  ],
+  "style": "pixel",
+  "about": "\"grew to Lv. N!\" then the stat window: +gains, then new totals. For PRs and meet results."
+ },
+ {
+  "id": "px-menu-choice",
+  "kind": "graphic",
+  "name": "Command menu",
+  "template": "pixel_menu",
+  "params": {
+   "prompt": "What will MICHAEL do?",
+   "options": [
+    "LIFT",
+    "EAT",
+    "SLEEP",
+    "RUN"
+   ],
+   "moves": [
+    0.8,
+    1.4
+   ],
+   "pick_at": 1.9
+  },
+  "beats": [
+   "setup",
+   "joke",
+   "cta"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "select",
+    "at": 0.8
+   },
+   {
+    "tag": "select",
+    "at": 1.4
+   },
+   {
+    "tag": "select",
+    "at": 1.9
+   }
+  ],
+  "style": "pixel",
+  "about": "The four-option menu; the cursor moves and he picks one."
+ },
+ {
+  "id": "px-menu-yesno",
+  "kind": "graphic",
+  "name": "Yes / No",
+  "template": "pixel_menu",
+  "params": {
+   "options": [
+    "YES",
+    "NO"
+   ],
+   "columns": 1,
+   "x": 0.66,
+   "y": 0.62,
+   "moves": [
+    0.9
+   ],
+   "pick_at": 1.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "joke",
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "select",
+    "at": 0.9
+   },
+   {
+    "tag": "select",
+    "at": 1.3
+   }
+  ],
+  "style": "pixel",
+  "about": "The yes/no prompt. Cursor hops to NO (or YES) for the joke."
+ },
+ {
+  "id": "px-banner-sign",
+  "kind": "graphic",
+  "name": "Location sign",
+  "template": "pixel_banner",
+  "params": {
+   "text": "LEG DAY"
+  },
+  "beats": [
+   "chapter",
+   "setup",
+   "title"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "The wooden sign that drops in top-left: a chapter title."
+ },
+ {
+  "id": "px-banner-box",
+  "kind": "graphic",
+  "name": "Location box",
+  "template": "pixel_banner",
+  "params": {
+   "text": "THE KITCHEN",
+   "sign": false,
+   "palette": "sea"
+  },
+  "beats": [
+   "chapter",
+   "setup"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Same, as a plain box."
+ },
+ {
+  "id": "px-ball-throw",
+  "kind": "graphic",
+  "name": "Ball throw",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "ball",
+   "motion": "throw",
+   "x": 0.62,
+   "y": 0.45,
+   "scale": 14
+  },
+  "beats": [
+   "turn",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "Our ball sprite arcs in, spinning."
+ },
+ {
+  "id": "px-ball-wobble",
+  "kind": "graphic",
+  "name": "Ball wobble",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "ball",
+   "motion": "wobble",
+   "y": 0.55,
+   "scale": 16,
+   "duration": 2.0
+  },
+  "beats": [
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "click",
+    "at": 0.25
+   },
+   {
+    "tag": "click",
+    "at": 0.75
+   },
+   {
+    "tag": "click",
+    "at": 1.4
+   }
+  ],
+  "style": "pixel",
+  "about": "The three wobbles before it clicks shut. Will it work?"
+ },
+ {
+  "id": "px-sparkle",
+  "kind": "graphic",
+  "name": "Sparkle",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "sparkle",
+   "motion": "twinkle",
+   "x": 0.7,
+   "y": 0.35,
+   "scale": 14
+  },
+  "beats": [
+   "payoff"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "A twinkle on the result."
+ },
+ {
+  "id": "px-star",
+  "kind": "graphic",
+  "name": "Star pop",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "star",
+   "motion": "pop",
+   "x": 0.75,
+   "y": 0.3,
+   "scale": 12
+  },
+  "beats": [
+   "payoff",
+   "value"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "A star pops in on a good point."
+ },
+ {
+  "id": "px-heart",
+  "kind": "graphic",
+  "name": "Heart pop",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "heart",
+   "motion": "pop",
+   "x": 0.7,
+   "y": 0.3,
+   "scale": 12
+  },
+  "beats": [
+   "emotion",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "A pixel heart for the food he loves."
+ },
+ {
+  "id": "px-dumbbell",
+  "kind": "graphic",
+  "name": "Dumbbell bounce",
+  "template": "pixel_sprite",
+  "params": {
+   "sprite": "dumbbell",
+   "motion": "bounce",
+   "x": 0.5,
+   "y": 0.3,
+   "scale": 14
+  },
+  "beats": [
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0.3
+   }
+  ],
+  "style": "pixel",
+  "about": "Our dumbbell sprite bouncing in."
+ },
+ {
+  "id": "px-emote-exclaim",
+  "kind": "graphic",
+  "name": "\"!\" spotted",
+  "template": "pixel_emote",
+  "params": {
+   "kind": "!",
+   "y": 0.25
+  },
+  "beats": [
+   "hook",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "The ! bubble over his head when he spots something."
+ },
+ {
+  "id": "px-emote-question",
+  "kind": "graphic",
+  "name": "\"?\" bubble",
+  "template": "pixel_emote",
+  "params": {
+   "kind": "?",
+   "y": 0.25
+  },
+  "beats": [
+   "joke",
+   "turn"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Confused bubble."
+ },
+ {
+  "id": "px-emote-dots",
+  "kind": "graphic",
+  "name": "\"...\" bubble",
+  "template": "pixel_emote",
+  "params": {
+   "kind": "...",
+   "y": 0.25,
+   "duration": 1.6
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Speechless bubble, held for the awkward beat."
+ },
+ {
+  "id": "px-emote-heart",
+  "kind": "graphic",
+  "name": "Heart bubble",
+  "template": "pixel_emote",
+  "params": {
+   "kind": "heart",
+   "y": 0.25
+  },
+  "beats": [
+   "emotion",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Heart bubble over his head."
+ },
+ {
+  "id": "px-tr-flashes",
+  "kind": "transition",
+  "name": "Encounter flashes",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "flashes",
+   "duration": 1.0
+  },
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.0
+   }
+  ],
+  "style": "pixel",
+  "about": "Three white flashes then black: the encounter start.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-bars",
+  "kind": "transition",
+  "name": "Sliding bars",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "bars",
+   "duration": 1.0
+  },
+  "beats": [
+   "stakes",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "Rows slide in from both sides in steps.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-grid",
+  "kind": "transition",
+  "name": "Closing grid",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "grid",
+   "duration": 1.2
+  },
+  "beats": [
+   "chapter",
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Squares fill the screen in a spiral to the middle.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-ball",
+  "kind": "transition",
+  "name": "Spinning ball",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "ball",
+   "duration": 1.0
+  },
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "style": "pixel",
+  "about": "Our ball sprite spins and grows to fill the screen.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-vs",
+  "kind": "transition",
+  "name": "VS slash",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "slash",
+   "duration": 1.4,
+   "text": "VS"
+  },
+  "beats": [
+   "stakes",
+   "hook"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.5
+   }
+  ],
+  "style": "pixel",
+  "about": "A coloured band slashes across with VS: him against the weight, the meet, the rival.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-swirl",
+  "kind": "transition",
+  "name": "Swirl",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "swirl",
+   "duration": 1.0
+  },
+  "beats": [
+   "chapter",
+   "time"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Black sweeps round from the centre in steps.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-checker",
+  "kind": "transition",
+  "name": "Checkerboard",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "checker",
+   "duration": 0.9
+  },
+  "beats": [
+   "list",
+   "beat"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "A checkerboard fills in and clears.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-tr-shrink",
+  "kind": "transition",
+  "name": "Closing in",
+  "template": "pixel_transition",
+  "params": {
+   "kind": "shrink",
+   "duration": 1.0
+  },
+  "beats": [
+   "chapter"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Black closes in from the edges in blocky steps.",
+  "cut_at": 0.5
+ },
+ {
+  "id": "px-cap-box",
+  "kind": "caption",
+  "name": "Pixel captions, box on the word",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "this",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "how",
+     "start": 0.84,
+     "end": 1.12
+    },
+    {
+     "word": "you",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "add",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "sixty",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "pounds",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "to",
+     "start": 2.44,
+     "end": 2.72
+    },
+    {
+     "word": "your",
+     "start": 2.76,
+     "end": 3.04
+    },
+    {
+     "word": "squat",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ],
+   "style": "box_active",
+   "family": "pixel",
+   "size": 84
+  },
+  "beats": [
+   "talk"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "House captions: Pixelify Sans with a stepped shadow, yellow box on the spoken word."
+ },
+ {
+  "id": "px-cap-single",
+  "kind": "caption",
+  "name": "Pixel one-word captions",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "this",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "how",
+     "start": 0.84,
+     "end": 1.12
+    },
+    {
+     "word": "you",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "add",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "sixty",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "pounds",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "to",
+     "start": 2.44,
+     "end": 2.72
+    },
+    {
+     "word": "your",
+     "start": 2.76,
+     "end": 3.04
+    },
+    {
+     "word": "squat",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ],
+   "style": "single",
+   "family": "press",
+   "size": 64,
+   "y": 0.5
+  },
+  "beats": [
+   "talk",
+   "hook"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "One word at a time in the chunky 8-bit font."
+ },
+ {
+  "id": "px-cap-karaoke",
+  "kind": "caption",
+  "name": "Pixel karaoke",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "this",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "how",
+     "start": 0.84,
+     "end": 1.12
+    },
+    {
+     "word": "you",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "add",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "sixty",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "pounds",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "to",
+     "start": 2.44,
+     "end": 2.72
+    },
+    {
+     "word": "your",
+     "start": 2.76,
+     "end": 3.04
+    },
+    {
+     "word": "squat",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ],
+   "style": "karaoke",
+   "family": "pixel",
+   "size": 84
+  },
+  "beats": [
+   "talk"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Pixel captions filling yellow as words are spoken."
+ },
+ {
+  "id": "px-text-typed-box",
+  "kind": "text",
+  "name": "Typed in a pixel box",
+  "template": "text_fx",
+  "params": {
+   "text": "FORM CHECK",
+   "entry": "typewriter",
+   "look": "pixelbox",
+   "family": "pixel",
+   "size": 90,
+   "uppercase": true
+  },
+  "beats": [
+   "setup",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.25
+   }
+  ],
+  "style": "pixel",
+  "about": "Any short text typed into the RPG box."
+ },
+ {
+  "id": "px-text-slam",
+  "kind": "text",
+  "name": "8-bit slam",
+  "template": "text_fx",
+  "params": {
+   "text": "NEW PR",
+   "entry": "slam",
+   "look": "pixel",
+   "family": "press",
+   "size": 110,
+   "color": "#f8d030"
+  },
+  "beats": [
+   "payoff",
+   "hook"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "Chunky 8-bit letters slamming in with a hard pixel shadow."
+ },
+ {
+  "id": "px-text-decode",
+  "kind": "text",
+  "name": "8-bit decode",
+  "template": "text_fx",
+  "params": {
+   "text": "MAX 600",
+   "entry": "decode",
+   "look": "pixel",
+   "family": "press",
+   "size": 100
+  },
+  "beats": [
+   "number",
+   "stakes"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.1
+   }
+  ],
+  "style": "pixel",
+  "about": "Letters scramble, then lock in."
+ },
+ {
+  "id": "px-text-bounce",
+  "kind": "text",
+  "name": "Pixel bounce",
+  "template": "text_fx",
+  "params": {
+   "text": "LET'S GO",
+   "entry": "bounce",
+   "look": "pixel",
+   "family": "pixel",
+   "size": 130
+  },
+  "beats": [
+   "cta",
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Pixel letters bouncing in."
+ },
+ {
+  "id": "px-text-blink",
+  "kind": "text",
+  "name": "Press-start blink",
+  "template": "text_fx",
+  "params": {
+   "text": "PRESS START",
+   "entry": "flicker",
+   "look": "pixel",
+   "family": "press",
+   "size": 64,
+   "y": 0.78
+  },
+  "beats": [
+   "cta",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "Blinking title-screen prompt. Opening or follow call."
+ },
+ {
+  "id": "px-pair-encounter",
+  "kind": "pairing",
+  "name": "Encounter intro",
+  "how": [
+   "px-emote-exclaim over him (0.0)",
+   "px-tr-flashes then px-tr-bars on the cut (0.6)",
+   "px-wild-appeared on the new shot",
+   "px-hud-boss for the lift"
+  ],
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.0
+   },
+   {
+    "tag": "riser",
+    "at": 0.6
+   },
+   {
+    "tag": "hit",
+    "at": 1.1
+   }
+  ],
+  "style": "pixel",
+  "about": "The full encounter: ! bubble, flashes, bars, then the challenge named in the box."
+ },
+ {
+  "id": "px-pair-catch",
+  "kind": "pairing",
+  "name": "Throw, wobble, caught",
+  "how": [
+   "px-ball-throw",
+   "px-ball-wobble (three clicks)",
+   "px-sparkle",
+   "px-obtained or a pixel_dialogue \"Gotcha! ... was caught!\""
+  ],
+  "beats": [
+   "payoff",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   },
+   {
+    "tag": "click",
+    "at": 0.8
+   },
+   {
+    "tag": "chime",
+    "at": 2.4
+   }
+  ],
+  "style": "pixel",
+  "about": "For getting the thing: the PR, the meal, the gym spot."
+ },
+ {
+  "id": "px-pair-rep-hit",
+  "kind": "pairing",
+  "name": "Rep = hit",
+  "how": [
+   "px-hud-boss with drain_at on the rep's lockout",
+   "tr-flash (0.3 s) on the lockout"
+  ],
+  "beats": [
+   "lift",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.0
+   }
+  ],
+  "style": "pixel",
+  "about": "Each rep takes a chunk off the lift's HP bar with a hit and a flash."
+ },
+ {
+  "id": "px-pair-levelup",
+  "kind": "pairing",
+  "name": "PR level-up",
+  "how": [
+   "px-critical-hit on the lockout",
+   "px-levelup after it",
+   "px-sparkle"
+  ],
+  "beats": [
+   "payoff",
+   "number"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.0
+   },
+   {
+    "tag": "chime",
+    "at": 1.2
+   }
+  ],
+  "style": "pixel",
+  "about": "The PR moment, then the stat window."
+ },
+ {
+  "id": "px-pair-text-blips",
+  "kind": "pairing",
+  "name": "Blips while text types",
+  "how": [
+   "pixel_dialogue; sfx-place blip every 3 to 4 letters while it types (cap so it never drowns the voice)"
+  ],
+  "beats": [
+   "talk",
+   "setup"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0.0
+   }
+  ],
+  "style": "pixel",
+  "about": "The classic text blip."
+ },
+ {
+  "id": "px-pair-menu-joke",
+  "kind": "pairing",
+  "name": "Menu choice joke",
+  "how": [
+   "px-menu-choice with the cursor resting on the sensible option, then jumping to the silly one",
+   "cut to him doing the silly one"
+  ],
+  "beats": [
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "select",
+    "at": 0.0
+   }
+  ],
+  "style": "pixel",
+  "about": "\"What will MICHAEL do?\" then the wrong answer."
+ },
+ {
+  "id": "px-cut-pixelate",
+  "kind": "cut",
+  "name": "Pixelate the picture",
+  "how": [
+   "ffmpeg -i IN -vf \"scale=iw/12:ih/12:flags=neighbor,scale=iw*12:ih*12:flags=neighbor\" OUT (bake a short pixelated piece, then `broll` it over the cut)"
+  ],
+  "beats": [
+   "chapter",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "style": "pixel",
+  "about": "The footage itself goes blocky into or out of a scene."
+ }
+]

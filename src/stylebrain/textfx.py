@@ -28,6 +28,8 @@ FAMILIES = {
     "tall": ("'Bebas Neue','Anton',Impact,sans-serif", 400, "bebas"),
     "clean": ("'Inter',Arial,sans-serif", 800, "inter"),
     "mono": ("'JetBrains Mono','Courier New',monospace", 800, None),
+    "pixel": ("'Pixelify Sans','Press Start 2P',monospace", 700, "pixel"),
+    "press": ("'Press Start 2P','Pixelify Sans',monospace", 400, "pressstart"),
     "serif": ("Georgia,'Times New Roman',serif", 700, None),
 }
 
@@ -87,6 +89,10 @@ LOOKS = {
     "3d": "text-shadow:.03em .03em 0 var(--deep),.06em .06em 0 var(--deep),.09em .09em 0 var(--deep),.12em .12em 0 var(--deep),.15em .15em .3em rgba(0,0,0,.5)",
     "gradient": "background:linear-gradient(180deg,#fff 20%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))",
     "plain": "",
+    "pixel": "text-shadow:calc(var(--sw)*.6) calc(var(--sw)*.6) 0 #000,calc(var(--sw)*.6) 0 0 #000,0 calc(var(--sw)*.6) 0 #000",
+    "pixelbox": "background:#f8f8f8;color:#404048!important;padding:.25em .5em .3em;border:calc(var(--sw)*.5) solid #f8b070;"
+                "box-shadow:0 0 0 calc(var(--sw)*.5) #d84838,0 calc(var(--sw)*.9) 0 calc(var(--sw)*.5) rgba(0,0,0,.3);"
+                "text-shadow:calc(var(--sw)*.35) calc(var(--sw)*.35) 0 #d0d0c8;box-decoration-break:clone;-webkit-box-decoration-break:clone",
 }
 
 _DECODE_JS = """
@@ -116,15 +122,18 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     zoom_through, shrink_in, stamp, flip, spin, bounce, letters, wave, typewriter, decode,
     wipe, split, glitch, flicker, shake, marker, underline, outline_fill.
     exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out.
-    look: shadow, outline, native, box, pill, neon, 3d, gradient, plain.
+    look: shadow, outline, native, box, pill, neon, 3d, gradient, plain, pixel (hard stepped shadow),
+    pixelbox (the RPG text box).
     x, y: the centre of the text (frame fractions); with align left or right, x is that edge.
-    family: heavy, condensed, tall, clean, mono, serif (the type family; `font` still overrides).
+    family: heavy, condensed, tall, clean, mono, serif, pixel, press (the type family; `font` still overrides).
     """
     if not text.strip():
         raise EditError("text_fx needs text")
     for what, value, known in (("entry", entry, ENTRIES), ("exit", exit, EXITS), ("look", look, LOOKS)):
         if value not in known:
             raise EditError(f"{what} {value!r} is not known; there are: {', '.join(known)}")
+    if look == "pixelbox" and color.lower() in ("#fff", "#ffffff"):
+        color = "#404048"   # the RPG box is light: dark text, as in the games
     unit, frames, length, ease = ENTRIES[entry]
     fam, weight, embed = _family(family)
     hot = {_key(w) for w in (accent_words or [])}
@@ -194,7 +203,7 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
            ".w{display:inline-block;white-space:nowrap}.m{overflow:hidden;vertical-align:bottom;padding:0 .02em}"
            f"{unit_css}@keyframes in{{{frames}}}"
            + (f"@keyframes out{{{EXITS[exit]}}}" if EXITS[exit] else "") + extra)
-    if look in ("box", "pill"):
+    if look in ("box", "pill", "pixelbox"):
         css += ".t{display:inline;line-height:1.35}"
     return _page(outer, css, width, height, _DECODE_JS if entry == "decode" else ""), float(duration)
 
@@ -274,7 +283,9 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
            ".in{display:inline-block;animation:lp .18s cubic-bezier(.2,1.5,.4,1) both}")
     look = {"minimal": "text-shadow:0 2px 10px rgba(0,0,0,.5);font-weight:700",
             "boxed_line": f"background:{box};padding:.1em .4em .14em;border-radius:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone",
-            }.get(style, f"-webkit-text-stroke:{max(2, size // 13)}px #000;paint-order:stroke fill;"
+             "pixel": "text-shadow:.07em .07em 0 #000,.07em 0 0 #000,0 .07em 0 #000,-.03em -.03em 0 #000",
+            }.get("pixel" if family in ("pixel", "press") and style not in ("minimal", "boxed_line") else style,
+                  f"-webkit-text-stroke:{max(2, size // 13)}px #000;paint-order:stroke fill;"
                          "text-shadow:0 6px 18px rgba(0,0,0,.55)")
     css = ((font_faces(embed) if embed else "") +
            f".ln{{position:absolute;left:6%;right:6%;top:{y * 100:.1f}%;transform:translateY(-50%);text-align:center;"
