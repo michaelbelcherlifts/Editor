@@ -135,7 +135,7 @@ def test_pixel_house_style():
     for bad in [("pixel_dialogue", {"text": " "}), ("pixel_dialogue", {"text": "x", "palette": "neon"}),
                 ("pixel_hud", {"name": "x", "hp_from": 200}), ("pixel_hud", {"name": "x", "side": "left"}),
                 ("pixel_sprite", {"sprite": "dragon"}), ("pixel_emote", {"kind": "wave"}),
-                ("pixel_transition", {"kind": "fade"}), ("pixel_banner", {"text": ""})]:
+                ("pixel_transition", {"kind": "wobble"}), ("pixel_banner", {"text": ""})]:
         with pytest.raises(EditError):
             build(*bad)
     assert pixel._spiral(3, 3)[-1] == (1, 1) and len(pixel._spiral(4, 7)) == 28
@@ -429,3 +429,27 @@ def test_line_entrances_move_the_line():
         html, _ = build("text_fx", {"text": "LEG DAY", "entry": "slide_left", "look": look})
         assert ".t{display:inline-block" in html
         assert ".t{display:inline;" not in html
+
+
+def test_new_pixel_transitions_cover_the_cut():
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+    from stylebrain.render import _SEEK, _browser
+    covered = {   # is every part of the frame covered, read from the page itself
+        "fade": "()=>getComputedStyle(document.getElementById('f')).backgroundColor==='rgb(255, 0, 0)'",
+        "doors": "()=>[...document.querySelectorAll('.dr')].every(e=>e.style.transform==='translateX(0%)')",
+        "drip": "()=>[...document.querySelectorAll('i')].every(e=>parseFloat(e.style.height)>=100)",
+    }
+    with sync_playwright() as p:
+        b = _browser(p)
+        page = b.new_page(viewport={"width": 90, "height": 160})
+        for kind, test in covered.items():
+            html, d = build("pixel_transition", {"kind": kind, "duration": 0.9, "width": 90, "height": 160,
+                                                  "colour": "#ff0000"})
+            page.set_content(html)
+            for t in (d * 0.46, d * 0.5, d * 0.54):          # the frames either side of the cut are covered
+                page.evaluate(_SEEK, t * 1000)
+                assert page.evaluate(test), (kind, t)
+            page.evaluate(_SEEK, 0)
+            assert not page.evaluate(test), kind              # and the frame is clear at the start
+        b.close()

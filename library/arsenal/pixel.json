@@ -2802,5 +2802,75 @@
     "sfx": [],
     "style": "pixel",
     "about": "Fades in through four hard levels, like an old screen dithering. Calm turns."
+  },
+  {
+    "id": "px-tr-fade",
+    "kind": "transition",
+    "name": "Dither fade between places",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "fade",
+      "duration": 0.8
+    },
+    "beats": [
+      "setup",
+      "chapter"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Fades to black and back in four hard levels through a dither, like walking out of a building into the next area. Changing location: gym to kitchen, home to meet.",
+    "cut_at": 0.5
+  },
+  {
+    "id": "px-tr-doors",
+    "kind": "transition",
+    "name": "Doors shut and open",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "doors",
+      "duration": 0.9
+    },
+    "beats": [
+      "chapter",
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.45
+      }
+    ],
+    "style": "pixel",
+    "about": "Two framed halves slide shut on the cut and open on the next scene. Into the gym, into the meet, behind the scenes.",
+    "cut_at": 0.5
+  },
+  {
+    "id": "px-tr-drip",
+    "kind": "transition",
+    "name": "Columns drip in",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "drip",
+      "duration": 1.0
+    },
+    "beats": [
+      "chapter",
+      "turn"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "whoosh",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "Columns fall down the screen at staggered times, cover it, then lift away. A softer chapter change.",
+    "cut_at": 0.5
   }
 ]
