@@ -1253,3 +1253,61 @@ def pixel_captions(words: list[dict] | None = None, text: str | None = None, dur
           "const ar=l.querySelector('.ar');if(ar)ar.style.visibility=(t>=+ar.dataset.s&&Math.floor(t*3)%2===0)?'visible':'hidden';});};"
           "window.seek(0);")
     return _page("".join(lines), css, width, height, js), total
+
+
+def pixel_party(members: list[dict] | None = None, pick: int | None = None, pick_at: float = 1.6,
+                title: str = "", palette: str = "fire", size: int = 46, y: float | None = None,
+                duration: float = 3.5, width: int = 1080, height: int = 1920):
+    """A party screen: up to six rows, each a sprite, a name, a level and an HP bar, sliding in one
+    after the other in steps; with pick, the cursor lands on that row (0 first) at pick_at and the
+    row lights up. His lifts, his training split, his crew: members [{"name", "level" (optional), "hp" 0 to 1,
+    "sprite" (optional, one of ours), "note" (optional short text instead of the bar)}].
+    """
+    members = members if members is not None else [{"name": "SQUAT", "level": 260, "hp": 0.9}, {"name": "BENCH", "level": 182, "hp": 0.55},
+                          {"name": "DEADLIFT", "level": 300, "hp": 1.0}, {"name": "MILE", "level": 6, "hp": 0.25}]
+    if not 1 <= len(members) <= 6:
+        raise EditError("a party has 1 to 6 members")
+    for m in members:
+        if not str(m.get("name", "")).strip():
+            raise EditError("every party member needs a name")
+        if not 0 <= float(m.get("hp", 1)) <= 1:
+            raise EditError("hp is 0 to 1")
+        if m.get("sprite") and m["sprite"] not in SPRITES:
+            raise EditError(f"sprite is one of {', '.join(SPRITES)}")
+    if pick is not None and not 0 <= pick < len(members):
+        raise EditError("pick is the row number, from 0")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    cy = (y if y is not None else (0.40 if height > width else 0.5))
+    rows = []
+    for i, m in enumerate(members):
+        hp = float(m.get("hp", 1))
+        colour = HP_COLOURS[0] if hp > .5 else HP_COLOURS[1] if hp > .2 else HP_COLOURS[2]
+        spr = sprite_svg(m["sprite"], max(2, round(u * 0.8))) if m.get("sprite") else ""
+        right = (f"<span class='nt'>{escape(str(m['note']).upper())}</span>" if m.get("note") else
+                 f"<span class='tr'><i style='width:{hp * 100:.0f}%;background:{colour}'></i></span>")
+        on = " pk" if pick == i else ""
+        lv = f"<span class='lv'>Lv{int(m['level'])}</span>" if m.get("level") is not None else ""
+        rows.append(f"<div class='rw{on}' style='animation-delay:{0.15 + i * 0.12:.2f}s'>"
+                    f"<span class='sp'>{spr}</span><span class='nm'>{escape(str(m['name']).upper())}</span>"
+                    f"{lv}{right}</div>")
+    head = f"<div class='hd'>{escape(title.upper())}</div>" if title.strip() else ""
+    css = (_faces() + _box_css(".rw", p, u) +
+           f".pt{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px}}"
+           f".hd{{font-family:{PRESS};font-size:{size * 0.55:.0f}px;color:#f8f8f8;text-shadow:{u * 0.6:.0f}px {u * 0.6:.0f}px 0 {p['dark']};"
+           f"margin-bottom:{2 * u:.0f}px}}"
+           f".rw{{display:flex;align-items:center;gap:{1.5 * u:.0f}px;padding:{u:.0f}px {2 * u:.0f}px;margin-bottom:{2.6 * u:.0f}px;"
+           "opacity:0;animation:ri .3s steps(5) forwards}"
+           "@keyframes ri{from{opacity:1;transform:translateX(-110%)}to{opacity:1;transform:none}}"
+           f".sp{{width:{size * 1.1:.0f}px;display:flex;justify-content:center}}.nm{{flex:1;white-space:nowrap}}"
+           f".lv{{font-size:{size * 0.8:.0f}px;margin-right:{u:.0f}px}}"
+           f".tr{{width:30%;height:{2 * u:.0f}px;background:#506058;border:{u * 0.6:.1f}px solid {p['dark']};position:relative}}"
+           ".tr i{position:absolute;left:0;top:0;bottom:0}"
+           f".nt{{font-size:{size * 0.7:.0f}px;color:{p['accent']}}}"
+           f".pk.on{{background:{p['frame2']}}}"
+           f".pk.on:before{{content:'\\25B6';font-family:{PRESS};font-size:{size * 0.6:.0f}px;color:{p['accent']};"
+           f"margin-left:-{u:.0f}px}}")
+    js = (f"const k=document.querySelector('.pk');window.seek=t=>{{if(k)k.classList.toggle('on',t>={pick_at});}};window.seek(0);")
+    return _page(f"<div class='pt'>{head}{''.join(rows)}</div>", css, width, height, js), float(duration)

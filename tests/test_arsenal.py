@@ -453,3 +453,21 @@ def test_new_pixel_transitions_cover_the_cut():
             page.evaluate(_SEEK, 0)
             assert not page.evaluate(test), kind              # and the frame is clear at the start
         b.close()
+
+
+def test_every_recipe_places_effects_that_exist():
+    import re
+    entries = arsenal.load()
+    ids = {e["id"] for e in entries}
+    missing = [(e["id"], ref) for e in entries for h in e.get("how", [])
+               for ref in re.findall(r"effect-place ([a-z0-9]+-[\w-]+)", h) if ref not in ids]
+    assert missing == []
+
+
+def test_pixel_party():
+    html, d = build("pixel_party", {"pick": 1, "title": "My party"})
+    assert html.count("class='rw") == 4 and "MY PARTY" in html and d == 3.5
+    for bad in ({"members": []}, {"pick": 9}, {"members": [{"name": "X", "hp": 2}]},
+                {"members": [{"name": "X", "sprite": "dragon"}]}):
+        with pytest.raises(EditError):
+            build("pixel_party", bad)

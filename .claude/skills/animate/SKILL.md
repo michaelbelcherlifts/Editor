@@ -42,6 +42,9 @@ blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through
 Screen transitions in the house look are `pixel_transition` kinds: flashes, bars, grid, ball, slash, swirl,
 shrink, checker, and `fade` (a dithered fade for a change of place), `doors` (halves shut on the cut) and
 `drip` (columns fall in); each is fully covered round its middle, so place it with `--hit` on the cut.
+`pixel_party` shows his lifts (or his week) as a party screen with levels, HP bars and a cursor on today's
+pick (`px-party`, `px-party-split`). Ready-made combos: `px-pair-area-change`, `px-pair-failed-lift`,
+`px-pair-rep-count`, `px-pair-episode-open`, `px-pair-joke-blink`, `px-pair-pr-hit` (see `stylebrain arsenal --kind pairing`).
 
 ## The arsenal first
 
