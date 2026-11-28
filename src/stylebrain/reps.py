@@ -47,6 +47,7 @@ LONGEST_REST = 8.0    # the longest stillness between two reps of one set
 SMALL = 0.03          # travel under this share of the frame height is too little to trust
 SHALLOW = 0.5         # a rep goes at least this share as deep as the set's typical rep (and at most 1/this)
 OFF_HOLD = 0.45       # a rep starts and ends within this share of a rep's depth of the hold height
+TAIL = 0.35           # a piece may hold lockout this long after its last rep; more reads as dead air
 SLACK = 0.2           # a cut this close to a rep's measured start or end does not count as cutting it
 
 
@@ -407,6 +408,31 @@ def check(edit: EditList, base: str | Path = ".") -> tuple[list[str], list[str],
                                 f"whole reps need {wa:.2f}-{wb:.2f}s")
         at += seg.src_out - seg.src_in
     return problems, unmeasured, by_eye
+
+
+def idle(edit: EditList, base: str | Path = ".", tail: float = TAIL) -> list[tuple[int, int, int, str]]:
+    """Pieces that keep running after their last rep is done: the re-rack, sitting up, walking off.
+    Michael on three-gyms v3: "it takes like an extra second to go to the third rep because we don't
+    cut out the re-rack ... dead space where nothing seems to be happening".
+
+    Returns (piece number, first idle frame, end frame, line) in edit time. Only clips whose reps were
+    measured and not marked unsure count, and only a piece that holds at least one whole rep.
+    """
+    out, at = [], 0
+    for n, seg in enumerate(edit.segments, 1):
+        a, b = seg.src_in / edit.fps, seg.src_out / edit.fps
+        reps = None if unsure(seg.source, base) else saved(seg.source, base)
+        inside = [r for r in reps or [] if r.start >= a - SLACK and r.end <= b + SLACK]
+        if inside:
+            done = max(r.end for r in inside) + tail
+            spare = b - done
+            if spare > 0.15:
+                first = at + round((done - a) * edit.fps)
+                out.append((n, first, at + seg.duration,
+                            f"piece {n} ({Path(seg.source).name}) runs {spare + tail:.2f}s past the end of its last rep "
+                            f"(lockout at {done - tail:.2f}s): the rack or dead air"))
+        at += seg.duration
+    return out
 
 
 def sheet(video: str, reps: list[Rep], out: str | Path, width: int = 200) -> Path:

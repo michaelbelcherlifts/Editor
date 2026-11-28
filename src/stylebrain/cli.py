@@ -515,6 +515,23 @@ def cmd_reps(args) -> None:
         print(f"check sheet (start, far point, end of each rep): {reps.sheet(args.video, found, args.sheet)}")
 
 
+def cmd_rep_trim(args) -> None:
+    """End pieces just after the lockout of their last rep, so the re-rack and dead air are gone."""
+    from . import reps
+    store = _store(args); edit = store.load()
+    spare = [s for s in reps.idle(edit, tail=args.tail) if args.piece in (None, s[0])]
+    if not spare:
+        print("Nothing to trim: no measured piece runs on after its last rep"
+              + (f" (piece {args.piece})" if args.piece else "") + ".")
+        return
+    for _, _, _, line in spare:
+        print(f"  trimmed: {line}")
+    after = edit.remove_ranges([(a, b) for _, a, b, _ in spare])
+    if reps.check(after)[0]:
+        raise EditError("that trim would cut into a rep; nothing was changed")
+    _save(store, edit, after, f"end {len(spare)} piece(s) at lockout")
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -525,6 +542,11 @@ def cmd_rep_check(args) -> None:
         print(f"check by eye (the rep times for this clip were marked unsure): {line}")
     for source in unmeasured:
         print(f"not measured: {source} (run `stylebrain reps {source}` if it shows a lift)")
+    spare = reps.idle(edit)
+    for _, _, _, line in spare:
+        print(f"dead air: {line}")
+    if spare:
+        print("`stylebrain rep-trim` ends those pieces just after lockout (add --piece N for one).")
     if not problems:
         print("No measured rep is cut into." if len(unmeasured) < len({s.source for s in edit.segments})
               else "Nothing to check yet: no clip in this edit has had its reps measured.")
@@ -2146,7 +2168,10 @@ def main(argv: list[str] | None = None) -> None:
     add("placement-guide", cmd_placement_guide, "a transparent picture of the covered areas and slots to lay over the edit",
         plat, A("--out", default="exports/placement-guide.png"), A("--size", help="WIDTHxHEIGHT, default the edit's frame or 1080x1920"))
     add("placement-check", cmd_placement_check, "which overlays land under an app's buttons or on each other", plat)
-    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep")
+    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
+    add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
+        A("--piece", type=int, help="only this piece (number from rep-check)"),
+        A("--tail", type=float, default=0.35, help="seconds of lockout to keep after the last rep (default 0.35)"))
     add("loop-check", cmd_loop_check, "how cleanly a short runs from its end back into its opening",
         A("--transcript", help="word timings of the clip"), A("--video", help="the clip, to check the last frame and sound"),
         A("--seconds", type=float, help="length when no video is given"), A("--json", action="store_true"))
