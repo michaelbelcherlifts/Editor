@@ -98,12 +98,14 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
     from . import presets, rules
     from .media import probe
 
+    named = bool(preset)
+    preset = preset or rules.pick(None, "preset") or None   # the house look (pixel) unless he set another
     chosen = presets.get(preset) if preset else None
     font = rules.pick(font, "caption_font") or None
     if font:
         from .pagekit import font_stack
         font_stack(font)                                   # fail now, not after the cuts, if the name is no good
-    if chosen and captions is None:
+    if named and chosen and captions is None:
         captions = bool(chosen["template"])
 
     style_name = rules.pick(style_name, "style") or None
@@ -152,7 +154,7 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
     set_current_project(name)
     result.steps.append(f"started from {Path(source).name}, {format_time(edit.duration, fps)}")
     if chosen:
-        result.steps.append(f"preset {preset!r}: {chosen['about']}")
+        result.steps.append(f"preset {preset!r}" + ("" if named else " (house default)") + f": {chosen['about']}")
     if rules.changed():
         result.steps.append("house rules in force: " + ", ".join(rules.changed()))
 
@@ -180,7 +182,7 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
                 result.notes.append(f"retake cut, source {a:.1f}s to {b:.1f}s: \"{said}\"")
 
     min_gap = rules.get("pause_min_gap")
-    if chosen and "pause_min_gap" not in rules.load()["settings"]:
+    if named and chosen and "pause_min_gap" not in rules.load()["settings"]:
         min_gap = chosen["pause_min_gap"]
     if target and target.get("speech") and "pause_min_gap" not in rules.load()["settings"]:
         min_gap = round(min(max(target["speech"]["long_gap"] * 1.5, 0.35), 1.0), 2)   # his own rule beats the style
