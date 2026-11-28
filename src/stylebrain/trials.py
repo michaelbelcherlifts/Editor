@@ -59,7 +59,7 @@ KINDS = {
 # Each kind's one setting that must be given, and the ones allowed with it.
 NEEDS = {"control": (), "hook_text": ("text",), "opening": (), "length": ("cut",), "pace": ("speed",),
          "audio": (), "caption": ("caption",)}
-ALLOWED = {"hook_text": {"text", "accent", "seconds", "cover", "y", "size"},
+ALLOWED = {"hook_text": {"text", "accent", "seconds", "cover", "y", "size", "style", "palette"},
            "opening": {"start", "front", "keep"}, "length": {"cut"}, "pace": {"speed"},
            "audio": {"audio", "song", "voice", "song_start", "song_db"}, "caption": {"caption"}, "control": set()}
 COMMON = {"kind", "hypothesis", "tags", "label"}
@@ -232,6 +232,14 @@ def _hook_card(v: dict, seconds: float, width: int, height: int, fps: float, out
     from .looks import house_hook
     from .render import render_html
 
+    if v.get("style") == "pixel":
+        # The house pixel text box, whole line on frame 1. Its fill is solid, so placed over the reel's
+        # own pixel hook box (same y and size) it replaces that box's text without a blurred cover.
+        from .pixel import pixel_dialogue
+        kw = {k: v[k] for k in ("y", "size", "palette") if k in v}
+        html, _ = pixel_dialogue(str(v["text"]).replace("|", " "), instant=True, hold=seconds, arrow=False,
+                                 width=width, height=height, **kw)
+        return Path(render_html(html, out, seconds, fps=fps, width=width, height=height).path)
     lines = [x.strip() for x in str(v["text"]).split("|") if x.strip()]
     kw = {k: v[k] for k in ("y", "size") if k in v}
     html, _ = house_hook(lines, seconds, accent_words=(v.get("accent") or "").split() or None,
@@ -305,7 +313,8 @@ def render_version(src: str, v: dict, out: Path, meta: str, work: Path) -> Path:
         s = float(v["speed"])
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter:v", f"setpts=PTS/{s}"]
         if sound:
-            cmd += ["-filter:a", f"atempo={s}"]
+            # atempo reshapes the wave, so peaks the export kept under the ceiling can come back: limit again.
+            cmd += ["-filter:a", f"atempo={s},alimiter=limit={10 ** (-3 / 20):.4f}:attack=1:level=disabled"]
         run(cmd + ["-r", f"{i.fps:g}", *ENCODE, *tag, str(out)])
         return out
     if k == "audio":

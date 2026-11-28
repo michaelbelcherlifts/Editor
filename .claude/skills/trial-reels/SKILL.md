@@ -24,7 +24,10 @@ Nothing is posted by this. He posts in the app, or says "post v2 as a trial"
      library (`library/hooks/`), true to the video, never invented numbers.
      Tag each with its hook type (`"tags": {"hook_type": "stakes"}`) so
      `trial-learn` can say which types win.
-   - If the reel already has text on frame 1, set `cover` to a box over it
+   - If the reel's hook is a pixel text box (the house look), set `"style": "pixel"`
+     with the box's own `y` and `size`: the new line goes in the same box, no cover
+     needed. Set `seconds` to how long that box stays up.
+   - If the reel already has other text on frame 1, set `cover` to a box over it
      (x, y, w, h in pixels, full width works best) and `y` so the new line sits
      in the same place.
    - Length: cut dead time (a walkout, a pause), never the payoff or a sentence.
