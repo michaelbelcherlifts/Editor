@@ -43,6 +43,19 @@ def load(name: str, library: Path = LIBRARY) -> dict:
     return json.loads(path.read_text())
 
 
+def start_frame(name: str, at: int, frames: int, hit: bool = False, early: int = 0,
+                library: Path = LIBRARY) -> int:
+    """The frame an effect starts on. With hit, `at` is where its peak lands (a transition's fully
+    covered frame, from `cut_at`/`peak` as a fraction of its length), so it can sit on a cut or a
+    music hit. `early` moves it that many frames sooner: to-music cuts land on the hit or 1 frame
+    early, never late, and a text box can come up to 3 frames before the line it shows."""
+    peak = float(load(name, library).get("peak", 0.0)) if hit else 0.0
+    start = at - round(peak * frames) - int(early)
+    if start < 0:
+        raise EditError(f"{name} would start {-start} frames before the edit begins; place it later")
+    return start
+
+
 def list_effects(library: Path = LIBRARY) -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted(library.glob("*.json"))]
 

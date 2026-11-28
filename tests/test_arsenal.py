@@ -172,3 +172,16 @@ def test_pixel_dialogue_types_on_and_transition_covers(tmp_path):
         html, d = build("pixel_transition", {"kind": kind, "duration": 1.0, "width": 180, "height": 320})
         r = render_html(html, tmp_path / f"{kind}.mov", d, fps=10, width=180, height=320)
         assert frame(r.path, 0.5)[..., 3].min() > 200, kind
+
+
+def test_transition_peak_lands_on_the_hit(tmp_path):
+    from stylebrain import effects
+    assert arsenal.as_recipe(arsenal.get("px-tr-flashes"))["peak"] == 0.5
+    lib = tmp_path / "fx"; lib.mkdir()
+    (lib / "w.json").write_text(json.dumps({"name": "w", "template": "wipe", "params": {}, "peak": 0.5}))
+    # a 30-frame wipe with its covered frame on frame 100 starts at 85; one frame early, 84
+    assert effects.start_frame("w", 100, 30, library=lib) == 100
+    assert effects.start_frame("w", 100, 30, hit=True, library=lib) == 85
+    assert effects.start_frame("w", 100, 30, hit=True, early=1, library=lib) == 84
+    with pytest.raises(EditError):
+        effects.start_frame("w", 10, 30, hit=True, library=lib)

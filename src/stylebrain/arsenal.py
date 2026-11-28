@@ -86,7 +86,8 @@ def as_recipe(entry: dict) -> dict:
     if "template" not in entry:
         raise EditError(f"{entry['id']} is a recipe, not a graphic: {' / '.join(entry.get('how', []))}")
     return {"name": entry["id"], "template": entry["template"], "params": entry.get("params", {}),
-            "about": entry["about"], "reference": entry.get("source", "")}
+            "about": entry["about"], "reference": entry.get("source", ""),
+            "peak": float(entry.get("cut_at", entry.get("peak", 0.0)))}
 
 
 def describe(e: dict) -> str:
@@ -98,7 +99,8 @@ def describe(e: dict) -> str:
     if "template" in e:
         lines.append(f"  template {e['template']} {json.dumps(e.get('params', {}))[:200]}")
         lines.append(f"  place: stylebrain effect-place {e['id']} --at TIME"
-                     + (" (centre it on the cut)" if e["kind"] == "transition" else ""))
+                     + (" --hit (its covered frame lands on TIME: the cut or the music hit)"
+                        if e["kind"] == "transition" else ""))
     for step in e.get("how", []):
         lines.append(f"  how: {step}")
     return "\n".join(lines)

@@ -24,6 +24,10 @@ Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
 that go with it; `effect-place ID --at TIME --set text=...` places a graphic entry.
+For a transition, add `--hit` so TIME is its fully covered frame (the cut or the music hit), not its
+start; to-music cuts land on the hit or `--early 1`, never late. A text box may come up to
+`--early 3` frames before the first syllable of its line. Place its sound with `sfx.sound_for`, which
+lands the sound's loudest moment on the frame; don't offset sounds by hand.
 `arsenal-sheet --kind text --out sheet.jpg` previews a set. Transitions go with their
 middle on the cut. When you build something new that works, add it to
 `library/arsenal/` so it is there next time.
