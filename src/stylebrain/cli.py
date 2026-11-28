@@ -49,7 +49,7 @@ def _save(store: Store, before: EditList, after: EditList, message: str) -> None
     if saved:
         print(f"  length {format_time(before.duration, before.fps)} -> {format_time(after.duration, after.fps)}")
     lost = len(before.overlays) - len(after.overlays)
-    if lost > 0:
+    if lost > 0 and saved:       # not when an overlay was simply taken off by name
         print(f"  note: {lost} overlay(s) sat on the removed part and were removed with it")
 
 
