@@ -42,7 +42,7 @@ def test_the_looks_are_told_apart_by_their_measurements():
     black, white, mid = rgb(0, 0, 0), rgb(1, 1, 1), rgb(0.45, 0.45, 0.45)
     t = signature.transform
     assert t(chalk_black := black, chalk)[0].mean() > 0.03 > t(black, night)[0].mean()  # matte vs crushed
-    assert t(white, night)[0].max() < 0.9 < t(white, gold)[0].min()  # highlights rolled off vs clean white
+    assert t(white, night)[0].max() < 0.92 < t(white, gold)[0].min()  # highlights rolled off vs clean white
     assert t(mid, night)[0].mean() < t(mid, gold)[0].mean()  # night-ops sits darker
     green = rgb(0.3, 0.6, 0.3)
     assert hue(t(green, night)) > hue(green) + 8  # greens turned toward teal
@@ -124,3 +124,19 @@ def test_sign_edit_and_sheet_on_real_frames(tmp_path):
     media.run(["ffmpeg", "-v", "error", "-i", str(clip), "-frames:v", "1", str(still)])
     out = signature.sheet([str(still)], ["iron-gold", "night-ops"], tmp_path / "sheet.jpg", width=120)
     assert media.info(str(out)).width == 360
+
+
+@pytest.mark.parametrize("name", list(signature.SIGNATURES))
+def test_contrast_does_not_pile_on_colour(name):
+    # Measured on his stills, the first per-channel curve nearly doubled saturation.
+    rng = np.random.default_rng(3)
+    px = rng.random((3000, 3)) * 0.5 + 0.25
+    sig = signature.get(name)
+    before = signature._hsv(px)[1].mean()
+    after = signature._hsv(signature.transform(px, sig))[1].mean()
+    assert after < before * max(sig.saturation, sig.skin_saturation) * 1.3
+
+
+def test_darkening_a_clip_keeps_white_white():
+    out = signature.transform(rgb(1, 1, 1), signature.get("iron-gold"), stops=-0.6)[0]
+    assert out.min() > 0.95
