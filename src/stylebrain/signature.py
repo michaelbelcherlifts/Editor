@@ -66,24 +66,24 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
         "iron-gold",
         "Bright and clean with golden highlights and punchy contrast, skin kept natural. From Dylan Turner's "
         "commercial-gym reels: neutral shadows, highlights pushed warm-yellow, near-white whites.",
-        contrast=1.28, crush=0.025, black=0.0, white=0.98, target_mid=0.40,
-        saturation=1.08, skin_saturation=0.97, skin_hue=2.0, gold=0.3, greens_to_teal=0.2, blues=0.9,
+        contrast=1.2, crush=0.008, black=0.0, white=0.99, target_mid=0.40,
+        saturation=1.05, skin_saturation=0.95, skin_hue=0.0, gold=0.25, greens_to_teal=0.2, blues=0.9,
         shadow_tint=(-0.008, 0.0, 0.014), highlight_tint=(0.05, 0.028, -0.07),
         grain=0.25, vignette=0.2),
     Signature(
         "night-ops",
         "Dark, low-colour and cinematic: crushed blacks, highlights rolled off below white, greens turned "
         "teal, cool shadows, skin kept warm. From Blaze Kennedy's military and sports films.",
-        contrast=1.32, crush=0.045, black=0.0, white=0.88, exposure=-0.25, target_mid=0.30,
-        saturation=0.72, skin_saturation=0.9, skin_hue=-1.0, gold=0.0, greens_to_teal=0.7, blues=0.85,
+        contrast=1.25, crush=0.03, black=0.0, white=0.9, exposure=-0.2, target_mid=0.32,
+        saturation=0.7, skin_saturation=0.85, skin_hue=-1.0, gold=0.0, greens_to_teal=0.7, blues=0.85,
         shadow_tint=(-0.02, 0.006, 0.022), highlight_tint=(-0.012, 0.012, 0.0),
         grain=0.55, vignette=0.45),
     Signature(
         "chalk-steel",
         "A matte middle ground: lifted, faded blacks, softer contrast, teal shadows and warm highlights "
         "(steel and chalk), colour turned down but skin left alone. Holds up best in mixed gym light.",
-        contrast=1.15, crush=0.0, black=0.045, white=0.93, target_mid=0.37,
-        saturation=0.8, skin_saturation=0.98, skin_hue=1.5, gold=0.05, greens_to_teal=0.5, blues=0.88,
+        contrast=1.12, crush=0.0, black=0.03, white=0.96, target_mid=0.37,
+        saturation=0.86, skin_saturation=1.05, skin_hue=0.5, gold=0.05, greens_to_teal=0.5, blues=0.88,
         shadow_tint=(-0.028, 0.004, 0.032), highlight_tint=(0.03, 0.014, -0.04),
         grain=0.4, vignette=0.3),
 )}
@@ -138,15 +138,24 @@ def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, st
         raise EditError("strength is between 0 and 1")
     src = np.asarray(rgb, dtype=np.float64)
     w = np.array(LUMA)
-    # 1. Even out the clip, then the recipe's exposure: in linear light.
-    lin = _to_linear(src) * np.array(gains) * 2.0 ** (stops + sig.exposure)
-    x = _to_display(lin)
-    # 2. Tone: crush, S-curve around the pivot, then output black and white.
-    x = np.clip((x - sig.crush) / (1 - sig.crush), 0, 1)
+    # 1. Even out the clip (white balance), then exposure: in linear light, with a curve that keeps
+    #    white at white (a plain gain would grey out windows and lights when darkening).
+    lin = _to_linear(src) * np.array(gains)
+    k = 2.0 ** (stops + sig.exposure)
+    lin = lin * k / (1 + (k - 1) * np.clip(lin, 0, 1))
+    x = np.clip(_to_display(lin), 0, 1)
+    # 2. Tone on brightness only, then each pixel scaled by the change: contrast without the
+    #    extra colour a per-channel S-curve adds (that doubled saturation in the first try).
+    luma = x @ w
+    t = np.clip((luma - sig.crush) / (1 - sig.crush), 0, 1)
     p, c = sig.pivot, sig.contrast
-    x = np.where(x < p, p * (x / p) ** c, 1 - (1 - p) * ((1 - x) / (1 - p)) ** c)
-    # Soft shoulder into the ceiling rather than a hard clip.
-    x = sig.black + (sig.white - sig.black) * x
+    t = np.where(t < p, p * (t / p) ** c, 1 - (1 - p) * ((1 - t) / (1 - p)) ** c)
+    t = sig.black + (sig.white - sig.black) * t
+    ratio = np.where(luma > 1e-4, t / np.maximum(luma, 1e-4), 0.0)[:, None]
+    x = np.where(luma[:, None] > 1e-4, x * ratio, t[:, None])
+    # Anything pushed past 1 is pulled toward its grey rather than clipped to a new hue.
+    over = np.maximum(x.max(axis=1), 1.0)[:, None]
+    x = t[:, None] + (x - t[:, None]) / np.where(over > 1, (over - t[:, None]) / np.maximum(1 - t[:, None], 1e-4), 1)
     # 3. Colour, by hue, around luma so brightness holds.
     h, s, _ = _hsv(np.clip(x, 0, 1))
     luma = (x @ w)[:, None]
