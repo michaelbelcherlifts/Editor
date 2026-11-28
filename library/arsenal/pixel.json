@@ -55,7 +55,8 @@
   "params": {
    "text": "I tested every bench cue for 30 days.",
    "y": 0.22,
-   "cps": 60
+   "cps": 60,
+   "instant": true
   },
   "beats": [
    "hook"

@@ -64,7 +64,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `library/hooks/`: researched hook patterns with proven YouTube examples and views, video ideas ready for `idea-import`, and creator playbooks in `library/hooks/playbooks/` (Robert McKeaveney's reel rules); `data/hook-research/youtube_hooks.js` refreshes them in the browser pane
 - `src/stylebrain/score.py`: the virality rubric: a 0 to 100 score for a short clip, part by part
 - `src/stylebrain/learn.py`: clip attributes, the private clip dataset (`library/clips/`, not committed) and the model that finds what goes with performance
-- `src/stylebrain/sfx.py`: the sound library (`library/sfx/`, not committed), automatic placement with a cap per minute, and the mixes that go on audio tracks from A2 up
+- `src/stylebrain/sfx.py`: the sound library (`library/sfx/`, not committed), automatic placement with a cap per minute, and the mixes that go on audio tracks above the ones the clips use (A2 up)
 - `src/stylebrain/music.py`: a music track under the edit: tempo and beats, cuts moved onto the beat, the bed lowered under speech
 - `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
