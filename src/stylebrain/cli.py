@@ -711,9 +711,11 @@ def cmd_speed(args) -> None:
     from . import speed
     store = _store(args); edit = store.load()
     t0, t1 = parse_time(args.start, edit.fps), parse_time(args.end, edit.fps)
-    new, lines = speed.apply(edit, t0, t1, args.speed, store.dir / "speed", ramp=args.ramp,
+    new, lines = speed.apply(edit, t0, t1, args.speed, store.dir / "speed", ramp=args.ramp, ramp_out=args.ramp_out,
                              smooth=args.smooth, sound=args.sound)
-    how = f"{args.speed:g}x" + (f" with {args.ramp:g}s ramps" if args.ramp else "")
+    how = f"{args.speed:g}x" + (f" with {args.ramp:g}s ramps" if args.ramp and args.ramp_out is None else "")
+    if args.ramp_out is not None:
+        how += f" with a {args.ramp:g}s ramp in and {args.ramp_out:g}s out"
     _save(store, edit, new, f"speed {format_time(t0, edit.fps)} to {format_time(t1, edit.fps)}: {how}")
     print("\n".join(lines))
 
@@ -2465,6 +2467,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--from", dest="start", required=True), A("--to", dest="end", required=True),
         A("--speed", type=float, required=True, help="0.5 is half speed, 2 is double"),
         A("--ramp", type=float, default=0.0, help="seconds of source to ease in and out of the speed"),
+        A("--ramp-out", type=float, default=None,
+          help="seconds to ease back out, when different from --ramp (sharp in, gentle out: --ramp 0.15 --ramp-out 0.5)"),
         A("--smooth", action="store_true", help="make in-between frames by motion interpolation (slower to render)"),
         A("--sound", action="store_true", help="keep the clip's own sound, pitch kept (no ramps)"))
     add("pixelate", cmd_pixelate, "a copy of a clip with the picture made blocky (the house pixel look)",

@@ -90,6 +90,9 @@ def test_bake_writes_the_right_length_at_the_edit_rate(tmp_path):
     want = speed.out_seconds(2.0, 0.5, 0.4) * 30
     assert abs(media.info(str(ramped)).frames - want) <= 3
     assert not media.has_audio(str(ramped))
+    lopsided = speed.bake(str(src), 0.0, 2.0, tmp_path / "lop.mp4", 30.0, 0.4, ramp=0.1, ramp_out=0.6)
+    want = speed.out_seconds(2.0, 0.4, 0.1, 0.6) * 30
+    assert abs(media.info(str(lopsided)).frames - want) <= 3
 
 
 @ffmpeg
@@ -109,3 +112,28 @@ def test_speed_command_slows_part_of_the_edit(tmp_path, monkeypatch):
     assert Path(edit.segments[1].source).exists()
     main(["undo"])
     assert Store("flex").load().duration == 120
+
+
+def test_ramp_in_and_out_can_differ():
+    # sharp into slow motion, gentle back out: each side takes r/(s-1)*ln(s) output seconds
+    t = speed.out_seconds(3.0, 0.5, ramp=0.1, ramp_out=0.6)
+    assert t == pytest.approx(0.2 * math.log(2) + 1.2 * math.log(2) + 2.3 / 0.5)
+    assert speed.out_seconds(3.0, 0.5, ramp=0.5, ramp_out=None) == speed.out_seconds(3.0, 0.5, ramp=0.5)
+    assert speed.out_seconds(2.0, 0.5, ramp=0.0, ramp_out=0.5) == pytest.approx(0.5 / -0.5 * math.log(0.5) + 1.5 / 0.5)
+    with pytest.raises(EditError):
+        speed.out_seconds(1.0, 0.5, ramp=0.3, ramp_out=0.8)
+    expr = speed.pts_expr(3.0, 0.5, 0.1, 0.6)
+    assert "lt(T,0.1)" in expr and "lt(T,2.4)" in expr
+
+
+def test_apply_passes_a_different_ramp_out_to_the_baker(tmp_path):
+    made = []
+
+    def bake(src, start, end, out, fps, s, ramp, smooth, sound, ramp_out=None):
+        made.append((ramp, ramp_out))
+
+    edit = EditList.from_clip("/v/a.mov", 300, 30.0)
+    new, lines = speed.apply(edit, 30, 120, 0.5, tmp_path, ramp=0.15, ramp_out=0.5, baker=bake)
+    assert made == [(0.15, 0.5)]
+    assert "0.15s ramp in, 0.5s out" in lines[0]
+    assert new.duration == 30 + round(speed.out_seconds(3.0, 0.5, 0.15, 0.5) * 30) + 180
