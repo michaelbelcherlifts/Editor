@@ -42,8 +42,21 @@ def test_render_follows_the_edit_and_lands_on_target(clips, tmp_path, monkeypatc
     assert [_colour(str(out), t) for t in (0.5, 1.5, 2.2, 2.5, 2.95)] == ["red", "blue", "red", "green", "red"]
     c = export.check(out, 3.0, 180, 320, sheet=tmp_path / "sheet.jpg")
     assert c.ok, c.text()
-    assert abs(c.facts["lufs"] + 14) < 1.5 and c.facts["peak"] <= -0.5
+    assert abs(c.facts["lufs"] + 14) < 1.5 and c.facts["peak"] <= -1.0
     assert (tmp_path / "sheet.jpg").stat().st_size > 0 and "ready to post" in c.text()
+
+
+def test_peaks_stay_under_the_ceiling_on_punchy_sound(tmp_path):
+    # Drum-like sound: short loud hits over a quiet bed. Raising it to posting loudness pushes the hits
+    # into the limiter, and the true peak after encoding must still come out under -1 dB.
+    src = tmp_path / "hits.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=180x320:r=30:d=4", "-f", "lavfi",
+               "-i", "aevalsrc='0.9*sin(2*PI*90*t)*exp(-20*mod(t,0.4))+0.02*sin(2*PI*440*t)':s=48000:d=4",
+               "-shortest", "-pix_fmt", "yuv420p", str(src)])
+    out = export.render(EditList.from_clip(str(src), 120, 30.0), tmp_path / "hits-out.mp4", 180, 320)
+    c = export.check(out, 4.0, 180, 320)
+    assert c.facts["peak"] <= -1.0, c.text()
+    assert not any("peaks reach" in p for p in c.problems)
 
 
 def test_fit_keeps_the_whole_picture(clips, tmp_path):
