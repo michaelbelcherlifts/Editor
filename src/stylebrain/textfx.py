@@ -67,6 +67,13 @@ ENTRIES = {
     "marker": ("line", "from{opacity:1}to{opacity:1}", .01, "linear"),      # a highlighter sweep behind the text
     "underline": ("line", "from{opacity:1}to{opacity:1}", .01, "linear"),   # a bar draws under the text
     "outline_fill": ("line", "from{opacity:1}to{opacity:1}", .01, "linear"),  # outline first, then it fills
+    # Stepped entrances for the house look: motion in a few hard frames, like an old handheld.
+    "step_pop": ("word", "0%{opacity:0}1%{opacity:1;transform:scale(.2)}70%{opacity:1;transform:scale(1.15)}to{opacity:1;transform:none}", .24, "steps(3)"),
+    "step_drop": ("word", "0%{opacity:0}1%{opacity:1;transform:translateY(-1.2em)}to{opacity:1;transform:none}", .2, "steps(4)"),
+    "step_slide": ("line", "0%{opacity:0}1%{opacity:1;transform:translateX(-70%)}to{opacity:1;transform:none}", .3, "steps(6)"),
+    "step_grow": ("letter", "0%{opacity:0}1%{opacity:1;transform:scale(0)}to{opacity:1;transform:none}", .12, "steps(3)"),
+    "blink_in": ("line", "0%{opacity:0}20%{opacity:1}40%{opacity:0}60%{opacity:1}80%{opacity:0}to{opacity:1}", .4, "steps(1)"),
+    "dither_in": ("line", "from{opacity:0}to{opacity:1}", .3, "steps(4)"),
 }
 EXITS = {
     "none": None,
@@ -77,6 +84,9 @@ EXITS = {
     "blur_out": "to{opacity:0;filter:blur(14px);transform:scale(1.1)}",
     "wipe_out": "to{clip-path:inset(-20% 0 -20% 100%)}",
     "zoom_out": "to{opacity:0;transform:scale(5);filter:blur(6px)}",
+    "step_out": "from{animation-timing-function:steps(3)}to{opacity:1;transform:scale(0)}",
+    "blink_out": "from{animation-timing-function:steps(1)}20%{opacity:0;animation-timing-function:steps(1)}40%{opacity:1;animation-timing-function:steps(1)}60%{opacity:0;animation-timing-function:steps(1)}80%{opacity:1;animation-timing-function:steps(1)}to{opacity:0}",
+    "step_slide_out": "from{animation-timing-function:steps(6)}to{transform:translateX(120%)}",
     "glitch_out": "20%{transform:translateX(8px);text-shadow:6px 0 #ff2a6d,-6px 0 #05d9e8}60%{clip-path:inset(40% 0 30% 0)}to{opacity:0}",
 }
 LOOKS = {
@@ -120,8 +130,10 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
 
     entry: pop, slam, snap, fade, rise, drop, slide_left, slide_right, mask_rise, blur_in,
     zoom_through, shrink_in, stamp, flip, spin, bounce, letters, wave, typewriter, decode,
-    wipe, split, glitch, flicker, shake, marker, underline, outline_fill.
-    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out.
+    wipe, split, glitch, flicker, shake, marker, underline, outline_fill; stepped for the house look:
+    step_pop, step_drop, step_slide, step_grow, blink_in, dither_in.
+    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out, and
+    stepped step_out, blink_out, step_slide_out.
     look: shadow, outline, native, box, pill, neon, 3d, gradient, plain, pixel (hard stepped shadow),
     pixelbox (the RPG text box).
     x, y: the centre of the text (frame fractions); with align left or right, x is that edge.
@@ -198,13 +210,15 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
            f".o{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%;width:{90 if align == 'center' else 88}%;"
            f"transform:translate({'-50%' if align == 'center' else '0'},-50%) rotate({tilt:.1f}deg);"
            f"text-align:{align};{exit_anim}}}"
-           f".t{{display:inline;font-family:{fam};font-weight:{weight};font-size:{size}px;line-height:1.12;"
+           f".t{{display:{'inline-block' if unit == 'line' else 'inline'};font-family:{fam};font-weight:{weight};font-size:{size}px;line-height:1.12;"
            f"color:{color};{LOOKS[look]};{line_anim}}}"
            ".w{display:inline-block;white-space:nowrap}.m{overflow:hidden;vertical-align:bottom;padding:0 .02em}"
            f"{unit_css}@keyframes in{{{frames}}}"
            + (f"@keyframes out{{{EXITS[exit]}}}" if EXITS[exit] else "") + extra)
     if look in ("box", "pill", "pixelbox"):
-        css += ".t{display:inline;line-height:1.35}"
+        # A line entrance moves the whole line, which needs an inline block; word and letter
+        # entrances keep the box flowing line by line.
+        css += f".t{{display:{'inline-block' if unit == 'line' else 'inline'};line-height:1.35}}"
     return _page(outer, css, width, height, _DECODE_JS if entry == "decode" else ""), float(duration)
 
 

@@ -2626,5 +2626,181 @@
       "joke"
     ],
     "about": "Each word drops in, in three hard steps, as it is said. The fastest of the house caption styles; for hooks and quick lines."
+  },
+  {
+    "id": "px-tx-step-pop",
+    "kind": "text",
+    "name": "Stepped pop",
+    "template": "text_fx",
+    "params": {
+      "text": "NEW PR",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 110,
+      "y": 0.3,
+      "duration": 2.0
+    },
+    "beats": [
+      "hook",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "pop",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Each word pops in three hard frames and shrinks out the same way. The house version of the pop."
+  },
+  {
+    "id": "px-tx-step-drop",
+    "kind": "text",
+    "name": "Stepped drop",
+    "template": "text_fx",
+    "params": {
+      "text": "DAY 1",
+      "entry": "step_drop",
+      "exit": "fade",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 110,
+      "y": 0.3,
+      "duration": 2.0
+    },
+    "beats": [
+      "setup",
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Words drop into place in four frames. Episode titles and day counters."
+  },
+  {
+    "id": "px-tx-step-slide",
+    "kind": "text",
+    "name": "Stepped slide in and out",
+    "template": "text_fx",
+    "params": {
+      "text": "LEG DAY",
+      "entry": "step_slide",
+      "exit": "step_slide_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 100,
+      "y": 0.3,
+      "duration": 2.0
+    },
+    "beats": [
+      "setup",
+      "escalation"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "whoosh",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The line slides in from the left in six hard frames and out to the right. Section titles between parts."
+  },
+  {
+    "id": "px-tx-step-grow",
+    "kind": "text",
+    "name": "Letters grow in steps",
+    "template": "text_fx",
+    "params": {
+      "text": "LOCKED IN",
+      "entry": "step_grow",
+      "exit": "fade",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 110,
+      "y": 0.3,
+      "duration": 2.0
+    },
+    "beats": [
+      "hook",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Each letter grows in three frames, one after the other. A short loud line."
+  },
+  {
+    "id": "px-tx-blink",
+    "kind": "text",
+    "name": "Blink in, blink out",
+    "template": "text_fx",
+    "params": {
+      "text": "LOW BATTERY",
+      "entry": "blink_in",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 96,
+      "y": 0.3,
+      "duration": 2.0
+    },
+    "beats": [
+      "joke",
+      "low point"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The line blinks on and off before it settles, and blinks out. Warnings and jokes about being tired."
+  },
+  {
+    "id": "px-tx-dither",
+    "kind": "text",
+    "name": "Dither in",
+    "template": "text_fx",
+    "params": {
+      "text": "the comeback",
+      "entry": "dither_in",
+      "exit": "fade",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 100,
+      "y": 0.3,
+      "duration": 2.0,
+      "uppercase": false
+    },
+    "beats": [
+      "turn",
+      "emotion"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Fades in through four hard levels, like an old screen dithering. Calm turns."
   }
 ]
