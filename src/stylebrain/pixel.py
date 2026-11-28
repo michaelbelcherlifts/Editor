@@ -249,10 +249,14 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
 
 
 def pixel_banner(text: str, palette: str = "fire", size: int = 66, duration: float = 2.5, sign: bool = True,
-                 width: int = 1080, height: int = 1920):
+                 x: float = 0.06, y: float = 0.15, width: int = 1080, height: int = 1920):
     """The location sign that drops in at the top-left, holds and slides away: chapter titles
     ("LEG DAY", "MEET DAY", "THE KITCHEN"). sign=True draws it as a wooden signboard.
+    x and y are its top-left corner as shares of the frame. The default sits below the apps' top
+    bars (the first 14% of a reel): at the old 4% the sign was under Instagram's top bar.
     """
+    if not (0 <= x < 0.9 and 0 <= y < 0.9):
+        raise EditError("the sign's x and y are shares of the frame, such as 0.06 and 0.15")
     if not text.strip():
         raise EditError("pixel_banner needs text")
     p = _pal(palette)
@@ -266,11 +270,11 @@ def pixel_banner(text: str, palette: str = "fire", size: int = 66, duration: flo
     else:
         look = _box_css(".bn", p, u)
     css = (_faces() + look +
-           f".bn{{position:absolute;left:{sw * 0.04:.0f}px;top:{sh * 0.04:.0f}px;padding:{1.6 * u:.0f}px {3.4 * u:.0f}px;"
+           f".bn{{position:absolute;left:{sw * x:.0f}px;top:{sh * y:.0f}px;padding:{1.6 * u:.0f}px {3.4 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;font-weight:700;"
            f"animation:dn .3s steps(5) both,up .3s steps(5) {out:.2f}s forwards}}"
-           "@keyframes dn{from{transform:translateY(-160%)}to{transform:none}}"
-           "@keyframes up{to{transform:translateY(-160%)}}")
+           f"@keyframes dn{{from{{transform:translateY(-{sh * y + 400:.0f}px)}}to{{transform:none}}}}"
+           f"@keyframes up{{to{{transform:translateY(-{sh * y + 400:.0f}px)}}}}")
     return _page(f"<div class='bn'>{escape(text)}</div>", css, width, height), float(duration)
 
 

@@ -150,6 +150,15 @@ def test_parody_lines_are_opt_in():
     assert "NEW PR!" in html and "grew to" not in html
 
 
+def test_the_sign_sits_below_the_top_bar_and_can_be_moved():
+    html, _ = build("pixel_banner", {"text": "DEC 29"})
+    assert "top:288px" in html and "left:65px" in html            # 15% down a 1920 frame, clear of the first 14%
+    moved, _ = build("pixel_banner", {"text": "DEC 29", "x": 0.5, "y": 0.3})
+    assert "top:576px" in moved and "left:540px" in moved
+    with pytest.raises(Exception, match="shares of the frame"):
+        build("pixel_banner", {"text": "DEC 29", "y": 15})
+
+
 def test_the_hook_box_shows_its_whole_line_on_frame_one():
     import json
     import re
