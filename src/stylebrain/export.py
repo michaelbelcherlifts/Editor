@@ -134,8 +134,10 @@ def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 192
         measured = _loudness(full)["lufs"]
         gain = 0.0 if measured is None or measured < -60 else lufs - measured
         cmd += ["-i", str(full)]
-        limit = 10 ** (PEAK / 20)
-        chains.append(f"[{n}:a]volume={gain:.2f}dB,alimiter=limit={limit:.4f}:level=disabled,"
+        limit = 10 ** ((PEAK - 2.0) / 20)
+        # A fast limiter 2 dB under the ceiling: the AAC encode adds peaks between samples, and loud,
+        # already-compressed sound (a downloaded reel) came out at +0.3 dBTP with the limiter at the ceiling.
+        chains.append(f"[{n}:a]volume={gain:.2f}dB,alimiter=limit={limit:.4f}:attack=1:level=disabled,"
                       f"aresample=48000[a]")
         run(cmd + ["-filter_complex", ";".join(chains), "-map", "[v]", "-map", "[a]", "-t", f"{total:.4f}",
                    "-r", f"{edit.fps:g}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
