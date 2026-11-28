@@ -10,7 +10,7 @@ screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hoo
 sound, music, reframing, export, house rules, the content calendar, social posts and cross-posting.
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
-`docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen; grows each research round). Read the matching note before timing cuts, sounds or text.
+`docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
@@ -83,6 +83,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/footage.py`: his own footage: the Google Drive inbox (`My Drive/Style Brain/Inbox`) and camera cards pulled into the footage library (PC, later the SSD), one folder per shoot day and device, every copy checked; finals back to Drive for the phone. Read `docs/footage.md` before touching his footage
 - `src/stylebrain/placement.py`: where text goes on a vertical video: the apps' covered areas (Reels, TikTok, Shorts), the measured slots (hook, tracker, callout, pop-up, caption, text box), the guide picture and the check `build` and `export` run on overlays (`placement`, `placement-guide`, `placement-check`)
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
+- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, and the cuts made on a still moment (`cut-motion`)
 - `src/stylebrain/bake.py`: ffmpeg zooms and speed changes
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: whip and zoom blur transitions over a cut (`transition`), baked as new clips
