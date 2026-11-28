@@ -16,7 +16,14 @@ text boxes that type on, HP bars, level-up windows, command menus, location sign
 (`pixel_*` templates, `--style pixel` in the arsenal, marked * in listings). Never put
 the franchise's name or logo on screen, and do not rip game art: everything is drawn
 here. Use the general set only when he asks, and drop the pixel style for ads and
-brand deals unless he says otherwise.
+brand deals unless he says otherwise. Boxes carry his own words; game-script catchphrases
+are `parody` entries, shown only with `--parody`, and used only when he asks.
+
+Explainers in the house look: `pixel_movecard` (a lift's numbers), `pixel_checklist` (ticked cues;
+set `ticks` to his words), `pixel_counter` (rep tally; set `times` to the lockouts from `reps`),
+`pixel_bag` (macros, a meal, or an end card with `line` as his call to action), `pixel_trainer_card`
+(intro) and `pixel_badge` (milestones). The footage itself: `stylebrain pixelate CLIP --out` makes a
+blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
 
 ## The arsenal first
 
