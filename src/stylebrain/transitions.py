@@ -10,6 +10,8 @@ stay where they were.
 
 whip: a sideways smear, as if the camera was flicked from one shot to the next.
 zoom: a radial smear out from the centre, as if rushing into the frame.
+pixel: the house look's dissolve: the picture breaks into ever bigger blocks up to the cut
+and comes back out of them after it, in steps like an old handheld.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -24,7 +26,8 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom")
+KINDS = ("whip", "zoom", "pixel")
+PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
 
@@ -42,6 +45,10 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
     if amount <= 0:
         return frame
     h, w = frame.shape[:2]
+    if kind == "pixel":
+        k = amount ** 0.5   # the blocks start growing early, so the dissolve reads over every frame
+        step = PIXEL_STEPS[min(len(PIXEL_STEPS) - 1, int(round(k * (len(PIXEL_STEPS) - 1))))]
+        return mosaic(frame, max(2 if step > 1 else 1, int(round(step * min(w, h) / 1080))))
     acc = np.zeros(frame.shape, dtype=np.float32)
     # enough copies that neighbours sit a few pixels apart, so the smear reads as motion, not ghosts
     reach = amount * w / 3 if kind == "whip" else amount * w * 0.125
@@ -62,6 +69,18 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
     else:
         raise EditError(f"transition kind is one of: {', '.join(KINDS)}")
     return (acc / samples).astype(np.uint8)
+
+
+def mosaic(frame, block: int):
+    """Blocks of `block` pixels, each filled with its own average colour (the frame keeps its size)."""
+    import numpy as np
+    if block <= 1:
+        return frame
+    h, w = frame.shape[:2]
+    hb, wb = -(-h // block), -(-w // block)
+    pad = np.pad(frame, ((0, hb * block - h), (0, wb * block - w), (0, 0)), mode="edge").astype(np.float32)
+    small = pad.reshape(hb, block, wb, block, 3).mean(axis=(1, 3))
+    return np.repeat(np.repeat(small, block, 0), block, 1)[:h, :w].astype(np.uint8)
 
 
 def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind: str, outgoing: bool,

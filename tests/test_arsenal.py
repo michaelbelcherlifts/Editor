@@ -209,3 +209,42 @@ def test_transition_peak_lands_on_the_hit(tmp_path):
     assert effects.start_frame("w", 100, 30, hit=True, early=1, library=lib) == 84
     with pytest.raises(EditError):
         effects.start_frame("w", 10, 30, hit=True, library=lib)
+
+
+def test_round3_pixel_explainers_build_and_keep_clear():
+    from stylebrain.pixel import BADGE_COLOURS, SPRITES
+    for name, rows in SPRITES.items():
+        assert len({len(r) for r in rows}) == 1, name
+    for t, params in [("pixel_movecard", {}), ("pixel_checklist", {}), ("pixel_counter", {"times": [1, 2, 3, 4, 5]}),
+                      ("pixel_bag", {}), ("pixel_bag", {"line": "Full plan is in my bio."}),
+                      ("pixel_trainer_card", {}), ("pixel_badge", {"colour": "blue"})]:
+        html, d = build(t, params)
+        assert d > 0 and "Pixelify Sans" in html, t
+    html, _ = build("pixel_bag", {"line": "My words"})
+    assert "My words" not in html or "class='bgn'" in html   # bag names don't clash with the speaker tab
+    assert "BADGE" in build("pixel_badge", {"name": "squat"})[0]
+    assert len(BADGE_COLOURS) >= 6
+    for t, params in [("pixel_movecard", {"stats": [["x"]]}), ("pixel_checklist", {"items": ["a"], "ticks": [1, 2]}),
+                      ("pixel_counter", {"start": 3, "end": 3}), ("pixel_bag", {"items": [["a"]]}),
+                      ("pixel_trainer_card", {"earned": 9, "badges": 8}), ("pixel_badge", {"colour": "pink"})]:
+        with pytest.raises(EditError):
+            build(t, params)
+
+
+def test_pixel_dissolve_and_pixelate(tmp_path):
+    import subprocess
+    import numpy as np
+    from stylebrain import bake, transitions
+    f = np.random.default_rng(1).integers(0, 255, (120, 200, 3), dtype=np.uint8)
+    m = transitions.mosaic(f, 10)
+    assert m.shape == f.shape and (m[:10, :10] == m[0, 0]).all() and not (m[:10, 10:20] == m[0, 0]).all()
+    assert (transitions.blur_frame(f, 0, "pixel") == f).all()
+    hard = transitions.blur_frame(f, 1.0, "pixel")
+    assert len(np.unique(hard.reshape(-1, 3), axis=0)) < len(np.unique(f.reshape(-1, 3), axis=0)) / 10
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    out = bake.pixelate(str(src), str(tmp_path / "b.mp4"), 0.2, 0.6, block=40)
+    from stylebrain.media import info
+    assert info(out).width == 320
+    with pytest.raises(EditError):
+        bake.pixelate(str(src), str(tmp_path / "c.mp4"), 0.6, 0.2)

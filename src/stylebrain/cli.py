@@ -718,6 +718,13 @@ def cmd_speed(args) -> None:
     print("\n".join(lines))
 
 
+def cmd_pixelate(args) -> None:
+    from .bake import pixelate
+    out = pixelate(args.clip, args.out, _secs(args.start) if args.start else None,
+                   _secs(args.end) if args.end else None, args.block)
+    print(f"wrote {out}; put it in with `broll` or `replace`, or use `transition --kind pixel` on a cut")
+
+
 def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
@@ -2460,9 +2467,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--ramp", type=float, default=0.0, help="seconds of source to ease in and out of the speed"),
         A("--smooth", action="store_true", help="make in-between frames by motion interpolation (slower to render)"),
         A("--sound", action="store_true", help="keep the clip's own sound, pitch kept (no ramps)"))
-    add("transition", cmd_transition, "a whip pan or zoom blur over a cut, baked into the frames on each side",
+    add("pixelate", cmd_pixelate, "a copy of a clip with the picture made blocky (the house pixel look)",
+        A("clip"), A("--out", required=True), A("--start", help="from this time in the clip (default: the start)"),
+        A("--end", help="to this time (default: the end)"), A("--block", type=int, default=24,
+        help="block size on a 1080-wide frame"))
+    add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",

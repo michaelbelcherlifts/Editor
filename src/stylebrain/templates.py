@@ -250,12 +250,16 @@ from .textfx import caption_style, text_fx, wipe  # noqa: E402
 
 TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
 
-from .pixel import (pixel_banner, pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu,  # noqa: E402
-                    pixel_sprite, pixel_transition)
+from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
+                    pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
+                    pixel_sprite, pixel_trainer_card, pixel_transition)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
-                  "pixel_emote": pixel_emote, "pixel_transition": pixel_transition})
+                  "pixel_emote": pixel_emote, "pixel_transition": pixel_transition,
+                  "pixel_movecard": pixel_movecard, "pixel_checklist": pixel_checklist,
+                  "pixel_counter": pixel_counter, "pixel_bag": pixel_bag,
+                  "pixel_trainer_card": pixel_trainer_card, "pixel_badge": pixel_badge})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:
