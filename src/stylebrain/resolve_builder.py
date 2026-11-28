@@ -176,12 +176,15 @@ def _check(timeline, origin: int, edit: EditList) -> tuple[list[str], set[int]]:
     return problems, deltas
 
 
-def _apply_look(project, items, path: str) -> list[str]:
-    """Put a LUT on the first colour node of each clip. Returns problems."""
+def _apply_look(project, items, path: str | list[str]) -> list[str]:
+    """Put a LUT on the first colour node of each clip (one path, or one per clip). Returns problems."""
     if hasattr(project, "RefreshLUTList"):
         project.RefreshLUTList()
+    paths = [path] * len(items) if isinstance(path, str) else list(path)
     failed = 0
-    for item in items:
+    for item, path in zip(items, paths):
+        if not path:
+            continue
         ok = False
         graph = item.GetNodeGraph() if hasattr(item, "GetNodeGraph") else None
         if graph is not None and hasattr(graph, "SetLUT"):
@@ -190,7 +193,8 @@ def _apply_look(project, items, path: str) -> list[str]:
             ok = bool(item.SetLUT(1, path))
         failed += not ok
     if failed:
-        return [f"the look {path!r} could not be put on {failed} of {len(items)} clips"]
+        what = f"the look {paths[0]!r}" if len(set(paths)) == 1 else "the signature look"
+        return [f"{what} could not be put on {failed} of {len(items)} clips"]
     return []
 
 
@@ -335,7 +339,12 @@ def build_timeline(resolve, edit: EditList, name: str, end_inclusive: bool | Non
         if edit.chapters:
             chapters, lost = _apply_chapters(timeline, edit)
             problems += lost
-        if edit.look:
+        if edit.clip_looks:
+            problems += _apply_look(project, main, [edit.look_for(seg.source) for seg in edit.segments])
+            if edit.finish:
+                notes.append(f"the {edit.finish} finish (grain, vignette) is baked on export only; "
+                             "in Resolve add it by hand, see docs/signature-look.md")
+        elif edit.look:
             problems += _apply_look(project, main, edit.look)
         if edit.fill:
             problems += _apply_framing(project, main, edit, clips)
@@ -349,7 +358,8 @@ def build_timeline(resolve, edit: EditList, name: str, end_inclusive: bool | Non
             problems += _place_sound_mix(media_pool, timeline, origin, str(path), edit.duration, mode, track=base + n)
             if kind:
                 tracks.append(f"{kind} on A{base + n}: {count}")
-        return BuildReport(final, len(main), len(over), warn + problems, look=edit.look,
+        return BuildReport(final, len(main), len(over), warn + problems,
+                           look=edit.look or (f"signature {edit.finish}" if edit.clip_looks else ""),
                            sounds=len(edit.sounds) if stems else 0, sound_tracks=tracks,
                            frame=edit.format and _format_size(edit), chapters=chapters, notes=notes)
     raise AssertionError("unreachable")

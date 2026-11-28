@@ -859,6 +859,46 @@ def cmd_look_use(args) -> None:
         _save(store, edit, edit.set_look(path), f"use the look {args.name!r}")
 
 
+def cmd_signature_list(args) -> None:
+    from . import signature
+    for sig in signature.SIGNATURES.values():
+        print(f"{sig.name}: {sig.about}")
+        print(f"  finish: grain {sig.grain:g}, vignette {sig.vignette:g}")
+
+
+def cmd_signature_make(args) -> None:
+    from . import signature
+    names = list(signature.SIGNATURES) if args.name == "all" else [args.name]
+    for name in names:
+        print(f"saved {name} to {signature.make(name, args.strength)} (finish: {signature.finish_filter(name)})")
+
+
+def cmd_signature_sheet(args) -> None:
+    from . import signature
+    names = args.looks.split(",") if args.looks else list(signature.SIGNATURES)
+    for n in names:
+        signature.get(n)
+    out = signature.sheet(args.stills, names, args.out, args.width, even_out=not args.plain)
+    print(f"before / after sheet: {out} (columns: original, {', '.join(names)})")
+
+
+def cmd_signature_use(args) -> None:
+    from . import signature
+    store = _store(args); edit = store.load()
+    if args.name == "none":
+        _save(store, edit, edit.set_signature({}, ""), "remove the signature look")
+        return
+    sig = signature.get(args.name)
+    out = store.dir / "looks" / sig.name
+    looks, found = signature.sign_edit(edit, sig.name, out)
+    _save(store, edit, edit.set_signature(looks, sig.name if not args.no_finish else ""),
+          f"use the signature look {sig.name!r}")
+    for a in found:
+        print(f"  {a.line()}")
+    if not args.no_finish:
+        print(f"  finish (grain, vignette) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
+
+
 def cmd_transcribe(args) -> None:
     from .transcribe import transcribe
     speech = None
@@ -2133,6 +2173,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--reference"), A("--ref-at", default="0"))
     add("look-list", cmd_look_list, "list saved looks")
     add("look-use", cmd_look_use, "put a saved look on the edit ('none' removes it)", A("name"))
+    add("signature-list", cmd_signature_list, "list the signature look candidates")
+    add("signature-make", cmd_signature_make, "save a signature look as a plain .cube LUT (or 'all')", A("name"),
+        A("--strength", type=float, default=1.0, help="0 to 1"))
+    add("signature-sheet", cmd_signature_sheet, "before / after grid of stills through the signature looks",
+        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default all"),
+        A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
+    add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip ('none' removes it)",
+        A("name"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))

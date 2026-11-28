@@ -1,0 +1,126 @@
+import shutil
+
+import pytest
+from fake_resolve import Project, Resolve
+
+np = pytest.importorskip("numpy")
+
+from stylebrain import signature  # noqa: E402
+from stylebrain.edl import EditError, EditList  # noqa: E402
+from stylebrain.resolve_builder import build_timeline  # noqa: E402
+
+needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+
+
+def rgb(*vals):
+    return np.array([vals], dtype=float)
+
+
+def hue(px):
+    h, _, _ = signature._hsv(np.asarray(px, dtype=float))
+    return float(h[0])
+
+
+@pytest.mark.parametrize("name", list(signature.SIGNATURES))
+def test_strength_zero_changes_nothing(name):
+    px = np.random.default_rng(1).random((200, 3))
+    out = signature.transform(px, signature.get(name), strength=0)
+    assert np.allclose(out, px)
+
+
+@pytest.mark.parametrize("name", list(signature.SIGNATURES))
+def test_skin_keeps_its_hue_and_greys_stay_grey(name):
+    sig = signature.get(name)
+    skin = rgb(0.78, 0.56, 0.45)
+    assert abs(hue(signature.transform(skin, sig)) - hue(skin)) < 6
+    grey = signature.transform(rgb(0.5, 0.5, 0.5), sig)[0]
+    assert np.ptp(grey) < 0.05
+
+
+def test_the_looks_are_told_apart_by_their_measurements():
+    gold, night, chalk = (signature.get(n) for n in ("iron-gold", "night-ops", "chalk-steel"))
+    black, white, mid = rgb(0, 0, 0), rgb(1, 1, 1), rgb(0.45, 0.45, 0.45)
+    t = signature.transform
+    assert t(chalk_black := black, chalk)[0].mean() > 0.03 > t(black, night)[0].mean()  # matte vs crushed
+    assert t(white, night)[0].max() < 0.9 < t(white, gold)[0].min()  # highlights rolled off vs clean white
+    assert t(mid, night)[0].mean() < t(mid, gold)[0].mean()  # night-ops sits darker
+    green = rgb(0.3, 0.6, 0.3)
+    assert hue(t(green, night)) > hue(green) + 8  # greens turned toward teal
+    light = rgb(0.75, 0.75, 0.75)
+    r, g, b = t(light, gold)[0]
+    assert r > b  # golden highlights
+    del chalk_black
+
+
+def test_whites_stay_clean_under_iron_gold():
+    r, g, b = signature.transform(rgb(0.97, 0.97, 0.97), signature.get("iron-gold"))[0]
+    assert abs(r - b) < 0.02
+
+
+def test_cube_has_33_cubed_rows(tmp_path):
+    path = signature.make("chalk-steel", base=tmp_path)
+    rows = [ln for ln in path.read_text().splitlines() if ln[:1].isdigit()]
+    assert len(rows) == 33 ** 3 and path.name == "sig-chalk-steel.cube"
+    with pytest.raises(EditError):
+        signature.get("nope")
+
+
+def test_assess_softens_hard_light_and_evens_a_mild_cast():
+    sig = signature.get("iron-gold")
+    rng = np.random.default_rng(2)
+    base = rng.random((2000, 3)) * 0.3 + 0.3
+    warm = base * np.array([1.12, 1.0, 0.86])
+    a = signature.assess_pixels(warm, sig)
+    assert a.strength == 1 and a.gains[0] < 1 < a.gains[2]
+    led = base.copy()
+    led[:600] = [0.85, 0.1, 0.6]  # magenta LED wall
+    a = signature.assess_pixels(led, sig)
+    assert a.strength == 0.5 and "coloured light" in a.reasons[0] and a.gains == (1.0, 1.0, 1.0)
+    dark = base * 0.15
+    assert "very dark" in " ".join(signature.assess_pixels(dark, sig).reasons)
+    a = signature.assess_pixels(base, sig, hdr=True)
+    assert a.strength == 0 and "HDR" in a.line()
+
+
+def test_finish_filter_has_grain_and_vignette():
+    f = signature.finish_filter("night-ops")
+    assert "vignette=" in f and "noise=" in f
+
+
+def test_edit_list_carries_per_clip_looks_and_finish():
+    e = EditList.from_clip("/v/a.mov", 100, 24.0).set_signature({"/v/a.mov": "/l/a.cube"}, "night-ops")
+    back = EditList.from_dict(e.to_dict())
+    assert back.look_for("/v/a.mov") == "/l/a.cube" and back.finish == "night-ops"
+    cleared = back.set_look("/l/warm.cube")
+    assert cleared.clip_looks == () and cleared.finish == "" and cleared.look_for("/v/a.mov") == "/l/warm.cube"
+
+
+def test_builder_puts_each_clip_its_own_lut():
+    project = Project()
+    e = EditList.from_clip("/v/a.mov", 1000, 24.0).remove_range(100, 300)
+    e = e.set_signature({"/v/a.mov": "/l/a.cube"}, "chalk-steel")
+    report = build_timeline(Resolve(project), e, "graded")
+    assert report.ok and "signature chalk-steel" in report.text() and "by hand" in report.text()
+    assert [i.lut for i in project.timelines[0].tracks[1]] == ["/l/a.cube"] * 2
+
+
+@needs_ffmpeg
+def test_export_chain_uses_the_clip_lut_and_finish():
+    from stylebrain import export
+    e = EditList.from_clip("/v/a.mov", 100, 24.0).set_signature({"/v/a.mov": "/l/a.cube"}, "iron-gold")
+    assert "a.cube" in export._look(e, "/v/a.mov") and export._look(e, "/v/other.mov") == ""
+
+
+@needs_ffmpeg
+def test_sign_edit_and_sheet_on_real_frames(tmp_path):
+    from stylebrain import media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=10:d=1", "-pix_fmt",
+               "yuv420p", str(clip)])
+    e = EditList.from_clip(str(clip), 10, 10.0)
+    looks, found = signature.sign_edit(e, "night-ops", tmp_path / "looks")
+    assert set(looks) == {str(clip)} and (tmp_path / "looks" / "assessments.json").exists()
+    still = tmp_path / "s.png"
+    media.run(["ffmpeg", "-v", "error", "-i", str(clip), "-frames:v", "1", str(still)])
+    out = signature.sheet([str(still)], ["iron-gold", "night-ops"], tmp_path / "sheet.jpg", width=120)
+    assert media.info(str(out)).width == 360
