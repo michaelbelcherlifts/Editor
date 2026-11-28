@@ -1,0 +1,41 @@
+# How to edit: the technique knowledge base
+
+This folder is what has been learned about *how* to cut: where a cut goes to
+the frame, how sound lines up with picture, how text is timed, how a speed
+ramp is shaped. It is separate from the effects arsenal
+(`library/arsenal/`, `stylebrain arsenal`), which lists *what* effects exist.
+A technique note says when and how to use them.
+
+It grows in research rounds (one an hour). Each round adds measured numbers
+where it can, from reference creators' videos played in the browser pane, and
+says plainly when a number comes from a guide or a single video.
+
+## Notes
+
+| note | covers | status |
+|---|---|---|
+| [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
+
+Planned rounds: text animation timing; caption timing against speech; speed
+ramp curves; match cuts and cut on action; retention edits (pattern
+interrupts, re-hooks) measured second by second; colour; Resolve techniques
+(Fusion, Fairlight, scripting); frame-by-frame breakdowns of each reference
+creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,
+Russel Orhii and others in project memory).
+
+## How a note is written
+
+Each technique has: what it is; the numbers (frames at 30 fps, with where
+they come from and how many videos); when to use it in Michael's reels; how to
+do it here (`stylebrain` commands, or Resolve by hand); and how it fits the
+house pixel RPG look. Creative choices stay Michael's: these are options to
+offer for the moment he names.
+
+## Measuring a video
+
+`data/technique-research/avsync.js` is pasted into a YouTube Shorts page in
+the browser pane on Michael's computer (the cloud container cannot reach
+YouTube). It plays the video once and records picture change, loudness and
+sound onsets about every 5 ms, then `avana()` reports cuts a minute, how
+often a cut lands within a frame of a sound onset against chance, and the
+offset from each cut to the nearest onset. See the file's header.

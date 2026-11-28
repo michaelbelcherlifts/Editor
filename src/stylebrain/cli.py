@@ -1235,7 +1235,8 @@ def cmd_sfx_place(args) -> None:
     from . import sfx
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
-    sound = sfx.sound_for(edit, args.tag, at, args.name or f"{args.tag}@{args.at}", args.gain, safe_only=args.ad)
+    sound = sfx.sound_for(edit, args.tag, at, args.name or f"{args.tag}@{args.at}", args.gain, safe_only=args.ad,
+                          on_hit=not args.from_start)
     _save(store, edit, edit.add_sound(sound), f"place sound {args.tag!r} at {args.at}")
 
 
@@ -2151,7 +2152,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--tags", help="tags to file them under (default: the query)"), A("--count", type=int, default=5),
         A("--max-seconds", type=float, default=4.0))
     add("sfx-place", cmd_sfx_place, "place one sound by tag", A("tag"), A("--at", required=True),
-        A("--gain", type=float, default=-12.0), A("--name"), A("--ad", action="store_true", help="paid ad: use only your own, made-here, CC0 or public-domain sounds"))
+        A("--gain", type=float, default=-12.0), A("--name"), A("--ad", action="store_true", help="paid ad: use only your own, made-here, CC0 or public-domain sounds"),
+        A("--from-start", action="store_true", help="start the sound at --at instead of landing its loudest moment there"))
     add("sfx-auto", cmd_sfx_auto, "place sounds on cuts, graphics and zooms, lowered under speech",
         A("--transcript", help="word timings, to lower sounds under speech"), A("--source"),
         A("--on", default="cuts,overlays,zooms", help="any of cuts, overlays, zooms, risers"),

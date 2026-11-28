@@ -57,6 +57,31 @@ def _seconds(path: Path) -> float:
         raise EditError(f"{path} is not a sound file ffmpeg can read") from None
 
 
+def _hit(path: Path) -> float:
+    """Seconds from the start of a sound to its loudest moment: the point that should land on the picture.
+
+    A whoosh swells to its loudest in the middle and a riser at the end, so a
+    sound started on the cut is heard late. Placing the loudest 10 ms on the
+    frame is how editors sync a hit to a cut (docs/techniques/sound-and-cut-timing.md).
+    """
+    raw = run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]).stdout
+    samples = memoryview(raw).cast("h") if len(raw) >= 2 else []
+    step, best, at = 80, -1, 0                                     # 10 ms windows at 8 kHz
+    for i in range(0, len(samples), step):
+        level = sum(abs(v) for v in samples[i:i + step])
+        if level > best:
+            best, at = level, i
+    return round(at / 8000, 3)
+
+
+def hit_of(item: dict, base: str | Path = ".") -> float:
+    """The library item's hit time, measured once and kept in the index."""
+    if "hit" not in item:
+        item["hit"] = _hit(root(base) / item["file"])
+        _save([i for i in load(base) if i["file"] != item["file"]] + [item], base)
+    return item["hit"]
+
+
 def add(file: str | Path, tags: list[str], licence: str, source: str = "", credit: str = "",
         base: str | Path = ".") -> dict:
     """Copy a sound into the library as a 48 kHz wav and record its tags and licence (any licence)."""
@@ -74,7 +99,7 @@ def add(file: str | Path, tags: list[str], licence: str, source: str = "", credi
     dest.parent.mkdir(parents=True, exist_ok=True)
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn", "-ar", "48000", "-ac", "2", str(dest)])
     item = {"file": dest.name, "tags": tags, "licence": key, "source": source, "credit": credit,
-            "seconds": _seconds(dest)}
+            "seconds": _seconds(dest), "hit": _hit(dest)}
     _save([i for i in load(base) if i["file"] != dest.name] + [item], base)
     return item
 
@@ -191,10 +216,16 @@ def fetch(query: str, tags: list[str], count: int = 5, max_seconds: float = 4.0,
 # ---------------------------------------------------------------- placement
 
 def sound_for(edit: EditList, tag: str, at: int, name: str, gain_db: float, base: str | Path = ".",
-              turn: int = 0, safe_only: bool = False) -> Sound:
+              turn: int = 0, safe_only: bool = False, on_hit: bool = True) -> Sound:
+    """A library sound placed for the moment at frame `at`.
+
+    on_hit: start the sound early so its loudest moment lands on `at` (a
+    whoosh peaks on the cut, not 8 frames after it). False starts it on `at`.
+    """
     item = find(tag, base, turn, safe_only)
     frames = max(1, round(item["seconds"] * edit.fps))
-    return Sound(name, str((root(base) / item["file"]).resolve()), at, min(frames, edit.duration - at), gain_db, tag)
+    start = max(0, at - round(hit_of(item, base) * edit.fps)) if on_hit else at
+    return Sound(name, str((root(base) / item["file"]).resolve()), start, min(frames, edit.duration - start), gain_db, tag)
 
 
 def auto_place(edit: EditList, words: list[Word] | None = None, on: tuple[str, ...] = ("cuts", "overlays", "zooms"),
@@ -287,7 +318,8 @@ def auto_place(edit: EditList, words: list[Word] | None = None, on: tuple[str, .
         lines.append(f"{at / fps:7.2f}s  {tag:<7} on {why}" + ("  (lowered under speech)" if spoken else ""))
 
     if "risers" in on:
-        placed = sorted(x.at for x in edit.sounds)
+        # Where each sound lands: an automatic sound's moment is in its name; a sound placed by hand, its start.
+        placed = sorted(int(x.name.rsplit("@", 1)[1]) if x.name.startswith("auto:") else x.at for x in edit.sounds)
         for start in sorted(zooms):
             if not any(x.name == f"auto:zoom@{start}" for x in edit.sounds):
                 continue                          # the zoom itself lost its sound to the cap

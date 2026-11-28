@@ -177,3 +177,24 @@ def test_each_kind_of_sound_gets_its_own_track(lib, tmp_path):
         many = many.add_sound(Sound(f"x{n}", parts[0][1].as_posix(), 10 * n, 5, 0.0, f"kind{n}"))
     assert [k for k, _, _ in sfx.stems(many, tmp_path / "r2", "m")][-1] in ("whoosh", "other") and \
         len(sfx.stems(many, tmp_path / "r2", "m")) == 5
+
+
+def test_sounds_land_their_loudest_moment_on_the_frame(lib):
+    items = {i["file"]: i for i in sfx.load()}
+    assert 0.2 <= items["basic-whoosh.wav"]["hit"] <= 0.3          # swells for 0.25 s
+    assert items["basic-pop.wav"]["hit"] <= 0.02                    # hits at once
+    assert items["basic-riser.wav"]["hit"] >= 1.0                   # loudest at the end
+    edit = EditList.from_clip("/v/a.mov", 300, 30.0)
+    whoosh = sfx.sound_for(edit, "whoosh", 90, "w", -6.0)
+    assert 90 - 9 <= whoosh.at <= 90 - 6                            # starts early so the swell is on the cut
+    assert sfx.sound_for(edit, "whoosh", 90, "w", -6.0, on_hit=False).at == 90
+    assert sfx.sound_for(edit, "whoosh", 2, "w", -6.0).at == 0      # never before the start of the edit
+    # An index written before hits were measured gets them filled in once.
+    index = lib / "library" / "sfx" / "index.json"
+    old = [{k: v for k, v in i.items() if k != "hit"} for i in sfx.load()]
+    index.write_text(json.dumps(old))
+    assert sfx.sound_for(edit, "whoosh", 90, "w", -6.0).at == whoosh.at
+    assert all("hit" in i for i in sfx.load() if "whoosh" in i["tags"])
+    new, _ = sfx.auto_place(EditList(30.0, (Segment("/v/a.mov", 0, 90), Segment("/v/a.mov", 100, 300))), on=("cuts",))
+    cut = next(x for x in new.sounds if x.name == "auto:cut@90")
+    assert cut.at == whoosh.at
