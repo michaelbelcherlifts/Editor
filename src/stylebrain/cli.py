@@ -443,9 +443,11 @@ def _anim_size(args) -> tuple[int, int]:
 def _rep_problems(edit: EditList) -> list[str]:
     """Print every place the edit cuts into a measured rep, as problems. A lift must be shown whole."""
     from . import reps
-    problems, _ = reps.check(edit)
+    problems, _, by_eye = reps.check(edit)
     for line in problems:
         print(f"  problem: {line}")
+    for line in by_eye:
+        print(f"  check by eye (the rep times for this clip were marked unsure): {line}")
     if problems:
         print("  A lift has to be shown whole. Move the cut (`rep-check` lists the times), then build again.")
     return problems
@@ -476,9 +478,11 @@ def cmd_reps(args) -> None:
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
-    problems, unmeasured = reps.check(edit)
+    problems, unmeasured, by_eye = reps.check(edit)
     for line in problems:
         print(f"problem: {line}")
+    for line in by_eye:
+        print(f"check by eye (the rep times for this clip were marked unsure): {line}")
     for source in unmeasured:
         print(f"not measured: {source} (run `stylebrain reps {source}` if it shows a lift)")
     if not problems:

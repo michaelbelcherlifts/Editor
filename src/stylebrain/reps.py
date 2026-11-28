@@ -5,7 +5,7 @@ of the clip needs to be there", and he asked for something that runs as a script
 look through frames to find a press. A cut in a lift clip must hold whole reps: leaving the hold, the
 far point (chest, the hole, or lockout from the floor), and back to the hold.
 
-How it works (needs numpy and OpenCV: `uv sync --extra people`):
+How it works (needs numpy and OpenCV: `uv sync --all-extras`):
 
 1. The clip is read small and grey, fifteen frames a second, and the movement between frames is
    measured (optical flow). Only up-and-down movement counts: a bar goes down and comes back up,
@@ -45,6 +45,9 @@ FOLDER = Path(".stylebrain") / "reps"
 LONGEST_PAUSE = 5.0   # the longest stillness inside one rep (a paused bench is about 1.5s)
 LONGEST_REST = 8.0    # the longest stillness between two reps of one set
 SMALL = 0.03          # travel under this share of the frame height is too little to trust
+SHALLOW = 0.5         # a rep goes at least this share as deep as the set's typical rep (and at most 1/this)
+OFF_HOLD = 0.45       # a rep starts and ends within this share of a rep's depth of the hold height
+SLACK = 0.2           # a cut this close to a rep's measured start or end does not count as cutting it
 
 
 @dataclass(frozen=True)
@@ -100,7 +103,18 @@ def moves(speed, per_second: float = PER_SECOND) -> list[Move]:
             found[-1][1] = i
         else:
             found.append([i, i, sign])
-    out = [Move(a, b, float(v[a: b + 1].sum() / per_second)) for a, b, _ in found]
+    out = []
+    for a, b, _ in found:
+        went = np.cumsum(v[a: b + 1]) / per_second
+        total = float(went[-1])
+        if abs(total) < 1e-9:
+            continue
+        # A move starts and ends where the bar has really left and really arrived (5% and 95% of the
+        # way), not where it first creeps: a slow drift at lockout does not stretch the rep.
+        share = went / total
+        first = a + int(np.argmax(share >= 0.05))
+        last = a + int(np.argmax(share >= 0.95))
+        out.append(Move(first, max(last, first), total))
     if not out:
         return []
     sizes = sorted((abs(m.travel) for m in out), reverse=True)
@@ -144,9 +158,32 @@ def pair(found: list[Move], times, per_second: float = PER_SECOND, pad: float = 
     return best
 
 
+def one_set(reps: list[Rep], times, speed, per_second: float = PER_SECOND) -> list[Rep]:
+    """Only the reps that belong to one set: about as deep as the others, and starting and ending at
+    the height the bar is held at. The unrack, the walkout, the rack and sitting up are an up-and-down
+    too, but smaller or bigger than a rep, or they start or end somewhere else."""
+    import numpy as np
+
+    if len(reps) < 2:
+        return reps
+    depths = [r.depth for r in reps]
+    if len(reps) == 2:
+        return [r for r in reps if r.depth >= SHALLOW * max(depths)]
+    typical = float(np.median(depths))
+    height = np.cumsum(np.asarray(speed, float)) / per_second
+    t = np.asarray(times, float)
+
+    def at(moment):
+        return float(height[min(int(np.searchsorted(t, moment)), len(t) - 1)])
+    hold = float(np.median([at(r.start) for r in reps] + [at(r.end) for r in reps]))
+    return [r for r in reps
+            if SHALLOW * typical <= r.depth <= typical / SHALLOW
+            and abs(at(r.start) - hold) <= OFF_HOLD * typical and abs(at(r.end) - hold) <= OFF_HOLD * typical]
+
+
 def find_reps(times, speed, per_second: float = PER_SECOND) -> list[Rep]:
     """Reps in a line of up-and-down speed."""
-    return pair(moves(speed, per_second), times, per_second)
+    return one_set(pair(moves(speed, per_second), times, per_second), times, speed, per_second)
 
 
 # ---------------------------------------------------------------- reading the clip
@@ -182,7 +219,7 @@ def cell_speeds(frames, per_second: float = PER_SECOND, cell: int = CELL,
     try:
         import cv2
     except ImportError:
-        raise EditError("finding reps needs OpenCV: run `uv sync --extra people`") from None
+        raise EditError("finding reps needs OpenCV: run `uv sync --all-extras`") from None
     import numpy as np
 
     n, h, w = frames.shape
@@ -230,10 +267,13 @@ def read_set(times, speeds, per_second: float = PER_SECOND) -> tuple[list[Rep], 
     scored.sort(key=lambda s: (s[0], s[1]), reverse=True)
     count, _, r0, c0, lead = scored[0]
     a, b = lead[0].start, lead[-1].end
+    far = sorted(x.depth for x in lead)[len(lead) // 2]
     keep = (times >= a - 2.0) & (times <= b + 2.0)
     # Squares that saw the same reps at the same times move with the bar: read them together.
     with_it = [(r, c) for k, _, r, c, reps in scored
-               if abs(k - count) <= 1 and sum(1 for x in reps for y in lead if abs(x.turn - y.turn) < 0.5) >= 0.6 * count]
+               if abs(k - count) <= 1 and sum(1 for x in reps for y in lead if abs(x.turn - y.turn) < 0.5) >= 0.6 * count
+               # ... and that travel about as far: a square the plate only brushes would water the figure down.
+               and sorted(x.depth for x in reps)[len(reps) // 2] >= 0.6 * far]
     together = np.median(np.stack([speeds[keep, r, c] for r, c in with_it]), axis=0)
     reps = find_reps(times[keep], together, per_second)
     if len(reps) < count:
@@ -268,6 +308,7 @@ def measure(video: str, between: tuple[float, float] | None = None,
             notes.append("One rep travels much less than the others: check it on the sheet.")
     if notes:
         out["note"] = " ".join(notes)
+    out["unsure"] = any(n.startswith("UNSURE") for n in notes)
     return out
 
 
@@ -292,6 +333,12 @@ def saved(video: str, base: str | Path = ".") -> list[Rep] | None:
     return [Rep(**r) for r in json.loads(p.read_text()).get("reps", [])]
 
 
+def unsure(video: str, base: str | Path = ".") -> bool:
+    """Whether the saved measurement of a clip was marked as unsure."""
+    p = path_for(video, base)
+    return p.exists() and bool(json.loads(p.read_text()).get("unsure"))
+
+
 def whole(reps: list[Rep], a: float, b: float) -> tuple[float, float]:
     """Stretch a time range so it holds every rep it touches from start to end."""
     for r in reps:
@@ -300,7 +347,7 @@ def whole(reps: list[Rep], a: float, b: float) -> tuple[float, float]:
     return round(a, 2), round(b, 2)
 
 
-def broken(reps: list[Rep], a: float, b: float, slack: float = 0.08) -> list[tuple[int, Rep, str]]:
+def broken(reps: list[Rep], a: float, b: float, slack: float = SLACK) -> list[tuple[int, Rep, str]]:
     """Reps a time range cuts into: (number, rep, what is missing)."""
     out = []
     for n, r in enumerate(reps, 1):
@@ -316,9 +363,11 @@ def broken(reps: list[Rep], a: float, b: float, slack: float = 0.08) -> list[tup
     return out
 
 
-def check(edit: EditList, base: str | Path = ".") -> tuple[list[str], list[str]]:
-    """Every piece of the edit against the reps measured in its clip: (problems, clips never measured)."""
-    problems, unmeasured = [], []
+def check(edit: EditList, base: str | Path = ".") -> tuple[list[str], list[str], list[str]]:
+    """Every piece of the edit against the reps measured in its clip: (problems, clips never measured,
+    lines to check by eye). A cut into a rep whose measurement was marked unsure is not called a
+    problem, because the measurement may be what is wrong."""
+    problems, unmeasured, by_eye = [], [], []
     at = 0
     for n, seg in enumerate(edit.segments, 1):
         reps = saved(seg.source, base)
@@ -330,10 +379,10 @@ def check(edit: EditList, base: str | Path = ".") -> tuple[list[str], list[str]]
         else:
             for number, r, lost in broken(reps, a, b):
                 wa, wb = whole(reps, a, b)
-                problems.append(f"{where} cuts rep {number} ({r.start:.2f}-{r.end:.2f}s) and loses {lost}; "
+                (by_eye if unsure(seg.source, base) else problems).append(f"{where} cuts rep {number} ({r.start:.2f}-{r.end:.2f}s) and loses {lost}; "
                                 f"whole reps need {wa:.2f}-{wb:.2f}s")
         at += seg.src_out - seg.src_in
-    return problems, unmeasured
+    return problems, unmeasured, by_eye
 
 
 def sheet(video: str, reps: list[Rep], out: str | Path, width: int = 200) -> Path:

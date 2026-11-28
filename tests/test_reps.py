@@ -41,7 +41,7 @@ def test_reps_are_found_whole_whichever_way_the_lift_goes():
         found = reps.find_reps(t, noisy(v))
         assert len(found) == 4
         for r, (a, b) in zip(found, marks):
-            assert a - 0.4 <= r.start <= a + 0.25 and b - 0.25 <= r.end <= b + 0.4
+            assert abs(r.start - a) < 0.3 and abs(r.end - b) < 0.3
             assert r.start < r.turn < r.end and 0.15 < r.depth < 0.25
 
 
@@ -83,11 +83,39 @@ def test_whole_and_broken_say_what_a_cut_loses():
 def test_the_edit_is_checked_against_saved_reps(tmp_path):
     reps.save({"video": "bench.mp4", "reps": [{"start": 10.0, "turn": 11.5, "end": 13.0, "depth": 0.1}]}, tmp_path)
     edit = EditList(fps=30.0, segments=(Segment("bench.mp4", 345, 420), Segment("other.mp4", 0, 60)))
-    problems, unmeasured = reps.check(edit, tmp_path)
-    assert unmeasured == ["other.mp4"]
+    problems, unmeasured, by_eye = reps.check(edit, tmp_path)
+    assert unmeasured == ["other.mp4"] and by_eye == []
     assert len(problems) == 1 and "cuts rep 1" in problems[0] and "whole reps need 10.00-14.00s" in problems[0]
     good = EditList(fps=30.0, segments=(Segment("bench.mp4", 295, 395),))
-    assert reps.check(good, tmp_path) == ([], [])
+    assert reps.check(good, tmp_path) == ([], [], [])
+    # A clip whose measurement was marked unsure is not called a problem: the times may be what is wrong.
+    reps.save({"video": "bench.mp4", "unsure": True,
+               "reps": [{"start": 10.0, "turn": 11.5, "end": 13.0, "depth": 0.01}]}, tmp_path)
+    problems, _, by_eye = reps.check(edit, tmp_path)
+    assert problems == [] and len(by_eye) == 1 and "cuts rep 1" in by_eye[0]
+
+
+def test_the_unrack_the_walkout_and_the_rack_are_not_reps():
+    # His squat C0046: a walkout dip before the set, three reps, then the walk back and down into the rack.
+    t, v, marks = lift(count=3, lead=8.0, tail=8.0, out=1.6, back=1.5, top=1.8)
+    fps = 15
+
+    def bump(at, seconds, travel):
+        n = round(seconds * fps)
+        v[round(at * fps): round(at * fps) + n] = travel / seconds
+        v[round(at * fps) + n: round(at * fps) + 2 * n] = -travel / seconds
+    bump(3.0, 0.5, 0.07)                           # the walkout: down a little and back
+    bump(marks[-1][1] + 3.0, 0.6, -0.08)           # the rack: up over the hooks and down
+    found = reps.find_reps(t, noisy(v))
+    assert len(found) == 3
+    for r, (a, b) in zip(found, marks):
+        assert abs(r.start - a) < 0.3 and abs(r.end - b) < 0.3
+    # After a bench set he sits up: one move much bigger than a rep, never a rep.
+    t, v, marks = lift(count=5, tail=8.0)
+    at = round((marks[-1][1] + 2.0) * fps)
+    v[at: at + 15] = -0.6
+    v[at + 30: at + 45] = 0.6
+    assert len(reps.find_reps(t, noisy(v))) == 5
 
 
 def moving_bar(tmp_path, per_second=15, count=4, walker=True, **kw):
