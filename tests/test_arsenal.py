@@ -409,3 +409,23 @@ def test_pixel_captions_kinds_and_entries():
         build("pixel_captions", {"text": "hi", "kind": "wobble"})
     ids = {e["id"] for e in arsenal.load()}
     assert {"px-cap-typed", "px-cap-cursor", "px-cap-tag", "px-cap-drop"} <= ids
+
+
+def test_stepped_entrances_and_exits_build():
+    from stylebrain.textfx import ENTRIES, EXITS
+    for entry in ("step_pop", "step_drop", "step_slide", "step_grow", "blink_in", "dither_in"):
+        assert entry in ENTRIES and "steps(" in ENTRIES[entry][3]
+        html, _ = build("text_fx", {"text": "NEW PR", "entry": entry, "exit": "step_out", "look": "pixel", "family": "pixel"})
+        assert "steps(" in html
+    for out in ("step_out", "blink_out", "step_slide_out"):
+        assert out in EXITS
+    ids = {e["id"] for e in arsenal.load()}
+    assert {"px-tx-step-pop", "px-tx-step-drop", "px-tx-step-slide", "px-tx-step-grow", "px-tx-blink", "px-tx-dither"} <= ids
+
+
+def test_line_entrances_move_the_line():
+    # transforms do nothing on an inline element, so a line entrance needs an inline block
+    for look in ("pixel", "pixelbox"):
+        html, _ = build("text_fx", {"text": "LEG DAY", "entry": "slide_left", "look": look})
+        assert ".t{display:inline-block" in html
+        assert ".t{display:inline;" not in html

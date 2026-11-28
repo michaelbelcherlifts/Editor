@@ -253,7 +253,8 @@
    "entry": "underline",
    "look": "outline",
    "accent": "#ffe14a",
-   "size": 96
+   "size": 96,
+   "y": 0.38
   },
   "beats": [
    "value"
