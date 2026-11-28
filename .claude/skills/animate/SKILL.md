@@ -32,7 +32,9 @@ time-of-day card, `pixel_checklist --reward` a quest log, and `px-save-prompt` a
 value beat. Series end on `pixel_next` (the next episode, his follow line) or `px-comment-prompt`;
 low points get `pixel_weather` (rain, snow) or `px-hud-low`. For the hit itself: `pixel_damage` floats his number off the lockout ("+5 KG", "x3"),
 `pixel_flash` flashes the frame for a frame or two (full frame, once per video at most) and
-`pixel_sparkle` bursts stars from a point; `px-pair-pr-hit` stacks all three with one thud for a PR. Place each with `--hit` so its peak lands on the lockout. `house-pixel-*` looks are an alternative grade only, never the default: colour grading belongs to
+`pixel_sparkle` bursts stars from a point; `px-pair-pr-hit` stacks all three with one thud for a PR. Place each with `--hit` so its peak lands on the lockout. House-look captions: `pixel_captions` with `kind` typed (letters type out as he speaks, `box` for a plate),
+cursor (the menu cursor jumps to the spoken word), tag (key words in type-badge boxes) or drop
+(words drop in three steps); entries `px-cap-typed`, `px-cap-cursor`, `px-cap-tag`, `px-cap-drop`. `house-pixel-*` looks are an alternative grade only, never the default: colour grading belongs to
 the signature look (`docs/signature-look.md`), which Michael picks. `stylebrain shake CLIP --at HIT` jolts the
 picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
 blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.

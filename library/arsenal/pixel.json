@@ -2543,5 +2543,88 @@
     ],
     "style": "pixel",
     "about": "Pixel stars burst from a point and twinkle out: the shine on a new PR, a badge, the finished meal prep. Set x and y on the thing."
+  },
+  {
+    "kind": "caption",
+    "template": "pixel_captions",
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "id": "px-cap-typed",
+    "name": "Typed captions in a box",
+    "params": {
+      "text": "I added five kilos to my bench this week",
+      "kind": "typed",
+      "box": true
+    },
+    "beats": [
+      "setup",
+      "value",
+      "story"
+    ],
+    "about": "Each word types out letter by letter as he says it, on a dark plate, with the box's blinking arrow at the end of a chunk. For talking parts; slower to read, so best on calm lines."
+  },
+  {
+    "kind": "caption",
+    "template": "pixel_captions",
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "id": "px-cap-cursor",
+    "name": "Menu cursor captions",
+    "params": {
+      "text": "I added five kilos to my bench this week",
+      "kind": "cursor"
+    },
+    "beats": [
+      "value",
+      "setup"
+    ],
+    "about": "The menu cursor jumps to the word he's saying, and that word lights up. For lists and steps (\"brace, breathe, push\")."
+  },
+  {
+    "kind": "caption",
+    "template": "pixel_captions",
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "id": "px-cap-tag",
+    "name": "Type-badge keyword captions",
+    "params": {
+      "text": "I added five kilos to my bench this week",
+      "kind": "tag",
+      "accent_words": [
+        "bench",
+        "five"
+      ]
+    },
+    "beats": [
+      "value",
+      "payoff"
+    ],
+    "about": "Words appear as said; his key words (accent_words) sit in palette tag boxes like a move's type badge. Set accent_words to the numbers and lift names."
+  },
+  {
+    "kind": "caption",
+    "template": "pixel_captions",
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "id": "px-cap-drop",
+    "name": "Stepped drop captions",
+    "params": {
+      "text": "I added five kilos to my bench this week",
+      "kind": "drop"
+    },
+    "beats": [
+      "hook",
+      "escalation",
+      "joke"
+    ],
+    "about": "Each word drops in, in three hard steps, as it is said. The fastest of the house caption styles; for hooks and quick lines."
   }
 ]
