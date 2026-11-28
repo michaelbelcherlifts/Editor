@@ -121,6 +121,10 @@ class EditList:
     music: Music | None = None
     format: str = ""  # a name from formats.py ("reel", "longform"); "" follows the house rule for frame
     chapters: tuple[Chapter, ...] = field(default=())
+    # The signature look: per-clip LUTs ((source, lut path), ...) used in place of `look` for those
+    # sources, and the finish (grain and vignette) named by the signature, baked on export.
+    clip_looks: tuple[tuple[str, str], ...] = field(default=())
+    finish: str = ""
 
     # ---- construction -------------------------------------------------
 
@@ -141,6 +145,8 @@ class EditList:
             music=Music(**data["music"]) if data.get("music") else None,
             format=data.get("format", ""),
             chapters=tuple(Chapter(**c) for c in data.get("chapters", [])),
+            clip_looks=tuple((str(a), str(b)) for a, b in data.get("clip_looks", [])),
+            finish=data.get("finish", ""),
         )
 
     def to_dict(self) -> dict:
@@ -154,6 +160,8 @@ class EditList:
             "music": asdict(self.music) if self.music else None,
             "format": self.format,
             "chapters": [asdict(c) for c in self.chapters],
+            "clip_looks": [list(x) for x in self.clip_looks],
+            "finish": self.finish,
         }
 
     # ---- reading ------------------------------------------------------
@@ -342,8 +350,16 @@ class EditList:
         return replace(self, music=music)
 
     def set_look(self, path: str) -> "EditList":
-        """Use a LUT file on the main track, or "" for none."""
-        return replace(self, look=path)
+        """Use a LUT file on the main track, or "" for none. Replaces any signature look."""
+        return replace(self, look=path, clip_looks=(), finish="")
+
+    def set_signature(self, clip_looks: dict[str, str], finish: str) -> "EditList":
+        """Use per-clip LUTs (source -> .cube) and a finish name; an empty dict takes them off."""
+        return replace(self, look="", clip_looks=tuple(sorted(clip_looks.items())), finish=finish)
+
+    def look_for(self, source: str) -> str:
+        """The LUT a clip from this source gets ("" for none)."""
+        return dict(self.clip_looks).get(source, self.look)
 
     def remove_overlay(self, name: str) -> "EditList":
         if not any(o.name == name for o in self.overlays):

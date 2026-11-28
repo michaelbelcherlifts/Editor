@@ -24,6 +24,13 @@ clip. So the look is made here as a `.cube` file and applied on build.
 6. `uv run stylebrain look-use NAME`, then `build`. The report says if any clip
    refused the LUT. `look-use none` removes it; `undo` works as usual.
 
+## His signature look
+
+For his own consistent look on every reel (not a match to one video), use the signature
+looks: `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to compare, then
+`uv run stylebrain signature-use NAME` and `build`. Relay each clip's line (full, softened and
+why). See `docs/signature-look.md`.
+
 ## A creator's look, with no reference video
 
 Saved looks `creator-adam`, `creator-alex`, `creator-cbum`, `creator-luka`, `creator-mek`,
