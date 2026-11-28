@@ -53,6 +53,20 @@ def test_a_hold_after_the_unrack_is_not_part_of_the_first_rep():
     assert len(found) == 5 and abs(found[0].start - marks[0][0]) < 0.4
 
 
+def test_a_first_or_last_rep_that_stands_apart_is_dropped():
+    def r(a, b, depth=0.07):
+        return Rep(a, (a + b) / 2, b, depth)
+    bench = [r(41.0, 42.7), r(43.1, 44.7), r(45.1, 46.6), r(47.1, 48.7), r(49.1, 50.8)]
+    assert reps.edges(bench + [r(56.1, 57.3)]) == bench            # his C0040: a fake rep 5s after the rack
+    squat = [r(47.3, 50.6, 0.15), r(52.4, 55.3, 0.15), r(57.3, 60.5, 0.15)]
+    assert reps.edges([r(42.9, 44.5, 0.085)] + squat) == squat     # his C0046: the walkout, shallower, 3s before
+    assert reps.edges(squat) == squat
+    single = [r(45.1, 48.2, 0.073)]
+    assert reps.edges(single + [r(50.75, 51.8, 0.044)]) == single  # his C0098: sitting up after a single
+    pair = [r(10.0, 12.0), r(14.5, 16.5)]                          # two real reps with a long breath between
+    assert reps.edges(pair) == pair
+
+
 def test_a_paused_rep_stays_one_rep():
     t, v, marks = lift(count=1, out=0.6, pause=1.5, back=0.5)
     found = reps.find_reps(t, noisy(v))
