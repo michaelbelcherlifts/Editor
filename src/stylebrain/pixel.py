@@ -16,6 +16,8 @@ Sans and Press Start 2P (both SIL OFL, bundled in `fonts/`).
   (a lift as a move card, a ticked checklist, a rep tally, macros or an end card as an item bag).
 - pixel_talk: two-person dialogue as speech bubbles on each speaker's side.
 - pixel_nametag, pixel_progress: a name tag and a series progress bar ("WEEK 3/12").
+- pixel_compare, pixel_timer, pixel_map, pixel_episode: me-against-them bars, a rest countdown,
+  a route map with our sprite walking to the next stop, and the series opener ("EP. 7") on frame 1.
 - pixel_trainer_card, pixel_badge: a profile card for intros and a badge award for milestones.
 - pixel_transition: battle-style screen transitions (flashes, sliding bars, closing grid,
   spinning ball, slash band with VS, swirl), covering the frame at the middle (the cut).
@@ -674,6 +676,150 @@ def pixel_progress(label: str = "ROAD TO PLATFORM", step: int = 3, steps: int = 
     body = (f"<div class='pg'><div class='hd'><span>{escape(label.upper())}</span><span>{escape(unit.upper())} "
             f"<span id='n'>{start}</span>/{steps}</span></div><div class='br'>{segs}</div></div>")
     return _page(body, css, width, height, js), float(max(duration, fill_at + 1.0))
+
+
+def pixel_compare(rows: list | None = None, left: str = "ME", right: str = "HYBRID GUY", fill_at: float = 0.5,
+                  fill: float = 0.8, palette: str = "fire", size: int = 48, duration: float = 4.0,
+                  width: int = 1080, height: int = 1920):
+    """Two people (or two choices) compared stat by stat: each row has a label and both numbers,
+    and two bars fill from the middle outward, the bigger one in the accent colour.
+    rows: [[label, left value, right value], ...]; values are numbers (shown as given in an
+    optional 4th and 5th item, e.g. "5:42/km"). lower_is_better per row as a 6th item.
+    For the "mid at both" running scoreboard and any me-against-them beat."""
+    rows = rows if rows is not None else [["SQUAT", 260, 140], ["DEADLIFT", 300, 180], ["5K", 24.5, 21.0, "24:30", "21:00", True]]
+    out = []
+    for r in rows:
+        if not isinstance(r, (list, tuple)) or len(r) < 3:
+            raise EditError("each row is [label, left value, right value] (shown values and lower_is_better optional)")
+        a, b = float(r[1]), float(r[2])
+        if a < 0 or b < 0 or a + b == 0:
+            raise EditError("compare values are numbers of 0 or more, not both 0")
+        la = str(r[3]) if len(r) > 3 else f"{a:g}"
+        lb = str(r[4]) if len(r) > 4 else f"{b:g}"
+        low = bool(r[5]) if len(r) > 5 else False
+        win = (a < b) if low else (a > b)
+        m = max(a, b)
+        fa, fb = (min(a, b) / a if low else a / m), (min(a, b) / b if low else b / m)
+        out.append((str(r[0]).upper(), la, lb, fa, fb, "a" if win else ("b" if a != b else "")))
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    y = _popup_y(width, height)
+    rows_html = "".join(
+        f"<div class='cr'><div class='lb'>{escape(lab)}</div><div class='bs'>"
+        f"<span class='va'>{escape(la)}</span><div class='tr l'><i class='{'w' if win == 'a' else ''}' data-f='{fa:.3f}'></i></div>"
+        f"<div class='tr r'><i class='{'w' if win == 'b' else ''}' data-f='{fb:.3f}'></i></div><span class='vb'>{escape(lb)}</span>"
+        f"</div></div>" for lab, la, lb, fa, fb, win in out)
+    css = (_faces() + _box_css(".cp", p, u) +
+           f".cp{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           "animation:bi .12s steps(2) both}@keyframes bi{from{opacity:0}to{opacity:1}}"
+           f".hd{{display:flex;justify-content:space-between;color:{p['accent']};margin-bottom:{u:.0f}px}}"
+           f".cr{{margin-top:{u:.0f}px}}.lb{{text-align:center;font-size:{size * 0.8:.0f}px}}"
+           f".bs{{display:flex;align-items:center;gap:{u * 0.8:.0f}px}}.va,.vb{{width:22%;font-size:{size * 0.8:.0f}px}}.vb{{text-align:right}}"
+           f".tr{{flex:1;height:{size * 0.42:.0f}px;background:{p['shadow']};border:{u * 0.5:.0f}px solid {p['text']};position:relative}}"
+           f".tr i{{position:absolute;top:0;bottom:0;background:{p['frame2']}}}.tr i.w{{background:{p['accent']}}}"
+           ".tr.l i{right:0}.tr.r i{left:0}")
+    js = (f"const T={fill_at},D={max(fill, 0.01)};const I=document.querySelectorAll('.tr i');"
+          "window.seek=t=>{const k=Math.min(Math.max((t-T)/D,0),1);const s=Math.floor(k*8)/8;"
+          "I.forEach(i=>i.style.width=(s*i.dataset.f*100)+'%');};window.seek(0);")
+    body = (f"<div class='cp'><div class='hd'><span>{escape(left.upper())}</span><span>{escape(right.upper())}</span></div>"
+            f"{rows_html}</div>")
+    return _page(body, css, width, height, js), float(max(duration, fill_at + fill + 0.8))
+
+
+def pixel_timer(seconds: int = 120, label: str = "REST", speed: float = 1.0, show: float | None = None,
+                palette: str = "fire", size: int = 60, x: float = 0.05, width: int = 1080, height: int = 1920):
+    """A countdown clock in a small window at the top ("REST 1:59"), ticking once a second, or
+    `speed` times faster to squeeze a long rest into a few seconds of video. It blinks in the
+    last 3 counts. show is how long it stays (default: until it reaches 0:00, plus half a second)."""
+    if seconds <= 0 or speed <= 0:
+        raise EditError("seconds and speed must be above 0")
+    from .placement import SLOTS
+    y = SLOTS["tracker"].y[0] + 0.012 if height > width else 0.06
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    end = show if show is not None else seconds / speed + 0.5
+    css = (_faces() + _box_css(".tm", p, u) +
+           f".tm{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%;padding:{1.4 * u:.0f}px {2.6 * u:.0f}px;"
+           f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:dn .25s steps(5) both}}"
+           "@keyframes dn{from{transform:translateY(-160%)}to{transform:none}}"
+           f"#c{{font-family:{PRESS};font-size:{size * 0.8:.0f}px;color:{p['accent']};margin-left:{2.4 * u:.0f}px}}")
+    js = (f"const S={seconds},V={speed};const c=document.getElementById('c');"
+          "window.seek=t=>{const r=Math.max(0,Math.ceil(S-t*V));c.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');"
+          "c.style.visibility=(r<=3&&r>0&&Math.floor(t*V*2)%2===1)?'hidden':'visible';};window.seek(0);")
+    return _page(f"<div class='tm'>{escape(label.upper())}<span id='c'></span></div>", css, width, height, js), float(end)
+
+
+def pixel_map(stops: list[str] | None = None, at_stop: int = 1, walk_at: float = 0.8, walk: float = 1.2,
+              title: str = "", palette: str = "leaf", size: int = 40, sprite: str = "lifter", duration: float = 4.0,
+              width: int = 1080, height: int = 1920):
+    """A route map: stops joined by a dotted path in a window, and our sprite walking in steps from
+    the stop before `at_stop` to it at walk_at. Visited stops are filled, the rest hollow, the
+    current one blinks. For a series (week 1, week 2, ... meet day) or a video across several
+    gyms ("GYM 1, GYM 2, GYM 3")."""
+    stops = stops or ["WEEK 1", "WEEK 4", "WEEK 8", "MEET DAY"]
+    if len(stops) < 2:
+        raise EditError("pixel_map needs at least two stops")
+    if not 0 <= at_stop < len(stops):
+        raise EditError("at_stop is a stop's number counted from 0")
+    if sprite not in SPRITES:
+        raise EditError(f"sprite is one of {', '.join(SPRITES)}")
+    p = _pal(palette)
+    u = max(3.0, size / 6)
+    lft, w = _side_box(width, height, 0.86)
+    y = _popup_y(width, height)
+    n = len(stops)
+    xs = [8 + 84 * i / (n - 1) for i in range(n)]
+    ys = [62 if i % 2 == 0 else 38 for i in range(n)]   # a zig-zag road
+    dots = "".join(f"<div class='st{' v' if i < at_stop else ''}{' cur' if i == at_stop else ''}' style='left:{x:.1f}%;top:{yy}%'></div>"
+                   f"<div class='nm' style='left:{x:.1f}%;top:{yy + 9}%'>{escape(s.upper())}</div>"
+                   for i, (s, x, yy) in enumerate(zip(stops, xs, ys)))
+    path = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f} {yy}" for i, (x, yy) in enumerate(zip(xs, ys)))
+    a = max(at_stop - 1, 0)
+    hd = f"<div class='hd'>{escape(title.upper())}</div>" if title else ""
+    css = (_faces() + _box_css(".mp", p, u) +
+           f".mp{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{1.6 * u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;"
+           f"background:#a8d878;animation:bi .12s steps(2) both}}@keyframes bi{{from{{opacity:0}}to{{opacity:1}}}}"
+           f".hd{{text-align:center;color:{p['dark']}}}.fd{{position:relative;height:{w * 0.42:.0f}px}}"
+           f".fd svg.rd{{position:absolute;inset:0;width:100%;height:100%}}"
+           f".st{{position:absolute;width:{3 * u:.0f}px;height:{3 * u:.0f}px;margin:-{1.5 * u:.0f}px 0 0 -{1.5 * u:.0f}px;"
+           f"background:#f8f8f8;border:{u * 0.6:.0f}px solid {p['dark']};box-sizing:border-box}}.st.v,.st.cur{{background:{p['accent']}}}"
+           ".st.cur{animation:bl .5s steps(1) infinite}@keyframes bl{50%{background:#f8f8f8}}"
+           f".nm{{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:{size * 0.75:.0f}px;color:{p['dark']}}}"
+           f".me{{position:absolute;transform:translate(-50%,-100%)}}.me svg{{display:block}}")
+    js = (f"const X={json.dumps(xs)},Y={json.dumps(ys)},A={a},B={at_stop},T={walk_at},D={max(walk, 0.01)};"
+          "const me=document.querySelector('.me');window.seek=t=>{const k=Math.floor(Math.min(Math.max((t-T)/D,0),1)*10)/10;"
+          "me.style.left=(X[A]+(X[B]-X[A])*k)+'%';me.style.top=(Y[A]+(Y[B]-Y[A])*k)+'%';"
+          "me.style.marginTop=(Math.floor(t*6)%2?-4:0)+'px';};window.seek(0);")
+    body = (f"<div class='mp'>{hd}<div class='fd'><svg class='rd' viewBox='0 0 100 100' preserveAspectRatio='none'>"
+            f"<path d='{path}' fill='none' stroke='{p['dark']}' stroke-width='1.6' stroke-dasharray='2.5 2'/></svg>"
+            f"{dots}<div class='me'>{sprite_svg(sprite, size * 0.16)}</div></div></div>")
+    return _page(body, css, width, height, js), float(max(duration, walk_at + walk + 0.6))
+
+
+def pixel_episode(series: str = "ROAD TO PLATFORM", number: int = 1, line: str = "", palette: str = "fire",
+                  size: int = 64, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """The series opener on frame 1: "EP. 7" in a tab over the series name, and his opening line
+    (the same one every episode) under it. Everything is on screen on the very first frame, as a
+    hook has to be. Sits in the hook slot (10 to 30% down)."""
+    if number < 0 or not series.strip():
+        raise EditError("pixel_episode needs a series name and an episode number of 0 or more")
+    from .placement import SLOTS
+    y = SLOTS["hook"].y[0] + 0.012 if height > width else 0.08
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.9)
+    ln = f"<div class='ln'>{escape(line)}</div>" if line.strip() else ""
+    css = (_faces() + _box_css(".ep", p, u) +
+           f".ep{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;"
+           f"padding:{2 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;margin-top:{size * 0.7:.0f}px}}"
+           f".tb{{position:absolute;left:{2 * u:.0f}px;top:-{size * 0.95:.0f}px;padding:{u * 0.6:.0f}px {2 * u:.0f}px;"
+           f"background:{p['accent']};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.5:.0f}px;text-shadow:none}}"
+           f".ln{{font-size:{size * 0.72:.0f}px;font-weight:500;margin-top:{u * 0.6:.0f}px}}")
+    body = f"<div class='ep'><span class='tb'>EP. {int(number)}</span>{escape(series.upper())}{ln}</div>"
+    return _page(body, css, width, height), float(duration)
 
 
 def pixel_sprite(sprite: str = "ball", x: float = 0.5, y: float = 0.5, scale: float = 12, motion: str = "pop",

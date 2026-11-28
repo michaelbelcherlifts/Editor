@@ -54,9 +54,13 @@ def change_speed(src: str, out: str, factor: float) -> str:
     return out
 
 
-def pixelate(src: str, out: str, start: float | None = None, end: float | None = None, block: int = 24) -> str:
+def pixelate(src: str, out: str, start: float | None = None, end: float | None = None, block: int = 24,
+             colours: int | None = None) -> str:
     """Make the picture blocky (the house pixel look) between start and end seconds, or the whole clip.
-    block is the size of a block on a 1080-wide frame; it scales with the footage."""
+    block is the size of a block on a 1080-wide frame; it scales with the footage. colours (4 to 256)
+    also cuts the picture down to that many colours, like an old handheld's screen."""
+    if colours is not None and not 4 <= colours <= 256:
+        raise EditError("colours is between 4 and 256")
     if block < 2:
         raise EditError("block must be at least 2 pixels")
     if start is not None and end is not None and end <= start:
@@ -64,7 +68,9 @@ def pixelate(src: str, out: str, start: float | None = None, end: float | None =
     i = info(src)
     b = max(2, round(block * min(i.width, i.height) / 1080))
     w, h = i.width - i.width % 2, i.height - i.height % 2
-    blocky = f"scale=trunc(iw/{b}):trunc(ih/{b}):flags=area,scale={w}:{h}:flags=neighbor"
+    few = (f",split[c0][c1];[c0]palettegen=max_colors={colours}:stats_mode=single[pl];[c1][pl]paletteuse=dither=none:new=1"
+           if colours else "")
+    blocky = f"scale=trunc(iw/{b}):trunc(ih/{b}):flags=area{few},scale={w}:{h}:flags=neighbor"
     if start is None and end is None:
         vf = f"[0:v]{blocky}[v]"
     else:

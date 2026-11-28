@@ -723,7 +723,7 @@ def cmd_speed(args) -> None:
 def cmd_pixelate(args) -> None:
     from .bake import pixelate
     out = pixelate(args.clip, args.out, _secs(args.start) if args.start else None,
-                   _secs(args.end) if args.end else None, args.block)
+                   _secs(args.end) if args.end else None, args.block, args.colours)
     print(f"wrote {out}; put it in with `broll` or `replace`, or use `transition --kind pixel` on a cut")
 
 
@@ -2480,7 +2480,7 @@ def main(argv: list[str] | None = None) -> None:
     add("pixelate", cmd_pixelate, "a copy of a clip with the picture made blocky (the house pixel look)",
         A("clip"), A("--out", required=True), A("--start", help="from this time in the clip (default: the start)"),
         A("--end", help="to this time (default: the end)"), A("--block", type=int, default=24,
-        help="block size on a 1080-wide frame"))
+        help="block size on a 1080-wide frame"), A("--colours", type=int, help="also cut it to this many colours (4 to 256)"))
     add("shake", cmd_shake, "a copy of a clip with the picture shaking on a hit, dying away",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--duration", type=float, default=0.3), A("--amount", type=float, default=0.025,

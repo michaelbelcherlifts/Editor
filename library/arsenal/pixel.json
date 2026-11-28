@@ -1933,5 +1933,178 @@
     ],
     "style": "pixel",
     "about": "The picture jolts on a plate slam or a lockout and settles in 0.3 s, with a thud on the same frame. Use once or twice a video."
+  },
+  {
+    "id": "px-compare",
+    "kind": "graphic",
+    "name": "Me vs them bars",
+    "template": "pixel_compare",
+    "params": {
+      "left": "ME",
+      "right": "HYBRID GUY",
+      "rows": [
+        [
+          "SQUAT",
+          260,
+          140
+        ],
+        [
+          "DEADLIFT",
+          300,
+          180
+        ],
+        [
+          "5K",
+          24.5,
+          21.0,
+          "24:30",
+          "21:00",
+          true
+        ]
+      ]
+    },
+    "beats": [
+      "number",
+      "joke",
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [
+      "noah anderson"
+    ],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "Two people compared row by row, the winner's bar in the accent colour. The 'mid at both' running scoreboard (Noah Anderson-style running tests), or him against a teammate."
+  },
+  {
+    "id": "px-rest-timer",
+    "kind": "graphic",
+    "name": "Rest timer",
+    "template": "pixel_timer",
+    "params": {
+      "seconds": 180,
+      "label": "REST",
+      "speed": 45
+    },
+    "beats": [
+      "setup",
+      "stakes"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "click",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A countdown in the top window; speed squeezes a 3-minute rest into 4 seconds. Blinks on the last three."
+  },
+  {
+    "id": "px-route-map",
+    "kind": "graphic",
+    "name": "Route map",
+    "template": "pixel_map",
+    "params": {
+      "title": "ROAD TO PLATFORM",
+      "stops": [
+        "WEEK 1",
+        "WEEK 4",
+        "WEEK 8",
+        "MEET DAY"
+      ],
+      "at_stop": 1
+    },
+    "beats": [
+      "chapter",
+      "setup",
+      "stakes"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.8
+      }
+    ],
+    "style": "pixel",
+    "about": "Stops on a dotted road and our lifter walking to this episode's stop. For a series, or a video across several gyms."
+  },
+  {
+    "id": "px-episode",
+    "kind": "text",
+    "name": "Series opener",
+    "template": "pixel_episode",
+    "params": {
+      "series": "ROAD TO PLATFORM",
+      "number": 3,
+      "line": "Week 3. Heavy singles."
+    },
+    "beats": [
+      "hook",
+      "chapter"
+    ],
+    "energy": 3,
+    "creators": [
+      "noah anderson"
+    ],
+    "sfx": [],
+    "style": "pixel",
+    "about": "EP. N over the series name and his same opening line, all on frame 1. Series mechanics: same opener and number every episode."
+  },
+  {
+    "id": "px-pair-slowmo-hit",
+    "kind": "pairing",
+    "name": "Slow-mo on the peak, pop-up on the slowest frame",
+    "how": [
+      "stylebrain speed --at {at} --ramp 0.15 --ramp-out 0.5 --speed 0.35 (sharp ramp into slow motion on the lift's peak)",
+      "stylebrain effect-place px-hud-boss --at {at} --set drain_at=0 (the HP bar hit lands on the slowest frame), or px-levelup",
+      "stylebrain effect-place px-text-box --at {end} --set text=\"...\" (his line types during the gentle ramp out)",
+      "stylebrain sfx-place thud --at {at}"
+    ],
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The big-moment combo from the speed-ramp research (docs/techniques/speed-ramps.md): a 0.15 s ramp into 0.35x on the peak, the hit on the slowest frame, text typing in the half-second ramp out. Counterpart: a speed-up into the next shot with a battle transition's covered frame (--hit) on the fastest frame."
+  },
+  {
+    "id": "px-cut-handheld",
+    "kind": "cut",
+    "name": "Handheld screen look",
+    "how": [
+      "stylebrain pixelate CLIP --out OUT.mp4 --start {at} --end {end} --block 12 --colours 16 (blocky and cut to 16 colours)"
+    ],
+    "beats": [
+      "chapter",
+      "joke",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The footage itself looks like an old handheld's screen for a moment: a flashback, a 'loading' beat, an intro."
   }
 ]
