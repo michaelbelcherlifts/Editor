@@ -253,7 +253,7 @@ TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wi
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
                     pixel_clock, pixel_compare, pixel_episode, pixel_next, pixel_weather, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
-                    pixel_transition, pixel_damage, pixel_flash, pixel_sparkle)
+                    pixel_transition, pixel_damage, pixel_flash, pixel_sparkle, pixel_captions)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
@@ -265,7 +265,8 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_compare": pixel_compare, "pixel_timer": pixel_timer, "pixel_map": pixel_map,
                   "pixel_episode": pixel_episode, "pixel_clock": pixel_clock,
                   "pixel_next": pixel_next, "pixel_weather": pixel_weather,
-                  "pixel_damage": pixel_damage, "pixel_flash": pixel_flash, "pixel_sparkle": pixel_sparkle})
+                  "pixel_damage": pixel_damage, "pixel_flash": pixel_flash, "pixel_sparkle": pixel_sparkle,
+                  "pixel_captions": pixel_captions})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:

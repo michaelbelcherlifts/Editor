@@ -393,3 +393,19 @@ def test_round10_hit_effects_build_and_are_in_the_arsenal():
     for i in ("px-damage-number", "px-damage-stack", "px-hit-flash", "px-hit-flash-red", "px-sparkle-burst",
               "px-pair-pr-hit"):
         assert i in ids
+
+
+def test_pixel_captions_kinds_and_entries():
+    from stylebrain import arsenal
+    from stylebrain.pixel import CAPTION_KINDS
+    words = [{"word": "Five", "start": 0.2, "end": 0.6}, {"word": "more", "start": 0.6, "end": 1.0},
+             {"word": "kilos", "start": 1.0, "end": 1.5}, {"word": "today", "start": 1.6, "end": 2.0}]
+    for kind in CAPTION_KINDS:
+        html, d = build("pixel_captions", {"words": words, "kind": kind, "max_words": 2, "accent_words": ["kilos"]})
+        assert html.count("class='ln'") == 2 and d == pytest.approx(2.3)
+    html, _ = build("pixel_captions", {"words": words, "kind": "typed"})
+    assert html.count("<i data-t=") == len("fivemorekilostoday")
+    with pytest.raises(EditError):
+        build("pixel_captions", {"text": "hi", "kind": "wobble"})
+    ids = {e["id"] for e in arsenal.load()}
+    assert {"px-cap-typed", "px-cap-cursor", "px-cap-tag", "px-cap-drop"} <= ids

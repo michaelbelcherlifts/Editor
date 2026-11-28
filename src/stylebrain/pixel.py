@@ -1156,3 +1156,71 @@ def pixel_sparkle(x: float = 0.5, y: float = 0.4, count: int = 8, radius: float 
            "50%{transform:translate(var(--dx),var(--dy)) scale(.5) rotate(45deg);opacity:1}"
            "100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}")
     return _page(f"<div class='sp'>{''.join(stars)}</div>", css, width, height), float(duration)
+
+
+CAPTION_KINDS = ("typed", "cursor", "tag", "drop")
+
+
+def pixel_captions(words: list[dict] | None = None, text: str | None = None, duration: float | None = None,
+                   kind: str = "typed", max_words: int = 3, size: int = 72, palette: str = "fire",
+                   accent: str = "#f8d030", accent_words: list[str] | None = None, y: float = 0.66,
+                   box: bool = False, width: int = 1080, height: int = 1920):
+    """Running captions in the house look, timed to his words ({"word","start","end"}, or text).
+
+    typed: each word types out letter by letter as he says it, with the box's blinking arrow once
+    the chunk is done. cursor: the menu cursor jumps to the word being said, which lights up.
+    tag: his key words (accent_words) sit in palette tag boxes, like a move's type badge.
+    drop: each word drops in, in three steps, as it is said. box puts the chunk on a dark plate.
+    On a vertical frame the lines stay left of the like and share buttons.
+    """
+    from .kinetic import _chunks, _key, timed_words
+    if kind not in CAPTION_KINDS:
+        raise EditError(f"pixel caption kind is one of {', '.join(CAPTION_KINDS)}")
+    p = _pal(palette)
+    ws = timed_words(words, text, duration)
+    hot = {_key(w) for w in (accent_words or [])}
+    groups = _chunks(ws, max(1, max_words))
+    total = float(max(duration or 0, ws[-1][2] + 0.3))
+    sw, sh, _ = _stage(width, height)
+    u = max(2.0, size / 16)
+    right = (1 - rail() + 0.01) if height > width else 0.06
+    lines = []
+    for gi, g in enumerate(groups):
+        a = g[0][1] - (0.05 if kind != "typed" else 0)
+        b = min(groups[gi + 1][0][1], g[-1][2] + 0.6) if gi + 1 < len(groups) else total
+        spans = []
+        for t, s, e in g:
+            cls = "w k" if _key(t) in hot else "w"
+            if kind == "typed":
+                n = max(len(t), 1)
+                inner = "".join(f"<i data-t='{s + (e - s) * 0.8 * i / n:.3f}'>{escape(c)}</i>" for i, c in enumerate(t.upper()))
+            else:
+                inner = escape(t.upper())
+            spans.append(f"<span class='{cls}' data-s='{s:.3f}' data-e='{e:.3f}'>{inner}</span>")
+        arrow = f"<b class='ar' data-s='{g[-1][2]:.3f}'>&#9660;</b>" if kind == "typed" else ""
+        lines.append(f"<div class='ln' data-a='{a:.3f}' data-b='{b:.3f}'><span class='pl'>{' '.join(spans)}{arrow}</span></div>")
+    shadow = (f"{u:.0f}px {u:.0f}px 0 {p['dark']},{u:.0f}px 0 0 {p['dark']},0 {u:.0f}px 0 {p['dark']},"
+              f"-{u * 0.6:.0f}px -{u * 0.6:.0f}px 0 {p['dark']}")
+    plate = (f"background:rgba(16,16,32,.82);border:{u:.0f}px solid {p['frame2']};padding:{u:.0f}px {2.5 * u:.0f}px;"
+             if box else "")
+    css = (_faces() +
+           f".ln{{position:absolute;left:6%;right:{right * 100:.1f}%;top:{y * 100:.1f}%;transform:translateY(-50%);"
+           f"text-align:center;font-family:{PIXEL};font-weight:700;font-size:{size}px;line-height:1.3;color:#f8f8f8;display:none}}"
+           f".pl{{display:inline-block;{plate}text-shadow:{shadow}}}"
+           ".w{display:inline-block;position:relative}.w i{font-style:normal;visibility:hidden}"
+           f".k{{color:{accent}}}.ar{{color:{accent};font-size:.6em;margin-left:.3em;visibility:hidden}}"
+           f".on{{color:{accent}}}.on:before{{content:'\\25B6';position:absolute;right:100%;margin-right:.15em;"
+           f"font-size:.7em;top:.2em;color:#f8f8f8}}"
+           f".tg{{background:{p['accent']};color:#f8f8f8;padding:0 .25em;box-shadow:{u:.0f}px {u:.0f}px 0 {p['dark']};"
+           "text-shadow:none}" + (".w{margin:0 .12em 0 .5em}" if kind == "cursor" else ""))
+    js = (f"const K='{kind}';const L=[...document.querySelectorAll('.ln')];"
+          "window.seek=t=>{L.forEach(l=>{const on=t>=+l.dataset.a&&t<+l.dataset.b;l.style.display=on?'block':'none';"
+          "if(!on)return;l.querySelectorAll('.w').forEach(w=>{const s=+w.dataset.s,e=+w.dataset.e;"
+          "if(K==='typed'){w.querySelectorAll('i').forEach(c=>c.style.visibility=t>=+c.dataset.t?'visible':'hidden');}"
+          "else if(K==='cursor'){w.classList.toggle('on',t>=s&&t<e+0.05);}"
+          "else if(K==='tag'){w.classList.toggle('tg',w.classList.contains('k'));w.style.visibility=t>=s-0.05?'visible':'hidden';}"
+          "else{const k=Math.min(Math.max((t-s+0.05)/0.12,0),1);const st=Math.floor(k*3)/3;"
+          "w.style.visibility=k>0?'visible':'hidden';w.style.transform=`translateY(${(st-1)*0.5}em)`;}});"
+          "const ar=l.querySelector('.ar');if(ar)ar.style.visibility=(t>=+ar.dataset.s&&Math.floor(t*3)%2===0)?'visible':'hidden';});};"
+          "window.seek(0);")
+    return _page("".join(lines), css, width, height, js), total
