@@ -228,3 +228,37 @@ def test_caption_font_reaches_the_page_and_bad_names_stop_early(project):
     assert calls[0]["font"] == "serif" and "font serif" in r.text()
     with pytest.raises(EditError):
         autopilot.run("g", str(project / "raw.mov"), preset="punchy", font="bad;name", build=False, render=render)
+
+
+def test_caption_in_times_snap_onto_picture_cuts():
+    fps = 30.0
+    words = [Word("a", 0.0, 0.4), Word("b", 1.3, 1.6),      # speech 0.3 s after a cut at 1.0
+             Word("c", 2.94, 3.2),                          # 2 frames before a cut at 3.0
+             Word("d", 5.0, 5.2), Word("e", 5.25, 5.5),     # spoken across the cut at 5.1: left alone
+             Word("f", 7.8, 8.0)]                           # 0.8 s after a cut at 7.0: too far
+    out = autopilot.snap_to_cuts(words, [1.0, 3.0, 5.1, 7.0], fps)
+    assert [w.start for w in out] == [0.0, 1.0, 3.0, 5.0, 5.25, 7.8]
+    assert out[2].end == 3.2 and out[1].end == 1.6
+
+
+def test_place_captions_ends_house_captions_on_a_cut():
+    edit = EditList.from_clip("/v/a.mov", 300, 30.0).remove_range(60, 90)   # a cut at 2.0 s
+    words = [Word("one", 1.5, 1.8), Word("two", 3.0, 3.3)]
+    seen = []
+
+    class R:
+        path, frames = "/tmp/x.mov", 60
+
+    def render(template, params, out, fps, w, h, label):
+        seen.append(params)
+        return R()
+
+    autopilot.place_captions(edit, words, 1080, 1920, render=render, template="house_captions")
+    assert seen[0]["cuts"] == [0.5]
+    from stylebrain import looks
+    groups = [[w] for w in seen[0]["words"]]
+    win = looks.caption_windows(groups, 3.0, cuts=seen[0]["cuts"])
+    assert win[0] == (0.0, 0.5)          # off on the cut, not 0.5 s into the next shot
+    seen.clear()
+    autopilot.place_captions(edit, words, 1080, 1920, render=render, template="captions")
+    assert "cuts" not in seen[0]           # templates without the parameter are untouched
