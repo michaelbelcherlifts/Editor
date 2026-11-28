@@ -239,6 +239,8 @@ def check(edit: EditList, platform: str = "all", samples: tuple[float, ...] = (0
         if not found:
             continue
         box = (min(b[0] for b in found), min(b[1] for b in found), max(b[2] for b in found), max(b[3] for b in found))
+        if (box[2] - box[0]) * (box[3] - box[1]) > 0.85:
+            continue                                   # a transition or wipe covers the frame on purpose
         boxes[o.name] = box
         where = f"{o.name!r} at {o.at / fps:.2f}s ({_pct(box)})"
         for z in hard:
