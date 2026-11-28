@@ -2872,5 +2872,222 @@
     "style": "pixel",
     "about": "Columns fall down the screen at staggered times, cover it, then lift away. A softer chapter change.",
     "cut_at": 0.5
+  },
+  {
+    "id": "px-party",
+    "kind": "graphic",
+    "name": "Party screen of his lifts",
+    "template": "pixel_party",
+    "params": {
+      "title": "MY PARTY",
+      "members": [
+        {
+          "name": "SQUAT",
+          "level": 260,
+          "hp": 0.9,
+          "sprite": "dumbbell"
+        },
+        {
+          "name": "BENCH",
+          "level": 182,
+          "hp": 0.55,
+          "sprite": "dumbbell"
+        },
+        {
+          "name": "DEADLIFT",
+          "level": 300,
+          "hp": 1.0,
+          "sprite": "dumbbell"
+        },
+        {
+          "name": "MILE",
+          "level": 6,
+          "hp": 0.25,
+          "sprite": "lifter"
+        }
+      ],
+      "pick": 1,
+      "pick_at": 1.6
+    },
+    "beats": [
+      "setup",
+      "value",
+      "stakes"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.15
+      },
+      {
+        "tag": "select",
+        "at": 1.6
+      }
+    ],
+    "style": "pixel",
+    "about": "His lifts as a party: name, level (the kilos) and an HP bar for how fresh each one is; the cursor picks today's lift. Training split, meet-day line-up, the weak link."
+  },
+  {
+    "id": "px-party-split",
+    "kind": "graphic",
+    "name": "Training split party",
+    "template": "pixel_party",
+    "params": {
+      "title": "THIS WEEK",
+      "members": [
+        {
+          "name": "MON",
+          "note": "SQUAT"
+        },
+        {
+          "name": "TUE",
+          "note": "BENCH"
+        },
+        {
+          "name": "THU",
+          "note": "DEADLIFT"
+        },
+        {
+          "name": "SAT",
+          "note": "RUN"
+        }
+      ],
+      "pick": 2,
+      "pick_at": 1.4
+    },
+    "beats": [
+      "value",
+      "setup"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 1.4
+      }
+    ],
+    "style": "pixel",
+    "about": "The week as a party list with a note per day; the cursor lands on today. Program reels."
+  },
+  {
+    "id": "px-pair-area-change",
+    "kind": "pairing",
+    "name": "Change of place",
+    "how": [
+      "stylebrain effect-place px-tr-fade --at {at} --hit",
+      "stylebrain effect-place px-clock --at {at}",
+      "stylebrain sfx-place select --at {at}"
+    ],
+    "beats": [
+      "setup",
+      "chapter"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Walking into a new place: the dithered fade on the cut, then the time-of-day card. Gym to kitchen, home to the meet."
+  },
+  {
+    "id": "px-pair-failed-lift",
+    "kind": "pairing",
+    "name": "Missed lift",
+    "how": [
+      "stylebrain effect-place px-hit-flash-red --at {at} --hit",
+      "stylebrain effect-place px-hud-low --at {at}",
+      "stylebrain effect-place px-rain --at {end}",
+      "stylebrain sfx-place thud --at {at}"
+    ],
+    "beats": [
+      "low point",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A miss: one red flash on the frame the bar stalls, his HP bar draining into the red, rain over the walk-off. Use for a real low point; the turn comes after."
+  },
+  {
+    "id": "px-pair-rep-count",
+    "kind": "pairing",
+    "name": "Counting reps",
+    "how": [
+      "stylebrain effect-place px-damage-stack --at {at} --hit --set text=x1 (once per rep at lockout: x1, x2, x3)",
+      "stylebrain sfx-place blip --at {at}"
+    ],
+    "beats": [
+      "lift",
+      "escalation"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A number pops off each lockout with a blip. Run `stylebrain reps CLIP` first and place one at each rep's end."
+  },
+  {
+    "id": "px-pair-episode-open",
+    "kind": "pairing",
+    "name": "Episode open",
+    "how": [
+      "stylebrain effect-place px-tr-doors --at {at} --hit",
+      "stylebrain effect-place px-episode --at {at}",
+      "stylebrain sfx-place thud --at {at}"
+    ],
+    "beats": [
+      "hook",
+      "setup"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The doors shut on the cold open and open on the episode card. Series openers (Road to Platform)."
+  },
+  {
+    "id": "px-pair-joke-blink",
+    "kind": "pairing",
+    "name": "Deadpan joke",
+    "how": [
+      "stylebrain effect-place px-tx-blink --at {at} --set text=\"...\" (his punchline)",
+      "stylebrain effect-place px-emote-dots --at {end}"
+    ],
+    "beats": [
+      "joke"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "His punchline blinks on and off, then the ... emote holds the beat before the next cut. Powerlifting humour, \"mid at both\"."
   }
 ]
