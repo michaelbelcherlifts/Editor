@@ -977,7 +977,7 @@ def pixel_emote(kind: str = "!", x: float = 0.5, y: float = 0.3, size: int = 90,
     return _page(f"<div class='em'><div class='bb'>{marks[kind]}</div></div>", css, width, height), float(duration)
 
 
-TRANSITIONS = ("flashes", "bars", "grid", "ball", "slash", "swirl", "shrink", "checker")
+TRANSITIONS = ("flashes", "bars", "grid", "ball", "slash", "swirl", "shrink", "checker", "fade", "doors", "drip")
 
 
 def pixel_transition(kind: str = "bars", duration: float = 1.2, palette: str = "fire", text: str = "VS",
@@ -988,7 +988,9 @@ def pixel_transition(kind: str = "bars", duration: float = 1.2, palette: str = "
     flashes (three white flashes, then black), bars (alternate rows slide in from both sides),
     grid (squares fill in a spiral), ball (our ball sprite spins and grows to fill the screen),
     slash (a band slashes across with text such as VS), swirl (black sweeps round from the
-    centre), shrink (the black closes in from the edges in steps), checker (a checkerboard fills in).
+    centre), shrink (the black closes in from the edges in steps), checker (a checkerboard fills in),
+    fade (the screen fades in four hard levels through a dither, as when walking between areas),
+    doors (two halves slide shut and open again), drip (columns fall in at staggered times).
     """
     if kind not in TRANSITIONS:
         raise EditError(f"pixel transition kind is one of {', '.join(TRANSITIONS)}")
@@ -1062,6 +1064,33 @@ def pixel_transition(kind: str = "bars", duration: float = 1.2, palette: str = "
               "const steps=24;let a;if(p<.5){a=Math.floor(p*2*steps)/steps*360;}else{a=360-Math.floor((p-.5)*2*steps)/steps*360;}"
               f"el.style.background=`conic-gradient(from ${{p<.5?0:360-a}}deg,{colour} 0deg ${{a}}deg,transparent ${{a}}deg)`;}};window.seek(0);")
         body = "<div id='r' style='position:absolute;left:-60%;top:-60%;width:220%;height:220%'></div>"
+    elif kind in ("fade", "doors", "drip"):
+        # c is how much of the frame is covered: 0 to 1 by the middle, back to 0 at the end.
+        cover = f"const P=Math.min(Math.max(t/{d},0),1),c=Math.min(1,(P<.5?P*2:(1-P)*2)*1.2);"   # held shut round the cut
+        if kind == "fade":
+            body = "<div id='f'></div>"
+            css = (f"#f{{position:absolute;inset:0}}")
+            js = ("const f=document.getElementById('f');"
+                  f"window.seek=t=>{{{cover}const L=Math.min(Math.floor(c*4.999),4);"
+                  f"const pat=['transparent','repeating-conic-gradient({colour} 0 25%,transparent 0 50%) 0 0/16px 16px',"
+                  f"'repeating-conic-gradient({colour} 0 25%,transparent 0 50%) 0 0/8px 8px',"
+                  f"'repeating-conic-gradient({colour} 0 25%,#0000 0 50%) 0 0/4px 4px,{colour}80','{colour}'];"
+                  "f.style.background=pat[L];};window.seek(0);")
+        elif kind == "doors":
+            body = "<div class='dr' id='l'></div><div class='dr' id='rr'></div>"
+            css = (f".dr{{position:absolute;top:0;bottom:0;width:50.5%;background:{colour};"
+                   f"box-shadow:inset 0 0 0 {max(sw / 90, 6):.0f}px {p['frame']}}}#l{{left:0}}#rr{{right:0}}")
+            js = ("const l=document.getElementById('l'),r=document.getElementById('rr');"
+                  f"window.seek=t=>{{{cover}const s=Math.floor(c*8)/8;"
+                  "l.style.transform=`translateX(${(s-1)*101}%)`;r.style.transform=`translateX(${(1-s)*101}%)`;};window.seek(0);")
+        else:
+            n = 10
+            delays = [((i * 7) % n) / n * 0.45 for i in range(n)]
+            body = "".join(f"<i style='left:{i * 100 / n:.2f}%' data-o='{o:.3f}'></i>" for i, o in enumerate(delays))
+            css = (f"i{{position:absolute;top:0;width:{100 / n + 0.3:.2f}%;height:0;background:{colour}}}")
+            js = ("const cs=document.querySelectorAll('i');"
+                  f"window.seek=t=>{{{cover}cs.forEach(e=>{{const k=Math.min(Math.max((c-+e.dataset.o)/0.55,0),1);"
+                  "e.style.height=(Math.floor(k*6)/6*101)+'%';});};window.seek(0);")
     return _page(body, css, width, height, js), d
 
 

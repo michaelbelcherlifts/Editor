@@ -39,6 +39,9 @@ cursor (the menu cursor jumps to the spoken word), tag (key words in type-badge 
 the signature look (`docs/signature-look.md`), which Michael picks. `stylebrain shake CLIP --at HIT` jolts the
 picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
 blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
+Screen transitions in the house look are `pixel_transition` kinds: flashes, bars, grid, ball, slash, swirl,
+shrink, checker, and `fade` (a dithered fade for a change of place), `doors` (halves shut on the cut) and
+`drip` (columns fall in); each is fully covered round its middle, so place it with `--hit` on the cut.
 
 ## The arsenal first
 
