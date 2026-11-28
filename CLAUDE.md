@@ -10,6 +10,7 @@ screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hoo
 sound, music, reframing, export, house rules, the content calendar, social posts and cross-posting.
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
+`docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame; grows each research round). Read the matching note before timing cuts, sounds or text.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
