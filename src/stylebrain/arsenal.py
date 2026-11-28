@@ -1,7 +1,8 @@
 """The arsenal: every effect, caption style, transition, cut and sound pairing the editor
 can pull from, as data in `library/arsenal/*.json`.
 
-Each entry has an id, a kind (text, caption, transition, cut, pairing), the story beats it
+Each entry has an id, a kind (text, caption, graphic, transition, cut, pairing), a style
+("pixel" for the house look; none for the general set), the story beats it
 serves (hook, stakes, setup, turn, payoff, value, list, number, joke, emotion, cta...),
 an energy from 1 (quiet) to 5 (loud), the creators whose look it comes from, and the
 sounds that go with it (`sfx`: tags with a time relative to the effect's start).
@@ -20,7 +21,8 @@ from pathlib import Path
 from .edl import EditError
 
 ROOT = Path("library/arsenal")
-KINDS = ("text", "caption", "transition", "cut", "pairing")
+KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing")
+HOUSE_STYLE = "pixel"   # Michael's house look since 2026-11-28: the retro handheld RPG pixel style
 NEEDED = ("id", "kind", "name", "beats", "energy", "about")
 
 
@@ -46,8 +48,10 @@ def get(entry_id: str, root: Path = ROOT) -> dict:
 
 
 def search(kind: str | None = None, beat: str | None = None, energy: str | None = None,
-           creator: str | None = None, find: str | None = None, root: Path = ROOT) -> list[dict]:
-    """Filter the arsenal. energy is one number or a range such as 3-5."""
+           creator: str | None = None, find: str | None = None, style: str | None = None,
+           root: Path = ROOT) -> list[dict]:
+    """Filter the arsenal. energy is one number or a range such as 3-5. style "pixel" is the
+    house look; "any" or None gives everything. House-style entries come first."""
     lo, hi = 1, 5
     if energy:
         try:
@@ -67,8 +71,10 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
             continue
         if find and find.lower() not in json.dumps(e).lower():
             continue
+        if style and style != "any" and (e.get("style") or "general") != style:
+            continue
         out.append(e)
-    return out
+    return sorted(out, key=lambda e: e.get("style") != HOUSE_STYLE)
 
 
 def as_recipe(entry: dict) -> dict:

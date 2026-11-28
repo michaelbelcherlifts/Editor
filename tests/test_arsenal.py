@@ -113,3 +113,53 @@ def test_wipe_covers_the_frame_at_the_cut_and_mask_rise_shows(tmp_path):
     html, d = build("text_fx", {"text": "THE PLAN", "entry": "mask_rise", "size": 60, "width": 320, "height": 180})
     r = render_html(html, tmp_path / "m.mov", d, fps=10, width=320, height=180)
     assert alpha(r.path, 1.0).max() > 200
+
+
+def test_pixel_house_style():
+    from stylebrain import pixel
+    house = arsenal.search(style="pixel")
+    assert len(house) >= 45 and all(e["style"] == "pixel" for e in house)
+    assert arsenal.search(beat="payoff")[0]["style"] == "pixel"          # the house look comes first
+    assert all(e.get("style") != "pixel" for e in arsenal.search(style="general"))
+    for name in pixel.PALETTES:
+        build("pixel_dialogue", {"text": "Hi | there", "palette": name})
+    for kind in pixel.TRANSITIONS:
+        html, d = build("pixel_transition", {"kind": kind})
+        assert d == 1.2
+    for sprite in pixel.SPRITES:
+        rows = pixel.SPRITES[sprite]
+        assert len({len(r) for r in rows}) == 1, sprite                # every row the same width
+        build("pixel_sprite", {"sprite": sprite})
+    html, _ = build("pixel_dialogue", {"text": "<b>", "speaker": "COACH"})
+    assert "<b>" not in html.split("<body>")[1].split("<script>")[0]
+    for bad in [("pixel_dialogue", {"text": " "}), ("pixel_dialogue", {"text": "x", "palette": "neon"}),
+                ("pixel_hud", {"name": "x", "hp_from": 200}), ("pixel_hud", {"name": "x", "side": "left"}),
+                ("pixel_sprite", {"sprite": "dragon"}), ("pixel_emote", {"kind": "wave"}),
+                ("pixel_transition", {"kind": "fade"}), ("pixel_banner", {"text": ""})]:
+        with pytest.raises(EditError):
+            build(*bad)
+    assert pixel._spiral(3, 3)[-1] == (1, 1) and len(pixel._spiral(4, 7)) == 28
+
+
+def test_pixel_dialogue_types_on_and_transition_covers(tmp_path):
+    pytest.importorskip("playwright")
+    np = pytest.importorskip("numpy")
+    import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    from stylebrain import media
+    from stylebrain.render import render_html
+
+    def frame(path, t):
+        raw = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1",
+                         "-f", "rawvideo", "-pix_fmt", "rgba", "-"]).stdout
+        return np.frombuffer(raw, np.uint8).reshape(320, 180, 4)
+
+    html, d = build("pixel_dialogue", {"text": "MICHAEL used DEADLIFT!", "cps": 20, "width": 180, "height": 320})
+    r = render_html(html, tmp_path / "d.mov", d, fps=10, width=180, height=320)
+    dark = [int((frame(r.path, t)[..., :3].sum(axis=2) < 250).sum()) for t in (0.3, 0.7, 1.3)]
+    assert dark[0] < dark[1] < dark[2]                                 # more letters on each frame
+    for kind in ("bars", "grid", "ball", "flashes"):
+        html, d = build("pixel_transition", {"kind": kind, "duration": 1.0, "width": 180, "height": 320})
+        r = render_html(html, tmp_path / f"{kind}.mov", d, fps=10, width=180, height=320)
+        assert frame(r.path, 0.5)[..., 3].min() > 200, kind

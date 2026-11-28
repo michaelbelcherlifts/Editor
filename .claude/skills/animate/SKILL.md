@@ -8,6 +8,16 @@ description: Use when Michael asks for an animation, title, caption, callout or 
 Animations are HTML pages rendered frame by frame to a transparent ProRes 4444
 clip, then placed above the footage as an overlay.
 
+## House style: retro handheld RPG pixels
+
+Since 2026-11-28 Michael's house look is a retro handheld monster-RPG pixel style:
+text boxes that type on, HP bars, level-up windows, command menus, location signs,
+"!" bubbles, our own ball and item sprites, and battle-style screen transitions
+(`pixel_*` templates, `--style pixel` in the arsenal, marked * in listings). Never put
+the franchise's name or logo on screen, and do not rip game art: everything is drawn
+here. Use the general set only when he asks, and drop the pixel style for ads and
+brand deals unless he says otherwise.
+
 ## The arsenal first
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
