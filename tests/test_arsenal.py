@@ -373,3 +373,23 @@ def test_arsenal_check_flags_text_under_the_buttons_and_passes_the_library():
     # every graphic in the house look stays clear of the apps on a vertical frame
     pixel = [e for e in arsenal.load() if e.get("style") == "pixel"]
     assert [r["id"] for r in arsenal.check(pixel) if r["problems"]] == []
+
+
+def test_round10_hit_effects_build_and_are_in_the_arsenal():
+    from stylebrain import arsenal
+    from stylebrain.templates import build
+    html, d = build("pixel_damage", {"text": "+5 KG", "at": 0.1, "duration": 1.4})
+    assert "+5 KG" in html and d == 1.4
+    html, d = build("pixel_flash", {"times": 2, "at": 0.0})
+    assert "window.seek" in html and d > 0.1
+    html, d = build("pixel_sparkle", {"count": 6})
+    assert html.count("<i style=") == 6
+    with pytest.raises(EditError):
+        build("pixel_flash", {"times": 9})
+    with pytest.raises(EditError):
+        build("pixel_damage", {"text": " "})
+    ids = [e["id"] for e in arsenal.load()]
+    assert len(ids) == len(set(ids))
+    for i in ("px-damage-number", "px-damage-stack", "px-hit-flash", "px-hit-flash-red", "px-sparkle-burst",
+              "px-pair-pr-hit"):
+        assert i in ids

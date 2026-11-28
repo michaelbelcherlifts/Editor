@@ -2369,5 +2369,179 @@
     ],
     "style": "pixel",
     "about": "His HP bar drains into the red and blinks. The last set of a long day, the end of a cut, a run he regrets."
+  },
+  {
+    "id": "px-damage-number",
+    "kind": "text",
+    "name": "Damage number pop",
+    "template": "pixel_damage",
+    "params": {
+      "text": "+5 KG",
+      "x": 0.5,
+      "y": 0.36,
+      "at": 0.1,
+      "duration": 1.4
+    },
+    "cut_at": 0.07,
+    "beats": [
+      "payoff",
+      "value",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.1
+      },
+      {
+        "tag": "blip",
+        "at": 0.45
+      }
+    ],
+    "style": "pixel",
+    "about": "His number hops off the hit and floats up, like battle damage numbers. +5 KG on a PR, x3 on a triple, -2 S on a mile. Place with --hit on the lockout."
+  },
+  {
+    "id": "px-damage-stack",
+    "kind": "text",
+    "name": "Rep counter damage numbers",
+    "template": "pixel_damage",
+    "params": {
+      "text": "x3",
+      "x": 0.42,
+      "y": 0.3,
+      "colour": "#f8f8f8",
+      "size": 84,
+      "at": 0.1,
+      "rise": 0.05,
+      "duration": 1.0
+    },
+    "cut_at": 0.1,
+    "beats": [
+      "escalation",
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Smaller white number for each rep, placed once per rep at lockout (x1, x2, x3). Counts a set without a tracker box."
+  },
+  {
+    "id": "px-hit-flash",
+    "kind": "cut",
+    "name": "Hit flash",
+    "template": "pixel_flash",
+    "params": {
+      "colour": "#ffffff",
+      "times": 2,
+      "at": 0.0
+    },
+    "cut_at": 0.0,
+    "beats": [
+      "payoff",
+      "turn",
+      "joke"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The frame flashes white twice, a frame on and a frame off, as a hit lands in an old handheld battle. On the lockout, a plate clang or the punchline. Full frame on purpose; one per video at most."
+  },
+  {
+    "id": "px-hit-flash-red",
+    "kind": "cut",
+    "name": "Red hit flash",
+    "template": "pixel_flash",
+    "params": {
+      "colour": "#f05838",
+      "times": 1,
+      "strength": 0.55,
+      "at": 0.0
+    },
+    "cut_at": 0.0,
+    "beats": [
+      "low point",
+      "turn"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "One red flash for a miss, a fail or getting hit by reality. Pairs with px-hud-low."
+  },
+  {
+    "id": "px-pair-pr-hit",
+    "kind": "pairing",
+    "name": "PR hit combo",
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "style": "pixel",
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.0
+      },
+      {
+        "tag": "chime",
+        "at": 0.1
+      }
+    ],
+    "how": [
+      "uv run stylebrain effect-place px-hit-flash --at {at} --hit",
+      "uv run stylebrain effect-place px-damage-number --at {at} --hit",
+      "uv run stylebrain effect-place px-sparkle-burst --at {at} --hit",
+      "uv run stylebrain sfx-place thud --at {at}"
+    ],
+    "about": "Lockout of a PR: two white flash frames, his number pops off the bar, stars burst, one thud on the frame. The single biggest moment in a reel; use once."
+  },
+  {
+    "id": "px-sparkle-burst",
+    "kind": "graphic",
+    "name": "Star sparkle burst",
+    "template": "pixel_sparkle",
+    "params": {
+      "x": 0.5,
+      "y": 0.4,
+      "count": 8,
+      "at": 0.1,
+      "duration": 1.2
+    },
+    "cut_at": 0.08,
+    "beats": [
+      "payoff",
+      "value"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "chime",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Pixel stars burst from a point and twinkle out: the shine on a new PR, a badge, the finished meal prep. Set x and y on the thing."
   }
 ]

@@ -1077,3 +1077,82 @@ def _spiral(cols: int, rows: int) -> list[tuple[int, int]]:
             out += [(left, r) for r in range(bottom - 1, top, -1)]
         top, left, bottom, right = top + 1, left + 1, bottom - 1, right - 1
     return out
+
+
+def pixel_damage(text: str = "+5 KG", x: float = 0.5, y: float = 0.36, colour: str = "#f8d030",
+                 size: int = 96, at: float = 0.1, rise: float = 0.08, duration: float = 1.4,
+                 width: int = 1080, height: int = 1920):
+    """A number that pops off a hit and floats up, as damage numbers do in a battle: it jumps in
+    with a hop, hangs, then rises by `rise` (share of the height) and blinks out. Use his number
+    ("+5 KG", "x3", "-2 S"). Land `at` on the lockout or the plate clang (cut_at in the arsenal).
+    """
+    if not text.strip():
+        raise EditError("damage text is empty")
+    if duration <= at + 0.3:
+        raise EditError("duration must run at least 0.3 s past `at`")
+    sw, sh, _ = _stage(width, height)
+    u = max(2.0, size / 14)
+    if height > width:     # keep the number left of the buttons on a vertical frame
+        x = min(x, rail() - 0.02 - 0.3 * len(text) * size * 0.9 / sw)
+    out = max(duration - at - 0.45, 0.1)
+    css = (_faces() +
+           f".dm{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%;transform:translate(-50%,-50%);"
+           f"font-family:{PRESS};font-size:{size * 0.9:.0f}px;color:{colour};white-space:nowrap;"
+           f"text-shadow:{u:.0f}px 0 #202028,-{u:.0f}px 0 #202028,0 {u:.0f}px #202028,0 -{u:.0f}px #202028,"
+           f"{u:.0f}px {u:.0f}px #202028,{2 * u:.0f}px {2 * u:.0f}px #202028;"
+           f"animation:hop .3s steps(5) {at:.2f}s both,up {out:.2f}s steps(8) {at + 0.35:.2f}s forwards,"
+           f"bl .3s steps(2) {duration - 0.3:.2f}s forwards}}"
+           "@keyframes hop{0%{transform:translate(-50%,0) scale(.3);opacity:0}"
+           "60%{transform:translate(-50%,-90%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%)}}"
+           f"@keyframes up{{to{{transform:translate(-50%,calc(-50% - {rise * sh:.0f}px))}}}}"
+           "@keyframes bl{0%{opacity:1}50%{opacity:0}100%{opacity:0}}")
+    return _page(f"<div class='dm'>{escape(text)}</div>", css, width, height), float(duration)
+
+
+def pixel_flash(colour: str = "#ffffff", times: int = 2, at: float = 0.0, frame: float = 1 / 30,
+                strength: float = 0.85, duration: float | None = None, width: int = 1080, height: int = 1920):
+    """The hit flash: the whole frame flashes `colour` `times` times, a frame on and a frame off,
+    the way an old handheld flashes when a move lands. Full-frame on purpose; put `at` on the
+    impact (lockout, plate clang, the punchline word).
+    """
+    if not 1 <= times <= 6:
+        raise EditError("times is 1 to 6")
+    if not 0 < strength <= 1:
+        raise EditError("strength is above 0 and at most 1")
+    total = float(duration if duration is not None else at + 2 * times * frame + 0.1)
+    js = (f"const A={at},F={frame},N={times},S={strength};const f=document.getElementById('fl');"
+          "window.seek=t=>{const k=Math.floor((t-A)/F);f.style.opacity=(t>=A&&k<2*N&&k%2===0)?S:0;};window.seek(0);")
+    css = f"#fl{{position:absolute;inset:0;background:{colour};opacity:0}}"
+    return _page("<div id='fl'></div>", css, width, height, js), total
+
+
+def pixel_sparkle(x: float = 0.5, y: float = 0.4, count: int = 8, radius: float = 0.2, colour: str = "#f8f0a0",
+                  size: int = 44, at: float = 0.1, duration: float = 1.2, width: int = 1080, height: int = 1920):
+    """A burst of pixel stars thrown out from a point and twinkling out: the shine on a new PR,
+    a badge or a finished set. `radius` is how far they fly (share of the short side).
+    """
+    if not 3 <= count <= 24:
+        raise EditError("count is 3 to 24")
+    sw, sh, _ = _stage(width, height)
+    if height > width:
+        x = min(x, rail() - 0.02 - radius * sw / width)
+    r = radius * sw
+    stars = []
+    for i in range(count):
+        a = 2 * math.pi * i / count + (0.3 if i % 2 else 0)
+        dx, dy = r * math.cos(a) * (0.7 if i % 2 else 1), r * math.sin(a) * (0.7 if i % 2 else 1)
+        d = at + 0.03 * (i % 3)
+        stars.append(f"<i style='--dx:{dx:.0f}px;--dy:{dy:.0f}px;animation-delay:{d:.2f}s,{d + 0.45:.2f}s'></i>")
+    s = size
+    star = (f"linear-gradient({colour},{colour}) center/{s / 3:.0f}px {s:.0f}px no-repeat,"
+            f"linear-gradient({colour},{colour}) center/{s:.0f}px {s / 3:.0f}px no-repeat")
+    css = (f".sp{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%}}"
+           f".sp i{{position:absolute;left:-{s / 2:.0f}px;top:-{s / 2:.0f}px;width:{s}px;height:{s}px;background:{star};"
+           "filter:drop-shadow(2px 2px 0 #202028);opacity:0;"
+           "animation:fly .35s steps(5) forwards,tw .5s steps(4) forwards}"
+           "@keyframes fly{from{transform:translate(0,0) scale(.3);opacity:1}"
+           "to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}}"
+           "@keyframes tw{0%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}"
+           "50%{transform:translate(var(--dx),var(--dy)) scale(.5) rotate(45deg);opacity:1}"
+           "100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}")
+    return _page(f"<div class='sp'>{''.join(stars)}</div>", css, width, height), float(duration)
