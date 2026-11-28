@@ -168,7 +168,8 @@ def one_set(reps: list[Rep], times, speed, per_second: float = PER_SECOND) -> li
         return reps
     depths = [r.depth for r in reps]
     if len(reps) == 2:
-        return [r for r in reps if r.depth >= SHALLOW * max(depths)]
+        reps = [r for r in reps if r.depth >= SHALLOW * max(depths)]
+        return edges(reps)
     typical = float(np.median(depths))
     height = np.cumsum(np.asarray(speed, float)) / per_second
     t = np.asarray(times, float)
@@ -176,9 +177,30 @@ def one_set(reps: list[Rep], times, speed, per_second: float = PER_SECOND) -> li
     def at(moment):
         return float(height[min(int(np.searchsorted(t, moment)), len(t) - 1)])
     hold = float(np.median([at(r.start) for r in reps] + [at(r.end) for r in reps]))
-    return [r for r in reps
-            if SHALLOW * typical <= r.depth <= typical / SHALLOW
-            and abs(at(r.start) - hold) <= OFF_HOLD * typical and abs(at(r.end) - hold) <= OFF_HOLD * typical]
+    return edges([r for r in reps
+                  if SHALLOW * typical <= r.depth <= typical / SHALLOW
+                  and abs(at(r.start) - hold) <= OFF_HOLD * typical and abs(at(r.end) - hold) <= OFF_HOLD * typical])
+
+
+def edges(reps: list[Rep]) -> list[Rep]:
+    """Drop a first or last "rep" that stands apart from the set: the walkout a few seconds before a
+    squat, the fake rep after the rack, sitting up after a bench. It stands apart when the wait next to
+    it is much longer than the waits inside the set, or a little longer while it is also shallower."""
+    reps = list(reps)
+    while len(reps) >= 2:
+        waits = [b.start - a.end for a, b in zip(reps, reps[1:])]
+        depths = sorted(r.depth for r in reps)
+        typical = depths[len(depths) // 2] if len(reps) > 2 else max(depths)
+        for at, wait, others in ((0, waits[0], waits[1:]), (-1, waits[-1], waits[:-1])):
+            usual = sorted(others)[len(others) // 2] if others else None
+            far = wait > max(3 * usual, 2.5) if usual is not None else False
+            apart = wait > (max(1.3 * usual, 1.0) if usual is not None else 2.0)
+            if far or (apart and reps[at].depth < 0.75 * typical):
+                del reps[at]
+                break
+        else:
+            return reps
+    return reps
 
 
 def find_reps(times, speed, per_second: float = PER_SECOND) -> list[Rep]:
@@ -264,7 +286,9 @@ def read_set(times, speeds, per_second: float = PER_SECOND) -> tuple[list[Rep], 
                 scored.append((len(reps), sum(x.depth for x in reps), r, c, reps))
     if not scored:
         return [], {"squares": 0}
-    scored.sort(key=lambda s: (s[0], s[1]), reverse=True)
+    # The bar's squares show the most travel over the most reps. Counting reps alone let a square with
+    # two tiny wobbles beat the square holding his one real rep.
+    scored.sort(key=lambda s: s[1] * min(s[0], 3), reverse=True)
     count, _, r0, c0, lead = scored[0]
     a, b = lead[0].start, lead[-1].end
     far = sorted(x.depth for x in lead)[len(lead) // 2]
