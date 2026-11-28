@@ -307,8 +307,8 @@ def build_timeline(resolve, edit: EditList, name: str, end_inclusive: bool | Non
 
     end_inclusive: whether a clipInfo's endFrame is the last frame used (True)
     or one past it (False). Leave as None to detect it automatically.
-    sound_mix: one mixed file for audio track 2, or a list of (kind, file, count)
-    from `sfx.stems`, each put on its own track from 2 up so a kind can be muted.
+    sound_mix: one mixed file, or a list of (kind, file, count) from `sfx.stems`, each put on
+    its own audio track above the ones the clips use (from A2 when clips have one channel).
     """
     if not edit.segments:
         raise EditError("the edit is empty")
@@ -341,10 +341,14 @@ def build_timeline(resolve, edit: EditList, name: str, end_inclusive: bool | Non
             problems += _apply_framing(project, main, edit, clips)
         tracks = []
         stems = [("", sound_mix, len(edit.sounds))] if isinstance(sound_mix, str) else list(sound_mix or [])
+        # A camera clip can carry several sound channels, and Resolve gives each its own track (his Sony
+        # clips fill A1 to A4). Effects and music go above the highest track the clips use.
+        used = [t for t in range(1, timeline.GetTrackCount("audio") + 1) if timeline.GetItemListInTrack("audio", t)]
+        base = max(used + [1]) + 1
         for n, (kind, path, count) in enumerate(stems):
-            problems += _place_sound_mix(media_pool, timeline, origin, str(path), edit.duration, mode, track=2 + n)
+            problems += _place_sound_mix(media_pool, timeline, origin, str(path), edit.duration, mode, track=base + n)
             if kind:
-                tracks.append(f"{kind} on A{2 + n}: {count}")
+                tracks.append(f"{kind} on A{base + n}: {count}")
         return BuildReport(final, len(main), len(over), warn + problems, look=edit.look,
                            sounds=len(edit.sounds) if stems else 0, sound_tracks=tracks,
                            frame=edit.format and _format_size(edit), chapters=chapters, notes=notes)

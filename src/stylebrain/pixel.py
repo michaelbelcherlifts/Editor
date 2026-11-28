@@ -82,10 +82,11 @@ window.seek(0);
 
 def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fire", cps: float = 30.0,
                    hold: float = 1.0, size: int = 66, y: float = 0.80, at: float = 0.2, arrow: bool = True,
-                   width: int = 1080, height: int = 1920):
+                   instant: bool = False, width: int = 1080, height: int = 1920):
     """The RPG text box at the bottom: text types on letter by letter, page after page, and the
     arrow blinks when a page is done. text is a string (pages split on a blank line or " | ")
-    or a list of pages. speaker adds a name tab. cps is letters per second.
+    or a list of pages. speaker adds a name tab. cps is letters per second. instant puts the box
+    and the whole first page on the very first frame (a hook has to read on frame 1); later pages type.
     """
     pages = text if isinstance(text, list) else [t for t in str(text).replace(" | ", "\n\n").split("\n\n")]
     pages = [p.strip() for p in pages if p.strip()]
@@ -96,22 +97,24 @@ def pixel_dialogue(text: str | list[str], speaker: str = "", palette: str = "fir
     p = _pal(palette)
     sw, sh, _ = _stage(width, height)
     u = max(3.0, size / 9)
-    plan, t = [], at
-    for page in pages:
-        plan.append({"text": page, "start": round(t, 3), "cps": cps, "arrow": arrow})
-        t += len(page) / cps + hold
+    plan, t = [], 0.0 if instant else at
+    for n, page in enumerate(pages):
+        whole = instant and n == 0
+        plan.append({"text": page, "start": round(-len(page) / cps - 0.1 if whole else t, 3), "cps": cps, "arrow": arrow})
+        t += (0 if whole else len(page) / cps) + hold
     duration = t + 0.2
     box_w = sw * 0.92
     lines_h = size * 1.35 * 2 + 4 * u
     name = (f"<div class='nm'>{escape(speaker)}</div>" if speaker else "")
+    fade = "" if instant else "animation:bi .12s steps(2) both"
     css = (_faces() + _box_css(".bx", p, u) + _box_css(".nm", p, u * 0.8) +
            f".bx{{position:absolute;left:{(sw - box_w) / 2:.0f}px;width:{box_w:.0f}px;top:{y * 100:.1f}%;"
            f"height:{lines_h:.0f}px;transform:translateY(-50%);box-sizing:border-box;padding:{2.2 * u:.0f}px {3 * u:.0f}px;"
            f"font-family:{PIXEL};font-size:{size}px;line-height:1.35;font-weight:500;"
-           "animation:bi .12s steps(2) both}"
+           + fade + "}"
            f".nm{{position:absolute;left:{(sw - box_w) / 2 + 2 * u:.0f}px;top:calc({y * 100:.1f}% - {lines_h / 2 + size * 1.25 + 3 * u:.0f}px);"
            f"padding:{u:.0f}px {2.5 * u:.0f}px;font-family:{PIXEL};font-size:{size * 0.8:.0f}px;font-weight:700;"
-           "animation:bi .12s steps(2) both}"
+           + fade + "}"
            f"#tx{{white-space:pre-wrap}}#ar{{position:absolute;right:{3 * u:.0f}px;bottom:{1.6 * u:.0f}px;"
            f"color:{p['accent']};font-family:{PRESS};font-size:{size * 0.55:.0f}px;text-shadow:none}}"
            "@keyframes bi{from{opacity:0}to{opacity:1}}")

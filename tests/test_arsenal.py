@@ -150,6 +150,21 @@ def test_parody_lines_are_opt_in():
     assert "NEW PR!" in html and "grew to" not in html
 
 
+def test_the_hook_box_shows_its_whole_line_on_frame_one():
+    import json
+    import re
+    from stylebrain import arsenal
+    hook = next(e for e in arsenal.load() if e["id"] == "px-text-box-hook")
+    assert hook["params"]["instant"] is True
+    html, d = build("pixel_dialogue", {"text": "Same bench. 3 gyms. 6 days. | Watch.", "cps": 60, "instant": True})
+    pages = json.loads(re.search(r"const PAGES=(\[.*?\]);", html).group(1))
+    first, second = pages
+    assert (0 - first["start"]) * first["cps"] >= len(first["text"])      # all of it is there at time 0
+    assert second["start"] == 1.0 and "animation:bi" not in html.split("@keyframes")[0]
+    typed, _ = build("pixel_dialogue", {"text": "Hi", "cps": 60})
+    assert "animation:bi" in typed.split("@keyframes")[0]
+
+
 def test_pixel_dialogue_types_on_and_transition_covers(tmp_path):
     pytest.importorskip("playwright")
     np = pytest.importorskip("numpy")
