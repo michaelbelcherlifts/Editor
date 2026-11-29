@@ -15,7 +15,7 @@ says plainly when a number comes from a guide or a single video.
 | note | covers | status |
 |---|---|---|
 | [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
-| [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot |
+| [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot; rounds 24 and 26 measured captions against syllables (to the word, not the frame) |
 | [speed-ramps.md](speed-ramps.md) | slow and fast speeds, ramp shape (sharp in, gentle out), where the slow part lands, frame rate, motion blur | round 5, editing guides; round 25 tried 3 gym edits with `rampfind.js`, no ramp confirmed |
 | [cut-on-action.md](cut-on-action.md) | movement on each side of a cut: still cuts, cutting into or out of motion, lift montages vs skits | round 6, 4 Shorts measured |
 | [colour.md](colour.md) | the colour of the reference Shorts (muted, deep, slightly warm for gym creators), the pooled `gym` style, colour vs views | round 7, 230 Shorts from the creator study |
