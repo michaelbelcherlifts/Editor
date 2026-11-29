@@ -1365,5 +1365,95 @@
    "field-report"
   ],
   "about": "Each word of the line pops in on its beat in Barlow Condensed. Loud, for the build into the lift. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-bilingual-stack",
+  "name": "Two-language captions, word by word",
+  "template": "bilingual_captions",
+  "params": {
+   "text": "the bar does not care how you feel today",
+   "second": [
+    "a la barra no le importa",
+    "cómo te sientes hoy"
+   ],
+   "style": "stack",
+   "lang": "ES",
+   "max_words": 5,
+   "duration": 3.2
+  },
+  "beats": [
+   "value",
+   "setup",
+   "hook"
+  ],
+  "energy": 3,
+  "looks": [
+   "clean-teaching",
+   "field-report",
+   "neon-night"
+  ],
+  "about": "Edits' bilingual captions: his words word by word in heavy caps with the active word in gold, and the translation smaller and italic under them with a language tag. Reaches Spanish-speaking lifters on a teaching reel. Give his words with --set words=... (a transcript slice) and the second line with --set second=[\"line\", ...] (one per group), [[seconds, \"line\"]] or a translated .srt. Claude can write the translation for free; have a speaker check it before posting. Demo is Spanish."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-bilingual-edits",
+  "name": "Two-language captions on a white card",
+  "template": "bilingual_captions",
+  "params": {
+   "text": "the bar does not care how you feel today",
+   "second": [
+    "a la barra no le importa",
+    "cómo te sientes hoy"
+   ],
+   "style": "edits",
+   "max_words": 5,
+   "accent": "#e4405f",
+   "duration": 3.2
+  },
+  "beats": [
+   "value",
+   "joke",
+   "setup"
+  ],
+  "energy": 2,
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "The Edits app's own look: both lines on a white rounded card, his words in black with the spoken word coloured, the translation in grey under them. Give his words with --set words=... (a transcript slice) and the second line with --set second=[\"line\", ...] (one per group), [[seconds, \"line\"]] or a translated .srt. Claude can write the translation for free; have a speaker check it before posting. Demo is Spanish."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-bilingual-subtitle",
+  "name": "Film subtitles in two languages",
+  "template": "bilingual_captions",
+  "params": {
+   "text": "the bar does not care how you feel today",
+   "second": [
+    "a la barra no le importa",
+    "cómo te sientes hoy"
+   ],
+   "style": "subtitle",
+   "max_words": 5,
+   "duration": 3.2
+  },
+  "beats": [
+   "emotion",
+   "setup",
+   "payoff"
+  ],
+  "energy": 1,
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Quiet sentence-case subtitles like a foreign film: his words in white, the translation in yellow italics under them. For a calm story or documentary reel. Give his words with --set words=... (a transcript slice) and the second line with --set second=[\"line\", ...] (one per group), [[seconds, \"line\"]] or a translated .srt. Claude can write the translation for free; have a speaker check it before posting. Demo is Spanish."
  }
 ]
