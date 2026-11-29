@@ -913,6 +913,13 @@ def cmd_dream(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_muffle(args) -> None:
+    from .bake import muffle
+    out = muffle(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.cutoff,
+                 args.ring, vignette=args.vignette)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -3067,6 +3074,11 @@ def main(argv: list[str] | None = None) -> None:
     add("dream", cmd_dream, "a copy of a clip with the dream look (soft glow, lifted shadows, a little warmth) for a stretch of it",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--strength", type=float, default=0.6, help="0.1 to 1"), A("--warm", type=float, default=0.3, help="0 to 1"))
+    add("muffle", cmd_muffle, "a copy of a clip whose sound goes muffled (and a vignette closes in) for a stretch: the 'how life sounds after X' gag",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--cutoff", type=float, default=500, help="low-pass in Hz, 200 to 2000 (lower is more muffled)"),
+        A("--ring", type=float, default=0.0, help="ringing in the ears, 0 to 1"),
+        A("--vignette", type=float, default=0.5, help="0 to 1; 0 leaves the picture alone"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
