@@ -47,13 +47,14 @@ def _look(edit: EditList, source: str) -> str:
     return f",{_lut_filter(lut)}" if lut else ""
 
 
-def _finish(edit: EditList, source: str, n: int) -> str:
+def _finish(edit: EditList, source: str, n: int, size: tuple[int, int] = (1080, 1920),
+            work: str | Path | None = None) -> str:
     from .signature import finish_filter, subject_of
     if not edit.finish:
         return ""
     lut = edit.look_for(source)
     x, y = subject_of(lut) if lut else (0.5, 0.45)
-    return "," + finish_filter(edit.finish, x, y, tag=f"f{n}")
+    return "," + finish_filter(edit.finish, x, y, tag=f"f{n}", size=size, work=work or tempfile.mkdtemp())
 
 
 def _main_track(edit: EditList, work: Path, width: int, height: int, fit: str) -> list[Path]:
@@ -71,7 +72,7 @@ def _main_track(edit: EditList, work: Path, width: int, height: int, fit: str) -
             cmd += ["-ss", _seek(seg.src_in, edit.fps), "-t", f"{secs + 1:.4f}", "-i", seg.source]
             chains.append(f"[{n}:v]fps={edit.fps:g},trim=end_frame={seg.duration},setpts=PTS-STARTPTS,"
                           f"{crop_filter(width, height, *seg.framing) if fit == 'fill' else _fit(width, height, fit)}"
-                          f"{_look(edit, seg.source)}{_finish(edit, seg.source, n)},format=yuv420p[v{n}]")
+                          f"{_look(edit, seg.source)}{_finish(edit, seg.source, n, (width, height), work)},format=yuv420p[v{n}]")
             sound = f"[{n}:a]aresample=48000," if audio[seg.source] else "anullsrc=r=48000:cl=stereo,"
             chains.append(f"{sound}aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
                           f"atrim=duration={secs:.6f},asetpts=PTS-STARTPTS[a{n}]")
