@@ -96,6 +96,7 @@
     return t;
   }
   function canvasOf(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+  function shadeHex(h, k) { return '#' + hex(h).map(v => Math.round(Math.min(1, v * k) * 255).toString(16).padStart(2, '0')).join(''); }
   function shade(h, k) { const c = hex(h); return 'rgb(' + c.map(v => Math.round(Math.min(1, v * k) * 255)).join(',') + ')'; }
 
   // A face is 64x64 ("this is my whole face"): eyes with lids and a catch-light, brows, nose with
@@ -133,21 +134,56 @@
       else { R(24, 47, 16, 3, lip); }
     });
   }
+  function rnd(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+  // Set textures, 64 px, painted in code: [kind, base colour, second colour, (text)].
   function patternTex(spec) {
-    const [kind, a, b] = spec;
-    return canvasOf(32, 32, (g) => {
-      g.fillStyle = a; g.fillRect(0, 0, 32, 32); g.fillStyle = b;
-      if (kind === 'checker') { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) g.fillRect(x * 8, y * 8, 8, 8); }
-      else if (kind === 'windows') { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x * 7 + y * 3) % 5) g.fillRect(x * 8 + 2, y * 8 + 2, 4, 5); }
-      else if (kind === 'stripes') { for (let y = 0; y < 32; y += 8) g.fillRect(0, y, 32, 3); }
-      else if (kind === 'planks') { for (let y = 0; y < 32; y += 8) g.fillRect(0, y, 32, 1); for (let x = 0; x < 32; x += 16) g.fillRect(x + (x % 3) * 3, 0, 1, 32); }
-      else if (kind === 'tiles') { for (let y = 0; y < 32; y += 16) g.fillRect(0, y, 32, 1); for (let x = 0; x < 32; x += 16) g.fillRect(x, 0, 1, 32); }
-      else if (kind === 'noise') { let s = 7; for (let i = 0; i < 300; i++) { s = (s * 9301 + 49297) % 233280; const v = s / 233280; g.fillRect(Math.floor(v * 32), Math.floor((s % 97) / 97 * 32), 1, 1); } }
-      else if (kind === 'lines') { for (let y = 0; y < 32; y += 16) g.fillRect(0, y + 7, 32, 2); }
-      else if (kind === 'text') { g.font = 'bold 9px monospace'; g.textAlign = 'center'; g.fillText(spec[3] || '', 16, 20); }
+    const [kind, a, b] = spec, N = 64, r = rnd(kind.length * 977 + 13);
+    return canvasOf(N, N, (g) => {
+      g.fillStyle = a; g.fillRect(0, 0, N, N); g.fillStyle = b;
+      const F = (x, y, w, h, c) => { if (c) g.fillStyle = c; g.fillRect(x, y, w, h); };
+      if (kind === 'checker') { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) F(x * 16, y * 16, 16, 16); }
+      else if (kind === 'windows') { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { F(x * 16 + 3, y * 16 + 3, 10, 11, '#2a3140'); F(x * 16 + 4, y * 16 + 4, 8, 9, ((x * 7 + y * 3) % 5) ? b : '#9fb7cf'); F(x * 16 + 7, y * 16 + 4, 1, 9, '#2a3140'); } }
+      else if (kind === 'stripes') { for (let y = 0; y < N; y += 16) F(0, y, N, 6); }
+      else if (kind === 'planks' || kind === 'wood') { for (let y = 0; y < N; y += 8) { F(0, y, N, 1, shade(a, 0.7)); for (let i = 0; i < 6; i++) F(Math.floor(r() * N), y + 2 + Math.floor(r() * 5), 6 + Math.floor(r() * 10), 1, shade(a, 0.86)); F(((y * 37) % N), y, 1, 8, shade(a, 0.65)); } }
+      else if (kind === 'tiles') { for (let y = 0; y < N; y += 32) F(0, y, N, 2); for (let x = 0; x < N; x += 32) F(x, 0, 2, N); for (let i = 0; i < 90; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1, shade(a, 0.92)); }
+      else if (kind === 'stone') {          // granite blocks, the grey of the academy's buildings
+        for (let y = 0; y < N; y += 16) { const off = (y / 16) % 2 ? 0 : 12; for (let x = -24; x < N; x += 24) { F(x + off, y, 23, 15, shade(a, 0.9 + r() * 0.2)); } F(0, y + 15, N, 1, shade(a, 0.6)); }
+        for (let i = 0; i < 160; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1, shade(a, 0.75 + r() * 0.4)); }
+      else if (kind === 'grass') { for (let i = 0; i < 500; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 2, shade(a, 0.8 + r() * 0.45)); }
+      else if (kind === 'water') { for (let i = 0; i < 60; i++) F(Math.floor(r() * N), Math.floor(r() * N), 4 + Math.floor(r() * 8), 1, shade(a, 1.25)); }
+      else if (kind === 'rubber') { for (let i = 0; i < 300; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1, r() < 0.5 ? b : shade(a, 1.3)); }
+      else if (kind === 'noise') { for (let i = 0; i < 400; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1); }
+      else if (kind === 'lines') { for (let y = 0; y < N; y += 12) F(0, y + 5, N, 1); F(8, 0, 1, N, '#e48a8a'); }
+      else if (kind === 'text') { g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(spec[3] || '', 32, 34); }
+      else if (kind === 'flag') { for (let y = 0; y < 13; y++) F(0, y * 5, N, 5, y % 2 ? '#f4f4f4' : '#c8202c'); F(0, 0, 28, 30, '#2b3a7a'); for (let i = 0; i < 20; i++) F(2 + (i % 5) * 5, 2 + Math.floor(i / 5) * 7, 2, 2, '#ffffff'); }
+      else if (kind === 'poster') { F(6, 6, 52, 52, b); F(12, 14, 40, 6, '#ffffff'); F(12, 26, 30, 4, '#ffffff'); F(12, 36, 36, 4, '#ffffff'); }
+      else if (kind === 'periodic') { for (let y = 0; y < 7; y++) for (let x = 0; x < 16; x++) if (y > 0 || x === 0 || x === 15) F(x * 4, 8 + y * 6, 3, 5, ['#e0a84a', '#6fb3d9', '#9bd18a', '#e07a8a'][(x + y) % 4]); }
     });
   }
-
+  // Clothes, 64 px: camo (the Army's tan, green and brown blotches), cadet grey, a tee, a tank, plain.
+  function clothTex(kind, base) {
+    const N = 64, r = rnd(kind.length * 131 + 7);
+    return canvasOf(N, N, (g) => {
+      const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+      F(0, 0, N, N, base);
+      if (kind === 'camo') {
+        const cols = ['#a39270', '#7a7c58', '#8c6f4e', '#5c5641', '#c9b994'];
+        for (let i = 0; i < 70; i++) { const c = cols[Math.floor(r() * cols.length)], x = Math.floor(r() * N), y = Math.floor(r() * N);
+          const w = 3 + Math.floor(r() * 9), h = 2 + Math.floor(r() * 6);
+          for (const [dx, dy] of [[0, 0], [-N, 0], [0, -N], [-N, -N]]) { F(x + dx, y + dy, w, h, c); F(x + dx + 2, y + dy - 2, Math.max(2, w - 4), 2, c); } }
+      } else if (kind === 'cadet') {
+        for (let i = 0; i < 120; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1, shade(base, 0.9 + r() * 0.15));
+        F(0, 0, N, 3, shade(base, 0.7));
+      } else if (kind === 'stripe') {          // trousers with the black stripe down each side
+        F(15, 0, 3, N, '#15161a'); F(47, 0, 3, N, '#15161a');
+      } else if (kind === 'tee' || kind === 'tank') {
+        for (let i = 0; i < 80; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 1, shade(base, 0.92));
+        F(0, N - 4, N, 4, shade(base, 0.75));
+      } else if (kind === 'jeans') {
+        for (let y = 0; y < N; y += 2) F(0, y, N, 1, shade(base, 0.92));
+      }
+    });
+  }
   // ---------- meshes ----------
   // A box with its pivot at `piv` (0..1 on each axis; 0.5,1,0.5 hangs it from its top).
   // The front face (+z) can take its own texture region for faces and signs.
@@ -174,6 +210,36 @@
     });
     return out;
   }
+  // A faceted body part: rings [y, rx, rz, cz] from bottom to top, `sides` around, closed at both ends.
+  // Every triangle gets its own flat normal (flat shading), so each facet catches the light on its own.
+  // uv: wraps round (u) and along (v) for clothes; `face` maps the front planar for a face texture.
+  function ringsData(rings, sides, col, o) {
+    o = o || {}; const out = { p: [], n: [], c: [], uv: [] }, c = hex(col);
+    const ur = o.urep || 1, vr = o.vrep || 1, y0 = rings[0][0], y1 = rings[rings.length - 1][0];
+    const pt = (ri, i) => { const [y, rx, rz, cz] = rings[ri], a = (i / sides) * 2 * Math.PI + (o.rot || 0);
+      return [Math.sin(a) * rx, y, (cz || 0) + Math.cos(a) * rz]; };
+    const tri = (A, B, C, uA, uB, uC) => {
+      const nn = norm(cross(sub(B, A), sub(C, A)));
+      let uvs = [uA, uB, uC];
+      if (o.face) {
+        const front = nn[2] > 0.3, hairline = o.face.hair;
+        uvs = [A, B, C].map(P => front ? [(P[0] + o.face.w / 2) / o.face.w, 1 - (P[1] - y0) / (y1 - y0)]
+          : (P[1] > hairline ? [0.5, 0.02] : [0.04, 0.62]));
+      }
+      [A, B, C].forEach((P, k) => { out.p.push(...P); out.n.push(...nn); out.c.push(...c); out.uv.push(...uvs[k]); });
+    };
+    for (let r = 0; r + 1 < rings.length; r++) for (let i = 0; i < sides; i++) {
+      const a = pt(r, i), b = pt(r, i + 1), cc = pt(r + 1, i + 1), d = pt(r + 1, i);
+      const u0 = i / sides * ur, u1 = (i + 1) / sides * ur, v0 = (1 - (rings[r][0] - y0) / (y1 - y0)) * vr, v1 = (1 - (rings[r + 1][0] - y0) / (y1 - y0)) * vr;
+      tri(a, b, cc, [u0, v0], [u1, v0], [u1, v1]); tri(a, cc, d, [u0, v0], [u1, v1], [u0, v1]);
+    }
+    const capT = rings.length - 1;
+    for (let i = 1; i + 1 < sides; i++) {
+      if (o.top !== false) tri(pt(capT, 0), pt(capT, i), pt(capT, i + 1), [0.1, 0.1], [0.1, 0.1], [0.1, 0.1]);
+      if (o.bottom !== false) tri(pt(0, 0), pt(0, i + 1), pt(0, i), [0.1, 0.9], [0.1, 0.9], [0.1, 0.9]);
+    }
+    return out;
+  }
   function cylData(r, h, col, seg, piv) {
     seg = seg || 7; const py = piv == null ? 0 : piv; const y0 = -h * py, y1 = h * (1 - py);
     const out = { p: [], n: [], c: [], uv: [] }; const c = hex(col);
@@ -181,9 +247,11 @@
       const a0 = i / seg * 2 * Math.PI, a1 = (i + 1) / seg * 2 * Math.PI;
       const p0 = [Math.cos(a0) * r, Math.sin(a0) * r], p1 = [Math.cos(a1) * r, Math.sin(a1) * r];
       const n0 = [Math.cos(a0), 0, Math.sin(a0)], n1 = [Math.cos(a1), 0, Math.sin(a1)];
-      const tri = (pts, ns) => pts.forEach((q, k) => { out.p.push(...q); out.n.push(...ns[k]); out.c.push(...c); out.uv.push(0.02, 0.02); });
-      tri([[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]]], [n0, n1, n1]);
-      tri([[p0[0], y0, p0[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]]], [n0, n1, n0]);
+      // wound counter-clockwise seen from outside, so the ink outline draws behind, not over it
+      const tri = (pts, ns) => [0, 2, 1].forEach((k) => { out.p.push(...pts[k]); out.n.push(...ns[k]); out.c.push(...c); out.uv.push(0.02, 0.02); });
+      const nf = norm([n0[0] + n1[0], 0, n0[2] + n1[2]]);
+      tri([[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]]], [nf, nf, nf]);
+      tri([[p0[0], y0, p0[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]]], [nf, nf, nf]);
       tri([[0, y1, 0], [p0[0], y1, p0[1]], [p1[0], y1, p1[1]]], [[0, 1, 0], [0, 1, 0], [0, 1, 0]]);
       tri([[0, y0, 0], [p1[0], y0, p1[1]], [p0[0], y0, p0[1]]], [[0, -1, 0], [0, -1, 0], [0, -1, 0]]);
     }
@@ -198,46 +266,63 @@
   // ---------- characters ----------
   // A blocky person: hips at the root, torso, head with a face texture, hair, arms and legs in two parts.
   // build: 1 is average; Michael's build is wider in the chest, shoulders and arms.
+  // A low-poly person, about 300 triangles: tapered, faceted parts (6 to 8 sides) with flat shading,
+  // a 64 px face on the front of the head and 64 px clothes. build: 1 is average; a lifter is 1.4+.
+  // shirtTex / pantsTex: camo, cadet, stripe, tee, tank, jeans or plain; hat: 'patrol' (camo cap).
   function makeChar(def) {
     const b = def.build || 1, h = def.height || 1, fem = def.body === 'f';
     const skin = def.skin || '#d9a27a', shirt = def.shirt || '#30343c', pants = def.pants || '#22262e', hair = def.hair || '#2a1d14';
-    const sleeve = def.sleeves === false ? skin : shirt;
-    const sh = 0.19 * b + (fem ? -0.03 : 0);
-    const parts = {
-      hips: { parent: null, at: [0, 0.98 * h, 0], mesh: boxData(0.36 * (fem ? 1.05 : 1) * Math.max(1, b * 0.9), 0.16, 0.22, pants, [0.5, 0.5, 0.5]) },
-      chest: { parent: 'hips', at: [0, 0.06, 0], mesh: boxData((0.40 + 0.12 * (b - 1)) , 0.56 * h, 0.24 + 0.05 * (b - 1), shirt, [0.5, 0, 0.5]) },
-      neck: { parent: 'chest', at: [0, 0.56 * h, 0], mesh: boxData(0.12 + 0.04 * (b - 1), 0.07, 0.12, skin, [0.5, 0, 0.5]) },
-      head: { parent: 'neck', at: [0, 0.06, 0.005], mesh: boxData(0.23, 0.27, 0.25, skin, [0.5, 0, 0.5], { front: true }), face: true },
-      hair: { parent: 'head', at: [0, 0.2, -0.015], mesh: boxData(0.25, def.hairLen === 'long' ? 0.36 : 0.1, 0.27, hair, def.hairLen === 'long' ? [0.5, 0.75, 0.5] : [0.5, 0, 0.5]) },
-      armL: { parent: 'chest', at: [sh + 0.05, 0.52 * h, 0], mesh: boxData(0.11 * b, 0.31 * h, 0.12 * b, sleeve, [0.5, 1, 0.5]) },
-      foreL: { parent: 'armL', at: [0, -0.31 * h, 0], mesh: boxData(0.095 * b, 0.28 * h, 0.1 * b, def.sleeves === 'long' ? shirt : skin, [0.5, 1, 0.5]) },
-      handL: { parent: 'foreL', at: [0, -0.28 * h, 0], mesh: boxData(0.09, 0.1, 0.07, skin, [0.5, 1, 0.5]) },
-      armR: { parent: 'chest', at: [-sh - 0.05, 0.52 * h, 0], mesh: boxData(0.11 * b, 0.31 * h, 0.12 * b, sleeve, [0.5, 1, 0.5]) },
-      foreR: { parent: 'armR', at: [0, -0.31 * h, 0], mesh: boxData(0.095 * b, 0.28 * h, 0.1 * b, def.sleeves === 'long' ? shirt : skin, [0.5, 1, 0.5]) },
-      handR: { parent: 'foreR', at: [0, -0.28 * h, 0], mesh: boxData(0.09, 0.1, 0.07, skin, [0.5, 1, 0.5]) },
-      legL: { parent: 'hips', at: [0.095, -0.02, 0], mesh: boxData(0.15 * Math.max(1, b * 0.95), 0.46 * h, 0.16, pants, [0.5, 1, 0.5]) },
-      shinL: { parent: 'legL', at: [0, -0.46 * h, 0], mesh: boxData(0.13, 0.44 * h, 0.14, pants, [0.5, 1, 0.5]) },
-      footL: { parent: 'shinL', at: [0, -0.44 * h, 0.03], mesh: boxData(0.13, 0.08, 0.25, def.shoes || '#e8e8e8', [0.5, 1, 0.4]) },
-      legR: { parent: 'hips', at: [-0.095, -0.02, 0], mesh: boxData(0.15 * Math.max(1, b * 0.95), 0.46 * h, 0.16, pants, [0.5, 1, 0.5]) },
-      shinR: { parent: 'legR', at: [0, -0.46 * h, 0], mesh: boxData(0.13, 0.44 * h, 0.14, pants, [0.5, 1, 0.5]) },
-      footR: { parent: 'shinR', at: [0, -0.44 * h, 0.03], mesh: boxData(0.13, 0.08, 0.25, def.shoes || '#e8e8e8', [0.5, 1, 0.4]) },
-    };
-    if (def.cap) parts.cap = { parent: 'head', at: [0, 0.24, 0.02], mesh: boxData(0.26, 0.07, 0.36, def.cap, [0.5, 0, 0.42]) };
-    if (def.glasses) parts.glasses = { parent: 'head', at: [0, 0.14, 0.127], mesh: boxData(0.2, 0.04, 0.01, '#111111', [0.5, 0, 0]) };
-    if (def.chain) parts.chain = { parent: 'chest', at: [0, 0.38 * h, 0.125 + 0.025 * (b - 1)], mesh: boxData(0.14, 0.02, 0.01, def.chain, [0.5, 0.5, 0]) };
-    if (def.logo) parts.logo = { parent: 'chest', at: [0, 0.3 * h, 0.121 + 0.025 * (b - 1)], mesh: boxData(0.2, 0.08, 0.01, def.logo, [0.5, 0.5, 0]) };
+    const W = '#ffffff';
+    const texCache = {};
+    const cloth = (kind, base) => { const k = kind + base; return texCache[k] || (texCache[k] = texFrom(clothTex(kind, base))); };
+    const shirtT = cloth(def.shirtTex || 'tee', shirt), pantsT = cloth(def.pantsTex || 'jeans', pants);
+    const bare = def.sleeves === false, long = def.sleeves === 'long';
+    const sw = (0.17 + 0.07 * (b - 1)) * (fem ? 0.9 : 1), chestW = (0.215 + 0.09 * (b - 1)), shW = (0.235 + 0.1 * (b - 1));
+    const dz = 0.115 + 0.035 * (b - 1), T = 0.56 * h;
+    const tile = (len) => Math.max(1, len / 0.32);
+    const P = {};
+    P.hips = { parent: null, at: [0, 0.98 * h, 0], mesh: ringsData([[-0.1, sw, 0.11], [0.04, sw * 1.02, 0.115], [0.09, sw * 0.98, 0.11]], 6, W, { urep: 2, vrep: 0.6 }), tex: pantsT };
+    P.chest = { parent: 'hips', at: [0, 0.06, 0], tex: shirtT, mesh: ringsData([[0, sw * 0.98, 0.11], [T * 0.62, chestW, dz * 1.1], [T * 0.92, shW, dz], [T, 0.11 + 0.03 * (b - 1), 0.08]], 8, W, { urep: 3, vrep: tile(T), bottom: false, top: false }) };
+    P.neck = { parent: 'chest', at: [0, T - 0.02, 0], mesh: ringsData([[0, 0.055 + 0.02 * (b - 1), 0.055], [0.09, 0.05 + 0.015 * (b - 1), 0.05]], 6, skin, { top: false, bottom: false }) };
+    P.head = { parent: 'neck', at: [0, 0.07, 0.0], face: true, mesh: ringsData([[0, 0.055, 0.06, 0.025], [0.06, 0.105, 0.11, 0.01], [0.15, 0.118, 0.123, 0], [0.24, 0.108, 0.115, -0.005], [0.29, 0.06, 0.07, -0.01]], 8, W, { face: { w: 0.24, hair: 0.22 }, top: false, bottom: false }) };
+    P.hair = { parent: 'head', at: [0, 0, 0], mesh: ringsData(def.hairLen === 'long' ? [[0.0, 0.12, 0.11, -0.04], [0.22, 0.128, 0.128, -0.01], [0.315, 0.07, 0.08, -0.01]]
+      : [[0.13, 0.112, 0.105, -0.035], [0.23, 0.128, 0.13, -0.008], [0.31, 0.07, 0.08, -0.01]], 8, hair, { bottom: false }) };
+    const armLen = 0.31 * h, foreLen = 0.28 * h, A = 0.05 * b, sx = shW - 0.02;
+    const upper = () => ringsData([[-armLen, A * 0.85, A * 0.85], [-armLen * 0.45, A * 1.18, A * 1.1], [0, A * 1.0, A * 0.95]], 5, bare ? skin : W, { urep: 1, vrep: tile(armLen), top: false });
+    const fore = () => ringsData([[-foreLen, A * 0.6, A * 0.55], [0, A * 0.92, A * 0.85]], 5, long ? W : skin, { vrep: tile(foreLen), top: false, bottom: false });
+    const hand = () => boxData(0.075, 0.1, 0.05, skin, [0.5, 1, 0.5]);
+    for (const [side, x] of [['L', 1], ['R', -1]]) {
+      P['arm' + side] = { parent: 'chest', at: [x * (sx + A * 0.4), T * 0.9, 0], mesh: upper(), tex: bare ? null : shirtT };
+      P['fore' + side] = { parent: 'arm' + side, at: [0, -armLen, 0], mesh: fore(), tex: long ? shirtT : null };
+      P['hand' + side] = { parent: 'fore' + side, at: [0, -foreLen, 0], mesh: hand() };
+      const L1 = 0.46 * h, L2 = 0.44 * h, Lw = 0.075 * Math.max(1, b * 0.95);
+      P['leg' + side] = { parent: 'hips', at: [x * 0.095, -0.05, 0], tex: pantsT, mesh: ringsData([[-L1, Lw * 0.75, Lw * 0.75], [0, Lw * 1.12, Lw * 1.05]], 5, W, { vrep: tile(L1), top: false }) };
+      P['shin' + side] = { parent: 'leg' + side, at: [0, -L1, 0], tex: pantsT, mesh: ringsData([[-L2, Lw * 0.6, Lw * 0.6], [-L2 * 0.6, Lw * 0.88, Lw * 0.9], [0, Lw * 0.78, Lw * 0.78]], 5, W, { vrep: tile(L2), top: false, bottom: false }) };
+      P['foot' + side] = { parent: 'shin' + side, at: [0, -L2, 0.03], mesh: boxData(0.11, 0.08, 0.26, def.shoes || '#e8e8e8', [0.5, 1, 0.38]) };
+    }
+    if (def.hat === 'patrol') {
+      P.cap = { parent: 'head', at: [0, 0, 0], tex: cloth('camo', '#b5a47e'), mesh: ringsData([[0.2, 0.13, 0.135, -0.005], [0.34, 0.12, 0.125, -0.005]], 8, W, { urep: 2, bottom: false }) };
+      P.brim = { parent: 'head', at: [0, 0.205, 0.12], mesh: boxData(0.2, 0.025, 0.09, '#8c7d5c', [0.5, 0, 0]) };
+    } else if (def.cap) P.cap = { parent: 'head', at: [0, 0.24, 0.02], mesh: boxData(0.26, 0.07, 0.36, def.cap, [0.5, 0, 0.42]) };
+    if (def.glasses) P.glasses = { ink: false, parent: 'head', at: [0, 0.145, 0.125], mesh: boxData(0.2, 0.035, 0.01, '#111111', [0.5, 0, 0]) };
+    if (def.chain) P.chain = { ink: false, parent: 'chest', at: [0, T * 0.82, dz * 1.08], mesh: boxData(0.12, 0.02, 0.01, def.chain, [0.5, 0.5, 0]) };
+    if (def.tab) P.tab = { ink: false, parent: 'armL', at: [A * 0.9, -0.04, 0], mesh: boxData(0.012, 0.03, 0.09, def.tab, [0, 1, 0.5]) };       // a shoulder tab
+    if (def.nametape) P.name = { ink: false, parent: 'chest', at: [-chestW * 0.45, T * 0.72, dz * 1.1], mesh: boxData(0.1, 0.025, 0.01, def.nametape, [0.5, 0.5, 0]) };
+    if (def.logo) P.logo = { ink: false, parent: 'chest', at: [0, T * 0.55, dz * 1.08], mesh: boxData(0.16, 0.07, 0.01, def.logo, [0.5, 0.5, 0]) };
+    if (def.book) P.book = { parent: 'handR', at: [0, -0.08, 0.04], mesh: boxData(0.16, 0.2, 0.04, def.book, [0.5, 0.5, 0.5]) };
     const exprs = ['neutral', 'happy', 'shock', 'angry', 'sad', 'smug'];
     const faces = {};
-    exprs.forEach(e => { faces[e] = [texFrom(faceTex({ skin, hair, eyes: def.eyes, beard: def.beard }, e, false)), texFrom(faceTex({ skin, hair, eyes: def.eyes, beard: def.beard }, e, true))]; });
-    Object.values(parts).forEach(p => p.buf = upload(p.mesh));
-    return { def, parts, faces };
+    const fc = { skin, hair, eyes: def.eyes, beard: def.beard };
+    exprs.forEach(e => { faces[e] = [texFrom(faceTex(fc, e, false)), texFrom(faceTex(fc, e, true))]; });
+    Object.values(P).forEach(p => p.buf = upload(p.mesh));
+    return { def, parts: P, faces, tris: Object.values(P).reduce((n, p) => n + p.buf.count / 3, 0) };
   }
 
   // ---------- poses and actions ----------
   // A pose is joint -> [x, y, z] degrees. Actions are functions of local time.
   const R = (x, y, z) => [x || 0, y || 0, z || 0];
   const base = () => ({ hips: R(), chest: R(), neck: R(), head: R(), armL: R(0, 0, 8), armR: R(0, 0, -8), foreL: R(-8), foreR: R(-8),
-    legL: R(), legR: R(), shinL: R(), shinR: R(), footL: R(), footR: R(), handL: R(), handR: R(), hair: R(), cap: R(), glasses: R(), chain: R(), logo: R() });
+    legL: R(), legR: R(), shinL: R(), shinR: R(), footL: R(), footR: R(), handL: R(), handR: R(), hair: R(), cap: R(), glasses: R(), chain: R(), logo: R(), earL: R(), earR: R(), brim: R(), tab: R(), name: R(), book: R() });
   const ACT = {
     idle(t, p) { const s = Math.sin(t * 2.2); p.chest[0] = s * 1.2; p.armL[2] = 8 + s; p.armR[2] = -8 - s; p.head[0] = s * 1.5; },
     talk(t, p) { ACT.idle(t, p); p.head[1] = Math.sin(t * 3.1) * 7; p.head[0] = Math.sin(t * 5) * 3; p.armR[0] = -20 + Math.sin(t * 4) * 10; p.foreR[0] = -55 + Math.sin(t * 6) * 15; },
@@ -313,6 +398,7 @@
     return { pr, buf: upload(mesh), tex: pr.tex ? texFrom(patternTex(pr.tex)) : WHITE };
   });
   const chars = (S.cast || []).map(c => ({ track: c, rig: makeChar(c) }));
+  window.PS2_TRIS = chars.map(c => [c.track.id, c.rig.tris]);
 
   // ---------- framebuffer at the console's resolution ----------
   const fb = gl.createFramebuffer(), fbTex = gl.createTexture();
@@ -369,7 +455,7 @@
     gl.uniform3fv(U.rimC, hex(L.rim || '#000000'));
     gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.ink, hex(S.ink || '#14101e')); gl.uniform3fv(U.lift, hex(S.shadowLift || '#0c0818'));
     gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
-    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 2 / wob : 0, wob > 0 ? RH / 2 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
+    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 4 / wob : 0, wob > 0 ? RH / 4 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
     const vp = M.mul(M.persp(cam.fov, RW / RH, 0.05, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
     gl.uniform1f(U.emit, 0);
     props.forEach(({ pr, buf, tex }) => {
@@ -384,7 +470,7 @@
     chars.forEach(({ track, rig }) => {
       if (track.show && (t < track.show[0] || t >= track.show[1])) return;
       const { W, face } = charTransforms(rig, track, t);
-      Object.entries(rig.parts).forEach(([name, part]) => draw(part.buf, W[name], vp, part.face ? face : null));
+      Object.entries(rig.parts).forEach(([name, part]) => draw(part.buf, W[name], vp, part.face ? face : (part.tex || null), part.ink));
     });
     // up-scale with nearest filtering, scanlines and a vignette
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);

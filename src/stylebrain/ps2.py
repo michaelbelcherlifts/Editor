@@ -1,7 +1,7 @@
 """PS2-style story cutscenes: a true story retold as a low-poly 3D animation.
 
 The look is made the way the consoles made it, not by an AI model: blocky
-characters with 32 px face textures, per-vertex light, fog, 15-bit colour with
+characters (faceted, ~370 flat-shaded triangles) with 64 px face and clothing textures, per-vertex light, fog, 15-bit colour with
 dither, a small frame scaled up with nearest filtering, and scanlines
 (`ps2_engine.js`). It runs free and offline in the headless browser that
 `render.py` already uses. Free local AI video was tried on paper and ruled out
@@ -9,7 +9,7 @@ dither, a small frame scaled up with nearest filtering, and scanlines
 
 A scene is JSON (see `library/ps2/*.json`):
 
-- `duration`, `internal` ([w, h], the console resolution; 400x300 by default)
+- `duration`, `internal` ([w, h], the console resolution; 256x192 by default)
 - `cast`: characters (`id`, `name`, `build`, `height`, `skin`, `hair`, `shirt`,
   `pants`, `shoes`, `sleeves`, `cap`, `beard`, `glasses`, `chain`, `logo`), each
   with `path` keyframes (`t`, `at`, `face` degrees), `acts` (`t`, `do`, `expr`)
@@ -21,6 +21,8 @@ A scene is JSON (see `library/ps2/*.json`):
 - `captions`: "box" (default, a game text box under the picture) or "words" (big white words one at a
   time in the middle of the picture, as the PS2 reels on Instagram do)
 - `pops`: big words (`t`, `dur`, `text`, `color`); `headline` and `headlineUntil`
+- `uniform` on a cast member (cadet, camo, pt, gym) and `crowd`: extras with `at`, `face`, `do`, `acts`
+- `music`: "chip" (an upbeat loop made in code) or {"file", "start", "gain", "duck"}; it dips under voices
 
 Actions: idle, talk, walk, run, point, cheer, shock, shrug, facepalm, crossed,
 flex, sit, drive, handout, wave, phone, sleep, laugh. Expressions: neutral,
@@ -52,44 +54,104 @@ def _box(at, size, color, **kw):
 
 
 def set_classroom(x0: float = 0.0, z0: float = 0.0) -> list[dict]:
-    """A chemistry classroom: tiled floor, a board, lab desks with beakers, a door."""
+    """A chemistry classroom in daylight: sunny windows down one wall, a green board and a periodic
+    table, a flag, a clock, wood lab benches with stools and coloured beakers."""
     p = [
-        _box((x0, -0.05, z0), (14, 0.05, 14), "#8d8a80", tex=["tiles", "#8d8a80", "#6f6c63"], repeat=[10, 10]),
-        _box((x0, 0, z0 - 4), (14, 4, 0.2), "#b7b09c", tex=["noise", "#b7b09c", "#a29b88"], repeat=[6, 2]),
-        _box((x0 - 5, 0, z0), (0.2, 4, 14), "#aaa38f"),
-        _box((x0 + 5, 0, z0), (0.2, 4, 14), "#aaa38f"),
-        _box((x0, 1.0, z0 - 3.88), (4.2, 1.6, 0.05), "#22392b", tex=["text", "#22392b", "#d9e6dc", "CHEM 101"], texFront=True),
-        _box((x0, 0.98, z0 - 3.86), (4.4, 0.06, 0.12), "#6b5a43"),
-        _box((x0 + 3.6, 0, z0 - 3.88), (1.1, 2.3, 0.08), "#5b4632"),
-        _box((x0 + 3.95, 1.1, z0 - 3.82), (0.08, 0.08, 0.08), "#d4b04a"),
+        _box((x0, -0.05, z0), (14, 0.05, 14), "#cfc6b0", tex=["tiles", "#cfc6b0", "#b3a98f"], repeat=[10, 10]),
+        _box((x0, 0, z0 - 4), (14, 4, 0.2), "#efe3c4", tex=["noise", "#efe3c4", "#e2d3ad"], repeat=[6, 2]),
+        _box((x0 + 5, 0, z0), (0.2, 4, 14), "#e8dbb8"),
+        _box((x0, 3.9, z0), (14, 0.1, 14), "#f4efe2"),
+        _box((x0, 1.0, z0 - 3.88), (3.6, 1.6, 0.05), "#2f6b4a", tex=["text", "#2f6b4a", "#f2f7ee", "CHEM 101"], texFront=True),
+        _box((x0, 0.98, z0 - 3.86), (3.8, 0.06, 0.12), "#8a6a44"),
+        _box((x0 - 3.0, 1.2, z0 - 3.88), (1.6, 1.1, 0.05), "#f8f4e8", tex=["periodic", "#f8f4e8", "#333"], texFront=True),
+        _box((x0 + 2.75, 1.25, z0 - 3.88), (1.0, 0.62, 0.05), "#ffffff", tex=["flag", "#ffffff", "#c8202c"], texFront=True),
+        _box((x0 + 2.75, 2.35, z0 - 3.88), (0.42, 0.42, 0.05), "#ffffff", tex=["text", "#ffffff", "#111111", "7:30"], texFront=True),
+        _box((x0 + 3.9, 0, z0 - 3.86), (1.1, 2.3, 0.08), "#8a5a34", tex=["planks", "#8a5a34", "#6d4528"], repeat=[1, 2]),
+        _box((x0 + 4.25, 1.1, z0 - 3.8), (0.08, 0.08, 0.08), "#e8c24a"),
+        # the window wall: stone piers and bright panes that light the room
+        _box((x0 - 5, 0, z0), (0.2, 4, 14), "#e8dbb8"),
     ]
+    for k in range(4):
+        z = z0 - 2.6 + k * 2.6
+        p += [_box((x0 - 4.88, 1.0, z), (0.06, 2.2, 1.6), "#bfe2ff", tex=["windows", "#d9efff", "#ffffff"], repeat=[1, 1], glow=0.85),
+              {"shape": "cyl", "size": [0.9, 0.02], "at": [x0 - 3.5, -0.01, z], "color": "#fff2c4", "seg": 8, "glow": 0.5, "outline": False}]
     for r in range(3):
         for c in (-1, 1):
             x, z = x0 + c * 1.7, z0 - 1.2 + r * 1.9
-            p += [_box((x, 0.82, z), (2.2, 0.08, 0.9), "#2b2d31"),
-                  _box((x - 1.0, 0, z), (0.1, 0.82, 0.8), "#4a4c52"),
-                  _box((x + 1.0, 0, z), (0.1, 0.82, 0.8), "#4a4c52"),
-                  {"shape": "cyl", "size": [0.06, 0.18], "at": [x + 0.7, 0.9, z - 0.2], "color": "#8fd1c9", "seg": 6, "glow": 0.25},
-                  {"shape": "cyl", "size": [0.05, 0.24], "at": [x + 0.85, 0.9, z + 0.1], "color": "#c48ff0", "seg": 6, "glow": 0.25}]
+            p += [_box((x, 0.82, z), (2.2, 0.08, 0.9), "#b07a48", tex=["wood", "#b07a48", "#8d5e33"], repeat=[2, 1]),
+                  _box((x - 1.0, 0, z), (0.1, 0.82, 0.8), "#6b4a2c"),
+                  _box((x + 1.0, 0, z), (0.1, 0.82, 0.8), "#6b4a2c"),
+                  {"shape": "cyl", "size": [0.06, 0.18], "at": [x + 0.7, 0.9, z - 0.2], "color": "#5fe0c8", "seg": 6, "glow": 0.35},
+                  {"shape": "cyl", "size": [0.05, 0.24], "at": [x + 0.85, 0.9, z + 0.1], "color": "#d58cff", "seg": 6, "glow": 0.35},
+                  {"shape": "cyl", "size": [0.05, 0.14], "at": [x - 0.6, 0.9, z - 0.15], "color": "#ffb347", "seg": 6, "glow": 0.35},
+                  _box((x - 0.2, 0.9, z + 0.1), (0.36, 0.02, 0.26), "#ffffff", tex=["lines", "#ffffff", "#7aa1d6"])]
+    return p
+
+
+def set_westpoint(x0: float = 0.0, z0: float = 0.0) -> list[dict]:
+    """The academy on a bright day: the Plain's lawn, grey granite barracks with battlements down
+    both sides, a Gothic clock tower ahead, the flag on its pole, the Hudson and green hills beyond."""
+    stone, dark = "#a6a39b", "#7e7b74"
+    p = [
+        _box((x0, -0.05, z0), (80, 0.05, 80), "#5fae4a", tex=["grass", "#5fae4a", "#4c9a3a"], repeat=[24, 24]),
+        _box((x0, -0.02, z0), (3.2, 0.03, 40), "#d8d2c4", tex=["tiles", "#d8d2c4", "#bdb6a6"], repeat=[2, 26]),
+        _box((x0, -0.03, z0 - 34), (120, 0.03, 14), "#3d7fc0", tex=["water", "#3d7fc0", "#2d6aa8"], repeat=[20, 4]),
+        _box((x0 - 30, 0, z0 - 48), (40, 12, 10), "#3f7a3a", tex=["grass", "#3f7a3a", "#35692f"], repeat=[8, 3]),
+        _box((x0 + 22, 0, z0 - 50), (46, 16, 10), "#467f3e", tex=["grass", "#467f3e", "#3a6d33"], repeat=[8, 3]),
+        # the clock tower at the end of the walk
+        _box((x0, 0, z0 - 22), (5, 14, 5), stone, tex=["stone", stone, dark], repeat=[2, 6]),
+        _box((x0, 9.5, z0 - 19.45), (2.2, 2.2, 0.1), "#f4efe0", tex=["text", "#f4efe0", "#1b1b1b", "XII"], texFront=True),
+        _box((x0, 14, z0 - 22), (5.6, 0.6, 5.6), dark),
+    ]
+    for dx in (-2.4, 2.4):
+        for dz in (-2.4, 2.4):
+            p.append(_box((x0 + dx, 14.6, z0 - 22 + dz), (0.8, 1.6, 0.8), stone))
+    # barracks down both sides, battlements along the roof line, rows of windows
+    for side in (-1, 1):
+        for k in range(4):
+            bx, bz, bh = x0 + side * 11, z0 - 16 + k * 9, 9 + (k % 2) * 2
+            p.append(_box((bx, 0, bz), (7, bh, 8), stone, tex=["windows", stone, "#cfe6ff"], repeat=[3, 4]))
+            for c in range(5):
+                p.append(_box((bx - side * 3.3, bh, bz - 3.2 + c * 1.6), (0.5, 0.8, 0.7), stone))
+        for k in range(5):   # lamp posts along the walk
+            p += [_box((x0 + side * 2.2, 0, z0 - 14 + k * 6), (0.1, 2.8, 0.1), "#2b2b2b"),
+                  _box((x0 + side * 2.2, 2.8, z0 - 14 + k * 6), (0.3, 0.25, 0.3), "#fff2c4", glow=0.6)]
+    p += [_box((x0 + 5, 0, z0 - 6), (0.14, 9, 0.14), "#e8e8e8"),
+          _box((x0 + 5.75, 7.4, z0 - 6), (1.4, 0.9, 0.04), "#ffffff", tex=["flag", "#ffffff", "#c8202c"], texFront=True),
+          {"shape": "cyl", "size": [0.25, 0.6], "at": [x0 + 5, 0, z0 - 6], "color": "#7e7b74", "seg": 8}]
+    for k in range(8):       # trees on the Plain's edge
+        tx, tz = x0 + (-1) ** k * (6 + (k % 3)), z0 - 12 + k * 3.2
+        p += [{"shape": "cyl", "size": [0.18, 1.6], "at": [tx, 0, tz], "color": "#6b4a2c", "seg": 5},
+              {"shape": "cyl", "size": [1.1, 1.8], "at": [tx, 1.4, tz], "color": "#3f9a3a", "seg": 6}]
     return p
 
 
 def set_gym(x0: float = 0.0, z0: float = 0.0) -> list[dict]:
-    """A college weight room at night: rubber floor, racks, plates, a clock on the wall."""
+    """The academy weight room, lights up: rubber floor, black and gold banners, tall windows, racks
+    with bumper plates in colour, a clock on the wall."""
     p = [
-        _box((x0, -0.05, z0), (16, 0.05, 16), "#26282c", tex=["noise", "#26282c", "#33363b"], repeat=[8, 8]),
-        _box((x0, 0, z0 - 4.5), (16, 4, 0.2), "#3a3f4a", tex=["stripes", "#3a3f4a", "#1f2a44"], repeat=[1, 1]),
-        _box((x0 - 6, 0, z0), (0.2, 4, 16), "#343944"),
-        _box((x0, 2.6, z0 - 4.38), (0.5, 0.5, 0.05), "#e8e8e8", tex=["text", "#e8e8e8", "#111111", "11PM"], texFront=True),
+        _box((x0, -0.05, z0), (16, 0.05, 16), "#3a3d42", tex=["rubber", "#3a3d42", "#ffd23f"], repeat=[8, 8]),
+        _box((x0, 0, z0 - 4.5), (16, 4.4, 0.2), "#d9d4c8", tex=["noise", "#d9d4c8", "#cbc5b6"], repeat=[6, 2]),
+        _box((x0 - 6, 0, z0), (0.2, 4.4, 16), "#d0cabd"),
+        _box((x0, 2.6, z0 - 4.38), (0.5, 0.5, 0.05), "#ffffff", tex=["text", "#ffffff", "#111111", "5:30"], texFront=True),
+        _box((x0 - 3.2, 3.2, z0 - 4.38), (3.4, 0.8, 0.05), "#111111", tex=["text", "#111111", "#ffd23f", "ARMY"], texFront=True),
+        _box((x0 + 3.2, 3.2, z0 - 4.38), (3.4, 0.8, 0.05), "#ffd23f", tex=["text", "#ffd23f", "#111111", "BEAT NAVY"], texFront=True),
     ]
+    for k in range(3):
+        p.append(_box((x0 - 5.88, 1.2, z0 - 3 + k * 3), (0.06, 2.4, 1.6), "#d9efff", tex=["windows", "#d9efff", "#ffffff"], glow=0.8))
+    plates = ["#d8262a", "#2a62d8", "#f2c230"]
     for i, x in enumerate((-3.2, 0.0, 3.2)):
         X = x0 + x
-        p += [_box((X - 0.6, 0, z0 - 3.4), (0.1, 2.3, 0.1), "#9a9da3"), _box((X + 0.6, 0, z0 - 3.4), (0.1, 2.3, 0.1), "#9a9da3"),
-              _box((X - 0.6, 0, z0 - 2.6), (0.1, 2.3, 0.1), "#9a9da3"), _box((X + 0.6, 0, z0 - 2.6), (0.1, 2.3, 0.1), "#9a9da3"),
-              _box((X, 2.25, z0 - 3.0), (1.3, 0.06, 0.9), "#9a9da3"),
+        p += [_box((X - 0.6, 0, z0 - 3.4), (0.1, 2.3, 0.1), "#26282c"), _box((X + 0.6, 0, z0 - 3.4), (0.1, 2.3, 0.1), "#26282c"),
+              _box((X - 0.6, 0, z0 - 2.6), (0.1, 2.3, 0.1), "#26282c"), _box((X + 0.6, 0, z0 - 2.6), (0.1, 2.3, 0.1), "#26282c"),
+              _box((X, 2.25, z0 - 3.0), (1.3, 0.06, 0.9), "#26282c"),
               _box((X, 1.4, z0 - 2.75), (2.0, 0.04, 0.04), "#c9ccd2"),
-              {"shape": "cyl", "size": [0.22, 0.05], "at": [X - 0.85, 1.4, z0 - 2.75], "rot": [0, 0, 90], "color": "#b8282a", "seg": 10},
-              {"shape": "cyl", "size": [0.22, 0.05], "at": [X + 0.8, 1.4, z0 - 2.75], "rot": [0, 0, 90], "color": "#b8282a", "seg": 10}]
+              {"shape": "cyl", "size": [0.22, 0.05], "at": [X - 0.85, 1.4, z0 - 2.75], "rot": [0, 0, 90], "color": plates[i], "seg": 10},
+              {"shape": "cyl", "size": [0.22, 0.05], "at": [X + 0.8, 1.4, z0 - 2.75], "rot": [0, 0, 90], "color": plates[i], "seg": 10}]
+    for k in range(6):       # plate trees and dumbbells along the wall
+        p.append({"shape": "cyl", "size": [0.22, 0.05], "at": [x0 - 5.6, 0.25 + 0.06 * k, z0 + 2.5], "rot": [0, 0, 90], "color": plates[k % 3], "seg": 10})
+        p.append(_box((x0 - 1.5 + 0.5 * k, 0.6, z0 + 3.6), (0.4, 0.12, 0.12), "#202226"))
+    p.append(_box((x0, 0, z0 + 3.6), (3.6, 0.6, 0.5), "#3b3e44"))
     return p
 
 
@@ -108,7 +170,46 @@ def set_street(x0: float = 0.0, z0: float = 0.0) -> list[dict]:
     return p
 
 
-SETS = {"classroom": set_classroom, "gym": set_gym, "street": set_street}
+SETS = {"classroom": set_classroom, "gym": set_gym, "street": set_street, "westpoint": set_westpoint}
+
+
+# Uniforms for the cast and crowd: the clothes are 64 px textures painted in the engine.
+UNIFORMS = {
+    "cadet": {"shirt": "#8b8e96", "shirtTex": "cadet", "pants": "#22252c", "pantsTex": "stripe", "sleeves": "long", "shoes": "#111111"},
+    "camo": {"shirt": "#b5a47e", "shirtTex": "camo", "pants": "#b5a47e", "pantsTex": "camo", "sleeves": "long",
+             "shoes": "#9a7b55", "hat": "patrol"},
+    "pt": {"shirt": "#2a2a2e", "shirtTex": "tee", "pants": "#2a2a2e", "pantsTex": "tee", "logo": "#ffd23f", "shoes": "#e8e8e8"},
+    "gym": {"shirt": "#3a6fd8", "shirtTex": "tee", "pants": "#2b2d33", "pantsTex": "jeans", "shoes": "#e8e8e8"},
+}
+SKINS = ["#f1c7a5", "#e0ac85", "#c98e68", "#a8714f", "#8a5a3c", "#6b4430", "#f4d2b8"]
+HAIRS = ["#2a1d14", "#3a2718", "#111111", "#6b4a2c", "#a77b3f", "#1d1a18"]
+
+
+def crowd_cast(scene: dict) -> list[dict]:
+    """Extras from `crowd`: each entry needs `at` ([x, y, z]) and may give `face`, `do`, `expr`,
+    `show`, `uniform`, `path` or `acts` (reactions over time); looks are varied by its place in the list."""
+    out = []
+    for i, e in enumerate(scene.get("crowd", [])):
+        c = {"id": e.get("id", f"x{i}"), "build": 0.85 + 0.25 * ((i * 7) % 5) / 4, "height": 0.93 + 0.1 * ((i * 3) % 4) / 3,
+             "skin": SKINS[(i * 5) % len(SKINS)], "hair": HAIRS[(i * 3) % len(HAIRS)]}
+        if i % 4 == 1:
+            c["body"], c["hairLen"], c["build"] = "f", "long", 0.8
+        c.update(UNIFORMS.get(e.get("uniform", "cadet"), {}))
+        c.update({k: v for k, v in e.items() if k not in ("at", "face", "do", "expr", "uniform")})
+        if "path" not in c:
+            c["path"] = [{"t": 0, "at": e.get("at", [0, 0, 0]), "face": e.get("face", 0)}]
+        c.setdefault("acts", [{"t": 0, "do": e.get("do", "idle"), "expr": e.get("expr", "neutral")}])
+        out.append(c)
+    return out
+
+
+def full_cast(scene: dict) -> list[dict]:
+    """The cast with each `uniform` filled in, then the crowd."""
+    cast = []
+    for c in scene.get("cast", []):
+        u = UNIFORMS.get(c.get("uniform"), {})
+        cast.append({**u, **c})
+    return cast + crowd_cast(scene)
 
 
 def scene_props(scene: dict) -> list[dict]:
@@ -128,8 +229,11 @@ def check_scene(scene: dict) -> list[str]:
         out.append("the scene has no camera shots")
     if float(scene.get("duration", 0)) <= 0:
         out.append("the scene needs a duration")
+    for e in scene.get("crowd", []):
+        if not e.get("at") and not e.get("path"):
+            out.append("every crowd extra needs `at` or `path`")
     ids = {c.get("id") for c in scene.get("cast", [])}
-    for c in scene.get("cast", []):
+    for c in full_cast(scene):
         for a in c.get("acts", []):
             if a.get("do") not in ACTIONS:
                 out.append(f"{c.get('id')}: unknown action {a.get('do')!r}")
@@ -149,8 +253,9 @@ def scene_html(scene: dict) -> str:
     if problems:
         raise EditError("; ".join(problems))
     s = dict(scene)
-    s.setdefault("internal", [400, 300])
+    s.setdefault("internal", [256, 192])
     s["props"] = scene_props(scene)
+    s["cast"] = full_cast(scene)
     head = s.get("headline", "")
     accent = s.get("accent", "#ffe14a")
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
@@ -241,7 +346,25 @@ def story_sound(scene: dict, out: str | Path, rate: int = 32000) -> Path:
         hit = np.sin(2 * np.pi * (55 + 90 * np.exp(-h_t * 25)) * h_t) * np.exp(-h_t * 6)
         add(pw["t"], hit.astype(np.float32), 0.5)
     t = np.arange(n) / rate
-    mix += 0.025 * np.sin(2 * np.pi * 55 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.1 * t))
+    music = scene.get("music")
+    if music:
+        spec = {"style": "chip"} if music in ("chip", True) else dict(music)
+        if spec.get("file"):
+            bed = _read_wav(spec["file"], rate, np)[int(float(spec.get("start", 0)) * rate):]
+        else:
+            bed = chiptune(dur, rate, np, bpm=float(spec.get("bpm", 150)), key=int(spec.get("key", 0)))
+        bed = np.pad(bed[:n], (0, max(0, n - len(bed))))
+        duck = np.ones(n, dtype=np.float32)              # the song dips under every spoken line
+        for idx in voiced:
+            ln = scene["lines"][idx]
+            a, b = int(ln["t"] * rate), int((ln["t"] + float(ln.get("dur", 2))) * rate)
+            duck[max(0, a):max(0, min(n, b))] = float(spec.get("duck", 0.35))
+        k = int(0.12 * rate)
+        duck = np.convolve(duck, np.ones(k) / k, mode="same").astype(np.float32)
+        peak_bed = float(np.abs(bed).max()) or 1.0
+        mix += float(spec.get("gain", 0.45)) * bed / peak_bed * duck
+    else:
+        mix += 0.025 * np.sin(2 * np.pi * 55 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.1 * t))
     peak = float(np.abs(mix).max()) or 1.0
     pcm = (mix / peak * 0.8 * 32767).astype(np.int16)
     out = Path(out)
@@ -250,6 +373,52 @@ def story_sound(scene: dict, out: str | Path, rate: int = 32000) -> Path:
         f.setsampwidth(2)
         f.setframerate(rate)
         f.writeframes(pcm.tobytes())
+    return out
+
+
+def chiptune(dur: float, rate: int, np, bpm: float = 150.0, key: int = 0):
+    """An upbeat console-style loop made in code (free, nothing to license): I-V-vi-IV in a major
+    key, square-wave arpeggios and a hook, a triangle bass, kick, snare and hats. Mono float."""
+    n = int(dur * rate)
+    out = np.zeros(n, dtype=np.float32)
+    beat = 60.0 / bpm
+    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)              # noqa: E731  MIDI note to Hz
+    chords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]   # C G Am F
+    hook = [76, 74, 72, 74, 76, 76, 79, 76, 74, 72, 74, 71, 72, 72, 74, 76]
+
+    def put(at, sig, g):
+        i = int(at * rate)
+        if i < n:
+            j = min(n, i + len(sig))
+            out[i:j] += g * sig[: j - i]
+
+    def tone(f, d, wave_="square", decay=6.0):
+        tt = np.arange(int(d * rate)) / rate
+        ph = (f * tt) % 1.0
+        w = np.sign(np.sin(2 * np.pi * f * tt)) if wave_ == "square" else (4 * np.abs(ph - 0.5) - 1)
+        return (w * np.exp(-tt * decay) * np.minimum(1, tt * 400)).astype(np.float32)
+
+    rng = np.random.default_rng(3)
+    bars = int(dur / (4 * beat)) + 1
+    for bar in range(bars):
+        ch = [m + key for m in chords[bar % 4]]
+        t0 = bar * 4 * beat
+        for s16 in range(16):                       # arpeggio in sixteenths
+            put(t0 + s16 * beat / 4, tone(hz(ch[s16 % 3] + 12), beat / 4, decay=14), 0.10)
+        for e in range(8):                          # bass in eighths, root and octave
+            put(t0 + e * beat / 2, tone(hz(ch[0] - 24 + (12 if e % 2 else 0)), beat / 2, "tri", 3), 0.32)
+        if bar % 2 == 1 or bar >= 2:                # the hook comes in after two bars
+            for q in range(8):
+                put(t0 + q * beat / 2, tone(hz(hook[(bar % 2) * 8 + q] + key), beat / 2 * 0.9, decay=4), 0.13)
+        for b in range(4):
+            kt = np.arange(int(0.18 * rate)) / rate
+            if b in (0, 2):
+                put(t0 + b * beat, (np.sin(2 * np.pi * (50 + 120 * np.exp(-kt * 30)) * kt) * np.exp(-kt * 14)).astype(np.float32), 0.55)
+            else:
+                put(t0 + b * beat, (rng.standard_normal(len(kt)) * np.exp(-kt * 22)).astype(np.float32), 0.22)
+            ht = np.arange(int(0.04 * rate)) / rate
+            for h in (0, 0.5):
+                put(t0 + (b + h) * beat, (rng.standard_normal(len(ht)) * np.exp(-ht * 90)).astype(np.float32), 0.08)
     return out
 
 
@@ -340,7 +509,7 @@ def _chatterbox(text: str, spec: dict):
         dev = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
         _CACHE["chatterbox"] = ChatterboxTTS.from_pretrained(device=dev)
     model = _CACHE["chatterbox"]
-    wav = model.generate(text, audio_prompt_path=spec["ref"], exaggeration=float(spec.get("exaggeration", 0.5)),
+    wav = model.generate(text, audio_prompt_path=spec.get("ref"), exaggeration=float(spec.get("exaggeration", 0.5)),
                          cfg_weight=float(spec.get("cfg", 0.5)))
     return wav.squeeze().cpu().numpy(), model.sr
 
