@@ -1719,3 +1719,37 @@ def pixel_plates(plates: list | None = None, bar: float = 20, unit: str = "KG", 
     body = (f"<div class='bb'><div class='rk'><div class='sd l'>{left}</div><div class='cl'></div>"
             f"<div class='sh'></div><div class='cl'></div><div class='sd'>{right}</div></div><div class='tt'></div></div>")
     return _page(body, css, width, height, js), total
+
+
+def pixel_rewind(start: str = "0:24", word: str = "REWIND", line: str = "", per: float = 0.04,
+                 palette: str = "fire", size: int = 72, y: float = 0.20, duration: float | None = None,
+                 width: int = 1080, height: int = 1920):
+    """A rewind to loop the video: double arrows blink beside `word` while a clock counts down from
+    `start` (m:ss, the video's length) to 0:00, one second every `per` seconds, then holds on 0:00.
+    With line, his words sit under it ("Watch the bar path this time."). Put it on the last second so the
+    video ends where it starts; serves the next-loop beat."""
+    try:
+        m, s = (int(v) for v in start.split(":"))
+    except ValueError:
+        raise EditError("start is minutes:seconds, such as 0:24") from None
+    secs = m * 60 + s
+    if not word.strip() or not 1 <= secs <= 3600 or s >= 60 or per <= 0:
+        raise EditError("rewind needs a word, start from 0:01 to 60:00 and per above 0")
+    p = _pal(palette)
+    u = max(3.0, size / 14)
+    total = float(duration if duration is not None else secs * per + 0.9)
+    sub = f"<div class='ln'>{escape(line)}</div>" if line.strip() else ""
+    css = (_faces() +
+           f".rw{{position:absolute;left:5%;right:{(1 - rail() + 0.02) * 100 if height > width else 5:.1f}%;top:{y * 100:.1f}%;"
+           f"font-family:{PRESS};color:#f8f8f8;text-shadow:{u:.0f}px {u:.0f}px 0 {p['dark']}}}"
+           f".hd{{display:flex;align-items:center;gap:{u * 3:.0f}px;font-size:{size * 0.5:.0f}px}}"
+           f".ar{{color:{p['accent']};font-size:{size * 0.6:.0f}px;letter-spacing:-{u:.0f}px}}"
+           f".ck{{font-size:{size:.0f}px;margin-top:{u * 2:.0f}px}}"
+           f".ln{{font-family:{PIXEL};font-weight:700;font-size:{size * 0.45:.0f}px;margin-top:{u * 3:.0f}px}}")
+    js = (f"const N={secs},P={per};const ar=document.querySelector('.ar'),ck=document.querySelector('.ck');"
+          "window.seek=t=>{const n=Math.max(N-Math.floor(t/P),0);"
+          "ck.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');"
+          "ar.style.visibility=n>0?(Math.floor(t*5)%2===0?'visible':'hidden'):'visible';};window.seek(0);")
+    body = (f"<div class='rw'><div class='hd'><span class='ar'>&#9664;&#9664;</span>"
+            f"<span>{escape(word.upper())}</span></div><div class='ck'></div>{sub}</div>")
+    return _page(body, css, width, height, js), total

@@ -3690,5 +3690,159 @@
     ],
     "style": "pixel",
     "about": "The bar loads plate by plate to the number on the walk-up, then the timing meter lands GOOD LIFT on lockout ({end} is the lockout time)."
+  },
+  {
+    "id": "px-rewind",
+    "kind": "graphic",
+    "name": "Rewind to 0:00",
+    "template": "pixel_rewind",
+    "params": {
+      "start": "0:24",
+      "word": "REWIND",
+      "line": "Watch the bar path this time."
+    },
+    "beats": [
+      "loop",
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Arrows blink while a clock runs back from the video's length to 0:00, with his line under it. The last second of a reel, so it ends where it starts and plays again. Set start to the reel's length."
+  },
+  {
+    "id": "px-tr-loop",
+    "kind": "transition",
+    "name": "Loop seam (fade to frame 1)",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "fade",
+      "duration": 0.6
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "loop",
+      "cta"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A short stepped fade on the very end, covered on the last frame. Pair it with the same fade's second half on frame 1 only if the hook isn't text; otherwise end covered and let the loop cut straight to the hook."
+  },
+  {
+    "id": "px-cap-cta",
+    "kind": "caption",
+    "name": "Typed call-to-action caption",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Follow for the rest of the meet prep",
+      "kind": "typed",
+      "box": true
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His spoken ask typed on in the house box as he says it. Only on a line he says; one ask per reel."
+  },
+  {
+    "id": "px-cap-cta-tag",
+    "kind": "caption",
+    "name": "Keyword call-to-action caption",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Comment PROGRAM and I'll send it",
+      "kind": "tag",
+      "accent_words": [
+        "PROGRAM"
+      ]
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The comment-keyword ask: his words appear as said and the keyword sits in a type badge so it's easy to copy. Set accent_words to the keyword."
+  },
+  {
+    "id": "px-pair-save-cta",
+    "kind": "pairing",
+    "name": "Save ask on a teaching reel",
+    "how": [
+      "stylebrain effect-place px-save-screen --at {at}",
+      "stylebrain sfx-place coin --at {at}"
+    ],
+    "beats": [
+      "cta",
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Right after the last useful point: the save bar fills and SAVED! flashes, one coin chip. Teaching reels get saved about 10x more (instagram-insights study), so ask for the save, not the follow, there."
+  },
+  {
+    "id": "px-pair-loop-back",
+    "kind": "pairing",
+    "name": "Rewind into the loop",
+    "how": [
+      "stylebrain effect-place px-rewind --at {at}",
+      "stylebrain effect-place px-tr-loop --at {end} --hit"
+    ],
+    "beats": [
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The rewind clock runs to 0:00 over the last second and the frame is covered on the last frame ({end}), so the replay feels like the tape going back."
+  },
+  {
+    "id": "px-pair-follow-next",
+    "kind": "pairing",
+    "name": "Next episode, then follow",
+    "how": [
+      "stylebrain effect-place px-next-episode --at {at}",
+      "stylebrain effect-place px-follow-yesno --at {end}"
+    ],
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "For a series reel: the next-episode card names what's coming, then the YES/NO follow menu. Only on series posts, where a follow buys the next part."
   }
 ]
