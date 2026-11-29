@@ -1008,6 +1008,14 @@ def cmd_shutter(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_rolling_shutter(args) -> None:
+    from .bake import rolling_shutter
+    hits = [_secs(x) for x in args.hits.split(",")] if args.hits else None
+    out = rolling_shutter(args.clip, args.out, hits, _secs(args.start), _secs(args.end) if args.end else None,
+                          args.amount, args.decay, args.waves, rgb=args.rgb)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair each hit with an impact sound)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3620,6 +3628,13 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
         A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
         A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
+    add("rolling-shutter", cmd_rolling_shutter, "a copy of a clip whose picture wobbles sideways like a phone's rolling shutter, kicked on each hit (plate slam, beat drop) or steady over a stretch",
+        A("clip"), A("--out", required=True), A("--hits", help="comma-separated clip times the wobble kicks in, e.g. 1.2,3.4"),
+        A("--start", default="0"), A("--end"),
+        A("--amount", type=float, default=0.04, help="how far rows slide, share of the width (0.005 to 0.15)"),
+        A("--decay", type=float, default=0.4, help="seconds each hit takes to settle"),
+        A("--waves", type=float, default=1.5, help="wave bends down the frame (0.5 to 6)"),
+        A("--rgb", type=float, default=0.3, help="red/blue split along the wave, 0 to 1"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
