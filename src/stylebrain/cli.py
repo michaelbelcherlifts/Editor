@@ -1387,6 +1387,9 @@ def cmd_signature_use(args) -> None:
         _save(store, edit, edit.set_signature({}, ""), "remove the signature look")
         return
     sig = signature.get(args.name)
+    if signature.rejected(sig.name) and not args.anyway:
+        raise EditError(f"he rejected the look {sig.name!r} (28 Nov 2026: oversaturated, not aesthetic); his default is "
+                        f"{signature.DEFAULT!r}. Pass --anyway only if he asks for it by name")
     out = store.dir / "looks" / sig.name
     looks, found = signature.sign_edit(edit, sig.name, out)
     _save(store, edit, edit.set_signature(looks, sig.name if not args.no_finish else ""),
@@ -1552,7 +1555,8 @@ def cmd_auto(args) -> None:
     from . import autopilot
     result = autopilot.run(args.name, args.source, args.transcript, args.style, args.look,
                            True if args.captions else None, False if args.keep_retakes else None,
-                           not args.no_build, args.width, args.height, preset=args.preset, font=args.font)
+                           not args.no_build, args.width, args.height, preset=args.preset, font=args.font,
+                           intent=args.intent)
     print(result.text(Store(args.name).load().fps))
 
 
@@ -3152,7 +3156,8 @@ def main(argv: list[str] | None = None) -> None:
         A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default neon, his pick"),
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
-        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"),
+        A("--anyway", action="store_true", help="use a look he rejected, when he asks for it by name"))
     add("lyrics-lrc", cmd_lyrics_lrc, "a draft .lrc lyrics file for a song (timed lines) from the local speech-to-text tool",
         A("song"), A("--out", required=True), A("--engine"), A("--model"),
         A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
@@ -3188,6 +3193,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
         A("--captions", action="store_true"), A("--keep-retakes", action="store_true"),
         A("--preset", help="a ready-made style; see `presets`"),
+        A("--intent", help="what the video is for (`intents`): sets captions and the length it is checked against, and goes in the recipe"),
         A("--font", help="caption font: a named choice from `presets`, or an installed font's name"),
         A("--no-build", action="store_true"),
         A("--width", type=int, help="default: the house rule for frame, else 1920"), A("--height", type=int))
