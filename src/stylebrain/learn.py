@@ -19,6 +19,7 @@ refuses under 12 clips and marks anything under 30 as a rough read.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import math
 from datetime import datetime
@@ -209,21 +210,15 @@ def _when(raw: str):
     return None
 
 
-def import_analytics(csv_path: str | Path, subscribers: int | None = None, base: str | Path = ".",
-                     reels_only: bool = True) -> list[str]:
-    """Read a results export into the dataset. Returns the clip ids.
+def read_export(csv_path: str | Path, reels_only: bool = True) -> list[dict]:
+    """The rows of a results export: {"id", "title", "posted" (ISO), and every number found}.
 
-    Works with a Meta Business Suite content export for Instagram (Insights,
-    Content, Export data) and a YouTube Studio content export. Columns are
-    matched by name, loosely, since both change their wording from time to
-    time. Rows are matched to clips by Instagram shortcode or video id; clips
-    not yet in the dataset are created with results only, ready for
-    attributes to be added. `subscribers` is the follower or subscriber count.
-    """
+    Works with a Meta Business Suite content export for Instagram (Insights, Content, Export data) and a
+    YouTube Studio content export. Columns are matched by name, loosely, since both change their wording."""
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         text = f.read()
     text = text[text.find("\n") + 1:] if text.lower().startswith("sep=") else text
-    rows = list(csv.DictReader(text.splitlines()))
+    rows = list(csv.DictReader(io.StringIO(text)))
     if not rows:
         raise EditError("the analytics file has no rows")
     heads = {h.lower().strip(): h for h in rows[0] if h}
@@ -237,7 +232,7 @@ def import_analytics(csv_path: str | Path, subscribers: int | None = None, base:
     if "id" not in pick or not any(f in pick for f in _NUMBERS if f != "seconds"):
         raise EditError("could not find a link or id column and a results column such as views or likes. Columns in the file: "
                         + ", ".join(heads.values()))
-    done = []
+    out = []
     for row in rows:
         vid = _clip_id(row.get(pick["id"]) or "")
         if not vid:
@@ -245,24 +240,44 @@ def import_analytics(csv_path: str | Path, subscribers: int | None = None, base:
         kind = (row.get(pick.get("type", "")) or "").lower()
         if reels_only and kind and "reel" not in kind and "video" not in kind and "short" not in kind:
             continue
-        outcome = {}
+        item: dict = {"id": vid, "title": (row.get(pick.get("title", "")) or "").strip()}
         for field in _NUMBERS:
             raw = row.get(pick.get(field, ""), "")
             try:
-                outcome[field] = float(str(raw).replace(",", "").replace("%", ""))
+                item[field] = float(str(raw).replace(",", "").replace("%", ""))
             except ValueError:
                 pass
-        if subscribers:
-            outcome["subscribers"] = subscribers
-        if not any(f in outcome for f in _NUMBERS if f != "seconds"):
+        if not any(f in item for f in _NUMBERS if f != "seconds"):
             continue
         when = _when(row.get(pick.get("posted", ""), ""))
-        attrs = {}
         if when:
-            outcome["posted"] = when.isoformat(timespec="minutes")
-            attrs["age_days"] = max((datetime.now() - when).days, 0)
-        add(vid, attrs, outcome, about=(row.get(pick.get("title", "")) or "")[:120], mine=True, base=base)
-        done.append(vid)
+            item["posted"] = when.isoformat(timespec="minutes")
+        out.append(item)
+    return out
+
+
+def import_analytics(csv_path: str | Path, subscribers: int | None = None, base: str | Path = ".",
+                     reels_only: bool = True) -> list[str]:
+    """Read a results export into the dataset. Returns the clip ids.
+
+    Works with a Meta Business Suite content export for Instagram (Insights,
+    Content, Export data) and a YouTube Studio content export. Columns are
+    matched by name, loosely, since both change their wording from time to
+    time. Rows are matched to clips by Instagram shortcode or video id; clips
+    not yet in the dataset are created with results only, ready for
+    attributes to be added. `subscribers` is the follower or subscriber count.
+    """
+    done = []
+    for row in read_export(csv_path, reels_only):
+        outcome = {f: row[f] for f in _NUMBERS if f in row}
+        if subscribers:
+            outcome["subscribers"] = subscribers
+        attrs = {}
+        if row.get("posted"):
+            outcome["posted"] = row["posted"]
+            attrs["age_days"] = max((datetime.now() - datetime.fromisoformat(row["posted"])).days, 0)
+        add(row["id"], attrs, outcome, about=row.get("title", "")[:120], mine=True, base=base)
+        done.append(row["id"])
     if not done:
         raise EditError("no reels or videos found in the file")
     return done

@@ -139,3 +139,31 @@ def test_j_and_l_cuts_move_the_sound_not_the_picture(tmp_path):
     # edits afterwards keep it sane: the first piece never has a shift, and a shift never outgrows its neighbours
     assert j.remove_range(0, 45).audio_shifts() == [0, 0]
     assert j.remove_range(5, 45).audio_shifts() == [0, -4, 0]
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_voice_chain_takes_out_rumble_and_evens_out_loud_and_soft_words(tmp_path):
+    import numpy as np
+    from stylebrain import export as ex
+    src = tmp_path / "v.wav"
+    # 50 Hz hum under a 1 kHz "voice" at speech level for a second, then 20 dB softer (sine peaks at 1/8 full scale)
+    ex.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+            "sine=f=50:d=2,volume=1.0[h];sine=f=1000:d=2,volume='if(lt(t,1),3,0.3)':eval=frame[v];"
+            "[h][v]amix=inputs=2:normalize=0", "-ar", "48000", "-ac", "1", str(src)])
+    out = ex.clean_voice(src, tmp_path / "c.wav")
+
+    def read(p):
+        raw = ex.run(["ffmpeg", "-v", "error", "-i", str(p), "-f", "s16le", "-ac", "1", "-ar", "48000", "-"]).stdout
+        return np.frombuffer(raw, np.int16).astype(float)
+
+    def band(x, f):
+        spec = np.abs(np.fft.rfft(x)); freqs = np.fft.rfftfreq(len(x), 1 / 48000)
+        return spec[(freqs > f - 5) & (freqs < f + 5)].sum()
+
+    a, b = read(src), read(out)
+    soft = slice(54000, 90000)        # the soft second, where the compressor barely acts
+    assert band(b[soft], 50) / band(b[soft], 1000) < 0.2 * band(a[soft], 50) / band(a[soft], 1000)  # rumble well down
+    def gap(x):                       # dB between the loud and the soft second, at the voice's pitch
+        return 20 * np.log10(band(x[6000:42000], 1000) / band(x[54000:90000], 1000))
+    gap_before, gap_after = gap(a), gap(b)
+    assert gap_after < gap_before - 3                                           # loud and soft sit closer together

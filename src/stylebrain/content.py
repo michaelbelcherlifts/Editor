@@ -88,6 +88,42 @@ DEFAULT_SETTINGS["hit_reach"] = 31700          # top fifth of his 2026 reels by 
 DEFAULT_SETTINGS["follow_target"] = 1.0        # follows per 1,000 reached; his 2026 median was 0.34
 DEFAULT_SETTINGS["share_target"] = 10.0        # shares per 1,000 reached; 78% of his reels above it were hits
 
+# Stories, every day (Michael, 28 Nov 2026). Each weekday has a theme that feeds a
+# series or a pillar; a day with a post also gets that post shared and a sticker on it.
+# Stories keep people who already follow warm; coaching asks go here, not on reels.
+# Brackets are his real numbers or choices, never invented.
+DEFAULT_STORY_DAYS = {
+    "mon": {"theme": "Training day",
+            "frames": [("behind", "Top set of the day, raw clip, no edit", "Quiz: which cue fixed it? [3 cues]")]},
+    "tue": {"theme": "Run day",
+            "frames": [("behind", "Watch screenshot after the run: [distance], [pace]",
+                        "Poll: guess my pace. Faster than you think / No way")]},
+    "wed": {"theme": "A normal day",
+            "frames": [("behind", "One slice of a normal day (only what is fine to share from work)",
+                        "Emoji slider on the most powerlifter part of it")]},
+    "thu": {"theme": "Send me your lifts",
+            "frames": [("question", "Send me your lift. Best ones end up in Lifter Reacts",
+                        "Question box: drop your lift and what you think went wrong")]},
+    "fri": {"theme": "Food",
+            "frames": [("behind", "What I ate today: [calories] kcal, [protein] g protein",
+                        "Emoji slider: how hungry does this make you")]},
+    "sat": {"theme": "Cool guy Saturday",
+            "frames": [("behind", "Behind the scenes: range, lock picking, drone or ruck, whatever today was",
+                        "Poll: what should I try next? [a] / [b]")]},
+    "sun": {"theme": "Weekly check-in",
+            "frames": [("physique", "Same mirror, same light, same pose as last Sunday. [bodyweight] lb, week [n] of the [bulk/cut]",
+                        "None: the photo is the post"),
+                       ("behind", "Best lift of the week and what's next: [n] weeks to PR day",
+                        "Countdown sticker: PR day")]},
+}
+STORY_KINDS = ("share", "poll", "question", "quiz", "coaching", "behind", "physique")
+
+# Batch filming (Michael, 28 Nov 2026): one sitting on Sunday films about 70% of the
+# week; trend one-offs (ideas marked "one_off") are filmed when they come up, and
+# long-form gets its own shoot. Minutes are a planning guess per piece, setup included.
+DEFAULT_SETTINGS["batch"] = {"day": "sun", "hours": 4, "share": 0.7,
+                             "minutes": {"reel-fast": 15, "reel-steady": 25, "carousel": 15, "photo": 5}}
+
 READINESS = {"approved": 0, "edited": 1, "recorded": 2, "planned": 3, "idea": 3}
 
 # The recording guide (PRD W7.9): long-form filmed so it cuts into shorts.
@@ -483,14 +519,16 @@ class Plan:
         return {"week": monday.isoformat(), "posts": made, "shortfalls": shortfalls}
 
     def series_days(self, monday: dt.date) -> dict[str, int]:
-        """Series that own a weekday ("Mon", or "Sat (every other week)"), as weekday numbers."""
+        """Series that own a weekday ("Mon", "Sat (every other week)", "Fri (every other week, odd)"), as weekday numbers."""
         names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
         out = {}
         for key, s in self.data["series"].items():
             day = (s.get("day") or "").strip().lower()
             if s.get("merged_into") or day[:3] not in names:
                 continue
-            if "every other" in day and (monday.toordinal() // 7) % 2:
+            # "every other week" runs on even weeks; "every other week (odd)" on the weeks between,
+            # so two fortnightly series can share one weekday.
+            if "every other" in day and (monday.toordinal() // 7) % 2 != ("odd" in day):
                 continue
             out[key] = names.index(day[:3])
         return out
@@ -540,6 +578,66 @@ class Plan:
             raise EditError(f"nothing proposed for the week of {monday}; run plan-week first")
         return done
 
+    # ----- stories
+    def plan_stories(self, monday: str | dt.date) -> dict[str, dict]:
+        """Stories for each day of a week: the day's theme, plus a share and a sticker for each post that day.
+
+        Frames he edited or added by hand (no "auto" flag) are kept when a week is planned again.
+        """
+        monday = monday_of(parse_date(monday))
+        themes = self.settings.get("story_days") or DEFAULT_STORY_DAYS
+        names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+        store = self.data.setdefault("stories", {})
+        out = {}
+        for d in range(7):
+            day = monday + dt.timedelta(days=d)
+            key = day.isoformat()
+            theme = themes.get(names[d], {})
+            frames = []
+            for p in sorted((p for p in self._live_posts() if p["date"] == key and p["format"] != "story"),
+                            key=lambda p: p["id"]):
+                idea = self.idea(p["idea"])
+                what = "carousel" if p["format"] == "carousel" else "video" if p["format"] == "long-form" else "reel"
+                frames.append({"kind": "share", "post": p["id"], "when": "within an hour of posting",
+                               "text": f"New {what}: {idea['title']}",
+                               "sticker": "Share the post itself" + (" (YouTube link sticker)" if what == "video" else "")})
+                if p["cta"] == "coaching":
+                    frames.append({"kind": "coaching", "post": p["id"], "when": "evening",
+                                   "text": "Want this built into your own program?",
+                                   "sticker": "Link sticker: coaching site"})
+                elif idea.get("series"):
+                    name = self.data["series"].get(idea["series"], {}).get("name", idea["series"])
+                    frames.append({"kind": "question", "post": p["id"], "when": "evening",
+                                   "text": f"{name}: what should the next episode be?",
+                                   "sticker": "Question box: your ideas for the next episode"})
+                elif p["format"] == "reel":
+                    frames.append({"kind": "poll", "post": p["id"], "when": "a couple of hours after",
+                                   "text": f"{(idea['hook'] or idea['title']).rstrip('.!?')}. Agree?",
+                                   "sticker": "Poll: Agree / No way"})
+            for kind, text, sticker in theme.get("frames", []):
+                frames.append({"kind": kind, "post": None, "when": "during the day", "text": text, "sticker": sticker})
+            for f in frames:
+                f["auto"] = True
+            kept = [f for f in store.get(key, {}).get("frames", []) if not f.get("auto")]
+            store[key] = {"theme": theme.get("theme", ""), "frames": frames + kept}
+            out[key] = store[key]
+        return out
+
+    def stories(self, start: str | dt.date, days: int = 7) -> dict[str, dict]:
+        s = parse_date(start)
+        keys = {(s + dt.timedelta(days=d)).isoformat() for d in range(days)}
+        return {k: v for k, v in sorted(self.data.get("stories", {}).items()) if k in keys}
+
+    def add_story(self, date: str | dt.date, text: str, *, kind: str = "behind", sticker: str = "",
+                  when: str = "during the day") -> dict:
+        if kind not in STORY_KINDS:
+            raise EditError(f"unknown story kind {kind!r} (kinds: {', '.join(STORY_KINDS)})")
+        key = parse_date(date).isoformat()
+        day = self.data.setdefault("stories", {}).setdefault(key, {"theme": "", "frames": []})
+        frame = {"kind": kind, "post": None, "when": when, "text": text, "sticker": sticker}
+        day["frames"].append(frame)
+        return frame
+
     # ----- views
     def rows(self, start: str | dt.date, days: int = 14) -> list[dict]:
         s = parse_date(start)
@@ -561,21 +659,42 @@ class Plan:
         return out
 
     def shoot_list(self, monday: str | dt.date) -> dict:
-        """What to film so the week's plan can be met, grouped by where it is filmed."""
+        """What to film so the week's plan can be met, grouped by where it is filmed.
+
+        Most of the week is filmed in one batch session the day before it starts (settings
+        "batch"); one-offs (trends) and long-form keep their own film-by date.
+        """
         monday = monday_of(parse_date(monday))
+        batch = {**DEFAULT_SETTINGS["batch"], **(self.settings.get("batch") or {})}
+        names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+        bday = names.index(str(batch.get("day") or "sun")[:3].lower()) if batch.get("day") else None
+        session = monday - dt.timedelta(days=(monday.weekday() - bday) % 7 or 7) if bday is not None else None
         groups: dict[str, list[dict]] = {}
+        minutes, in_batch, total = 0, 0, 0
         for r in self.rows(monday, 7):
             if r["status"] not in ("idea", "planned"):
                 continue  # already filmed
             idea = self.idea(r["idea"])
+            total += 1
             film_by = dt.date.fromisoformat(r["date"]) - dt.timedelta(days=self.settings["film_days_before"])
+            batched = bool(session) and not idea.get("one_off") and idea["format"] != "long-form"
+            if batched:
+                film_by = session
+                key = f"reel-{idea.get('pace') or 'steady'}" if idea["format"] == "reel" else idea["format"]
+                minutes += batch["minutes"].get(key, 20)
+                in_batch += 1
             groups.setdefault(idea["location"], []).append({
                 "idea": idea["id"], "title": idea["title"], "hook": idea["hook"], "format": idea["format"],
-                "post_on": r["date"], "film_by": film_by.isoformat(),
+                "post_on": r["date"], "film_by": film_by.isoformat(), "batch": batched,
                 "shots": idea["shots"] or DEFAULT_SHOTS[idea["format"]]})
         for items in groups.values():
             items.sort(key=lambda x: x["film_by"])
-        return {"week": monday.isoformat(), "locations": groups, "guide": RECORDING_GUIDE}
+        out = {"week": monday.isoformat(), "locations": groups, "guide": RECORDING_GUIDE}
+        if session:
+            out["batch"] = {"date": session.isoformat(), "pieces": in_batch, "of": total, "minutes": minutes,
+                            "hours": batch["hours"], "fits": minutes <= batch["hours"] * 60,
+                            "share": round(in_batch / total, 2) if total else 0.0, "target_share": batch["share"]}
+        return out
 
     def week_report(self, monday: str | dt.date) -> dict:
         """Planned versus posted for one week, with whatever results were recorded."""
@@ -637,6 +756,19 @@ def format_rows(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def format_stories(stories: dict[str, dict]) -> str:
+    if not stories:
+        return "No stories planned for these days; run plan-stories WEEK."
+    lines = []
+    for key, day in stories.items():
+        d = dt.date.fromisoformat(key)
+        lines.append(f"{d:%a %d %b}  {day['theme']}")
+        for f in day["frames"]:
+            lines.append(f"  [{f['kind']}] {f['text']}" + (f"  ({f['sticker']})" if f.get("sticker") else "")
+                         + (f"  {f['when']}" if f.get("when") else ""))
+    return "\n".join(lines)
+
+
 def format_bets(b: dict) -> str:
     lines = []
     if not b["scored"]:
@@ -659,12 +791,17 @@ def format_bets(b: dict) -> str:
 
 def format_shoot_list(sl: dict) -> str:
     lines = [f"Shoot list, week of {sl['week']}"]
+    b = sl.get("batch")
+    if b and b["pieces"]:
+        lines.append(f"Batch session {b['date']}: {b['pieces']} of {b['of']} pieces, about {b['minutes']} min "
+                     f"of {b['hours'] * 60} min" + ("" if b["fits"] else " (too much for one sitting: split it or move some)"))
     if not sl["locations"]:
         lines.append("  nothing left to film for this week")
     for loc, items in sorted(sl["locations"].items()):
         lines.append(f"\n{loc} ({len(items)})")
         for it in items:
-            lines.append(f"  {it['idea']} film by {it['film_by']} (posts {it['post_on']}): {it['title']}")
+            when = "batch" if it.get("batch") else f"film by {it['film_by']}"
+            lines.append(f"  {it['idea']} {when} (posts {it['post_on']}): {it['title']}")
             if it["hook"]:
                 lines.append(f"      hook: {it['hook']}")
             for s in it["shots"]:
@@ -711,6 +848,10 @@ def to_html(plan: Plan, start: str | dt.date, days: int = 28, title: str = "Cont
                 + f'<div class="meta">CTA: {e(r["cta"])} · {e(r["status"])}'
                 + (" · proposed" if r["post_status"] == "proposed" else "") + "</div></div>"
                 for r in by_day.get(day.isoformat(), []))
+            st = plan.data.get("stories", {}).get(day.isoformat())
+            if st and st["frames"]:
+                cards += (f'<div class="st"><div class="meta">Stories · {e(st["theme"])}</div>'
+                          + "".join(f'<div>{e(f["kind"])}: {e(f["text"])}</div>' for f in st["frames"]) + "</div>")
             cells.append(f'<td><div class="d">{day:%a %d %b}</div>{cards}</td>')
         weeks.append(f'<tr>{"".join(cells)}</tr>')
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{e(title)}</title>
@@ -720,6 +861,7 @@ body{{font:14px/1.4 system-ui,sans-serif;margin:24px;color:#1d1d1f;background:#f
 table{{border-collapse:collapse;width:100%;table-layout:fixed}}td{{vertical-align:top;border:1px solid #ddd;padding:6px;background:#fff}}
 .d{{font-weight:600;font-size:12px;color:#666;margin-bottom:4px}}.card{{border-left:4px solid #999;padding:4px 6px;margin:4px 0;background:#f4f4f4;border-radius:4px}}
 .strength{{border-color:#c0392b}}.run{{border-color:#2471a3}}.humour{{border-color:#d4ac0d}}.life{{border-color:#1e8449}}
+.st{{font-size:11px;border-top:1px dashed #ccc;margin-top:6px;padding-top:4px;color:#444}}
 .t{{font-weight:600}}.h{{font-style:italic}}.meta{{font-size:11px;color:#666}}
 </style></head><body><h1>{e(title)}</h1><p>From {s:%d %b %Y}, {len(rows)} posts. Nothing posts automatically.</p>
 <table>{"".join(weeks)}</table></body></html>"""

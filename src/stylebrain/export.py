@@ -48,13 +48,17 @@ def _look(edit: EditList, source: str) -> str:
 
 
 def _finish(edit: EditList, source: str, n: int, size: tuple[int, int] = (1080, 1920),
-            work: str | Path | None = None) -> str:
-    from .signature import finish_filter, subject_of
+            work: str | Path | None = None, src_in: int = 0, framing: str = "") -> str:
+    """The look's finish for one piece. `src_in` (its first source frame) and `framing` (the crop
+    filter it had) line the clip's person matte up with the picture."""
+    from .signature import finish_filter, matte_of, subject_of
     if not edit.finish:
         return ""
     lut = edit.look_for(source)
     x, y = subject_of(lut) if lut else (0.5, 0.45)
-    return "," + finish_filter(edit.finish, x, y, tag=f"f{n}", size=size, work=work or tempfile.mkdtemp())
+    matte, start = matte_of(lut) if lut else (None, 0.0)
+    return "," + finish_filter(edit.finish, x, y, tag=f"f{n}", size=size, work=work or tempfile.mkdtemp(),
+                               matte=matte, matte_at=src_in / edit.fps - start, fps=edit.fps, matte_pre=framing)
 
 
 def _main_track(edit: EditList, work: Path, width: int, height: int, fit: str) -> list[Path]:
@@ -70,9 +74,10 @@ def _main_track(edit: EditList, work: Path, width: int, height: int, fit: str) -
         for n, seg in enumerate(group):
             secs = seg.duration / edit.fps
             cmd += ["-ss", _seek(seg.src_in, edit.fps), "-t", f"{secs + 1:.4f}", "-i", seg.source]
-            chains.append(f"[{n}:v]fps={edit.fps:g},trim=end_frame={seg.duration},setpts=PTS-STARTPTS,"
-                          f"{crop_filter(width, height, *seg.framing) if fit == 'fill' else _fit(width, height, fit)}"
-                          f"{_look(edit, seg.source)}{_finish(edit, seg.source, n, (width, height), work)},format=yuv420p[v{n}]")
+            framing = crop_filter(width, height, *seg.framing) if fit == 'fill' else _fit(width, height, fit)
+            chains.append(f"[{n}:v]fps={edit.fps:g},trim=end_frame={seg.duration},setpts=PTS-STARTPTS,{framing}"
+                          f"{_look(edit, seg.source)}"
+                          f"{_finish(edit, seg.source, n, (width, height), work, seg.src_in, framing)},format=yuv420p[v{n}]")
             sound = f"[{n}:a]aresample=48000," if audio[seg.source] else "anullsrc=r=48000:cl=stereo,"
             chains.append(f"{sound}aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
                           f"atrim=duration={secs:.6f},asetpts=PTS-STARTPTS[a{n}]")
@@ -93,6 +98,24 @@ def _loudness(path: str | Path) -> dict:
     peak = re.search(r"Peak:\s+(-?[0-9.]+|-inf) dBFS", tail)
     return {"lufs": float(loud.group(1)) if loud else None,
             "peak": float(peak.group(1)) if peak and peak.group(1) != "-inf" else None}
+
+
+# The voice clean-up, in the order a Fairlight dialogue strip runs it (docs/techniques/voice-sound.md):
+# rumble and handling noise out below 80 Hz, a gentle dip in the boxy 300-500 Hz range, a little
+# presence at 3.5 kHz, sibilance tamed at about 6.5 kHz, then about 3:1 compression so loud and soft
+# words sit closer together (a few dB of gain reduction, never squashed). Loudness is set afterwards
+# by the same one-gain stage as always, so the chain only changes tone and dynamics.
+VOICE_CHAIN = ("highpass=f=80:poles=2,highpass=f=80:poles=2,"   # 24 dB an octave
+               "equalizer=f=400:width_type=q:w=1.0:g=-2.5,"
+               "equalizer=f=3500:width_type=q:w=1.2:g=2.0,"
+               "deesser=i=0.4:m=0.5:f=0.27:s=o,"
+               "acompressor=threshold=-24dB:ratio=3:attack=5:release=120:knee=4:makeup=2")
+
+
+def clean_voice(src: Path, out: Path) -> Path:
+    """The voice track through `VOICE_CHAIN`."""
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", VOICE_CHAIN, "-ar", "48000", str(out)])
+    return out
 
 
 def _finished_sound(mix: Path, gain: float, out: Path) -> Path:
@@ -117,8 +140,9 @@ def _finished_sound(mix: Path, gain: float, out: Path) -> Path:
 
 
 def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 1920, fit: str = "fill",
-           lufs: float = LUFS, sounds: bool = True, music: bool = True) -> Path:
-    """Render the whole edit to one mp4."""
+           lufs: float = LUFS, sounds: bool = True, music: bool = True, voice_chain: bool = False) -> Path:
+    """Render the whole edit to one mp4. `voice_chain` runs the clips' own sound through the voice
+    clean-up (high-pass, EQ, de-esser, compressor) before the mix."""
     from . import sfx
 
     if not edit.segments:
@@ -154,6 +178,8 @@ def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 192
         else:
             run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-vn",
                  "-t", f"{total:.4f}", "-ar", "48000", str(voice_wav)])
+        if voice_chain:
+            voice_wav = clean_voice(voice_wav, work / "voice-clean.wav")
         layers = [voice_wav]
         if sounds and edit.sounds:
             layers.append(sfx.mix(edit, work / "sfx.wav"))

@@ -26,6 +26,44 @@ KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing")
 HOUSE_STYLE = "pixel"   # Michael's house look since 2026-11-28: the retro handheld RPG pixel style
 NEEDED = ("id", "kind", "name", "beats", "energy", "about")
 
+# Named looks (Michael, 29 Nov: each video gets its own palette, fonts and effects, so no two look
+# alike). A video picks one look and takes its entries; an entry names its looks in "looks", and
+# every pixel-style entry belongs to "pixel". Accents are suggestions: arsenal-tint gives the
+# video's own colour.
+LOOKS = {
+    "pixel": {"about": "retro handheld RPG: pixel fonts, typing boxes, stepped pop-ups, battle transitions",
+              "fonts": ["pixel", "press"], "accents": ["#3870b8", "#38a050", "#5848a0", "#e83828"]},
+    "cinematic": {"about": "film-title calm: serif or tall type in warm off-white, slow fades, dips and light leaks",
+                  "fonts": ["serif", "tall"], "accents": ["#f2e8d5", "#d9b26f", "#8fa9b8"]},
+    "clean-teaching": {"about": "how-to clarity: Inter or Montserrat, soft sage or blue accents, checklists and boxed cues",
+                       "fonts": ["clean", "heavy", "mono"], "accents": ["#9bd17a", "#7fb3ff", "#f4f4f4"]},
+    "neon-night": {"about": "night gym energy: Anton with neon glow in cyan or magenta, glitch cuts",
+                   "fonts": ["condensed", "tall"], "accents": ["#36c5d8", "#ff4fd8", "#b4ff5a"]},
+    "editorial": {"about": "magazine minimal: spaced Bebas titles, black and white with one accent, hard cuts",
+                  "fonts": ["tall", "condensed", "mono"], "accents": ["#ffffff", "#ff4d4d", "#ffd400"]},
+    "field-report": {"about": "documentary/military: Anton and typed mono labels, olive and sand, day and time stamps, "
+                              "objective/complete cards, shutter cuts (never real unit insignia or uniforms as graphics)",
+                     "fonts": ["condensed", "mono"], "accents": ["#6f7d4a", "#d8c9a3", "#c9b37e"]},
+}
+
+
+def entry_looks(e: dict) -> list[str]:
+    """The named looks an entry belongs to: its "looks", plus "pixel" for every pixel-style entry."""
+    looks = list(e.get("looks", []))
+    if e.get("style") == HOUSE_STYLE and "pixel" not in looks:
+        looks.append("pixel")
+    return looks
+
+
+def looks_text(root: Path = ROOT) -> str:
+    entries = load(root)
+    lines = []
+    for name, look in LOOKS.items():
+        n = sum(1 for e in entries if name in entry_looks(e))
+        lines.append(f"{name:<15} {n:>4} entries  fonts {', '.join(look['fonts'])}  accents "
+                     f"{' '.join(look['accents'])}\n{'':<15} {look['about']}")
+    return "\n".join(lines)
+
 
 def load(root: Path = ROOT) -> list[dict]:
     entries, seen = [], set()
@@ -50,12 +88,14 @@ def get(entry_id: str, root: Path = ROOT) -> dict:
 
 def search(kind: str | None = None, beat: str | None = None, energy: str | None = None,
            creator: str | None = None, find: str | None = None, style: str | None = None,
-           parody: bool = False, root: Path = ROOT) -> list[dict]:
+           parody: bool = False, root: Path = ROOT, look: str | None = None) -> list[dict]:
     """Filter the arsenal. energy is one number or a range such as 3-5. style "pixel" is the
     house look; "any" or None gives everything. House-style entries come first.
     Parody entries (game-script catchphrases) are left out unless parody=True: Michael wants
     the games' look, not their lines, so those are opt-in and used rarely."""
     lo, hi = 1, 5
+    if look and look not in LOOKS:
+        raise EditError(f"look is one of {', '.join(LOOKS)}")
     if energy:
         try:
             parts = [int(p) for p in str(energy).split("-")]
@@ -78,8 +118,10 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
             continue
         if style and style != "any" and (e.get("style") or "general") != style:
             continue
+        if look and look not in entry_looks(e):
+            continue
         out.append(e)
-    return sorted(out, key=lambda e: e.get("style") != HOUSE_STYLE)
+    return out
 
 
 def as_recipe(entry: dict) -> dict:
@@ -199,12 +241,13 @@ BEAT_PICKS = {
 }
 
 
-def plan(beats: list[dict], duration: float | None = None, style: str = "pixel", per: int = 3,
-         transition_gap: float = 8.0, root: Path = ROOT) -> list[dict]:
+def plan(beats: list[dict], duration: float | None = None, style: str = "any", per: int = 3,
+         transition_gap: float = 8.0, root: Path = ROOT, look: str | None = None) -> list[dict]:
     """Options from the arsenal for each story beat of an edit: beats are [{"label", "start"}] as
     `stylebrain beats` takes them (each runs to the next one's start). For each beat, up to `per`
-    entries that serve it, in the house look first (an entry named for the beat, such as a hook box
-    on the hook, leads), with no entry offered twice across the video, and a transition offered on
+    entries that serve it (an entry named for the beat, such as a hook box on the hook, leads; with
+    style "any" the options alternate between looks, since each video gets its own look and pixel
+    is one option among many, Michael 29 Nov), with no entry offered twice across the video, and a transition offered on
     a beat change at most once every `transition_gap` seconds (measured reels change scene on a
     chapter, not on every line). Nothing is placed: these are options for
     Michael (creative choices are his). Parody entries are never offered."""
@@ -222,24 +265,37 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "pixel",
         wanted, energy = BEAT_PICKS[b["label"]]
         options = []
         for want in wanted:
-            for e in search(beat=want, energy=energy, style=style, root=root):
+            for e in search(beat=want, energy=energy, style=style, root=root, look=look):
                 if e["id"] in used or e["kind"] == "transition" or any(o["id"] == e["id"] for o in options):
                     continue
                 options.append(e)
         key = b["label"].split()[0]
-        options = sorted(options, key=lambda o: key not in o["id"])[:per]
+        options = _mix_styles(sorted(options, key=lambda o: key not in o["id"]))[:per]
         used.update(o["id"] for o in options)
         row = {"label": b["label"], "start": start, "end": stop,
                "options": [{"id": o["id"], "kind": o["kind"], "name": o["name"],
                             "place": _place_step(o, start, stop)} for o in options]}
         if i > 0 and b["label"] != ordered[i - 1]["label"] and start - last_tr >= transition_gap:
-            tr = [e for e in search(kind="transition", style=style, root=root) if e["id"] not in used]
+            tr = [e for e in search(kind="transition", style=style, root=root, look=look) if e["id"] not in used]
             if tr:
                 used.add(tr[0]["id"])
                 last_tr = start
                 row["transition"] = {"id": tr[0]["id"], "name": tr[0]["name"],
                                      "place": f"stylebrain effect-place {tr[0]['id']} --at {start:.2f} --hit"}
         out.append(row)
+    return out
+
+
+def _mix_styles(options: list[dict]) -> list[dict]:
+    """Round-robin across looks (pixel, general, ...) keeping each look's own order."""
+    groups: dict[str, list[dict]] = {}
+    for o in options:
+        groups.setdefault(o.get("style") or "general", []).append(o)
+    out, queues = [], list(groups.values())
+    while any(queues):
+        for q in queues:
+            if q:
+                out.append(q.pop(0))
     return out
 
 
@@ -461,3 +517,38 @@ def gaps_text(rows: list[dict]) -> str:
     head = f"{'beat':<11}{'total':>6}" + "".join(f"{k[:6]:>8}" for k in KINDS)
     lines = [head] + [f"{r['beat']:<11}{r['total']:>6}" + "".join(f"{r[k]:>8}" for k in KINDS) for r in rows]
     return "\n".join(lines)
+
+
+def pick_accent(colours: list[dict]) -> str:
+    """The colour from a frame's palette (ref-palette rows: hex, share) that can carry an accent: the
+    most saturated one that is neither near-black nor near-white, weighted a little by how much of the
+    frame it covers. Falls back to a muted steel blue if the frame is all greys."""
+    import colorsys
+    best, score = None, 0.0
+    for c in colours:
+        r, g, b = (int(c["hex"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+        h, light, sat = colorsys.rgb_to_hls(r, g, b)
+        if not 0.18 <= light <= 0.85 or sat < 0.18:
+            continue
+        s = sat * (0.6 + 0.4 * min(1.0, c.get("share", 0) * 5))
+        if s > score:
+            best, score = c["hex"], s
+    return (best or "#5a7a9a").lower()
+
+
+def tint(entry_id: str, colours: list[dict], dark: bool = False, root: Path = ROOT) -> dict:
+    """The settings that give an entry a video's own colours: `palette` for the box templates, `accent`
+    for text and captions. colours are ref-palette rows. Returns {} for entries with no colour setting."""
+    import inspect
+    from .templates import TEMPLATES
+    entry = get(entry_id, root)
+    fn = TEMPLATES.get(entry.get("template") or "")
+    if fn is None:
+        return {}
+    accent = pick_accent(colours)
+    names = inspect.signature(fn).parameters
+    if "palette" in names:
+        return {"palette": accent + ("/dark" if dark else "")}
+    if "accent" in names:
+        return {"accent": accent}
+    return {}

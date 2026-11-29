@@ -62,6 +62,7 @@ class Signature:
     # A look built by the staged pipeline in grade.py (its recipe is the `Grade` of this name); the
     # fields above other than target_mid are then unused.
     grade: str = ""
+    darken: float = 0.35           # the most a bright clip is lowered when evened out (stops)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -73,13 +74,13 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
         "Michael's signature grade, built stage by stage like a colourist's node tree (grade.py): deeper "
         "contrast with colour held at or under the original, dense reds, highlights rolling off toward "
         "white, clean blacks, the room falling around him, a tight glow on lights, fine grain.",
-        target_mid=0.38, relight=1.0, grade="film"),
+        target_mid=0.38, relight=1.0, grade="film", darken=0.15),
     Signature(
         "neon",
         "A night-city look in the same stages as film: hard contrast, cyan-blue blacks and magenta-pink "
         "bright neutrals with skin left out, the room falling into cyan and magenta light around him, "
         "bloom and halation on lamps, a touch of lens fringing, grain.",
-        target_mid=0.34, relight=1.0, grade="neon"),
+        target_mid=0.34, relight=1.0, grade="neon", darken=0.3),
     Signature(
         "blaze",
         "Blaze Kennedy's arena look, from frame study of his gymnastics, cheer and military films: deep "
@@ -117,7 +118,12 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
 )}
 
 
-def get(name: str) -> Signature:
+# Michael's pick, 28 Nov 2026: "I like the calm neon as the default". `film` stays as the plain variant.
+DEFAULT = "neon"
+
+
+def get(name: str | None = None) -> Signature:
+    name = name or DEFAULT
     if name not in SIGNATURES:
         raise EditError(f"no signature look named {name!r} ({', '.join(SIGNATURES)})")
     return SIGNATURES[name]
@@ -308,7 +314,9 @@ _SPARE = "x*(y+(255-y)*pow(x/255,6))/255"
 
 
 def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f",
-                  size: tuple[int, int] | None = None, work: str | Path | None = None) -> str:
+                  size: tuple[int, int] | None = None, work: str | Path | None = None,
+                  matte: str | Path | None = None, matte_at: float = 0.0, fps: float | None = None,
+                  matte_pre: str = "") -> str:
     """An ffmpeg filter for the recipe's finish ("" when it has none).
 
     Halation: the brightest parts blurred, tinted warm and screened back (light bleeding through
@@ -319,7 +327,8 @@ def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f",
     sig = get(name)
     if sig.grade:
         from . import grade
-        return grade.finish(grade.get(sig.grade), x, y, tag, size, work)
+        return grade.finish(grade.get(sig.grade), x, y, tag, size, work, matte=matte, matte_at=matte_at,
+                            fps=fps, matte_pre=matte_pre)
     parts = []
     w = size[0] if size else 1080
     if sig.halation > 0:
@@ -344,6 +353,34 @@ def subject_of(lut: str | Path) -> tuple[float, float]:
         d = json.loads(side.read_text())
         return float(d.get("x", 0.5)), float(d.get("y", 0.45))
     return 0.5, 0.45
+
+
+def matte_of(lut: str | Path) -> tuple[str | None, float]:
+    """A clip's person matte video and the source time it starts at, saved by sign_edit (None if
+    there is none: MediaPipe not installed, or an older look)."""
+    side = Path(str(lut) + ".json")
+    if side.exists():
+        d = json.loads(side.read_text())
+        m = Path(str(lut) + ".matte.mp4")
+        if d.get("matte") and m.exists():
+            return str(m), float(d.get("matte_start", 0.0))
+    return None, 0.0
+
+
+_NO_MATTE_SAID = False
+
+
+def still_matte(pixels, out: str | Path) -> Path | None:
+    """The person matte of one picture as a grey image, or None without MediaPipe (said once)."""
+    global _NO_MATTE_SAID
+    try:
+        from .people import person_matte_image
+        return save_gray(person_matte_image(pixels), out)
+    except EditError as e:
+        if not _NO_MATTE_SAID:
+            print(f"no person mask, skin only: {e}")
+            _NO_MATTE_SAID = True
+        return None
 
 
 # ---- measuring a clip ------------------------------------------------------
@@ -430,7 +467,7 @@ def assess_pixels(pixels, sig: Signature, source: str = "", hdr: bool = False) -
         a.reasons.append("very dark clip")
     else:
         stops = 0.5 * math.log2(max(sig.target_mid, 0.05) ** 2.4 / max(st["median"], 0.02) ** 2.4)
-        a.stops = round(max(min(stops, 0.6), -0.35), 2)
+        a.stops = round(max(min(stops, 0.6), -sig.darken), 2)
     if st["clipped"] > 0.12:
         strength = min(strength, 0.7)
         a.reasons.append(f"blown highlights on {st['clipped']:.0%} of the frame (window or backlight)")
@@ -486,7 +523,16 @@ def sign_edit(edit, name: str, out_dir: str | Path, base: str | Path = ".") -> t
         if sig.relight > 0:
             x, y = _subject(source, start, end)
             a.stats["subject"] = [x, y]
-            Path(str(path) + ".json").write_text(json.dumps({"x": x, "y": y}))
+            side = {"x": x, "y": y}
+            if sig.grade:
+                # Depth: a matte of him, so the look's light and glow go on the room only.
+                try:
+                    from .people import person_matte_video
+                    person_matte_video(source, str(path) + ".matte.mp4", start, end, edit.fps)
+                    side.update(matte=True, matte_start=start)
+                except EditError as e:
+                    a.reasons.append(f"no person mask, skin only ({e})")
+            Path(str(path) + ".json").write_text(json.dumps(side))
         looks[source] = str(path)
         found.append(a)
     (Path(out_dir) / "assessments.json").write_text(json.dumps(
@@ -498,7 +544,8 @@ def sign_edit(edit, name: str, out_dir: str | Path, base: str | Path = ".") -> t
 # ---- before / after sheets -------------------------------------------------
 
 def grade_image(src: str | Path, out: str | Path, name: str | None, finish: bool = True, width: int = 540,
-                lut: str | Path | None = None, at: tuple[float, float] = (0.5, 0.45)) -> Path:
+                lut: str | Path | None = None, at: tuple[float, float] = (0.5, 0.45),
+                matte: str | Path | None = None) -> Path:
     """One still (or a video's first frame) through a look and its finish, scaled to `width`."""
     from .look import _lut_filter
     chain = [f"scale={width}:-2"]
@@ -510,7 +557,7 @@ def grade_image(src: str | Path, out: str | Path, name: str | None, finish: bool
             i = _info(str(src))
             size = (width, round(i.height * width / i.width / 2) * 2)
             chain[0] = f"scale={size[0]}:{size[1]}"
-            chain.append(finish_filter(name, *at, size=size, work=tempfile.mkdtemp()))
+            chain.append(finish_filter(name, *at, size=size, work=tempfile.mkdtemp(), matte=matte))
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-vf", ",".join(chain),
          "-q:v", "3", str(out)])
     return Path(out)
@@ -565,20 +612,21 @@ def sheet(stills: list[str], names: list[str], out: str | Path, width: int = 360
     for i, still in enumerate(stills):
         orig = read_frame(str(grade_image(still, work / f"{i}_orig.png", None, width=width)), 0)
         cells = [orig]
+        matte = still_matte(orig, work / f"{i}_matte.png")
         for name in names:
             sig = get(name)
             a = assess_pixels(orig, sig, still)
             lut = write(work / f"{i}_{name}.cube", sig, a.gains if even_out else (1, 1, 1),
                         a.stops if even_out else 0.0, a.strength if even_out else 1.0)
             cells.append(read_frame(str(grade_image(still, work / f"{i}_{name}.png", name, lut=lut,
-                                                    width=width, at=_still_subject(orig))), 0))
+                                                    width=width, at=_still_subject(orig), matte=matte)), 0))
         h = min(c.shape[0] for c in cells)
         rows.append(np.concatenate([c[:h] for c in cells], axis=1))
     head = np.concatenate([_label(t, width) for t in ["original"] + names], axis=1)
     return save_image(np.concatenate([head] + rows, axis=0), out)
 
 
-def trace(still: str | Path, name: str = "film", width: int = 360) -> list[dict]:
+def trace(still: str | Path, name: str = DEFAULT, width: int = 360) -> list[dict]:
     """The colour budget of a staged look on one still: how bright and how colourful the picture is
     after each stage, against the neutral rendering. The check that no stage piles colour on."""
     import tempfile
@@ -620,10 +668,11 @@ def trace(still: str | Path, name: str = "film", width: int = 360) -> list[dict]
     i = _info(str(still))
     size = (width, round(i.height * width / i.width / 2) * 2)
     at = _still_subject(orig)
+    matte = still_matte(orig, work / "matte.png")
     parts: tuple[str, ...] = ()
     for part in ("halation", "bloom", "relight", "aberration", "grain"):
         parts += (part,)
-        f = G.finish(g, *at, size=size, work=work, parts=parts)
+        f = G.finish(g, *at, size=size, work=work, parts=parts, matte=matte)
         if not f:
             continue
         out = work / f"{part}.png"

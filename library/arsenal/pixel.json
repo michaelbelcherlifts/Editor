@@ -4968,5 +4968,1478 @@
     "sfx": [],
     "style": "pixel",
     "about": "On a teaching point, cut away to the thing he's describing for a second or two, sound still his voice, then back. Needs the B-roll shot; changes his edit, so offer it."
+  },
+  {
+    "id": "px-scan",
+    "kind": "graphic",
+    "name": "Scan brackets with a readout",
+    "template": "pixel_scan",
+    "params": {
+      "readout": "FORM CHECK: 3 FIXES",
+      "x": 0.4,
+      "y": 0.48,
+      "w": 0.4,
+      "h": 0.3
+    },
+    "beats": [
+      "hook",
+      "value"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "blip",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "Corner brackets close in on the thing that matters (his hips, the bar path, the gear), a scan line sweeps, and the readout types in. Set x, y, w, h to the spot. Good frame-1 hook for a form-fix reel."
+  },
+  {
+    "id": "px-scan-gear",
+    "kind": "graphic",
+    "name": "Scan on a piece of kit",
+    "template": "pixel_scan",
+    "params": {
+      "readout": "WORTH IT? NO",
+      "x": 0.4,
+      "y": 0.55,
+      "w": 0.3,
+      "h": 0.22
+    },
+    "beats": [
+      "value",
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The same scan on gear or food with his verdict (WORTH IT? NO, 40 G PROTEIN). A review beat or a joke about overpriced kit."
+  },
+  {
+    "id": "px-tr-lift-bars",
+    "kind": "transition",
+    "name": "Bars slam into the lift",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "bars",
+      "duration": 0.6
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "lift",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Short stepped bars from both sides into the set itself, on the music hit. The lift then plays whole."
+  },
+  {
+    "id": "px-cap-payoff-box",
+    "kind": "caption",
+    "name": "Typed payoff line in the box",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two years for this one lift",
+      "kind": "typed",
+      "box": true,
+      "accent_words": [
+        "two",
+        "years"
+      ]
+    },
+    "beats": [
+      "payoff",
+      "emotion"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The payoff line typed on in the dark plate, the number in the accent colour. For a quieter payoff where the line matters more than a stamp."
+  },
+  {
+    "id": "px-pair-hook-scan",
+    "kind": "pairing",
+    "name": "Scan hook",
+    "how": [
+      "stylebrain effect-place px-scan --at {at} --frame1",
+      "stylebrain sfx-place tick --at {at}"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Frame 1 already shows the brackets on the problem and the readout (--frame1), while he says the hook line. The viewer sees what the reel fixes before he finishes the sentence."
+  },
+  {
+    "id": "px-pair-cta-unlock",
+    "kind": "pairing",
+    "name": "Unlock ask",
+    "how": [
+      "stylebrain effect-place px-toast-cta --at {at}",
+      "stylebrain reframe --from {at} --to {end} --zoom 1.25"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "The unlock toast at the top while he says the ask in the tightest frame. For posts the calendar marks for the coaching or program link."
+  },
+  {
+    "id": "px-name-entry",
+    "kind": "graphic",
+    "name": "Arcade name entry for a comment keyword",
+    "template": "pixel_name_entry",
+    "params": {
+      "word": "PROGRAM",
+      "prompt": "COMMENT"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.3
+      },
+      {
+        "tag": "coin",
+        "at": 2.3
+      }
+    ],
+    "style": "pixel",
+    "about": "COMMENT over blank slots, then each letter of the keyword rolls and locks in like an arcade high-score name. For 'comment PROGRAM and I'll send it'; the word is the one his auto-reply listens for."
+  },
+  {
+    "id": "px-tx-follow",
+    "kind": "text",
+    "name": "FOLLOW popping in",
+    "template": "text_fx",
+    "params": {
+      "text": "FOLLOW ▶",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.6
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "One word with an arrow for the follow ask, on the word as he says it. Series reels only; one ask per reel."
+  },
+  {
+    "id": "px-tx-again",
+    "kind": "text",
+    "name": "AGAIN? blinking at the end",
+    "template": "text_fx",
+    "params": {
+      "text": "AGAIN?",
+      "entry": "blink_in",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 90,
+      "y": 0.24,
+      "duration": 1.2
+    },
+    "beats": [
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "AGAIN? blinks on the last second, inviting the replay. Works when the reel is short (under 15 s) and has a detail worth a second look."
+  },
+  {
+    "id": "px-tr-low-drip",
+    "kind": "transition",
+    "name": "Slow drip into the low point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "drip",
+      "duration": 1.2
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "emotion",
+      "turn"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Columns fall in slowly over the cut into the bad news or the miss, the slowest transition in the house look. No sound on it."
+  },
+  {
+    "id": "px-pair-value-scan",
+    "kind": "pairing",
+    "name": "Scan, then the fix",
+    "how": [
+      "stylebrain effect-place px-scan --at {at}",
+      "stylebrain effect-place px-tx-value-step --at {end}"
+    ],
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The scan lands on the fault while he names it, then the point number slides in as he gives the fix ({end}). One scan per point."
+  },
+  {
+    "id": "px-cut-cta-hold",
+    "kind": "cut",
+    "name": "Slow the last second under the ask",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.4 (the last second slows while the ask graphic plays)"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The picture slows under the end card or keyword so the ask gets a beat to read without a freeze. Changes his edit: offer it."
+  },
+  {
+    "id": "px-warning",
+    "kind": "graphic",
+    "name": "Hazard banner hook",
+    "template": "pixel_warning",
+    "params": {
+      "line": "This will fix your deadlift.",
+      "word": "WARNING"
+    },
+    "beats": [
+      "hook",
+      "stakes"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A yellow-black hazard band with WARNING blinking three times and his hook line under it. Up on frame 1 (--frame1). His line; keep it a real claim, not clickbait he can't pay off."
+  },
+  {
+    "id": "px-warning-joke",
+    "kind": "graphic",
+    "name": "Hazard banner joke",
+    "template": "pixel_warning",
+    "params": {
+      "line": "Leg day in progress.",
+      "word": "CAUTION",
+      "stripe": "#f05838"
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The same banner as a joke label over a struggle (leg day, the last rep of a set, the Uber Eats bag)."
+  },
+  {
+    "id": "px-tr-joke-swirl",
+    "kind": "transition",
+    "name": "Fast swirl to the punchline",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "swirl",
+      "duration": 0.5
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A half-second swirl from the setup to the punchline, like a scene jump. Use one per reel at most."
+  },
+  {
+    "id": "px-cap-lift-tag",
+    "kind": "caption",
+    "name": "Lift numbers captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two twenty for a triple paused",
+      "kind": "tag",
+      "accent_words": [
+        "two",
+        "twenty",
+        "triple"
+      ]
+    },
+    "beats": [
+      "lift",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says the set before or during a lift: the weight and reps in type badges. Never over wordless lifting."
+  },
+  {
+    "id": "px-cut-lift-angle",
+    "kind": "cut",
+    "name": "Second angle on the last rep",
+    "how": [
+      "stylebrain broll SECOND_ANGLE --at {at} --duration 1.5 (the last rep from the other camera, synced; the rep still plays whole across both)"
+    ],
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Cut to the second camera for the last rep only, on the start of the rep, so the grind gets a new view. Needs two angles of the same set; run `stylebrain reps` on both."
+  },
+  {
+    "id": "px-mail",
+    "kind": "graphic",
+    "name": "New message ask",
+    "template": "pixel_mail",
+    "params": {
+      "line": "Comment PLAN and I'll send you the program.",
+      "sender": "MICHAEL"
+    },
+    "beats": [
+      "cta",
+      "next loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel envelope hops in with a NEW MESSAGE tag and his ask types into a box under it, as a letter from him. A softer call to action than a banner; one keyword, his wording."
+  },
+  {
+    "id": "px-mail-low",
+    "kind": "graphic",
+    "name": "Message from coach",
+    "template": "pixel_mail",
+    "params": {
+      "line": "Take a deload week.",
+      "sender": "COACH",
+      "palette": "sea"
+    },
+    "beats": [
+      "low point",
+      "emotion",
+      "turn"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The low point told as a message from his coach (or anyone real: set sender). Works as the turn too, when the message is what changes his plan. Use only a message he really got."
+  },
+  {
+    "id": "px-cap-cta-drop",
+    "kind": "caption",
+    "name": "Ask drops in word by word",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Save this for leg day",
+      "kind": "drop",
+      "accent_words": [
+        "save"
+      ]
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says the ask: each word drops in with a step bounce, the action word in the accent colour."
+  },
+  {
+    "id": "px-tr-cta-doors",
+    "kind": "transition",
+    "name": "Doors shut into the ask",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "doors",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "Two halves slide shut on the last story shot and open on the ask, so the ask reads as its own scene. Place with --hit."
+  },
+  {
+    "id": "px-cap-low-cursor",
+    "kind": "caption",
+    "name": "Low point, a few words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Three misses in a row",
+      "kind": "cursor",
+      "max_words": 3,
+      "size": 60
+    },
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says what went wrong: a blinking cursor types three words at a time, quiet and slow. No sound effect on a low point."
+  },
+  {
+    "id": "px-cut-stakes-walkup",
+    "kind": "cut",
+    "name": "Slow the walk to the bar",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.6 (the walk-up before the attempt slows; stop before the first rep starts)"
+    ],
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The walk to the bar slows a little before a heavy attempt so the stakes sink in; the lift itself plays at real speed. Changes his edit: offer it."
+  },
+  {
+    "id": "px-loading",
+    "kind": "graphic",
+    "name": "Loading bar before the lift",
+    "template": "pixel_loading",
+    "params": {
+      "label": "Loading 500 lb deadlift",
+      "done": "READY"
+    },
+    "beats": [
+      "hook",
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "coin",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A segmented bar fills in uneven game-like steps while he sets up, then READY blinks as the first rep starts. Set fill to the walk-up length; never cover the bar path."
+  },
+  {
+    "id": "px-tx-lift-name",
+    "kind": "text",
+    "name": "Lift name pops in",
+    "template": "text_fx",
+    "params": {
+      "text": "DEADLIFT",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 90,
+      "y": 0.2,
+      "duration": 1.6
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The lift's name pops in over the set-up, upper left, gone before the first rep. Weight and reps go in a caption tag instead."
+  },
+  {
+    "id": "px-tr-lift-checker",
+    "kind": "transition",
+    "name": "Checker into the next set",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "checker",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "lift",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A fast checkerboard between two sets of a montage, cut in the middle with --hit. Between sets only, never inside a rep."
+  },
+  {
+    "id": "px-cap-hook-cursor",
+    "kind": "caption",
+    "name": "Hook typed three words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Nobody tells you this about the squat",
+      "kind": "cursor",
+      "max_words": 3,
+      "accent_words": [
+        "nobody"
+      ]
+    },
+    "beats": [
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His spoken hook typed behind a blinking cursor, three words at a time, from frame 1. Quieter than the drop captions for a calm opener."
+  },
+  {
+    "id": "px-cap-value-tag",
+    "kind": "caption",
+    "name": "Teaching captions with cue badges",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Brace first then breathe into your belt",
+      "kind": "tag",
+      "accent_words": [
+        "brace",
+        "belt"
+      ]
+    },
+    "beats": [
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he explains a cue: the key words sit in badges so the cue is the thing a viewer reads and saves."
+  },
+  {
+    "id": "px-tr-value-drip",
+    "kind": "transition",
+    "name": "Drip into the next teaching point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "drip",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Columns drip down and away between two teaching points when the place changes. No sound, so his voice carries; a straight cut stays the default."
+  },
+  {
+    "id": "px-cut-hook-punch",
+    "kind": "cut",
+    "name": "Punch in on the hook line",
+    "how": [
+      "stylebrain reframe --from 0 --to {at} --zoom 1.15 (closer framing while he says the hook; back to normal on the next line)"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The first line is framed closer than the rest so frame 1 is his face, then it widens as the story starts. Changes his edit: offer it."
+  },
+  {
+    "id": "px-chest",
+    "kind": "graphic",
+    "name": "Treasure chest payoff",
+    "template": "pixel_chest",
+    "params": {
+      "item": "600 lb squat",
+      "title": "YOU GOT"
+    },
+    "beats": [
+      "payoff",
+      "number"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "fanfare",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "A chest shakes, flips open with sparkles and the number he hit rises out of it. Place it on the lockout or just after, never over the rep itself. His real number only."
+  },
+  {
+    "id": "px-chest-cta",
+    "kind": "graphic",
+    "name": "Chest with the free thing",
+    "template": "pixel_chest",
+    "params": {
+      "item": "Comment PLAN",
+      "title": "FREE PROGRAM",
+      "palette": "leaf"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "The call to action as loot: the chest opens on what he gives away and the keyword. Only when there is a real free thing to send."
+  },
+  {
+    "id": "px-cap-payoff-drop",
+    "kind": "caption",
+    "name": "Payoff words slam in",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Six hundred. Finally.",
+      "kind": "drop",
+      "max_words": 2,
+      "size": 96,
+      "accent_words": [
+        "six",
+        "hundred"
+      ]
+    },
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The words he says after the lift dropping in two at a time, big, the number in the accent colour. After lockout, never over the rep."
+  },
+  {
+    "id": "px-tr-payoff-ball",
+    "kind": "transition",
+    "name": "Ball spin into the result",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "ball",
+      "duration": 0.8
+    },
+    "cut_at": 0.4,
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      },
+      {
+        "tag": "hit8",
+        "at": 0.4
+      }
+    ],
+    "style": "pixel",
+    "about": "Our ball sprite spins up to cover the cut from the lift to his reaction or the result screen. Once per reel, at the payoff; place with --hit."
+  },
+  {
+    "id": "px-tx-cta-save",
+    "kind": "text",
+    "name": "SAVE popping in",
+    "template": "text_fx",
+    "params": {
+      "text": "SAVE ▶",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.6
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "One word for the save ask on teaching reels, on the word as he says it. Teaching reels get saved most, so this is the ask to use there; one ask per reel."
+  },
+  {
+    "id": "px-tr-low-fade",
+    "kind": "transition",
+    "name": "Slow fade into the low point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "fade",
+      "duration": 1.0,
+      "palette": "night"
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A one-second stepped fade to dark into the bad day or the miss, so the mood drops with the picture. No sound."
+  },
+  {
+    "id": "px-thought",
+    "kind": "graphic",
+    "name": "Thought bubble (what he's really thinking)",
+    "template": "pixel_thought",
+    "params": {
+      "line": "Just one more set..."
+    },
+    "beats": [
+      "joke",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Three dots step up from his head and a rounded box types what he is really thinking, against what he says or does. Set x, y near his head. His own line."
+  },
+  {
+    "id": "px-tx-joke-shake",
+    "kind": "text",
+    "name": "Deadpan word shakes in",
+    "template": "text_fx",
+    "params": {
+      "text": "BRO.",
+      "entry": "shake",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 110,
+      "y": 0.24,
+      "duration": 1.2
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.05
+      }
+    ],
+    "style": "pixel",
+    "about": "One deadpan word (BRO., WHY., NOPE.) shakes in on the reaction shot and is gone in a second. Use his word for the moment, once per reel."
+  },
+  {
+    "id": "px-tx-joke-blink",
+    "kind": "text",
+    "name": "Punchline label blinks in",
+    "template": "text_fx",
+    "params": {
+      "text": "(he did not)",
+      "entry": "blink_in",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 64,
+      "y": 0.7,
+      "duration": 1.6
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A quiet narrator-style aside in brackets that blinks in after the setup line, like a game's small print. No sound; the silence is the joke."
+  },
+  {
+    "id": "px-tr-joke-flash",
+    "kind": "transition",
+    "name": "Quick flash to the punchline",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "flashes",
+      "duration": 0.5
+    },
+    "cut_at": 0.25,
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.25
+      }
+    ],
+    "style": "pixel",
+    "about": "A half-second triple flash that cuts from the setup to the reveal. Shorter than the encounter flash so it reads as a beat, not a scene."
+  },
+  {
+    "id": "px-tr-hook-bars",
+    "kind": "transition",
+    "name": "Bars from the cold open into the story",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "bars",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "After a cold-open payoff shot, fast bars close and open on the start of the story. Place with --hit on the cut, within the first 2 s."
+  },
+  {
+    "id": "px-cut-value-slow",
+    "kind": "cut",
+    "name": "Slow the rep that shows the cue",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.5 (the rep that shows the cue plays at half speed, whole)"
+    ],
+    "beats": [
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The one rep that shows the fix runs at half speed so the cue is visible, with the scan or a label on top. The rep plays whole. Changes his edit: offer it."
+  },
+  {
+    "id": "px-tiers",
+    "kind": "graphic",
+    "name": "Tier list ranking",
+    "template": "pixel_tiers",
+    "params": {
+      "title": "Ranking squat accessories",
+      "picks": [
+        [
+          "B",
+          "Lunges"
+        ],
+        [
+          "S",
+          "Pause squat"
+        ],
+        [
+          "C",
+          "Leg ext"
+        ],
+        [
+          "A",
+          "Belt squat"
+        ]
+      ]
+    },
+    "beats": [
+      "value",
+      "list",
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "A tier list that fills as he ranks: each pick drops into its row on the word. Rankings and comparisons are among the biggest teaching Shorts in his niche. Set step to his pace; a word or two per pick."
+  },
+  {
+    "id": "px-tiers-joke",
+    "kind": "graphic",
+    "name": "Tier list of excuses",
+    "template": "pixel_tiers",
+    "params": {
+      "title": "Ranking excuses to skip legs",
+      "tiers": "SABF",
+      "picks": [
+        [
+          "S",
+          "It's raining"
+        ],
+        [
+          "F",
+          "I'm tired"
+        ],
+        [
+          "A",
+          "Shoes"
+        ]
+      ],
+      "palette": "night"
+    },
+    "beats": [
+      "joke",
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "The same tier list played for a laugh: his ranking of excuses or gym habits. Put the joke in the order (the worst excuse in S)."
+  },
+  {
+    "id": "px-pair-hook-tiers",
+    "kind": "pairing",
+    "name": "Ranking hook",
+    "how": [
+      "stylebrain effect-place px-cap-hook-drop --at {at} --frame1 (his line: 'Ranking every ... from worst to best')",
+      "stylebrain effect-place px-tiers --at {end} (the list fills as he ranks)"
+    ],
+    "beats": [
+      "hook",
+      "value"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "He says what he is ranking on frame 1, then the empty tier list is up by the end of the line so the viewer stays to see where each one lands."
+  },
+  {
+    "id": "px-pair-value-save",
+    "kind": "pairing",
+    "name": "Ranking, then the save ask",
+    "how": [
+      "stylebrain effect-place px-tiers --at {at}",
+      "stylebrain effect-place px-tx-cta-save --at {end}"
+    ],
+    "beats": [
+      "value",
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A finished tier list is the thing people save; ask for the save once the last pick lands."
+  },
+  {
+    "id": "px-cap-low-box",
+    "kind": "caption",
+    "name": "Low point in a plain box",
+    "template": "pixel_captions",
+    "params": {
+      "text": "I didn't hit a single PR today",
+      "kind": "typed",
+      "box": true,
+      "max_words": 4,
+      "palette": "night"
+    },
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His low-point line typed slowly in a dark box, four words at a time. No accent colour and no sound."
+  },
+  {
+    "id": "px-cut-low-linger",
+    "kind": "cut",
+    "name": "Let the miss linger",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.75 (the quiet shot after the miss or bad news runs a little slower)"
+    ],
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "After a miss, the shot of him sitting or walking off plays a touch slower so the low point lands before the turn. Never on the rep itself. Changes his edit: offer it."
+  },
+  {
+    "id": "px-lights",
+    "kind": "graphic",
+    "name": "Three white lights",
+    "template": "pixel_lights",
+    "params": {
+      "lights": "WWW"
+    },
+    "beats": [
+      "payoff",
+      "lift",
+      "number"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      },
+      {
+        "tag": "blip",
+        "at": 0.6
+      },
+      {
+        "tag": "blip",
+        "at": 0.9
+      },
+      {
+        "tag": "fanfare",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "Meet judging lights as pixel lamps switching on one by one after lockout, then GOOD LIFT steps in. Only for a lift that was judged (or he judges honestly himself); his meet footage is the best place."
+  },
+  {
+    "id": "px-lights-miss",
+    "kind": "graphic",
+    "name": "Red lights on a miss",
+    "template": "pixel_lights",
+    "params": {
+      "lights": "WRR",
+      "palette": "night"
+    },
+    "beats": [
+      "emotion",
+      "turn",
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      },
+      {
+        "tag": "miss",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "The same lights on a failed or turned-down lift: one white, two red, NO LIFT. The low point of a meet story; let it sit, then cut to the turn."
+  },
+  {
+    "id": "px-tr-lift-shrink",
+    "kind": "transition",
+    "name": "Close in on the attempt",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "shrink",
+      "duration": 0.5
+    },
+    "cut_at": 0.25,
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The black closes in from the edges in steps from the walk-up and opens on the set-up for the attempt. Before the lift, never inside it; place with --hit."
+  },
+  {
+    "id": "px-tx-lift-depth",
+    "kind": "text",
+    "name": "Depth call",
+    "template": "text_fx",
+    "params": {
+      "text": "GOOD DEPTH",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 70,
+      "y": 0.22,
+      "duration": 1.2
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.05
+      }
+    ],
+    "style": "pixel",
+    "about": "A short call on the bottom of a squat when he hits depth. Upper left, gone in a second; only where depth is clearly visible."
+  },
+  {
+    "id": "px-cap-lift-cursor",
+    "kind": "caption",
+    "name": "What he says under the bar",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Last rep here we go",
+      "kind": "cursor",
+      "max_words": 2,
+      "size": 70
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His words right before or between reps, two at a time behind the cursor. Only real speech; never over wordless lifting."
+  },
+  {
+    "id": "px-odds",
+    "kind": "graphic",
+    "name": "Odds roll",
+    "template": "pixel_odds",
+    "params": {
+      "label": "Odds of a 600 squat",
+      "value": 34
+    },
+    "beats": [
+      "stakes",
+      "hook",
+      "number"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "thud",
+        "at": 1.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The percent rolls like a slot reel and lands on his honest guess, the bar filling red, yellow or green. Low odds make the stakes; pay it off with the lights or the chest."
+  },
+  {
+    "id": "px-tx-stakes-last",
+    "kind": "text",
+    "name": "One attempt left",
+    "template": "text_fx",
+    "params": {
+      "text": "LAST ATTEMPT",
+      "entry": "step_slide",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 72,
+      "y": 0.22,
+      "duration": 1.8
+    },
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Two words that slide in over the walk-up when it is his last chance (third attempt, last set). Only when true."
+  },
+  {
+    "id": "px-cap-stakes-tag",
+    "kind": "caption",
+    "name": "Stakes said out loud",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two misses so far so this is it",
+      "kind": "tag",
+      "accent_words": [
+        "two",
+        "misses"
+      ]
+    },
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says what is on the line: the facts (misses, weight, what it means) in badges."
+  },
+  {
+    "id": "px-pair-stakes-odds",
+    "kind": "pairing",
+    "name": "Odds, then the verdict",
+    "how": [
+      "stylebrain effect-place px-odds --at {at} (before the attempt)",
+      "stylebrain effect-place px-lights --at {end} (after lockout; px-lights-miss on a miss)"
+    ],
+    "beats": [
+      "stakes",
+      "payoff"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Set the odds before the lift and answer them with the judging lights after it, so the reel opens a question and closes it."
+  },
+  {
+    "id": "px-cap-cta-cursor",
+    "kind": "caption",
+    "name": "The follow ask, a few words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Follow if you want to see the meet",
+      "kind": "cursor",
+      "max_words": 3,
+      "accent_words": [
+        "follow"
+      ]
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His follow ask typed behind the cursor, three words at a time, with the reason (what comes next) in the same line."
+  },
+  {
+    "id": "px-tr-cta-grid",
+    "kind": "transition",
+    "name": "Grid into the ask",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "grid",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "Squares fill in a spiral from the last story shot and clear on him asking. Place with --hit; one transition into the ask at most."
+  },
+  {
+    "id": "px-volume",
+    "kind": "graphic",
+    "name": "Pixel volume meter that builds with the song",
+    "template": "pixel_volume",
+    "params": {
+      "mode": "build",
+      "duration": 3.5
+    },
+    "beats": [
+      "hook",
+      "stakes",
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The volume edit in pixels: a pixel box of blocks lighting green, yellow, then red as the song builds, a pixel speaker whose waves grow above it. Hold over the build, cut on the drop. Any palette, e.g. --set palette=#rrggbb/dark. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+  },
+  {
+    "id": "px-volume-follow",
+    "kind": "graphic",
+    "name": "Pixel VU meter on the beat",
+    "template": "pixel_volume",
+    "params": {
+      "mode": "follow",
+      "react": 0.0,
+      "low": 0.15,
+      "segments": 8,
+      "label": "VOL",
+      "duration": 3.0
+    },
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Eight blocks bouncing with the song's loudness under VOL, like an old stereo meter in pixels. Under a lift or a payoff set to music. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
   }
 ]

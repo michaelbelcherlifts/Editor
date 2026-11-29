@@ -1,0 +1,234 @@
+[
+ {
+  "id": "gx-meet-lights",
+  "kind": "graphic",
+  "name": "Meet lights (clean)",
+  "template": "meet_lights",
+  "params": {
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "label": "GOOD LIFT",
+   "size": 110
+  },
+  "beats": [
+   "payoff",
+   "lift",
+   "number"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.3
+   }
+  ],
+  "about": "Three judging lights in a clean, real-meet look for videos that aren't in the pixel style. After lockout only, on a lift that was judged.",
+  "looks": [
+   "cinematic",
+   "editorial",
+   "clean-teaching"
+  ]
+ },
+ {
+  "id": "gx-weight-tag",
+  "kind": "graphic",
+  "name": "Weight tag in the video's colour",
+  "template": "weight_tag",
+  "params": {
+   "lbs": 600,
+   "colour": "#36c5d8"
+  },
+  "beats": [
+   "lift",
+   "number",
+   "stakes"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "The weight in pounds and kilos, top of frame. Set colour to the video's own accent (`stylebrain arsenal-tint gx-weight-tag --from CLIP --at T` gives it, or pass --set colour=#hex).",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
+ },
+ {
+  "id": "gx-checklist",
+  "kind": "graphic",
+  "name": "Teaching checklist (sage)",
+  "template": "checklist",
+  "params": {
+   "items": [
+    "Brace",
+    "Bar over mid-foot",
+    "Push the floor"
+   ],
+   "title": "SQUAT SETUP",
+   "accent": "#9bd17a"
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "Cues tick off one by one as he says them, in a soft green instead of the usual bright one. Keeps clear of the captions.",
+  "looks": [
+   "clean-teaching"
+  ]
+ },
+ {
+  "id": "gx-rep-counter",
+  "kind": "graphic",
+  "name": "Rep counter (coral)",
+  "template": "counter",
+  "params": {
+   "label": "REP",
+   "value": 5,
+   "accent": "#ff7a59"
+  },
+  "beats": [
+   "lift",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "A rep count upper right that ticks on each rep (give ticks from `stylebrain reps`). Coral accent; change it to match the video.",
+  "looks": [
+   "neon-night",
+   "clean-teaching"
+  ]
+ },
+ {
+  "id": "gx-teach-label",
+  "kind": "graphic",
+  "name": "Save label (lower third)",
+  "template": "lower_third",
+  "params": {
+   "name": "SAVE THIS",
+   "title": "for your next squat day",
+   "accent": "#7fb3ff",
+   "y": 0.6
+  },
+  "beats": [
+   "cta",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A simple two-line label for the save ask on a teaching reel. Set accent to the video's colour."
+ },
+ {
+  "id": "gx-ed-checklist",
+  "kind": "graphic",
+  "name": "Mono checklist (black and white)",
+  "template": "checklist",
+  "params": {
+   "items": [
+    "Brace",
+    "Bar over mid-foot",
+    "Push the floor"
+   ],
+   "title": "SETUP",
+   "accent": "#ffffff",
+   "fail": "#ff4d4d"
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "The checklist in pure white ticks, for black-and-white editorial edits."
+ },
+ {
+  "id": "gx-volume-build",
+  "kind": "graphic",
+  "name": "Phone volume slider that builds with the song",
+  "template": "volume_slider",
+  "params": {
+   "kind": "capsule",
+   "mode": "build",
+   "duration": 3.5
+  },
+  "beats": [
+   "hook",
+   "stakes",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night",
+   "field-report"
+  ],
+  "about": "From the iPhone edit Michael sent (29 Nov): a tall rounded phone volume bar beside him, its white fill climbing toward full as the song builds and jumping on each hit. Hold it over the 2 to 4 s before the drop, then cut to the action on the drop. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+ },
+ {
+  "id": "gx-volume-follow",
+  "kind": "graphic",
+  "name": "Volume slider that follows the beat",
+  "template": "volume_slider",
+  "params": {
+   "kind": "capsule",
+   "mode": "follow",
+   "react": 0.0,
+   "low": 0.2,
+   "duration": 3.0
+  },
+  "beats": [
+   "lift",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The same bar reading the song's loudness straight, rising and falling with every hit like a meter. Under a lift set to music. Tint it to the video with arsenal-tint (accent). Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+ },
+ {
+  "id": "gx-volume-hud",
+  "kind": "graphic",
+  "name": "Volume pill turned up at the top-left",
+  "template": "volume_slider",
+  "params": {
+   "kind": "hud",
+   "mode": "build",
+   "duration": 2.5
+  },
+  "beats": [
+   "hook",
+   "joke",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ],
+  "about": "The slim pill the phone shows when the side button is pressed, sliding in at the top-left and filling up: 'turn this up' before the song kicks in, or as a joke beat. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+ }
+]
