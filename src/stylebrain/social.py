@@ -572,7 +572,10 @@ def contact(paths: list[str], out: str | Path, width: int = 270) -> Path:
     cmd = ["ffmpeg", "-v", "error", "-y"]
     for p in paths:
         cmd += ["-i", p]
-    scaled = "".join(f"[{n}:v]scale={width}:-2,pad={width + 12}:ih:6:0:black[v{n}];" for n in range(len(paths)))
+    # pictures of different shapes: each fitted into one box of the same size, so the row lines up
+    box_h = int(width * 16 / 9) // 2 * 2
+    scaled = "".join(f"[{n}:v]scale={width}:{box_h}:force_original_aspect_ratio=decrease,"
+                     f"pad={width + 12}:{box_h}:(ow-iw)/2:(oh-ih)/2:black[v{n}];" for n in range(len(paths)))
     graph = scaled + "".join(f"[v{n}]" for n in range(len(paths))) + f"hstack=inputs={len(paths)}[o]" \
         if len(paths) > 1 else f"[0:v]scale={width}:-2[o]"
     run(cmd + ["-filter_complex", graph, "-map", "[o]", "-frames:v", "1", "-q:v", "3", str(out)])

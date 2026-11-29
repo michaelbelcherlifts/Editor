@@ -810,15 +810,59 @@ def cmd_behind(args) -> None:
     print(f"wrote {out}: the text layer sits behind the person. Lay it over the main track with `broll`.")
 
 
+def _creature_picks(photo: str, mask_path: str | None, count: int) -> list[dict]:
+    """The real creatures whose colour suits this photo best (compose.rank_creatures)."""
+    import cv2
+    import numpy as np
+    from . import compose
+    rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    if mask_path:
+        mask = cv2.resize(cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE), rgb.shape[1::-1]).astype(np.float32) / 255
+    else:
+        from .people import person_matte_raw
+        mask = person_matte_raw(rgb)
+    return compose.rank_creatures(rgb, mask, compose.creature_colours(), count)
+
+
+def cmd_summon_pick(args) -> None:
+    picks = _creature_picks(args.photo, args.mask, args.count)
+    for i, r in enumerate(picks, 1):
+        print(f"{i}. {r['name']} ({r['colour']}, {r['height_m']:g} m): {r['why']} (score {r['score']:.2f})")
+    print("Use one with `summon PHOTO dex:NAME`, or `summon PHOTO auto` for the top pick.")
+
+
 def cmd_summon(args) -> None:
     from . import summon
-    chars = args.character
-    many = len(chars) > 1 or args.options > 1
+    chars = list(args.character)
+    if any(c == "auto" or c.startswith("auto:") for c in chars):
+        n = max([int(c.split(":")[1]) for c in chars if c.startswith("auto:")] or [1])
+        picks = _creature_picks(args.photo, args.mask, max(n, 12) if args.together else n)
+        if args.together:
+            # a group reads like a person with a pet: one big one behind and the rest small (at his feet or on
+            # his shoulder), not several giants fighting for the frame
+            big = [r for r in picks if r["height_m"] >= 1.5][:1]
+            small = [r for r in picks if r["height_m"] <= 0.9][:max(n - 1, 1)]
+            picks = (big + small)[:max(n, 2)]
+        else:
+            picks = picks[:n]
+        print("picked by colour: " + "; ".join(f"{r['name']} ({r['why']})" for r in picks))
+        chars = [c for c in chars if not (c == "auto" or c.startswith("auto:"))] + [f"dex:{r['name']}" for r in picks]
     kw = dict(mask_path=args.mask, height=args.height, side=args.side, lift=args.lift, offset=args.offset,
               detail=args.detail, pixel=args.pixel, colours=args.colours, raw=args.raw, glow=args.glow,
               glow_amount=args.glow_amount, background=args.background, block=args.block, sparks=args.sparks,
               flip=True if args.flip else None, seed=args.seed, mode=args.place, pose=args.pose,
-              my_height=args.my_height)
+              my_height=args.my_height, stage=args.stage)
+    if args.together:
+        if len(chars) < 2:
+            raise EditError("--together needs two or more characters")
+        kw.pop("mode")
+        kw.pop("pose")
+        stage = kw.pop("stage")
+        rs = summon.summon_group(args.photo, chars, args.out, stage=stage if stage != "none" else "pop", **kw)
+        print(f"wrote {rs[-1]['out']}: " + "; ".join(f"{r['pose']} {r['mode']} you on the {r['side']}" for r in rs))
+        print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
+        return
+    many = len(chars) > 1 or args.options > 1
     results = []
     for c in chars:
         if args.options > 1:
@@ -2677,7 +2721,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--block", type=int, help="pixel size of a drawn or pixelated background"),
         A("--options", type=int, default=1, help="write this many different takes (pose, side, mirror) to pick from"),
         A("--sparks", type=int, default=22), A("--flip", action="store_true", help="mirror the character"),
-        A("--seed", type=int, default=5))
+        A("--seed", type=int, default=5),
+        A("--stage", default="none", choices=["none", "pop", "dusk", "tint"],
+          help="calm the room so you and it lead: pop (darker edges, less colour), dusk (darker), tint (toward its opposite colour)"),
+        A("--together", action="store_true", help="all the characters in one picture, composed as a group"))
+    add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
+        A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),
