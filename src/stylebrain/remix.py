@@ -313,7 +313,49 @@ def generate(m: dict, words_json: str | Path, intent: str = "viral", songs: list
     return cands
 
 
-def singles(m: dict, words_json: str | Path, base: dict, taken: set[str], given: list[str] | None = None) -> list[dict]:
+LIFT_WORDS = {"bench": "bench", "squat": "squat", "deadlift": "deadlift", "rdl": "deadlift", "rdls": "deadlift"}
+
+
+def topic_lift(m: dict) -> str | None:
+    """The lift the video talks about most (bench, squat or deadlift), from his words."""
+    counts: dict[str, int] = {}
+    for ln in m.get("lines") or []:
+        for w in re.findall(r"[a-z]+", ln["text"].lower()):
+            if w in LIFT_WORDS:
+                counts[LIFT_WORDS[w]] = counts.get(LIFT_WORDS[w], 0) + 1
+    return max(counts, key=counts.get) if counts else None
+
+
+def cutaway(m: dict, words: list, c: dict, footage: list[dict], share: float = 0.3) -> dict | None:
+    """A whole rep from another shoot laid over a talking stretch (picture only, his voice goes on): where he
+    names the lift after the hook, else about 40% in. Never over a lift or an inset, never past `share` of
+    the video, never in the first 3 s."""
+    if not footage:
+        return None
+    rep = footage[int(hashlib.sha1(c["id"].encode()).hexdigest(), 16) % len(footage)]
+    dur = round(rep["to"] - rep["from"], 3)
+    if dur > share * c["length"]:
+        return None
+    tw = timeline_words(c, words)
+    names = [w.start for w in tw if re.sub(r"\W", "", w.text.lower()) in LIFT_WORDS and w.start > 3.0]
+    candidates = names + [round(0.4 * c["length"], 2)]
+    for at in candidates:
+        if at + dur > c["length"] - 1.0:
+            continue
+        src = sv.timeline_to_source(c["pieces"], at)
+        src_end = sv.timeline_to_source(c["pieces"], at + dur)
+        if src is None or src_end is None:
+            continue
+        clash = any((s.get("lift") or {}).get("likely") and s["start"] < src_end and src < s["end"] for s in m["shots"])
+        clash = clash or any(i["start"] < src_end and src < i["end"] for i in m.get("insets") or [])
+        if not clash:
+            return {"at": round(at, 3), "dur": dur, "file": rep["file"], "from": rep["from"], "to": rep["to"],
+                    "lift": rep.get("lift")}
+    return None
+
+
+def singles(m: dict, words_json: str | Path, base: dict, taken: set[str], given: list[str] | None = None,
+            footage: list[dict] | None = None) -> list[dict]:
     """Children of one bundle that change one thing each: the hook line only, the opening only."""
     from . import intent as it
     target = tuple(it.get(base["intent"])["edit"]["seconds"])
@@ -328,6 +370,15 @@ def singles(m: dict, words_json: str | Path, base: dict, taken: set[str], given:
         c["hook"]["line"] = alt_hook
         c.pop("score", None)
         out.append(c)
+    if footage:
+        c = copy.deepcopy(base)
+        cut = cutaway(m, words, c, footage)
+        if cut:
+            c.update(id=f"{base['id']}-broll", kind="single", parent=base["id"], changed=["broll"])
+            c["broll"] = [cut]
+            c["labels"] = [lb for lb in c["labels"] if not cut["at"] - 0.5 < lb["at"] < cut["at"] + cut["dur"] + 0.3]
+            c.pop("score", None)
+            out.append(c)
     alt_open = next((o for o in openings(m, us) if abs(o["in"] - base["opening"]["in"]) > 0.3), None)
     if alt_open:
         c = candidate(m, words, us, alt_open, base["mode"], base["look"], base["intent"], target, base["song"],
@@ -494,7 +545,7 @@ def pick(cands: list[dict], n: int = 5) -> list[dict]:
     if not bundles:
         return []
     chosen = [bundles[0]]
-    chosen += [c for c in ok if c.get("parent") == bundles[0]["id"]][: min(2, n - 1)]
+    chosen += [c for c in ok if c.get("parent") == bundles[0]["id"]][: min(3, n - 2)]
     for c in bundles[1:]:
         if len(chosen) >= n:
             break
@@ -527,6 +578,9 @@ def steps(c: dict, source: str, out: str) -> list[list[str]]:
     for f in c["framing"]:
         cmds.append(["reframe", "--from", f"{f['from']:.3f}", "--to", f"{f['to']:.3f}", "--zoom", str(f["zoom"]),
                      "--x", str(f["x"]), "--y", str(f["y"]), "--no-preview"])
+    for k, br in enumerate(c.get("broll") or []):
+        cmds.append(["broll", br["file"], "--from", f"{br['from']:.3f}", "--to", f"{br['to']:.3f}",
+                     "--at", f"{br['at']:.3f}", "--name", f"broll{k}"])
     sign, label = c["look"]["sign"], c["look"]["label"]
     for k, g in enumerate(c.get("graphics", [])):
         if g["kind"] == "sign":
@@ -632,7 +686,7 @@ def render(c: dict, source: str, out: str, project: str, map_path: str | None, w
 
 def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_path: str | None = None,
         intent: str = "viral", songs: list[str] | None = None, hooks: list[dict] | None = None, n: int = 5,
-        plan_only: bool = False, base: str | Path = ".", log=print) -> dict:
+        plan_only: bool = False, base: str | Path = ".", log=print, footage_index: str | None = None) -> dict:
     """The whole engine on one video: map, plan, place, gate, score, pick, render. Returns the set."""
     from . import videomap
     name = name or Path(video).stem
@@ -659,7 +713,12 @@ def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_
     ok = sorted((c for c in cands if not c.get("gates")), key=lambda c: -c["score"]["lens_total"])
     if ok:
         given = [h["line"] for h in hooks or []]
-        for c in singles(m, words_json, ok[0], {x["hook"]["line"] for x in cands if x["id"] == ok[0]["id"]}, given):
+        pool = None
+        if footage_index and Path(footage_index).exists():
+            from .clipindex import whole_reps
+            pool = whole_reps(json.loads(Path(footage_index).read_text()), topic_lift(m))
+        for c in singles(m, words_json, ok[0], {x["hook"]["line"] for x in cands if x["id"] == ok[0]["id"]}, given,
+                         pool):
             place_graphics(m, c)
             c["gates"] = gates(m, c, target)
             if not c["gates"]:

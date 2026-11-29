@@ -75,3 +75,23 @@ def test_the_pick_keeps_the_best_bundle_and_its_single_changes():
           cand("b3", "bundle", 50, open_in=3, hook="W")]
     picked = [c["id"] for c in remix.pick(cs, 4)]
     assert picked[0] == "b2" and "b2-hook" in picked and "b2-open" in picked and len(picked) == 4
+
+
+def test_a_cutaway_is_a_whole_rep_from_another_shoot_over_talk_not_a_lift():
+    from stylebrain.clipindex import whole_reps
+    rows = [{"file": "C0040.MP4", "duration": 60.0, "lift": "bench", "sure": True,
+             "reps": [{"start": 10.0, "end": 11.5}, {"start": 20.0, "end": 26.0}]},
+            {"file": "C0042.MP4", "duration": 40.0, "lift": "squat", "sure": True, "reps": [{"start": 5.0, "end": 6.5}]},
+            {"file": "C0099.MP4", "duration": 30.0, "lift": "bench", "sure": False, "reps": [{"start": 2.0, "end": 3.0}]}]
+    pool = whole_reps(rows, "bench")
+    assert pool == [{"file": "C0040.MP4", "from": 9.8, "to": 11.7, "lift": "bench"}]   # the 6 s grind is too long
+    m = _map()
+    m["lines"][3]["text"] = "Bench 3 sets of 5 every Monday."
+    assert remix.topic_lift(m) == "bench"
+    words = [(9.6, 9.9, "Bench", "bench"), (10.0, 10.3, "3", "3")]
+    c = {"id": "b1", "pieces": [[0.0, 20.0]], "length": 20.0}
+    cut = remix.cutaway(m, words, c, pool)
+    assert cut and cut["at"] == 9.6 and cut["file"] == "C0040.MP4" and cut["dur"] == 1.9
+    c2 = {"id": "b1", "pieces": [[6.0, 9.0], [9.0, 20.0]], "length": 14.0}
+    cut2 = remix.cutaway(m, [(6.5, 6.8, "bench", "bench")], c2, pool)
+    assert cut2 is None or not (cut2["at"] < 3.0)      # never on the lift shot or in the first 3 s

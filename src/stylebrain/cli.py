@@ -590,6 +590,12 @@ def _rep_problems(edit: EditList) -> list[str]:
     return problems
 
 
+def cmd_clip_index(args) -> None:
+    from . import clipindex
+    rows = clipindex.index(args.folder, args.out, args.only)
+    print(f"{len(rows)} clips in {args.out}; {len(clipindex.whole_reps(rows))} whole reps the engine can use")
+
+
 def cmd_remix(args) -> None:
     from . import remix
     songs = sorted(str(p) for p in Path(args.songs).glob("*.mp3")) if args.songs else []
@@ -598,7 +604,7 @@ def cmd_remix(args) -> None:
         raw = json.loads(Path(args.hooks).read_text())
         hooks = [h if isinstance(h, dict) else {"line": h} for h in raw]
     res = remix.run(args.video, args.words, args.out, args.name, args.map, args.intent, songs, hooks, args.versions,
-                    args.plan_only)
+                    args.plan_only, footage_index=args.footage)
     print(remix.summary(res))
 
 
@@ -3252,7 +3258,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--intent", default="viral", help="the lens the versions are judged by (`stylebrain intents`)"),
         A("--songs", help="a folder of songs the short versions may use"),
         A("--hooks", help="a JSON list of hook lines in his words ({line, type, draft}) to use before the engine's own"),
+        A("--footage", help="a clip index of his other shoots (`clip-index`), for cutaways of whole reps"),
         A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"))
+    add("clip-index", cmd_clip_index, "read the clips of his other shoots (lift, whole reps, colours) for the remix engine",
+        A("folder"), A("--out", default="library/footage-index.json"), A("--only", nargs="*", help="only these file names"))
     add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
         "colours and spoken lines (the remix engine's first stage)",
         A("video"), A("--words", help="word timings of the video (the transcribe output), for captions and lines"),
