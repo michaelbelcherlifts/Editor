@@ -342,3 +342,31 @@ def muffle(src: str, out: str, start: float = 0.0, end: float | None = None, cut
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def horror(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.8,
+           flicker: float = 0.5, ease: float = 0.3) -> str:
+    """The horror-film look on a stretch of a clip, for a joke ("my coach wrote sets of 15"): colour drained
+    to a sick green-grey, crushed contrast, heavy grain, a dark vignette and a light that flickers, easing in
+    and out of the normal picture. strength 0.1 to 1; flicker 0 to 1 (0 is a steady light). Pair it with a
+    horror sting or drone and slow motion. Not a grade: it is a gag, so keep it to the joke."""
+    if not 0.1 <= strength <= 1 or not 0 <= flicker <= 1 or ease < 0:
+        raise EditError("horror needs strength 0.1 to 1 and flicker 0 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("horror needs end after start")
+    e = max(ease, 1e-3)
+    k = f"({strength}*min(clip((T-{start})/{e},0,1),clip(({stop}-T)/{e},0,1)))"
+    # the light dips on an irregular beat: two sines out of step, only their joint peaks drop it
+    dip = f"{0.22 * flicker:.3f}*gt(sin(t*23.0)*sin(t*7.3+1.0),0.55)"
+    vf = (f"crop={w}:{h},split[a][b];[b]eq=saturation=0.22:contrast=1.35:brightness='-0.05-{dip}':eval=frame,"
+          f"colorchannelmixer=rr=0.92:gg=1.04:bb=0.95,noise=alls=22:allf=t,vignette=angle=PI/3.2,format=gbrp[h];"
+          f"[a]format=gbrp[o];[o][h]blend=all_expr='A*(1-{k})+B*{k}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out

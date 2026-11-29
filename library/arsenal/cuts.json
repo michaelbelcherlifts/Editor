@@ -676,5 +676,28 @@
    "editorial"
   ],
   "about": "The 'how life sounds after X hits' POV (adamkyu, 141K likes, burner trend report 29 Nov): the room's sound goes muffled as if underwater, a dark vignette closes in, and a faint ring in the ears; it eases back out. After a heavy pull ('how the gym sounds after you pull 600'), a hard hit or bad news. Text on screen names the X. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-horror",
+  "kind": "cut",
+  "name": "Horror-film look on the joke",
+  "how": [
+   "stylebrain horror CLIP --out OUT --start {at} --end {end} --strength 0.8 --flicker 0.5"
+  ],
+  "beats": [
+   "joke",
+   "turn",
+   "low point"
+  ],
+  "energy": 3,
+  "creators": [
+   "strengthblox"
+  ],
+  "sfx": [],
+  "looks": [
+   "meme",
+   "cinematic"
+  ],
+  "about": "The 'some things are just plain horror' tribe joke (strengthblox, 41.7K likes; burner trend report 29 Nov, idea 'powerlifter meets a set of 15'): the picture drains to a sick green-grey with heavy grain, a dark vignette and a flickering light, easing back to normal on the punchline. Pair with slow motion and a horror sting or drone. A gag, not his grade. It changes his edit, so offer it."
  }
 ]

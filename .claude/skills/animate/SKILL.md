@@ -159,6 +159,7 @@ Round 58 (from the tutorials Michael sent to the burner, trend-reports/dm-study)
 
 Round 59: `series_header` is the day-counter series line at the top of a post (`--set day=N --set text="day {n} of ... until ..."`; the number rolls up from yesterday's; styles `meme` (white band), `native` (app text), `pixel`). Entries `gx-series-meme`, `gx-series-native`, `px-series-day`. Take the day from the series in the content calendar.
 Round 60: `stylebrain muffle CLIP --out OUT --start A --end B` is the "how life sounds after X hits" sound gag (burner trend report, 29 Nov): the clip's sound goes muffled through a low-pass, a vignette closes in and `--ring 0.4` adds a faint ringing in the ears, easing back out. Entries `cut-muffle`, `pair-muffle-pov`. Offer it; it changes his edit.
+Round 61: `stylebrain horror CLIP --out OUT --start A --end B` is the horror-film look for a tribe joke ("my coach wrote sets of 15", burner trend report 29 Nov): drained sick green-grey, grain, vignette and a flickering light (`--flicker 0` for steady), easing in and out. Entry `cut-horror`. A gag, not his grade; offer it.
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

@@ -920,6 +920,13 @@ def cmd_muffle(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_horror(args) -> None:
+    from .bake import horror
+    out = horror(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength,
+                 args.flicker)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a horror sting)")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -3079,6 +3086,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--cutoff", type=float, default=500, help="low-pass in Hz, 200 to 2000 (lower is more muffled)"),
         A("--ring", type=float, default=0.0, help="ringing in the ears, 0 to 1"),
         A("--vignette", type=float, default=0.5, help="0 to 1; 0 leaves the picture alone"))
+    add("horror", cmd_horror, "a copy of a clip in the horror-film look (drained sick colour, grain, flickering light) for a stretch of it, for a joke",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--strength", type=float, default=0.8, help="0.1 to 1"),
+        A("--flicker", type=float, default=0.5, help="0 to 1; 0 is a steady light"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
