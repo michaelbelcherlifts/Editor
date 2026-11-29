@@ -68,7 +68,8 @@ FIXES = {
     "Hook": "Open on the strongest line (cold open) and put a sharper text hook on the first frame.",
     "Pacing": "Tighten what is left: shorter pauses, and a punch-in or cut every 2 to 4 seconds.",
     "Payoff": "End on the answer: cut whatever comes after it, or move the payoff line to the end.",
-    "Value/emotion": "Keep the line where the lesson or the feeling lands and cut set-up before it.",
+    "Value/emotion": ("The viewer leaves with nothing to use or feel. End on the result or the number, "
+                      "and say what it means for them in the headline; if the moment has neither, skip it."),
     "Shareability": "Lead with the most arguable or surprising claim in the clip.",
     "Trend fit": "Pair it with a format or sound that is rising now.",
     "Craft": "Check the captions, the 9:16 frame and the loudness.",
@@ -335,7 +336,7 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
             s0, s1 = float(sp[0]), float(sp[1])
             if s1 - s0 < 0.5:
                 raise EditError(f"{cand.id}: story beat {k} is under half a second")
-            s0, s1 = max(0.0, s0 - lead), s1 + tail
+            s0, s1 = _padded(words, s0, s1, lead, tail)
             body.append((s0, s1))
             log.append(f"story beat {k}: source {s0:.2f}s to {s1:.2f}s: \"{_said(words, s0, s1)}\"")
         if sum(b - a for a, b in body) < 3:
@@ -345,7 +346,7 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
         b = float(judge.get("end", cand.end))
         if b - a < 3:
             raise EditError(f"{cand.id}: start and end leave under 3 seconds")
-        a, b = max(0.0, a - lead), b + tail
+        a, b = _padded(words, a, b, lead, tail)
         log.append(f"kept source {a:.2f}s to {b:.2f}s of the recording")
         body = [(a, b)]
     inside = [w for w in words if any(s0 <= w.start < s1 for s0, s1 in body)]
@@ -377,6 +378,16 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
     if not spans:
         raise EditError(f"{cand.id}: nothing left to play")
     return spans, log
+
+
+def _padded(words: list[Word], a: float, b: float, lead: float, tail: float) -> tuple[float, float]:
+    """Breathing room either side of a span that never reaches into a neighbouring word, so a beat
+    does not open on the last word of the sentence before it or end on the first word of the next."""
+    before = [w.end for w in words if w.end <= a + 0.02 and w.start < a]
+    after = [w.start for w in words if w.start >= b - 0.02]
+    a2 = max(0.0, a - lead, max(before, default=0.0))
+    b2 = min(b + tail, min(after, default=b + tail))
+    return round(min(a2, a), 3), round(max(b2, b), 3)
 
 
 def build_edit(source: str, fps: float, spans: list[tuple[float, float]], total_frames: int | None = None) -> EditList:
@@ -521,10 +532,11 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         cuts = [b for b in _joins(edit)]       # where the picture jumps: every cut in the edit
         frame = {"width": width, "height": height} if (reframe or clipper) else None
     rubric = {k: v for k, v in judge.items() if k in SCORE_KEYS}
-    if "mid_sentence" not in rubric:
-        punctuated = any(ln["text"].rstrip().endswith((".", "!", "?")) for ln in cand.lines)
-        ends = not punctuated or cand.lines[-1]["text"].rstrip().endswith((".", "!", "?"))
-        rubric["mid_sentence"] = not ends
+    if "mid_sentence" not in rubric and heard:
+        # Only a punctuated transcript can say where a sentence ends (YouTube auto captions are not).
+        stops = sum(w.text.rstrip().endswith((".", "!", "?")) for w in heard)
+        punctuated = stops >= max(1, 0.02 * len(heard)) and stops > 1
+        rubric["mid_sentence"] = punctuated and not heard[-1].text.rstrip().endswith((".", "!", "?"))
     rubric["captions"] = bool(captions and heard)
     rubric["text_on_frame_1"] = bool(hook)
     result = sc.score(heard, made.seconds, cuts, frame, audio, rubric)
@@ -595,7 +607,15 @@ def fix_for(made: Made) -> str:
     if not made.score:
         return ""
     parts = made.score["parts"]
-    w = min(parts, key=lambda p: p["points"] / p["out_of"])
+    ratio = {p["name"]: p["points"] / p["out_of"] for p in parts}
+    w = min(parts, key=lambda p: ratio[p["name"]])
+    # Value is the judge's read of the moment itself; when a part the edit can change is nearly as
+    # weak, name that one, since it is the fix that can actually be made.
+    editable = [p for p in parts if p["name"] in ("Hook", "Pacing", "Payoff", "Craft")]
+    if w["name"] in ("Value/emotion", "Trend fit") and editable:
+        e = min(editable, key=lambda p: ratio[p["name"]])
+        if ratio[e["name"]] - ratio[w["name"]] <= 0.15:
+            w = e
     if made.score.get("cap"):
         return "The story is too thin to carry it: find a version with a clearer question and answer, or skip it."
     pen = [p["why"] for p in made.score.get("penalties", [])]
