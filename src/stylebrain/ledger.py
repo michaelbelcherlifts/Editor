@@ -59,7 +59,14 @@ TARGETS = {
     "follows": ("follows", "follows per 1,000 reached"),
     "likes": ("likes", "likes per 1,000 reached"),
     "watch": ("avg_watch", "average watch time as a share of the length (trials only)"),
+    "comments": ("comments", "comments per 1,000 reached"),
+    "viral": (None, "every metric together (each ranked against nearby posts, ranks averaged, follows twice)"),
 }
+# "Viral is some combination of followers gained, likes, comments, literally all of them" (Michael,
+# 29 Nov 2026). Each metric's percentile among nearby posts, averaged with these weights. Follows
+# counting double is a proposal, not his words: change the number here.
+VIRAL = {"reach": 1.0, "views": 1.0, "likes": 1.0, "comments": 1.0, "shares": 1.0, "saves": 1.0, "follows": 2.0}
+GROUPS = ("template", "series", "hook_type", "angle", "goal", "look")   # what a recipe says a post is
 
 
 class LedgerError(EditError):
@@ -197,6 +204,145 @@ def import_trials(led: dict, trials: list[dict]) -> list[str]:
                     add_use(led, pid, aid, role if role in ROLES else "hook", source="trial")
             done.append(pid)
     return done
+
+
+# ---------------------------------------------------------------- recipes in
+
+def _recipe_post(led: dict, rid: str) -> str:
+    """The post a recipe is filed under: the one already tied to it (by shortcode once posted), else its id."""
+    for pid, p in led["posts"].items():
+        if p.get("recipe") == rid:
+            return pid
+    return rid
+
+
+KIND_OF = {"h-": "hook_clip", "t-": "hook_text", "l-": "hook_line", "b-": "broll", "a-": "audio"}
+
+
+def _own(led: dict, kind: str, value: str | None) -> str | None:
+    """A recipe's hook clip, line or song as an asset: the id if it names one, else an asset made for it.
+    A song from the song library (`s-...`) is the audio asset `a-...` of the same name."""
+    if not value:
+        return None
+    value = str(value)
+    if kind == "audio" and re.fullmatch(r"s-[a-z0-9-]+", value):
+        value = "a-" + value[2:]
+    if value in led["assets"]:
+        return value
+    if re.fullmatch(r"[htlba]-[a-z0-9-]+", value):
+        return add_asset(led, KIND_OF[value[:2]], value[2:].replace("-", " "), aid=value)["id"]
+    if kind in ("hook_clip", "broll", "audio"):
+        return add_asset(led, kind, Path(value).stem.replace("_", " "))["id"]
+    line = value.replace("|", " ").replace(" / ", " ")
+    return add_asset(led, kind, line, text=line)["id"]
+
+
+def import_recipes(led: dict, recipes: list[dict]) -> list[str]:
+    """Every recipe as a post, so a video built by script is in the ledger without typing.
+
+    The post takes what the recipe says it is (template, series, hook type, angle, goal, look, parent)
+    and its uses: the ids under the recipe's `assets` when it has them (the repost reels do), else an
+    asset for its hook clip, hook line, first spoken line and song. Until the video is posted its id is
+    the recipe's id; `posted` ties it to the Instagram link, and results then arrive with the export."""
+    done = []
+    for r in recipes:
+        rid = r.get("id")
+        if not rid:
+            continue
+        pid = _recipe_post(led, rid)
+        p = post(led, pid)
+        hook, song = r.get("hook") or {}, r.get("song") or {}
+        said = {"recipe": rid, "template": r.get("template"), "series": r.get("series"), "hook_type": hook.get("type"),
+                "angle": r.get("angle"), "goal": r.get("goal"), "look": r.get("look"), "parent": r.get("parent"),
+                "seconds": r.get("length"), "made": r.get("made"), "source": (r.get("source") or {}).get("post"),
+                "about": (hook.get("line") or r.get("idea") or "")[:100] or None}
+        p.update({k: v for k, v in said.items() if v is not None})
+        p.setdefault("type", "reel")
+        roles: dict[str, list[str | None]] = {"hook": [], "body": []}
+        given = r.get("assets") or {}
+        for key, aids in given.items():
+            role = "hook" if key in ("hook", "spoken") else "body"
+            for aid in [aids] if isinstance(aids, str) else aids or []:
+                kind = "audio" if key == "sound" else KIND_OF.get(str(aid)[:2], "hook_clip" if key == "hook" else "broll")
+                roles[role].append(_own(led, kind, aid))
+        if not given.get("hook"):
+            roles["hook"] += [_own(led, "hook_clip", hook.get("clip")), _own(led, "hook_text", hook.get("line")),
+                              _own(led, "hook_line", hook.get("spoken"))]
+        if not given.get("sound"):
+            roles["body"].append(_own(led, "audio", song.get("id") or (Path(song["url"]).stem if song.get("url") else None)))
+        p["uses"] = [u for u in p["uses"] if u.get("source") != "recipe"]
+        for role, aids in roles.items():
+            for aid in dict.fromkeys(a for a in aids if a):
+                add_use(led, pid, aid, role, source="recipe")
+        done.append(pid)
+    return done
+
+
+def posted(led: dict, rid: str, url: str, when: str | None = None, kind: str | None = None) -> str:
+    """Tie a recipe to the post it became: the post is filed under the Instagram shortcode from then on."""
+    code = shortcode(url) or (url if re.fullmatch(r"[A-Za-z0-9_-]{5,}", url) else None)
+    if not code:
+        raise LedgerError("give the post's Instagram link (or its shortcode)")
+    old = _recipe_post(led, rid)
+    if old not in led["posts"]:
+        raise LedgerError(f"no recipe {rid!r} in the ledger; run `stylebrain ledger-recipes` first")
+    if old != code:
+        was, p = led["posts"].pop(old), post(led, code)
+        p["results"].update(was.get("results") or {})
+        seen = {(u["asset"], u["role"]) for u in p["uses"]}
+        p["uses"] += [u for u in was["uses"] if (u["asset"], u["role"]) not in seen]
+        p.update({k: v for k, v in was.items() if k not in ("uses", "results")})
+    p = led["posts"][code]
+    if when:
+        p["posted"] = when
+    if kind:
+        p["type"] = kind
+    return code
+
+
+def group_records(led: dict, by: str = "template", target: str = "viral") -> dict:
+    """Posts grouped by what their recipes say they are (a template, a series, a hook type...): hits out of
+    posts with results, shrunk like an asset's record. This is the count the proof rule reads."""
+    if by not in GROUPS:
+        raise LedgerError(f"group by one of {', '.join(GROUPS)}")
+    stand = standings(led, target)
+    groups: dict[str, list] = {}
+    waiting: dict[str, int] = {}
+    for pid, p in led["posts"].items():
+        name = p.get(by)
+        if not name:
+            continue
+        if pid in stand:
+            groups.setdefault(name, []).append(stand[pid])
+        else:
+            waiting[name] = waiting.get(name, 0) + 1
+    rows = []
+    for name in sorted(set(groups) | set(waiting)):
+        got = groups.get(name, [])
+        n, k = len(got), sum(g["hit"] for g in got)
+        a, b = PRIOR[0] + k, PRIOR[1] + n - k
+        lo, hi = _beta_interval(a, b)
+        rows.append({"name": name, "posts": n, "hits": k, "waiting": waiting.get(name, 0),
+                     "hit_chance": round(a / (a + b), 3), "interval": [round(lo, 3), round(hi, 3)],
+                     "median_pct": round(statistics.median(g["pct"] for g in got), 3) if got else None,
+                     "enough": n >= 6 and lo >= TOP and k >= (4 if n < 12 else 5)})
+    rows.sort(key=lambda r: (-r["interval"][0], r["name"]))
+    return {"by": by, "target": target, "posts": len(stand), "groups": rows}
+
+
+def format_groups(g: dict) -> str:
+    lines = [f"Posts by {g['by'].replace('_', ' ')}, judged on {TARGETS[g['target']][1]}: {g['posts']} posts with results."]
+    if not g["groups"]:
+        lines.append(f"No post in the ledger has a {g['by'].replace('_', ' ')} yet (it comes from the recipe).")
+    for r in g["groups"]:
+        med = f"median {r['median_pct'] * 100:.0f}th pct" if r["median_pct"] is not None else "no results yet"
+        wait = f", {r['waiting']} waiting on results" if r["waiting"] else ""
+        mark = "  HITS ENOUGH (check topics, weeks and scripted builds before calling it proven)" if r["enough"] else ""
+        lines.append(f"  {r['name']:<28}{r['hits']}/{r['posts']} hits, hit chance {r['hit_chance']:.0%} "
+                     f"({r['interval'][0]:.0%}-{r['interval'][1]:.0%}), {med}{wait}{mark}")
+    lines.append("Enough hits is 4 of 6, or 5 of 12 with the low end of the interval at 20% or more. The proof rule "
+                 "also asks for 3 topics, 2 weeks and 3 videos built by script untouched (docs/template-plan.md).")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- fingerprints
@@ -381,25 +527,44 @@ def _value(p: dict, target: str) -> float | None:
     return 1000.0 * r[key] / base if base and key in r else None
 
 
+def _ranked(rows: list[tuple], window: int) -> dict[str, dict]:
+    """(pid, post, value) rows of one type, each placed among the `window` rows nearest it in posting order."""
+    rows = sorted(rows, key=lambda r: (r[1].get("posted") or "", r[0]))
+    vals, out = [r[2] for r in rows], {}
+    for n, (pid, p, v) in enumerate(rows):
+        lo = max(0, min(n - window // 2, len(rows) - window - 1))
+        near = [x for k, x in enumerate(vals[lo:lo + window + 1], lo) if k != n]
+        if len(near) < 5:
+            continue
+        below = sum(x < v for x in near) + 0.5 * sum(x == v for x in near)
+        pct = below / len(near)
+        out[pid] = {"pct": round(pct, 3), "hit": pct >= 1 - TOP, "value": v, "posted": p.get("posted")}
+    return out
+
+
 def standings(led: dict, target: str = "reach", window: int = WINDOW) -> dict[str, dict]:
     """Each post with a result: its percentile among the `window` posts nearest it in posting order
-    (same type: reels with reels, trials with trials) and whether it was a hit (top fifth there)."""
+    (same type: reels with reels, trials with trials) and whether it was a hit (top fifth there).
+
+    `viral` is every metric together: the post's percentile on each metric in `VIRAL`, averaged by
+    weight, and that average placed among the same nearby posts. A post needs three of the metrics."""
     if target not in TARGETS:
         raise LedgerError(f"target is one of {', '.join(TARGETS)}")
     out = {}
+    if target == "viral":
+        each = {m: standings(led, m, window) for m in VIRAL}
     for kind in ("reel", "trial"):
-        rows = [(pid, p) for pid, p in led["posts"].items() if (p.get("type") or "reel") == kind]
-        rows = [(pid, p, _value(p, target)) for pid, p in rows]
-        rows = sorted([r for r in rows if r[2] is not None], key=lambda r: (r[1].get("posted") or "", r[0]))
-        vals = [r[2] for r in rows]
-        for n, (pid, p, v) in enumerate(rows):
-            lo = max(0, min(n - window // 2, len(rows) - window - 1))
-            near = [x for k, x in enumerate(vals[lo:lo + window + 1], lo) if k != n]
-            if len(near) < 5:
-                continue
-            below = sum(x < v for x in near) + 0.5 * sum(x == v for x in near)
-            pct = below / len(near)
-            out[pid] = {"pct": round(pct, 3), "hit": pct >= 1 - TOP, "value": v, "posted": p.get("posted")}
+        posts = [(pid, p) for pid, p in led["posts"].items() if (p.get("type") or "reel") == kind]
+        if target == "viral":
+            rows = []
+            for pid, p in posts:
+                got = {m: each[m][pid]["pct"] for m in VIRAL if pid in each[m]}
+                if len(got) >= 3:
+                    rows.append((pid, p, round(sum(VIRAL[m] * v for m, v in got.items()) / sum(VIRAL[m] for m in got), 4)))
+        else:
+            rows = [(pid, p, _value(p, target)) for pid, p in posts]
+            rows = [r for r in rows if r[2] is not None]
+        out.update(_ranked(rows, window))
     return out
 
 

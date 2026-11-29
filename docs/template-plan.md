@@ -112,7 +112,7 @@ The libraries already exist, each with its own file and its own search. What is 
 
 The index is one command, `stylebrain library`, that answers "what can fill this blank" across all of them. Each item has four things: a stable id, tags (kind, beat, energy, look, tempo, lift), a **record** (uses, hits, trend, last used), and a status (new, testing, proven, wearing out, retired).
 
-The record comes for free once recipes exist. A recipe lists every piece a video used, so importing a recipe into the ledger logs all the uses at once. Nobody types them. The ledger grows from tracking hooks to tracking the look, the caption preset, the song, each effect and the template itself, using the same hit maths it already has.
+Built (29 Nov): `stylebrain ledger-recipes` files every recipe in the ledger, `ledger-posted` ties it to its Instagram link, `--target viral` scores on every metric together and `ledger-formulas` counts hits by template, series or hook type (`docs/hook-ledger.md`). The record comes for free once recipes exist. A recipe lists every piece a video used, so importing a recipe into the ledger logs all the uses at once. Nobody types them. The ledger grows from tracking hooks to tracking the look, the caption preset, the song, each effect and the template itself, using the same hit maths it already has.
 
 The footage index is the other new piece. When a shoot is pulled in, a script runs the readers that already exist (rep finder, lift and pose readers, transcript) over each clip and saves the answer. A template blank that needs "a bench clip with 3 or more reps and no speech" is then filled by a lookup, with no one watching footage.
 
