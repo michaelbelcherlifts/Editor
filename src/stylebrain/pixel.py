@@ -2195,3 +2195,187 @@ def pixel_loading(label: str = "LOADING 500 LB DEADLIFT", done: str = "READY", a
     body = (f"<div class='lw'><div class='ll'>{escape(label.upper())}</div>"
             f"<div class='lb'>{cells}<span class='pc'>0%</span></div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+_CHEST_SHUT = ["..KKKKKKKKKKKK..",
+               ".KHHHHHHHHHHHHK.",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHKKHHHHHHK",
+               "KHHHHHHYYHHHHHHK",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHHHHHHHHHK",
+               "KKKKKKKKKKKKKKKK"]
+_CHEST_OPEN = ["..KKKKKKKKKKKK..",
+               ".KHHHHHHHHHHHHK.",
+               "KYYYYYYYYYYYYYYK",
+               "KKKKKKKKKKKKKKKK",
+               "KWYWYWYWYWYWYWYK",
+               "KHHHHHHYYHHHHHHK",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHHHHHHHHHK",
+               "KKKKKKKKKKKKKKKK"]
+
+
+def _grid_svg(rows: list[str], px: float, cls: str) -> str:
+    cols = {"K": "#202028", "H": "#8a5028", "Y": "#f8d030", "W": "#f8f8f8"}
+    rects = "".join(f"<rect x='{x}' y='{y}' width='1.02' height='1.02' fill='{cols[c]}'/>"
+                    for y, row in enumerate(rows) for x, c in enumerate(row) if c in cols)
+    return (f"<svg class='{cls}' width='{len(rows[0]) * px:.0f}' height='{len(rows) * px:.0f}' "
+            f"viewBox='0 0 {len(rows[0])} {len(rows)}' shape-rendering='crispEdges'>{rects}</svg>")
+
+
+def pixel_chest(item: str = "600 lb squat", title: str = "YOU GOT", at: float = 0.0, palette: str = "fire",
+                size: int = 56, y: float | None = None, duration: float = 3.5, width: int = 1080, height: int = 1920):
+    """A treasure chest: it shakes twice from `at`, the lid flips open at +0.5 s with a flash of
+    sparkles, and `title` over `item` rises out of it in steps. For a payoff (the number he got)
+    or a call to action (the free thing he gives). Pop-up slot, left of the buttons."""
+    if not item.strip() or not title.strip() or not 0 <= at < duration - 0.8:
+        raise EditError("the chest needs an item, a title and 0 <= at < duration - 0.8")
+    p = _pal(palette)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    yy = _popup_y(width, height) if y is None else y
+    css = (_faces() + _box_css(".it", p, u) +
+           f".cw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{yy * 100:.1f}%;display:flex;"
+           f"flex-direction:column;align-items:center}}"
+           f".it{{padding:{u:.0f}px {2 * u:.0f}px;text-align:center;margin-bottom:{u * 2:.0f}px}}"
+           f".ti{{font-family:{PRESS};font-size:{size * 0.45:.0f}px;color:{p['accent']}}}"
+           f".nm{{font-family:{PRESS};font-size:{size * 0.8:.0f}px;margin-top:{u:.0f}px}}"
+           f".ch{{position:relative}}.sp{{position:absolute;top:-{u * 3:.0f}px}}")
+    js = (f"const A={at};const cw=document.querySelector('.cw'),it=document.querySelector('.it'),"
+          "sh=document.querySelector('.shut'),op=document.querySelector('.open'),ch=document.querySelector('.ch'),"
+          "sp=[...document.querySelectorAll('.sp')];"
+          "window.seek=t=>{const k=t-A;cw.style.visibility=k>=0?'visible':'hidden';"
+          "const shake=k<0.5?[0,-1,1,0,-1,1,0,0][Math.min(Math.floor(k/0.0625),7)]:0;"
+          f"ch.style.transform='translateX('+(shake*{u:.1f})+'px)';const o=k>=0.5;"
+          "sh.style.display=o?'none':'';op.style.display=o?'':'none';"
+          "sp.forEach((s,i)=>s.style.visibility=(o&&k<1.1&&Math.floor((k-0.5)/0.1)%2===i%2)?'visible':'hidden');"
+          "const r=o?Math.min(Math.floor((k-0.5)/0.06)+1,4)/4:0;it.style.visibility=r>0?'visible':'hidden';"
+          "it.style.transform='translateY('+((1-r)*60)+'%)';};window.seek(0);")
+    spr = "".join(f"<span class='sp' style='left:{x}%'>{sprite_svg('sparkle', u * 0.9)}</span>" for x in (-30, 40, 100))
+    body = (f"<div class='cw'><div class='it'><div class='ti'>{escape(title.upper())}</div>"
+            f"<div class='nm'>{escape(item.upper())}</div></div>"
+            f"<div class='ch'>{spr}{_grid_svg(_CHEST_SHUT, u * 2.6, 'shut')}{_grid_svg(_CHEST_OPEN, u * 2.6, 'open')}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_thought(line: str = "Just one more set...", at: float = 0.0, x: float = 0.30, y: float = 0.30,
+                  palette: str = "classic", size: int = 60, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A thought bubble: three pixel dots step up from his head at (x, y) one by one from `at`, then a
+    cloud box opens above them and his line types in. For a joke (what he is really thinking) or the
+    turn. Set x, y near his head; the box keeps left of the buttons."""
+    if not line.strip() or not 0 <= at < duration - 0.5 or not 0 < x < 1 or not 0 < y < 1:
+        raise EditError("the thought needs a line, 0 <= at < duration - 0.5 and x, y inside the frame")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.70)
+    dots = "".join(f"<i class='dt' style='left:{x * 100 + i * 4:.1f}%;top:{y * 100 - i * 2.6:.1f}%;"
+                   f"width:{u * (2.6 + 1.6 * i):.0f}px;height:{u * (2.6 + 1.6 * i):.0f}px'></i>" for i in range(3))
+    css = (_faces() + _box_css(".cl", p, u) +
+           f".dt{{position:absolute;background:{p['fill']};border:{u * 0.6:.0f}px solid {p['frame']};border-radius:{u * 0.6:.0f}px;visibility:hidden}}"
+           f".cl{{position:absolute;left:{lft:.0f}px;max-width:{w:.0f}px;bottom:{(1 - y + 0.085) * 100:.1f}%;"
+           f"padding:{1.6 * u:.0f}px {2.4 * u:.0f}px;border-radius:{u * 4:.0f}px;box-sizing:border-box;visibility:hidden;"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px;min-height:1.2em}}")
+    js = (f"const A={at},L={json.dumps(line)};const dt=[...document.querySelectorAll('.dt')],cl=document.querySelector('.cl');"
+          "window.seek=t=>{const k=t-A;dt.forEach((d,i)=>d.style.visibility=k>=i*0.12?'visible':'hidden');"
+          "cl.style.visibility=k>=0.4?'visible':'hidden';"
+          "cl.textContent=L.slice(0,Math.max(0,Math.min(L.length,Math.floor((k-0.45)/0.035))))||'\\u00a0';};window.seek(0);")
+    return _page(f"{dots}<div class='cl'></div>", css, width, height, js), float(max(duration, 0.45 + 0.035 * len(line) + 1.0))
+
+
+TIER_COLOURS = {"S": "#e83828", "A": "#f89030", "B": "#f8d030", "C": "#38a050", "D": "#3870b8", "F": "#8858b8"}
+
+
+def pixel_tiers(picks: list | None = None, title: str = "RANKING SQUAT ACCESSORIES", tiers: str = "SABC",
+                at: float = 0.0, step: float = 0.6, palette: str = "fire", size: int = 48, y: float = 0.16,
+                duration: float | None = None, width: int = 1080, height: int = 1920):
+    """A tier list: `title` over one row per letter in `tiers` (coloured label squares), then each
+    pick ([tier, item], in the order he ranks them) drops into its row every `step` seconds from
+    `at`. For a value reel that ranks things, or a hook ("ranking every ... "). Upper part of the
+    frame, left of the buttons; keep items to a word or two."""
+    picks = picks if picks is not None else [["B", "Lunges"], ["S", "Pause squat"], ["C", "Leg ext"],
+                                             ["A", "Belt squat"]]
+    tiers = tiers.upper()
+    if not picks or not title.strip() or not tiers or any(t not in TIER_COLOURS for t in tiers) or step <= 0:
+        raise EditError(f"the tier list needs picks, a title, tiers from {''.join(TIER_COLOURS)} and step > 0")
+    for pick in picks:
+        if len(pick) != 2 or str(pick[0]).upper() not in tiers or not str(pick[1]).strip():
+            raise EditError(f"each pick is [tier, item] with a tier in {tiers}")
+    end = at + step * len(picks) + 1.5
+    duration = float(duration if duration is not None else end)
+    if not 0 <= at < duration:
+        raise EditError("0 <= at < duration")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.82)
+    rows = "".join(f"<div class='tr'><b class='tl' style='background:{TIER_COLOURS[t]}'>{t}</b>"
+                   f"<div class='ti' data-t='{t}'></div></div>" for t in tiers)
+    css = (_faces() + _box_css(".tw", p, u) +
+           f".tw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;padding:{u * 1.4:.0f}px;box-sizing:border-box}}"
+           f".tt{{font-family:{PRESS};font-size:{size * 0.55:.0f}px;margin-bottom:{u * 1.4:.0f}px;color:{p['accent']}}}"
+           f".tr{{display:flex;align-items:stretch;margin-top:{u * 0.8:.0f}px;min-height:{size * 1.6:.0f}px;"
+           f"background:rgba(32,32,40,.08)}}"
+           f".tl{{display:flex;align-items:center;justify-content:center;width:{size * 1.6:.0f}px;font-family:{PRESS};"
+           f"font-size:{size * 0.9:.0f}px;color:#f8f8f8;text-shadow:{u * 0.5:.0f}px {u * 0.5:.0f}px 0 #202028}}"
+           f".ti{{display:flex;flex-wrap:wrap;align-items:center;gap:{u:.0f}px;padding:0 {u:.0f}px}}"
+           f".pk{{font-family:{PIXEL};font-weight:700;font-size:{size}px;background:#f8f8f8;color:#202028;"
+           f"border:{u * 0.5:.0f}px solid #202028;padding:0 {u:.0f}px;visibility:hidden}}")
+    js = (f"const A={at},S={step},P={json.dumps([[str(a).upper(), str(b)] for a, b in picks])};"
+          "const tw=document.querySelector('.tw');const els=P.map(([t,s])=>{const e=document.createElement('span');"
+          "e.className='pk';e.textContent=s;document.querySelector(`.ti[data-t=\"${t}\"]`).appendChild(e);return e;});"
+          "window.seek=t=>{const k=t-A;tw.style.visibility=k>=0?'visible':'hidden';"
+          "els.forEach((e,i)=>{const q=k-(i+1)*S;e.style.visibility=q>=0?'visible':'hidden';"
+          "e.style.transform='translateY('+(q>=0&&q<0.12?-40:0)+'%)';});};window.seek(0);")
+    body = f"<div class='tw'><div class='tt'>{escape(title.upper())}</div>{rows}</div>"
+    return _page(body, css, width, height, js), duration
+
+
+def pixel_lights(lights: str = "WWW", verdict: str = "", at: float = 0.0, stagger: float = 0.3,
+                 palette: str = "fire", size: int = 60, y: float = 0.18, duration: float = 3.2,
+                 width: int = 1080, height: int = 1920):
+    """Meet judging lights in pixel art: three round pixel lamps (W white, R red) switch on one by one
+    every `stagger` seconds from `at`, then the verdict box steps in under them (GOOD LIFT when two or
+    more are white, NO LIFT otherwise, unless `verdict` is given). For the payoff of a lift or the miss."""
+    lights = lights.upper()
+    if len(lights) != 3 or any(c not in "WR" for c in lights) or stagger <= 0:
+        raise EditError("lights is three letters of W (white) and R (red), and stagger > 0")
+    if not 0 <= at < duration - 3 * stagger:
+        raise EditError("0 <= at < duration - 3 * stagger")
+    verdict = verdict.strip() or ("GOOD LIFT" if lights.count("W") >= 2 else "NO LIFT")
+    p = _pal(palette)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    lamp = ["..KKKK..", ".KccccK.", "KccbbccK", "KcbbcccK", "KccccccK", "KccccccK",
+            ".KccccK.", "..KKKK.."]
+
+    def svg(c: str) -> str:
+        fill, shine = ("#f8f8f8", "#ffffff") if c == "W" else ("#e83828", "#f8a8a0")
+        cols = {"K": "#202028", "c": fill, "b": shine}
+        rects = "".join(f"<rect x='{x}' y='{r}' width='1.02' height='1.02' fill='{cols[ch]}'/>"
+                        for r, row in enumerate(lamp) for x, ch in enumerate(row) if ch in cols)
+        off = "".join(f"<rect x='{x}' y='{r}' width='1.02' height='1.02' fill='{'#202028' if ch == 'K' else '#585860'}'/>"
+                      for r, row in enumerate(lamp) for x, ch in enumerate(row) if ch in cols)
+        px = size * 0.32
+        return (f"<span class='lp'><svg class='off' width='{8 * px:.0f}' height='{8 * px:.0f}' viewBox='0 0 8 8' "
+                f"shape-rendering='crispEdges'>{off}</svg><svg class='on' width='{8 * px:.0f}' height='{8 * px:.0f}' "
+                f"viewBox='0 0 8 8' shape-rendering='crispEdges' style='display:none'>{rects}</svg></span>")
+
+    css = (_faces() + _box_css(".vd", p, u) +
+           f".lw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;display:flex;flex-direction:column;"
+           f"align-items:center}}.lr{{display:flex;gap:{size * 0.5:.0f}px}}"
+           f".vd{{margin-top:{u * 2.5:.0f}px;padding:{u:.0f}px {u * 2.5:.0f}px;font-family:{PRESS};font-size:{size * 0.6:.0f}px;"
+           f"visibility:hidden}}")
+    js = (f"const A={at},G={stagger};const lw=document.querySelector('.lw'),vd=document.querySelector('.vd'),"
+          "lp=[...document.querySelectorAll('.lp')];"
+          "window.seek=t=>{const k=t-A;lw.style.visibility=k>=0?'visible':'hidden';"
+          "lp.forEach((l,i)=>{const on=k>=(i+1)*G;l.querySelector('.on').style.display=on?'':'none';"
+          "l.querySelector('.off').style.display=on?'none':'';});"
+          "const q=k-4*G;vd.style.visibility=q>=0?'visible':'hidden';"
+          "vd.style.transform='scale('+(q>=0&&q<0.1?1.25:1)+')';};window.seek(0);")
+    body = (f"<div class='lw'><div class='lr'>{''.join(svg(c) for c in lights)}</div>"
+            f"<div class='vd'>{escape(verdict.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(duration)

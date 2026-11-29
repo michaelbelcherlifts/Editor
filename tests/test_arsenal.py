@@ -772,3 +772,55 @@ def test_round36_loading_bar_and_hook_lift_value_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33
+
+
+def test_round37_chest_and_payoff_cta_low_entries():
+    html, d = build("pixel_chest", {"item": "600 lb squat", "title": "you got"})
+    assert "YOU GOT" in html and "600 LB SQUAT" in html and d > 0
+    for bad in ({"item": ""}, {"title": " "}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_chest", bad)
+    for i in ("px-chest", "px-chest-cta", "px-cap-payoff-drop", "px-tr-payoff-ball", "px-tx-cta-save",
+              "px-tr-low-fade"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32
+
+
+def test_round38_thought_bubble_and_joke_hook_value_entries():
+    html, d = build("pixel_thought", {"line": "One more set."})
+    assert "One more set." in html and html.count("class='dt'") == 3 and d > 0
+    for bad in ({"line": ""}, {"at": 9}, {"x": 1.2}):
+        with pytest.raises(EditError):
+            build("pixel_thought", bad)
+    for i in ("px-thought", "px-tx-joke-shake", "px-tx-joke-blink", "px-tr-joke-flash", "px-tr-hook-bars",
+              "px-cut-value-slow"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
+
+
+def test_round39_tier_list_and_value_low_entries():
+    html, d = build("pixel_tiers", {"picks": [["s", "Pause squat"], ["c", "Leg ext"]], "title": "ranking"})
+    assert "RANKING" in html and "Pause squat" in html and d >= 0.6 * 2 + 1.5
+    for bad in ({"picks": []}, {"picks": [["Z", "x"]]}, {"tiers": "SQ"}, {"step": 0}):
+        with pytest.raises(EditError):
+            build("pixel_tiers", bad)
+    for i in ("px-tiers", "px-tiers-joke", "px-pair-hook-tiers", "px-pair-value-save", "px-cap-low-box",
+              "px-cut-low-linger"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
+
+
+def test_round40_judging_lights_and_lift_payoff_entries():
+    html, d = build("pixel_lights", {"lights": "wwr"})
+    assert "GOOD LIFT" in html and html.count("class='lp'") == 3 and d > 0
+    assert "NO LIFT" in build("pixel_lights", {"lights": "RRW"})[0]
+    for bad in ({"lights": "WW"}, {"lights": "WWX"}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_lights", bad)
+    for i in ("px-lights", "px-lights-miss", "px-tr-lift-shrink", "px-tx-lift-depth", "px-cap-lift-cursor"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["lift"]["total"] >= 39 and rows["payoff"]["total"] >= 35
