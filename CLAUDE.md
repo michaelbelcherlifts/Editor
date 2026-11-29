@@ -101,6 +101,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/bake.py`: ffmpeg zooms and speed changes and the ghost pose stack (`ghost-stack`)
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
+- `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
 - `src/stylebrain/ps2.py`, `ps2_engine.js`: true stories retold as PS2-style low-poly cutscenes (`ps2-story`, `ps2-stills`; scenes in `library/ps2/`), made with our own WebGL engine, free and offline; read `docs/ps2-stories.md` (the format, and cutting to real footage at the end)
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
