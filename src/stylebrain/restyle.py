@@ -34,7 +34,7 @@ CAPTIONS = {
 }
 # overlay transitions from the arsenal for each look (placed with their peak on his cut)
 TRANSITIONS = {
-    "pixel": ["px-tr-checker", "px-tr-bars", "px-tr-fade"],
+    "pixel": ["px-tr-checker", "px-tr-bars", "px-tr-swirl"],    # not the dither fade: it holds black
     "cinematic": ["tr-flash-long", "tr-dip"],
     "clean-teaching": ["tr-swipe", "tr-iris"],
     "neon-night": ["tr-camera-flash", "tr-flash"],
@@ -434,7 +434,11 @@ def run(video: str, words_json: str, out_dir: str, map_path: str, songs: list[st
             if v["gates"]:
                 log(f"  r{v['n']} dropped: {'; '.join(v['gates'])}")
                 continue
-            render(v, voice.get("file") or video, words, map_path, name, base, log, parent=Path(video).name)
+            try:
+                render(v, voice.get("file") or video, words, map_path, name, base, log, parent=Path(video).name)
+            except EditError as e:                 # one version failing its checks does not stop the rest
+                v["gates"] = [str(e).splitlines()[-1].strip()]
+                log(f"  r{v['n']} dropped: {v['gates'][0]}")
     (out / f"{name}.restyle.json").write_text(json.dumps(s, indent=1) + "\n")
     return s
 
