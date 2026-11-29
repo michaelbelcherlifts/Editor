@@ -30,7 +30,8 @@ Michael picks; everything else is mechanical.
 
 1. **Take the still.** A photo, or a frame from his video. Full body or thigh up, him clearly the subject.
    Best: posing stills with plain wall either side (a sign or logo on one side is fine; the room is
-   carried on from the plain side).
+   carried on from the plain side). Skip stills with other people in them (a podium, a crowd): the
+   creature lands on them and the pose reader reads the wrong person.
 2. **Find him.** Person mask (MediaPipe selfie segmenter, `people.person_matte_raw`), pose landmarks
    (`posematch.landmarks`), his pose (`posematch.classify`: double-biceps, flex-one, back, side, arm-out,
    relaxed) and his floor line (`posematch.floor_line`: where his feet are, in the picture or below it).
