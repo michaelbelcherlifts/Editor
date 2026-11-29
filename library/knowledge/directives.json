@@ -1640,6 +1640,78 @@
      "command": "summon-pose"
     }
    ]
+  },
+  {
+   "id": "ps2-stories-don-t-clone",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: don't clone Michael's voice for now; use an upbeat stock voice for his character",
+   "state": "gap",
+   "quote": "I think you're trying to clone my voice. Just use a upbeat voice for now",
+   "gap": "default narrator voice = upbeat stock voice; clone off"
+  },
+  {
+   "id": "ps2-stories-crowd-reactions-laughs",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: crowd reactions (laughs, a roast OOOH) come from real recorded sound effects, never layered TTS",
+   "state": "gap",
+   "quote": "The reaction from the other students sounds terrible. Doesn't sound like a roast ... you don't have to TTS everything",
+   "gap": "reaction lines take an sfx file from the sound library"
+  },
+  {
+   "id": "ps2-stories-use-real-soundtracks",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: use real soundtracks and sound effects from the internet and the sound library, with background music under the story",
+   "state": "gap",
+   "quote": "Maybe there just needs to be background music ... you can pull soundtracks from the internet. You should have a collection of sound effects",
+   "gap": "ps2 story_sound takes library sfx and a downloaded song"
+  },
+  {
+   "id": "ps2-stories-sets-need-dense",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: sets need dense detail (no plain rooms), and every person in frame is doing something that fits the scene",
+   "state": "gap",
+   "quote": "The rooms are pretty plain and boring. You have to think about the actions and what each person would be doing in each scene ... add more detail to all the sceneries",
+   "gap": "a detail count per set and an action per extra, checked before render"
+  },
+  {
+   "id": "ps2-stories-the-real-footage",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: the real-footage ending shows the whole lift (a full rep, whole frame), never a cropped half",
+   "state": "gap",
+   "quote": "The real footage of my bench press is cut off as well. It's only the top half of the bench press",
+   "gap": "rep-check on the ending clip and no crop that cuts the lifter"
+  },
+  {
+   "id": "ps2-stories-skies-need-depth",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: skies need depth (gradient, clouds, sun), never a flat colour",
+   "state": "gap",
+   "quote": "The sky is pretty bad on the walk-up scene",
+   "gap": "sky gradient and clouds in the engine"
   }
  ]
 }
