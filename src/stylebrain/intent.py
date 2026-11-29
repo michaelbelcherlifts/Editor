@@ -37,6 +37,11 @@ STORY_FOR_TOP: int = _DATA["tiers"]["story_for_top"]
 METRICS: list[str] = _DATA["metrics"]
 
 
+def basis(root: str | Path | None = None) -> str:
+    """How results are ranked by default: `totals` (size) or `per_reach` (pull). His choice, in the file."""
+    return load(root).get("outcome_basis", "totals")
+
+
 def names(root: str | Path | None = None) -> list[str]:
     return list(load(root)["lenses"])
 

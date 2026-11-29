@@ -257,12 +257,15 @@ def _rate(reading: dict, metric: str, basis: str = "per_reach") -> float | None:
     return 1000.0 * reading[metric] / base if base else None
 
 
-def outcome(record: dict, records: list[dict], basis: str = "per_reach") -> dict | None:
+def outcome(record: dict, records: list[dict], basis: str | None = None) -> dict | None:
     """The video's results as a 0 to 1 score through its intent, ranked against the nearest posts.
 
-    Counts are compared per 1,000 reached, as the ledger does. With fewer than five other posts
-    to rank against there is no outcome yet. basis "totals" ranks the raw counts instead (size, not pull).
+    basis "totals" ranks the raw counts (size) and "per_reach" ranks them per 1,000 reached (pull). The
+    default is the one in intents.json (`outcome_basis`: he chose size, with pull shown beside it). With
+    fewer than five other posts to rank against there is no outcome yet.
     """
+    from . import intent as _intent
+    basis = basis or _intent.basis()
     if basis not in BASES:
         raise EditError(f"basis is one of {', '.join(BASES)}")
     mine = main_post(record)

@@ -3,6 +3,8 @@
  "version": 1,
  "updated": "2026-11-29",
  "default": "viral",
+ "outcome_basis": "totals",
+ "outcome_basis_note": "How results are ranked. totals = Size: how many of each thing the video got. per_reach = Pull: how many per 1,000 reached. Michael chose Size as the main score with Pull shown beside it (decision card, 29 Nov 2026): on his 2026 reels the two agree on only half the hits, and his biggest reel is 2nd on Size and 47th on Pull.",
  "tiers": {
   "about": "The ladder a lens total is read on. S and A also need the story judged 4 or 5 of 5 (his verdict on three-gyms v4: good execution on a weak concept is a B). A score with parts nobody judged cannot be called above B.",
   "ladder": [["S", 90], ["A", 80], ["B", 65], ["C", 50], ["D", 0]],
