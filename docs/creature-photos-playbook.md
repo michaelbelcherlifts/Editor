@@ -43,16 +43,17 @@ Michael picks; everything else is mechanical.
    face him, or go where he points. Score each candidate by outline match with his silhouette
    (`posematch.silhouette_match`). Keep 2 to 4 takes for him to pick from.
 5. **Size it.** Its real height against his (1.8 m), clamped to 0.75 to 1.1 of his height for a partner.
-   A creature under 1 m stays small, at his feet or on his shoulder, and is never blown up.
+   A creature under 1 m stays small, at his feet, and only when his feet are in the picture; never blown up,
+   never perched by his shoulder.
 6. **Place it.** Beside him or a step behind, on his floor line: its feet where his are, or below the frame
    if his are. Never through him, never in the space behind his head, its head never cut by the frame,
    facing him or the camera. It walks, floats or flies according to its body shape and kind, so a walker
    always stands. (`summon.plan` with `partner=True, feet=...`)
 7. **Make room if needed.** If he fills the frame and no partner his size fits, carry the wall on beside
    him from the plainest side (`summon.widen_room`, `--room`), up to a square picture.
-8. **Pixelate.** 200 pixels across the short side of the photo, the same grid for every creature, palette
+8. **Pixelate.** About 90 pixels across the short side of the photo (a sprite his size is some 60 pixels tall), the same grid for every creature, palette
    cut to 18 colours, one-pixel dark outline (`summon.pixelize`).
-9. **Light it into the room.** A small glow from the creature's own colour onto the room, never onto him;
+9. **Light it into the room.** A faint glow (0.3) from the creature's own colour onto the room, never onto him;
    a soft contact shadow under its feet; rim light only if asked (`summon.summon`).
 10. **Grade the whole picture.** His signature look (`neon`) over him and the creature together, using a
     matte of both so they lead and the room calms (`signature.grade_image`). Lossless until this step,

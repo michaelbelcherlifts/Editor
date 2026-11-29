@@ -25,7 +25,7 @@ person, checked on 11 of his own posing photos from his Instagram carousels.
    and the sprite seen from behind). `summon` tries the artwork and the render and keeps the one that fits the
    space; `--pose back` puts it beside him looking the same way when he is shown from behind.
 8. **One pixel grid.** Every creature is pixelated to the same pixel size on screen, whatever its size, so a
-   carousel reads as one set (now 200 pixels across the short side: rule 28).
+   carousel reads as one set (about 90 pixels across the short side: rule 28).
 9. **Light to scale.** A small creature lights less of the room and less of his edge than a big one.
 
 ## How to use it
@@ -170,8 +170,10 @@ Michael on round 6: "Why do these look so low res? Like the licky tongue. Looks 
 that size. The pixel quality should match." And: on a front double biceps, "you can have Machamp to the side of
 me doing a front double bi as well."
 
-28. **A fine pixel grid.** About 200 creature pixels across the short side of the photo (6 to 8 screen pixels
-    each on a phone photo), the same for every creature, so a big one is not a few blown-up blocks.
+28. **A sprite's pixel grid.** About 90 creature pixels across the short side of the photo, the same for every
+    creature, so one his size is some 60 pixels tall like a handheld battle sprite. Michael, 29 Nov, sending a
+    Lucario sprite: "The pixelation is too fine. It should almost be lower res like this image." (A finer grid,
+    200 across, was tried after round 6; the "stretched" look then was blurred edges, which rule 29 fixed.)
 29. **Crisp to the last step.** The composite stays lossless (PNG) until the grade, and every JPEG keeps full
     colour resolution (4:4:4, quality 95). Ordinary 4:2:0 JPEGs halve the colour detail, which smears red and
     pink pixel edges like the Lickitung's tongue.
@@ -183,3 +185,15 @@ me doing a front double bi as well."
     sign or logo, found by its horizontal strokes) is reflected outward and falls off slightly in brightness,
     and the picture comes out wider, up to square, which Instagram carousels accept. `--room 0.5` asks for it
     on purpose; `--room none` turns it off.
+
+## Small ones and glow on a posing partner (round 8)
+
+Michael on round 8: "Both pikachus dont make sense depth wise and location wise where they are standing.
+Furthermore the glow behind them is affecting me in the image as well."
+
+32. **A small partner needs a floor.** A creature under 1 m stands at his feet, its own size, only when his
+    feet are in the picture. In a thigh-up shot there is no floor for it, so it is left out rather than
+    perched beside his shoulder, and it is never blown up to fill the gap.
+33. **A partner's glow is faint.** A posing partner stands in the room's own light: its glow, light pool and
+    sparks at 0.3 of the full amount, and none of it on him. A strong glow kept off him leaves a dark ring
+    round him, which reads as badly as the glow itself.

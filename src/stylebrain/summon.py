@@ -938,9 +938,10 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     else:
         pick, p = choice
     # the same size of pixel on screen whatever the creature's size, so every edit has one pixel grid
-    # fine enough to sit with a sharp phone photo: about 200 pixels across the short side (Michael: the pixel quality
-    # should match the photo, not look blown up)
-    px = pixel or max(3, round(min(W, H) / 200))     # by the short side: a widened room keeps the grid
+    # a game sprite's grid: about 90 pixels across the short side, so a creature his size is some 60 pixels tall
+    # like a handheld battle sprite (Michael, 29 Nov, with a Lucario sprite: "too fine ... almost lower res like
+    # this"; the earlier "stretched" look was blurred edges, fixed by keeping them crisp, not by finer pixels)
+    px = pixel or max(3, round(min(W, H) / 90))      # by the short side: a widened room keeps the grid
     rows = detail or max(12, round(p.h / px))
     sprite = shapes[pick] if raw else pixelize(pics[pick], rows, colours)
     sprite = sprite[:, ::-1] if p.flip else sprite
@@ -1003,9 +1004,9 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     gd = np.sqrt(((xx - cx) / (p.w * 0.5)) ** 2 + ((yy - p.base) / (p.h * 0.05 + 4)) ** 2)
     grounded = p.mode in ("behind", "beside", "ground")
     if grounded:
-        shadow = np.exp(-gd ** 2 * 2.5)[..., None] * 0.45
+        shadow = np.exp(-gd ** 2 * 2.5)[..., None] * 0.45 * (1 - clear)
         scene_lit = scene_lit * (1 - shadow)
-        scene_lit = _screen(scene_lit, gcol, (np.exp(-((gd - 1.0) ** 2) * 3) * 0.35 * g)[..., None])
+        scene_lit = _screen(scene_lit, gcol, (np.exp(-((gd - 1.0) ** 2) * 3) * 0.35 * g)[..., None] * (1 - clear))
     # 3. aura: the creature's shape grown and blurred, in its colour
     k = max(3, int(p.h * 0.03)) | 1
     halo = cv2.GaussianBlur(cv2.dilate(a[..., 0], np.ones((k, k), np.uint8)), (0, 0), p.h * 0.035)
@@ -1239,12 +1240,19 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         rel = (min(max(real / 1.8, 0.75), 1.1) if relation in ("mirror", "echo", "back", "face-him") and not small
                else None)
         mode = "ground" if small else "beside"     # a small one stays its size, at his feet
+        if small and not (pose.feet and pose.feet[1]):
+            # a small one belongs on the floor at his feet; with his feet out of the picture there is no floor to
+            # stand it on, and perched by his shoulder it reads as floating (Michael on the Pikachus: they "dont
+            # make sense depth wise and location wise where they are standing")
+            continue
         try:
             choice = plan(mask, [spr], (W, H), mode=mode, height_m=real, types=info["types"], height=rel,
                           side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
                           fallback=False, partner=True, feet=pose.feet)
         except EditError:
             choice = None
+            if small:
+                continue     # never blown up to fill the gap
             # no room for it at his size beside him: further back on the floor, or a size smaller
             for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65)):
                 try:
@@ -1293,6 +1301,9 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     for i, (score, name, ps, relation, match, choice, poses) in enumerate(picked, 1):
         out = out_dir / f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}.jpg"
         flat = out.with_suffix(".flat.png") if look else out     # lossless until the last step: hard pixel edges
+        # a posing partner stands in the room's own light: a faint glow only, so neither its light on him nor a
+        # dark ring where the glow is kept off him shows (Michael: "the glow behind them is affecting me")
+        kw.setdefault("glow_amount", 0.3)
         r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage,
                    camera=camera, cache=cache, **kw)
         if look:
