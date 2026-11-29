@@ -76,3 +76,11 @@ def test_text_size_grows_with_words_and_font():
     w1, h1 = sv.text_size("SAT: 4x5", 60, "heavy")
     w2, _ = sv.text_size("SAT: 4x5", 60, "tall")
     assert w2 < w1 and 0 < h1 < 0.1
+
+
+def test_the_hook_keeps_to_its_band_or_is_reported():
+    m = _map()
+    m["shots"][0]["faces"] = [[0.0, 0.08, 1.0, 0.34]]              # his face fills the hook band
+    m["title"] = []
+    out = sv.place(m, [[0.0, 10.0]], [sv.Request("hook", 0.0, 2.0, 0.5, 0.08, "hook")])
+    assert out[0].box is None or (out[0].box[1] >= 0.10 and out[0].box[3] <= 0.30)

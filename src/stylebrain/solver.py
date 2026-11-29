@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from .placement import SLOTS, rail, zones
 
 FACE_MARGIN = 0.02
+STRICT_SLOTS = {"hook"}   # house rule: the hook sits 10 to 30% down, never elsewhere
 STEP = 0.2                 # seconds between the frames checked
 TAIL = 0.45                # an exit animation's length, kept clear after a graphic's time
 
@@ -214,7 +215,8 @@ def place(m: dict, pieces: list[list[float]], requests: list[Request], placed: l
                 h = r.h * scale
                 if slot:
                     tries.append((scale, "slot", (slot.y[0] + h / 2, slot.y[1] - h / 2)))
-                tries.append((scale, "anywhere", (0.08 + h / 2, 0.80 - h / 2)))
+                if not (slot and slot.name in STRICT_SLOTS):      # the hook keeps to its band (house rule)
+                    tries.append((scale, "anywhere", (0.08 + h / 2, 0.80 - h / 2)))
             for scale, where, ys in tries:
                 if ys[1] < ys[0]:
                     ys = ((ys[0] + ys[1]) / 2, (ys[0] + ys[1]) / 2)

@@ -134,14 +134,38 @@ NUMBER = re.compile(r"\b(\d+(?:[.,]\d+)?\s?(?:%|x\d+|lb|lbs|kg|kgs|pounds|kilogr
                     re.IGNORECASE)
 
 
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+                "eight": "8", "nine": "9", "ten": "10", "twelve": "12", "fifteen": "15", "twenty": "20",
+                "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "hundred": "100"}
+
+
+def _spoken_numbers(ws: list[tuple]) -> list[tuple]:
+    """Numbers said as words become digits ("three by five" -> 3x5, "four to five" -> 4-5), so they label."""
+    out, k = [], 0
+    norm = lambda w: NUMBER_WORDS.get(re.sub(r"\W", "", w.lower()), re.sub(r"[^\w%]", "", w))
+    while k < len(ws):
+        s, e, raw, n = ws[k]
+        a = norm(raw)
+        if a.isdigit() and k + 2 < len(ws) and re.sub(r"\W", "", ws[k + 1][2].lower()) in ("by", "x", "to"):
+            b = norm(ws[k + 2][2])
+            if b.isdigit():
+                sep = "x" if re.sub(r"\W", "", ws[k + 1][2].lower()) in ("by", "x") else "-"
+                out.append((s, ws[k + 2][1], f"{a}{sep}{b}", n))
+                k += 3
+                continue
+        out.append((s, e, a if a.isdigit() else raw, n))
+        k += 1
+    return out
+
+
 def labels_in(words: list[tuple[float, float, str, str]], a: float, b: float) -> list[dict]:
     """Labels for the numbers he says between source seconds a and b: the number and the word after it."""
     out = []
-    ws = [w for w in words if a <= w[0] < b]
+    ws = _spoken_numbers([w for w in words if a <= w[0] < b])
     for k, (s, e, raw, _n) in enumerate(ws):
         if re.search(r"\d", raw):
             nxt = [ws[j][2] for j in range(k + 1, min(k + 3, len(ws)))]
-            text = " ".join([raw] + nxt[:1]).upper()
+            text = " ".join([raw] + [w for w in nxt[:1] if not re.search(r"\d", w)]).upper()
             text = re.sub(r"[^\w%+/ -]", "", text)[:18].strip()
             if out and s - out[-1]["src"] < 1.2:
                 continue
@@ -404,6 +428,15 @@ def place_graphics(m: dict, c: dict) -> dict:
     hook_dur = 3.0
     fixed, graphics, dropped = [], [], []
     hook_on_cover = next((cv for cv in covers if cv["at"] <= 0.05), None)   # the title is up on frame 1
+    if not hook_on_cover and covers and covers[0]["at"] < hook_dur:
+        # a title arrives while the hook would be up: when its box is in the hook band and clear from frame 1,
+        # the one sign starts on frame 1 there and stays over the title (never two signs with the same line)
+        cv = covers[0]
+        band = sv.SLOTS["hook"].y
+        if band[0] <= cv["box"][1] and cv["box"][3] <= band[1] + 0.06 and \
+                sv.clear(cv["box"], sv.blocks_over(m, pieces, 0.0, cv["at"], False, [], framing)):
+            covers[0] = {**cv, "at": 0.0, "dur": round(cv["at"] + cv["dur"], 3)}
+            hook_on_cover = covers[0]
     for cv in covers:
         graphics.append({"kind": "sign", "text": c["hook"]["line"], "at": cv["at"], "dur": cv["dur"], "box": cv["box"],
                          "cover": True})

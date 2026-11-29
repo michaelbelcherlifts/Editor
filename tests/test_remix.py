@@ -95,3 +95,10 @@ def test_a_cutaway_is_a_whole_rep_from_another_shoot_over_talk_not_a_lift():
     c2 = {"id": "b1", "pieces": [[6.0, 9.0], [9.0, 20.0]], "length": 14.0}
     cut2 = remix.cutaway(m, [(6.5, 6.8, "bench", "bench")], c2, pool)
     assert cut2 is None or not (cut2["at"] < 3.0)      # never on the lift shot or in the first 3 s
+
+
+def test_numbers_said_as_words_become_labels():
+    words = [(1.0, 1.2, "a", "a"), (1.2, 1.4, "three", "three"), (1.4, 1.5, "by", "by"), (1.5, 1.7, "five", "five"),
+             (4.0, 4.2, "four", "four"), (4.2, 4.3, "to", "to"), (4.3, 4.5, "five", "five"), (4.5, 4.8, "reps.", "reps")]
+    labels = remix.labels_in(words, 0.0, 10.0)
+    assert [lb["text"] for lb in labels] == ["3X5", "4-5 REPS"]
