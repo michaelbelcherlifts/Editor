@@ -10,6 +10,9 @@ stay where they were.
 
 whip: a sideways smear, as if the camera was flicked from one shot to the next.
 zoom: a radial smear out from the centre, as if rushing into the frame.
+spin: the picture turns (up to a quarter turn) and smears round its centre, zoomed so no corner shows.
+stretch: the picture stretches tall and smears up and down (Instagram Edits' Vertical Stretch).
+ripple: rings ripple out from the centre while it pushes in (Edits' Zoom Ripple).
 pixel: the house look's dissolve: the picture breaks into ever bigger blocks up to the cut
 and comes back out of them after it, in steps like an old handheld.
 Both are the transitions in cinematic military and gym edits that hide a
@@ -26,7 +29,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple")
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
@@ -66,6 +69,30 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
             ys = np.clip((ys0 / s + h / 2).astype(int), 0, h - 1)
             xs = np.clip((xs0 / s + w / 2).astype(int), 0, w - 1)
             acc += frame[ys][:, xs]
+    elif kind in ("spin", "stretch", "ripple"):
+        samples = 7 if kind != "ripple" else 1
+        ys0, xs0 = np.mgrid[0:h, 0:w].astype(np.float32)
+        ys0 -= h / 2
+        xs0 -= w / 2
+        for k in range(samples):
+            f = amount * (0.7 + 0.3 * k / max(samples - 1, 1))
+            if kind == "spin":
+                a = -direction * f * np.pi / 2
+                c, si = np.cos(a), np.sin(a)
+                z = abs(c) + abs(si) * max(w, h) / min(w, h)   # just enough zoom that no corner shows
+                xs = (c * xs0 - si * ys0) / z
+                ys = (si * xs0 + c * ys0) / z
+            elif kind == "stretch":
+                xs = xs0 / (1 + 0.15 * f)
+                ys = ys0 / (1 + 2.0 * f)
+            else:
+                r = np.sqrt(xs0 ** 2 + ys0 ** 2) + 1e-3
+                wave = 1 + 0.06 * amount * np.sin(r / (min(w, h) * 0.035) - amount * 12)
+                z = 1 + 0.35 * amount
+                xs, ys = xs0 * wave / z, ys0 * wave / z
+            xi = np.clip((xs + w / 2).astype(np.int32), 0, w - 1)
+            yi = np.clip((ys + h / 2).astype(np.int32), 0, h - 1)
+            acc += frame[yi, xi]
     else:
         raise EditError(f"transition kind is one of: {', '.join(KINDS)}")
     return (acc / samples).astype(np.uint8)

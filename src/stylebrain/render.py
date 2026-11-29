@@ -89,3 +89,21 @@ def render_html(html: str, out: str | Path, duration: float, fps: float = 30.0,
     if code != 0:
         raise EditError(f"ffmpeg could not write {out}: {err.strip()[-400:]}")
     return Rendered(str(out), frames, fps, width, height)
+
+
+def render_still(html: str, out: str | Path, width: int, height: int) -> Path:
+    """One picture of a page (a PNG or JPEG by the file name), for sheets like the font sheet."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("rendering needs playwright; run `uv sync --all-extras`") from None
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.set_content(html)
+        page.wait_for_timeout(150)
+        page.screenshot(path=str(out), full_page=True, type="jpeg" if out.suffix.lower() in (".jpg", ".jpeg") else "png")
+        browser.close()
+    return out

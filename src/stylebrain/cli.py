@@ -349,6 +349,15 @@ def cmd_arsenal_tint(args) -> None:
     print(f"accent {arsenal.pick_accent(colours)}\nstylebrain effect-place {args.name} --at T {flags}")
 
 
+def cmd_fonts(args) -> None:
+    from .pagekit import font_sheet_page, fonts_text
+    print(fonts_text())
+    if args.sheet:
+        from .render import render_still
+        page, h = font_sheet_page(args.text)
+        print(f"wrote {render_still(page, args.sheet, 1080, h)}")
+
+
 def cmd_arsenal_looks(args) -> None:
     from . import arsenal
     print(arsenal.looks_text())
@@ -868,6 +877,18 @@ def cmd_brightness(args) -> None:
     out = brightness(args.clip, args.out, levels, _secs(args.at), args.base, args.strength)
     print(f"wrote {out}; put it in with `broll` or `replace`, and place `brightness_slider` with the same "
           f"--set levels at the same moment so the slider and the picture move together")
+
+
+def cmd_fisheye(args) -> None:
+    from .bake import fisheye
+    out = fisheye(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_bounce(args) -> None:
+    from .bake import bounce
+    out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a hit on the same frame)")
 
 
 def cmd_transition(args) -> None:
@@ -2546,6 +2567,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--style", default="any", help="any (default: options alternate between looks), pixel or general"),
         A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"),
         A("--look", help="keep to one named look (see arsenal-looks) so the video holds together"))
+    add("fonts", cmd_fonts, "the fonts every template can take (--set font=NAME), by kind; --sheet draws them all",
+        A("--sheet", help="write a picture of every embedded font to this file (.jpg or .png)"),
+        A("--text", default="Squat 600 lbs", help="the words to show in each font"))
     add("arsenal-looks", cmd_arsenal_looks, "the named looks a video can pick (fonts, accents, how many entries)")
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
@@ -2949,9 +2973,16 @@ def main(argv: list[str] | None = None) -> None:
         A("--at", default="0", help="where the levels start, as a time in the clip"),
         A("--base", type=float, help="the level where the picture stays as filmed (default: the first level)"),
         A("--strength", type=float, default=0.5, help="how far the picture moves (up to 1.5)"))
-    add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
+    add("fisheye", cmd_fisheye, "a copy of a clip with a fisheye bulge for a stretch of it (action-cam look)",
+        A("clip"), A("--out", required=True), A("--start", default="0", help="from this time in the clip"),
+        A("--end", help="to this time (default: the end)"), A("--strength", type=float, default=0.5, help="0.05 to 1"))
+    add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
+        A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
+        A("--duration", type=float, default=0.5))
+    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",

@@ -137,6 +137,10 @@ Round 47: every named look now has a transition for every story beat (`tr-cine-b
 
 Round 48: the whole iPhone swipe-down, not just the volume (Michael: "It's the Apple swipe down menu that made it so cool"). `control_center`: glass tiles drop in, the now-playing tile shows the song's cover, title and artist (read from the song's tags with `--set audio=SONG`, or `title`/`artist`/`art`), the volume bar follows the song, `focus_at` switches Do Not Disturb on with a flash of light, `tilt` turns it onto a wall. `brightness_slider` dims the picture as it drops; `stylebrain brightness CLIP --out O --levels ...` bakes the same levels into the clip so it brightens for real. Entries `gx-control-center`, `-focus`, `-wall`, `gx-brightness-dim`, `gx-brightness-up`, and `pair-phone-swipe-drop` (panel, then the volume bar, then offer a cut on the drop).
 
+Round 49: fonts are interchangeable on every template (Michael: "make some of the fonts interchangeable"). `uv run stylebrain fonts` lists them by kind and `--sheet out.jpg` draws each one; `--set font=NAME` on any template, `--set family=` on text_fx and caption_style. New embedded (OFL): Poppins, Archivo Black, Caveat, Kalam, Oswald, Barlow Condensed, DM Serif Display, Space Mono. New families `hand`, `marker`, `black`, `narrow`, `oswald`, `round`; `serif` and `mono` now use the embedded DM Serif Display and Space Mono. Handwritten fonts look best with `uppercase: false`.
+
+Round 50 (the CapCut and Instagram Edits gaps): `stylebrain transition --kind spin|stretch|ripple` bakes a quarter-turn spin, a vertical stretch or a zoom ripple over a cut; `stylebrain fisheye CLIP --out O --start S --end E` and `stylebrain bounce CLIP --out O --at T` make a copy of a clip with an action-cam bulge or a punch-in that springs back on a hit. Entries `cut-spin`, `cut-stretch`, `cut-ripple`, `cut-fisheye`, `cut-bounce` (all change his edit: offer them).
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
