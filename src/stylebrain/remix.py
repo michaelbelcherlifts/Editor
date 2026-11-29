@@ -410,8 +410,11 @@ def place_graphics(m: dict, c: dict) -> dict:
         fixed.append(sv.Placed(f"cover@{cv['at']}", cv["at"], cv["dur"], cv["box"], 1.0, "cover"))
     reqs = []
     if not hook_on_cover:
+        # the hook leaves when a title cover (which carries the same line) arrives, so it never shows twice
+        until = min([hook_dur] + [cv["at"] for cv in covers if 0.05 < cv["at"] < hook_dur])
         w, h = sv.text_size(c["hook"]["line"], 70, c["look"]["family"])
-        reqs.append(sv.Request("hook", 0.0, hook_dur, min(max(w, 0.5), 0.84), max(h, 0.1), "hook", min_dur=1.5))
+        reqs.append(sv.Request("hook", 0.0, until, min(max(w, 0.5), 0.84), max(h, 0.1), "hook",
+                               min_dur=min(1.5, until)))
     for k, lb in enumerate(c["labels"]):
         w, h = sv.text_size(lb["text"], c["look"]["label"]["size"], c["look"]["family"])
         real = sv.rendered_duration("pop-outline", {**c["look"]["label"], "text": lb["text"], "duration": 1.6}, 1.6)
