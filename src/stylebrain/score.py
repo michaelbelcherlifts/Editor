@@ -44,6 +44,7 @@ FLAGS = {
     "needs_context": "Only makes sense with the long video it came from (minus 15)",
     "undelivered": "The hook promises something the clip never delivers (minus 10)",
     "mid_sentence": "Starts or ends mid-sentence (minus 5)",
+    "cta": "Ends with one clear ask: follow, comment or the coaching link (no points; some intents need it)",
 }
 
 

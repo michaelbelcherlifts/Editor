@@ -69,8 +69,18 @@ DEFAULT_SERIES = {
     "one-cue": {"name": "One cue", "premise": "One cue per episode that fixes one lift, shown before and after."},
 }
 
+def _policy() -> dict:
+    """His distribution policy (`library/knowledge/distribution.json`), so volume has one home."""
+    try:
+        from .knowledge import ROOT as _K
+        return json.loads((_K / "distribution.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
 DEFAULT_SETTINGS = {
-    "volume": {"reel": 7, "carousel": 1, "long-form": 0.5},  # per week; 0.5 = every other week
+    # per week; 0.5 = every other week. His number (10 reels from week 2, 28 Nov 2026) is in the policy file.
+    "volume": {"reel": 7, "carousel": 1, "long-form": 0.5} | _policy().get("volume", {}).get("per_week", {}),
     "pillars": {k: v["weight"] for k, v in PILLARS.items()},
     "coaching_per_week": 2,   # most posts that point to coaching in one week
     "no_cta_share": 0.3,      # at least this share of posts carry no ask

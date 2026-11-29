@@ -1,0 +1,18 @@
+{
+ "about": "Distribution policy as data: how much, when, in how many versions, and what follows a finished video. Read by src/stylebrain/content.py (weekly volume) and `stylebrain know --scope distribution`. His words where a `said` date is given; the rest is research or a build default and says so.",
+ "version": 1,
+ "updated": "2026-11-29",
+ "volume": {"said": "2026-11-28", "per_week": {"reel": 10, "carousel": 1, "long-form": 0.5}, "stories": "every day", "starts": "2026-12-07",
+            "mix": "7 series or trend reels and 3 value how-tos", "note": "0.5 means every other week"},
+ "filming": {"said": "2026-11-28", "day": "sun", "hours": 4, "share": 0.7, "note": "the rest is daily stories and one-off trend videos filmed on their own date"},
+ "asks": {"coaching_per_week": 2, "no_ask_share": 0.3, "source": "build default, accepted with the first calendar"},
+ "platforms": {"reel": ["instagram", "tiktok", "youtube-shorts", "facebook-reels"], "long-form": ["youtube"], "said": "2026-11-27"},
+ "posting": {"rule": "nothing posts without his click", "when": "no hour or weekday showed a link to results in his 2026 export; test it as a bet before fixing a time", "status": "open"},
+ "trials": {"said": "2026-11-28", "versions": 5, "he_picks": "he sorts the versions by projection and chooses which are uploaded", "auto_share": "off",
+            "daily_cap": 5, "daily_cap_source": "anecdotal, from creators", "apart_hours": 24, "read_after_hours": [24, 72, 168],
+            "must_differ": "a new first shot or first line with a body to match; no speed-only or caption-only versions"},
+ "reposts": {"said": "2026-11-28", "what": "teaching reels that reached few people first; skip jokes that already went wide, borrowed sounds and dated reels", "how": "re-edited to read as a fresh upload, posted as trial reels"},
+ "amplify": {"said": "2026-11-29", "after_a_finished_video": ["five trial versions", "a repost as a trial once it is old enough", "clips when it came from a long recording", "an animated retelling when it is a true story that is not lifting", "a carousel or cover from its stills"],
+             "status": "each exists as a command; nothing plans them together yet"},
+ "long_to_short": {"said": "2026-11-27", "rule": "long recordings are clipped into scored 9:16 candidates of 15 to 60 s"}
+}

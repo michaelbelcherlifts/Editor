@@ -1584,7 +1584,106 @@ def cmd_score(args) -> None:
     if duration is None:
         duration = words[-1].end if words else 0.0
     result = sc.score(words, duration, cuts, frame, audio, judge)
+    from . import intent as it
+    if args.all_intents:
+        rows = it.all_lenses(result, judge)
+        print(json.dumps({**result.to_dict(), "lenses": rows}, indent=2) if args.json
+              else result.text() + "\nThrough each intent, best first:\n" + it.format_all(rows))
+        return
+    if args.intent:
+        lens = it.lens(result, args.intent, judge)
+        print(json.dumps({**result.to_dict(), "lens": lens}, indent=2) if args.json else result.text() + "\n" + it.format_lens(lens))
+        return
     print(json.dumps(result.to_dict(), indent=2) if args.json else result.text())
+
+
+def cmd_know(args) -> None:
+    from . import knowledge as kb
+    rows = kb.load()
+    if args.id:
+        print(json.dumps(kb.get(args.id), indent=2, ensure_ascii=False))
+        return
+    if args.gaps:
+        gaps = [d for d in kb.gaps(rows) if not args.scope or args.scope in d["scope"]]
+        if args.json:
+            print(json.dumps(gaps, indent=2, ensure_ascii=False))
+            return
+        for d in gaps:
+            print(f"{d['state']:<8} {d['id']}: {d.get('gap') or 'written down only; nothing stops it being broken'}"
+                  + (f"  [{d['owner']}]" if d.get("owner") else ""))
+        s = kb.summary(rows)
+        print(f"{s['total']} rules: {s['built']} held by the software, {s['partial']} partly, {s['recorded']} written down only, "
+              f"{s['gap'] + s['backlog']} not held yet.")
+        return
+    if args.json:
+        print(json.dumps(kb.select(rows, scope=args.scope, intent=args.intent, state=args.state), indent=2, ensure_ascii=False))
+        return
+    print(kb.brief(args.scope, args.intent, [d for d in rows if not args.state or d["state"] == args.state], quotes=args.quotes))
+
+
+def cmd_know_add(args) -> None:
+    from . import knowledge as kb
+    d = kb.add(args.rule, quote=args.quote or "", scope=args.scope or None, who=args.who, said=args.said, did=args.id,
+               gap=args.gap or "", private=args.private)
+    print(f"written down as {d['id']} ({'private' if args.private else 'library/knowledge/directives.json'}). "
+          "It is marked as not held yet: build a check or a setting for it, then set its state and a verify entry.")
+
+
+def cmd_know_check(args) -> None:
+    from . import knowledge as kb
+    if args.recipe:
+        from . import intent as it
+        from . import recipes
+        breaks = []
+        for r in recipes.read(args.recipe):
+            breaks += kb.check_recipe(r)
+            if r.get("intent") and r["intent"] not in it.names():
+                breaks.append({"id": "intent-lenses", "rule": f"a recipe's intent is one of {', '.join(it.names())}",
+                               "found": [str(r["intent"])], "context": "recipe"})
+    else:
+        text = Path(args.file).read_text() if args.file else " ".join(args.text)
+        if not text.strip():
+            raise EditError("give some words, --file or --recipe")
+        breaks = kb.check_text(text, args.context, flags=set(args.allow or []))
+    print(json.dumps(breaks, indent=2, ensure_ascii=False) if args.json else kb.format_breaks(breaks))
+    if breaks:
+        raise SystemExit(1)
+
+
+def cmd_know_verify(args) -> None:
+    from . import intent as it
+    from . import knowledge as kb
+    rows = kb.load()
+    bad = kb.problems(rows) + it.problems()
+    failed = kb.verify(rows)
+    for line in bad:
+        print(f"  file: {line}")
+    for did, why in failed.items():
+        print(f"  {did}: {'; '.join(why)}")
+    s = kb.summary(rows)
+    print(f"{s['total']} rules checked: {s['built']} held and proven, {len(failed)} with a claim that does not hold, "
+          f"{len(bad)} problem(s) in the files.")
+    if bad or failed:
+        raise SystemExit(1)
+
+
+def cmd_intents(args) -> None:
+    from . import intent as it
+    if args.calibration:
+        print(it.format_calibration(it.calibration()))
+        return
+    print(json.dumps(it.load(), indent=2) if args.json else it.listing())
+
+
+def cmd_verdict(args) -> None:
+    from . import intent as it
+    machine = None
+    if args.score_json:
+        data = json.loads(Path(args.score_json).read_text())
+        machine = data.get("lens") or {"total": data["total"], "tier": it.tier_of(data["total"])}
+    v = it.add_verdict(args.video, args.tier, args.words or "", args.intent, machine, args.said)
+    print(f"logged: {v['video']} is a {v['tier']} as {v['intent']}"
+          + (f"; the machine said {machine['tier']} ({machine['total']})" if machine else "") + ". " + it.format_calibration(it.calibration()))
 
 
 def _json_arg(text: str | None, default):
@@ -1751,6 +1850,10 @@ def cmd_script_check(args) -> None:
         return
     text = Path(args.script).read_text()
     out = story.check_script(text)
+    from . import knowledge as kb
+    out["rule_breaks"] = kb.check_text(text, "script")
+    out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
+                                                  for b in out["rule_breaks"]]
     if args.story:
         try:
             out["story_points"] = story.story_points(_json_arg(args.story, {}))
@@ -2025,6 +2128,9 @@ def cmd_idea_add(args) -> None:
     plan.save()
     ep = f", episode {i['episode']} of {i['series']}" if i["series"] else ""
     print(f"{i['id']}: {i['title']} ({i['format']}, {i['pillar']}{ep})")
+    from . import knowledge as kb
+    for b in kb.check_text("\n".join(x for x in (args.title, args.hook, args.note) if x), "idea"):
+        print(f"  WARNING, breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})")
 
 
 def cmd_idea_import(args) -> None:
@@ -2968,7 +3074,29 @@ def main(argv: list[str] | None = None) -> None:
         A("--seconds", type=float, help="clip length when no video is given"),
         A("--judge", help="Claude's judgements as JSON or @file (see --questions)"),
         A("--questions", action="store_true", help="list the judgements and flags"), A("--json", action="store_true"),
-        A("--from-edit", action="store_true", help="take the cuts from the project's edit list (exact) instead of the pixels"))
+        A("--from-edit", action="store_true", help="take the cuts from the project's edit list (exact) instead of the pixels"),
+        A("--intent", help="judge it for what it is meant to do and give a tier, S to D (`intents` lists them)"),
+        A("--all-intents", action="store_true", help="the score through every intent: what this video is best used for"))
+    add("intents", cmd_intents, "the intent lenses (reach, follows, consistency, coaching ...) and the tier ladder",
+        A("--calibration", action="store_true", help="how the machine's tiers compare with his verdicts so far"), A("--json", action="store_true"))
+    add("verdict", cmd_verdict, "log the tier he gave a finished video, in his words, to set the tier lines",
+        A("video"), A("tier", help="S, A, B, C or D"), A("--words", help="what he said"), A("--intent"),
+        A("--score-json", help="the `score --intent ... --json` output for the same video"), A("--said", help="the day, default today"))
+    add("know", cmd_know, "his standing rules for a job, from the knowledge base (read before starting)",
+        A("id", nargs="?", help="show one rule in full"), A("--scope", help="edit, hook, story, text, look, grade, sound, music, "
+          "photo, ps2, calendar, distribution, trials, remix, templates, model, footage, longform, process, brand"),
+        A("--intent"), A("--state", help="built, partial, recorded, gap or backlog"), A("--gaps", action="store_true",
+          help="the rules the software does not hold yet"), A("--quotes", action="store_true"), A("--json", action="store_true"))
+    add("know-add", cmd_know_add, "write down a rule, preference or finding the moment he gives it",
+        A("rule", help="the rule in one line"), A("--quote", help="his words"), A("--scope", action="append"), A("--id"),
+        A("--who", default="michael", help="michael, finding, research or house"), A("--said", help="the day, default today"),
+        A("--gap", help="what would have to be built to hold it"), A("--private", action="store_true",
+          help="keep it out of the public repository (his numbers, plans not public)"))
+    add("know-check", cmd_know_check, "test a hook line, script, caption, idea or recipe against his rules",
+        A("text", nargs="*"), A("--file"), A("--recipe", help="a recipe file: its hook, on-screen text and captions are tested"),
+        A("--context", default="on_screen", help="on_screen, script, caption or idea"),
+        A("--allow", action="append", help="a flag that switches a rule off for this text, such as parody"), A("--json", action="store_true"))
+    add("know-verify", cmd_know_verify, "prove every rule said to be held by code really is (also run by the tests)")
     clip = [A("--transcript", required=True, help="word timings of the clip"),
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
     add("reps", cmd_reps, "find where each rep of a lift starts and ends in a clip (a local script, no frames to read)",
