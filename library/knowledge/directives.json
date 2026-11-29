@@ -1616,6 +1616,30 @@
    "state": "gap",
    "quote": "Music doesnt complement the video",
    "gap": "story_sound: per-shot ambience and music start time"
+  },
+  {
+   "id": "creature-never-touches",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "photo"
+   ],
+   "rule": "A creature beside him never touches him: a clear gap between its outline and his, so it never looks like it licks or grabs him",
+   "state": "built",
+   "quote": "Oh my goodness, why does it look like it's licking me? That's crazy.",
+   "held": [
+    "code:src/stylebrain/composition.py",
+    "code:src/stylebrain/summon.py",
+    "doc:docs/creature-photos.md"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/composition.py"
+    },
+    {
+     "command": "summon-pose"
+    }
+   ]
   }
  ]
 }

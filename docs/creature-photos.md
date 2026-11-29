@@ -251,3 +251,14 @@ Michael on round 11: "These are getting better. But some of the pokemon are huge
 40. **A failing take gets a second try with more room.** With `--room auto`, any creature whose best take
     fails a check is tried again with the wall carried on beside him (half the width, or to square for a
     tall photo), and keeps whichever take passes more checks (the wider one is saved as `*.room.jpg`).
+
+## It never touches him (round 12)
+
+Michael on round 12 (Lickitung a step behind him, its tongue at his stomach): "Oh my goodness, why does it look
+like it's licking me? That's crazy. The size is better, tho..."
+
+41. **A clear gap between its outline and his.** A posing partner is never placed where any of it comes within
+    2.5% of the picture's width of him (`summon.plan`), and the composition check adds `no_touch` (at least 2%
+    of the width between the two outlines). A tongue, hand or tail that reaches him reads as licking or
+    grabbing him. When nothing fits clear of him, the room is carried on beside him, half the width again (or
+    to square), then a whole width again.

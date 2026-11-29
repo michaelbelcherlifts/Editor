@@ -667,6 +667,11 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                    and ground > horizon + 4)
     gw, gh = max(8, W // grid), max(8, H // grid)
     person = cv2.resize(mask.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA) > 0.5
+    # a posing partner never touches him: its outline keeps a clear gap from his (composition.MIN_GAP), so a
+    # tongue or a hand never reads as licking or grabbing him (Michael, 29 Nov: "why does it look like it's
+    # licking me?")
+    near = (cv2.dilate(person.astype(np.uint8), np.ones((3, 3), np.uint8),
+                       iterations=max(1, round(0.025 * W / grid))) > 0) if partner else None
     sx, sy = gw / W, gh / H
     face = person.copy()
     face[int(shoulder_y * sy):] = False     # his head and neck: nothing in front may cover it
@@ -759,6 +764,14 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                             continue     # a pet at his feet is seen whole, standing on a floor that is in the picture
                         if head_cut > 0.03 or max(cut_l, cut_r) > (0.04 if partner else 0.35) or inside < (0.85 if mode == "ground" else 0.6):
                             continue
+                        if near is not None:
+                            a4 = np.zeros_like(near)
+                            ys0, xs0 = max(gy, 0), max(gx, 0)
+                            ys1, xs1 = min(gy + alpha.shape[0], gh), min(gx + alpha.shape[1], gw)
+                            if ys1 > ys0 and xs1 > xs0:
+                                a4[ys0:ys1, xs0:xs1] = alpha[ys0 - gy:ys1 - gy, xs0 - gx:xs1 - gx]
+                            if (a4 & near).any():
+                                continue
                         if mode not in FRONT_MODES and (hidden > 0.45 or head_hidden > head_limit
                                                         or straddle > 0.15):
                             continue     # mostly hidden, or its face behind his: it reads as a stray shape
@@ -1367,26 +1380,39 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     # no partner, or none that passes the composition check: carry the room on beside him and try again there
     # (with room "auto", any failing take also gets a second try in the wider room; each creature keeps whichever
     # of its two takes passes more checks)
-    failing = picked and any(t[7]["fails"] for t in picked) and room == "auto" and not widened
+    failing = bool(picked) and (any(t[7]["fails"] for t in picked) or len(picked) < count) and room == "auto" \
+        and not widened
     second = None
     if not picked or failing or (room not in ("auto", None, 0) and not widened):
         if (room in (None, 0) or widened) and not picked:
             raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
         share = 0.0 if room == "auto" else float(room)
-        add = int(W * share) if share else max(H - W, int(W * 0.5))
-        wide, wmask, wside = widen_room(rgb, np.clip((raw - 0.35) / 0.3, 0, 1), add)
+        # room "auto": half the width again (or to square for a tall photo), then a whole width again
+        adds = [int(W * share)] if share else [max(H - W, int(W * 0.5)), W]
+        results, pose2 = None, None
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        wide_path = out_dir / f"{Path(photo).stem}.room.png"
-        cv2.imwrite(str(wide_path), cv2.cvtColor(wide, cv2.COLOR_RGB2BGR))
-        wmask_path = out_dir / f"{Path(photo).stem}.room-mask.png"
-        cv2.imwrite(str(wmask_path), (wmask * 255).astype(np.uint8))
-        try:
-            pose2, results = summon_partner(str(wide_path), str(out_dir), count, kind, theme, look, stage, camera,
-                                            cache, str(wmask_path), room=None, _widened=True, finish=finish, **kw)
-        finally:
-            wide_path.unlink(missing_ok=True)
-            wmask_path.unlink(missing_ok=True)
+        for add in adds:
+            wide, wmask, wside = widen_room(rgb, np.clip((raw - 0.35) / 0.3, 0, 1), add)
+            wide_path = out_dir / f"{Path(photo).stem}.room.png"
+            cv2.imwrite(str(wide_path), cv2.cvtColor(wide, cv2.COLOR_RGB2BGR))
+            wmask_path = out_dir / f"{Path(photo).stem}.room-mask.png"
+            cv2.imwrite(str(wmask_path), (wmask * 255).astype(np.uint8))
+            try:
+                pose2, results = summon_partner(str(wide_path), str(out_dir), count, kind, theme, look, stage,
+                                                camera, cache, str(wmask_path), room=None, _widened=True,
+                                                finish=finish, **kw)
+            except EditError:
+                results = None
+            finally:
+                wide_path.unlink(missing_ok=True)
+                wmask_path.unlink(missing_ok=True)
+            if results and not all(r["composition"]["fails"] for r in results):
+                break
+        if results is None:
+            if not picked:
+                raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+            results = []
         for r in results:
             r["room"] = f"room carried on {add}px to the {wside}"
         if not failing:

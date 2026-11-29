@@ -12,6 +12,7 @@ picture as `<take>.json`, so a take can be ranked, rejected, or graded later wit
   mirrors his pose); Michael, 29 Nov, on the sprite Lickitung: "its eyes are looking at the camera"
 - faces_him: its body doesn't turn away from him
 - together: it stands near him, not off on its own ("just hanging out")
+- no_touch: a clear gap between its outline and his (round 12: "why does it look like it's licking me?")
 - not_huge: its body's area is at most 1.2 of his (round 11: "some of the pokemon are huge!")
 
 Which way a game sprite looks can't be read reliably from its pixels (a profile's eye sits back from its snout,
@@ -29,6 +30,7 @@ from .edl import EditError
 
 GAZE_TABLE = Path("data") / "creature-photos" / "sprite-gaze.json"
 GAZES = ("camera", "left", "right", "away")
+MIN_GAP = 0.02       # clear space between its outline and his, a share of the width (round 12: "licking me")
 MAX_BULK = 1.2       # its area against his: the Machamp he approved sits near 1.15; Lickilicky at 0.97 of his height is ~2
 # what its eyes should do, by its part in the picture (posematch relations)
 # (a mirror of his pose may look at the camera with him, as the Machamps he approved do; one that does what he
@@ -144,6 +146,15 @@ def check(shape, his_mask, his_box, placement, alpha, *, relation: str = "face-h
         {"left": round(out_l, 3), "right": round(out_r, 3), "top": round(out_t, 3), "bottom": round(out_b, 3)},
         "the frame cuts nothing of it but its feet, and those only when his are cut too")
     add("head_in_frame", bool(head_out <= 0.01), round(float(head_out), 3), "its head is wholly in the picture")
+    # nothing of it touches him: a clear gap between its outline and his, so a tongue or a hand never reads as
+    # licking or grabbing him (Michael, 29 Nov, round 12: "why does it look like it's licking me?")
+    if full.any():
+        dist = cv2.distanceTransform((~him).astype(np.uint8), cv2.DIST_L2, 3)
+        gap_px = float(dist[full].min())
+    else:
+        gap_px = float(W)
+    add("no_touch", bool(gap_px >= MIN_GAP * W), round(gap_px / W, 3),
+        f"at least {MIN_GAP:.0%} of the width between its outline and his")
     # beside him it stands clear; a step behind him a little of it may pass behind him (never its head)
     clear = 0.12 if p.mode == "behind" else 0.06
     add("clear_of_him", bool(cover <= clear), round(float(cover), 3),

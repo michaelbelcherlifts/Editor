@@ -141,6 +141,16 @@
    "grade": "C",
    "words": "These are getting better. But some of the pokemon are huge!",
    "changed": "real-height sizing capped at his height, not_huge composition check (area at most 1.2 of his), smaller sizes and a step back tried, failing takes retried with more room"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 12,
+   "slides": "2 (Lickitung a step behind him)",
+   "creature": "lickitung",
+   "pose": "hgss",
+   "grade": "D",
+   "words": "Oh my goodness, why does it look like it's licking me? That's crazy. The size is better, tho...",
+   "changed": "no_touch: a clear gap between its outline and his, in placement and in the composition check; room widened in two steps"
   }
  ]
 }
