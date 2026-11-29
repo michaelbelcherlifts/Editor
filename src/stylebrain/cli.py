@@ -1653,6 +1653,27 @@ def cmd_plan_week(args) -> None:
         print(f"backlog short: {s}")
 
 
+def cmd_plan_stories(args) -> None:
+    from .content import format_stories
+    plan = _plan()
+    out = plan.plan_stories(args.week)
+    plan.save()
+    print(json.dumps(out, indent=2) if args.json else format_stories(out))
+
+
+def cmd_stories(args) -> None:
+    from .content import format_stories
+    out = _plan().stories(args.start, args.days)
+    print(json.dumps(out, indent=2) if args.json else format_stories(out))
+
+
+def cmd_story_add(args) -> None:
+    plan = _plan()
+    f = plan.add_story(args.date, args.text, kind=args.kind, sticker=args.sticker or "", when=args.when)
+    plan.save()
+    print(f"added a {f['kind']} story on {args.date}")
+
+
 def cmd_plan_approve(args) -> None:
     plan = _plan()
     done = plan.approve_week(args.week)
@@ -2428,7 +2449,7 @@ def main(argv: list[str] | None = None) -> None:
          A("video"), A("--transcript", required=True), A("--title", required=True), A("--name", required=True),
          A("--hook"), A("--topic"), ctas, lk, A("--caption"), A("--thumbnail", action="store_true"), A("--out"))
 
-    from .content import CTAS, FORMATS
+    from .content import CTAS, FORMATS, STORY_KINDS
     pillar = A("--pillar", required=True, help="strength, run, humour or life")
     add("idea-add", cmd_idea_add, "add an idea to the backlog", A("title"), pillar,
         A("--format", default="reel", choices=list(FORMATS)), A("--hook"), A("--series"),
@@ -2450,6 +2471,13 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-settings", cmd_plan_settings, "show or change weekly volume, pillar mix and call-to-action rules", sets)
     week = A("week", nargs="?", default="next-week", help="any date in the week, this-week or next-week")
     add("plan-week", cmd_plan_week, "propose a week's posts from the backlog (for approval)", week)
+    add("plan-stories", cmd_plan_stories, "plan each day's stories for a week (theme, post shares, stickers)",
+        week, A("--json", action="store_true"))
+    add("stories", cmd_stories, "show planned stories", A("--start", default="today"),
+        A("--days", type=int, default=7), A("--json", action="store_true"))
+    add("story-add", cmd_story_add, "add a story by hand to a day (kept when the week is planned again)",
+        A("date"), A("text"), A("--kind", default="behind", choices=list(STORY_KINDS)), A("--sticker"),
+        A("--when", default="during the day"))
     add("plan-approve", cmd_plan_approve, "approve a proposed week onto the calendar", week)
     add("calendar", cmd_calendar, "show the calendar (two weeks by default)", A("--start", default="today"),
         A("--days", type=int, default=14), A("--html", help="write a page instead"), A("--json", action="store_true"))
