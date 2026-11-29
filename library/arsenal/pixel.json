@@ -4968,5 +4968,156 @@
     "sfx": [],
     "style": "pixel",
     "about": "On a teaching point, cut away to the thing he's describing for a second or two, sound still his voice, then back. Needs the B-roll shot; changes his edit, so offer it."
+  },
+  {
+    "id": "px-scan",
+    "kind": "graphic",
+    "name": "Scan brackets with a readout",
+    "template": "pixel_scan",
+    "params": {
+      "readout": "FORM CHECK: 3 FIXES",
+      "x": 0.4,
+      "y": 0.48,
+      "w": 0.4,
+      "h": 0.3
+    },
+    "beats": [
+      "hook",
+      "value"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "blip",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "Corner brackets close in on the thing that matters (his hips, the bar path, the gear), a scan line sweeps, and the readout types in. Set x, y, w, h to the spot. Good frame-1 hook for a form-fix reel."
+  },
+  {
+    "id": "px-scan-gear",
+    "kind": "graphic",
+    "name": "Scan on a piece of kit",
+    "template": "pixel_scan",
+    "params": {
+      "readout": "WORTH IT? NO",
+      "x": 0.4,
+      "y": 0.55,
+      "w": 0.3,
+      "h": 0.22
+    },
+    "beats": [
+      "value",
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The same scan on gear or food with his verdict (WORTH IT? NO, 40 G PROTEIN). A review beat or a joke about overpriced kit."
+  },
+  {
+    "id": "px-tr-lift-bars",
+    "kind": "transition",
+    "name": "Bars slam into the lift",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "bars",
+      "duration": 0.6
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "lift",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Short stepped bars from both sides into the set itself, on the music hit. The lift then plays whole."
+  },
+  {
+    "id": "px-cap-payoff-box",
+    "kind": "caption",
+    "name": "Typed payoff line in the box",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two years for this one lift",
+      "kind": "typed",
+      "box": true,
+      "accent_words": [
+        "two",
+        "years"
+      ]
+    },
+    "beats": [
+      "payoff",
+      "emotion"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The payoff line typed on in the dark plate, the number in the accent colour. For a quieter payoff where the line matters more than a stamp."
+  },
+  {
+    "id": "px-pair-hook-scan",
+    "kind": "pairing",
+    "name": "Scan hook",
+    "how": [
+      "stylebrain effect-place px-scan --at {at} --frame1",
+      "stylebrain sfx-place tick --at {at}"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Frame 1 already shows the brackets on the problem and the readout (--frame1), while he says the hook line. The viewer sees what the reel fixes before he finishes the sentence."
+  },
+  {
+    "id": "px-pair-cta-unlock",
+    "kind": "pairing",
+    "name": "Unlock ask",
+    "how": [
+      "stylebrain effect-place px-toast-cta --at {at}",
+      "stylebrain reframe --from {at} --to {end} --zoom 1.25"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "The unlock toast at the top while he says the ask in the tightest frame. For posts the calendar marks for the coaching or program link."
   }
 ]

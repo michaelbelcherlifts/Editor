@@ -2008,3 +2008,43 @@ def pixel_toast(title: str = "ACHIEVEMENT", line: str = "Skipped leg day (again)
     body = (f"<div class='to'>{sprite_svg(sprite, u * 1.4)}<div><div class='tt'>{escape(title.upper())}</div>"
             f"<div class='tl'>{escape(line)}</div></div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_scan(readout: str = "FORM CHECK: 3 FIXES", x: float = 0.40, y: float = 0.48, w: float = 0.40,
+               h: float = 0.30, at: float = 0.0, palette: str = "fire", size: int = 40, duration: float = 3.0,
+               width: int = 1080, height: int = 1920):
+    """A scan of something in the shot: four pixel corner brackets close in on a box (centre x, y, size
+    w by h as frame fractions) in steps from `at`, a scan line sweeps it once, then `readout` types
+    in a tag under the box. For a hook or a teaching point on a lift, a body part or a piece of kit."""
+    if not readout.strip() or not 0 < w <= 0.8 or not 0 < h <= 0.8 or not 0 <= at < duration:
+        raise EditError("the scan needs a readout, w and h up to 0.8 and 0 <= at < duration")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(4.0, size / 6)
+    reach = rail() - 0.02 if height > width else 0.96
+    w = min(w, 2 * (reach - x), 2 * x - 0.04)
+    left, top = (x - w / 2) * 100, (y - h / 2) * 100
+    c = p["accent"]
+    corner = lambda pos: (f"<i class='c' style='{pos};border-color:{c}'></i>")
+    css = (_faces() +
+           f".bx{{position:absolute;left:{left:.1f}%;top:{top:.1f}%;width:{w * 100:.1f}%;height:{h * 100:.1f}%}}"
+           f".c{{position:absolute;width:{u * 5:.0f}px;height:{u * 5:.0f}px;border:0 solid}}"
+           f".c.tl{{left:0;top:0;border-left-width:{u:.0f}px;border-top-width:{u:.0f}px}}"
+           f".c.tr{{right:0;top:0;border-right-width:{u:.0f}px;border-top-width:{u:.0f}px}}"
+           f".c.bl{{left:0;bottom:0;border-left-width:{u:.0f}px;border-bottom-width:{u:.0f}px}}"
+           f".c.br{{right:0;bottom:0;border-right-width:{u:.0f}px;border-bottom-width:{u:.0f}px}}"
+           f".ln{{position:absolute;left:0;right:0;height:{u * 0.6:.0f}px;background:{c};opacity:.7;visibility:hidden}}"
+           f".rd{{position:absolute;left:0;top:calc(100% + {u * 2:.0f}px);background:{p['dark']};color:#f8f8f8;"
+           f"font-family:{PRESS};font-size:{size * 0.6:.0f}px;padding:{u:.0f}px {u * 1.4:.0f}px;white-space:nowrap;"
+           f"border-left:{u:.0f}px solid {c};visibility:hidden}}")
+    js = (f"const A={at},R={json.dumps(readout.upper())};const bx=document.querySelector('.bx'),ln=document.querySelector('.ln'),"
+          "rd=document.querySelector('.rd'),cs=document.querySelectorAll('.c');"
+          "window.seek=t=>{const k=t-A;const n=Math.min(Math.max(Math.floor(k/0.06)+1,0),4);"
+          "bx.style.visibility=k>=0?'visible':'hidden';bx.style.transform='scale('+(1+(4-n)*0.12)+')';"
+          "const s=(k-0.3)/0.6;ln.style.visibility=s>=0&&s<1?'visible':'hidden';ln.style.top=(Math.floor(Math.max(0,Math.min(s,1))*8)/8*100)+'%';"
+          "const r=k-0.9;rd.style.visibility=r>=0?'visible':'hidden';rd.textContent=R.slice(0,Math.max(0,Math.floor(r*30)));};"
+          "window.seek(0);")
+    body = (f"<div class='bx'>{corner('')}".replace("class='c'", "class='c tl'") +
+            corner('').replace("class='c'", "class='c tr'") + corner('').replace("class='c'", "class='c bl'") +
+            corner('').replace("class='c'", "class='c br'") + "<i class='ln'></i><div class='rd'></div></div>")
+    return _page(body, css, width, height, js), float(max(duration, at + 0.9 + len(readout) / 30 + 0.8))
