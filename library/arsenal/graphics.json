@@ -538,5 +538,40 @@
    "neon-night"
   ],
   "about": "The same series line in white with a thin black edge, like the app's own text tool: lower-key, sits over any shot. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
+ },
+ {
+  "kind": "graphic",
+  "creators": [
+   "axisrunn"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.6
+   }
+  ],
+  "id": "gx-digit-roll",
+  "name": "Odometer digit roll (585 to 600, 2025 to 2026)",
+  "template": "digit_roll",
+  "params": {
+   "frm": "585",
+   "to": "600",
+   "above": "NEW PR",
+   "below": "LBS",
+   "accent": "#ffd400",
+   "duration": 3.0
+  },
+  "beats": [
+   "payoff",
+   "number",
+   "stakes"
+  ],
+  "energy": 4,
+  "looks": [
+   "editorial",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Each changed digit rolls upward in its own masked column, right to left (axisrunn's 2025 to 2026 year roll, 249K likes; burner report 29 Nov). For a PR, a year, a day count or bodyweight; --set spins=1 adds a full turn for a bigger build. Land the last digit on the lockout or the beat."
  }
 ]

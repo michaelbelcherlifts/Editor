@@ -906,6 +906,16 @@ def cmd_light_rays(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_screen_overlay(args) -> None:
+    from .bake import screen_overlay
+    crop = [float(v) for v in args.crop.split(",")] if args.crop else None
+    if crop is not None and len(crop) != 4:
+        raise SystemExit("--crop is x,y,w,h as shares of the recording")
+    out = screen_overlay(args.clip, args.rec, args.out, _secs(args.at), args.rec_start, args.length, crop, args.x,
+                         args.y, args.width, args.mode, rec_audio=args.rec_audio)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_dream(args) -> None:
     from .bake import dream
     out = dream(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength,
@@ -3153,6 +3163,16 @@ def main(argv: list[str] | None = None) -> None:
         A("--y", type=float, default=0.15, help="the light, as a share of the height"),
         A("--strength", type=float, default=0.7), A("--threshold", type=float, default=0.72,
                                                      help="how bright a spot must be to throw rays (0.3 to 0.99)"))
+    add("screen-overlay", cmd_screen_overlay, "a copy of a clip with his own phone screen recording laid over it, black keyed out (record Control Center on a black screen)",
+        A("clip"), A("rec", help="the screen recording"), A("--out", required=True),
+        A("--at", default="0", help="when it appears in the clip"),
+        A("--rec-start", type=float, default=0.0, help="where to start in the recording (seconds)"),
+        A("--length", type=float, help="seconds of the recording to use (default: the rest of it)"),
+        A("--crop", help="x,y,w,h of the recording to keep, as shares (0.0,0.0,1.0,0.45 keeps the top)"),
+        A("--x", type=float, default=0.5), A("--y", type=float, default=0.3, help="centre, as shares of the frame"),
+        A("--width", type=float, default=0.8, help="width as a share of the frame"),
+        A("--mode", default="screen", choices=["screen", "key"], help="screen: light parts glow through; key: solid"),
+        A("--rec-audio", type=float, default=0.0, help="mix in the recording's own sound, 0 to 1"))
     add("dream", cmd_dream, "a copy of a clip with the dream look (soft glow, lifted shadows, a little warmth) for a stretch of it",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--strength", type=float, default=0.6, help="0.1 to 1"), A("--warm", type=float, default=0.3, help="0 to 1"))

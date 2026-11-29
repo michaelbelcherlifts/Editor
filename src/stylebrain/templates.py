@@ -265,9 +265,9 @@ TEMPLATES.update({"bilingual_captions": bilingual_captions})
 from .maproute import map_route  # noqa: E402
 
 TEMPLATES.update({"map_route": map_route})
-from .series import series_header  # noqa: E402
+from .series import digit_roll, series_header  # noqa: E402
 
-TEMPLATES.update({"series_header": series_header})
+TEMPLATES.update({"series_header": series_header, "digit_roll": digit_roll})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 

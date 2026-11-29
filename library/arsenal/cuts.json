@@ -753,5 +753,30 @@
    "meme"
   ],
   "about": "DM reel #11 (anderson.taii, 92.1K likes, transition 2): over the last 4 frames before the cut, the next shot's subject, cut out, blinks over the outgoing shot: its white silhouette, the shot, the subject in colour, the shot, then the cut to it. Teases what is coming (the bar he is about to pull, the meet venue). The subject comes from a person matte or GrabCut on the middle of the frame. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-screen-overlay",
+  "kind": "cut",
+  "name": "His own Control Center recording keyed over the clip",
+  "how": [
+   "record on the phone: a black wallpaper or a black picture open, swipe down Control Center, raise the volume, play the song",
+   "stylebrain screen-overlay CLIP REC.mov --out OUT --at {at} --crop 0,0,1,0.5 --y 0.3 --width 0.85"
+  ],
+  "beats": [
+   "hook",
+   "beat",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [
+   "lenscrafteronwheels"
+  ],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "field-report",
+   "neon-night"
+  ],
+  "about": "The real-way Control Center edit (lenscrafteronwheels, burner report 29 Nov): a screen recording of the real swipe-down over black, laid over the footage with its black keyed out (screen blend: the panel glows through; key: solid). His own phone, his own song and album art, no drawn copy. The drawn version is the control_center template; use this when he has filmed his screen. It changes his edit, so offer it."
  }
 ]
