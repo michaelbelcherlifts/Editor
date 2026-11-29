@@ -1260,3 +1260,27 @@ def test_round62_bakes_filter_only_their_window(tmp_path, monkeypatch):
     bake.fisheye(str(clip), str(tmp_path / "f.mp4"), 0.2, 0.6)
     for cmd in seen:     # the heavy filters and the blend are switched off outside the effect's stretch
         assert "blend=all_expr" in cmd and cmd.count("enable='between(t,0.200,0.600)'") >= 2
+
+
+def test_round63_shutter(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    clip = tmp_path / "c.mp4"     # a white bar sweeping across black at 60 fps, sharp in every frame
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=160x90:r=60:d=1", "-f", "lavfi",
+               "-i", "color=white:s=6x90:r=60:d=1", "-filter_complex", "[0][1]overlay=x='mod(t*360,160)':y=0",
+               "-pix_fmt", "yuv420p", str(clip)])
+    out = bake.shutter(str(clip), str(tmp_path / "s.mp4"), fps=24, angle=360)
+    assert abs(media.info(out).fps - 24) < 0.01
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).reshape(90, 160).astype(int)[45]
+    lit = lambda row: int((row > 40).sum())
+    assert lit(grab(out, 0.5)) > 1.5 * lit(grab(clip, 0.5))     # the bar is smeared along its path
+    with pytest.raises(EditError):
+        bake.shutter(str(clip), str(tmp_path / "x.mp4"), fps=24, angle=10)
+    slow = tmp_path / "slow.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x64:r=15:d=1", str(slow)])
+    with pytest.raises(EditError):
+        bake.shutter(str(slow), str(tmp_path / "x.mp4"), fps=24)

@@ -927,6 +927,12 @@ def cmd_horror(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a horror sting)")
 
 
+def cmd_shutter(args) -> None:
+    from .bake import shutter
+    out = shutter(args.clip, args.out, args.fps, args.angle, args.smooth)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -1055,6 +1061,16 @@ def cmd_react(args) -> None:
                             sound=args.sound, fps=args.fps)
     print(f"wrote {out}: the clip full frame with your face-cam {args.corner}, {args.sound} sound. "
           f"Add it with `add-source {out}` or lay it over the main track with `broll`.")
+
+
+def cmd_split(args) -> None:
+    from . import people
+    out = people.split_clip(args.a, args.b, args.out, layout=args.layout, gap=args.gap, colour=args.colour,
+                            a_start=args.a_start, b_start=args.b_start, duration=args.duration, sound=args.sound,
+                            fps=args.fps, a_x=args.a_x, b_x=args.b_x)
+    where = "top and bottom" if args.layout == "stack" else "side by side"
+    print(f"wrote {out}: both clips {where}, {args.sound} sound. "
+          f"Add it with `add-source {out}`; labels go on with a text template.")
 
 
 def cmd_speech_only(args) -> None:
@@ -3116,6 +3132,10 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--strength", type=float, default=0.8, help="0.1 to 1"),
         A("--flicker", type=float, default=0.5, help="0 to 1; 0 is a steady light"))
+    add("shutter", cmd_shutter, "a copy of a clip with cinematic motion blur at 24 or 30 fps (the 180 degree shutter), from 60 or 120 fps phone footage",
+        A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
+        A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
+        A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
@@ -3187,6 +3207,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--clip-start", type=float, default=0.0), A("--face-start", type=float, default=0.0),
         A("--duration", type=float), A("--sound", default="face", choices=["face", "clip", "both"]),
         A("--fps", type=float, default=30.0))
+    add("split", cmd_split, "two clips at once, stacked or side by side (these can coexist, day 1 vs now)",
+        A("a", help="top (stack) or left (side) clip"), A("b", help="bottom or right clip"), A("--out", required=True),
+        A("--layout", default="stack", choices=["stack", "side"]), A("--gap", type=int, default=8),
+        A("--colour", default="white"), A("--a-start", type=float, default=0.0), A("--b-start", type=float, default=0.0),
+        A("--duration", type=float), A("--sound", default="a", choices=["a", "b", "both"]),
+        A("--fps", type=float, default=30.0), A("--a-x", type=float, default=0.5), A("--b-x", type=float, default=0.5))
     add("speech-only", cmd_speech_only, "copy a clip with its sound muted wherever nobody is talking",
         A("source"), A("--transcript", required=True, help="word timings of the source"), A("--out", required=True))
     add("export", cmd_export, "render the edit to a file ready to post, then check it", A("out", nargs="?"), *out,

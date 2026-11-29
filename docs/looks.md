@@ -39,6 +39,10 @@ From the Blaze Kennedy study (`docs/cinematic-editing.md`).
 - `react CLIP FACE --out OUT`: a reaction layout. The clip he reacts to fills the frame and his face-cam sits
   in a white-bordered 3:4 box (`--corner`, `--size`), ending above the caption band. `--sound face|clip|both`.
   The deadpan "react to a gym clip" format (Jack Overton PT: 100K subs, Shorts up to 23M views, Nov 2026).
+- `split A B --out OUT`: two clips at once, stacked top and bottom (`--layout stack`, the default) or side by side
+  (`--layout side`), with a thin white divider. `--a-x`/`--b-x` slide each crop to keep him in frame; `--sound a|b|both`.
+  For the "these can coexist" split screen (SocialBee, 26 Nov 2026), day 1 against now in the same light, a lift
+  against a run. Run `reps` on both lift clips first so each lift is shown whole; put labels on with a text template.
 
 ## Habits that came with them
 

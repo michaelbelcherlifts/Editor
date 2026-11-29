@@ -150,3 +150,13 @@ def test_loop_check_reads_the_seam():
     k = kinds(story.loop_check(opening + say("Go get stronger today.", 3.0), 4.3, end_level=-60.0))
     assert set(k) == {"no_loop", "silence"} and "cannot be cut in" in k["no_loop"].text
     assert story.loop_check([], 10.0) == []
+
+
+def test_a_short_silence_before_the_first_word_is_only_a_note():
+    from stylebrain import story
+    from stylebrain.transcript import Word
+    words = [Word("Nobody", 0.8, 1.1), Word("benches", 1.1, 1.5), Word("like", 1.5, 1.7), Word("this.", 1.7, 2.0)]
+    found = {f.kind: f for f in story.hook_check(words, 10.0)}
+    assert found["dead_air"].serious is False
+    late = [Word(w.text, w.start + 1.0, w.end + 1.0) for w in words]
+    assert {f.kind: f for f in story.hook_check(late, 10.0)}["dead_air"].serious is True

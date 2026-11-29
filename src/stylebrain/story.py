@@ -164,8 +164,10 @@ def hook_check(words: list[Word], duration: float, cuts: list[float] | None = No
         before = [w.text for w in words if w.start < first.start]
         if first.start > 0.5 or before:
             said = f" ({' '.join(before)})" if before else ""
+            # Reference Shorts that start talking after 0.5 s did as well as the rest (docs/techniques/hook-timing.md),
+            # so a short silence is a note; filler words or a long wait still matter.
             out.append(Finding(0.0, "dead_air", f"The first meaningful word is at {first.start:.1f}s{said}. "
-                               f"Trim to start on \"{first.text}\"."))
+                               f"Trim to start on \"{first.text}\".", serious=bool(before) or first.start > 1.0))
     if ss:
         low = _low(ss[0].text)
         slow = [o for o in SLOW_OPENERS if o in low]
@@ -191,7 +193,9 @@ def hook_check(words: list[Word], duration: float, cuts: list[float] | None = No
         out.append(Finding(0.0, "text", "Not checked: is there a 3 to 8 word text hook on frame 1? Look at frame 1.",
                            serious=False))
     elif not judge["text_on_frame_1"]:
-        out.append(Finding(0.0, "text", "No text hook on frame 1. Most viewers decide with the sound off."))
+        out.append(Finding(0.0, "text", "No text hook on frame 1. Most viewers decide with the sound off, and "
+                           "in the creator study Shorts with text on frame 1 reached further than the same "
+                           "creator's others (rho +0.22, n 232; docs/techniques/hook-timing.md)."))
     if judge.get("undelivered"):
         out.append(Finding(None, "payoff", "The hook promises something the clip never pays off. Show the answer, "
                            "or change the hook to match what the clip delivers."))

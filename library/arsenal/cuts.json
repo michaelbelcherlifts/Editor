@@ -699,5 +699,29 @@
    "cinematic"
   ],
   "about": "The 'some things are just plain horror' tribe joke (strengthblox, 41.7K likes; burner trend report 29 Nov, idea 'powerlifter meets a set of 15'): the picture drains to a sick green-grey with heavy grain, a dark vignette and a flickering light, easing back to normal on the punchline. Pair with slow motion and a horror sting or drone. A gag, not his grade. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-shutter",
+  "kind": "cut",
+  "name": "Cinematic shutter (motion blur at 24 fps)",
+  "how": [
+   "stylebrain shutter CLIP --out OUT --fps 24 --angle 180",
+   "from 30 fps footage add --smooth"
+  ],
+  "beats": [
+   "lift",
+   "setup",
+   "emotion"
+  ],
+  "energy": 2,
+  "creators": [
+   "bennettlooper"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "DM reel #01 (bennettlooper, 21.8K likes: 'not 4K60, shutter 1/50'): phone footage at a fast shutter looks stuttery and sharp in motion. This blends the frames a 180 degree shutter would catch into each 24 fps frame, so a swinging bar, a chalk clap or a fast turn gets film-like motion blur. Best from 60 or 120 fps; leave slow-motion stretches at their full rate. Filming at 1/50 in the first place beats fixing it later. It changes the look of his clip, so offer it."
  }
 ]
