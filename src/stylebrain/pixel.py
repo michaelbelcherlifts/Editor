@@ -2332,3 +2332,50 @@ def pixel_tiers(picks: list | None = None, title: str = "RANKING SQUAT ACCESSORI
           "e.style.transform='translateY('+(q>=0&&q<0.12?-40:0)+'%)';});};window.seek(0);")
     body = f"<div class='tw'><div class='tt'>{escape(title.upper())}</div>{rows}</div>"
     return _page(body, css, width, height, js), duration
+
+
+def pixel_lights(lights: str = "WWW", verdict: str = "", at: float = 0.0, stagger: float = 0.3,
+                 palette: str = "fire", size: int = 60, y: float = 0.18, duration: float = 3.2,
+                 width: int = 1080, height: int = 1920):
+    """Meet judging lights in pixel art: three round pixel lamps (W white, R red) switch on one by one
+    every `stagger` seconds from `at`, then the verdict box steps in under them (GOOD LIFT when two or
+    more are white, NO LIFT otherwise, unless `verdict` is given). For the payoff of a lift or the miss."""
+    lights = lights.upper()
+    if len(lights) != 3 or any(c not in "WR" for c in lights) or stagger <= 0:
+        raise EditError("lights is three letters of W (white) and R (red), and stagger > 0")
+    if not 0 <= at < duration - 3 * stagger:
+        raise EditError("0 <= at < duration - 3 * stagger")
+    verdict = verdict.strip() or ("GOOD LIFT" if lights.count("W") >= 2 else "NO LIFT")
+    p = _pal(palette)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    lamp = ["..KKKK..", ".KccccK.", "KccbbccK", "KcbbcccK", "KccccccK", "KccccccK",
+            ".KccccK.", "..KKKK.."]
+
+    def svg(c: str) -> str:
+        fill, shine = ("#f8f8f8", "#ffffff") if c == "W" else ("#e83828", "#f8a8a0")
+        cols = {"K": "#202028", "c": fill, "b": shine}
+        rects = "".join(f"<rect x='{x}' y='{r}' width='1.02' height='1.02' fill='{cols[ch]}'/>"
+                        for r, row in enumerate(lamp) for x, ch in enumerate(row) if ch in cols)
+        off = "".join(f"<rect x='{x}' y='{r}' width='1.02' height='1.02' fill='{'#202028' if ch == 'K' else '#585860'}'/>"
+                      for r, row in enumerate(lamp) for x, ch in enumerate(row) if ch in cols)
+        px = size * 0.32
+        return (f"<span class='lp'><svg class='off' width='{8 * px:.0f}' height='{8 * px:.0f}' viewBox='0 0 8 8' "
+                f"shape-rendering='crispEdges'>{off}</svg><svg class='on' width='{8 * px:.0f}' height='{8 * px:.0f}' "
+                f"viewBox='0 0 8 8' shape-rendering='crispEdges' style='display:none'>{rects}</svg></span>")
+
+    css = (_faces() + _box_css(".vd", p, u) +
+           f".lw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;display:flex;flex-direction:column;"
+           f"align-items:center}}.lr{{display:flex;gap:{size * 0.5:.0f}px}}"
+           f".vd{{margin-top:{u * 2.5:.0f}px;padding:{u:.0f}px {u * 2.5:.0f}px;font-family:{PRESS};font-size:{size * 0.6:.0f}px;"
+           f"visibility:hidden}}")
+    js = (f"const A={at},G={stagger};const lw=document.querySelector('.lw'),vd=document.querySelector('.vd'),"
+          "lp=[...document.querySelectorAll('.lp')];"
+          "window.seek=t=>{const k=t-A;lw.style.visibility=k>=0?'visible':'hidden';"
+          "lp.forEach((l,i)=>{const on=k>=(i+1)*G;l.querySelector('.on').style.display=on?'':'none';"
+          "l.querySelector('.off').style.display=on?'none':'';});"
+          "const q=k-4*G;vd.style.visibility=q>=0?'visible':'hidden';"
+          "vd.style.transform='scale('+(q>=0&&q<0.1?1.25:1)+')';};window.seek(0);")
+    body = (f"<div class='lw'><div class='lr'>{''.join(svg(c) for c in lights)}</div>"
+            f"<div class='vd'>{escape(verdict.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(duration)

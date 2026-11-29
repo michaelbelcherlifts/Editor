@@ -811,3 +811,16 @@ def test_round39_tier_list_and_value_low_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
+
+
+def test_round40_judging_lights_and_lift_payoff_entries():
+    html, d = build("pixel_lights", {"lights": "wwr"})
+    assert "GOOD LIFT" in html and html.count("class='lp'") == 3 and d > 0
+    assert "NO LIFT" in build("pixel_lights", {"lights": "RRW"})[0]
+    for bad in ({"lights": "WW"}, {"lights": "WWX"}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_lights", bad)
+    for i in ("px-lights", "px-lights-miss", "px-tr-lift-shrink", "px-tx-lift-depth", "px-cap-lift-cursor"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["lift"]["total"] >= 39 and rows["payoff"]["total"] >= 35
