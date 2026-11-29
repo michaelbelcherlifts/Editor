@@ -277,7 +277,8 @@
    "held": [
     "code:src/stylebrain/intent.py",
     "data:library/knowledge/intents.json",
-    "code:src/stylebrain/autopilot.py (auto --intent)"
+    "code:src/stylebrain/autopilot.py (auto --intent)",
+    "code:src/stylebrain/content.py (intent on ideas, plan-intents)"
    ],
    "verify": [
     {
@@ -285,9 +286,12 @@
     },
     {
      "file": "library/knowledge/intents.json"
+    },
+    {
+     "command": "plan-intents"
     }
    ],
-   "gap": "Autopilot reads the lens (captions, length check, recipe). Template-fill and remix must read the cut defaults too, and calendar posts carry a goal, not yet an intent.",
+   "gap": "Autopilot and the calendar read the lens. Template-fill and remix must read the cut defaults too.",
    "owner": "Build the end-to-end video system"
   },
   {
@@ -673,10 +677,11 @@
    ],
    "rule": "No single default template. Colours, fonts and effects are picked per video from the whole library, starting from that video's own look; the pixel look is one option among many, and no two videos look alike.",
    "quote": "you seem to have only one constant template ... You should match the color scheme, fonts, and effects to the style of video that you're making",
-   "state": "partial",
+   "state": "built",
    "held": [
     "code:src/stylebrain/arsenal.py (named looks, arsenal-tint)",
-    "setting:rules.py preset (no default look)"
+    "setting:rules.py preset (no default look)",
+    "code:src/stylebrain/record.py (next_look, look-next)"
    ],
    "verify": [
     {
@@ -688,10 +693,15 @@
     {
      "attr": "stylebrain.rules:SETTINGS.preset.1",
      "equals": ""
+    },
+    {
+     "command": "look-next"
     }
    ],
-   "gap": "Nothing rotates looks yet so that the last three posts differ; the pick is still made by hand.",
-   "owner": "Plan scripted templates for mass video production"
+   "owner": "Plan scripted templates for mass video production",
+   "params": {
+    "avoid_last": 3
+   }
   },
   {
    "id": "pixel-house-look",

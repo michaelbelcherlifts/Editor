@@ -2222,7 +2222,8 @@ def cmd_idea_add(args) -> None:
                       cta=args.cta, source=args.source, location=args.location,
                       shots=[s.strip() for s in (args.shots or "").split(";") if s.strip()],
                       note=args.note, score=args.score, draft=args.draft, hold=args.hold,
-                      hook_type=args.hook_type, topic=args.topic, pace=args.pace, goal=args.goal, bet=args.bet)
+                      hook_type=args.hook_type, topic=args.topic, pace=args.pace, goal=args.goal, bet=args.bet,
+                      intent=args.intent)
     plan.save()
     ep = f", episode {i['episode']} of {i['series']}" if i["series"] else ""
     print(f"{i['id']}: {i['title']} ({i['format']}, {i['pillar']}{ep})")
@@ -2990,6 +2991,57 @@ def cmd_footage_clips(args) -> None:
         print(p)
 
 
+def cmd_footage_index(args) -> None:
+    from . import clipindex, footage
+    clips = [Path(c) for c in args.clips]
+    if args.shoot:
+        clips += [c for c in footage.clips(args.shoot) if c.suffix.lower() in footage.VIDEO]
+    if not clips:
+        index = clipindex.load()
+        changed = clipindex.mark_used(index)
+        clipindex.save(index)
+        print(clipindex.format_gaps(clipindex.gaps(index)) + (f"\n{changed} clips had their use updated from the video records." if changed else ""))
+        return
+    rows = clipindex.add(clips, transcripts=args.transcripts, measure_reps=args.reps, lift=args.lift,
+                         tags=[t.strip() for t in (args.tag or "").split(",") if t.strip()], note=args.note)
+    print(clipindex.format_rows(rows))
+    print(f"{len(rows)} clips indexed in {clipindex.path()}")
+
+
+def cmd_footage_find(args) -> None:
+    from . import clipindex
+    yes_no = {"yes": True, "no": False, None: None}
+    rows = clipindex.find(clipindex.load(), lift=args.lift, min_reps=args.min_reps, speech=yes_no[args.speech],
+                          unused=args.unused, vertical=True if args.vertical else False if args.wide else None,
+                          shoot=args.shoot, tag=args.tag, min_seconds=args.min_seconds, max_seconds=args.max_seconds,
+                          words=args.words)
+    if args.json:
+        print(json.dumps(rows, indent=2)); return
+    if args.paths:
+        print("\n".join(r["path"] for r in rows)); return
+    print(clipindex.format_rows(rows))
+    print(f"{len(rows)} clips")
+
+
+def cmd_look_next(args) -> None:
+    from . import arsenal, record as rec
+    fits = [f.strip() for f in (args.fits or "").split(",") if f.strip()]
+    for f in fits:
+        if f not in arsenal.LOOKS:
+            raise EditError(f"look is one of {', '.join(arsenal.LOOKS)}")
+    r = rec.next_look(rec.load_all(), avoid=args.avoid, fits=fits)
+    if args.json:
+        print(json.dumps(r, indent=2)); return
+    print(f"Next look: {r['why']}.")
+    print("Then, in order: " + ", ".join(r["order"][1:]) + ". Set it with `recipe-set look=NAME` so the record keeps it.")
+
+
+def cmd_plan_intents(args) -> None:
+    from .content import format_intent_mix
+    m = _plan().intent_mix(args.week)
+    print(json.dumps(m, indent=2) if args.json else format_intent_mix(m))
+
+
 def cmd_footage_clear(args) -> None:
     from . import footage
     safe, kept = footage.clear(yes=args.yes)
@@ -3388,6 +3440,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--hold", help="keep it out of weekly plans until ready, with the reason"),
         A("--hook-type", help="the hook type it tests (see `hooks`)"), A("--topic", help="what it is about, one short tag"),
         A("--pace", choices=["fast", "steady"]), A("--goal", choices=["reach", "follows"], help="what it is meant to do"),
+        A("--intent", help="the lens it is made for (see `intents`); read from the goal or ask when left out"),
         A("--bet", help="the expectation in words; by default made from the tags"))
     add("idea-import", cmd_idea_import, "add ideas from a JSON list (trend report, clip candidates, notes)",
         A("file"), A("--source"))
@@ -3400,6 +3453,8 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-settings", cmd_plan_settings, "show or change weekly volume, pillar mix and call-to-action rules", sets)
     week = A("week", nargs="?", default="next-week", help="any date in the week, this-week or next-week")
     add("plan-week", cmd_plan_week, "propose a week's posts from the backlog (for approval)", week)
+    add("plan-intents", cmd_plan_intents, "a week's posts by intent (reach, follows, coaching ...) and which have none set",
+        week, A("--json", action="store_true"))
     add("plan-stories", cmd_plan_stories, "plan each day's stories for a week (theme, post shares, stickers)",
         week, A("--json", action="store_true"))
     add("stories", cmd_stories, "show planned stories", A("--start", default="today"),
@@ -3803,6 +3858,22 @@ def main(argv: list[str] | None = None) -> None:
     add("footage-list", cmd_footage_list, "list the shoots in the footage library")
     add("footage-clips", cmd_footage_clips, "full paths of one shoot's clips", A("shoot"),
         A("--kind", help="phone, camera, drone, action-cam, audio, photos or other"))
+    add("footage-index", cmd_footage_index, "index clips so footage is picked by lookup (no clips: what the index is missing)",
+        A("clips", nargs="*"), A("--shoot", help="index every video of this shoot"),
+        A("--reps", action="store_true", help="read the reps of clips not read yet (slower)"),
+        A("--transcripts", help="a folder of NAME.words.json files, when they are not beside the clips"),
+        A("--lift", choices=["bench", "squat", "deadlift", "sumo"], help="name the lift by hand"),
+        A("--tag", help="tags to add, separated by commas (b-roll, flex, walk ...)"), A("--note"))
+    add("footage-find", cmd_footage_find, "clips that fit: by lift, reps, talking, shoot, tag, length, unused first",
+        A("--lift", choices=["bench", "squat", "deadlift", "sumo"]), A("--min-reps", type=int),
+        A("--speech", choices=["yes", "no"]), A("--words", help="words his line starts with"),
+        A("--unused", action="store_true", help="only clips no finished video has used"),
+        A("--vertical", action="store_true"), A("--wide", action="store_true"), A("--shoot"), A("--tag"),
+        A("--min-seconds", type=float), A("--max-seconds", type=float),
+        A("--paths", action="store_true", help="print paths only"), A("--json", action="store_true"))
+    add("look-next", cmd_look_next, "the look for the next video, so neighbouring videos differ",
+        A("--avoid", type=int, help="how many of the last videos' looks to leave out (3 by default)"),
+        A("--fits", help="looks that suit this video, separated by commas"), A("--json", action="store_true"))
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",
