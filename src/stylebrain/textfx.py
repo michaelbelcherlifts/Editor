@@ -164,8 +164,13 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
             at: float = 0.1, stagger: float | None = None, size: int = 110, family: str = "heavy",
             color: str = "#ffffff", accent: str = "#ffe14a", accent_words: list[str] | None = None,
             box: str = "rgba(0,0,0,.82)", uppercase: bool = True, x: float = 0.5, y: float = 0.5,
-            tilt: float = 0.0, align: str = "center", width: int = 1920, height: int = 1080):
+            tilt: float = 0.0, align: str = "center", width: int = 1920, height: int = 1080,
+            accent_style: str = "color"):
     """Any short text with a named entry, exit and look: the arsenal's text building block.
+
+    accent_style: how accent_words stand out: "color" (the accent colour), "italic" (same colour, set
+    in italic: the serif-with-italic mix of cinematic teaching reels, e.g. "Why your Claude edits *feel AI*"),
+    or "both".
 
     entry: pop, slam, snap, fade, rise, drop, slide_left, slide_right, mask_rise, blur_in,
     zoom_through, shrink_in, stamp, flip, spin, bounce, letters, wave, typewriter, decode,
@@ -181,6 +186,8 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     """
     if not text.strip():
         raise EditError("text_fx needs text")
+    if accent_style not in ("color", "italic", "both"):
+        raise EditError("accent_style is color, italic or both")
     for what, value, known in (("entry", entry, ENTRIES), ("exit", exit, EXITS), ("look", look, LOOKS)):
         if value not in known:
             raise EditError(f"{what} {value!r} is not known; there are: {', '.join(known)}")
@@ -197,7 +204,10 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     words = (text.upper() if uppercase else text).split()
     parts, i = [], 0
     for wi, w in enumerate(words):
-        colour = accent if _key(text.split()[wi]) in hot else color
+        is_hot = _key(text.split()[wi]) in hot
+        colour = accent if is_hot and accent_style != "italic" else color
+        if is_hot and accent_style != "color":
+            colour += ";font-style:italic;font-weight:400"
         if unit == "letter":
             letters = []
             for ch in w:

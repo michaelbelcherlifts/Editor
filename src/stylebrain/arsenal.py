@@ -175,6 +175,13 @@ def sound_steps(e: dict, at: float) -> list[str]:
     return [f"stylebrain sfx-place {s['tag']} --at {max(at + float(s['at']), 0):.2f}" for s in e.get("sfx", [])]
 
 
+def _label_font() -> str:
+    """The embedded Inter, written for an ffmpeg filter: ffmpeg builds without a fontconfig setup (the
+    Windows gyan builds) crash on drawtext unless they are handed a font file."""
+    path = (Path(__file__).parent / "fonts" / "Inter.ttf").resolve().as_posix()
+    return path.replace(":", "\\:").replace("'", "")
+
+
 def sheet(entries: list[dict], out: str | Path, width: int = 540, height: int = 960, columns: int = 5,
           backdrop: str = "0x2a2f36", scratch: str | Path = ".stylebrain/arsenal") -> Path:
     """A contact sheet: each visual entry rendered on a plain backdrop, the frame where it is fullest."""
@@ -201,7 +208,7 @@ def sheet(entries: list[dict], out: str | Path, width: int = 540, height: int = 
              f"gradients=s={width}x{height}:c0={backdrop}:c1=0x15181c:x0=0:y0=0:x1={width}:y1={height}:d=1",
              "-sseof", "-0.05", "-i", mov.path, "-filter_complex",
              f"[0:v][1:v]overlay=format=auto,drawbox=x=0:y=ih-40:w=iw:h=40:color=black@0.6:t=fill,"
-             f"drawtext=text='{label}':x=12:y=h-31:fontsize=22:fontcolor=white",
+             f"drawtext=fontfile='{_label_font()}':text='{label}':x=12:y=h-31:fontsize=22:fontcolor=white",
              "-frames:v", "1", str(png)])
         tiles.append(png)
     if not tiles:
