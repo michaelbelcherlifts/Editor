@@ -1981,3 +1981,30 @@ def pixel_interrupt(first: str = "I was ready for 200 kg", then: str = "Then my 
           "else{tx.textContent=N.slice(0,Math.floor((t-C-0.5)*30));}};window.seek(0);")
     body = "<div class='ib'><span id='it'></span><div class='bx'>!</div></div>"
     return _page(body, css, width, height, js), total
+
+
+def pixel_toast(title: str = "ACHIEVEMENT", line: str = "Skipped leg day (again)", sprite: str = "star",
+                at: float = 0.2, palette: str = "fire", size: int = 44, y: float = 0.14, duration: float = 3.0,
+                width: int = 1080, height: int = 1920):
+    """A game toast: a small box with a sprite icon slides down from the top in steps at `at`, a
+    title over his line, holds, then slides back up. For a joke beat (an 'achievement' for a bad habit)
+    or a light call to action. Upper left, clear of the buttons."""
+    if not title.strip() or not line.strip() or not 0 <= at < duration - 0.5:
+        raise EditError("the toast needs a title, a line and 0 <= at < duration - 0.5")
+    if sprite not in SPRITES:
+        raise EditError(f"sprite is one of {', '.join(SPRITES)}")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.76)
+    css = (_faces() + _box_css(".to", p, u) +
+           f".to{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;display:flex;"
+           f"align-items:center;gap:{u * 2:.0f}px;padding:{1.4 * u:.0f}px {2 * u:.0f}px}}"
+           f".tt{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;color:{p['accent']}}}"
+           f".tl{{font-family:{PIXEL};font-weight:700;font-size:{size}px;margin-top:{u * 0.6:.0f}px}}")
+    js = (f"const A={at},D={duration};const to=document.querySelector('.to');"
+          "window.seek=t=>{let k;if(t<A)k=0;else if(t<D-0.3)k=Math.min(Math.floor((t-A)/0.05)+1,4)/4;"
+          "else k=Math.max(4-Math.floor((t-(D-0.3))/0.06)-1,0)/4;"
+          "to.style.visibility=k>0?'visible':'hidden';to.style.transform='translateY('+((k-1)*150)+'%)';};window.seek(0);")
+    body = (f"<div class='to'>{sprite_svg(sprite, u * 1.4)}<div><div class='tt'>{escape(title.upper())}</div>"
+            f"<div class='tl'>{escape(line)}</div></div></div>")
+    return _page(body, css, width, height, js), float(duration)
