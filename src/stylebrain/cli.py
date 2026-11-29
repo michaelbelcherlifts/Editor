@@ -2396,6 +2396,41 @@ def cmd_ledger_import(args) -> None:
     ledger.save(led)
 
 
+def cmd_ledger_recipes(args) -> None:
+    from . import ledger, recipes
+    files = []
+    for path in args.paths or ["exports"]:
+        path = Path(path)
+        files += sorted(path.rglob("*.json")) if path.is_dir() else [path]
+    found = []
+    for f in files:
+        try:
+            found += recipes.read(f)
+        except (ValueError, EditError):
+            continue
+    if not found:
+        raise EditError("no recipes there: give recipe files or folders that hold them (default: exports/)")
+    led = ledger.load()
+    got = ledger.import_recipes(led, found)
+    ledger.save(led)
+    print(f"{len(got)} recipes in the ledger ({len(led['assets'])} assets, {len(led['posts'])} posts)")
+    print("When one is posted: `stylebrain ledger-posted RECIPE_ID LINK`, so its results find it.")
+
+
+def cmd_ledger_posted(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    code = ledger.posted(led, args.recipe, args.link, when=args.when, kind="trial" if args.trial else None)
+    ledger.save(led)
+    print(f"{args.recipe} is post {code}; its results arrive with `stylebrain ledger-import EXPORT.csv`")
+
+
+def cmd_ledger_formulas(args) -> None:
+    from . import ledger
+    g = ledger.group_records(ledger.load(), args.by, args.target)
+    print(json.dumps(g, indent=2) if args.json else ledger.format_groups(g))
+
+
 def cmd_ledger_print(args) -> None:
     from . import ledger
     prints = ledger.load_prints()
@@ -3320,6 +3355,15 @@ def main(argv: list[str] | None = None) -> None:
         A("--drop", action="store_true", help="remove the use instead"))
     add("ledger-import", cmd_ledger_import, "results from an insights export, and every trial version",
         A("export", nargs="?", help="Instagram insights CSV"))
+    add("ledger-recipes", cmd_ledger_recipes, "put every recipe in the ledger: what the video is and the hooks and song it used",
+        A("paths", nargs="*", help="recipe files or folders (default: exports/)"))
+    add("ledger-posted", cmd_ledger_posted, "tie a recipe to the post it became, so its results find it",
+        A("recipe", help="the recipe's id"), A("link", help="the Instagram link or shortcode"),
+        A("--when", help="when it was posted, e.g. 2026-11-30T18:00"), A("--trial", action="store_true", help="posted as a trial reel"))
+    add("ledger-formulas", cmd_ledger_formulas, "hits by template, series, hook type or angle: the count the proof rule reads",
+        A("--by", default="template", choices=["template", "series", "hook_type", "angle", "goal", "look"]),
+        A("--target", default="viral", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]),
+        A("--json", action="store_true"))
     add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
         A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
         A("--again", action="store_true"))
@@ -3329,14 +3373,14 @@ def main(argv: list[str] | None = None) -> None:
     add("ledger-scan", cmd_ledger_scan, "find where each clip asset appears in the fingerprinted posts",
         A("--asset"), A("--match", type=float, default=0.88))
     add("ledger-report", cmd_ledger_report, "each asset's hits against the posts around it",
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--min-uses", type=int, default=1),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--min-uses", type=int, default=1),
         A("--json", action="store_true"))
     add("ledger-predict", cmd_ledger_predict, "the chance a remix with these assets is a hit",
         A("--hook", action="append"), A("--body", action="append"), A("--source", help="post it is remixed from"),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
     add("ledger-prescribe", cmd_ledger_prescribe, "which hooks to reuse, which to test, which are wearing out",
         A("--role", default="hook", choices=["hook", "body"]),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
