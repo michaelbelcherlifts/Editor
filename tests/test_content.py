@@ -221,3 +221,58 @@ def test_replanning_keeps_hand_placed_proposals(tmp_path):
     plan.propose_week(MON)
     week = [p for p in plan.posts if p["status"] == "proposed"]
     assert len(week) == 7 and any(p["idea"] == trend["id"] and p["date"] == "2026-12-02" for p in week)
+
+
+def test_two_fortnightly_series_share_a_weekday(tmp_path):
+    plan = Plan(tmp_path)
+    plan.settings["volume"] = {"reel": 7}
+    plan.add_series("teammate", "Humbling my teammate", "x")
+    plan.data["series"]["teammate"]["day"] = "Fri, every other week"
+    plan.add_series("physique", "Physique check", "x")
+    plan.data["series"]["physique"]["day"] = "Fri, every other week (odd)"
+    backlog(plan)
+    for n in range(2):
+        plan.add_idea(f"Teammate {n}", "humour", series="teammate", episode=n + 1)
+        plan.add_idea(f"Physique {n}", "strength", series="physique", episode=n + 1)
+    for k in range(2):
+        plan.propose_week(dt.date(2026, 11, 30) + dt.timedelta(days=7 * k))
+    fris = sorted(plan.idea(p["idea"])["title"] for p in plan.posts if p["date"] in ("2026-12-04", "2026-12-11"))
+    assert fris == ["Physique 0", "Teammate 0"]
+
+
+def test_stories_every_day(tmp_path, monkeypatch, capsys):
+    plan = Plan(tmp_path)
+    plan.settings["volume"] = {"reel": 7}
+    backlog(plan)
+    plan.propose_week(MON)
+    plan.add_story("2026-12-02", "Gym bag tour", sticker="Poll: too much / not enough")
+    days = plan.plan_stories(MON)
+    assert len(days) == 7 and all(d["theme"] for d in days.values())
+    assert all(any(f["kind"] == "share" for f in d["frames"]) for d in days.values())  # every reel shared
+    assert any(f["kind"] == "physique" for f in days["2026-12-06"]["frames"])  # Sunday check-in
+    assert any(f["text"] == "Gym bag tour" for f in days["2026-12-02"]["frames"])  # hand-added kept
+    again = plan.plan_stories(MON)
+    assert len(again["2026-11-30"]["frames"]) == len(days["2026-11-30"]["frames"])  # no duplicates
+    plan.save()
+    monkeypatch.chdir(tmp_path)
+    main(["stories", "--start", MON])
+    out = capsys.readouterr().out
+    assert "Weekly check-in" in out and "Gym bag tour" in out
+    assert "Stories" in content.to_html(plan, MON, 7)
+
+
+def test_week_is_filmed_in_a_sunday_batch(tmp_path):
+    plan = Plan(tmp_path)
+    a = plan.add_idea("Cue", "strength", location="gym", pace="fast")
+    b = plan.add_idea("Meal prep", "life", location="kitchen", pace="steady")
+    t = plan.add_idea("Trend", "humour", location="gym")
+    plan.idea(t["id"])["one_off"] = True
+    for i, d in ((a, "2026-12-01"), (b, "2026-12-04"), (t, "2026-12-05")):
+        plan.schedule(i["id"], d)
+    sl = plan.shoot_list(MON)
+    assert sl["batch"] == {"date": "2026-11-29", "pieces": 2, "of": 3, "minutes": 40, "hours": 4, "fits": True,
+                           "share": 0.67, "target_share": 0.7}
+    gym = {x["title"]: x for x in sl["locations"]["gym"]}
+    assert gym["Trend"]["film_by"] == "2026-12-03" and not gym["Trend"]["batch"]
+    assert sl["locations"]["kitchen"][0]["film_by"] == "2026-11-29"
+    assert "Batch session 2026-11-29: 2 of 3" in content.format_shoot_list(sl)

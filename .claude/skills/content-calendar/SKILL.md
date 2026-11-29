@@ -26,10 +26,33 @@ posts anything: Michael presses post himself, then tells you, and you record it.
 ## Series days
 
 A series can own a weekday (`"day": "Mon"` in its entry in plan.json, or
-`"Sat (every other week...)"`). `plan-week` puts the series' next ready episode
+`"Sat (every other week...)"`; add `(odd)` to run on the other weeks, so two
+fortnightly series can share a day, e.g. Fri teammate / Fri physique check). `plan-week` puts the series' next ready episode
 on that day first, keeps the rest of its episodes for their day in later weeks,
 and fills the other days from the backlog. Series marked `merged_into` have no
 day of their own. Michael asked for series so people follow along (28 Nov).
+
+## Batch filming
+
+Michael films in one sitting on Sunday, about 4 hours, for ~70% of the week
+(28 Nov). `shoot-list WEEK` puts every reel and carousel of that week in the
+batch session the Sunday before it (settings `batch`: day, hours, target
+share, minutes per piece) and says whether it fits in the hours. Ideas marked
+`"one_off": true` (time-limited trends) and long-form keep their own film-by
+date. Mark dated trend ideas `one_off` when you add them. Order the session by
+location so he changes setup as few times as possible.
+
+## Stories
+
+Michael wants stories every day (28 Nov). `plan-stories WEEK` gives each day its
+theme (Mon training, Tue run, Wed a normal day, Thu send me your lifts, Fri food,
+Sat cool guy, Sun weekly check-in with the same-spot physique photo) plus, for
+every post that day, a share frame and a sticker (poll, a question box for the
+next series episode, or the coaching link on coaching posts: coaching asks
+belong in stories). `story-add DATE TEXT` adds one by hand; hand-added stories
+survive replanning. `stories --start DATE` shows them; they also appear on the
+`calendar --html` page. Themes are editable in settings `story_days`.
+Brackets in story text are his real numbers; never fill them in.
 
 ## Rules
 
