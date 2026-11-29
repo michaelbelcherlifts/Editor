@@ -2162,3 +2162,36 @@ def pixel_mail(line: str = "Comment PLAN and I'll send you the program.", sender
     body = (f"<div class='mw'><div class='hd'>{env}<span class='nt'>NEW MESSAGE</span></div>"
             f"<div class='mb'><div class='fr'>FROM: {escape(sender.upper())}</div><div class='ml'></div></div></div>")
     return _page(body, css, width, height, js), float(max(duration, 0.4 + 0.03 * len(line) + 1.2))
+
+
+def pixel_loading(label: str = "LOADING 500 LB DEADLIFT", done: str = "READY", at: float = 0.0, fill: float = 1.2,
+                  palette: str = "fire", size: int = 44, y: float = 0.22, duration: float = 3.0,
+                  width: int = 1080, height: int = 1920):
+    """A game loading bar: `label` over a segmented bar that fills in uneven steps over `fill`
+    seconds from `at`, with the percent counting, then `done` blinks in its place. For a hook or
+    the walk-up before a lift (the bar fills while he sets up; `done` lands as the rep starts)."""
+    if not label.strip() or not done.strip() or fill <= 0 or not 0 <= at < duration - fill:
+        raise EditError("the loading bar needs a label, a done word, fill > 0 and 0 <= at < duration - fill")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    segs = 12
+    cells = "".join(f"<i class='sg' data-i='{i}'></i>" for i in range(segs))
+    css = (_faces() + _box_css(".lb", p, u) +
+           f".lw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%}}"
+           f".ll{{font-family:{PRESS};font-size:{size * 0.55:.0f}px;color:#f8f8f8;"
+           f"text-shadow:{u * 0.6:.0f}px {u * 0.6:.0f}px 0 #000;margin-bottom:{u * 1.5:.0f}px}}"
+           f".lb{{display:flex;align-items:center;gap:{u * 0.6:.0f}px;padding:{u:.0f}px;box-sizing:border-box}}"
+           f".sg{{flex:1;height:{size * 0.7:.0f}px;background:{p['accent']};visibility:hidden}}"
+           f".pc{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;min-width:4.5em;text-align:right}}")
+    js = (f"const A={at},F={fill},N={segs};const lw=document.querySelector('.lw'),pc=document.querySelector('.pc'),"
+          "sg=[...document.querySelectorAll('.sg')];const W=[0,.1,.18,.2,.42,.5,.52,.53,.78,.9,.97,1];"
+          f"const D={json.dumps(done.upper())};"
+          "window.seek=t=>{const k=t-A;lw.style.visibility=k>=0?'visible':'hidden';"
+          "const q=Math.max(0,Math.min(1,k/F));let f=0;for(let i=0;i<W.length;i++)if(q>=i/(W.length-1))f=W[i];"
+          "const n=Math.round(f*N);sg.forEach((s,i)=>s.style.visibility=i<n?'visible':'hidden');"
+          "if(k<F)pc.textContent=Math.round(f*100)+'%';"
+          "else pc.textContent=(k-F<0.6&&Math.floor((k-F)/0.12)%2===1)?'':D;};window.seek(0);")
+    body = (f"<div class='lw'><div class='ll'>{escape(label.upper())}</div>"
+            f"<div class='lb'>{cells}<span class='pc'>0%</span></div></div>")
+    return _page(body, css, width, height, js), float(duration)
