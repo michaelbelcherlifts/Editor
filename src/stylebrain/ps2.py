@@ -18,6 +18,8 @@ A scene is JSON (see `library/ps2/*.json`):
   `show`, `path`, `spin`); `sets` names ready-made rooms from SETS
 - `shots`: camera cuts (`t`, `from`, `to`, `look`, `look2`, `fov`, `shake`, `flash`)
 - `lines`: subtitles typed on like a game text box (`t`, `dur`, `who`, `text`)
+- `captions`: "box" (default, a game text box under the picture) or "words" (big white words one at a
+  time in the middle of the picture, as the PS2 reels on Instagram do)
 - `pops`: big words (`t`, `dur`, `text`, `color`); `headline` and `headlineUntil`
 
 Actions: idle, talk, walk, run, point, cheer, shock, shrug, facepalm, crossed,
@@ -164,11 +166,14 @@ html,body{{margin:0;width:{W}px;height:{H}px;background:#000;overflow:hidden}}
   font:30px/1.6 'Press Start 2P',monospace;color:#fff}}
 #who{{position:absolute;top:-30px;left:24px;background:{accent};color:#111;font:20px 'Press Start 2P',monospace;padding:10px 14px;
   border:4px solid #111}}
+#word{{position:absolute;left:0;right:0;top:{PIC_TOP + int(PIC_H * 0.62)}px;text-align:center;font:84px/1 Anton,sans-serif;
+  color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 6px 0 #000;opacity:0}}
 #pop{{position:absolute;left:50%;top:{PIC_TOP + 150}px;font:110px/1 Anton,sans-serif;letter-spacing:2px;
   -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 8px 0 #000;white-space:nowrap}}
 </style></head><body>
 <canvas id="gl" width="{PIC_W}" height="{PIC_H}"></canvas>
 <div id="head">{head}</div>
+<div id="word"></div>
 <div id="sub"><span id="who"></span><span id="txt"></span></div>
 <div id="pop"></div>
 <script>window.SCENE={json.dumps(s)};</script>
