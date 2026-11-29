@@ -250,9 +250,10 @@ from .textfx import caption_style, text_fx, wipe  # noqa: E402
 
 TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
 
-from .volume import volume_slider  # noqa: E402
+from .volume import brightness_slider, control_center, volume_slider  # noqa: E402
 
-TEMPLATES.update({"volume_slider": volume_slider})
+TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
+                  "control_center": control_center})
 
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
