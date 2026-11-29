@@ -97,7 +97,7 @@ DEFAULT_STORY_DAYS = {
             "frames": [("behind", "Top set of the day, raw clip, no edit", "Quiz: which cue fixed it? [3 cues]")]},
     "tue": {"theme": "Run day",
             "frames": [("behind", "Watch screenshot after the run: [distance], [pace]",
-                        "Poll: does the big guy hold the pace? Yes / Blows up")]},
+                        "Poll: guess my pace. Faster than you think / No way")]},
     "wed": {"theme": "A normal day",
             "frames": [("behind", "One slice of a normal day (only what is fine to share from work)",
                         "Emoji slider on the most powerlifter part of it")]},
