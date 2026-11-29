@@ -468,7 +468,7 @@
   "params": {
    "kind": "dip",
    "duration": 0.9,
-   "color": "#000000"
+   "color2": "#000000"
   },
   "cut_at": 0.5,
   "beats": [
@@ -566,7 +566,7 @@
   "params": {
    "kind": "shutter",
    "duration": 0.5,
-   "color": "#1b1f14"
+   "color2": "#1b1f14"
   },
   "cut_at": 0.5,
   "beats": [
@@ -581,5 +581,351 @@
    "field-report"
   ],
   "about": "Top and bottom close in dark olive and open on the next day or the next phase. Place with --hit."
+ },
+ {
+  "id": "tr-cine-burn-hook",
+  "kind": "transition",
+  "name": "Film burn into the hook",
+  "template": "wipe",
+  "params": {
+   "kind": "burn",
+   "duration": 0.6
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "hook",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A warm film burn flares across the first cut so the opening feels shot on film. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-cine-letterbox-lift",
+  "kind": "transition",
+  "name": "Letterbox snap to the attempt",
+  "template": "wipe",
+  "params": {
+   "kind": "shutter",
+   "duration": 0.35,
+   "color2": "#000000"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "lift",
+   "stakes"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0.17
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Black bars snap shut and open on the walk-up or the first rep, like a trailer cut. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-cine-smash-black",
+  "kind": "transition",
+  "name": "Smash to black",
+  "template": "wipe",
+  "params": {
+   "kind": "dip",
+   "duration": 0.3,
+   "color2": "#000000"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "joke",
+   "loop",
+   "cta"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "A third of a second of black: the deadpan beat before the punchline, or the end before the loop. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-teach-diagonal",
+  "kind": "transition",
+  "name": "Diagonal wipe to the next point",
+  "template": "wipe",
+  "params": {
+   "kind": "diagonal",
+   "duration": 0.45,
+   "color2": "#9bd17a"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "setup",
+   "stakes",
+   "turn",
+   "lift"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A soft green panel crosses on the diagonal between the problem and the fix, or into the demonstration set. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-teach-word-result",
+  "kind": "transition",
+  "name": "RESULT word wipe",
+  "template": "wipe",
+  "params": {
+   "kind": "word",
+   "duration": 0.6,
+   "text": "RESULT",
+   "color": "#111111",
+   "color2": "#f4f4f4"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "payoff",
+   "escalation"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "The frame fills with RESULT for a beat before the after shot or the number. Change text for the video. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-teach-radial",
+  "kind": "transition",
+  "name": "Clock wipe",
+  "template": "wipe",
+  "params": {
+   "kind": "radial",
+   "duration": 0.6,
+   "color2": "#7fb3ff"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "hook",
+   "joke",
+   "emotion",
+   "loop",
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A clock hand sweeps the next shot in: time passing between sets, or back to the start for the loop. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-neon-chase",
+  "kind": "transition",
+  "name": "Cyan and magenta chase",
+  "template": "wipe",
+  "params": {
+   "kind": "swipe_double",
+   "duration": 0.5,
+   "color": "#36c5d8",
+   "color2": "#ff4fd8",
+   "direction": "up"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "value",
+   "list",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "Two neon bands chase up through the frame between points or into the set. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-neon-flash-magenta",
+  "kind": "transition",
+  "name": "Magenta flash",
+  "template": "wipe",
+  "params": {
+   "kind": "dip",
+   "duration": 0.3,
+   "color2": "#ff4fd8"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "joke",
+   "payoff",
+   "cta",
+   "loop"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.15
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "A quick magenta pop on the punchline or the payoff; once a reel. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-ed-blinds",
+  "kind": "transition",
+  "name": "Black blinds",
+  "template": "wipe",
+  "params": {
+   "kind": "blinds",
+   "duration": 0.45,
+   "color2": "#000000"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "hook",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "click",
+    "at": 0.2
+   }
+  ],
+  "looks": [
+   "editorial"
+  ],
+  "about": "Black stripes close and open, magazine style, on the first cut or into the lift. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-ed-iris-out",
+  "kind": "transition",
+  "name": "Iris out to the ask",
+  "template": "wipe",
+  "params": {
+   "kind": "iris_out",
+   "duration": 0.7,
+   "color": "#ffffff"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "cta",
+   "loop",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "A white circle grows from the middle and clears on him asking, or on the loop back. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-field-bars",
+  "kind": "transition",
+  "name": "Olive bars rise",
+  "template": "wipe",
+  "params": {
+   "kind": "bars",
+   "duration": 0.5,
+   "color2": "#6f7d4a"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "hook",
+   "stakes",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "Olive bars rise over the cut like a loading screen into the next task. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-field-dip-sand",
+  "kind": "transition",
+  "name": "Sand dip between phases",
+  "template": "wipe",
+  "params": {
+   "kind": "dip",
+   "duration": 0.6,
+   "color2": "#d8c9a3"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "value",
+   "emotion",
+   "payoff",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "Down to sand and back: after-action notes, a quiet moment, or the result. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-field-word-next",
+  "kind": "transition",
+  "name": "NEXT word wipe",
+  "template": "wipe",
+  "params": {
+   "kind": "word",
+   "duration": 0.6,
+   "text": "NEXT",
+   "color": "#d8c9a3",
+   "color2": "#1b1f14"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "cta",
+   "loop",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "NEXT fills the frame in sand on dark olive before the next mission or the ask. Change text for the video. Place with --hit; its middle lands on the cut."
  }
 ]

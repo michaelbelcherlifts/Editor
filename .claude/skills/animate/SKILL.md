@@ -133,6 +133,8 @@ Round 45: every named look now covers every story beat (`tx-teach-hook`, `tx-ed-
 
 Round 46: the phone volume slider that moves with the song (from the iPhone edit Michael sent). `volume_slider` (kind `capsule`: the tall rounded bar beside him; kind `hud`: the slim pill at the top-left) and `pixel_volume` (a pixel meter, green to yellow to red, with a pixel speaker). Levels come from `--set levels=[[t,v],...]`, or the song: `--set audio=SONG --set audio_start=S` (S = where the song is when the slider appears), else `--set bpm=N`. mode `build` climbs to full and jumps on each hit; `follow` is the loudness itself. Entries `gx-volume-build`, `gx-volume-follow`, `gx-volume-hud`, `px-volume`, `px-volume-follow`, and `pair-volume-drop` (turn it up over the build, then offer a cut to the action on the drop).
 
+Round 47: every named look now has a transition for every story beat (`tr-cine-burn-hook`, `tr-cine-letterbox-lift`, `tr-cine-smash-black`, `tr-teach-diagonal`, `tr-teach-word-result`, `tr-teach-radial`, `tr-neon-chase`, `tr-neon-flash-magenta`, `tr-ed-blinds`, `tr-ed-iris-out`, `tr-field-bars`, `tr-field-dip-sand`, `tr-field-word-next`). The wipe's cover colour for dip, shutter, split, iris, blinds, bars, pixels, diagonal, radial and glitch is `color2`, not `color`; `tr-cine-dip` and `tr-field-shutter` had it wrong, and a test now checks that every colour an entry sets shows on screen.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

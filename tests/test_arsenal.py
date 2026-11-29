@@ -966,3 +966,17 @@ def test_round46_volume_slider_follows_the_song(tmp_path):
     assert arsenal.get("px-volume")["style"] == "pixel" and "cinematic" in arsenal.entry_looks(arsenal.get("gx-volume-build"))
     assert arsenal.tint("gx-volume-build", [{"hex": "#2f8fa0", "share": 1}]) == {"accent": "#2f8fa0"}
     assert arsenal.get("pair-volume-drop")["kind"] == "pairing"
+
+
+def test_round47_every_look_has_a_transition_for_every_beat():
+    for look in [k for k in arsenal.LOOKS if k != "pixel"]:
+        found = arsenal.search(look=look, kind="transition")
+        for beat, (tags, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(e["beats"]) & set(tags) for e in found), (look, beat)
+    for e in arsenal.search(kind="transition"):          # every colour an entry sets shows on screen
+        if e.get("template") != "wipe":
+            continue
+        html, _ = build("wipe", e["params"])
+        for key in ("color", "color2"):
+            if key in e["params"]:
+                assert e["params"][key] in html, (e["id"], key)
