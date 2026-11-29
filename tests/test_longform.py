@@ -92,6 +92,14 @@ def test_strong_opening_passes_the_opening_checks():
     assert not kinds & {"dead_air", "slow_opener", "premise", "open_loop"}
 
 
+def test_a_promise_of_what_the_video_gives_counts_as_an_open_loop():
+    # Jeff Nippard's and Jun Yuh's openings promise the payoff instead of saying "stick around"
+    words = talk("Peptides are everywhere. What if one could grow new neurons? "
+                 "In this video I pulled every study I could find.") + talk("filler " * 30, 20)
+    kinds = {f.kind for f in longform.structure_check(words, 60)}
+    assert "open_loop" not in kinds
+
+
 def test_weak_opening_is_flagged():
     words = talk("what is up youtube welcome back to the channel today we are training chest with my friend", 2.0)
     found = {f.kind: f for f in longform.structure_check(words, 600)}
