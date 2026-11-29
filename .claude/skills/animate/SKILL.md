@@ -145,6 +145,8 @@ Round 51: lyric captions that follow the song (`lyric_captions`, styles `karaoke
 
 Round 52: a label that follows him (CapCut's body tracking, `follow_label`, styles `tag` (name tag on a leader line), `bubble` (speech bubble whose tail stays on him), `pixel` (pixel name plate)). For his clip run `stylebrain follow-label CLIP --text NAME [--sub LINE] [--point head|chest|hips|left_hand|right_hand|feet] [--style ...] --out label.mov`: MediaPipe reads his body, the path is smoothed (`--smooth`, 0 sticks, 0.9 floats), short losses are bridged and long ones hold where he was last seen. `--path-out p.json` keeps the path for `--set path=p.json`. The label stays left of the apps' buttons.
 
+Round 53: captions in two languages (`bilingual_captions`, styles `stack`, `edits` (the app's white card), `subtitle` (film subtitles)). His words come word by word from `words` (or `text`); the second line is `--set second=` one line per group, `[[seconds, "line"]]` or a translated .srt (`stylebrain srt` gives the English one to translate). Claude writes the translation; ask Michael to have a speaker check it before posting. `lang=ES` adds a language tag.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

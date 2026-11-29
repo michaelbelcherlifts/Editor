@@ -258,6 +258,9 @@ TEMPLATES.update({"lyric_captions": lyric_captions})
 from .follow import follow_label  # noqa: E402
 
 TEMPLATES.update({"follow_label": follow_label})
+from .bilingual import bilingual_captions  # noqa: E402
+
+TEMPLATES.update({"bilingual_captions": bilingual_captions})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 
