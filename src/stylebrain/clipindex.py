@@ -70,7 +70,10 @@ def _reps(clip: Path, base: str | Path, measure: bool) -> dict | None:
     from . import reps
     p = reps.path_for(str(clip), base)
     if not p.exists() and measure:
-        reps.save(reps.measure(str(clip)), base)
+        try:
+            reps.save(reps.measure(str(clip)), base)
+        except EditError:                  # too short or unreadable: listed as reps not read, the rest go on
+            return None
     if not p.exists():
         return None
     data = json.loads(p.read_text())
