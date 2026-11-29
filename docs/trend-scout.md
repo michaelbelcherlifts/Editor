@@ -1,0 +1,131 @@
+# Trend scout: the burner Instagram account
+
+A burner Instagram account, made and signed in by Michael, browsed by Claude in
+the Claude desktop app's built-in browser on his Windows PC. It exists to see
+what Instagram is pushing right now in his niche: reels, hooks, jokes and audio.
+Its notes become trend reports and calendar ideas. PRD workstream W10, rule C10.
+
+## Hard rules
+
+- **Never his main account.** If the browser pane is ever signed in as
+  @michaelxbelcher, stop and tell him.
+- **Read only.** Never post, comment, reply, DM, share, save to a public
+  collection, change the profile or answer a story. No account settings changes
+  without asking him.
+- **Michael does sign-in and any check.** Claude never types the password or a
+  verification code. If Instagram asks for a code, a captcha, a "confirm it's
+  you" or shows a warning, stop the session and tell him.
+- **Human pace.** One action, then a pause of several seconds; watch each reel
+  you note to the end at 1x. No scripted scroll loops, no fetching Instagram's
+  APIs from page JavaScript, no reading more than one reel page at a time.
+- **Free only.** No paid tools or trend services.
+
+## Limits per session
+
+| | Warm-up days 1 to 3 | After warm-up |
+|---|---|---|
+| Sessions per day | 2 | 2 to 3, at least 3 hours apart |
+| Length | 10 to 15 min | 15 to 20 min |
+| Follows | up to 10 | up to 3 |
+| Likes | up to 15 | up to 10 |
+| Searches | up to 5 | up to 5 |
+| Reels noted | none needed | 5 to 10 |
+
+If anything looks off (a warning, a logout, "try again later", a sudden captcha),
+stop for 48 hours and halve every number above when restarting.
+
+## Warming the feed
+
+The goal is an Explore page and Reels tab that look like his audience's: lifting,
+lifting humour, running, food and the cool-guy side. Instagram learns mostly
+from **watch time**, then likes and follows, so watching relevant reels to the
+end and skipping others fast does most of the work.
+
+Day 1 to 3, a few follows per session from this list (find each by search, check
+the handle and follower count before following; unverified ones say so):
+
+- **Powerlifting:** Russel Orhii (`russelorhii`), Dylan Turner (`dt.1k`), the
+  federations he lifts in, two or three meet-highlight pages.
+- **Lifting humour and skits:** The Tren Twins (`thetrentwins`), Luke Elsman,
+  Nicholas Thomas (military sketches).
+- **Big fitness creators:** Sam Sulek (`sam_sulek`), Chris Bumstead (`cbum`),
+  Vince Wilkinson (`vince.wilkinson`), Alex Eubank, Adam Yu (`adamkyu`),
+  Jeff Nippard, Luka Hocevar, Laith Mekdad (MekLuvin).
+- **Physique and aesthetic:** Breathedivinity, David Laid.
+- **Running and hybrid:** Nick Bare, Hybrid TG, Chayse Byrd (`chaysembyrd`).
+- **Army fitness:** Gritty Soldier (`gritty.soldier.fitness`), Blaze Kennedy
+  (`blazekennedy`).
+- **Cool guy:** Luc Bongiovanni, one or two each of FPV drones, lock picking and
+  shooting creators found by search.
+- **Food:** one or two meal-prep or high-calorie eating creators.
+
+Searches to watch from (watch the top reels, like the good ones): powerlifting,
+powerlifting meme, deadlift PR, bench press, gym humor, hybrid athlete, army
+fitness, meal prep high protein, FPV drone, lock picking.
+
+Skip fast: thirst traps, generic motivation, anything off-niche. Never use
+"Not interested" in bulk; one tap on an obviously wrong reel is fine.
+
+The warm-up is done when most of the first 20 reels on the Reels tab and the
+Explore grid are in the niche. Note the share in each report.
+
+## A session
+
+1. Check the pane is signed in as the burner (profile icon, not his main).
+2. Reels tab: watch in order, notice which reels Instagram pushes. Note the ones
+   that fit a row below.
+3. Explore page: open the niche tiles with the biggest numbers.
+4. One or two searches from the list, or a creator's profile to see their
+   newest reels and what jumped.
+5. Audio: open the audio page of any sound used by several noted reels (the
+   arrow ↗ marks a trending sound); record its name and reel count.
+6. Write the report, then close the tab.
+
+For each noted reel, record what the page shows (do not infer):
+
+- link, creator handle and follower count, date posted
+- views (from the profile grid) or likes and comments (on the reel)
+- hook: the first spoken line and the on-screen text in the first 2 seconds
+- format (talking head, POV skit, wordless lift, list, react, before/after,
+  day-in-life, meme) and length
+- audio: original, or the sound's name and reel count
+- the joke or trend, if it is one, and how old it seems
+- why it works, in one line, and a niche spin for Michael
+
+## Trend report
+
+Saved after every session as
+`/mnt/project-files/trend-reports/YYYY-MM-DD-sN.md` (private, not committed;
+the repo is public), with its ideas beside it as
+`YYYY-MM-DD-sN-ideas.json`. Under two minutes to read:
+
+```markdown
+# Trend report 2026-11-29, session 1
+Feed in niche: 14 of 20 reels. Warm-up: day 1. Actions: 8 follows, 11 likes.
+
+## What's moving
+- One line per trend, with the best reel link and its numbers.
+
+## Hooks worth stealing
+- "exact hook" (creator, views): why it works -> Michael's version.
+
+## Jokes and formats
+- The format, how old it is, the niche spin.
+
+## Audio
+- Sound name, reel count, trending arrow yes or no, which idea fits.
+
+## Ideas (also in the ideas JSON)
+1. Title: hook, format, story arc, reference link.
+
+## Reels noted
+| link | creator | views or likes | hook | format | audio | why |
+```
+
+Each report has at least five ideas. The ideas JSON is a list ready for
+`uv run stylebrain idea-import FILE --source trend`: each item has `title` and
+`pillar` (strength, run, humour, life), plus `hook`, `format`, `shots`, `note`
+(evidence with the date and numbers, and whether it is time-limited),
+`hook_type`, `topic`, `pace` (fast or steady) and `goal` (reach or follows).
+Only time-limited ideas go to the calendar thread straight away; the growth
+research rounds pick up the rest.
