@@ -629,7 +629,7 @@ def test_round25_stakes_value_cta_entries():
             assert d > 0
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["cta"]["cut"] >= 1 and rows["value"]["cut"] >= 1 and rows["lift"]["transition"] >= 1
-    assert {m["pairing"] for m in arsenal.goes_with("px-tx-value-step")} == {"px-pair-value-list"}
+    assert "px-pair-value-list" in {m["pairing"] for m in arsenal.goes_with("px-tx-value-step")}
 
 
 def test_round26_pause_screen_and_joke_low_stakes_entries():
@@ -716,3 +716,15 @@ def test_round32_scan_and_hook_cta_lift_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["hook"]["pairing"] >= 4 and rows["lift"]["transition"] >= 2 and rows["cta"]["pairing"] >= 4
+
+
+def test_round33_name_entry_and_cta_loop_value_entries():
+    html, d = build("pixel_name_entry", {"word": "program", "prompt": "comment", "at": 0.3, "per": 0.25})
+    assert '"PROGRAM"' in html and "COMMENT" in html and html.count("class='sl'") == 7 and d >= 0.3 + 7 * 0.25
+    for bad in ({"word": ""}, {"word": "TOO LONG WORD"}, {"per": 0}):
+        with pytest.raises(EditError):
+            build("pixel_name_entry", bad)
+    for i in ("px-name-entry", "px-tx-follow", "px-tx-again", "px-tr-low-drip", "px-pair-value-scan", "px-cut-cta-hold"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 4 and rows["value"]["pairing"] >= 4

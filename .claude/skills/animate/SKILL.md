@@ -116,6 +116,8 @@ Round 31: `px-toast-joke` (an achievement toast for a bad habit), `px-toast-cta`
 `px-tx-me` (ME label over him), `px-cap-joke-drop` (punchline only), `px-cut-value-broll` (show it as he says it).
 Round 32: `px-scan` and `px-scan-gear` (corner brackets close on a spot, readout types; set x, y, w, h to it),
 `px-pair-hook-scan` (scan up on frame 1), `px-tr-lift-bars`, `px-cap-payoff-box`, `px-pair-cta-unlock`.
+Round 33: `px-name-entry` (comment keyword rolls in like an arcade name entry), `px-tx-follow`, `px-tx-again`,
+`px-tr-low-drip`, `px-pair-value-scan` (scan the fault, then the fix number), `px-cut-cta-hold` (slow the last second).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

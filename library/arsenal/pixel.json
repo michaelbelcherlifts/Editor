@@ -5119,5 +5119,144 @@
     ],
     "style": "pixel",
     "about": "The unlock toast at the top while he says the ask in the tightest frame. For posts the calendar marks for the coaching or program link."
+  },
+  {
+    "id": "px-name-entry",
+    "kind": "graphic",
+    "name": "Arcade name entry for a comment keyword",
+    "template": "pixel_name_entry",
+    "params": {
+      "word": "PROGRAM",
+      "prompt": "COMMENT"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.3
+      },
+      {
+        "tag": "coin",
+        "at": 2.3
+      }
+    ],
+    "style": "pixel",
+    "about": "COMMENT over blank slots, then each letter of the keyword rolls and locks in like an arcade high-score name. For 'comment PROGRAM and I'll send it'; the word is the one his auto-reply listens for."
+  },
+  {
+    "id": "px-tx-follow",
+    "kind": "text",
+    "name": "FOLLOW popping in",
+    "template": "text_fx",
+    "params": {
+      "text": "FOLLOW ▶",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.6
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "One word with an arrow for the follow ask, on the word as he says it. Series reels only; one ask per reel."
+  },
+  {
+    "id": "px-tx-again",
+    "kind": "text",
+    "name": "AGAIN? blinking at the end",
+    "template": "text_fx",
+    "params": {
+      "text": "AGAIN?",
+      "entry": "blink_in",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 90,
+      "y": 0.24,
+      "duration": 1.2
+    },
+    "beats": [
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "AGAIN? blinks on the last second, inviting the replay. Works when the reel is short (under 15 s) and has a detail worth a second look."
+  },
+  {
+    "id": "px-tr-low-drip",
+    "kind": "transition",
+    "name": "Slow drip into the low point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "drip",
+      "duration": 1.2
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "emotion",
+      "turn"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Columns fall in slowly over the cut into the bad news or the miss, the slowest transition in the house look. No sound on it."
+  },
+  {
+    "id": "px-pair-value-scan",
+    "kind": "pairing",
+    "name": "Scan, then the fix",
+    "how": [
+      "stylebrain effect-place px-scan --at {at}",
+      "stylebrain effect-place px-tx-value-step --at {end}"
+    ],
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The scan lands on the fault while he names it, then the point number slides in as he gives the fix ({end}). One scan per point."
+  },
+  {
+    "id": "px-cut-cta-hold",
+    "kind": "cut",
+    "name": "Slow the last second under the ask",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.4 (the last second slows while the ask graphic plays)"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The picture slows under the end card or keyword so the ask gets a beat to read without a freeze. Changes his edit: offer it."
   }
 ]
