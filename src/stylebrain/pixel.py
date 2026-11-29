@@ -229,11 +229,15 @@ def pixel_levelup(line: str = "NEW PR!", stats: list[dict] | None = None, palett
 
 def pixel_menu(options: list[str] | None = None, moves: list[float] | None = None, pick_at: float | None = None,
                palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float | None = None,
-               duration: float = 3.0, prompt: str = "", width: int = 1080, height: int = 1920):
+               duration: float = 3.0, prompt: str = "", family: str = "pixel", width: int = 1080, height: int = 1920):
     """A command menu with the arrow cursor: it moves to the next option at each time in `moves`,
     and the chosen option blinks at pick_at. prompt adds a box on the left ("What will
     MICHAEL do?"). y is the menu's centre, by default the dialogue slot (see pixel_dialogue).
+    family: pixel (Pixelify Sans) or press (Press Start 2P): big Pixelify reads C as O ("NEOK").
     """
+    if family not in ("pixel", "press"):
+        raise EditError("family is pixel or press")
+    face, char_w = (PRESS, 0.95) if family == "press" else (PIXEL, 0.56)
     if y is None:
         y = dialogue_y(width, height)
     options = options or ["LIFT", "EAT", "SLEEP", "RUN"]
@@ -250,13 +254,13 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
     psize = size
     longest = max(len(o) for o in options) + 1.6
     room = sw * (1 - x) - right_gap - 4 * u - (columns - 1) * 2 * u
-    if columns * longest * 0.56 * size > room:
-        size = int(room / (columns * longest * 0.56))
+    if columns * longest * char_w * size > room:
+        size = int(room / (columns * longest * char_w))
         u = max(3.0, size / 8)
     css = (_faces() + _box_css(".mn", p, u) + _box_css(".pr", p, u) +
            f".mn{{position:absolute;left:{x * sw:.0f}px;right:{right_gap:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;display:grid;grid-template-columns:repeat({columns},1fr);"
-           f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
+           f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{face};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
            f".pr{{position:absolute;left:{sw * 0.04:.0f}px;width:{left_w - sw * 0.04 - 2 * u:.0f}px;top:{y * 100:.1f}%;"
            f"transform:translateY(-50%);box-sizing:border-box;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};"
            f"font-size:{psize * 0.9:.0f}px;font-weight:600;line-height:1.3}}"

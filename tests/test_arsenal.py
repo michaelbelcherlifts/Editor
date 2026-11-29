@@ -762,3 +762,12 @@ def test_pixel_sign_covers_an_exact_box():
             build("pixel_sign", bad)
     entry = arsenal.get("px-sign-cover")
     assert entry["style"] == "pixel" and entry["template"] == "pixel_sign" and "hook" in entry["beats"]
+
+
+def test_pixel_menu_can_use_press_start_for_words_with_c():
+    html, _ = build("pixel_menu", {"options": ["NECK", "FEET", "DRIVE"], "columns": 3, "family": "press"})
+    assert "font-family:'Press Start 2P'" in html
+    plain, _ = build("pixel_menu", {"options": ["NECK"]})
+    assert "font-family:'Pixelify Sans'" in plain
+    with pytest.raises(EditError):
+        build("pixel_menu", {"family": "comic"})
