@@ -119,3 +119,27 @@ ordinary members of the scene; beforesandafters.com, awn.com); horizon at camera
 for full-body shots (uniquephoto.com Q&A; creativelive.com, Jesus Ramirez, examples of perspective in
 compositing); Chace Mao's real-life Pokemon photos (Lapras by a pool, Machamp beside a man lifting, Pikachu
 on a shoulder; boredpanda.com).
+
+## A creature that complements his pose (round 5, `summon-pose`)
+
+Michael (28 Nov 2026) on round 4: "the biggest thing is that it needs to complement the pose that I'm doing",
+with the background and the whole photo edited too (the neon look and depth masking from the grade work).
+
+20. **Read his pose.** MediaPipe's body landmarks sort the still into double biceps, one-arm flex, side pose,
+    arm out (and where it points), relaxed, or back pose (the landmarks can't tell front from back, so a head
+    showing more hair than face counts as his back). `--his-pose` corrects a wrong reading.
+21. **Answer it with a real pose.** `posematch.PARTNERS` lists, per pose, creatures whose official art
+    already strikes an answering pose (checked by eye): Machamp, Buzzwole, Primeape and Conkeldurr flexing
+    next to his double biceps (mirrored, like a couple's matching pose); backs (Machamp's back sprite) next
+    to his back pose; Hitmonchan, Lucario and Gallade side stances echoing his side pose; an action pose on
+    the side he points to, facing where he points; Gengar's grin next to his tongue out. The 'dream' poses
+    (a second drawn set, to number 649) add more choices.
+22. **Outline match.** Each candidate pose (and its mirror image) is laid over his silhouette, his mirrored
+    for a mirror pose; the one whose head and arms echo his scores highest.
+23. **Posing partner size.** A partner that is his size or bigger is shown near his height (0.75 to 1.1
+    of him), heads a little apart. A small one keeps its real size at his feet.
+24. **One finished picture.** The composite goes through his signature look (`neon` by default, `--look`)
+    with the depth matte covering him and the creature together, so both lead and the room calms.
+
+Not solved yet: a photo where he fills the frame (back pose with arms wide) leaves no room for a partner his
+size; the partner then stands further back and smaller, or there is no take.

@@ -850,6 +850,22 @@ def cmd_summon_pick(args) -> None:
     print("Use one with `summon PHOTO dex:NAME`, or `summon PHOTO auto` for the top pick.")
 
 
+def cmd_summon_pose(args) -> None:
+    from . import summon
+    pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose,
+                                     look=None if args.look == "none" else args.look, stage=args.stage,
+                                     camera=args.camera, mask_path=args.mask)
+    print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
+    for r in rs:
+        print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
+              f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
+              f"{r['look'] or 'no'} look.")
+    if len(rs) > 1:
+        from .social import contact
+        print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
+    print("Personal posts only: characters are other people's art.")
+
+
 def cmd_summon(args) -> None:
     from . import summon
     chars = list(args.character)
@@ -2897,6 +2913,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--camera", type=float, default=1.0,
           help="camera height in metres (about waist height for full-body shots): sets the horizon for perspective"),
         A("--rim", type=float, default=0.0, help="a thin edge of its light on you, 0 (off, the default) to 1"))
+    add("summon-pose", cmd_summon_pose, "a real creature that complements your pose in a photo, finished in your look",
+        A("photo"), A("--out", required=True, help="a folder for the takes and overview.jpg"),
+        A("--count", type=int, default=3, help="how many different creatures to try"),
+        A("--his-pose", choices=["double-biceps", "flex-one", "back", "side", "arm-out", "relaxed"],
+          help="your pose, when the reading is wrong"),
+        A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
+        A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
+        A("--camera", type=float, default=1.0), A("--mask"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
