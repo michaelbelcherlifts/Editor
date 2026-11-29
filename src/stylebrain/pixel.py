@@ -2548,20 +2548,20 @@ def pixel_skills(skills: list | None = None, title: str = "STAT MAXING", day: in
                  step: float = 0.25, cells: int = 12, y: float | None = None, duration: float = 4.5,
                  width: int = 1080, height: int = 1920):
     """The levelling save screen: a skill sheet with one row per skill. Each row shows the skill, its
-    level word ("MAX", "LV 1") and a stepped bar from value toward target ("800 / 900 KG"); rows
+    level word ("MAX", "LV 1") and a stepped bar from value toward target ("760 / 900 KG"); rows
     fill one after another from `at`, `step` seconds apart. A row with "locked": true is greyed with
     a lock and LOCKED (a skill not started yet, such as FPV). "text" replaces the numbers line (a run
     time such as "13:25 2-MILE", with value and target in seconds for the bar). "gain" pops "+gain" beside the numbers
     for the stat that moved today. The header reads "DAY 1 OF STAT MAXING" (his series name, 29 Nov 2026:
     his life as a monster-catching RPG, levelling up and exploring new areas); day=None shows the title alone.
     skills: [{"label", "level"?, "value"?, "target"?, "unit"?, "text"?, "gain"?, "locked"?}]. The default
-    rows are his real numbers on 29 Nov 2026 (about 800 kg toward 900, a 13:25 2-mile toward 12:00 flat,
+    rows are his real numbers on 29 Nov 2026 (his official sanctioned meet total, 760 kg, toward 900; a 13:25 2-mile toward 12:00 flat,
     fighting at level 3, shooting and lock picking at level 1, FPV and night vision locked); the total was
-    "about 800", so confirm it with him before posting. Running never says GOOD (his words: "running is not
+    760 is the number he chose to go with on screen (his gym total is higher). Running never says GOOD (his words: "running is not
     good, even though I can max it"); its level word is open until he gives one. Keep MAX for a full bar (the target reached). Labels and numbers use Press Start 2P,
     where C and O can't be confused ("LOCK PICKING" read as "LOOK PIOKING" in Pixelify Sans)."""
     skills = skills if skills is not None else [
-        {"label": "LIFTING", "level": "ELITE", "value": 800, "target": 900, "unit": "KG"},
+        {"label": "LIFTING", "level": "ELITE", "value": 760, "target": 900, "unit": "KG"},
         {"label": "RUNNING", "level": "GOAL 12:00", "value": 805, "target": 720, "text": "13:25 2-MILE"},
         {"label": "FIGHTING", "level": "LV 3", "value": 3, "target": 10},
         {"label": "SHOOTING", "level": "LV 1", "value": 1, "target": 10},
@@ -2709,11 +2709,11 @@ def pixel_ladder(levels: list | None = None, you: int | None = 8, title: str = "
     (`you`, counted from 1) lights up with a blinking YOU tag. A level with "locked": true is greyed
     with a lock (the level he hasn't reached yet, such as a 900 kg total or a 12:00 two-mile).
     levels: [{"label", "note"?, "locked"?}] or plain strings, level 1 first, 2 to 10 of them.
-    The default is the strength ladder with his 800 kg total (confirm it before posting) and 900 locked."""
+    The default is the strength ladder with his official 760 kg meet total and 900 locked."""
     levels = levels if levels is not None else [
         {"label": "EMPTY BAR"}, {"label": "FIRST PLATE"}, {"label": "BODYWEIGHT SQUAT"},
         {"label": "2 PLATE BENCH"}, {"label": "3 PLATE SQUAT"}, {"label": "4 PLATE DEADLIFT"},
-        {"label": "FIRST MEET"}, {"label": "800 KG TOTAL", "note": "ELITE"}, {"label": "900 KG TOTAL", "locked": True}]
+        {"label": "FIRST MEET"}, {"label": "760 KG TOTAL", "note": "ELITE"}, {"label": "900 KG TOTAL", "locked": True}]
     if not levels or not 2 <= len(levels) <= 10:
         raise EditError("pixel_ladder takes 2 to 10 levels")
     rows = []
