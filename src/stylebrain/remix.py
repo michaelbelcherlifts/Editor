@@ -196,6 +196,12 @@ def assemble(m: dict, us: list[dict], opening: dict, mode: str, target: tuple[fl
                 continue
             chosen.append(u)
             total += u["out"] - u["in"]
+        for u in sorted(rest, key=lambda u: hook_rank(u["hook_types"], u["text"], u["i"], len(us))):
+            if total >= target[0] or u in chosen or CTA.search(u["text"]):
+                continue
+            if total + (u["out"] - u["in"]) <= target[1] + 3:
+                chosen.append(u)
+                total += u["out"] - u["in"]
         rest = sorted(chosen, key=lambda u: u["in"])
     for u in rest:
         if pieces and abs(u["in"] - pieces[-1][1]) < 0.05:
@@ -210,24 +216,34 @@ def length(pieces: list[list[float]]) -> float:
 
 
 def punch_ins(m: dict, pieces: list[list[float]], every: float = 4.0) -> list[dict]:
-    """Alternating punch-ins on talking stretches so something changes on screen about every 2 to 4 s; never
-    on a lift or an inset."""
-    out, t = [], 0.0
-    k = 0
+    """Punch-ins on talking stretches so something changes on screen every few seconds; never on a lift or an
+    inset. Where his old title shows (after the first window, which carries the hook on the title's cover),
+    the punch-in is deep enough to crop the title out, so no cover has to sit there."""
+    out, t, n = [], 0.0, 0
+    titles = m.get("title") or []
     for a, b in pieces:
         x = a
         while x < b - 1.0:
             e = min(b, x + every)
-            src_mid = (x + e) / 2
-            shot = next((s for s in m["shots"] if s["start"] <= src_mid < s["end"]), None)
+            mid = (x + e) / 2
+            shot = next((s for s in m["shots"] if s["start"] <= mid < s["end"]), None)
             busy = (shot and (shot.get("lift") or {}).get("likely")) or any(
                 i["start"] < e and x < i["end"] for i in m.get("insets") or [])
-            faces = shot.get("faces") if shot else None
-            if not busy and faces and k % 2 == 1:
-                f = faces[0]
-                out.append({"from": round(t + x - a, 3), "to": round(t + e - a, 3), "zoom": 1.15,
-                            "x": round((f[0] + f[2]) / 2, 3), "y": round(min(max((f[1] + f[3]) / 2, 0.3), 0.6), 3)})
-            k += 1
+            anchor = ((shot.get("faces") or [None])[0] or shot.get("person")) if shot else None
+            title = next((tt for tt in titles if tt["start"] < e and x < tt["end"]), None)
+            first = t == 0.0 and x == a
+            if not busy and anchor and not first:
+                f = anchor
+                fx, fy = round((f[0] + f[2]) / 2, 3), (f[1] + f[3]) / 2
+                if title:
+                    z = (1.3, 1.38)[n % 2]
+                    cy = title["box"][3] + 0.5 / z + 0.01          # the crop's top sits just under the title
+                    out.append({"from": round(t + x - a, 3), "to": round(t + e - a, 3), "zoom": z, "x": fx,
+                                "y": round(min(cy, 1 - 0.5 / z), 3)})
+                elif n % 2 == 1:
+                    out.append({"from": round(t + x - a, 3), "to": round(t + e - a, 3), "zoom": 1.15, "x": fx,
+                                "y": round(min(max(fy, 0.3), 0.6), 3)})
+                n += 1
             x = e
         t += b - a
     return out
@@ -297,14 +313,15 @@ def generate(m: dict, words_json: str | Path, intent: str = "viral", songs: list
     return cands
 
 
-def singles(m: dict, words_json: str | Path, base: dict, taken: set[str]) -> list[dict]:
+def singles(m: dict, words_json: str | Path, base: dict, taken: set[str], given: list[str] | None = None) -> list[dict]:
     """Children of one bundle that change one thing each: the hook line only, the opening only."""
     from . import intent as it
     target = tuple(it.get(base["intent"])["edit"]["seconds"])
     words = words_of(words_json)
     us = units(m)
     out = []
-    alt_hook = next((h for h in hook_options(m, us) if h != base["hook"]["line"] and h not in taken), None)
+    alt_hook = next((h for h in (given or []) + hook_options(m, us) if h != base["hook"]["line"] and h not in taken),
+                    None)
     if alt_hook:
         c = copy.deepcopy(base)
         c.update(id=f"{base['id']}-hook", kind="single", parent=base["id"], changed=["hook.line"])
@@ -329,7 +346,7 @@ def place_graphics(m: dict, c: dict) -> dict:
     covers = sv.covers(m, pieces, framing=framing)
     hook_dur = 3.0
     fixed, graphics, dropped = [], [], []
-    hook_on_cover = next((cv for cv in covers if cv["at"] < hook_dur), None)
+    hook_on_cover = next((cv for cv in covers if cv["at"] <= 0.05), None)   # the title is up on frame 1
     for cv in covers:
         graphics.append({"kind": "sign", "text": c["hook"]["line"], "at": cv["at"], "dur": cv["dur"], "box": cv["box"],
                          "cover": True})
@@ -358,12 +375,24 @@ def place_graphics(m: dict, c: dict) -> dict:
     return c
 
 
-def max_gap(c: dict) -> float:
-    """The longest stretch with nothing new on screen (no cut, punch-in or graphic arriving)."""
+def source_cuts(m: dict | None, pieces: list[list[float]]) -> list[float]:
+    """The video's own cuts that fall inside the pieces, as timeline seconds."""
+    if not m:
+        return []
+    out, t = [], 0.0
+    for a, b in pieces:
+        out += [round(t + s["start"] - a, 3) for s in m["shots"] if a + 0.05 < s["start"] < b - 0.05]
+        t += b - a
+    return out
+
+
+def max_gap(c: dict, m: dict | None = None) -> float:
+    """The longest stretch with nothing new on screen (a cut, his own cuts too, a punch-in or a graphic)."""
     t, events = 0.0, [0.0]
     for a, b in c["pieces"]:
         t += b - a
         events.append(round(t, 3))
+    events += source_cuts(m, c["pieces"])
     events += [f["from"] for f in c["framing"]] + [f["to"] for f in c["framing"]]
     events += [g["at"] for g in c.get("graphics", [])]
     events = sorted(set(e for e in events if e <= c["length"]))
@@ -383,8 +412,8 @@ def gates(m: dict, c: dict, target: tuple[float, float]) -> list[str]:
         fails.append(f"length {c['length']:.1f}s outside {lo}-{hi}s")
     if not any(g["kind"] == "sign" for g in c.get("graphics", [])):
         fails.append("the hook found no clear box")
-    if max_gap(c) > 8.0:
-        fails.append(f"nothing new on screen for {max_gap(c):.1f}s")
+    if max_gap(c, m) > 8.0:
+        fails.append(f"nothing new on screen for {max_gap(c, m):.1f}s")
     return fails
 
 
@@ -434,8 +463,8 @@ def timeline_words(c: dict, words: list[tuple[float, float, str, str]]):
     return out
 
 
-def visual_changes(c: dict) -> list[float]:
-    t, cuts = 0.0, []
+def visual_changes(c: dict, m: dict | None = None) -> list[float]:
+    t, cuts = 0.0, source_cuts(m, c["pieces"])
     for a, b in c["pieces"][:-1]:
         t += b - a
         cuts.append(round(t, 3))
@@ -443,13 +472,13 @@ def visual_changes(c: dict) -> list[float]:
     return sorted(set(cuts))
 
 
-def score_candidate(c: dict, words: list, judge: dict | None = None) -> dict:
+def score_candidate(c: dict, words: list, judge: dict | None = None, m: dict | None = None) -> dict:
     """The virality score read through the candidate's intent: total, tier and parts. With no judgements the
     lens holds the tier at B or below, as it should: Claude or Michael judge the story before an S or A."""
     from . import intent as it
     from . import score as sc
     tw = timeline_words(c, words)
-    s = sc.score(tw, c["length"], visual_changes(c), {"width": 1080, "height": 1920}, None, judge or {})
+    s = sc.score(tw, c["length"], visual_changes(c, m), {"width": 1080, "height": 1920}, None, judge or {})
     lens = it.lens(s, c["intent"], judge or {})
     c["score"] = {"total": s.total, "intent": lens["intent"], "lens_total": lens["total"], "tier": lens["tier"],
                   "gates": lens["gates"], "parts": [{"name": p["name"], "points": p["points"], "out_of": p["out_of"]}
@@ -594,7 +623,7 @@ def render(c: dict, source: str, out: str, project: str, map_path: str | None, w
         recipe.update({"angle": c["angle"], "parent": c.get("parent_recipe"), "changed": c.get("changed", [])})
         row = rec.from_recipe(recipe, c["intent"], base)
         row["map"] = map_path
-        rec.measure(row, timeline_words(c, words), c["length"], visual_changes(c), {"width": 1080, "height": 1920})
+        rec.measure(row, timeline_words(c, words), c["length"], visual_changes(c, m), {"width": 1080, "height": 1920})
         rec.save(row, base)
         c["record"] = row["id"]
     log(f"  rendered {Path(out).name}: " + "; ".join(report[-2:] + c["render"]["qa"]))
@@ -624,16 +653,17 @@ def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_
     words = words_of(words_json)
     for c in cands:
         if not c.get("gates"):
-            score_candidate(c, words)
+            score_candidate(c, words, m=m)
     from . import intent as it
     target = tuple(it.get(intent)["edit"]["seconds"])
     ok = sorted((c for c in cands if not c.get("gates")), key=lambda c: -c["score"]["lens_total"])
     if ok:
-        for c in singles(m, words_json, ok[0], {x["hook"]["line"] for x in cands}):
+        given = [h["line"] for h in hooks or []]
+        for c in singles(m, words_json, ok[0], {x["hook"]["line"] for x in cands if x["id"] == ok[0]["id"]}, given):
             place_graphics(m, c)
             c["gates"] = gates(m, c, target)
             if not c["gates"]:
-                score_candidate(c, words)
+                score_candidate(c, words, m=m)
             cands.append(c)
     picks = pick(cands, n)
     out = Path(out_dir)
