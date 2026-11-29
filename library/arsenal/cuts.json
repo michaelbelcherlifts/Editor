@@ -554,5 +554,53 @@
    "editorial"
   ],
   "about": "The picture breaks into squares that drift apart and fade, and the next shot gathers out of them (Edits' Particles Out and In). For the moment before a reveal or a goodbye shot. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-blackout",
+  "kind": "cut",
+  "name": "Blackout before the drop",
+  "how": [
+   "stylebrain blackout CLIP --out OUT --at {at} --hold 0.4"
+  ],
+  "beats": [
+   "stakes",
+   "escalation",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "bass",
+    "at": 0.4
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "The picture flickers to black twice and holds black, then slams back on the drop (Edits' blackout, Jan 2026). Set --hold so the picture returns exactly on the beat; silence or a riser under the black. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-light-rays",
+  "kind": "cut",
+  "name": "Light rays on the payoff",
+  "how": [
+   "stylebrain light-rays CLIP --out OUT --start {at} --end {end} --x 0.5 --y 0.1"
+  ],
+  "beats": [
+   "payoff",
+   "emotion",
+   "vibe"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Soft god rays stream out of a light in the shot (the gym's ceiling light, a window, the sun) and ease in and out (CapCut's light rays). Best on a dark room with one bright light; on a white wall it barely shows. One a video, on the payoff or a walk-in. It changes his edit, so offer it."
  }
 ]

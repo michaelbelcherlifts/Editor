@@ -1133,3 +1133,30 @@ def test_round54_flip_glitch_displace_particles():
     for i in ("cut-flip", "cut-glitch", "cut-displace", "cut-particles"):
         e = arsenal.get(i)
         assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
+
+
+def test_round55_blackout_and_light_rays(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    bo = bake.blackout(str(clip), str(tmp_path / "bo.mp4"), 0.8, hold=0.6, blinks=1)
+    assert grab(bo, 1.25).mean() < 8 and grab(bo, 0.5).mean() > 30 and grab(bo, 1.7).mean() > 30
+    with pytest.raises(EditError):
+        bake.blackout(str(clip), str(tmp_path / "x.mp4"), 5.0)
+    # rays brighten the dark around a bright spot, away from the light
+    frame = np.zeros((120, 80, 3), np.uint8)
+    frame[20:30, 35:45] = 255
+    rays = bake.ray_frame(frame, 1.0, x=0.5, y=0.0, threshold=0.5)
+    assert rays[34:40, 35:45].mean() > 10 and rays[100:, :].mean() < rays[34:40, 35:45].mean()
+    assert (bake.ray_frame(frame, 0) == frame).all()
+    lr = bake.light_rays(str(clip), str(tmp_path / "lr.mp4"), 0.5, 1.5, strength=1.0, threshold=0.5)
+    assert np.abs(grab(lr, 1.0) - grab(clip, 1.0)).mean() > 2 and np.abs(grab(lr, 0.1) - grab(clip, 0.1)).mean() < 3
+    for i in ("cut-blackout", "cut-light-rays"):
+        e = arsenal.get(i)
+        assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
