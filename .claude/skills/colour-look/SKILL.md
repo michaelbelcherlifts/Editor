@@ -27,8 +27,10 @@ clip. So the look is made here as a `.cube` file and applied on build.
 ## His signature look
 
 For his own consistent look on every reel (not a match to one video), use the signature look
-`film`: `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to see it, `signature-trace STILL`
-to check no stage adds colour, then `uv run stylebrain signature-use film` and `build`. Relay each
+`neon`, the calm night-city grade he picked as his default on 28 Nov 2026 ("I like the calm neon as
+the default"): `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to see it, `signature-trace
+STILL` to check no stage adds colour, then `uv run stylebrain signature-use` and `build`. `film` is
+the plain variant in the same stages (`signature-use film`); use it only when he asks. Relay each
 clip's line (full, softened and why). Never add a saturation boost to it: Michael rejected the
 earlier looks for oversaturation. See `docs/signature-look.md`.
 
