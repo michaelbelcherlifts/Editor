@@ -1311,3 +1311,88 @@ def pixel_party(members: list[dict] | None = None, pick: int | None = None, pick
            f"margin-left:-{u:.0f}px}}")
     js = (f"const k=document.querySelector('.pk');window.seek=t=>{{if(k)k.classList.toggle('on',t>={pick_at});}};window.seek(0);")
     return _page(f"<div class='pt'>{head}{''.join(rows)}</div>", css, width, height, js), float(duration)
+
+
+def pixel_quiz(question: str = "Which lift moves the most weight?", options: list[str] | None = None,
+               answer: int = 2, reveal_at: float = 2.4, countdown: bool = True, palette: str = "fire",
+               size: int = 54, y: float | None = None, duration: float = 4.0, width: int = 1080, height: int = 1920):
+    """A quiz screen for a comment or retention beat: his question in a box, up to four lettered
+    options, a stepped countdown bar running to reveal_at, then the right answer (answer, from 0)
+    lights up and the rest grey out. Ask before the answer is shown in the video, reveal on the cut.
+    """
+    options = options if options is not None else ["SQUAT", "BENCH", "DEADLIFT", "OVERHEAD PRESS"]
+    if not 2 <= len(options) <= 4:
+        raise EditError("a quiz has 2 to 4 options")
+    if not 0 <= answer < len(options):
+        raise EditError("answer is the right option's number, from 0")
+    if not question.strip():
+        raise EditError("the quiz needs a question")
+    if not 0 < reveal_at < duration:
+        raise EditError("reveal_at is inside the duration")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    opts = "".join(f"<div class='qo' data-i='{i}'><b>{'ABCD'[i]}</b>{escape(o.upper())}</div>" for i, o in enumerate(options))
+    bar = "<div class='cd'><i id='cb'></i></div>" if countdown else ""
+    css = (_faces() + _box_css(".qq", p, u) + _box_css(".qo", p, u) +
+           f".qz{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px}}"
+           f".qq{{padding:{2 * u:.0f}px {2.4 * u:.0f}px;line-height:1.25;margin-bottom:{3 * u:.0f}px;animation:qi .2s steps(4) both}}"
+           f".qo{{padding:{u:.0f}px {2 * u:.0f}px;margin-bottom:{2.4 * u:.0f}px;opacity:0;animation:qi .2s steps(4) forwards}}"
+           + "".join(f".qo[data-i='{i}']{{animation-delay:{0.35 + i * 0.15:.2f}s}}" for i in range(len(options))) +
+           "@keyframes qi{from{opacity:1;transform:translateX(-110%)}to{opacity:1;transform:none}}"
+           f".qo b{{display:inline-block;width:1.4em;color:{p['accent']};font-family:{PRESS};font-size:.7em}}"
+           f".qo.ok{{background:{HP_COLOURS[0]};color:#f8f8f8;text-shadow:{u * 0.5:.0f}px {u * 0.5:.0f}px 0 {p['dark']}}}"
+           f".qo.ok b{{color:#f8f8f8}}.qo.no{{filter:grayscale(1);opacity:.45!important}}"
+           f".cd{{height:{1.6 * u:.0f}px;background:#506058;border:{u * 0.6:.1f}px solid {p['dark']};margin-top:{u:.0f}px}}"
+           f"#cb{{display:block;height:100%;background:{p['accent']}}}")
+    js = (f"const R={reveal_at},A={answer},S=0.6;const os=document.querySelectorAll('.qo'),cb=document.getElementById('cb');"
+          "window.seek=t=>{const on=t>=R;os.forEach(o=>{const i=+o.dataset.i;o.classList.toggle('ok',on&&i===A);"
+          "o.classList.toggle('no',on&&i!==A&&Math.floor((t-R)*8)>=2);});"
+          "if(cb){const k=Math.min(Math.max((t-S)/(R-S),0),1);cb.style.width=((1-Math.floor(k*10)/10)*100)+'%';}};window.seek(0);")
+    return _page(f"<div class='qz'><div class='qq'>{escape(question)}</div>{opts}{bar}</div>", css, width, height, js), float(duration)
+
+
+def pixel_guide(name: str = "OATS", number: int = 1, kind: str = "CARB", sprite: str = "heart",
+                stats: list | None = None, line: str = "Slow carbs before a heavy day.", palette: str = "leaf",
+                size: int = 50, y: float | None = None, duration: float = 4.0, width: int = 1080, height: int = 1920):
+    """A field-guide card for a thing: a food, a supplement, a piece of gear, a gym. Number and
+    name, a type tag, our sprite in a window, two or three stats (stats [[label, value], ...]),
+    and his one-line note typing out underneath. What-I-eat and gear reels."""
+    if not name.strip():
+        raise EditError("the card needs a name")
+    if sprite not in SPRITES:
+        raise EditError(f"sprite is one of {', '.join(SPRITES)}")
+    stats = stats if stats is not None else [["KCAL", "380"], ["PROTEIN", "13 G"], ["CARBS", "68 G"]]
+    if len(stats) > 4 or any(len(s) != 2 for s in stats):
+        raise EditError("stats are up to 4 [label, value] pairs")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    rows = "".join(f"<div class='st'><span>{escape(str(a).upper())}</span><span>{escape(str(b).upper())}</span></div>"
+                   for a, b in stats)
+    n = max(len(line), 1)
+    chars = "".join(f"<i style='animation-delay:{0.9 + 0.035 * i:.3f}s'>{escape(c)}</i>" for i, c in enumerate(line))
+    css = (_faces() + _box_css(".gd", p, u) +
+           f".gd{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2.4 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-weight:700;"
+           f"font-size:{size}px;animation:gi .3s steps(5) both}}"
+           "@keyframes gi{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}"
+           f".hd{{display:flex;justify-content:space-between;align-items:center;margin-bottom:{1.6 * u:.0f}px}}"
+           f".no{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;margin-right:{u:.0f}px}}"
+           f".tg{{background:{p['accent']};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.42:.0f}px;"
+           f"padding:{u * 0.6:.0f}px {u * 1.2:.0f}px;text-shadow:none}}"
+           f".bd{{display:flex;gap:{2.4 * u:.0f}px;align-items:center}}"
+           f".wn{{width:{size * 2.4:.0f}px;height:{size * 2.4:.0f}px;flex:none;display:flex;align-items:center;justify-content:center;"
+           f"background:{p['frame2']};border:{u * 0.6:.1f}px solid {p['frame']}}}"
+           f".ss{{flex:1}}.st{{display:flex;justify-content:space-between;font-size:{size * 0.8:.0f}px;line-height:1.35;"
+           f"border-bottom:{max(2, u * 0.4):.0f}px dotted {p['shadow']}}}"
+           f".ln{{margin-top:{1.8 * u:.0f}px;font-weight:600;font-size:{size * 0.82:.0f}px;line-height:1.3;min-height:2.6em}}"
+           ".ln i{font-style:normal;opacity:0;animation:ch .01s steps(1) forwards}@keyframes ch{to{opacity:1}}")
+    body = (f"<div class='gd'><div class='hd'><span><span class='no'>No.{int(number):03d}</span>{escape(name.upper())}</span>"
+            f"<span class='tg'>{escape(kind.upper())}</span></div>"
+            f"<div class='bd'><div class='wn'>{sprite_svg(sprite, max(3, round(size / 6)))}</div><div class='ss'>{rows}</div></div>"
+            f"<div class='ln'>{chars}</div></div>")
+    return _page(body, css, width, height), float(max(duration, 0.9 + 0.035 * n + 0.8))
