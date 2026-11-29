@@ -56,3 +56,32 @@ The first carousel is made of the words he said. Do not hand that over as is:
 Frames from video are taken at the sharpest moment near the time asked for,
 so a lift is not caught mid-blur. Sizes: portrait 1080x1350, square
 1080x1080, story and cover 1080x1920, thumbnail 1280x720.
+
+## A creature or character behind him (`summon`)
+
+Michael wants carousel photos with a big character standing behind him, like the viral edits of a
+glowing creature on a street, but in the house pixel look. Real creatures only, never made up: give them
+by name and they are downloaded. Any other character (anime, heroes) comes from an image file or web
+address he picks; a flat background is keyed out.
+
+```
+uv run stylebrain summon PHOTO.jpg dex:rayquaza --out OUT.jpg
+uv run stylebrain summon PHOTO.jpg dex:charizard:gba dex:gengar hero.png --out DIR   # several: one each + overview.jpg
+```
+
+- `dex:NAME[:art|gba|home|shiny]`: `art` (default) is the official artwork turned into pixel art;
+  `gba` is the real handheld-era sprite (numbers 1 to 386, the chunkiest and most authentic look).
+  Names come from the open PokeAPI index; a typo lists close names. Downloads cache in `library/creatures/`.
+- Pixel look: `--detail 84` big pixels tall (fewer is chunkier), `--colours 18`, `--raw` keeps the art as is.
+- Placement: on his ground line, `--height 1.6` times his height, on the side with more room (`--side`),
+  `--lift 0.2` for fliers, `--offset` to slide it, `--flip` to mirror. A close shot makes it tower over his
+  shoulder, mostly hidden: full-body photos with room beside him work best.
+- Light: aura, colour spill on the room and ground, contact shadow, rim light on his near edge, pixel
+  sparks. `--glow #rrggbb` overrides the colour, `--glow-amount 0..2`, `--sparks N`.
+- Background: `--background keep|pixel|route|night-city|cave|sunset|IMAGE` (`--block` sets the pixel size).
+- He is cut out with MediaPipe (`uv sync --extra people`) or `--mask`. Whatever the matte calls him
+  (bar and plates in his hands usually) stays in front.
+- No text is put on screen, so the franchise name never appears. Characters are other people's art:
+  fine for his personal posts, never for paid or brand posts (ask him first).
+- Then crop to a post size with `social photo OUT.jpg --size portrait`.
+
