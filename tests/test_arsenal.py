@@ -604,3 +604,16 @@ def test_round23_record_table_and_payoff_hook_entries():
     for i in ("px-record", "px-cap-payoff-number", "px-cap-hook-drop", "px-cut-cold-open", "px-cut-payoff-ramp"):
         assert arsenal.get(i)["style"] == "pixel"
     assert min(r["total"] for r in arsenal.gaps()) >= 17
+
+
+def test_round24_goes_with_index_and_quest_card():
+    mates = {m["pairing"]: m["with"] for m in arsenal.goes_with("px-plates")}
+    assert mates["px-pair-weight-reveal"] == ["px-timing"]
+    assert "goes with: px-plates" in arsenal.describe(arsenal.get("px-timing"))
+    assert "--hit (its peak" in arsenal.describe(arsenal.get("px-charge"))
+    assert arsenal.goes_with("no-such-id") == []
+    html, _ = build("pixel_quest", {"goal": "Run a 6 minute mile", "by": "Day 30", "reward": ""})
+    assert "Run a 6 minute mile" in html and "Day 30" in html and "REWARD" not in html
+    with pytest.raises(EditError):
+        build("pixel_quest", {"goal": " "})
+    assert arsenal.settle_time("pixel_quest", {}) <= 0.3          # readable on frame 1

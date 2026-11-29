@@ -3982,5 +3982,83 @@
     ],
     "style": "pixel",
     "about": "The last half second before lockout slows to 40% and snaps back with one white flash on lockout. Run `stylebrain reps CLIP` first so the ramp sits inside the rep, not across a cut."
+  },
+  {
+    "id": "px-quest",
+    "kind": "graphic",
+    "name": "Goal card (quest log)",
+    "template": "pixel_quest",
+    "params": {
+      "goal": "Bench 140 kg by March",
+      "head": "NEW GOAL"
+    },
+    "beats": [
+      "hook",
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A quest-log card with his goal in his own words, up on frame 1 (place with --frame1 at 0:00). The hook of a progress series: the goal is the open loop the video pays off."
+  },
+  {
+    "id": "px-quest-deadline",
+    "kind": "graphic",
+    "name": "Goal card with deadline and stake",
+    "template": "pixel_quest",
+    "params": {
+      "goal": "Run a 6 minute mile",
+      "head": "GOAL",
+      "by": "Day 30",
+      "reward": "Shave my head if I miss"
+    },
+    "beats": [
+      "stakes",
+      "hook",
+      "setup"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The goal with a deadline and what's on the line, for the stakes beat. Use his real stake; leave by or reward empty to drop that row."
+  },
+  {
+    "id": "px-pair-goal-arc",
+    "kind": "pairing",
+    "name": "Goal set, goal met",
+    "how": [
+      "stylebrain effect-place px-quest --at {at} --frame1",
+      "stylebrain effect-place px-record --at {end} --hit"
+    ],
+    "beats": [
+      "hook",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      },
+      {
+        "tag": "fanfare",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The goal card opens the video on frame 1 and the high-score table closes it on the moment it's met ({end}), so the hook's open loop shuts on screen. Same numbers in both."
   }
 ]
