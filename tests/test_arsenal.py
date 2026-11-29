@@ -119,7 +119,8 @@ def test_pixel_house_style():
     from stylebrain import pixel
     house = arsenal.search(style="pixel")
     assert len(house) >= 45 and all(e["style"] == "pixel" for e in house)
-    assert arsenal.search(beat="payoff")[0]["style"] == "pixel"          # the house look comes first
+    looks = {e.get("style") or "general" for e in arsenal.search(beat="payoff")}
+    assert {"pixel", "general"} <= looks                                  # pixel is one look among many
     assert all(e.get("style") != "pixel" for e in arsenal.search(style="general"))
     for name in pixel.PALETTES:
         build("pixel_dialogue", {"text": "Hi | there", "palette": name})
@@ -324,7 +325,7 @@ def test_round6_clock_quest_reward_and_house_grade(tmp_path):
 def test_arsenal_plan_offers_options_per_beat_without_repeats():
     beats = [{"label": "hook", "start": 0}, {"label": "setup", "start": 2.5}, {"label": "value", "start": 6},
              {"label": "lift", "start": 12}, {"label": "payoff", "start": 16}, {"label": "next loop", "start": 20}]
-    rows = arsenal.plan(beats, 23)
+    rows = arsenal.plan(beats, 23, style="pixel")
     assert [r["label"] for r in rows] == [b["label"] for b in beats]
     ids = [o["id"] for r in rows for o in r["options"]]
     assert len(ids) == len(set(ids)) and all(len(r["options"]) <= 3 for r in rows)
@@ -837,3 +838,38 @@ def test_round41_odds_roll_and_stakes_cta_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
+
+
+def test_round42_any_look_plan_tint_and_general_entries():
+    from stylebrain import pixel
+    beats = [{"label": "hook", "start": 0}, {"label": "value", "start": 4}, {"label": "lift", "start": 9},
+             {"label": "payoff", "start": 13}, {"label": "cta", "start": 17}]
+    rows = arsenal.plan(beats, 20)                                       # default: any look
+    for r in rows:
+        looks = [arsenal.get(o["id"]).get("style") or "general" for o in r["options"]]
+        assert len(set(looks)) >= 2, (r["label"], looks)                  # options alternate between looks
+    pal = pixel.palette_from("#2f8fa0")
+    assert pal["accent"] == "#2f8fa0" and pal["fill"] == "#f8f8f8"
+    assert pixel.palette_from("#2f8fa0", dark=True)["fill"] != "#f8f8f8"
+    html, _ = build("pixel_chest", {"palette": "#2f8fa0/dark"})
+    assert "#2f8fa0" in html
+    with pytest.raises(EditError):
+        build("pixel_chest", {"palette": "teal"})
+    cols = [{"hex": "#0c0c0c", "share": 0.6}, {"hex": "#f4f4f4", "share": 0.2}, {"hex": "#2f8fa0", "share": 0.1},
+            {"hex": "#8a8a8a", "share": 0.1}]
+    assert arsenal.pick_accent(cols) == "#2f8fa0"
+    assert arsenal.pick_accent([{"hex": "#777777", "share": 1}]) == "#5a7a9a"
+    assert arsenal.tint("px-chest", cols) == {"palette": "#2f8fa0"}
+    assert arsenal.tint("px-chest", cols, dark=True) == {"palette": "#2f8fa0/dark"}
+    assert arsenal.tint("hook-slam", cols) == {"accent": "#2f8fa0"}
+    assert arsenal.tint("px-cut-hook-punch", cols) == {}
+    new = ["gx-meet-lights", "gx-weight-tag", "gx-checklist", "gx-rep-counter", "tx-cta-tall", "tx-stakes-serif",
+           "tx-pr-neon", "tx-value-mono", "cap-cta-underline", "cap-lift-tall"]
+    for i in new:
+        e = arsenal.get(i)
+        assert (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    fams = {arsenal.get(i)["params"].get("family") for i in new} - {None}
+    assert {"tall", "serif", "condensed", "mono", "clean"} <= fams
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 5 and rows["lift"]["total"] >= 10 and rows["value"]["graphic"] >= 1

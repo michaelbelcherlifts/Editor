@@ -988,5 +988,50 @@
   ],
   "sfx": [],
   "about": "CBum's look: 1 to 3 words, white bold capitals, small, just below the middle, no box."
+ },
+ {
+  "id": "cap-cta-underline",
+  "kind": "caption",
+  "name": "Ask with an underline",
+  "template": "caption_style",
+  "params": {
+   "text": "Follow for the rest of meet prep",
+   "style": "underline_active",
+   "family": "clean",
+   "accent": "#7fb3ff",
+   "size": 84
+  },
+  "beats": [
+   "cta",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "His follow ask in clean Inter captions with a soft blue underline under the active word. Low-key, for videos that aren't loud."
+ },
+ {
+  "id": "cap-lift-tall",
+  "kind": "caption",
+  "name": "Words under the bar, one at a time",
+  "template": "caption_style",
+  "params": {
+   "text": "Last rep here we go",
+   "style": "single",
+   "family": "tall",
+   "size": 150,
+   "accent": "#ff7a59",
+   "accent_words": [
+    "last"
+   ]
+  },
+  "beats": [
+   "lift",
+   "talk"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "What he says right before or between reps, one big Bebas word at a time with a coral key word. Real speech only."
  }
 ]

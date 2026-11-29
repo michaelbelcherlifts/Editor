@@ -79,7 +79,7 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
         if style and style != "any" and (e.get("style") or "general") != style:
             continue
         out.append(e)
-    return sorted(out, key=lambda e: e.get("style") != HOUSE_STYLE)
+    return out
 
 
 def as_recipe(entry: dict) -> dict:
@@ -199,12 +199,13 @@ BEAT_PICKS = {
 }
 
 
-def plan(beats: list[dict], duration: float | None = None, style: str = "pixel", per: int = 3,
+def plan(beats: list[dict], duration: float | None = None, style: str = "any", per: int = 3,
          transition_gap: float = 8.0, root: Path = ROOT) -> list[dict]:
     """Options from the arsenal for each story beat of an edit: beats are [{"label", "start"}] as
     `stylebrain beats` takes them (each runs to the next one's start). For each beat, up to `per`
-    entries that serve it, in the house look first (an entry named for the beat, such as a hook box
-    on the hook, leads), with no entry offered twice across the video, and a transition offered on
+    entries that serve it (an entry named for the beat, such as a hook box on the hook, leads; with
+    style "any" the options alternate between looks, since each video gets its own look and pixel
+    is one option among many, Michael 29 Nov), with no entry offered twice across the video, and a transition offered on
     a beat change at most once every `transition_gap` seconds (measured reels change scene on a
     chapter, not on every line). Nothing is placed: these are options for
     Michael (creative choices are his). Parody entries are never offered."""
@@ -227,7 +228,7 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "pixel",
                     continue
                 options.append(e)
         key = b["label"].split()[0]
-        options = sorted(options, key=lambda o: key not in o["id"])[:per]
+        options = _mix_styles(sorted(options, key=lambda o: key not in o["id"]))[:per]
         used.update(o["id"] for o in options)
         row = {"label": b["label"], "start": start, "end": stop,
                "options": [{"id": o["id"], "kind": o["kind"], "name": o["name"],
@@ -240,6 +241,19 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "pixel",
                 row["transition"] = {"id": tr[0]["id"], "name": tr[0]["name"],
                                      "place": f"stylebrain effect-place {tr[0]['id']} --at {start:.2f} --hit"}
         out.append(row)
+    return out
+
+
+def _mix_styles(options: list[dict]) -> list[dict]:
+    """Round-robin across looks (pixel, general, ...) keeping each look's own order."""
+    groups: dict[str, list[dict]] = {}
+    for o in options:
+        groups.setdefault(o.get("style") or "general", []).append(o)
+    out, queues = [], list(groups.values())
+    while any(queues):
+        for q in queues:
+            if q:
+                out.append(q.pop(0))
     return out
 
 
@@ -461,3 +475,38 @@ def gaps_text(rows: list[dict]) -> str:
     head = f"{'beat':<11}{'total':>6}" + "".join(f"{k[:6]:>8}" for k in KINDS)
     lines = [head] + [f"{r['beat']:<11}{r['total']:>6}" + "".join(f"{r[k]:>8}" for k in KINDS) for r in rows]
     return "\n".join(lines)
+
+
+def pick_accent(colours: list[dict]) -> str:
+    """The colour from a frame's palette (ref-palette rows: hex, share) that can carry an accent: the
+    most saturated one that is neither near-black nor near-white, weighted a little by how much of the
+    frame it covers. Falls back to a muted steel blue if the frame is all greys."""
+    import colorsys
+    best, score = None, 0.0
+    for c in colours:
+        r, g, b = (int(c["hex"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+        h, light, sat = colorsys.rgb_to_hls(r, g, b)
+        if not 0.18 <= light <= 0.85 or sat < 0.18:
+            continue
+        s = sat * (0.6 + 0.4 * min(1.0, c.get("share", 0) * 5))
+        if s > score:
+            best, score = c["hex"], s
+    return (best or "#5a7a9a").lower()
+
+
+def tint(entry_id: str, colours: list[dict], dark: bool = False, root: Path = ROOT) -> dict:
+    """The settings that give an entry a video's own colours: `palette` for the box templates, `accent`
+    for text and captions. colours are ref-palette rows. Returns {} for entries with no colour setting."""
+    import inspect
+    from .templates import TEMPLATES
+    entry = get(entry_id, root)
+    fn = TEMPLATES.get(entry.get("template") or "")
+    if fn is None:
+        return {}
+    accent = pick_accent(colours)
+    names = inspect.signature(fn).parameters
+    if "palette" in names:
+        return {"palette": accent + ("/dark" if dark else "")}
+    if "accent" in names:
+        return {"accent": accent}
+    return {}
