@@ -1332,7 +1332,7 @@ def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
     assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
     assert d >= 4.5
     html, _ = build("pixel_skills", {})
-    assert "800 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
+    assert "760 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
     assert "DAY 1 OF STAT MAXING" in html and "FIGHTING" in html and "LV 3" in html and ">GOOD<" not in html
     for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
                 {"skills": [{"label": str(i)} for i in range(9)]}, {"cells": 2}):
@@ -1385,7 +1385,7 @@ def test_pixel_ladder_marks_his_level_and_locks_the_ones_above():
     assert "LEVELS OF THE 2-MILE" in html and html.count("class='rg") == 3 and "rg me" in html and "rg lk" in html
     assert html.index("12:00") < html.index("13:25") < html.index("20:00") and "YOU" in html and d >= 4.0
     html, _ = build("pixel_ladder", {})
-    assert "900 KG TOTAL" in html and "LV 9" in html
+    assert "900 KG TOTAL" in html and "760 KG TOTAL" in html and "LV 9" in html
     for bad in ({"levels": ["a"]}, {"you": 12}, {"levels": [{"note": "x"}, "b"]}):
         with pytest.raises(EditError):
             build("pixel_ladder", bad)
