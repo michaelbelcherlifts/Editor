@@ -153,6 +153,8 @@ Round 55: `stylebrain blackout CLIP --out O --at T [--hold 0.4 --blinks 2]` flic
 
 Round 56 (Ali Abdaal's text): `text_fx` look `paper` (ink on a torn paper scrap, ragged edges) with entry `tear_in` (slapped down crooked) and exit `tear_out`; letter entrances `spin_letters` (each letter twirls in) and `flip_letters` (each letter turns in like a card). Entries `tx-paper-tip`, `tx-paper-note`, `tx-spin-letters`, `tx-flip-letters`.
 
+Round 57 (documentary maps): `map_route` draws a route across a map stop by stop, the camera following its head (`--set stops=[[x, y, "label"], ...]`, shares of the map; `style` atlas or night; `image=map.png` for a real map screenshot under it; `zoom` 1 to 4). The town is drawn from a seed, so nothing is downloaded. Entries `gx-map-route`, `gx-map-route-night`. It covers the whole frame, so cut to it like a b-roll shot.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

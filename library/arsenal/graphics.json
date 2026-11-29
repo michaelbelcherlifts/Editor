@@ -412,5 +412,81 @@
    "neon-night"
   ],
   "about": "A white speech bubble whose tail stays on him as he moves: his inner thought or what a gym bro is about to say. For the joke beat; keep the line under five words. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.3
+   }
+  ],
+  "id": "gx-map-route",
+  "name": "Route drawn across a paper map",
+  "template": "map_route",
+  "params": {
+   "style": "atlas",
+   "title": "Saturday",
+   "duration": 5.0
+  },
+  "beats": [
+   "setup",
+   "escalation",
+   "list"
+  ],
+  "energy": 2,
+  "looks": [
+   "field-report",
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "The documentary map (Johnny Harris): a red line draws itself across a paper street map, the camera following its head, a pin dropping at each stop with its name. A day in his life, the drive to a meet, three gyms in one day. Give the stops with --set stops=[[x, y, \"label\"], ...] (shares of the map); --set image=map.png puts a real map screenshot under the route. Drawn town by default, so nothing is downloaded."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.2
+   }
+  ],
+  "id": "gx-map-route-night",
+  "name": "Glowing route on a night map",
+  "template": "map_route",
+  "params": {
+   "style": "night",
+   "title": "4:45 AM",
+   "stops": [
+    [
+     0.2,
+     0.78,
+     "Home"
+    ],
+    [
+     0.42,
+     0.5,
+     "Gym"
+    ],
+    [
+     0.75,
+     0.3,
+     "Base"
+    ]
+   ],
+   "duration": 4.5
+  },
+  "beats": [
+   "setup",
+   "stakes",
+   "vibe"
+  ],
+  "energy": 3,
+  "looks": [
+   "neon-night",
+   "cinematic"
+  ],
+  "about": "The same route on a dark city map with a glowing cyan line: the early-morning drive to the gym or to work. Calm, cinematic. Give the stops with --set stops=[[x, y, \"label\"], ...] (shares of the map); --set image=map.png puts a real map screenshot under the route. Drawn town by default, so nothing is downloaded."
  }
 ]
