@@ -704,3 +704,15 @@ def test_round31_toast_and_joke_cta_value_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["joke"]["text"] >= 3 and rows["value"]["cut"] >= 2 and rows["cta"]["total"] >= 24
+
+
+def test_round32_scan_and_hook_cta_lift_entries():
+    html, d = build("pixel_scan", {"readout": "Form check", "x": 0.4, "y": 0.5, "w": 0.3, "h": 0.2})
+    assert "FORM CHECK" in html and html.count("class='c ") == 4 and d > 0.9
+    for bad in ({"readout": ""}, {"w": 0.9}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_scan", bad)
+    for i in ("px-scan", "px-scan-gear", "px-tr-lift-bars", "px-cap-payoff-box", "px-pair-hook-scan", "px-pair-cta-unlock"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["hook"]["pairing"] >= 4 and rows["lift"]["transition"] >= 2 and rows["cta"]["pairing"] >= 4
