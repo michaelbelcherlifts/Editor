@@ -56,6 +56,10 @@ lists options for each story beat (house look first, nothing repeated, a transit
 chapter change every 8 s or more) with the command to place each. It places nothing: show
 Michael the options and place what he picks.
 
+To show him an option on his own footage first, `uv run stylebrain arsenal-try ID --clip FILE --at T`
+makes a short MP4 of the clip around T with the entry (or every effect in a combo) laid over, placed as
+`effect-place` would. It changes nothing in the edit; send him the file and place what he picks.
+
 After adding or changing an arsenal entry, run `uv run stylebrain arsenal-check` (`--style any`
 for the whole arsenal). It draws every graphic on a vertical frame and lists any that run under
 the like and share buttons, the name and caption line or the top bar on Reels, TikTok or Shorts.
