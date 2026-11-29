@@ -1734,6 +1734,18 @@
    "state": "gap",
    "quote": "And yes, we're going to stick with the free tiers.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-pages",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has several pages: an idea board (his ideas and Claude's), work in progress, the content calendar, a stats page (official Instagram, YouTube, TikTok and Facebook numbers with our own measures such as virality beside them), what is going viral with similar creators in his niche, trending sounds, and the current sprite styles used for the AI story videos",
+   "state": "gap",
+   "quote": "it can have multiple pages, which is like an idea board. Stuff that I want to add, stuff that you've added. Current work in progresses. A content calendar. A place to see statistics, engagement ... what's currently going viral, with similar creators in my niche, one with trending sounds ... on the same page with the official Instagram, YouTube, Facebook stats, we have our stats that we're looking at too, like virality ... the current sprite styles that we're using for these AI videos. this is just a start.",
+   "gap": "the dashboard itself; requirements still being gathered, first version not yet chosen"
   }
  ]
 }
