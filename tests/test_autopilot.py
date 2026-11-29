@@ -262,3 +262,14 @@ def test_place_captions_ends_house_captions_on_a_cut():
     seen.clear()
     autopilot.place_captions(edit, words, 1080, 1920, render=render, template="captions")
     assert "cuts" not in seen[0]           # templates without the parameter are untouched
+
+
+def test_review_flags_cuts_piling_up_at_the_end():
+    target = {"name": "ref", "pacing": style.pacing([3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36], 40.0)}
+    back_loaded = {"frame": {"seconds": 40.0}, "cuts": [8.0, 20.0, 31, 32, 33, 34, 35, 36, 37, 38],
+                   "pacing": style.pacing([8.0, 20.0, 31, 32, 33, 34, 35, 36, 37, 38], 40.0)}
+    found = [s for s in review.compare(back_loaded, target) if "toward the end" in s.text]
+    assert found and found[0].at == 30.0
+    even = {"frame": {"seconds": 40.0}, "cuts": [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
+            "pacing": target["pacing"]}
+    assert not [s for s in review.compare(even, target) if "toward the end" in s.text]

@@ -1,0 +1,74 @@
+# The shape of the pace through a Short
+
+Where in a Short the cuts come thickest, and which shape goes with more reach.
+
+## Measured (round 8, 29 Nov 2026)
+
+These numbers come from the creator study's per-second timelines (`data/creator-study/`):
+163 Shorts with at least 3 cuts, from 12 creators. Each Short's cut rate in each tenth of
+its length is shown as a share of its own average rate, so fast and slow creators count
+alike.
+
+| tenth of the Short | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cut rate (median, x the clip's mean) | 0.54 | 1.18 | 1.00 | 1.14 | 1.10 | 0.88 | 1.00 | 1.06 | 0.64 | 0.61 |
+| on-screen text changes (median) | 0.64 | 0.74 | 0.75 | 0.92 | 0.77 | 0.65 | 0.73 | 0.70 | 0.64 | 0.48 |
+
+- **The busiest part is the second tenth through the eighth.** Picture and text change
+  most there.
+- **The first tenth is calm.** It is the hook shot: the opening line is held on one
+  picture, and cuts start after it. The median Short has no cut in its first 3
+  seconds. That fits round 1: under voice, the cut follows the line.
+- **The last fifth eases off** to about 0.6x. The payoff and the loop get room.
+- **The longest stretch without a cut** is 12 s (IQR 8 to 16). It sits about 38% of the
+  way in, which is the story's middle, not the opening. The longest stretch with no
+  cut, no zoom and no text change is 5 s (IQR 3 to 9).
+
+What goes with reach: within each creator, each clip is compared with that creator's
+usual reach. That gives 83 clips with view data, from the 9 creators with 5 or more
+such clips.
+
+| pacing measure | rank correlation with reach | p |
+|---|---|---|
+| cut rate trend through the clip (positive = speeds up toward the end) | -0.31 | 0.004 |
+| cuts per minute | +0.24 | 0.03 |
+| cut rate in the last fifth | -0.17 | 0.12 |
+| first 3 s, middle, longest gap, dead stretch | \|rho\| under 0.10 | above 0.3 |
+
+Holding cuts per minute and length steady, the trend stays (t = -2.9), and so does pace
+(t = +2.8). The trend is negative for 6 of the 9 creators. These include Vince
+Wilkinson, Noah Anderson, Good Good and Japes. MekLuvin, Alex Eubank and Jun Yuh are
+near zero or slightly positive. In plain words: **clips that put their fast cutting
+early and ease off toward the end beat their creator's usual. Clips that save the fast
+cutting for the end fall below it.** Faster pacing overall helps too. This is the one
+edit attribute the first model also found.
+
+Caveats: 83 clips, a correlation, not a test. A Short that builds to a montage finale
+can still work. Treat it as a default, not a rule. Eight measures were tested, and the
+trend's p (0.004) survives that.
+
+## What the editor does
+
+New: `stylebrain review STYLE` warns when the cuts pile up at the end. It fires when the
+last quarter cuts more than 1.5x as fast as the first half, on Shorts of 15 s or more.
+It suggests moving some of the fast cutting earlier and letting the payoff breathe
+(`review.compare`).
+
+How to cut to the shape:
+
+- Hold the hook shot through the opening line (first 1 to 3 s), then cut.
+- Put the fastest cutting in the first two thirds: the setup and the escalation.
+- In the last fifth, hold the payoff, such as the lift, the punchline or the reveal, so
+  it can land and loop.
+
+## In the house pixel RPG look
+
+Think of it as a battle: the encounter screen holds (the hook), then the exchange of
+moves is quick (the middle), then the final hit and the "level up" screen hold (the
+payoff). Put battle transitions and pop-ups in the middle. Let the ending be one big
+moment with room around it, not a flurry.
+
+## Next to measure
+
+- The same shape on Michael's own Instagram insights (retention curve against cut rate).
+- Whether the eased-off ending also holds on Instagram Reels (Dylan Turner, Adam Yu).
