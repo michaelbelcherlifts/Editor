@@ -98,14 +98,23 @@ def lines(track: B.Track) -> dict:
     for name, (a, b) in {"shoulder": (B.L_SHOULDER, B.R_SHOULDER), "hip": (B.L_HIP, B.R_HIP),
                          "wrist": (B.L_WRIST, B.R_WRIST), "knee": (B.L_KNEE, B.R_KNEE),
                          "ankle": (B.L_ANKLE, B.R_ANKLE), "elbow": (B.L_ELBOW, B.R_ELBOW)}.items():
-        out[name + "_y"] = B.fill(_median_filter(_pick(track, a, b, 1)))
-        out[name + "_x"] = B.fill(_median_filter(_pick(track, a, b, 0))) * aspect
+        out[name + "_y"] = B.fill(_median_filter(_pick(track, a, b, 1)), max(5, int(track.per_second)))
+        out[name + "_x"] = B.fill(_median_filter(_pick(track, a, b, 0)), max(5, int(track.per_second))) * aspect
     dx = out["shoulder_x"] - out["hip_x"]
     dy = out["shoulder_y"] - out["hip_y"]
     out["torso"] = np.hypot(dx, dy)
     with np.errstate(invalid="ignore"):
         out["tilt"] = np.degrees(np.arctan2(np.abs(dx), np.abs(dy)))
     out["hands"] = out["wrist_y"] - out["shoulder_y"]           # + when the hands are below the shoulders
+    # The torso's angle from upright in 3D (the model's joints in metres): a bench filmed from the head or
+    # foot end looks upright in the picture, but the torso points along the camera's line.
+    t3 = np.full(len(track.world), np.nan)
+    for i, w in enumerate(track.world):
+        if w is None:
+            continue
+        v = (w[B.L_SHOULDER] + w[B.R_SHOULDER]) / 2 - (w[B.L_HIP] + w[B.R_HIP]) / 2
+        t3[i] = np.degrees(np.arctan2(np.hypot(v[0], v[2]), abs(v[1])))
+    out["tilt3d"] = B.fill(_median_filter(t3), max(5, int(track.per_second)))
     return out
 
 
@@ -160,16 +169,16 @@ def which_lift(track: B.Track, ln: dict | None = None, frames=None) -> tuple[str
     bottom = idx[wrist >= np.nanpercentile(wrist, 70)]
     widths = _world_widths(track, bottom)
     why |= widths
-    sumo = 0.0
-    if widths:
-        sumo += 1.0 if widths["hands_minus_knees"] < 0 else -1.0      # hands inside the knees
-        sumo += float(np.clip((widths["feet"] - 1.25) / 0.35, -1, 1))  # wide feet
-    tilt_bottom = float(np.nanmedian(ln["tilt"][bottom]))
-    why["tilt_at_floor"] = round(tilt_bottom, 1)
-    sumo += float(np.clip((48 - tilt_bottom) / 12, -1, 1)) * 0.5      # a sumo pull starts more upright
-    why["sumo_score"] = round(sumo, 2)
-    if sumo > 0:
+    # Measured on 37 public deadlift and sumo clips: sumo stances are 1.3 to 2.3 shoulder widths with the
+    # hands inside the knees; conventional are 0.4 to 1.2 with the hands outside. Filmed side-on, both
+    # look narrow and the hands overlap the knees, so there it cannot be told and conventional is assumed.
+    if widths and ((widths["feet"] >= 1.3 and widths["hands_minus_knees"] < 0.06)
+                   or (widths["feet"] >= 1.0 and widths["hands_minus_knees"] < -0.1)):
         return "sumo", why | {"why": "arms hanging; feet wide and hands inside the knees"}
+    if widths and widths["feet"] < 1.2 and widths["hands_minus_knees"] > 0.06:
+        return "deadlift", why | {"why": "arms hanging; hands outside the knees"}
+    if widths:
+        why["unsure"] = "sumo or conventional cannot be told from this angle; read as conventional"
     return "deadlift", why | {"why": "arms hanging; hands outside the knees"}
 
 
@@ -281,41 +290,103 @@ def trim(reps: list[Rep], times, lead: float = LEAD) -> tuple[float, float] | No
     return round(max(float(times[0]), reps[0].start - lead), 2), round(min(float(times[-1]), reps[-1].end + lead), 2)
 
 
-def shot_cuts(ln: dict, seen, per_second: float):
-    """Frames where the picture jumps: the body leaps across the frame or changes size from one frame to
-    the next (an edit's cut, or another lifter taking over). A rep never spans one."""
+def shot_cuts(track: B.Track, ln: dict, seen):
+    """Frames where the picture cuts: the body's place across the frame or its size changes and stays
+    changed (an edit's cut, a new camera angle, another person taken for the lifter). The model's joints
+    flicker when the bar or plates hide them, so only a change that holds for a second each side
+    counts. A rep never spans one."""
     import numpy as np
-    torso = ln["torso"]
-    cx, cy = (ln["shoulder_x"] + ln["hip_x"]) / 2, (ln["shoulder_y"] + ln["hip_y"]) / 2
-    cut = np.zeros(len(torso), bool)
-    for i in range(1, len(torso)):
-        if not (seen[i] and seen[i - 1]):
+    n = len(track.image)
+    cut = np.zeros(n, bool)
+    w = max(3, int(round(track.per_second * 1.0)))
+    x = (ln["shoulder_x"] + ln["hip_x"]) / 2
+    size = ln["torso"]
+    for i in range(w, n - w + 1):
+        before, after = slice(i - w, i), slice(i, i + w)
+        if seen[before].mean() < 0.6 or seen[after].mean() < 0.6:
             continue
-        size = max(torso[i], torso[i - 1], 1e-6)
-        jump = float(np.hypot(cx[i] - cx[i - 1], cy[i] - cy[i - 1])) / size
-        grow = abs(torso[i] - torso[i - 1]) / size
-        if jump > 0.6 or grow > 0.3:
+        sb, sa = np.nanmedian(size[before]), np.nanmedian(size[after])
+        if not (sb > 0 and sa > 0):
+            continue
+        moved = abs(np.nanmedian(x[after]) - np.nanmedian(x[before])) / max(sb, sa)
+        grew = max(sa, sb) / min(sa, sb)
+        if moved > 0.6 or grew > 1.4:
             cut[i] = True
-    return cut
+    # One cut is one frame: keep the first frame of each run.
+    return cut & ~np.concatenate([[False], cut[:-1]])
+
+
+def _steady(x, seconds_n: int = 21):
+    """A slowly changing version of a line (rolling median), for the body's size: the torso looks
+    shorter for a moment when a joint is hidden, which must not look like the bar moving."""
+    import numpy as np
+    x = np.asarray(x, float)
+    out = _median_filter(x, seconds_n)
+    known = ~np.isnan(out)
+    if known.any() and not known.all():
+        out = np.interp(np.arange(len(x)), np.flatnonzero(known), out[known])
+    return out
 
 
 FAMILIES = {"bench": "bench", "squat": "squat", "pull": "deadlift"}
 MIN_TRAVEL = {"bench": 0.25, "squat": 0.3, "deadlift": 0.45}   # torso lengths the bar must travel in a rep
 
 
-def _posture_ok(lift: str, ln: dict, k) -> float:
-    """The share of a rep's frames where the body is held the way this lift holds it."""
+def _posture_ok(lift: str, ln: dict, k) -> bool:
+    """Whether a rep's body is held the way this lift holds it, from the rep's typical (median) tilt and
+    hand height: the joints flicker for a frame or two when plates or the bar hide them."""
     import numpy as np
-    torso = np.maximum(ln["torso"][k], 1e-6)
-    tilt, hands = ln["tilt"][k], ln["hands"][k] / torso
+    size = _steady(ln["torso"])[k]
+    tilt = float(np.nanmedian(ln["tilt"][k]))
+    tilt3d = float(np.nanmedian(ln["tilt3d"][k]))
+    hands = float(np.nanmedian(ln["hands"][k] / size))
+    if np.isnan(tilt) or np.isnan(hands):
+        return False
+    lying = tilt > LYING or tilt3d > 65
     if lift == "bench":
-        ok = tilt > LYING
-    elif lift == "squat":
-        ok = (tilt <= LYING) & (hands < HANDS_HIGH)
-    else:                                       # a pull: standing or bent over, the hands hanging below the chest
-        ok = (tilt <= 75) & (hands > HANDS_HIGH)
-    known = ~np.isnan(tilt) & ~np.isnan(hands)
-    return float(ok[known].mean()) if known.any() else 0.0
+        return lying and hands < 0.2               # the arms press up: the hands are above the shoulders
+    if lift == "squat":
+        return not lying and hands < HANDS_HIGH
+    return tilt <= 80 and hands > HANDS_HIGH        # a pull: the hands hang below the chest
+
+
+def candidates(times, speed, per_second: float, lift: str) -> list[Rep]:
+    """Every rep-shaped stretch in a line (torso lengths, + is down): a move the lift's way out (down for a
+    bench or a squat, up for a deadlift) and a move back of about the same size, with at most a long
+    pause between. Unlike `reps.find_reps` this keeps every one, not only the longest run, so a walk-in
+    or a setup that looks like a rep can be thrown out without losing the set."""
+    from .reps import LONGEST_PAUSE, moves
+    out_sign = -1 if lift in ("deadlift", "sumo") else 1
+    from .reps import Move
+    found = []
+    for m in moves(speed, per_second, floor=0.15):
+        # A move that stalls for a moment (a sticking point, a joint hidden at the chest) is still one move.
+        if found and (found[-1].travel > 0) == (m.travel > 0) and (m.first - found[-1].last) / per_second <= 1.0:
+            found[-1] = Move(found[-1].first, m.last, found[-1].travel + m.travel)
+        else:
+            found.append(m)
+    floor = 0.6 * MIN_TRAVEL[lift if lift in MIN_TRAVEL else "deadlift"]
+    found = [m for m in found if abs(m.travel) >= floor]
+    reps = []
+    for a, b in zip(found, found[1:]):
+        if (a.travel > 0) != (out_sign > 0) or (b.travel > 0) == (a.travel > 0):
+            continue
+        small, big = sorted((abs(a.travel), abs(b.travel)))
+        if small < 0.5 * big or (b.first - a.last) / per_second > LONGEST_PAUSE:
+            continue
+        start = max(float(times[a.first]) - 0.12, float(times[0]))
+        end = min(float(times[b.last]) + 0.12, float(times[-1]))
+        turn = (float(times[a.last]) + float(times[b.first])) / 2
+        reps.append(Rep(round(start, 2), round(turn, 2), round(end, 2), round((small + big) / 2, 3)))
+    return reps
+
+
+def consistent(reps: list[Rep]) -> list[Rep]:
+    """Reps of one set travel about as far as each other: drop any under half the typical one."""
+    if len(reps) < 3:
+        return reps
+    typical = sorted(r.depth for r in reps)[len(reps) // 2]
+    return [r for r in reps if r.depth >= 0.5 * typical]
 
 
 def check_reps(found: list[Rep], lift: str, ln: dict, t, seen, cuts) -> tuple[list[Rep], list[str]]:
@@ -328,20 +399,18 @@ def check_reps(found: list[Rep], lift: str, ln: dict, t, seen, cuts) -> tuple[li
         k = (t >= r.start) & (t <= r.end)
         if not k.any():
             continue
-        torso = float(np.nanmedian(ln["torso"][k & seen])) if (k & seen).any() else 0.0
+        torso = float(np.nanmedian(_steady(ln["torso"])[k]))
         y = bar_line(lift, ln)[k]
         travel = (float(np.nanmax(y) - np.nanmin(y)) / torso) if torso else 0.0
         drift = (float(np.nanmax(ln["hip_x"][k]) - np.nanmin(ln["hip_x"][k])) / torso) if torso else 9.0
         reason = ""
-        if seen[k].mean() < 0.8:
+        if seen[k].mean() < 0.6:
             reason = "lifter not seen"
-        elif cuts[k][1:].any():
-            reason = "a cut in the picture"
         elif travel < MIN_TRAVEL[lift]:
             reason = f"too small ({travel:.2f} torso lengths)"
         elif lift != "bench" and drift > 0.6:
             reason = "walking"
-        elif _posture_ok(lift, ln, k) < 0.7:
+        elif not _posture_ok(lift, ln, k):
             reason = "body not held like a " + lift
         if reason:
             why.append(f"{r.start:.2f}-{r.end:.2f}s: {reason}")
@@ -367,20 +436,29 @@ def read_lift(track: B.Track, lift: str | None = None, between: tuple[float, flo
         return {"lift": "", "reps": [], "phases": [], "idle": [], "trim": None,
                 "note": "No lifter was seen clearly enough to read the lift."}
     sp = track.per_second
-    cuts = shot_cuts(ln, seen, sp)
+    cuts = shot_cuts(track, ln, seen)
     tk = t[keep]
     tries = {}
     wanted = [lift if lift in ("bench", "squat") else "deadlift"] if lift else ["bench", "squat", "deadlift"]
+    size = _steady(ln["torso"])
+    # How much of the clip the person spends lying down: a bench is not looked for in a clip of someone
+    # standing, nor a squat or pull in a clip of someone lying on a bench.
+    k = keep & seen
+    lying = float(np.mean((ln["tilt"][k] > LYING) | (ln["tilt3d"][k] > 65))) if k.any() else 0.0
+    if not lift:
+        wanted = [n for n in wanted if (n == "bench" and lying >= 0.25) or (n != "bench" and lying <= 0.75)] or wanted
     for name in wanted:
-        v = _speed(bar_line(name, ln)[keep], sp)
+        line = bar_line(name, ln) / size                      # in torso lengths: a camera cut-in does not move the bar
+        v = _speed(line[keep], sp)
         v[cuts[keep]] = 0.0
-        found = find_reps(tk, v, sp)
+        found = candidates(tk, v, sp, name)
         kept, dropped = check_reps(found, name, ln, t, seen, cuts)
-        tries[name] = (kept, dropped, found)
+        tries[name] = (consistent(kept), dropped, found)
     best = max(tries, key=lambda n: (len(tries[n][0]), sum(r.depth for r in tries[n][0])))
     found, dropped, raw = tries[best]
     told = {"why": "given"} if lift else {"why": f"most reps held like a {best}",
-                                           "tried": {n: len(v[0]) for n, v in tries.items()}}
+                                           "tried": {n: len(v[0]) for n, v in tries.items()},
+                                           "lying": round(lying, 2)}
     name = best
     if best == "deadlift":
         if lift in ("deadlift", "sumo"):

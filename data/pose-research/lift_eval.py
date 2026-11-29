@@ -57,17 +57,25 @@ def sheets(pred: str, footage: str, folder: str) -> None:
 
 def score(pred: str, truth: str) -> None:
     pred, truth = json.loads(Path(pred).read_text()), json.loads(Path(truth).read_text())
-    n = lift_ok = count_ok = whole_ok = 0
+    n = lift_ok = count_ok = near = committed = committed_ok = none = none_ok = 0
     for vid, t in truth.items():
-        if vid not in pred or t.get("lift") in (None, "", "none"):
+        if vid not in pred:
             continue
         p = pred[vid]
+        k = len(p["reps"])
+        if t.get("lift") in (None, "", "none"):
+            none += 1
+            none_ok += k == 0 or "UNSURE" in p.get("note", "")
+            continue
         n += 1
         lift_ok += p["lift"] == t["lift"]
-        count_ok += len(p["reps"]) == t.get("reps", -1)
-        whole_ok += bool(t.get("whole")) and len(p["reps"]) > 0
-    print(f"{n} checked clips: lift right {lift_ok}/{n}, rep count right {count_ok}/{n}, "
-          f"every found rep whole {whole_ok}/{n}")
+        committed += bool(p["lift"])
+        committed_ok += bool(p["lift"]) and p["lift"] == t["lift"]
+        count_ok += p["lift"] == t["lift"] and k == t.get("reps", -1)
+        near += p["lift"] == t["lift"] and abs(k - t.get("reps", -99)) <= 1
+    print(f"{n} clips of one lifter: lift right {lift_ok}/{n} (right in {committed_ok} of the {committed} where it named a "
+          f"lift), lift and exact rep count {count_ok}/{n}, lift and count within one {near}/{n}; "
+          f"{none_ok}/{none} clips that are not one set gave no reps or were marked unsure")
 
 
 if __name__ == "__main__":
