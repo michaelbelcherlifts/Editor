@@ -65,8 +65,8 @@ the same in Resolve and in `export`, so they are the safer route.
 Pixel battle transitions and text boxes are always rendered overlays at the
 frame size, so they look the same in Resolve and in the exported file. A
 Fusion title rebuilt inside Resolve would need its own pixel font and stepped
-animation set up by hand. If an overlay is ever scaled in Resolve, set
-`ResizeFilter` to a nearest-neighbour filter so the pixels stay hard.
+animation set up by hand. If an overlay is ever scaled in Resolve, pick its sharpest
+`ResizeFilter` (check the list in his version) so the pixels stay hard.
 
 ## Next to check
 
