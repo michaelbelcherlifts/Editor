@@ -8,6 +8,12 @@ from pathlib import Path
 from .edl import EditError
 from .media import has_audio, info, run
 
+def _window(start: float, stop: float) -> str:
+    """ffmpeg timeline option: the filter works only from start to stop and passes frames through elsewhere,
+    so an effect on two seconds of a long clip costs two seconds of filtering."""
+    return f":enable='between(t,{start:.3f},{stop:.3f})'"
+
+
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
 
@@ -144,9 +150,10 @@ def fisheye(src: str, out: str, start: float = 0.0, end: float | None = None, st
     if stop <= start:
         raise EditError("fisheye needs end after start")
     k = f"min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1))"
-    vf = (f"format=yuv444p,split[a][b];[b]lenscorrection=k1={-0.45 * strength:.3f}:k2={-0.12 * strength:.3f},"
+    on = _window(start, stop)
+    vf = (f"format=yuv444p,split[a][b];[b]lenscorrection=k1={-0.45 * strength:.3f}:k2={-0.12 * strength:.3f}{on},"
           f"scale={int(w * (1 + 0.35 * strength)) // 2 * 2}:{int(h * (1 + 0.35 * strength)) // 2 * 2},crop={w}:{h}[f];"
-          f"[a][f]blend=all_expr='A*(1-{k})+B*{k}',format=yuv420p")
+          f"[a][f]blend=all_expr='A*(1-{k})+B*{k}'{on},format=yuv420p")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
     if has_audio(src):
@@ -289,9 +296,10 @@ def dream(src: str, out: str, start: float = 0.0, end: float | None = None, stre
         raise EditError("dream needs end after start")
     k = f"({strength}*min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1)))"
     sigma = max(8, round(min(w, h) * 0.03))
-    vf = (f"crop={w}:{h},format=gbrp,split[a][b];[b]gblur=sigma={sigma},"
-          f"colorchannelmixer=rr={1 + 0.08 * warm:.3f}:bb={1 - 0.1 * warm:.3f},eq=brightness=0.06:contrast=0.85[g];"
-          f"[a][g]blend=all_expr='(A*(1-{k})+(255-(255-A)*(255-B)/255)*{k})*(1-0.4*{k})+B*0.4*{k}',format=yuv420p")
+    on = _window(start, stop)
+    vf = (f"crop={w}:{h},format=gbrp,split[a][b];[b]gblur=sigma={sigma}{on},"
+          f"colorchannelmixer=rr={1 + 0.08 * warm:.3f}:bb={1 - 0.1 * warm:.3f}{on},eq=brightness=0.06:contrast=0.85{on}[g];"
+          f"[a][g]blend=all_expr='(A*(1-{k})+(255-(255-A)*(255-B)/255)*{k})*(1-0.4*{k})+B*0.4*{k}'{on},format=yuv420p")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
     if has_audio(src):
@@ -361,9 +369,10 @@ def horror(src: str, out: str, start: float = 0.0, end: float | None = None, str
     k = f"({strength}*min(clip((T-{start})/{e},0,1),clip(({stop}-T)/{e},0,1)))"
     # the light dips on an irregular beat: two sines out of step, only their joint peaks drop it
     dip = f"{0.22 * flicker:.3f}*gt(sin(t*23.0)*sin(t*7.3+1.0),0.55)"
-    vf = (f"crop={w}:{h},split[a][b];[b]eq=saturation=0.22:contrast=1.35:brightness='-0.05-{dip}':eval=frame,"
-          f"colorchannelmixer=rr=0.92:gg=1.04:bb=0.95,noise=alls=22:allf=t,vignette=angle=PI/3.2,format=gbrp[h];"
-          f"[a]format=gbrp[o];[o][h]blend=all_expr='A*(1-{k})+B*{k}',format=yuv420p")
+    on = _window(start, stop)
+    vf = (f"crop={w}:{h},split[a][b];[b]eq=saturation=0.22:contrast=1.35:brightness='-0.05-{dip}':eval=frame{on},"
+          f"colorchannelmixer=rr=0.92:gg=1.04:bb=0.95{on},noise=alls=22:allf=t{on},vignette=angle=PI/3.2{on},format=gbrp[h];"
+          f"[a]format=gbrp[o];[o][h]blend=all_expr='A*(1-{k})+B*{k}'{on},format=yuv420p")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
     if has_audio(src):
