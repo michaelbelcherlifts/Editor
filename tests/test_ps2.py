@@ -207,3 +207,22 @@ def test_full_layout_fills_the_frame_with_hook_and_short_subtitles():
     assert len(set(words)) == 3 and all(1 <= len(w.split()) <= 3 for w in words), words
     assert seen[0][1] != "rgb(255, 255, 255)"         # a speaker who isn't the narrator gets a colour
     assert hook_late == "1"
+
+
+def test_gradient_sky_and_scene_actions_render():
+    pytest.importorskip("playwright")
+    np = pytest.importorskip("numpy")
+    scene = tiny()
+    scene["sets"] = []
+    scene.update({"sky": "#cfe8ff", "skyTop": "#1f5fd0", "layout": "full"})
+    scene["cast"][0]["acts"] = [{"t": 0, "do": "salute"}]
+    scene["crowd"] = [{"at": [1 + i * 0.6, 0, -1], "do": a} for i, a in enumerate(
+        ("raisehand", "desksleep", "lookout", "whisper", "covermouth", "slapdesk", "laughback", "spot", "wipe"))]
+    scene["crowd"].append({"at": [-1, 0, -1], "do": "carry", "plate": "#d8262a"})
+    scene["shots"] = [{"t": 0, "from": [0, 1.5, 4], "look": [0, 3.5, 0]}]
+    assert ps2.check_scene(scene) == []
+    from PIL import Image
+    path = ps2.stills(scene, [0.5], Path(__import__("tempfile").mkdtemp()))[0]
+    img = np.asarray(Image.open(path).convert("RGB")).astype(float)
+    top, low = img[40:80].mean(axis=(0, 1)), img[700:740].mean(axis=(0, 1))
+    assert top[2] > top[0] + 60 and low[0] > top[0] + 40       # deep blue above, pale toward the horizon

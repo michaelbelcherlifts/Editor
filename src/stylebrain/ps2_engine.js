@@ -82,6 +82,10 @@
     gl.linkProgram(p); return p;
   }
   const P = prog(VS, FS), PP = prog(PVS, PFS);
+  const GP = prog(`attribute vec2 p; varying float y; void main(){ y = p.y*0.5+0.5; gl_Position = vec4(p,0.999,1.0); }`,
+    `precision mediump float; varying float y; uniform vec3 top; uniform vec3 hor; uniform float lift;
+     void main(){ float k = smoothstep(lift, 1.0, y); vec3 c = mix(hor, top, k);
+       c += (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*2.0, 4.0)/4.0-0.5)/48.0; gl_FragColor = vec4(floor(c*32.0)/32.0, 1.0); }`);
   const U = {}; ['mvp', 'model', 'L', 'Lc', 'amb', 'eye', 'tex', 'useTex', 'fogC', 'fog', 'emit', 'rimC', 'snapRes', 'push', 'ink', 'inkOn', 'lift'].forEach(k => U[k] = gl.getUniformLocation(P, k));
   const A = { p: gl.getAttribLocation(P, 'p'), n: gl.getAttribLocation(P, 'n'), c: gl.getAttribLocation(P, 'c'), uv: gl.getAttribLocation(P, 'uv') };
 
@@ -323,6 +327,8 @@
       P.plateL = { gear: true, parent: 'bar', at: [0.72, 0, 0], rot: [0, 0, 90], mesh: cylData(0.22, 0.09, pc, 10, 0.5) };
       P.plateR = { gear: true, parent: 'bar', at: [-0.72, 0, 0], rot: [0, 0, 90], mesh: cylData(0.22, 0.09, pc, 10, 0.5) };
     }
+    if (def.plate) P.held = { gear: true, parent: 'handR', at: [sx * 0.9, -0.05, 0.12], rot: [0, 0, 90], mesh: cylData(0.22, 0.05, def.plate, 10, 0.5) };
+    if (def.towel) P.towel = { gear: true, parent: 'handR', at: [0, -0.08, 0.02], mesh: boxData(0.14, 0.03, 0.22, def.towel, [0.5, 0.5, 0.5]) };
     if (def.dumbbells) for (const hd of ['handL', 'handR']) P['db' + hd] = { gear: true, parent: hd, at: [0, -0.07, 0.02], mesh: boxData(0.08, 0.08, 0.3, '#2a2c31', [0.5, 0.5, 0.5]) };
     const exprs = ['neutral', 'happy', 'shock', 'angry', 'sad', 'smug'];
     const faces = {};
@@ -359,9 +365,13 @@
     wave(t, p) { ACT.idle(t, p); p.armR[2] = -150; p.foreR[2] = -20 + Math.sin(t * 12) * 25; },
     phone(t, p) { ACT.idle(t, p); p.armR[0] = -30; p.armR[2] = -20; p.foreR[0] = -140; p.foreR[1] = 30; p.head[2] = -6; },
     sleep(t, p) { p.lie = 1; },
-    bench(t, p) { const k = (1 - Math.cos(t * 3.4)) / 2;   // lying on a bench, pressing: k 0 at the chest, 1 locked out
-      p.lie = 1; p.drop = -0.42; p.armL[0] = p.armR[0] = -20 - 70 * k; p.foreL[0] = p.foreR[0] = -70 * (1 - k); p.armL[2] = 22 * (1 - k); p.armR[2] = -22 * (1 - k);
-      p.legL[0] = p.legR[0] = -8; p.legL[2] = 12; p.legR[2] = -12; p.shinL[0] = p.shinR[0] = 88; p.footL[0] = p.footR[0] = -80; p.head[0] = -10; },
+    bench(t, p) {             // lying on a bench: 1.1 s down, a pause on the chest, 0.7 s press, a beat at lockout
+      const c = t % 2.2, k = c < 1.1 ? 1 - ease(c / 1.1) : c < 1.3 ? 0 : c < 2.0 ? ease((c - 1.3) / 0.7) : 1;   // 1 locked out, 0 on the chest
+      p.lie = 1; p.drop = -0.40;
+      p.armL[0] = p.armR[0] = -90 + 62 * (1 - k); p.armL[2] = 58 * (1 - k) + 6; p.armR[2] = -58 * (1 - k) - 6;    // upper arms flare down and out
+      p.foreL[0] = p.foreR[0] = -72 * (1 - k); p.foreL[2] = -30 * (1 - k); p.foreR[2] = 30 * (1 - k);              // forearms stay under the bar
+      p.legL[0] = p.legR[0] = 8; p.legL[2] = 16; p.legR[2] = -16; p.shinL[0] = p.shinR[0] = 95; p.footL[0] = p.footR[0] = -95;   // feet planted
+      p.chest[0] = -6; p.head[0] = -8; },
     curl(t, p) { ACT.idle(t, p); const k = (1 - Math.cos(t * 4)) / 2, j = (1 - Math.cos(t * 4 + Math.PI)) / 2; p.foreL[0] = -10 - 120 * k; p.foreR[0] = -10 - 120 * j; },
     press(t, p) { const k = (1 - Math.cos(t * 3)) / 2; p.armL[2] = 80 + 80 * k; p.armR[2] = -80 - 80 * k; p.foreL[2] = 90 * (1 - k); p.foreR[2] = -90 * (1 - k); },
     march(t, p) { const s = Math.sin(t * 7.5), c = Math.cos(t * 7.5);
@@ -370,6 +380,19 @@
     clap(t, p) { ACT.idle(t, p); const s = (1 + Math.sin(t * 14)) / 2; p.armL[0] = p.armR[0] = -55; p.foreL[0] = p.foreR[0] = -50; p.armL[2] = -10 + 22 * s; p.armR[2] = 10 - 22 * s; p.head[0] = -6; },
     write(t, p) { ACT.sit(t, p); p.armR[0] = -55; p.foreR[0] = -40 + Math.sin(t * 9) * 6; p.armL[0] = -45; p.foreL[0] = -45; p.head[0] = 22; },
     jumpcheer(t, p) { ACT.cheer(t, p); p.bob = Math.abs(Math.sin(t * 6)) * 0.25; },
+    salute(t, p) { ACT.idle(t, p); const k = ease(t / 0.25); p.armR[0] = -20 * k; p.armR[2] = -95 * k; p.foreR[2] = -125 * k; p.foreR[1] = -20 * k; p.head[0] = -3; },
+    raisehand(t, p) { ACT.sit(t, p); const k = ease(t / 0.3); p.armR[2] = -165 * k; p.foreR[2] = -8 * k; p.head[0] = -8; p.chest[2] = -4 * k; },
+    desksleep(t, p) { ACT.sit(t, p); p.chest[0] = 38; p.head[0] = 32 + Math.sin(t * 1.4) * 2; p.armL[0] = p.armR[0] = -62; p.foreL[0] = p.foreR[0] = -75;
+      p.foreL[1] = -55; p.foreR[1] = 55; },
+    lookout(t, p) { ACT.sit(t, p); p.chest[1] = -18; p.head[1] = -55; p.head[0] = -4; p.armL[0] = -50; p.foreL[0] = -60; p.armR[0] = -40; p.foreR[0] = -95; },
+    whisper(t, p) { ACT.sit(t, p); p.chest[2] = 9; p.chest[1] = 14; p.head[2] = 14; p.head[1] = 20 + Math.sin(t * 7) * 3; p.armR[0] = -45; p.foreR[0] = -125; p.foreR[1] = 30; },
+    covermouth(t, p) { ACT.sit(t, p); const s = Math.sin(t * 15); p.chest[0] = 10 + s * 4; p.head[0] = 10 + s * 4; p.armR[0] = -55; p.foreR[0] = -135; p.foreR[1] = 25; p.armL[0] = -40; p.foreL[0] = -70; },
+    slapdesk(t, p) { ACT.sit(t, p); const s = Math.abs(Math.sin(t * 9)); p.chest[0] = -6 + s * 10; p.head[0] = -18 + s * 8; p.armR[0] = -75 + 35 * s; p.foreR[0] = -20; p.armL[0] = -40; p.foreL[0] = -60; },
+    laughback(t, p) { ACT.sit(t, p); const s = Math.sin(t * 16); p.chest[0] = -22 + s * 4; p.head[0] = -24 + s * 6; p.armL[0] = -30; p.armR[0] = -30; p.foreL[0] = -80; p.foreR[0] = -80; },
+    spot(t, p) { ACT.idle(t, p); p.chest[0] = 24; p.head[0] = 18; p.armL[0] = p.armR[0] = -70; p.foreL[0] = p.foreR[0] = -35; p.armL[2] = -6; p.armR[2] = 6;
+      p.legL[0] = p.legR[0] = -12; p.shinL[0] = p.shinR[0] = 18; p.drop = 0.04; },
+    carry(t, p) { ACT.walk(t, p); p.armL[0] = p.armR[0] = -38; p.foreL[0] = p.foreR[0] = -62; p.armL[2] = -12; p.armR[2] = 12; p.chest[0] = 6; },
+    wipe(t, p) { ACT.idle(t, p); p.chest[0] = 42; p.head[0] = 10; p.armR[0] = -75; p.foreR[0] = -10; p.armR[2] = -10 + Math.sin(t * 8) * 22; p.legL[0] = p.legR[0] = -20; p.shinL[0] = p.shinR[0] = 30; p.drop = 0.1; },
     laugh(t, p) { ACT.idle(t, p); const s = Math.sin(t * 16); p.chest[0] = -8 + s * 4; p.head[0] = -14 + s * 6; p.armL[0] = -25; p.armR[0] = -25; p.foreL[0] = -60; p.foreR[0] = -60; },
   };
 
@@ -475,6 +498,14 @@
     const sh = cam.shot || {}, L = Object.assign({}, S.light || {}, sh.light || {});   // a shot can change the light
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, RW, RH);
     const sky = hex(sh.sky || S.sky || '#1a1d2b'); gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const skyTop = sh.skyTop || (sh.sky ? null : S.skyTop);
+    if (skyTop) {             // the gradient sky, drawn behind everything (dithered and 15-bit like the rest)
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(GP);
+      gl.uniform3fv(gl.getUniformLocation(GP, 'top'), hex(skyTop)); gl.uniform3fv(gl.getUniformLocation(GP, 'hor'), sky);
+      gl.uniform1f(gl.getUniformLocation(GP, 'lift'), sh.skyLift != null ? sh.skyLift : (S.skyLift != null ? S.skyLift : 0.25));
+      const gp = gl.getAttribLocation(GP, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(gp); gl.vertexAttribPointer(gp, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(gp);
+    }
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P);
     gl.uniform3fv(U.L, L.dir || [0.4, 1, 0.6]); gl.uniform3fv(U.Lc, hex(L.color || '#fff4e0')); gl.uniform3fv(U.amb, hex(L.ambient || '#5a5f78'));
     gl.uniform3fv(U.rimC, hex(L.rim || '#000000'));
