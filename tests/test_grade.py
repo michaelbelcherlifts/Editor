@@ -137,3 +137,56 @@ def test_log_luts_are_named_for_their_camera(tmp_path):
     from stylebrain.edl import EditError
     with pytest.raises(EditError):
         signature.make("blaze", base=tmp_path, source="slog3")
+
+
+# ---- neon: a stylised look in the same stages --------------------------------
+
+NEON = grade.get("neon")
+
+
+def test_neon_tints_blacks_cyan_blue_and_bright_greys_magenta_but_never_skin():
+    dark, light = grade.render(np.array([[0.2] * 3, [0.75] * 3]), NEON)
+    assert dark[2] > dark[0] + 0.03 and dark[1] >= dark[0]          # cyan-blue in the shadows
+    assert light[0] > light[1] + 0.03 and light[2] > light[1]       # magenta-pink up top
+    skin_in = np.array([GYM["skin"], (0.55, 0.36, 0.28), (0.9, 0.72, 0.62)])
+    skin = grade.render(skin_in, NEON)
+    h = signature._hsv
+    assert np.abs(h(skin)[0] - h(skin_in)[0]).max() < 5
+    assert np.all(chroma(skin) <= chroma(skin_in) * 1.03)
+
+
+@pytest.mark.parametrize("name", list(GYM))
+def test_neon_adds_no_colour_to_things_that_already_have_one(name):
+    src = np.array([GYM[name]])
+    assert chroma(grade.render(src, NEON))[0] <= chroma(src)[0] * 1.03
+
+
+def test_neon_finish_has_bloom_coloured_room_light_and_fringing(tmp_path):
+    f = grade.finish(NEON, 0.5, 0.4, tag="n", size=(108, 192), work=tmp_path)
+    assert f.count("blend=all_mode=addition") == 2 and "rgbashift=rh=-1:bh=1" in f
+    assert f.index("rgbashift") < f.index("noise=") and f.index("pow(val/65535,1/2.4)") < f.index("rgbashift")
+    assert "rgbashift" not in grade.finish(FILM, size=(108, 192), work=tmp_path)
+
+
+@needs_ffmpeg
+def test_neon_room_goes_cyan_one_side_magenta_the_other_and_he_stays_in_clean_light(tmp_path):
+    from stylebrain import media
+    m = grade.light_mask(tmp_path / "m.png", 120, 214, 0.5, 0.4, relight=1.0, vignette=0.3, colour=0.9,
+                         left=NEON.room_left, right=NEON.room_right)
+    img = media.read_frame(str(m), 0).astype(float) / 255
+    centre, left, right = img[int(214 * 0.4), 60], img[190, 6], img[190, 113]
+    assert centre.min() > 0.98 and np.ptp(centre) < 0.01
+    assert left[2] > left[0] * 1.8 and right[0] > right[1] * 1.8
+    assert max(np.abs(np.diff(img, axis=a)).max() for a in (0, 1)) < 0.06  # no edge (120 px wide: a ninth of this per pixel at 1080)
+
+    frame = np.zeros((568, 320, 3)) + 0.5
+    frame[150:300, 120:200] = GYM["skin"]
+    src = tmp_path / "s.png"
+    signature.save_image((frame * 255).round().astype(np.uint8), src)
+    lut = signature.write(tmp_path / "n.cube", signature.get("neon"))
+    shot = lambda name, finish: media.read_frame(str(signature.grade_image(  # noqa: E731
+        src, tmp_path / name, "neon", lut=lut, width=320, at=(0.5, 0.4), finish=finish)), 0).astype(float) / 255
+    plain, out = shot("p.png", False), shot("o.png", True)
+    face = (slice(190, 270), slice(145, 175))
+    a, b = out[face].reshape(-1, 3).mean(axis=0), plain[face].reshape(-1, 3).mean(axis=0)
+    assert np.abs(a / b - 1).max() < 0.05  # his skin: same brightness, same colour

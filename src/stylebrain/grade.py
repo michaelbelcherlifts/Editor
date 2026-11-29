@@ -63,6 +63,13 @@ class Grade:
     relight: float = 0.0         # 8 stops the room falls around the subject
     vignette: float = 0.0        # 8 extra stops in the corners
     grain: float = 0.0           # 9 (0 to 1)
+    # Stylised looks only (all at rest in `film`):
+    bloom: float = 0.0           # 7 a wide soft glow from every bright light, in the light's own colour
+    bloom_tint: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    room_colour: float = 0.0     # 8 how far the falling room takes the two colours below (0 to 1)
+    room_left: tuple[float, float, float] = (1.0, 1.0, 1.0)    # 8 coloured light left of the subject
+    room_right: tuple[float, float, float] = (1.0, 1.0, 1.0)   # 8 and right of them (like two gelled lamps)
+    aberration: float = 0.0      # 9 red and blue pulled apart, in thousandths of the frame width
 
 
 NEUTRAL = Grade("neutral", "the source shown as shot: every stage at rest", compress=0.0)
@@ -75,8 +82,19 @@ GRADES: dict[str, Grade] = {g.name: g for g in (
         "blacks, a faint cool-shadow warm-highlight split on greys only, the room falling about two thirds of "
         "a stop around him, a tight glow on lights, fine grain.",
         exposure=-0.15, contrast=1.2, saturation=0.95, density=0.12, red_density=0.08, roll_off=1.0,
-        shadow_tint=(-0.008, 0.002, 0.008), highlight_tint=(0.007, 0.003, -0.008), compress=1.0, white=0.975,
+        shadow_tint=(-0.0035, 0.001, 0.0035), highlight_tint=(0.003, 0.0012, -0.0035), compress=1.0, white=0.975,
         halation=0.5, halation_from=0.6, relight=0.65, vignette=0.2, grain=0.3),
+    Grade(
+        "neon",
+        "A night-city look in the same stages: hard contrast and a darker key, greys and blacks pushed "
+        "cyan-blue and bright neutrals magenta-pink (skin and coloured things are left out of the tint), "
+        "the room falling a full stop and taking cyan light on one side and magenta on the other while he "
+        "stays in clean light, a wide bloom and tight halation on lamps, a touch of lens fringing, grain.",
+        exposure=-0.3, contrast=1.3, saturation=0.95, density=0.14, red_density=0.06, roll_off=1.0,
+        shadow_tint=(-0.05, 0.005, 0.06), highlight_tint=(0.05, -0.035, 0.03), compress=1.0, white=0.975,
+        halation=0.6, halation_from=0.6, relight=1.0, vignette=0.3, grain=0.35,
+        bloom=0.6, bloom_tint=(1.0, 0.7, 0.95), room_colour=0.9,
+        room_left=(0.25, 0.8, 1.0), room_right=(1.0, 0.3, 0.8), aberration=1.5),
 )}
 
 
@@ -204,14 +222,16 @@ def _render(values, grade: Grade, source: str, gains=(1.0, 1.0, 1.0), stops: flo
         keep = np.minimum(keep / np.maximum(_fade(y_in), 1e-6), 1.0)
     keep = 1 - grade.roll_off * (1 - keep)
     x = yt[:, None] + (x - yt[:, None]) * keep[:, None]
-    _, s = _hue_sat(x @ np.array(DWG_TO_709).T)
+    h, s = _hue_sat(x @ np.array(DWG_TO_709).T)
+    # Skin is never tinted, however strong the look: hue 5 to 55 degrees with some colour in it.
+    skin = np.clip(1 - np.abs(h - 30) / 30, 0, 1) * np.clip((s - 0.1) / 0.12, 0, 1)
     code = np.clip(yt, 0, 1) ** (1 / 2.4)
     lo = (1 - code) ** 2.2 * np.clip(code / 0.12, 0, 1)
     hi = code ** 2 * np.clip((0.95 - code) / 0.2, 0, 1)
     for tint, weight in ((grade.shadow_tint, lo), (grade.highlight_tint, hi)):
         t = np.array(tint, dtype=np.float64)
         if t.any():  # on near-neutrals only: a tint is never stacked onto a coloured pixel
-            x = x + (weight * (1 - s) ** 2 * yt / np.maximum(code, 1e-6))[:, None] * (t - t @ yw)
+            x = x + (weight * (1 - s) ** 2 * (1 - skin) * 2.4 * yt / np.maximum(code, 1e-6))[:, None] * (t - t @ yw)
     r = _compress(x @ np.array(DWG_TO_709).T, grade.compress)
     return np.clip(r, 0, 1) ** (1 / 2.4) * grade.white
 
@@ -232,10 +252,12 @@ def staged(grade: Grade) -> list[tuple[str, Grade]]:
 # ---- stages 7 to 9: the finish (ffmpeg, on pictures) -------------------------
 
 def light_mask(path: str | Path, width: int, height: int, x: float = 0.5, y: float = 0.45,
-               relight: float = 0.0, vignette: float = 0.0) -> Path:
-    """A grey picture of linear gain: 1 on the subject, the room falling by `relight` stops around
+               relight: float = 0.0, vignette: float = 0.0, colour: float = 0.0,
+               left=(1.0, 1.0, 1.0), right=(1.0, 1.0, 1.0)) -> Path:
+    """A picture of linear gain: 1 on the subject, the room falling by `relight` stops around
     them (flat on the subject, reaching down the body, a smooth fall with no edge), the corners by
-    `vignette` stops more."""
+    `vignette` stops more. With `colour`, the fallen room takes the `left` colour on one side of
+    the subject and the `right` on the other, like two gelled lamps; the subject stays in clean light."""
     import numpy as np
 
     yy, xx = np.mgrid[0:height, 0:width].astype(np.float64)
@@ -246,11 +268,18 @@ def light_mask(path: str | Path, width: int, height: int, x: float = 0.5, y: flo
     fall = np.clip((d - 0.3) / 0.8, 0, 1)
     fall = fall * fall * (3 - 2 * fall)
     corner = (((nx - 0.5) ** 2 + (ny - 0.5) ** 2) / 0.5) ** 2
-    gain = 2.0 ** -(relight * fall + vignette * corner)
+    gain = (2.0 ** -(relight * fall + vignette * corner))[:, :, None] * np.ones(3)
+    if colour > 0:
+        side = np.clip((nx - x) / 0.5 + 0.5, 0, 1)
+        side = (side * side * (3 - 2 * side))[:, :, None]
+        tint = np.array(left) * (1 - side) + np.array(right) * side
+        reach = np.clip((d - 0.2) / 0.5, 0, 1)  # the colour starts closer in than the darkness
+        reach = reach * reach * (3 - 2 * reach)
+        gain = gain * (1 + (tint - 1) * (colour * reach)[:, :, None])
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = (np.clip(gain, 0, 1) * 65535 + 0.5).astype("<u2")
-    run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray16le", "-s", f"{width}x{height}",
+    run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", f"{width}x{height}",
          "-i", "-", "-frames:v", "1", str(path)], input=data.tobytes())
     return path
 
@@ -266,7 +295,7 @@ def _rgb(expr: str) -> str:
 
 def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
            size: tuple[int, int] | None = None, work: str | Path | None = None,
-           parts: tuple[str, ...] = ("halation", "relight", "grain")) -> str:
+           parts: tuple[str, ...] = ("halation", "bloom", "relight", "aberration", "grain")) -> str:
     """The ffmpeg filter for stages 7 to 9 ("" when the grade has none).
 
     The picture is taken to linear light (16 bit), where light adds up the way it does on film:
@@ -278,8 +307,9 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
     w = size[0] if size else 1080
     hal = grade.halation > 0 and "halation" in parts
     rel = (grade.relight > 0 or grade.vignette > 0) and bool(size and work) and "relight" in parts
+    blo = grade.bloom > 0 and "bloom" in parts
     chain = []
-    if hal or rel:
+    if hal or rel or blo:
         chain.append("format=gbrp16le," + _rgb("65535*pow(val/65535,2.4)"))
     if hal:
         t = grade.halation_from
@@ -288,18 +318,31 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
                      f"gblur=sigma={max(w * 0.006, 1.5):.1f},"
                      f"colorchannelmixer=rr={a:.3f}:gr={a * 0.33:.3f}:br={a * 0.07:.3f}:gg=0:bb=0[{tag}h];"
                      f"[{tag}a][{tag}h]blend=all_mode=addition")
+    if blo:
+        # Every channel above 65% on screen spreads wide, so a lamp blooms in its own colour.
+        b = 0.5 * grade.bloom
+        tr, tg, tb = grade.bloom_tint
+        chain.append(f"split[{tag}n][{tag}o];[{tag}o]" + _rgb("clip((val-0.35*65535)/0.65,0,65535)") +
+                     f",gblur=sigma={max(w * 0.03, 3):.1f},"
+                     f"colorchannelmixer=rr={b * tr:.3f}:gg={b * tg:.3f}:bb={b * tb:.3f}[{tag}p];"
+                     f"[{tag}n][{tag}p]blend=all_mode=addition")
     if rel:
         mask = light_mask(Path(work) / f"light_{tag}_{x:.3f}_{y:.3f}.png", size[0], size[1], x, y,
-                          grade.relight, grade.vignette)
+                          grade.relight, grade.vignette, grade.room_colour, grade.room_left, grade.room_right)
         # Lamps, windows and white kit were far brighter than the file can hold: they stay lit.
+        # (Under coloured room light only the lamps themselves do, so white walls take the colour.)
+        lamp = 0.8 if grade.room_colour > 0 else 0.55
         chain.append(f"split=3[{tag}c][{tag}d][{tag}e];"
                      f"{_movie(mask)},format=gbrp16le,scale={size[0]}:{size[1]}[{tag}m];"
                      f"[{tag}c][{tag}m]blend=all_mode=multiply[{tag}r];"
-                     f"[{tag}e]format=gray16le,lut=y='clip((val-0.55*65535)/0.35,0,65535)',"
+                     f"[{tag}e]format=gray16le,lut=y='clip((val-{lamp:.2f}*65535)/{1 - lamp - 0.08:.2f},0,65535)',"
                      f"gblur=sigma={max(w * 0.002, 0.8):.1f},format=gbrp16le[{tag}k];"
                      f"[{tag}r][{tag}d][{tag}k]maskedmerge")
-    if hal or rel:
+    if hal or rel or blo:
         chain.append(_rgb("65535*pow(val/65535,1/2.4)"))
+    if grade.aberration > 0 and "aberration" in parts:
+        px = max(round(w * grade.aberration / 1000), 1)
+        chain.append(f"rgbashift=rh=-{px}:bh={px}")
     if grade.grain > 0 and "grain" in parts:
         chain.append(f"format=yuv444p,noise=c0s={2 + 10 * grade.grain:.1f}:c0f=t+u")
     return ",".join(chain).replace(";,", ";")

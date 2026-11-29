@@ -75,6 +75,12 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
         "white, clean blacks, the room falling around him, a tight glow on lights, fine grain.",
         target_mid=0.38, relight=1.0, grade="film"),
     Signature(
+        "neon",
+        "A night-city look in the same stages as film: hard contrast, cyan-blue blacks and magenta-pink "
+        "bright neutrals with skin left out, the room falling into cyan and magenta light around him, "
+        "bloom and halation on lamps, a touch of lens fringing, grain.",
+        target_mid=0.34, relight=1.0, grade="neon"),
+    Signature(
         "blaze",
         "Blaze Kennedy's arena look, from frame study of his gymnastics, cheer and military films: deep "
         "inky blacks with teal in the shadows, a soft roll-off below white, warm golden skin, dense crimson "
@@ -615,7 +621,7 @@ def trace(still: str | Path, name: str = "film", width: int = 360) -> list[dict]
     size = (width, round(i.height * width / i.width / 2) * 2)
     at = _still_subject(orig)
     parts: tuple[str, ...] = ()
-    for part in ("halation", "relight", "grain"):
+    for part in ("halation", "bloom", "relight", "aberration", "grain"):
         parts += (part,)
         f = G.finish(g, *at, size=size, work=work, parts=parts)
         if not f:
