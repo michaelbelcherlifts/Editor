@@ -1574,3 +1574,148 @@ def pixel_charge(label: str = "POWER", at: float = 0.2, full_at: float = 2.0, ma
     body = (f"<div class='pc'>{escape(label.upper())}<div class='row'><div class='mt'>{cells}</div>"
             f"<span class='mx'>{escape(max_word.upper())}</span></div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+STATUS_TONES = {"red": "#e05038", "blue": "#4878d8", "purple": "#a050c0", "yellow": "#d8a820",
+                "grey": "#788088", "green": "#48a058"}
+
+
+def pixel_status(name: str = "MICHAEL", status: str = "SORE", tone: str = "purple", at: float = 0.5,
+                 palette: str = "fire", size: int = 52, y: float | None = None, duration: float = 3.0,
+                 width: int = 1080, height: int = 1920):
+    """A status tag for a low point: his name box, then at `at` a coloured tag drops in beside it with
+    his word for how he feels (SORE, TIRED, SICK, STUCK). Calm; sits in the pop-up slot."""
+    if not name.strip() or not status.strip() or not 0 <= at < duration:
+        raise EditError("status needs a name, a status word and 0 <= at < duration")
+    if tone not in STATUS_TONES:
+        raise EditError(f"tone is one of {', '.join(STATUS_TONES)}")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, _ = _side_box(width, height, 0.84)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    css = (_faces() + _box_css(".nm", p, u) +
+           f".row{{position:absolute;left:{lft:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);display:flex;"
+           f"align-items:center;gap:{2 * u:.0f}px}}"
+           f".nm{{padding:{1.4 * u:.0f}px {2.4 * u:.0f}px;font-family:{PRESS};font-size:{size * 0.55:.0f}px;"
+           "animation:na .2s steps(3) both}@keyframes na{from{opacity:0}to{opacity:1}}"
+           f".tg{{background:{STATUS_TONES[tone]};color:#f8f8f8;font-family:{PRESS};font-size:{size * 0.5:.0f}px;"
+           f"padding:{u:.0f}px {1.6 * u:.0f}px;border:{u * 0.6:.0f}px solid {p['dark']};"
+           f"box-shadow:0 {u:.0f}px 0 rgba(0,0,0,.3);visibility:hidden}}")
+    js = (f"const A={at};const tg=document.querySelector('.tg');"
+          "window.seek=t=>{const k=t-A;tg.style.visibility=k>=0?'visible':'hidden';"
+          f"tg.style.transform='translateY('+(k>=0&&k<0.15?-Math.round((0.15-k)/0.05)*{u:.1f}:0)+'px)';}};"
+          "window.seek(0);")
+    body = (f"<div class='row'><div class='nm'>{escape(name.upper())}</div>"
+            f"<div class='tg'>{escape(status.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_dots(line: str = "", dots: int = 3, at: float = 0.3, per: float = 0.5, palette: str = "fire",
+               size: int = 56, y: float | None = None, duration: float | None = None,
+               width: int = 1080, height: int = 1920):
+    """The silent text box: a box opens and dots type one at a time, every `per` seconds, then his
+    line (if any) replaces them. For the quiet second after a miss or bad news: "..." then
+    "Not today." Slow on purpose; sits in the text-box slot."""
+    if not 1 <= dots <= 6 or per <= 0 or at < 0:
+        raise EditError("dots is 1 to 6, per above 0 and at 0 or more")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    from .placement import dialogue_y
+    cy = y if y is not None else dialogue_y(width, height)
+    end_dots = at + dots * per
+    total = float(duration if duration is not None else end_dots + (1.8 if line.strip() else 0.8))
+    css = (_faces() + _box_css(".db", p, u) +
+           f".db{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;min-height:{size * 2.2:.0f}px;padding:{2.4 * u:.0f}px {2.6 * u:.0f}px;"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px;line-height:1.25;animation:da .25s steps(4) both}}"
+           "@keyframes da{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}")
+    js = (f"const A={at},P={per},N={int(dots)},L={json.dumps(line)},E={end_dots};const tx=document.getElementById('dt');"
+          "window.seek=t=>{if(L&&t>=E+0.3){tx.textContent=L.slice(0,Math.floor((t-E-0.3)*30));return;}"
+          "const n=Math.min(Math.max(Math.floor((t-A)/P)+1,0),N);tx.textContent=t<A?'':'.'.repeat(n);};window.seek(0);")
+    body = "<div class='db'><span id='dt'></span></div>"
+    return _page(body, css, width, height, js), total
+
+
+def pixel_timing(word: str = "GOOD LIFT", label: str = "", at: float = 1.4, sweep: float = 0.7,
+                 zone: tuple | list = (0.62, 0.78), palette: str = "fire", size: int = 48, y: float = 0.24,
+                 duration: float = 2.8, width: int = 1080, height: int = 1920):
+    """A timing meter for a lift: a cursor sweeps back and forth across a bar with a green window
+    and stops inside it at `at` (put that on lockout; cut_at in the arsenal), then `word` flashes.
+    Upper left, clear of the buttons."""
+    lo, hi = (float(v) for v in zone)
+    if not word.strip() or not 0 <= lo < hi <= 1 or sweep <= 0 or not 0 < at < duration:
+        raise EditError("timing needs a word, a zone inside 0..1, sweep above 0 and 0 < at < duration")
+    p = _pal(palette)
+    sw, _, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.7)
+    stop = (lo + hi) / 2
+    head = f"<div class='lb'>{escape(label.upper())}</div>" if label.strip() else ""
+    css = (_faces() + _box_css(".tm", p, u) +
+           f".tm{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;"
+           f"padding:{1.6 * u:.0f}px {2 * u:.0f}px;font-family:{PRESS};font-size:{size * 0.5:.0f}px;"
+           "animation:ta .2s steps(3) both}@keyframes ta{from{opacity:0}to{opacity:1}}"
+           f".tr{{position:relative;height:{size * 0.7:.0f}px;background:#506058;margin-top:{u:.0f}px}}"
+           f".zn{{position:absolute;top:0;bottom:0;left:{lo * 100:.1f}%;width:{(hi - lo) * 100:.1f}%;background:{HP_COLOURS[0]}}}"
+           f".cu{{position:absolute;top:-{u:.0f}px;bottom:-{u:.0f}px;width:{u * 1.6:.0f}px;margin-left:-{u * 0.8:.0f}px;"
+           f"background:{p['dark']}}}"
+           f".wd{{margin-top:{1.4 * u:.0f}px;font-size:{size * 0.75:.0f}px;color:{p['accent']};visibility:hidden}}")
+    js = (f"const A={at},S={sweep},Z={stop:.4f};const cu=document.querySelector('.cu'),wd=document.querySelector('.wd');"
+          # the sweep is phased so the cursor is at the window's middle exactly at A, moving right
+          "const D=Z*S-A;const pos=t=>{const k=((((t+D)/S)%2)+2)%2;return k<1?k:2-k;};"
+          "window.seek=t=>{const x=t>=A?Z:Math.round(pos(t)*24)/24;cu.style.left=(x*100)+'%';"
+          "wd.style.visibility=t>=A&&(Math.floor((t-A)*8)%2===0||t>A+0.5)?'visible':'hidden';};window.seek(0);")
+    body = (f"<div class='tm'>{head}<div class='tr'><div class='zn'></div><div class='cu'></div></div>"
+            f"<div class='wd'>{escape(word.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_plates(plates: list | None = None, bar: float = 20, unit: str = "KG", at: float = 0.3, per: float = 0.35,
+                 palette: str = "fire", size: int = 64, y: float = 0.30, duration: float | None = None,
+                 width: int = 1080, height: int = 1920):
+    """Loading the bar: a pixel barbell, then one plate per side every `per` seconds (heaviest first)
+    while the total counts up beside it (bar plus both sides), ending on the number. For the weight
+    reveal before a heavy set."""
+    plates = [25, 25, 20] if plates is None else [float(v) for v in plates]
+    if not 1 <= len(plates) <= 8 or any(v <= 0 for v in plates) or bar < 0 or per <= 0 or at < 0:
+        raise EditError("plates is 1 to 8 weights above 0, bar 0 or more, per above 0")
+    p = _pal(palette)
+    u = max(3.0, size / 10)
+    sw, _, _ = _stage(width, height)
+    reach = (rail() - 0.02 if height > width else 0.96) * sw
+    lft = sw * 0.05
+    span = min(reach - lft, size * 10)
+    colours = {25: "#e03838", 20: "#3868d0", 15: "#e8c030", 10: "#40a050", 5: "#f0f0f0"}
+    ph = [size * (0.9 + min(v, 25) / 25 * 1.3) for v in plates]
+    pw = size * 0.42
+    side = len(plates) * (pw + u)
+    sleeve = side + size * 0.3
+    mid = max(span - 2 * sleeve - 2 * u * 4, size)
+    total_end = at + len(plates) * per
+    total = float(duration if duration is not None else total_end + 1.5)
+    steps = [bar + 2 * sum(plates[:k]) for k in range(len(plates) + 1)]
+    fmt = lambda v: f"{v:g}"
+    def plate(i, v, side_):
+        c = colours.get(int(v), p["accent"])
+        return (f"<i class='pl' data-k='{i}' style='height:{ph[i]:.0f}px;width:{pw:.0f}px;background:{c};"
+                f"order:{i if side_ == 'r' else len(plates) - i}'></i>")
+    left = "".join(plate(i, v, "l") for i, v in enumerate(plates))
+    right = "".join(plate(i, v, "r") for i, v in enumerate(plates))
+    css = (_faces() +
+           f".bb{{position:absolute;left:{lft:.0f}px;width:{span:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%)}}"
+           f".rk{{display:flex;align-items:center;justify-content:center;height:{max(ph) + 2 * u:.0f}px}}"
+           f".sd{{display:flex;align-items:center;gap:{u:.0f}px;width:{sleeve:.0f}px;height:{size * 0.22:.0f}px;"
+           f"background:#a8a8b0;border:{u * 0.5:.0f}px solid {p['dark']}}}.sd.l{{justify-content:flex-end}}"
+           f".sh{{width:{mid:.0f}px;height:{size * 0.14:.0f}px;background:#c8c8d0;border:{u * 0.5:.0f}px solid {p['dark']}}}"
+           f".cl{{width:{u * 2:.0f}px;height:{size * 0.5:.0f}px;background:#707078;border:{u * 0.5:.0f}px solid {p['dark']}}}"
+           f".pl{{flex:none;border:{u * 0.5:.0f}px solid {p['dark']};visibility:hidden}}"
+           f".tt{{text-align:center;font-family:{PRESS};font-size:{size * 0.8:.0f}px;color:#f8f8f8;margin-top:{u * 2:.0f}px;"
+           f"text-shadow:{u * 0.6:.0f}px {u * 0.6:.0f}px 0 {p['dark']}}}")
+    js = (f"const A={at},P={per},S={json.dumps([fmt(v) for v in steps])},U={json.dumps(unit.upper())};"
+          "const ps=document.querySelectorAll('.pl'),tt=document.querySelector('.tt');"
+          "window.seek=t=>{const n=Math.min(Math.max(Math.floor((t-A)/P)+1,0),S.length-1);"
+          "ps.forEach(e=>e.style.visibility=+e.dataset.k<n?'visible':'hidden');tt.textContent=S[n]+' '+U;};window.seek(0);")
+    body = (f"<div class='bb'><div class='rk'><div class='sd l'>{left}</div><div class='cl'></div>"
+            f"<div class='sh'></div><div class='cl'></div><div class='sd'>{right}</div></div><div class='tt'></div></div>")
+    return _page(body, css, width, height, js), total

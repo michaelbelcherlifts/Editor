@@ -563,3 +563,20 @@ def test_round20_gaps_and_cta_lift_templates():
             build(t, bad)
     for i in ("px-save-screen", "px-follow-yesno", "px-continue", "px-charge"):
         assert arsenal.get(i)
+
+
+def test_round21_low_point_and_lift_templates():
+    html, d = build("pixel_status", {"name": "Michael", "status": "sore", "tone": "purple"})
+    assert "MICHAEL" in html and "SORE" in html and d > 0
+    html, d = build("pixel_dots", {"line": "Not today.", "dots": 3, "at": 0.3, "per": 0.5})
+    assert "Not today." in html and d >= 0.3 + 1.5 + 1.0
+    html, d = build("pixel_timing", {"word": "good lift", "at": 1.4, "zone": [0.6, 0.8]})
+    assert "GOOD LIFT" in html and "Z=0.7000" in html and d > 1.4
+    html, d = build("pixel_plates", {"plates": [25, 20], "bar": 20})
+    assert '"110"' in html and html.count("class='pl'") == 4      # bar + 2 x (25 + 20), a plate each side
+    for t, bad in (("pixel_status", {"tone": "pink"}), ("pixel_dots", {"dots": 0}),
+                   ("pixel_timing", {"zone": [0.8, 0.6]}), ("pixel_plates", {"plates": []})):
+        with pytest.raises(EditError):
+            build(t, bad)
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["low point"] >= 18 and rows["lift"] >= 19      # round 21 filled these

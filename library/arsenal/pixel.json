@@ -3470,5 +3470,225 @@
     ],
     "style": "pixel",
     "about": "A stepped power meter fills green to red through a slow rep and MAX! flashes on lockout. Place with --hit on the lockout; run `stylebrain reps CLIP` first to find it."
+  },
+  {
+    "id": "px-status",
+    "kind": "graphic",
+    "name": "Status tag (how he feels)",
+    "template": "pixel_status",
+    "params": {
+      "name": "MICHAEL",
+      "status": "SORE",
+      "tone": "purple"
+    },
+    "beats": [
+      "emotion",
+      "low point",
+      "turn"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "His name box, then a coloured tag drops in with his own word for how he feels (SORE, TIRED, SICK, STUCK). The low point of a training-week or meet-prep story; tone sets the tag colour."
+  },
+  {
+    "id": "px-dots",
+    "kind": "text",
+    "name": "Silent text box (...)",
+    "template": "pixel_dots",
+    "params": {
+      "line": "Not today.",
+      "dots": 3
+    },
+    "beats": [
+      "emotion",
+      "low point"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.3
+      },
+      {
+        "tag": "tick",
+        "at": 0.8
+      },
+      {
+        "tag": "tick",
+        "at": 1.3
+      }
+    ],
+    "style": "pixel",
+    "about": "A text box where three dots type slowly, then his short line. The quiet second after a miss or bad news; leave the line empty to let the dots carry it."
+  },
+  {
+    "id": "px-dots-only",
+    "kind": "text",
+    "name": "Just the dots",
+    "template": "pixel_dots",
+    "params": {
+      "line": "",
+      "dots": 3,
+      "per": 0.6
+    },
+    "beats": [
+      "emotion",
+      "joke"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Only the dots, slower. A deadpan reaction after someone says something dumb, or after a bad attempt, with no words."
+  },
+  {
+    "id": "px-timing",
+    "kind": "graphic",
+    "name": "Timing meter: GOOD LIFT",
+    "template": "pixel_timing",
+    "params": {
+      "word": "GOOD LIFT",
+      "at": 1.4
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "lift",
+      "payoff",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "coin",
+        "at": 1.4
+      }
+    ],
+    "style": "pixel",
+    "about": "A cursor sweeps a bar and stops in the green window on lockout, then GOOD LIFT (the judges' call) flashes. Place with --hit on the lockout frame (`stylebrain reps CLIP`). Change word for a squat depth call or a clean pull."
+  },
+  {
+    "id": "px-plates",
+    "kind": "graphic",
+    "name": "Loading the bar",
+    "template": "pixel_plates",
+    "params": {
+      "plates": [
+        25,
+        25,
+        20
+      ],
+      "bar": 20,
+      "unit": "KG"
+    },
+    "beats": [
+      "lift",
+      "stakes",
+      "number"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.3
+      },
+      {
+        "tag": "hit8",
+        "at": 0.65
+      },
+      {
+        "tag": "hit8",
+        "at": 1.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel barbell; plates slide on one per side at a time while the total counts up (bar plus both sides) to the weight of the set. The weight reveal before a heavy single; set plates and bar to the real load (bar 20, or 45 with unit LB)."
+  },
+  {
+    "id": "px-cap-lift-call",
+    "kind": "caption",
+    "name": "Lift cue captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Big air brace and drive",
+      "kind": "drop",
+      "accent_words": [
+        "brace",
+        "drive"
+      ]
+    },
+    "beats": [
+      "lift",
+      "value"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Short cue words drop in one at a time over a lift he talks through, key cues in the accent colour. Only where he speaks; no captions over wordless lifting."
+  },
+  {
+    "id": "px-pair-low-point",
+    "kind": "pairing",
+    "name": "The low point",
+    "how": [
+      "stylebrain effect-place px-status --at {at}",
+      "stylebrain effect-place px-dots --at {at}",
+      "stylebrain sfx-place lowhp --at {at}"
+    ],
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The quiet beat before the turn: his status tag (SORE, STUCK), the dots box with his short line under it, and the low-HP beep once. No music hit; let it sit 2 to 3 s, then cut to the turn."
+  },
+  {
+    "id": "px-pair-weight-reveal",
+    "kind": "pairing",
+    "name": "Weight reveal, then the lift",
+    "how": [
+      "stylebrain effect-place px-plates --at {at}",
+      "stylebrain effect-place px-timing --at {end} --hit"
+    ],
+    "beats": [
+      "lift",
+      "stakes"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      },
+      {
+        "tag": "coin",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The bar loads plate by plate to the number on the walk-up, then the timing meter lands GOOD LIFT on lockout ({end} is the lockout time)."
   }
 ]
