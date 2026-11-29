@@ -484,3 +484,21 @@ def test_pixel_quiz_and_guide():
     for bad in ({"name": ""}, {"sprite": "dragon"}, {"stats": [["a"]]}):
         with pytest.raises(EditError):
             build("pixel_guide", bad)
+
+
+def test_try_on_lays_a_combo_over_a_clip(tmp_path):
+    pytest.importorskip("playwright")
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    from stylebrain.media import info
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=10:d=4", str(clip)], check=True)
+    steps = arsenal._try_steps(arsenal.get("px-pair-failed-lift"))
+    assert steps[0] == ("px-hit-flash-red", True, False) and ("px-rain", False, True) in steps
+    out, notes = arsenal.try_on("px-hit-flash", clip, 2.0, tmp_path / "try.mp4", before=1.0, after=1.0)
+    assert out.exists() and len(notes) == 1 and "peak on the hit" in notes[0]
+    assert abs(info(str(out)).duration - 2.0) < 0.25
+    with pytest.raises(EditError):
+        arsenal.try_on("px-hit-flash", clip, 9.0, tmp_path / "x.mp4")

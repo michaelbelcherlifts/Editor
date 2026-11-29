@@ -315,3 +315,53 @@ def check(entries: list[dict] | None = None, width: int = 540, height: int = 960
             out.append(row)
         browser.close()
     return out
+
+
+def _try_steps(entry: dict) -> list[tuple[str, bool, bool]]:
+    """What an entry puts on screen, as (effect id, --hit, at the end): itself, or for a pairing
+    each `effect-place` in its recipe."""
+    import re
+    if entry["kind"] != "pairing":
+        return [(entry["id"], entry["kind"] in ("transition", "cut") and "cut_at" in entry, False)]
+    steps = []
+    for line in entry.get("how", []):
+        for m in re.finditer(r"effect-place ([a-z0-9]+-[\w-]+)([^,;(]*)", line):
+            rest = m.group(2)
+            steps.append((m.group(1), "--hit" in rest, "{end}" in rest))
+    return steps
+
+
+def try_on(name: str, clip: str | Path, at: float, out: str | Path, before: float = 2.0, after: float = 3.0,
+           hold: float = 1.5, root: Path = ROOT) -> tuple[Path, list[str]]:
+    """See an arsenal entry (or every effect in a pairing) on real footage without touching the edit:
+    a short MP4 of `clip` around `at` (seconds) with the effects laid over, placed as `effect-place`
+    would (`--hit` lines its peak up on `at`; `{end}` is `hold` seconds later). Sounds are left out.
+    Returns the file and one line per effect placed."""
+    from .effects import render_effect
+    from .media import has_audio, info, run
+    entry = get(name, root)
+    steps = _try_steps(entry)
+    if not steps:
+        raise EditError(f"{name} places no graphics to try on")
+    v = info(str(clip))
+    t0 = max(0.0, at - before)
+    t1 = min(v.duration, at + after + (hold if any(s[2] for s in steps) else 0))
+    if at < 0 or at > v.duration:
+        raise EditError(f"--at {at} is outside the clip (0 to {v.duration:.1f} s)")
+    inputs, chains, notes, last = [], [], [], "0:v"
+    for k, (eid, hit, end) in enumerate(steps):
+        r = render_effect(eid, None, None, v.fps, v.width, v.height)
+        peak = float(get(eid, root).get("cut_at", 0.0)) if hit else 0.0
+        start = (at + (hold if end else 0.0)) - peak * r.frames / v.fps
+        inputs += ["-i", r.path]
+        chains.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{max(start - t0, 0):.4f}/TB[e{k}];"
+                      f"[{last}][e{k}]overlay=eof_action=pass:format=auto[o{k}]")
+        last = f"o{k}"
+        notes.append(f"{eid} from {start:.2f} s" + (" (peak on the hit)" if hit else ""))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    audio = ["-map", "0:a?", "-c:a", "aac"] if has_audio(str(clip)) else []
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(clip), *inputs,
+         "-filter_complex", ";".join(chains), "-map", f"[{last}]", *audio, "-c:v", "libx264", "-pix_fmt", "yuv420p",
+         "-crf", "20", "-t", f"{t1 - t0:.3f}", str(out)])
+    return out, notes

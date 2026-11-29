@@ -314,6 +314,15 @@ def cmd_arsenal_check(args) -> None:
     print(f"{len(rows)} graphics checked on a vertical frame; {len(bad)} land under an app's buttons or bars")
 
 
+def cmd_arsenal_try(args) -> None:
+    from . import arsenal
+    out = args.out or f"try-{args.name}.mp4"
+    path, notes = arsenal.try_on(args.name, args.clip, _secs(args.at), out, hold=args.hold)
+    for n in notes:
+        print(f"  {n}")
+    print(f"preview: {path} (the edit is unchanged)")
+
+
 def cmd_arsenal_plan(args) -> None:
     from . import arsenal
     rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
@@ -2174,6 +2183,9 @@ def main(argv: list[str] | None = None) -> None:
     add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
         A("--style", default="pixel", help="pixel (default), general or any"), A("--all", action="store_true",
         help="list every graphic's box, not only the problems"))
+    add("arsenal-try", cmd_arsenal_try, "see an arsenal entry or combo on a clip around one moment (changes nothing)",
+        A("name"), A("--clip", required=True), A("--at", required=True, help="the moment, e.g. 4.2 or 0:04.2"),
+        A("--out"), A("--hold", type=float, default=1.5, help="seconds after --at for a combo's {end} steps"))
     add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
         A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
         A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),
