@@ -1583,6 +1583,29 @@
    "gap": "measured unemployed_corp profile as the ps2 default"
   },
   {
+   "id": "creature-not-huge",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "photo"
+   ],
+   "rule": "A creature beside him is its real height, never taller than him, and never bulkier than him in the picture (area at most 1.2 of his)",
+   "state": "built",
+   "quote": "These are getting better. But some of the pokemon are huge!",
+   "held": [
+    "code:src/stylebrain/composition.py",
+    "doc:docs/creature-photos.md"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/composition.py"
+    },
+    {
+     "command": "summon-pose"
+    }
+   ]
+  },
+  {
    "id": "ps2-stories-no-music-under",
    "said": "2026-11-29",
    "who": "research",

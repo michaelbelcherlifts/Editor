@@ -694,7 +694,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                     if shrink != 1.0:
                         continue     # its size comes from where its feet are, not a free choice
                     # how far back its feet are, as a share of the way from his feet to the horizon
-                    depths = {"behind": (0.0, 0.03) if partner else (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
+                    depths = {"behind": (0.0, 0.03, 0.1, 0.17) if partner else (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
                               "beside": (0.0, 0.04) if partner else (0.0, 0.04, 0.1, 0.17),
                               "ground": (-0.04, 0.0, 0.06)}[mode]
                 for dz in depths:
@@ -1323,7 +1323,9 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         real = info.get("height_m") or 1.5
         # a posing partner reads best near his size (the couples rule: heads close, a little apart in height)
         small = real < 1.0
-        rel = (min(max(real / 1.8, 0.75), 1.1) if relation in ("mirror", "echo", "back", "face-him") and not small
+        # its real height against his, never blown up past it (round 11: "some of the pokemon are huge!"); the
+        # composition check's not_huge then steps a bulky one down a size
+        rel = (min(max(real / 1.8, 0.5), 1.0) if relation in ("mirror", "echo", "back", "face-him") and not small
                else None)
         mode = "ground" if small else "beside"     # a small one stays its size, at his feet
         if small and not (pose.feet and pose.feet[1]):
@@ -1337,7 +1339,7 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         if not small:
             base = rel or 1.0
             tries += [("beside", base * 0.85), ("beside", base * 0.72), ("behind", None), ("behind", base * 0.65),
-                      ("beside", base * 0.6)]
+                      ("beside", base * 0.6), ("beside", base * 0.5)]
         found = 0
         for m2, r2 in tries:
             try:
@@ -1363,12 +1365,15 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         if len(picked) == count:
             break
     # no partner, or none that passes the composition check: carry the room on beside him and try again there
-    failing = picked and all(t[7]["fails"] for t in picked) and room == "auto" and not widened
+    # (with room "auto", any failing take also gets a second try in the wider room; each creature keeps whichever
+    # of its two takes passes more checks)
+    failing = picked and any(t[7]["fails"] for t in picked) and room == "auto" and not widened
+    second = None
     if not picked or failing or (room not in ("auto", None, 0) and not widened):
         if (room in (None, 0) or widened) and not picked:
             raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
         share = 0.0 if room == "auto" else float(room)
-        add = int(W * share) if share else max(H - W, int(W * 0.35))
+        add = int(W * share) if share else max(H - W, int(W * 0.5))
         wide, wmask, wside = widen_room(rgb, np.clip((raw - 0.35) / 0.3, 0, 1), add)
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -1384,12 +1389,16 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             wmask_path.unlink(missing_ok=True)
         for r in results:
             r["room"] = f"room carried on {add}px to the {wside}"
-        return pose2, results
+        if not failing:
+            return pose2, results
+        second = results
+        picked = [t for t in picked if not any(r["out"].split("-")[-2] == t[1] and
+                                               len(r["composition"]["fails"]) < len(t[7]["fails"]) for r in results)]
     results = []
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for i, (score, name, ps, relation, match, choice, poses, report) in enumerate(picked, 1):
-        out = out_dir / f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}.jpg"
+        out = out_dir / (f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}" + (".room" if widened else "") + ".jpg")
         flat = out.with_suffix(".flat.png") if look else out     # lossless until the last step: hard pixel edges
         # a posing partner stands in the room's own light: a faint glow only, so neither its light on him nor a
         # dark ring where the glow is kept off him shows (Michael: "the glow behind them is affecting me")
@@ -1412,4 +1421,14 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
                                        "relation": relation, "theme": theme, "his_pose": pose.kind,
                                        "side": r["side"], "flip": r["flip"], "look": look})
         results.append(r)
+    if second:
+        kept = {r["out"].split("-")[-2] for r in results}
+        for r in second:
+            if r["out"].split("-")[-2] in kept:
+                Path(r["out"]).unlink(missing_ok=True)
+                Path(r["out"]).with_suffix(".json").unlink(missing_ok=True)
+            else:
+                results.append(r)
+        results.sort(key=lambda r: len(r["composition"]["fails"]))
+        results = results[:count]
     return pose, results

@@ -12,6 +12,7 @@ picture as `<take>.json`, so a take can be ranked, rejected, or graded later wit
   mirrors his pose); Michael, 29 Nov, on the sprite Lickitung: "its eyes are looking at the camera"
 - faces_him: its body doesn't turn away from him
 - together: it stands near him, not off on its own ("just hanging out")
+- not_huge: its body's area is at most 1.2 of his (round 11: "some of the pokemon are huge!")
 
 Which way a game sprite looks can't be read reliably from its pixels (a profile's eye sits back from its snout,
 a front-on face looks square), so it is a table, `data/creature-photos/sprite-gaze.json`, filled in by looking
@@ -28,6 +29,7 @@ from .edl import EditError
 
 GAZE_TABLE = Path("data") / "creature-photos" / "sprite-gaze.json"
 GAZES = ("camera", "left", "right", "away")
+MAX_BULK = 1.2       # its area against his: the Machamp he approved sits near 1.15; Lickilicky at 0.97 of his height is ~2
 # what its eyes should do, by its part in the picture (posematch relations)
 # (a mirror of his pose may look at the camera with him, as the Machamps he approved do; one that does what he
 # does beside him looks at him: Michael, 29 Nov, on the Lickitung doing his tongue: "its eyes are looking at the
@@ -142,7 +144,10 @@ def check(shape, his_mask, his_box, placement, alpha, *, relation: str = "face-h
         {"left": round(out_l, 3), "right": round(out_r, 3), "top": round(out_t, 3), "bottom": round(out_b, 3)},
         "the frame cuts nothing of it but its feet, and those only when his are cut too")
     add("head_in_frame", bool(head_out <= 0.01), round(float(head_out), 3), "its head is wholly in the picture")
-    add("clear_of_him", bool(cover <= 0.06), round(float(cover), 3), "it covers at most 6% of itself with him")
+    # beside him it stands clear; a step behind him a little of it may pass behind him (never its head)
+    clear = 0.12 if p.mode == "behind" else 0.06
+    add("clear_of_him", bool(cover <= clear), round(float(cover), 3),
+        f"at most {clear:.0%} of it is hidden by him ({p.mode})")
     if feet_seen and p.base:
         off = abs(p.base - p.ground) / H
         add("on_his_floor", bool(off <= 0.05), round(float(off), 3),
@@ -151,11 +156,18 @@ def check(shape, his_mask, his_box, placement, alpha, *, relation: str = "face-h
         add("on_his_floor", bool(p.y + p.h >= H - 2), "below the frame",
             "his feet are below the frame, so its are too")
     ratio = p.h / his_h
+    # how much of the picture it takes against him: its whole body's area over his whole body's (his visible
+    # area scaled up when the frame cuts him); Michael, 29 Nov: "some of the pokemon are huge!"
+    seen_h = max(min(by1, H) - by0, 1)
+    his_area = max(float(him.sum()), 1.0) * max(his_h / seen_h, 1.0)
+    bulk = total / his_area
+    add("not_huge", bool(bulk <= MAX_BULK or small), round(float(bulk), 2),
+        f"its body covers at most {MAX_BULK:.0%} of his body's area")
     if small:
         add("size", bool(ratio <= 0.6), round(float(ratio), 2), "a small one stays small, at his feet")
     else:
-        add("size", bool(0.55 <= ratio <= 1.2), round(float(ratio), 2),
-            "a partner stands 0.55 to 1.2 of his height in the picture")
+        add("size", bool(0.55 <= ratio <= 1.1), round(float(ratio), 2),
+            "a partner stands 0.55 to 1.1 of his height in the picture")
     if want == "any":
         add("looks_right", True, g, "any gaze suits this part")
     elif g is None:
