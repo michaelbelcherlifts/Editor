@@ -48,7 +48,7 @@ What this shows:
   lifting creators (`creators.GROUPS`). Use it as a colour and pacing target:
   `uv run stylebrain look-from-style gym-look --style gym --footage CLIP` makes a LUT that moves his footage onto the
   shared gym look, and `uv run stylebrain review gym` compares a cut with it.
-- The signature look is `film` (`docs/signature-look.md`, `docs/grading-pipeline.md`).
+- The signature look is `neon` by default (his pick, 28 Nov), the calm night-city variant of `film` (`docs/signature-look.md`, `docs/grading-pipeline.md`).
   Michael rejected `blaze`, `iron-gold`, `night-ops` and `chalk-steel` as oversaturated
   and "not aesthetic". That fits the measurement above: every lifting creator grades
   below phone saturation, so a saturation boost moves away from the group. Check

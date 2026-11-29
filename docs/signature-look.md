@@ -1,9 +1,13 @@
-# Michael's signature look (film)
+# Michael's signature look (neon, built on film)
 
 Goal (Michael, 28 Nov 2026): one grade that is recognisably his on every reel, used wherever the
 light allows and softened or skipped where it does not.
 
 ## Where it stands (29 Nov 2026)
+
+**Default: `neon`.** Michael, 28 Nov 2026, after seeing both looks with depth on his gym stills:
+"I like the calm neon as the default". `signature-use`, `signature-sheet` and `signature-trace` use
+it when no look is named. `film` stays as the plain variant.
 
 Michael rejected `blaze` v3: "there's crazy oversaturation ... I think you're just doing it without
 structure. Don't try and copy Blaze if it's not possible." So the look was rebuilt from research on
@@ -193,7 +197,8 @@ vignette light. Grab the still as a PowerGrade so every reel gets the same finis
 Commands:
 
     uv run stylebrain signature-sheet STILL.png ... --out sheet.jpg     # before / after grid
-    uv run stylebrain signature-use film                                # on the current edit
+    uv run stylebrain signature-use                                     # neon, his default, on the current edit
+    uv run stylebrain signature-use film                                # the plain variant
     uv run stylebrain signature-trace STILL.png                         # colour after each stage
     uv run stylebrain signature-use none
     uv run stylebrain signature-make all                                # plain LUTs in library/looks/sig-*.cube

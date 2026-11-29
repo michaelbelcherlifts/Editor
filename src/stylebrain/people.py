@@ -236,6 +236,18 @@ def _segmenter(video: bool):
     return mp, seg
 
 
+def person_matte_raw(rgb):
+    """The person mask of one picture as MediaPipe gives it (floats 0..1, 1 = person), not grown: for cutting
+    him out tight, so what is behind him can show right up to his edge."""
+    import cv2
+    import numpy as np
+    mp, seg = _segmenter(False)
+    with seg:
+        r = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
+        m = np.squeeze(r.confidence_masks[0].numpy_view()).copy()
+    return cv2.resize(1 - m, (rgb.shape[1], rgb.shape[0]))
+
+
 def person_matte_image(rgb):
     """The person matte of one picture (height x width x 3 uint8): floats 0..1, same size."""
     import cv2

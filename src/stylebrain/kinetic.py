@@ -15,6 +15,8 @@
 - weight_tag, dialogue: the "real moment in a commercial gym" look (Dylan Turner, @dt.1k):
   the weight held in a yellow label at the top in both units, and each spoken line shown
   in quotes as it is said.
+- tally: a running total that climbs as amounts are added (calories, protein, plates, dollars),
+  with a "+650 BREAKFAST" pop on each add and an optional goal bar ("2,450 / 6,000 KCAL").
 
 All draw on a transparent page and are stepped by the renderer. Counting numbers
 use `window.seek`, so they land on exact values on every frame.
@@ -563,3 +565,58 @@ def dialogue(lines: list, duration: float | None = None, y: float = 0.40, size: 
     body = "".join(f"<div class='q' style='animation:on .12s ease-out {a:.3f}s forwards,off .1s linear {b:.3f}s forwards'>"
                    f"&ldquo;{escape(t)}&rdquo;</div>" for a, b, t in rows)
     return _page(body, css, width, height), float(duration if duration is not None else rows[-1][1] + 0.2)
+
+
+def tally(adds: list, label: str = "CALORIES", unit: str = "", goal: float | None = None,
+          duration: float | None = None, count: float = 0.6, y: float = 0.12, size: int = 96,
+          colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """A running total that climbs as amounts are added: a day of eating (calories, protein), plates
+    on a bar, money spent. adds: [{at, amount, note?}] in seconds, rising; each add counts the total
+    up over `count` seconds and pops "+amount note" under it. goal: shows "total / goal" and a bar
+    that fills toward it. Sits in the tracker slot at the top."""
+    if not adds:
+        raise EditError("tally needs adds such as [{\"at\": 1.0, \"amount\": 650, \"note\": \"breakfast\"}]")
+    rows, last = [], -1.0
+    for a in adds:
+        if not isinstance(a, dict) or "at" not in a or "amount" not in a:
+            raise EditError("each tally add needs at and amount")
+        at, amt = float(a["at"]), float(a["amount"])
+        if at < 0 or at <= last:
+            raise EditError("tally adds need rising times from zero")
+        if amt == 0:
+            raise EditError("a tally add needs an amount other than zero")
+        last = at
+        rows.append({"at": at, "amount": amt, "note": str(a.get("note", "")).strip()})
+    if goal is not None and float(goal) <= 0:
+        raise EditError("tally goal must be above zero")
+    dp = max(_decimals(a["amount"]) for a in adds)
+    u = f" {escape(unit.upper())}" if unit else ""
+    of = f"<span class='of'> / {float(goal):,.{dp}f}{u}</span>" if goal else f"<span class='of'>{u}</span>"
+    bar = "<div class='bar'><div class='fill' id='f'></div></div>" if goal else ""
+    pops = "".join(
+        f"<div class='pop' style='animation:pop 1.1s ease-out {r['at']:.3f}s forwards'>"
+        f"{'+' if r['amount'] > 0 else '&minus;'}{abs(r['amount']):,.{dp}f}"
+        f"{(' ' + escape(r['note'].upper())) if r['note'] else ''}</div>" for r in rows)
+    top = min(y, CAPTION_BAND[0] - 0.2)
+    css = (f".t{{position:absolute;left:0;right:0;top:{top * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           "color:#fff;text-shadow:0 6px 18px rgba(0,0,0,.55)}"
+           f".lb{{font-size:{int(size * 0.34)}px;font-weight:800;letter-spacing:.12em;opacity:.9}}"
+           f".n{{display:inline-block;font-size:{size}px;font-weight:900;line-height:1;color:{colour};"
+           f"-webkit-text-stroke:{max(3, size // 18)}px #000;paint-order:stroke fill;font-variant-numeric:tabular-nums}}"
+           f".of{{font-size:{int(size * 0.42)}px;font-weight:800}}"
+           ".bar{width:62%;height:18px;margin:14px auto 0;border-radius:9px;background:rgba(0,0,0,.55);"
+           "border:3px solid #000;overflow:hidden}"
+           f".fill{{height:100%;width:0;background:{colour}}}"
+           f".pop{{position:absolute;left:0;right:0;top:100%;margin-top:10px;font-size:{int(size * 0.46)}px;"
+           f"font-weight:900;color:#fff;-webkit-text-stroke:{max(2, size // 32)}px #000;paint-order:stroke fill;opacity:0}}"
+           "@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.9)}12%{opacity:1;transform:none}"
+           "75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}")
+    js = (f"const A={json.dumps(rows)},G={json.dumps(float(goal) if goal else None)},C={float(count)},D={dp};"
+          "const n=document.getElementById('n'),f=document.getElementById('f');"
+          "window.seek=t=>{let v=0;for(const a of A){if(t<a.at)break;const k=Math.min(1,(t-a.at)/C);"
+          "v+=a.amount*(1-Math.pow(1-k,3));}"
+          "n.textContent=v.toLocaleString('en-US',{minimumFractionDigits:D,maximumFractionDigits:D});"
+          "if(f&&G)f.style.width=Math.max(0,Math.min(100,v/G*100))+'%';};window.seek(0);")
+    body = f"<div class='t'><div class='lb'>{escape(label.upper())}</div><div><span class='n' id='n'>0</span>{of}</div>{bar}{pops}</div>"
+    end = rows[-1]["at"] + max(count, 1.1) + 0.6
+    return _page(body, css, width, height, js), float(duration if duration is not None else end)

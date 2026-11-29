@@ -74,9 +74,10 @@ FIXES = {
     "Craft": "Check the captions, the 9:16 frame and the loudness.",
 }
 
+LAYOUTS = ("crop", "clipper")
 SCORE_KEYS = {"story", "promise", "payoff", "value", "share", "trend", "first_point", "needs_context",
               "undelivered", "mid_sentence"}
-CUT_KEYS = {"cold_open", "start", "end", "hook_text", "title", "skip", "drop"}
+CUT_KEYS = {"cold_open", "start", "end", "spans", "hook_text", "title", "skip", "drop", "layout"}
 
 
 @dataclass
@@ -321,18 +322,34 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
 
     judge may move the edges (`start`, `end`) and name a line to open cold on
     (`cold_open`: [start, end] in source seconds). That line plays first and is taken
-    out of the body, so it is not heard twice.
+    out of the body, so it is not heard twice. `spans` ([[start, end], ...]) replaces the
+    single moment with beats from anywhere in the recording, played in that order: the
+    "whole video in a minute" retelling that clip channels use most.
     """
     judge = judge or {}
-    a = float(judge.get("start", cand.start))
-    b = float(judge.get("end", cand.end))
-    if b - a < 3:
-        raise EditError(f"{cand.id}: start and end leave under 3 seconds")
-    a, b = max(0.0, a - lead), b + tail
-    log = [f"kept source {a:.2f}s to {b:.2f}s of the recording"]
-    inside = [w for w in words if a <= w.start < b]
+    log = []
+    if judge.get("spans"):
+        # Story compression: beats taken from anywhere in the recording, played in this order.
+        body = []
+        for k, sp in enumerate(judge["spans"], 1):
+            s0, s1 = float(sp[0]), float(sp[1])
+            if s1 - s0 < 0.5:
+                raise EditError(f"{cand.id}: story beat {k} is under half a second")
+            s0, s1 = max(0.0, s0 - lead), s1 + tail
+            body.append((s0, s1))
+            log.append(f"story beat {k}: source {s0:.2f}s to {s1:.2f}s: \"{_said(words, s0, s1)}\"")
+        if sum(b - a for a, b in body) < 3:
+            raise EditError(f"{cand.id}: the story beats add up to under 3 seconds")
+    else:
+        a = float(judge.get("start", cand.start))
+        b = float(judge.get("end", cand.end))
+        if b - a < 3:
+            raise EditError(f"{cand.id}: start and end leave under 3 seconds")
+        a, b = max(0.0, a - lead), b + tail
+        log.append(f"kept source {a:.2f}s to {b:.2f}s of the recording")
+        body = [(a, b)]
+    inside = [w for w in words if any(s0 <= w.start < s1 for s0, s1 in body)]
     cold = judge.get("cold_open")
-    body = [(a, b)]
     head: list[tuple[float, float]] = []
     if cold:
         c0, c1 = float(cold[0]), float(cold[1])
@@ -341,8 +358,7 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
         c0, c1 = max(0.0, c0 - 0.05), c1 + 0.15
         head = [(c0, c1)]
         log.append(f"cold open: moved source {c0:.2f}s to {c1:.2f}s to the front: \"{_said(words, c0, c1)}\"")
-        if a < c1 and c0 < b:
-            body = _subtract(body, head)
+        body = _subtract(body, head)
         inside_cold = [w for w in words if c0 <= w.start < c1]
     else:
         inside_cold = []
@@ -412,7 +428,7 @@ class Made:
 def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, judge: dict | None = None,
          width: int = 1080, height: int = 1920, render: bool = True, captions: bool = True,
          reframe: bool = True, hook_seconds: float | None = None, fps: float | None = None,
-         total_frames: int | None = None, steps=None, punch: bool = False) -> Made:
+         total_frames: int | None = None, steps=None, punch: bool = False, layout: str = "crop") -> Made:
     """Cut, frame, caption, render and score one candidate.
 
     `steps` replaces the heavy parts in tests: a dict with any of "reframe", "captions",
@@ -429,6 +445,12 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         made.skipped = str(judge.get("skip") or judge.get("drop"))
         return made
     steps = steps or {}
+    layout = judge.get("layout", layout)
+    if layout not in LAYOUTS:
+        raise EditError(f"{cand.id}: layout is {' or '.join(LAYOUTS)}")
+    clipper = layout == "clipper"
+    if clipper and not (judge.get("hook_text") or "").strip():
+        raise EditError(f"{cand.id}: the clipper layout needs a hook_text for its headline")
     if fps is None or total_frames is None:
         from .media import probe
         fps, total_frames = probe(source)
@@ -437,7 +459,11 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
     heard = timeline_words(edit, words)
     made.seconds = round(edit.duration / fps, 2)
 
-    if reframe:
+    if clipper:
+        from dataclasses import replace as _replace
+        edit = _replace(edit, fill=False)     # the whole landscape picture, fitted between bands
+        made.notes.append("clipper layout: the whole picture fitted to the width, headline in the top band")
+    elif reframe:
         if "reframe" in steps:
             edit, lines = steps["reframe"](edit, width, height)
         else:
@@ -455,13 +481,14 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
             edit = place_captions(edit, heard, width, height, breaks=_joins(edit, jumps_only=True))
     hook = (judge.get("hook_text") or "").strip()
     if hook:
-        secs = min(hook_seconds or made.seconds, made.seconds)
+        secs = made.seconds if clipper else min(hook_seconds or made.seconds, made.seconds)
+        template, params = (("clipper", {"headline": hook, "duration": secs}) if clipper else
+                            ("title_bar", {"text": hook, "duration": secs, "y": 0.1}))
         if "hook" in steps:
             path = steps["hook"](hook, secs, fps, width, height)
         else:
             from .effects import render_template
-            path = render_template("title_bar", {"text": hook, "duration": secs, "y": 0.1}, None, fps, width, height,
-                                   f"hook-{cand.id}").path
+            path = render_template(template, params, None, fps, width, height, f"hook-{cand.id}").path
         edit = edit.add_overlay(Overlay("text hook", str(Path(path).resolve()), 0, round(secs * fps), 3))
 
     out_dir = Path(out_dir)
@@ -473,11 +500,12 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
     cuts = frame = audio = None
     if render:
         target = out_dir / f"{cand.id}.mp4"
+        fit = "fit" if clipper else "fill"
         if "export" in steps:
             steps["export"](edit, target, width, height)
         else:
             from .export import render as export_render
-            export_render(edit, target, width, height)
+            export_render(edit, target, width, height, fit)
         made.file = target.name
         if "measure" in steps:
             m = steps["measure"](target)
@@ -491,7 +519,7 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         made.seconds = round(m["frame"].get("seconds", made.seconds), 2)
     else:
         cuts = [b for b in _joins(edit)]       # where the picture jumps: every cut in the edit
-        frame = {"width": width, "height": height} if reframe else None
+        frame = {"width": width, "height": height} if (reframe or clipper) else None
     rubric = {k: v for k, v in judge.items() if k in SCORE_KEYS}
     if "mid_sentence" not in rubric:
         punctuated = any(ln["text"].rstrip().endswith((".", "!", "?")) for ln in cand.lines)
@@ -666,11 +694,16 @@ def extra_candidates(words: list[Word], cands: list[Candidate], judgements: dict
     for cid, j in judgements.items():
         if cid in known or not isinstance(j, dict):
             continue
-        if "start" not in j or "end" not in j:
-            raise EditError(f"{cid} is not a candidate; to add a moment give its start and end")
-        a, b = float(j["start"]), float(j["end"])
+        if j.get("spans"):
+            a, b = min(float(x[0]) for x in j["spans"]), max(float(x[1]) for x in j["spans"])
+            ws = [w for w in words if any(float(x[0]) <= w.start < float(x[1]) for x in j["spans"])]
+        elif "start" in j and "end" in j:
+            a, b = float(j["start"]), float(j["end"])
+            ws = [w for w in words if a <= w.start < b]
+        else:
+            raise EditError(f"{cid} is not a candidate; to add a moment give its start and end, or spans")
         lines = [{"start": round(s.start, 3), "end": round(s.end, 3), "text": s.text}
-                 for s in spoken_lines([w for w in words if a <= w.start < b])]
+                 for s in spoken_lines(ws)]
         if not lines:
             raise EditError(f"{cid}: nothing is said between {a:g}s and {b:g}s")
         out.append(Candidate(cid, a, b, 0.0, ["added by the judge"], lines))
@@ -679,6 +712,8 @@ def extra_candidates(words: list[Word], cands: list[Candidate], judgements: dict
 
 def hook_type(text: str) -> dict | None:
     """The hook type a line reads as, with the most viewed researched example of that type."""
+    if not re.search(r"[.?!]", text) or _first_token(Sentence(text, 0, 0, 0)) in LEANS_BACK:
+        return None          # a fragment (no punctuation) or a line leaning back is not a hook to type
     kinds = classify_hook(text)
     if not kinds:
         return None
@@ -703,8 +738,17 @@ def judging_brief(cands: list[Candidate]) -> str:
                                                 if k in ("needs_context", "undelivered", "mid_sentence")),
              ("Cut choices: cold_open [start, end] (source seconds of the strongest line to open on, 12 s or less, "
               "or leave out); start / end (move the edges, source seconds); hook_text (on-screen hook, 8 words or less); "
-              "title; skip (a reason, to leave the clip out). A moment the finder missed can be added under a new id "
+              "title; spans [[start, end], ...] (story beats from anywhere, played in order); layout crop or clipper; "
+              "skip (a reason, to leave the clip out). A moment the finder missed can be added under a new id "
               "with its start and end."), ""]
+    lines.insert(-1, "What clip channels that grew on one creator's long videos do (studied Nov 2026, TOGI fan pages "
+                     "at 50K to 90K subscribers, hits of 1M to 9M views): (1) the whole video in under a minute, "
+                     "result first: use spans to take the premise, the stakes, two or three beats and the result from "
+                     "anywhere in the recording; (2) the single strangest bit, with a headline that says the premise "
+                     "plainly (\"giving roids to bugs\"); (3) a money or drama nugget titled as name + what happened + "
+                     "the number. Weird beats informative for reach: do not skip the oddest moment as banter. Titles "
+                     "with a specific stake beat vague meme captions. Their layout is clipper: the landscape picture "
+                     "between black bands with the headline on top.")
     lines.insert(-1, "From his own 2026 Instagram results (hypotheses, not rules): shares mark the hits; useful "
                      "\"here is how\" clips earn follows, sendable jokes earn reach; 11 to 15 s reels hit most often.")
     for c in cands:

@@ -22,7 +22,11 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "A white pop over the cut. Its middle lands on the cut."
+  "about": "A white pop over the cut. Its middle lands on the cut.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "tr-flash-long",
@@ -41,7 +45,11 @@
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "A slower bloom of white. Time passing. Its middle lands on the cut."
+  "about": "A slower bloom of white. Time passing. Its middle lands on the cut.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "tr-dip",
@@ -65,7 +73,10 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "Fade down to black and back up. Its middle lands on the cut."
+  "about": "Fade down to black and back up. Its middle lands on the cut.",
+  "looks": [
+   "cinematic"
+  ]
  },
  {
   "id": "tr-swipe",
@@ -90,7 +101,10 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "A solid band slides across, covering the cut. Its middle lands on the cut."
+  "about": "A solid band slides across, covering the cut. Its middle lands on the cut.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "tr-swipe-yellow-up",
@@ -115,7 +129,10 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "A yellow panel wipes up through the frame. Its middle lands on the cut."
+  "about": "A yellow panel wipes up through the frame. Its middle lands on the cut.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "tr-swipe-double",
@@ -160,7 +177,10 @@
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "The picture closes to a dot and opens on the next shot. Cartoon ending feel. Its middle lands on the cut."
+  "about": "The picture closes to a dot and opens on the next shot. Cartoon ending feel. Its middle lands on the cut.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "tr-iris-out",
@@ -209,7 +229,11 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "Top and bottom close like a camera shutter. Its middle lands on the cut."
+  "about": "Top and bottom close like a camera shutter. Its middle lands on the cut.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ]
  },
  {
   "id": "tr-split",
@@ -233,7 +257,10 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "Left and right panels close and open like doors. Its middle lands on the cut."
+  "about": "Left and right panels close and open like doors. Its middle lands on the cut.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "tr-blinds",
@@ -337,7 +364,10 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "RGB bars tear across the cut. Its middle lands on the cut."
+  "about": "RGB bars tear across the cut. Its middle lands on the cut.",
+  "looks": [
+   "neon-night"
+  ]
  },
  {
   "id": "tr-light-leak",
@@ -356,7 +386,10 @@
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "A warm leak of light drifts over the cut. Vlog and cinematic. Its middle lands on the cut."
+  "about": "A warm leak of light drifts over the cut. Vlog and cinematic. Its middle lands on the cut.",
+  "looks": [
+   "cinematic"
+  ]
  },
  {
   "id": "tr-burn",
@@ -375,7 +408,10 @@
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "Hot orange flare blooms over the cut. Its middle lands on the cut."
+  "about": "Hot orange flare blooms over the cut. Its middle lands on the cut.",
+  "looks": [
+   "cinematic"
+  ]
  },
  {
   "id": "tr-radial",
@@ -423,5 +459,103 @@
   ],
   "cut_at": 0.5,
   "about": "A big word fills the frame at the cut. Its middle lands on the cut."
+ },
+ {
+  "id": "tr-cine-dip",
+  "kind": "transition",
+  "name": "Slow dip to black",
+  "template": "wipe",
+  "params": {
+   "kind": "dip",
+   "duration": 0.9,
+   "color": "#000000"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "stakes",
+   "setup",
+   "emotion"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Nearly a second down to black and back, like a film's scene break, before the attempt or a new chapter. No sound."
+ },
+ {
+  "id": "tr-cine-leak",
+  "kind": "transition",
+  "name": "Warm light leak into the result",
+  "template": "wipe",
+  "params": {
+   "kind": "light_leak",
+   "duration": 0.8
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "payoff",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A warm glow washes over the cut from the lift to the reaction. Cinematic edits only; place with --hit."
+ },
+ {
+  "id": "tr-teach-swipe",
+  "kind": "transition",
+  "name": "Soft blue swipe between cues",
+  "template": "wipe",
+  "params": {
+   "kind": "swipe",
+   "duration": 0.4,
+   "color": "#7fb3ff",
+   "direction": "left"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A quick band in the look's accent between two teaching points. Set color to the video's accent (arsenal-tint)."
+ },
+ {
+  "id": "tr-neon-glitch",
+  "kind": "transition",
+  "name": "Glitch into the attempt",
+  "template": "wipe",
+  "params": {
+   "kind": "glitch",
+   "duration": 0.35
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "stakes",
+   "escalation"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.17
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "RGB blocks tear the frame for a third of a second on the cut to the attempt. Night and neon edits; once per reel."
  }
 ]

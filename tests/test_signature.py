@@ -218,3 +218,10 @@ def test_blaze_keeps_the_subject_and_lights_bright_while_the_room_falls(tmp_path
     assert face(out) > 0.9 * face(plain)
     assert out[25:35, 20:50].mean() > 0.85  # the light stays a light
     assert out[520:, :40].mean() < 0.85 * plain[520:, :40].mean()  # the room around him falls
+
+
+def test_default_look_is_neon():
+    # Michael, 28 Nov 2026: "I like the calm neon as the default"
+    assert signature.DEFAULT == "neon"
+    assert signature.get().name == "neon"
+    assert signature.get(None).grade == "neon"
