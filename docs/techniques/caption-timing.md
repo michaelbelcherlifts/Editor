@@ -33,6 +33,40 @@ more often than chance (30% against 39%). A cleaner measurement needs a Short
 with a plain, dark background behind the captions, or reading the frames by
 eye around each word.
 
+## Measured again (round 24, 29 Nov 2026): still inconclusive
+
+`data/technique-research/capword.js` adds two fixes to `capsync.js`:
+
+- It keeps only text pixels that held still for 2 frames, the same filter
+  `texthold.js` uses. Moving surf and shirt prints drop out.
+- It finds syllable onsets from rises in loudness, not from spectral flux.
+
+On a synthetic test, it found 7 of 8 caption changes to within 0.01 s. It read
+a 0.10 s lead as 0.12 s.
+
+Two Shorts were measured on real footage:
+
+| Short | changes seen | within 2 frames of an onset | chance | median offset |
+|---|---|---|---|---|
+| MekLuvin, "Testing if gymbros lie" (`B_UIeWKgmsk`, 24 s) | 18 | 50% | 38% | caption 57 ms before the sound |
+| Good Good, Grant Horvat reacts (`_ZfLcTvSDV8`, 36 s) | 5 | 40% | 46% | too few |
+
+The detector sees only white captions. The study counted about 5 caption
+changes a second on MekLuvin's Short, but this found 0.7 a second, so most of
+his captions are coloured or boxed. Good Good's captions were missed almost
+entirely.
+
+The MekLuvin result leans the same way as the standard: show the caption on
+the word, or a frame or two before it. With 18 changes and a margin over
+chance this small, it is not proof.
+
+The editor still shows a caption from its first word's start. That stays
+unchanged.
+
+The next step needs a colour-agnostic caption finder: a stable, high-contrast
+band, whatever its colour. Reading the frames by eye around 20 words would also
+settle it.
+
 ## What the editor does
 
 - `house_captions` shows each group from its first word's start (as the

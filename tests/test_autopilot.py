@@ -290,3 +290,24 @@ def test_a_long_shot_under_graphics_or_captions_is_not_flagged():
     half = edit.add_overlay(Overlay("captions 1", "/v/c.mov", 0, 300))   # captions for the first 10 s only
     found = [s for s in review.compare(review.profile_of_edit(half), target) if s.kind == "long_shot"]
     assert found and "10.0s" in found[0].text
+
+
+def test_autopilot_reads_the_intent_and_has_no_default_look(project):
+    from stylebrain import recipes, signature
+    from stylebrain.store import Store
+    calls = []
+
+    def render(template, params, out, fps, width, height, label):
+        calls.append(template)
+        return FakeRender(str(project / f"{label}.mov"))
+
+    r = autopilot.run("lens", str(project / "raw.mov"), build=False, render=render, intent="follows")
+    text = r.text()
+    assert calls and "place captions" in text                   # a follows video has captions on unless told otherwise
+    assert "intent follows:" in text and "a follows video runs 21 to 45s" in text
+    assert "no look chosen" in text and "house default" not in text
+    assert recipes.meta(Store("lens"))["intent"] == "follows"
+    with pytest.raises(EditError, match="no intent named"):
+        autopilot.run("bad-lens", str(project / "raw.mov"), build=False, render=render, intent="fame")
+    assert all(signature.rejected(n) for n in ("blaze", "iron-gold", "night-ops", "chalk-steel"))
+    assert not signature.rejected("neon") and not signature.rejected("film")

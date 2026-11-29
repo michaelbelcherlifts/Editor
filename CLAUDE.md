@@ -118,7 +118,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; 66% right on unseen channels (double biceps and abs and thigh reliable, vacuum and relaxed side not); trust only `sure` poses
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
 - `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
-- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes and the ghost pose stack (`ghost-stack`)
+- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes, the ghost pose stack (`ghost-stack`) and the rolling-shutter wobble on a hit (`rolling-shutter`)
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
 - `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
@@ -126,6 +126,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/knowledge.py`: the knowledge base (`library/knowledge/directives.json`): his rules as data, the brief for a job (`know`), the word check (`know-check`), the proof that code holds each rule (`know-verify`), and `know-add`
 - `src/stylebrain/intent.py`: intent lenses and tiers (`library/knowledge/intents.json`): the rubric score re-read for reach, follows, consistency, coaching or community, a tier S to D, results weighed by intent, and his verdicts (`intents`, `score --intent`, `verdict`)
 - `src/stylebrain/record.py`: the video record (`library/records/`, not committed): one row per video joining its recipe, intent, measured features, cached judgements, score and tier, his verdict, posts and results at 24h, 72h and 7d (`record-add RECIPE`, `record-post`, `record-result`, `records`, `learn --records`). After every export run `record-add`; when he posts, `record-post`; `records --due` lists the readings owed
+- `src/stylebrain/clipindex.py`: the footage index (`library/footage-index.json`, not committed): one row per clip (length, frame, talking, lift, reps, tags, which videos used it). Before picking footage run `footage-find` (`--lift --min-reps --speech --unused --vertical`); after a pull run `footage-index --shoot NAME`. `look-next` (in `record.py`) names the look for the next video so the last three differ; `plan-intents WEEK` shows a week's posts by intent
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
 ## Development

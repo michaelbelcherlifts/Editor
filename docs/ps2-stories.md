@@ -76,6 +76,32 @@ street), someone reacting in every frame, the teacher in camouflage, and an upbe
 arpeggios, a hook, drums; nothing to license) that dips under every spoken line; `{"file": "song.wav", "start": 12}`
 uses a real song instead.
 
+## unemployed_corp composition (Michael's pick, 29 Nov)
+
+@unemployed_corp (62K, PS2-look AI shorts: 6.1M, 4M, 3M views) is the model for layout and pacing.
+Michael on v5: "so many glitches and stutters ... the pacing is off". Measured from their top reels:
+- The picture fills the whole 9:16 frame: no letterbox, no headline bar, no text box (`layout: "full"`).
+- Hook: small lowercase pixel text ("pov: your nephew at career day") about 13% down for about 4 s (`hook`, `hookUntil`).
+- Subtitles: small ALL-CAPS pixel letters, 1 to 3 words at a time, about 64% down, white with a black
+  outline; the other speaker in yellow or orange (`subColor`).
+- A new shot every 2.5 to 3 s (career day: cuts at 2.4, 3.8, 5.2, 9.4, 12.1, 16.4, 20.4, 23.2 s); the camera
+  barely moves inside a shot; characters talk straight to it. Straight cuts, no flash frames.
+- Deadpan dialogue with a twist at the end, then the merch card (ours: the real footage).
+- Stutter cause in v5: corner snapping on a coarse grid (a quarter of the console resolution) made the
+  whole picture lurch every few frames. `wobble` 1 now snaps to the console's own pixel grid.
+
+### Their sound (5 reels downloaded and measured on the Mac, 29 Nov)
+
+- Lines are short back-and-forth replies: 0.4 to 2.3 s, 1 to 8 words, about 3.5 words a second, about 1 s
+  of silence between lines (0.4 to 1.4 s), then a long 2.4 to 4.9 s pause right before the payoff line.
+- Voices are acted: pitch moves about 6 semitones per line (1 to 28); questions swing wide, deadpan answers stay flat.
+- No music under the dialogue in any of the 5. Only room sound 7 to 15 dB under the voices, a different room
+  on every cut. Music arrives only after the payoff: a bass-heavy song (~144 bpm) at voice level or louder.
+- No whooshes and no pops on text: just ambience changing on cuts and real scene sounds (doors, footsteps,
+  an "Ow!"), within 0.15 s of a cut.
+- So for our stories: no music bed under the talking (leave `music` off), room tone per shot, and the song
+  starts at the payoff and runs into the real footage.
+
 ## Voices
 
 `stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.

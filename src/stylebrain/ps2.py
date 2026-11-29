@@ -18,6 +18,9 @@ A scene is JSON (see `library/ps2/*.json`):
   `show`, `path`, `spin`); `sets` names ready-made rooms from SETS
 - `shots`: camera cuts (`t`, `from`, `to`, `look`, `look2`, `fov`, `shake`, `flash`)
 - `lines`: subtitles typed on like a game text box (`t`, `dur`, `who`, `text`)
+- `layout`: "full" fills the 9:16 frame like unemployed_corp (no headline bar, no text box): a small
+  lowercase pixel `hook` 13% down until `hookUntil` (4 s), and subtitles 1 to 3 words at a time 64% down,
+  white for the narrator and a colour per other speaker (`subColor` on a cast member)
 - `captions`: "box" (default, a game text box under the picture) or "words" (big white words one at a
   time in the middle of the picture, as the PS2 reels on Instagram do)
 - `pops`: big words (`t`, `dur`, `text`, `color`); `headline` and `headlineUntil`
@@ -52,6 +55,7 @@ EXPRESSIONS = ("neutral", "happy", "shock", "angry", "sad", "smug")
 W, H = 1080, 1920
 PIC_W, PIC_H = 1080, 810
 PIC_TOP = 470
+SUB_Y = 0.64          # full layout: subtitles 64% down, where unemployed_corp puts them
 
 
 def _box(at, size, color, **kw):
@@ -263,10 +267,23 @@ def scene_html(scene: dict) -> str:
     s["cast"] = full_cast(scene)
     head = s.get("headline", "")
     accent = s.get("accent", "#ffe14a")
+    full = s.get("layout") == "full"
+    if full:      # unemployed_corp: the picture fills the 9:16 frame, no bars, no text box
+        s.setdefault("internal", [270, 480])
+        if s["internal"][0] > s["internal"][1]:
+            s["internal"] = [270, 480]
+        s["captions"] = "subs"
+    top, pw, ph = (0, W, H) if full else (PIC_TOP, PIC_W, PIC_H)
+    extra = f"""
+#hook{{position:absolute;left:90px;right:90px;top:{int(H * 0.13)}px;text-align:center;font:30px/1.5 'Press Start 2P',monospace;
+  color:#fff;-webkit-text-stroke:7px #000;paint-order:stroke fill;opacity:0}}
+#subs{{position:absolute;left:60px;right:60px;top:{int(H * SUB_Y)}px;text-align:center;font:30px/1.45 'Press Start 2P',monospace;
+  text-transform:uppercase;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}}
+#head,#sub{{display:none}}""" if full else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 {font_faces('pressstart', 'anton')}
 html,body{{margin:0;width:{W}px;height:{H}px;background:#000;overflow:hidden}}
-#gl{{position:absolute;left:0;top:{PIC_TOP}px;width:{PIC_W}px;height:{PIC_H}px;image-rendering:pixelated}}
+#gl{{position:absolute;left:0;top:{top}px;width:{pw}px;height:{ph}px;image-rendering:pixelated}}
 #head{{position:absolute;left:70px;right:70px;bottom:{H - PIC_TOP + 36}px;
   text-align:center;font:64px/1.08 Anton,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:1px;
   text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.8)}}
@@ -279,9 +296,11 @@ html,body{{margin:0;width:{W}px;height:{H}px;background:#000;overflow:hidden}}
 #word{{position:absolute;left:0;right:0;top:{PIC_TOP + int(PIC_H * 0.62)}px;text-align:center;font:84px/1 Anton,sans-serif;
   color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 6px 0 #000;opacity:0}}
 #pop{{position:absolute;left:50%;top:{PIC_TOP + 150}px;font:110px/1 Anton,sans-serif;letter-spacing:2px;
-  -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 8px 0 #000;white-space:nowrap}}
+  -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 8px 0 #000;white-space:nowrap}}{extra}
 </style></head><body>
-<canvas id="gl" width="{PIC_W}" height="{PIC_H}"></canvas>
+<canvas id="gl" width="{pw}" height="{ph}"></canvas>
+<div id="hook">{s.get("hook", "")}</div>
+<div id="subs"></div>
 <div id="head">{head}</div>
 <div id="word"></div>
 <div id="sub"><span id="who"></span><span id="txt"></span></div>

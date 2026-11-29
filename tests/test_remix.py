@@ -77,13 +77,20 @@ def test_the_pick_keeps_the_best_bundle_and_its_single_changes():
     assert picked[0] == "b2" and "b2-hook" in picked and "b2-open" in picked and len(picked) == 4
 
 
-def test_a_cutaway_is_a_whole_rep_from_another_shoot_over_talk_not_a_lift():
+def test_a_cutaway_is_a_whole_rep_from_another_shoot_over_talk_not_a_lift(tmp_path):
+    import json
+    from stylebrain import reps as rp
     from stylebrain.clipindex import whole_reps
-    rows = [{"file": "C0040.MP4", "duration": 60.0, "lift": "bench", "sure": True,
-             "reps": [{"start": 10.0, "end": 11.5}, {"start": 20.0, "end": 26.0}]},
-            {"file": "C0042.MP4", "duration": 40.0, "lift": "squat", "sure": True, "reps": [{"start": 5.0, "end": 6.5}]},
-            {"file": "C0099.MP4", "duration": 30.0, "lift": "bench", "sure": False, "reps": [{"start": 2.0, "end": 3.0}]}]
-    pool = whole_reps(rows, "bench")
+    clips = {"C0040.MP4": ("bench", False, [(10.0, 11.5), (20.0, 26.0)]), "C0042.MP4": ("squat", False, [(5.0, 6.5)]),
+             "C0099.MP4": ("bench", True, [(2.0, 3.0)])}
+    rows = {"clips": {}}
+    for name, (lift, unsure, rs) in clips.items():
+        p = rp.path_for(name, tmp_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"video": name, "unsure": unsure, "reps": [{"start": a, "end": b} for a, b in rs]}))
+        rows["clips"][name] = {"path": name, "name": name, "seconds": 60.0, "lift": lift,
+                               "reps": {"count": len(rs), "unsure": unsure, "lift": lift}}
+    pool = whole_reps(rows, "bench", base=tmp_path)
     assert pool == [{"file": "C0040.MP4", "from": 9.8, "to": 11.7, "lift": "bench"}]   # the 6 s grind is too long
     m = _map()
     m["lines"][3]["text"] = "Bench 3 sets of 5 every Monday."

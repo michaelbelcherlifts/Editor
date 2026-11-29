@@ -404,6 +404,90 @@ def shutter(src: str, out: str, fps: float = 24.0, angle: float = 180.0, smooth:
     return out
 
 
+def jello_frame(frame, amount: float, phase: float = 0.0, waves: float = 1.5, rgb: float = 0.0):
+    """One frame of the rolling-shutter wobble: each row slides sideways along a sine down the frame (the
+    "jello" a phone's rolling shutter makes on a hit), `amount` as a share of the width; `phase` moves the
+    wave down the frame over time. `rgb` pulls the red and blue apart along the same wave (0 to 1)."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    y = np.arange(h, dtype=np.float32)
+    shift = amount * w * np.sin(2 * np.pi * (y / h * waves - phase)).astype(np.float32)
+    xs = np.arange(w, dtype=np.float32)
+    mx = (xs[None, :] - shift[:, None]).astype(np.float32)
+    my = np.repeat(y[:, None], w, axis=1)
+    out = cv2.remap(frame, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    if rgb > 0:
+        d = (shift * rgb * 0.5)[:, None]
+        out[..., 0] = cv2.remap(frame[..., 0], mx - d, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        out[..., 2] = cv2.remap(frame[..., 2], mx + d, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return out
+
+
+def rolling_shutter(src: str, out: str, hits: list | None = None, start: float = 0.0, end: float | None = None,
+                    amount: float = 0.04, decay: float = 0.4, waves: float = 1.5, speed: float = 3.0,
+                    rgb: float = 0.3, max_width: int = 1080) -> str:
+    """The rolling-shutter wobble (burner report 29 Nov s2, art3.studi0's Resolve tutorial): the picture
+    bends sideways in a wave that runs down the frame, like a phone's shutter on a heavy hit. On each time in
+    `hits` (a plate slam, a beat drop) it kicks in at `amount` (share of the width) and dies away over
+    `decay` seconds; with no hits it wobbles steadily from `start` to `end`. `rgb` splits red and blue along
+    the wave. Frames outside the effect are passed through untouched."""
+    import subprocess
+
+    import numpy as np
+    if not 0.005 <= amount <= 0.15 or not 0.1 <= decay <= 2 or not 0.5 <= waves <= 6 or not 0 <= rgb <= 1:
+        raise EditError("rolling shutter needs amount 0.005 to 0.15, decay 0.1 to 2 s, waves 0.5 to 6, rgb 0 to 1")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("the rolling shutter needs end after start")
+    hits = sorted(float(t) for t in (hits or []))
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+
+    def level(t: float) -> float:
+        if hits:
+            past = [t - b for b in hits if 0 <= t - b < decay]
+            return max((1 - d / decay) ** 2 for d in past) if past else 0.0
+        return 1.0 if start <= t <= stop else 0.0
+
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            a = level(t)
+            if a <= 0:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3).copy()
+            enc.stdin.write(jello_frame(f, amount * a, t * speed, waves, rgb * a).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the rolling-shutter clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

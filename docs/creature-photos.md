@@ -216,3 +216,49 @@ and then just scale them up from there."
     - `vector`: the creature's vector drawing (the `dream` SVG), drawn at 2000 pixels tall and only ever
       scaled down, every line kept.
     `pixel` (our own pixelation of the art) stays only for creatures with neither.
+
+## The sprite finish and the composition check (round 10)
+
+Michael on round 10 (sprite and vector finishes side by side): "Sprite 1 is the best, it is the closest to what
+we want except its eyes are looking at the camera, build something to track composition like a script, the
+others you made them non pixelated so no good".
+
+36. **The sprite finish is the house finish.** `summon-pose` uses `--finish sprite` by default; vector drawings
+    are not pixel art and are out. Every handheld era drew each creature again (`bw`, `pt`, `hgss`, `dp`, `gba`,
+    `frlg`, `rs`, `crystal`, `front`), often looking another way, so all of them are tried.
+37. **Its eyes go where its part says.** A creature that faces him, or does what he does beside him, looks at
+    him, never at the camera; one that mirrors his pose (the flexing Machamps) may look at the camera with him.
+    Which way a sprite looks is a table, `data/creature-photos/sprite-gaze.json` (pixels can't tell a profile
+    from a front-on face reliably), filled in from `stylebrain summon-sprites NAME`. The sprite is mirrored so
+    its eyes point at him.
+38. **Every take runs the composition check** (`src/stylebrain/composition.py`): whole in frame (feet only
+    cut when his are), head in frame, clear of him (at most 6% of it behind him), on his floor, partner size
+    0.55 to 1.2 of his height, looks right, faces him, together (at most 12% of the width between them). The
+    results are saved beside the picture as `<take>.json` and printed; a take that fails any check ranks
+    below every take that passes, and when all fail the room is carried on beside him and the creature is
+    tried again a size smaller. A sprite whose gaze isn't in the table is reported as unchecked.
+
+## Not too big (round 11)
+
+Michael on round 11: "These are getting better. But some of the pokemon are huge!"
+
+39. **Its real height, never bigger than him, and never bulkier than him.** A partner is sized at its real
+    height against his 1.8 m (no longer raised to at least 0.75 of him), capped at his height. The composition
+    check adds `not_huge`: its body's area in the picture is at most 1.2 of his whole body's (the flexing Machamp
+    he approved sits near 1.15; a real-size Lickilicky near 2). A take that is too big steps down a size or
+    stands a step back (partners may now stand up to 0.17 of the floor depth behind him, where a little of
+    them may pass behind him), and the partner size floor in the check is 0.55 of his height.
+40. **A failing take gets a second try with more room.** With `--room auto`, any creature whose best take
+    fails a check is tried again with the wall carried on beside him (half the width, or to square for a
+    tall photo), and keeps whichever take passes more checks (the wider one is saved as `*.room.jpg`).
+
+## It never touches him (round 12)
+
+Michael on round 12 (Lickitung a step behind him, its tongue at his stomach): "Oh my goodness, why does it look
+like it's licking me? That's crazy. The size is better, tho..."
+
+41. **A clear gap between its outline and his.** A posing partner is never placed where any of it comes within
+    2.5% of the picture's width of him (`summon.plan`), and the composition check adds `no_touch` (at least 2%
+    of the width between the two outlines). A tongue, hand or tail that reaches him reads as licking or
+    grabbing him. When nothing fits clear of him, the room is carried on beside him, half the width again (or
+    to square), then a whole width again.

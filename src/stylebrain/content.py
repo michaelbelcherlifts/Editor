@@ -91,7 +91,7 @@ DEFAULT_SETTINGS = {
 # A bet: what each post tests, stated before it is posted, so results can be scored
 # the way a trade is (Michael's "day trading" framing). Tags are set by rule or
 # before seeing numbers, never after.
-BET_FIELDS = ("hook_type", "topic", "pace", "goal", "bet")
+BET_FIELDS = ("hook_type", "topic", "pace", "goal", "bet", "intent")
 GOALS = {"reach": "travel: sends and reach", "follows": "convert: follows and saves"}
 PACES = {"fast": "11 to 15 s, a change every 1 to 2 s", "steady": "21 s or more, taught or told"}
 DEFAULT_SETTINGS["hit_reach"] = 31700          # top fifth of his 2026 reels by reach
@@ -296,12 +296,48 @@ class Plan:
             raise EditError(f"unknown field(s) {', '.join(sorted(extra))}")
         if bet.get("goal") is not None and bet["goal"] not in GOALS:
             raise EditError(f"unknown goal {bet['goal']!r} (goals: {', '.join(GOALS)})")
+        if bet.get("intent") is not None:
+            from . import intent as lenses
+            if bet["intent"] not in lenses.names():
+                raise EditError(f"unknown intent {bet['intent']!r} (intents: {', '.join(lenses.names())})")
         if bet.get("pace") is not None and bet["pace"] not in PACES:
             raise EditError(f"unknown pace {bet['pace']!r} (paces: {', '.join(PACES)})")
         if bet.get("hook_type") is not None:
             from .story import HOOK_TYPES
             if bet["hook_type"] not in HOOK_TYPES:
                 raise EditError(f"unknown hook type {bet['hook_type']!r} (types: {', '.join(HOOK_TYPES)})")
+
+    def intent_of(self, idea: dict, cta: str | None = None) -> tuple[str, bool]:
+        """The lens a post is made for, and whether it was set by hand. When it was not, it is read
+        from what is known: a coaching ask is a coaching video, a goal of reach or follows is that lens,
+        anything else is the default lens."""
+        from . import intent as lenses
+        if idea.get("intent"):
+            return idea["intent"], True
+        if (cta or idea.get("cta")) == "coaching":
+            return "coaching", False
+        if idea.get("goal") in lenses.names():
+            return idea["goal"], False
+        return lenses.DEFAULT, False
+
+    def intent_mix(self, monday: str | dt.date) -> dict:
+        """How a week's posts split by intent, and which posts had theirs read from other tags."""
+        from . import intent as lenses
+        monday = monday_of(parse_date(monday))
+        rows = self.rows(monday, 7)
+        mix = {name: 0 for name in lenses.names()}
+        for r in rows:
+            mix[r["intent"]] += 1
+        notes = []
+        unset = [r["post"] for r in rows if not r["intent_set"]]
+        if unset:
+            notes.append(f"{len(unset)} of {len(rows)} posts have no intent set (read from their goal or ask): "
+                         + ", ".join(unset) + ". Set one with `idea-set ID --set intent=NAME`.")
+        if rows and len({r["intent"] for r in rows}) == 1:
+            notes.append(f"every post this week is a {rows[0]['intent']} video")
+        return {"week": monday.isoformat(), "posts": len(rows), "mix": mix, "notes": notes,
+                "rows": [{"post": r["post"], "date": r["date"], "title": r["title"], "intent": r["intent"],
+                          "set": r["intent_set"]} for r in rows]}
 
     def bet_line(self, idea: dict) -> str:
         """The stated expectation for an idea, from its tags."""
@@ -665,6 +701,7 @@ class Plan:
                             "draft": i["draft"], "series": f"{series} #{i['episode']}" if series else None,
                             "location": i["location"], "hook_type": i.get("hook_type"),
                             "topic": i.get("topic"), "pace": i.get("pace"), "goal": i.get("goal"),
+                            "intent": self.intent_of(i, p["cta"])[0], "intent_set": bool(i.get("intent")),
                             "bet": self.bet_line(i)})
         return out
 
@@ -744,6 +781,19 @@ def _interleave(picked: dict[str, list[dict]]) -> list[dict]:
 
 
 # ----- text and HTML
+
+def format_intent_mix(m: dict) -> str:
+    from . import intent as lenses
+    if not m["posts"]:
+        return f"nothing planned for the week of {m['week']}"
+    lines = [f"Week of {m['week']}: {m['posts']} posts by intent"]
+    for name, n in m["mix"].items():
+        L = lenses.get(name)
+        secs = L["edit"].get("seconds", ["?", "?"])
+        lines.append(f"  {name:<12}{n:>3}  cut {secs[0]} to {secs[1]} s, ask: {L['edit'].get('cta', 'none')}, "
+                     f"post from tier {L['post_from']}" if n else f"  {name:<12}{n:>3}")
+    lines += [f"  {r['date'][5:]} {r['post']:<5}{r['intent']:<12}{'' if r['set'] else '(read) '}{r['title']}" for r in m["rows"]]
+    return "\n".join(lines + m["notes"])
 
 def format_rows(rows: list[dict]) -> str:
     if not rows:

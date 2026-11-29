@@ -807,5 +807,35 @@
    "cinematic"
   ],
   "about": "The HUD tracker edit (damnn_.danny, 'This took forever..', burner report 29 Nov): green corner-bracket boxes pinned to body points with readouts, dotted lines between them, a grey zoom panel on the grip, and the picture glitching on the beat. For a lift: hands and head, panel on the grip ('this edit took longer than my meet prep'). Points come from body tracking, so hands hidden behind his head or a crowded frame track badly; check the preview. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-rolling-shutter",
+  "kind": "cut",
+  "name": "Rolling-shutter wobble on the hit",
+  "how": [
+   "stylebrain rolling-shutter CLIP --out OUT --hits {impact times}",
+   "--start A --end B for a steady wobble; --rgb 0 for no colour split"
+  ],
+  "beats": [
+   "lift",
+   "escalation",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [
+   "art3.studi0"
+  ],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "meme",
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Burner report 29 Nov s2 (art3.studi0, Resolve tutorial, 3.5K likes): the picture bends sideways in a wave down the frame, like a phone's rolling shutter on a heavy hit, then settles. Put the kick on a plate slam, a bar hitting the pins or the beat drop, with an impact sound on the same frame. Keep it to one or two hits a video. It changes the look of his clip, so offer it."
  }
 ]

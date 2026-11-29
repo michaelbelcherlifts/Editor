@@ -590,12 +590,6 @@ def _rep_problems(edit: EditList) -> list[str]:
     return problems
 
 
-def cmd_clip_index(args) -> None:
-    from . import clipindex
-    rows = clipindex.index(args.folder, args.out, args.only)
-    print(f"{len(rows)} clips in {args.out}; {len(clipindex.whole_reps(rows))} whole reps the engine can use")
-
-
 def cmd_remix(args) -> None:
     from . import remix
     songs = sorted(str(p) for p in Path(args.songs).glob("*.mp3")) if args.songs else []
@@ -1043,6 +1037,14 @@ def cmd_shutter(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_rolling_shutter(args) -> None:
+    from .bake import rolling_shutter
+    hits = [_secs(x) for x in args.hits.split(",")] if args.hits else None
+    out = rolling_shutter(args.clip, args.out, hits, _secs(args.start), _secs(args.end) if args.end else None,
+                          args.amount, args.decay, args.waves, rgb=args.rgb)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair each hit with an impact sound)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -1134,10 +1136,21 @@ def cmd_summon_pose(args) -> None:
         print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
               f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
               f"{r['look'] or 'no'} look." + (f" {r['room']}." if r.get("room") else ""))
+        if r.get("composition"):
+            from .composition import line
+            print(f"  {line(r['composition'])}")
     if len(rs) > 1:
         from .social import contact
         print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
     print("Personal posts only: characters are other people's art.")
+
+
+def cmd_summon_sprites(args) -> None:
+    from .composition import gaze_table, sprite_sheet
+    out, names = sprite_sheet(args.name, args.out)
+    known = gaze_table().get(args.name, {})
+    print(f"wrote {out}: {', '.join(f'{n} ({known[n]})' if n in known else n for n in names)}")
+    print("Label where each one looks (camera, left, right, away) in data/creature-photos/sprite-gaze.json.")
 
 
 def cmd_summon(args) -> None:
@@ -1411,6 +1424,9 @@ def cmd_signature_use(args) -> None:
         _save(store, edit, edit.set_signature({}, ""), "remove the signature look")
         return
     sig = signature.get(args.name)
+    if signature.rejected(sig.name) and not args.anyway:
+        raise EditError(f"he rejected the look {sig.name!r} (28 Nov 2026: oversaturated, not aesthetic); his default is "
+                        f"{signature.DEFAULT!r}. Pass --anyway only if he asks for it by name")
     out = store.dir / "looks" / sig.name
     looks, found = signature.sign_edit(edit, sig.name, out)
     _save(store, edit, edit.set_signature(looks, sig.name if not args.no_finish else ""),
@@ -1576,7 +1592,8 @@ def cmd_auto(args) -> None:
     from . import autopilot
     result = autopilot.run(args.name, args.source, args.transcript, args.style, args.look,
                            True if args.captions else None, False if args.keep_retakes else None,
-                           not args.no_build, args.width, args.height, preset=args.preset, font=args.font)
+                           not args.no_build, args.width, args.height, preset=args.preset, font=args.font,
+                           intent=args.intent)
     print(result.text(Store(args.name).load().fps))
 
 
@@ -2234,7 +2251,8 @@ def cmd_idea_add(args) -> None:
                       cta=args.cta, source=args.source, location=args.location,
                       shots=[s.strip() for s in (args.shots or "").split(";") if s.strip()],
                       note=args.note, score=args.score, draft=args.draft, hold=args.hold,
-                      hook_type=args.hook_type, topic=args.topic, pace=args.pace, goal=args.goal, bet=args.bet)
+                      hook_type=args.hook_type, topic=args.topic, pace=args.pace, goal=args.goal, bet=args.bet,
+                      intent=args.intent)
     plan.save()
     ep = f", episode {i['episode']} of {i['series']}" if i["series"] else ""
     print(f"{i['id']}: {i['title']} ({i['format']}, {i['pillar']}{ep})")
@@ -2530,6 +2548,12 @@ def cmd_ledger_posted(args) -> None:
     code = ledger.posted(led, args.recipe, args.link, when=args.when, kind="trial" if args.trial else None)
     ledger.save(led)
     print(f"{args.recipe} is post {code}; its results arrive with `stylebrain ledger-import EXPORT.csv`")
+    from . import record
+    if record.path(args.recipe).exists() and "/" in args.link:      # the link is typed once: the video record gets it too
+        rec = record.load(args.recipe)
+        record.add_post(rec, args.link, trial=args.trial, posted=args.when)
+        record.save(rec)
+        print(f"and noted in the video record {args.recipe}")
 
 
 def cmd_ledger_formulas(args) -> None:
@@ -2996,6 +3020,57 @@ def cmd_footage_clips(args) -> None:
         print(p)
 
 
+def cmd_footage_index(args) -> None:
+    from . import clipindex, footage
+    clips = [Path(c) for c in args.clips]
+    if args.shoot:
+        clips += [c for c in footage.clips(args.shoot) if c.suffix.lower() in footage.VIDEO]
+    if not clips:
+        index = clipindex.load()
+        changed = clipindex.mark_used(index)
+        clipindex.save(index)
+        print(clipindex.format_gaps(clipindex.gaps(index)) + (f"\n{changed} clips had their use updated from the video records." if changed else ""))
+        return
+    rows = clipindex.add(clips, transcripts=args.transcripts, measure_reps=args.reps, lift=args.lift,
+                         tags=[t.strip() for t in (args.tag or "").split(",") if t.strip()], note=args.note)
+    print(clipindex.format_rows(rows))
+    print(f"{len(rows)} clips indexed in {clipindex.path()}")
+
+
+def cmd_footage_find(args) -> None:
+    from . import clipindex
+    yes_no = {"yes": True, "no": False, None: None}
+    rows = clipindex.find(clipindex.load(), lift=args.lift, min_reps=args.min_reps, speech=yes_no[args.speech],
+                          unused=args.unused, vertical=True if args.vertical else False if args.wide else None,
+                          shoot=args.shoot, tag=args.tag, min_seconds=args.min_seconds, max_seconds=args.max_seconds,
+                          words=args.words)
+    if args.json:
+        print(json.dumps(rows, indent=2)); return
+    if args.paths:
+        print("\n".join(r["path"] for r in rows)); return
+    print(clipindex.format_rows(rows))
+    print(f"{len(rows)} clips")
+
+
+def cmd_look_next(args) -> None:
+    from . import arsenal, record as rec
+    fits = [f.strip() for f in (args.fits or "").split(",") if f.strip()]
+    for f in fits:
+        if f not in arsenal.LOOKS:
+            raise EditError(f"look is one of {', '.join(arsenal.LOOKS)}")
+    r = rec.next_look(rec.load_all(), avoid=args.avoid, fits=fits)
+    if args.json:
+        print(json.dumps(r, indent=2)); return
+    print(f"Next look: {r['why']}.")
+    print("Then, in order: " + ", ".join(r["order"][1:]) + ". Set it with `recipe-set look=NAME` so the record keeps it.")
+
+
+def cmd_plan_intents(args) -> None:
+    from .content import format_intent_mix
+    m = _plan().intent_mix(args.week)
+    print(json.dumps(m, indent=2) if args.json else format_intent_mix(m))
+
+
 def cmd_footage_clear(args) -> None:
     from . import footage
     safe, kept = footage.clear(yes=args.yes)
@@ -3170,7 +3245,8 @@ def main(argv: list[str] | None = None) -> None:
         A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default neon, his pick"),
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
-        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"),
+        A("--anyway", action="store_true", help="use a look he rejected, when he asks for it by name"))
     add("lyrics-lrc", cmd_lyrics_lrc, "a draft .lrc lyrics file for a song (timed lines) from the local speech-to-text tool",
         A("song"), A("--out", required=True), A("--engine"), A("--model"),
         A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
@@ -3206,6 +3282,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
         A("--captions", action="store_true"), A("--keep-retakes", action="store_true"),
         A("--preset", help="a ready-made style; see `presets`"),
+        A("--intent", help="what the video is for (`intents`): sets captions and the length it is checked against, and goes in the recipe"),
         A("--font", help="caption font: a named choice from `presets`, or an installed font's name"),
         A("--no-build", action="store_true"),
         A("--width", type=int, help="default: the house rule for frame, else 1920"), A("--height", type=int))
@@ -3266,14 +3343,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--intent", default="viral", help="the lens the versions are judged by (`stylebrain intents`)"),
         A("--songs", help="a folder of songs the short versions may use"),
         A("--hooks", help="a JSON list of hook lines in his words ({line, type, draft}) to use before the engine's own"),
-        A("--footage", help="a clip index of his other shoots (`clip-index`), for cutaways of whole reps"),
+        A("--footage", help="the footage index (`footage-index --reps`), for cutaways of whole reps"),
         A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"),
         A("--mode", choices=["remix", "restyle"], default="remix",
           help="restyle: keep his cut and hook; change only captions, fonts, transitions and the song"),
         A("--zoom-cap", type=float, default=1.25,
           help="restyle: the most punch-in used to crop his old captions off-frame (else a plate covers them)"))
-    add("clip-index", cmd_clip_index, "read the clips of his other shoots (lift, whole reps, colours) for the remix engine",
-        A("folder"), A("--out", default="library/footage-index.json"), A("--only", nargs="*", help="only these file names"))
     add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
         "colours and spoken lines (the remix engine's first stage)",
         A("video"), A("--words", help="word timings of the video (the transcribe output), for captions and lines"),
@@ -3414,6 +3489,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--hold", help="keep it out of weekly plans until ready, with the reason"),
         A("--hook-type", help="the hook type it tests (see `hooks`)"), A("--topic", help="what it is about, one short tag"),
         A("--pace", choices=["fast", "steady"]), A("--goal", choices=["reach", "follows"], help="what it is meant to do"),
+        A("--intent", help="the lens it is made for (see `intents`); read from the goal or ask when left out"),
         A("--bet", help="the expectation in words; by default made from the tags"))
     add("idea-import", cmd_idea_import, "add ideas from a JSON list (trend report, clip candidates, notes)",
         A("file"), A("--source"))
@@ -3426,6 +3502,8 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-settings", cmd_plan_settings, "show or change weekly volume, pillar mix and call-to-action rules", sets)
     week = A("week", nargs="?", default="next-week", help="any date in the week, this-week or next-week")
     add("plan-week", cmd_plan_week, "propose a week's posts from the backlog (for approval)", week)
+    add("plan-intents", cmd_plan_intents, "a week's posts by intent (reach, follows, coaching ...) and which have none set",
+        week, A("--json", action="store_true"))
     add("plan-stories", cmd_plan_stories, "plan each day's stories for a week (theme, post shares, stickers)",
         week, A("--json", action="store_true"))
     add("stories", cmd_stories, "show planned stories", A("--start", default="today"),
@@ -3507,7 +3585,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--when", help="when it was posted, e.g. 2026-11-30T18:00"), A("--trial", action="store_true", help="posted as a trial reel"))
     add("ledger-formulas", cmd_ledger_formulas, "hits by template, series, hook type or angle: the count the proof rule reads",
         A("--by", default="template", choices=["template", "series", "hook_type", "angle", "goal", "look"]),
-        A("--target", default="viral", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]),
+        A("--target", default="viral", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]),
         A("--json", action="store_true"))
     add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
         A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
@@ -3518,14 +3596,14 @@ def main(argv: list[str] | None = None) -> None:
     add("ledger-scan", cmd_ledger_scan, "find where each clip asset appears in the fingerprinted posts",
         A("--asset"), A("--match", type=float, default=0.88))
     add("ledger-report", cmd_ledger_report, "each asset's hits against the posts around it",
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--min-uses", type=int, default=1),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--min-uses", type=int, default=1),
         A("--json", action="store_true"))
     add("ledger-predict", cmd_ledger_predict, "the chance a remix with these assets is a hit",
         A("--hook", action="append"), A("--body", action="append"), A("--source", help="post it is remixed from"),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--json", action="store_true"))
     add("ledger-prescribe", cmd_ledger_prescribe, "which hooks to reuse, which to test, which are wearing out",
         A("--role", default="hook", choices=["hook", "body"]),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--json", action="store_true"))
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
@@ -3665,6 +3743,13 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
         A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
         A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
+    add("rolling-shutter", cmd_rolling_shutter, "a copy of a clip whose picture wobbles sideways like a phone's rolling shutter, kicked on each hit (plate slam, beat drop) or steady over a stretch",
+        A("clip"), A("--out", required=True), A("--hits", help="comma-separated clip times the wobble kicks in, e.g. 1.2,3.4"),
+        A("--start", default="0"), A("--end"),
+        A("--amount", type=float, default=0.04, help="how far rows slide, share of the width (0.005 to 0.15)"),
+        A("--decay", type=float, default=0.4, help="seconds each hit takes to settle"),
+        A("--waves", type=float, default=1.5, help="wave bends down the frame (0.5 to 6)"),
+        A("--rgb", type=float, default=0.3, help="red/blue split along the wave, 0 to 1"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
@@ -3731,6 +3816,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--camera", type=float, default=1.0,
           help="camera height in metres (about waist height for full-body shots): sets the horizon for perspective"),
         A("--rim", type=float, default=0.0, help="a thin edge of its light on you, 0 (off, the default) to 1"))
+    add("summon-sprites", cmd_summon_sprites, "every era's game sprite of one creature on a sheet, to label its gaze",
+        A("name"), A("--out", default="sprites.png", help="the sheet to write"))
     add("summon-pose", cmd_summon_pose, "a real creature that complements your pose in a photo, finished in your look",
         A("photo"), A("--out", required=True, help="a folder for the takes and overview.jpg"),
         A("--count", type=int, default=3, help="how many different creatures to try"),
@@ -3741,8 +3828,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
         A("--camera", type=float, default=1.0), A("--mask"),
-        A("--finish", default="pixel", choices=["pixel", "sprite", "vector"],
-          help="pixel: our pixelation of its art; sprite: its real game sprite blown up whole; vector: its "
+        A("--finish", default="sprite", choices=["pixel", "sprite", "vector"],
+          help="sprite (his pick, 29 Nov): its real game sprite blown up whole; pixel: our pixelation of its art; vector: its "
                "drawing scaled with every line kept"),
         A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
@@ -3820,6 +3907,22 @@ def main(argv: list[str] | None = None) -> None:
     add("footage-list", cmd_footage_list, "list the shoots in the footage library")
     add("footage-clips", cmd_footage_clips, "full paths of one shoot's clips", A("shoot"),
         A("--kind", help="phone, camera, drone, action-cam, audio, photos or other"))
+    add("footage-index", cmd_footage_index, "index clips so footage is picked by lookup (no clips: what the index is missing)",
+        A("clips", nargs="*"), A("--shoot", help="index every video of this shoot"),
+        A("--reps", action="store_true", help="read the reps of clips not read yet (slower)"),
+        A("--transcripts", help="a folder of NAME.words.json files, when they are not beside the clips"),
+        A("--lift", choices=["bench", "squat", "deadlift", "sumo"], help="name the lift by hand"),
+        A("--tag", help="tags to add, separated by commas (b-roll, flex, walk ...)"), A("--note"))
+    add("footage-find", cmd_footage_find, "clips that fit: by lift, reps, talking, shoot, tag, length, unused first",
+        A("--lift", choices=["bench", "squat", "deadlift", "sumo"]), A("--min-reps", type=int),
+        A("--speech", choices=["yes", "no"]), A("--words", help="words his line starts with"),
+        A("--unused", action="store_true", help="only clips no finished video has used"),
+        A("--vertical", action="store_true"), A("--wide", action="store_true"), A("--shoot"), A("--tag"),
+        A("--min-seconds", type=float), A("--max-seconds", type=float),
+        A("--paths", action="store_true", help="print paths only"), A("--json", action="store_true"))
+    add("look-next", cmd_look_next, "the look for the next video, so neighbouring videos differ",
+        A("--avoid", type=int, help="how many of the last videos' looks to leave out (3 by default)"),
+        A("--fits", help="looks that suit this video, separated by commas"), A("--json", action="store_true"))
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",

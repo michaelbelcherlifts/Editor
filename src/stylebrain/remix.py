@@ -800,7 +800,7 @@ def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_
         pool = None
         if footage_index and Path(footage_index).exists():
             from .clipindex import whole_reps
-            pool = whole_reps(json.loads(Path(footage_index).read_text()), topic_lift(m))
+            pool = whole_reps(json.loads(Path(footage_index).read_text()), topic_lift(m), base=base)
         for c in singles(m, words_json, ok[0], {x["hook"]["line"] for x in cands if x["id"] == ok[0]["id"]}, given,
                          pool):
             place_graphics(m, c)

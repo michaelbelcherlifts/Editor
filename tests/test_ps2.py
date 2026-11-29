@@ -181,3 +181,29 @@ def test_gym_actions_gear_and_shot_light_render():
         browser.close()
     assert not errors
     assert all(n <= 420 for n in tris.values()), tris     # the bar and plates don't count as the person
+
+
+def test_full_layout_fills_the_frame_with_hook_and_short_subtitles():
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+
+    from stylebrain.render import _browser
+    scene = tiny()
+    scene.update({"layout": "full", "hook": "pov: test", "duration": 2.0, "internal": [320, 240]})
+    scene["lines"] = [{"t": 0, "dur": 2, "who": "a", "text": "Stop doing your chemistry homework."}]
+    html = ps2.scene_html(scene)
+    assert 'width="1080" height="1920"' in html and "pov: test" in html
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": ps2.W, "height": ps2.H})
+        page.set_content(html, wait_until="load")
+        seen = []
+        for t in (0.1, 0.9, 1.9):
+            page.evaluate(f"window.seek({t})")
+            seen.append(page.evaluate("[document.getElementById('subs').textContent, getComputedStyle(document.getElementById('subs')).color]"))
+        hook_late = page.evaluate("window.seek(1.9) || document.getElementById('hook').style.opacity")
+        browser.close()
+    words = [s[0] for s in seen]
+    assert len(set(words)) == 3 and all(1 <= len(w.split()) <= 3 for w in words), words
+    assert seen[0][1] != "rgb(255, 255, 255)"         # a speaker who isn't the narrator gets a colour
+    assert hook_late == "1"

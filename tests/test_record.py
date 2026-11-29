@@ -95,9 +95,10 @@ def test_results_are_ranked_against_nearby_posts_through_the_intent(tmp_path):
     # the widest reel wins as a reach bet and loses as a follows bet; the first reel is the opposite
     assert last["intent"] == "reach" and last["score"] > last["viral"] and first["intent"] == "follows" and first["score"] > first["viral"]
     # the same results ranked as totals instead of per 1,000 reached: the widest reel now leads on shares too
-    assert rec.outcome(rows[7], rows, basis="totals")["basis"] == "totals" and last["basis"] == "per_reach"
+    assert rec.outcome(rows[7], rows, basis="per_reach")["basis"] == "per_reach" and last["basis"] == "totals"
     assert rec.outcome(rows[0], rows, basis="totals")["ranks"]["follows"] == 1.0
     flat = rec.row(rows[7], rows)
+    assert flat["outcome.pull"] is not None and "pull" in rec.describe(rows[7], rows) and "size" in rec.describe(rows[7], rows)
     assert flat["recipe.hook.type"] == "number" and flat["result.age"] == "7d" and flat["outcome"] == last["score"]
     text = rec.to_csv(rows)
     assert text.splitlines()[0].startswith("id,made,intent,total,lens_total,tier,verdict") and len(text.splitlines()) == 9

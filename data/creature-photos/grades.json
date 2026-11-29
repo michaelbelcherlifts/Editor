@@ -115,6 +115,42 @@
    "slides": "carousel-2 (90-pixel grid, ink lines)",
    "grade": "F",
    "words": "these look like they're straight out of a horror movie; you've removed their eyeballs and a lot of other things; convert them to vectors and then just scale them up from there"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 10,
+   "slides": "sprite-1 (Lickitung, real game sprite blown up whole)",
+   "creature": "lickitung",
+   "pose": "bw",
+   "grade": "B",
+   "words": "Sprite 1 is the best, it is the closest to what we want except its eyes are looking at the camera; build something to track composition like a script",
+   "changed": "sprite is the house finish; composition check (src/stylebrain/composition.py) with a gaze table, so a creature beside him looks at him"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 10,
+   "slides": "vector 1 to 3",
+   "grade": "F",
+   "words": "the others you made them non pixelated so no good",
+   "changed": "vector finish dropped as a default"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 11,
+   "slides": "all (Lickitung and Lickilicky looking at him, Machamp)",
+   "grade": "C",
+   "words": "These are getting better. But some of the pokemon are huge!",
+   "changed": "real-height sizing capped at his height, not_huge composition check (area at most 1.2 of his), smaller sizes and a step back tried, failing takes retried with more room"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 12,
+   "slides": "2 (Lickitung a step behind him)",
+   "creature": "lickitung",
+   "pose": "hgss",
+   "grade": "D",
+   "words": "Oh my goodness, why does it look like it's licking me? That's crazy. The size is better, tho...",
+   "changed": "no_touch: a clear gap between its outline and his, in placement and in the composition check; room widened in two steps"
   }
  ]
 }

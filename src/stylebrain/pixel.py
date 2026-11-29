@@ -344,6 +344,10 @@ SPRITES = {
     ],
     "sparkle": ["...Y...", "...Y...", "..YWY..", "YYWWWYY", "..YWY..", "...Y...", "...Y..."],
     "star": ["....Y....", "...YYY...", "YYYYWYYYY", ".YYWWWYY.", "..YYYYY..", ".YYY.YYY.", "YY.....YY"],
+    "lock": ["...........", "..GGGGGGG..", ".GG.....GG.", ".G.......G.", ".G.......G.", "KKKKKKKKKKK",
+             "KYYYYYYYYYK", "KYYYYKYYYYK", "KYYYYKYYYYK", "KYYYYYYYYYK", "KKKKKKKKKKK"],
+    "unlock": ["..GGGGGGG..", ".GG.....GG.", ".G.......G.", ".G.........", ".G.........", "KKKKKKKKKKK",
+               "KYYYYYYYYYK", "KYYYYKYYYYK", "KYYYYKYYYYK", "KYYYYYYYYYK", "KKKKKKKKKKK"],
     "heart": [".RR...RR.", "RRRR.RRWR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."],
     "dumbbell": ["KK.......KK", "KGK.....KGK", "KGKKKKKKKGK", "KGGGGGGGGGK", "KGKKKKKKKGK", "KGK.....KGK", "KK.......KK"],
     "exclaim": [".KKK.", "KWWWK", "KWWWK", "KWWWK", ".KWK.", ".KWK.", "..K..", ".KKK.", ".KWK.", ".KKK."],
@@ -2594,3 +2598,222 @@ def pixel_lyrics(lines: list | None = None, lrc: str | None = None, start: float
           "cs.forEach((c,k)=>c.classList.toggle('on',k<n));});lb.style.visibility=any?'visible':'hidden';"
           "note.style.transform=`translateY(${(Math.floor(t*4)%2)*-6}px)`;};window.seek(0);")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_skills(skills: list | None = None, title: str = "STAT MAXING", day: int | None = 1,
+                 name: str = "MICHAEL", palette: str = "sea", size: int = 44, at: float = 0.3,
+                 step: float = 0.25, cells: int = 12, y: float | None = None, duration: float = 4.5,
+                 width: int = 1080, height: int = 1920):
+    """The levelling save screen: a skill sheet with one row per skill. Each row shows the skill, its
+    level word ("MAX", "LV 1") and a stepped bar from value toward target ("800 / 900 KG"); rows
+    fill one after another from `at`, `step` seconds apart. A row with "locked": true is greyed with
+    a lock and LOCKED (a skill not started yet, such as FPV). "text" replaces the numbers line (a run
+    time such as "13:25 2-MILE", with value and target in seconds for the bar). "gain" pops "+gain" beside the numbers
+    for the stat that moved today. The header reads "DAY 1 OF STAT MAXING" (his series name, 29 Nov 2026:
+    his life as a monster-catching RPG, levelling up and exploring new areas); day=None shows the title alone.
+    skills: [{"label", "level"?, "value"?, "target"?, "unit"?, "text"?, "gain"?, "locked"?}]. The default
+    rows are his real numbers on 29 Nov 2026 (about 800 kg toward 900, a 13:25 2-mile toward 12:00 flat,
+    fighting at level 3, shooting and lock picking at level 1, FPV and night vision locked); the total was
+    "about 800", so confirm it with him before posting. Running never says GOOD (his words: "running is not
+    good, even though I can max it"); its level word is open until he gives one. Keep MAX for a full bar (the target reached). Labels and numbers use Press Start 2P,
+    where C and O can't be confused ("LOCK PICKING" read as "LOOK PIOKING" in Pixelify Sans)."""
+    skills = skills if skills is not None else [
+        {"label": "LIFTING", "level": "ELITE", "value": 800, "target": 900, "unit": "KG"},
+        {"label": "RUNNING", "level": "GOAL 12:00", "value": 805, "target": 720, "text": "13:25 2-MILE"},
+        {"label": "FIGHTING", "level": "LV 3", "value": 3, "target": 10},
+        {"label": "SHOOTING", "level": "LV 1", "value": 1, "target": 10},
+        {"label": "LOCK PICKING", "level": "LV 1", "value": 1, "target": 10},
+        {"label": "FPV", "locked": True},
+        {"label": "NIGHT VISION", "locked": True}]
+    if not skills or len(skills) > 8:
+        raise EditError("pixel_skills takes 1 to 8 skills")
+    if step < 0 or at < 0 or not 4 <= cells <= 24:
+        raise EditError("at and step are 0 or more, cells 4 to 24")
+    rows = []
+    for s in skills:
+        if not isinstance(s, dict) or not str(s.get("label", "")).strip():
+            raise EditError("each skill needs a label")
+        locked = bool(s.get("locked"))
+        frac = 0.0
+        if not locked and s.get("value") is not None and s.get("target") is not None:
+            v, tg = float(s["value"]), float(s["target"])
+            if tg == 0:
+                raise EditError("a skill target can't be 0")
+            frac = v / tg if v <= tg else tg / v  # a lower-is-better target (a run time) still fills toward it
+            frac = max(0.0, min(1.0, frac))
+        elif not locked and str(s.get("level", "")).upper() == "MAX":
+            frac = 1.0
+        rows.append({"label": str(s["label"]).strip().upper(), "level": str(s.get("level", "")).strip().upper(),
+                     "value": s.get("value"), "target": s.get("target"), "unit": str(s.get("unit", "")).strip().upper(),
+                     "gain": s.get("gain"), "locked": locked, "frac": frac, "text": str(s.get("text", "")).strip()})
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    left, w = _side_box(width, height, 0.86)
+    cy = y if y is not None else (0.40 if height > width else 0.5)
+
+    def num(v):
+        v = float(v)
+        return f"{v:,.0f}" if v.is_integer() else f"{v:,.2f}".rstrip("0").rstrip(".")
+
+    def nums(r):
+        if r["locked"]:
+            return ""
+        if r["text"]:
+            return escape(r["text"].upper())
+        if r["value"] is None:
+            return ""
+        t = f" / {num(r['target'])}" if r["target"] is not None else ""
+        un = f" {escape(r['unit'])}" if r["unit"] else ""
+        return f"{num(r['value'])}{t}{un}"
+
+    html_rows = []
+    for i, r in enumerate(rows):
+        t0 = at + i * step
+        lvl = "&#128274; LOCKED" if r["locked"] else escape(r["level"])
+        gain = (f"<b class='gn' style='animation-delay:{t0 + 0.5:.2f}s'>+{escape(str(r['gain']))}</b>"
+                if r["gain"] not in (None, "") and not r["locked"] else "")
+        html_rows.append(
+            f"<div class='sk{' lk' if r['locked'] else ''}' style='animation-delay:{t0:.2f}s'>"
+            f"<div class='hd'><span>{escape(r['label'])}</span><span class='lv'>{lvl}</span></div>"
+            f"<div class='br' data-f='{r['frac']:.4f}' data-t='{t0:.3f}'>{'<i></i>' * cells}</div>"
+            f"<div class='nm'>{nums(r)}{gain}</div></div>")
+    head = f"DAY {int(day)} OF {title}" if day is not None else title
+    css = (_faces() + _box_css(".sf", p, u) +
+           f".sf{{position:absolute;left:{left:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2.2 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-weight:700;"
+           f"font-size:{size}px;line-height:1.2;animation:op .3s steps(5) both}}"
+           "@keyframes op{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}"
+           f".tp{{display:flex;justify-content:space-between;font-family:{PRESS};font-size:{size * 0.5:.0f}px;"
+           f"color:{p['frame']};padding-bottom:{1.2 * u:.0f}px;margin-bottom:{1.6 * u:.0f}px;"
+           f"border-bottom:{u * 0.7:.0f}px solid {p['frame2']}}}"
+           f".sk{{margin-top:{1.4 * u:.0f}px;opacity:0;animation:in .2s steps(3) forwards}}"
+           "@keyframes in{to{opacity:1}}"
+           f".hd{{display:flex;justify-content:space-between;font-family:{PRESS};font-size:{size * 0.62:.0f}px;line-height:1.5}}"
+           f".lv{{color:{p['accent']}}}"
+           f".br{{display:flex;gap:{u * 0.5:.0f}px;height:{1.8 * u:.0f}px;margin-top:{0.6 * u:.0f}px}}"
+           f".br i{{flex:1;background:{p['shadow']}}}.br i.on{{background:{p['accent']}}}"
+           f".nm{{font-family:{PRESS};font-size:{size * 0.42:.0f}px;opacity:.9;margin-top:{0.4 * u:.0f}px;min-height:1em}}"
+           f".gn{{margin-left:{1.4 * u:.0f}px;color:{p['accent']};opacity:0;animation:gp .9s steps(4) forwards}}"
+           "@keyframes gp{0%{opacity:0}20%{opacity:1}100%{opacity:1}}"
+           ".lk{filter:grayscale(1) brightness(.75)}.lk .lv{color:inherit}")
+    js = ("const B=[...document.querySelectorAll('.br')];"
+          "window.seek=t=>{for(const b of B){const f=+b.dataset.f,t0=+b.dataset.t;const k=Math.min(Math.max((t-t0)/0.6,0),1);"
+          "const cs=b.children;const n=Math.round(f*cs.length*k);for(let i=0;i<cs.length;i++)cs[i].classList.toggle('on',i<n);}};"
+          "window.seek(0);")
+    body = (f"<div class='sf'><div class='tp'><span>{escape(head.upper())}</span>"
+            f"<span>{escape(name.upper())}</span></div>{''.join(html_rows)}</div>")
+    end = at + (len(rows) - 1) * step + 0.6 + 1.2
+    return _page(body, css, width, height, js), float(max(duration, end))
+
+
+def pixel_area(area: str = "SHOOTING RANGE", head: str = "NEW AREA UNLOCKED!", line: str = "",
+               palette: str = "sea", size: int = 64, at: float = 0.2, y: float | None = None,
+               duration: float = 3.6, width: int = 1080, height: int = 1920):
+    """The new-area moment for the stat-maxing series: a padlock pops in at `at`, rattles, springs
+    open with a white flash and sparkles, then a box opens under it with `head` over the area's name,
+    typed in letter by letter, and an optional `line` (such as "SHOOTING LV 1" or "DAY 4"). Holds,
+    then the box shuts in steps. For a first day at something new: the range, the mat, the trail.
+    Our own lock sprite; never the franchise's name or logo."""
+    if not area.strip() or not head.strip():
+        raise EditError("pixel_area needs an area and a head")
+    if not 0 <= at < duration - 1.6:
+        raise EditError("at leaves at least 1.6 s for the unlock and the name")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    cy = y if y is not None else (0.40 if height > width else 0.5)
+    opn, box = at + 0.7, at + 0.85
+    sub = f"<div class='al'>{escape(line.upper())}</div>" if line.strip() else ""
+    css = (_faces() + _box_css(".ab", p, u) +
+           f".ar{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"display:flex;flex-direction:column;align-items:center;gap:{u * 2:.0f}px}}"
+           f".lk{{position:relative;height:{11 * u * 1.8:.0f}px}}.lk svg{{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}}"
+           f".ab{{box-sizing:border-box;width:100%;padding:{1.8 * u:.0f}px {2.4 * u:.0f}px;text-align:center;transform-origin:50% 0}}"
+           f".ah{{font-family:{PRESS};font-size:{size * 0.42:.0f}px;color:{p['accent']}}}"
+           f".an{{font-family:{PIXEL};font-weight:700;font-size:{size}px;margin-top:{u:.0f}px;min-height:1.2em}}"
+           f".al{{font-family:{PRESS};font-size:{size * 0.34:.0f}px;margin-top:{u:.0f}px;opacity:.85}}"
+           ".fl{position:absolute;inset:0;background:#fff;visibility:hidden}"
+           ".sp{position:absolute;left:50%;top:50%;visibility:hidden}")
+    sparks = "".join(f"<div class='sp' data-a='{k * 45}'>{sprite_svg('sparkle', u * 1.2)}</div>" for k in range(8))
+    body = (f"<div class='fl'></div><div class='ar'><div class='lk'>"
+            f"<span class='c'>{sprite_svg('lock', u * 1.8)}</span><span class='o'>{sprite_svg('unlock', u * 1.8)}</span>"
+            f"{sparks}</div><div class='ab'><div class='ah'>{escape(head.upper())}</div>"
+            f"<div class='an'></div>{sub}</div></div>")
+    js = (f"const A={at},O={opn},B={box},D={duration},N={json.dumps(area.upper())};"
+          "const lk=document.querySelector('.lk'),c=lk.querySelector('.c'),o=lk.querySelector('.o'),"
+          "ab=document.querySelector('.ab'),an=document.querySelector('.an'),fl=document.querySelector('.fl'),"
+          "sp=[...document.querySelectorAll('.sp')];"
+          "window.seek=t=>{const on=t>=A&&t<D-0.05;lk.style.visibility=on?'visible':'hidden';"
+          "const pop=Math.min(Math.floor((t-A)/0.05)+1,3)/3;lk.style.transform='scale('+(t<A+0.15?pop:1)+')';"
+          "const sh=t>A+0.2&&t<O?((Math.floor(t*30)%2)?1:-1)*6:0;c.style.transform='translateX('+sh+'px)';"
+          "c.style.visibility=on&&t<O?'visible':'hidden';o.style.visibility=on&&t>=O?'visible':'hidden';"
+          "fl.style.visibility=(t>=O&&t<O+2/30)?'visible':'hidden';"
+          "const k=(t-O)/0.6;sp.forEach(s=>{const a=+s.dataset.a*Math.PI/180,r=40+k*160;"
+          "s.style.visibility=(k>0&&k<1)?'visible':'hidden';"
+          "s.style.transform='translate(calc(-50% + '+(Math.cos(a)*r)+'px),calc(-50% + '+(Math.sin(a)*r)+'px))';});"
+          "let sy;if(t<B)sy=0;else if(t<D-0.3)sy=Math.min(Math.floor((t-B)/0.05)+1,4)/4;"
+          "else sy=Math.max(4-Math.floor((t-(D-0.3))/0.06)-1,0)/4;"
+          "ab.style.visibility=sy>0?'visible':'hidden';ab.style.transform='scaleY('+sy+')';"
+          "an.textContent=N.slice(0,Math.max(0,Math.floor((t-B-0.2)*20)));};window.seek(0);")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_ladder(levels: list | None = None, you: int | None = 8, title: str = "LEVELS OF STRENGTH",
+                 at: float = 0.2, step: float = 0.35, palette: str = "sea", size: int = 50, y: float | None = None,
+                 duration: float | None = None, width: int = 1080, height: int = 1920):
+    """The 'Levels of ...' ladder for the stat-maxing series: `title` over one rung per level, level 1
+    at the bottom. Rungs appear from the bottom up, one every `step` seconds from `at`; his rung
+    (`you`, counted from 1) lights up with a blinking YOU tag. A level with "locked": true is greyed
+    with a lock (the level he hasn't reached yet, such as a 900 kg total or a 12:00 two-mile).
+    levels: [{"label", "note"?, "locked"?}] or plain strings, level 1 first, 2 to 10 of them.
+    The default is the strength ladder with his 800 kg total (confirm it before posting) and 900 locked."""
+    levels = levels if levels is not None else [
+        {"label": "EMPTY BAR"}, {"label": "FIRST PLATE"}, {"label": "BODYWEIGHT SQUAT"},
+        {"label": "2 PLATE BENCH"}, {"label": "3 PLATE SQUAT"}, {"label": "4 PLATE DEADLIFT"},
+        {"label": "FIRST MEET"}, {"label": "800 KG TOTAL", "note": "ELITE"}, {"label": "900 KG TOTAL", "locked": True}]
+    if not levels or not 2 <= len(levels) <= 10:
+        raise EditError("pixel_ladder takes 2 to 10 levels")
+    rows = []
+    for lv in levels:
+        lv = {"label": lv} if isinstance(lv, str) else lv
+        if not isinstance(lv, dict) or not str(lv.get("label", "")).strip():
+            raise EditError("each level needs a label")
+        rows.append({"label": str(lv["label"]).strip().upper(), "note": str(lv.get("note", "")).strip().upper(),
+                     "locked": bool(lv.get("locked"))})
+    if you is not None and not 1 <= you <= len(rows):
+        raise EditError("you is a level number from 1 to the number of levels")
+    if step < 0 or at < 0:
+        raise EditError("at and step are 0 or more")
+    end = at + step * len(rows) + 1.6
+    duration = float(duration if duration is not None else max(end, 4.0))
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    cy = y if y is not None else (0.42 if height > width else 0.5)
+    html = []
+    for i in reversed(range(len(rows))):
+        r, n = rows[i], i + 1
+        me = you == n
+        cls = "rg" + (" lk" if r["locked"] else "") + (" me" if me else "")
+        tag = "<b class='yu'>&#9664; YOU</b>" if me else ""
+        note = f" <span class='nt'>{escape(r['note'])}</span>" if r["note"] else ""
+        lock = "&#128274; " if r["locked"] else ""
+        html.append(f"<div class='{cls}' data-t='{at + i * step:.3f}'><span class='ln'>LV {n}</span>"
+                    f"<span class='lb'>{lock}{escape(r['label'])}{note}</span>{tag}</div>")
+    css = (_faces() + _box_css(".ld", p, u) +
+           f".ld{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{1.8 * u:.0f}px {2.2 * u:.0f}px}}"
+           f".tt{{font-family:{PRESS};font-size:{size * 0.6:.0f}px;color:{p['accent']};margin-bottom:{1.2 * u:.0f}px}}"
+           f".rg{{display:flex;align-items:center;gap:{1.4 * u:.0f}px;margin-top:{0.7 * u:.0f}px;padding:{0.5 * u:.0f}px {u:.0f}px;"
+           f"border:{u * 0.5:.0f}px solid {p['shadow']};visibility:hidden}}"
+           f".ln{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;min-width:{size * 2.6:.0f}px;opacity:.8}}"
+           f".lb{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;flex:1}}"
+           f".nt{{margin-left:{u:.0f}px;color:{p['accent']}}}"
+           f".me{{background:{p['accent']};color:#f8f8f8;border-color:{p['frame']};text-shadow:none}}.me .nt{{color:#f8f8f8}}"
+           f".yu{{font-family:{PRESS};font-size:{size * 0.42:.0f}px}}"
+           ".lk{filter:grayscale(1) brightness(.75)}")
+    js = ("const R=[...document.querySelectorAll('.rg')],Y=document.querySelector('.yu');"
+          "window.seek=t=>{R.forEach(r=>{r.style.visibility=t>=+r.dataset.t?'visible':'hidden'});"
+          "if(Y)Y.style.visibility=(Math.floor(t*3)%2===0)?'visible':'hidden';};window.seek(0);")
+    body = f"<div class='ld'><div class='tt'>{escape(title.upper())}</div>{''.join(html)}</div>"
+    return _page(body, css, width, height, js), duration

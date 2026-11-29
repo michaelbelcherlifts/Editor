@@ -1382,3 +1382,73 @@ def test_round66_screen_overlay(tmp_path):
         bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), mode="add")
     with pytest.raises(EditError):
         bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), crop=[0.5, 0, 0.8, 1])
+
+
+def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
+    html, d = build("pixel_skills", {"day": 3, "skills": [
+        {"label": "Lifting", "level": "max", "value": 800, "target": 900, "unit": "kg", "gain": "2.5 KG"},
+        {"label": "Running", "value": 805, "target": 720, "text": "13:25 2-mile"},
+        {"label": "FPV", "locked": True}]})
+    assert "LIFTING" in html and "800 / 900 KG" in html and "+2.5 KG" in html and "13:25 2-MILE" in html
+    assert "DAY 3 OF STAT MAXING" in html and html.count("class='sk") == 3 and "sk lk" in html and "LOCKED" in html
+    assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
+    assert d >= 4.5
+    html, _ = build("pixel_skills", {})
+    assert "800 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
+    assert "DAY 1 OF STAT MAXING" in html and "FIGHTING" in html and "LV 3" in html and ">GOOD<" not in html
+    for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
+                {"skills": [{"label": str(i)} for i in range(9)]}, {"cells": 2}):
+        with pytest.raises(EditError):
+            build("pixel_skills", bad)
+    assert any(e["id"] == "px-skill-sheet" for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_pixel_area_unlocks_a_new_area_with_its_name_typed_in():
+    html, d = build("pixel_area", {"area": "Shooting range", "line": "Shooting lv 1", "at": 0.3})
+    assert "NEW AREA UNLOCKED!" in html and '"SHOOTING RANGE"' in html and "SHOOTING LV 1" in html
+    assert "class='c'" in html and "class='o'" in html and html.count("class='sp'") == 8 and d == 3.6
+    for bad in ({"area": " "}, {"head": ""}, {"at": 3.0}):
+        with pytest.raises(EditError):
+            build("pixel_area", bad)
+    assert any(e["id"] == "px-area-unlock" and e["template"] == "pixel_area"
+               for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_round68_rolling_shutter(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((60, 80, 3), np.uint8)
+    frame[:, 38:42] = 255                     # a white upright bar: the wobble bends it into a wave
+    out = bake.jello_frame(frame, 0.1, waves=1.0)
+    cols = [int(np.argmax(out[y, :, 1])) for y in (0, 15, 45)]
+    assert cols[1] != cols[2] and abs(cols[0] - 38) <= 2
+    assert (bake.jello_frame(frame, 0) == frame).all()
+    split = bake.jello_frame(frame, 0.1, waves=1.0, rgb=1.0)
+    assert not (split[15, :, 0] == split[15, :, 2]).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    rs = bake.rolling_shutter(str(clip), str(tmp_path / "rs.mp4"), hits=[1.0], amount=0.1)
+    assert np.abs(grab(rs, 1.05) - grab(clip, 1.05)).mean() > 5
+    assert np.abs(grab(rs, 0.5) - grab(clip, 0.5)).mean() < 3 and np.abs(grab(rs, 1.8) - grab(clip, 1.8)).mean() < 3
+    with pytest.raises(EditError):
+        bake.rolling_shutter(str(clip), str(tmp_path / "x.mp4"), amount=0.5)
+    e = arsenal.get("cut-rolling-shutter")
+    assert e["kind"] == "cut" and "offer it" in e["about"]
+
+
+def test_pixel_ladder_marks_his_level_and_locks_the_ones_above():
+    html, d = build("pixel_ladder", {"title": "Levels of the 2-mile", "you": 2,
+                                     "levels": ["20:00", {"label": "13:25", "note": "me"}, {"label": "12:00", "locked": True}]})
+    assert "LEVELS OF THE 2-MILE" in html and html.count("class='rg") == 3 and "rg me" in html and "rg lk" in html
+    assert html.index("12:00") < html.index("13:25") < html.index("20:00") and "YOU" in html and d >= 4.0
+    html, _ = build("pixel_ladder", {})
+    assert "900 KG TOTAL" in html and "LV 9" in html
+    for bad in ({"levels": ["a"]}, {"you": 12}, {"levels": [{"note": "x"}, "b"]}):
+        with pytest.raises(EditError):
+            build("pixel_ladder", bad)
+    assert any(e["id"] == "px-level-ladder" for e in json.load(open("library/arsenal/pixel.json")))

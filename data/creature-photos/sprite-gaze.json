@@ -1,0 +1,17 @@
+{
+ "_about": "Where each game sprite's eyes look, as drawn (before mirroring): camera, left, right or away. Filled in by looking at `stylebrain summon-sprites NAME`. The composition check (src/stylebrain/composition.py) reads it: a creature that faces him must look at him, not the camera (Michael, 29 Nov 2026, on the sprite Lickitung: 'its eyes are looking at the camera'). Leave out any you aren't sure of; they are reported as unchecked.",
+ "lickitung": {"bw": "camera", "pt": "left", "hgss": "left", "dp": "left", "gba": "camera", "frlg": "camera",
+               "rs": "camera", "crystal": "camera", "front": "camera"},
+ "lickilicky": {"bw": "left", "pt": "left", "hgss": "left", "dp": "left", "front": "left"},
+ "machamp": {"bw": "camera", "pt": "camera", "hgss": "camera", "dp": "camera", "gba": "camera", "frlg": "camera",
+             "rs": "camera", "crystal": "camera", "front": "camera"},
+ "gengar": {"bw": "camera", "pt": "camera", "hgss": "camera", "dp": "camera", "gba": "camera", "frlg": "camera",
+            "rs": "camera", "crystal": "camera", "front": "camera"},
+ "hitmonchan": {"bw": "left", "pt": "left", "dp": "left", "gba": "left", "crystal": "left", "front": "left",
+                "hgss": "camera", "frlg": "camera", "rs": "camera"},
+ "primeape": {"bw": "camera", "pt": "left", "dp": "left", "gba": "camera", "frlg": "camera", "rs": "camera",
+              "front": "camera"},
+ "lucario": {"bw": "left", "pt": "left", "hgss": "left", "dp": "left", "front": "left"},
+ "conkeldurr": {"bw": "camera", "front": "camera"},
+ "munchlax": {"bw": "camera", "pt": "camera", "hgss": "camera", "dp": "camera", "front": "camera"}
+}
