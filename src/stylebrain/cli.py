@@ -893,6 +893,19 @@ def cmd_fisheye(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_blackout(args) -> None:
+    from .bake import blackout
+    out = blackout(args.clip, args.out, _secs(args.at), args.hold, args.blinks)
+    print(f"wrote {out}; put it in with `broll` or `replace` (put a hit or the drop where the picture comes back)")
+
+
+def cmd_light_rays(args) -> None:
+    from .bake import light_rays
+    out = light_rays(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.x, args.y,
+                     args.strength, args.threshold)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -3034,6 +3047,16 @@ def main(argv: list[str] | None = None) -> None:
     add("fisheye", cmd_fisheye, "a copy of a clip with a fisheye bulge for a stretch of it (action-cam look)",
         A("clip"), A("--out", required=True), A("--start", default="0", help="from this time in the clip"),
         A("--end", help="to this time (default: the end)"), A("--strength", type=float, default=0.5, help="0.05 to 1"))
+    add("blackout", cmd_blackout, "a copy of a clip that flickers to black on a hit and holds it, then slams back",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="when it goes black, as a time in the clip"),
+        A("--hold", type=float, default=0.4, help="seconds until the picture comes back"),
+        A("--blinks", type=int, default=2, help="quick black flickers before the hold (0 to 4)"))
+    add("light-rays", cmd_light_rays, "a copy of a clip with light rays streaming from a light in the shot",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--x", type=float, default=0.5, help="the light, as a share of the width"),
+        A("--y", type=float, default=0.15, help="the light, as a share of the height"),
+        A("--strength", type=float, default=0.7), A("--threshold", type=float, default=0.72,
+                                                     help="how bright a spot must be to throw rays (0.3 to 0.99)"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),

@@ -61,7 +61,7 @@ Sans, Press Start 2P).
 
 1. Done in round 50: spin, zoom ripple, vertical stretch (`transition --kind`). Done in round 54: 3D rotate
    and the In & Out set (`--kind flip`, `glitch`, `displace`, `particles`).
-2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Still to do: blackout, light rays.
+2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Done in round 55: blackout, light rays (`blackout`, `light-rays`).
 3. Done in round 51: lyric captions synced to the song (`lyric_captions`, `pixel_lyrics`, `lyrics-lrc`).
    Done in round 53: bilingual captions (`bilingual_captions`).
 4. Done in round 52: a label that follows him (`follow_label`, `stylebrain follow-label`: tag, bubble, pixel).
