@@ -3338,5 +3338,137 @@
       "a miss: miss; a rep at lockout: tick; a PR: fanfare; a jump cut up: jump; a level-up: chime"
     ],
     "about": "Which made-here chip sound goes with which pixel graphic, so the sound and the picture come from the same old handheld. All square waves made with ffmpeg, no licences."
+  },
+  {
+    "id": "px-save-screen",
+    "kind": "graphic",
+    "name": "Save screen",
+    "template": "pixel_save",
+    "params": {
+      "line": "Save this for leg day?",
+      "done": "SAVED!"
+    },
+    "beats": [
+      "cta",
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      },
+      {
+        "tag": "chime",
+        "at": 1.8
+      }
+    ],
+    "style": "pixel",
+    "about": "His save ask in a box, a save bar filling in steps, then SAVED! flashes. Put it right after the most useful tip: teaching reels get saved about ten times more."
+  },
+  {
+    "id": "px-follow-yesno",
+    "kind": "graphic",
+    "name": "Follow for part 2? YES / NO",
+    "template": "pixel_menu",
+    "params": {
+      "prompt": "Follow for part 2?",
+      "options": [
+        "YES",
+        "NO"
+      ],
+      "columns": 1,
+      "moves": [],
+      "pick_at": 1.2,
+      "duration": 2.6
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A yes/no box with the cursor on YES, which blinks as picked. The follow ask at the end of a part 1."
+  },
+  {
+    "id": "px-continue",
+    "kind": "graphic",
+    "name": "Continue? countdown",
+    "template": "pixel_continue",
+    "params": {
+      "word": "CONTINUE?",
+      "start": 5,
+      "per": 0.4,
+      "line": "Watch it again and count the reps."
+    },
+    "beats": [
+      "loop",
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "tick",
+        "at": 0.4
+      },
+      {
+        "tag": "tick",
+        "at": 0.8
+      },
+      {
+        "tag": "tick",
+        "at": 1.2
+      },
+      {
+        "tag": "tick",
+        "at": 1.6
+      }
+    ],
+    "style": "pixel",
+    "about": "The arcade continue screen counting down at the very end, with his line asking for a rewatch. Cut back to the first frame as it hits 0 so the reel loops."
+  },
+  {
+    "id": "px-charge",
+    "kind": "graphic",
+    "name": "Power meter through a grind",
+    "template": "pixel_charge",
+    "params": {
+      "label": "POWER",
+      "at": 0.2,
+      "full_at": 2.0
+    },
+    "cut_at": 0.667,
+    "beats": [
+      "lift",
+      "escalation",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "riser",
+        "at": 0.2
+      },
+      {
+        "tag": "fanfare",
+        "at": 2.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A stepped power meter fills green to red through a slow rep and MAX! flashes on lockout. Place with --hit on the lockout; run `stylebrain reps CLIP` first to find it."
   }
 ]

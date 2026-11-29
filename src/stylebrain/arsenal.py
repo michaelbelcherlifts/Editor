@@ -223,7 +223,9 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "pixel",
 
 def _place_step(e: dict, start: float, end: float) -> str:
     if "template" in e:
-        return f"stylebrain effect-place {e['id']} --at {start:.2f}"
+        # A graphic at 0:00 has to be up on frame 1 (see frame1), so skip its entrance there.
+        first = " --frame1" if start <= 0 and e["kind"] not in ("caption", "transition", "cut") else ""
+        return f"stylebrain effect-place {e['id']} --at {start:.2f}{first}"
     return " / ".join(h.replace("{at}", f"{start:.2f}").replace("{end}", f"{end:.2f}") for h in e.get("how", []))
 
 
@@ -416,3 +418,24 @@ def frame1(entries: list[dict] | None = None, width: int = 540, height: int = 96
             row["settle"] = settle_time(e["template"], e.get("params", {}), width, height)
         out.append(row)
     return out
+
+
+def gaps(style: str = "pixel", root: Path = ROOT) -> list[dict]:
+    """Where the arsenal is thin: for each story beat (BEAT_PICKS), how many entries of each kind
+    serve it in this style and energy band. The next rounds of the library fill the smallest."""
+    entries = [e for e in load(root) if not e.get("parody") and (style in (None, "any") or
+               (e.get("style") or "general") == style)]
+    rows = []
+    for beat, (serves, band) in BEAT_PICKS.items():
+        lo, hi = (int(x) for x in band.split("-"))
+        fit = [e for e in entries if lo <= int(e["energy"]) <= hi and
+               {b.lower() for b in e["beats"]} & set(serves)]
+        kinds = {k: sum(1 for e in fit if e["kind"] == k) for k in KINDS}
+        rows.append({"beat": beat, "total": len(fit), **kinds})
+    return sorted(rows, key=lambda r: r["total"])
+
+
+def gaps_text(rows: list[dict]) -> str:
+    head = f"{'beat':<11}{'total':>6}" + "".join(f"{k[:6]:>8}" for k in KINDS)
+    lines = [head] + [f"{r['beat']:<11}{r['total']:>6}" + "".join(f"{r[k]:>8}" for k in KINDS) for r in rows]
+    return "\n".join(lines)
