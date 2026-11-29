@@ -107,6 +107,9 @@ check the join with `stylebrain loop-check`). One ask per reel: share, save or f
 Round 28: `px-stamp` (CLEARED slams on the payoff, `--hit`) and `px-stamp-missed` (grey NOT YET on a miss),
 together `px-pair-goal-fail-win` over the goal card; `px-tr-reveal-grid` (grid reveal of a result),
 `px-pair-bad-day` (status, rain, quiet captions), `px-cut-hook-midline` (trim the run-up; his yes first).
+Round 29: `px-attempt` (meet attempt card, frame-1 ready), `px-tx-rep-call`, `px-tx-lockout`, `px-tr-cta-shrink`,
+`px-cut-loop-trim`. Big one-word text in the `pixel` family reads C as O and 5 as S at a glance: use
+family `press` (Press Start 2P) for short words with C, S or digits.
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

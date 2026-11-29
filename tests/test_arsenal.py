@@ -667,3 +667,16 @@ def test_round28_stamp_and_payoff_low_point_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
     assert rows["low point"] >= 24 and rows["payoff"] >= 25
+
+
+def test_round29_attempt_card_and_lift_cta_loop_entries():
+    html, _ = build("pixel_attempt", {"lift": "bench", "attempt": 2, "weight": "150 kg", "note": "opener"})
+    assert "BENCH" in html and "2ND ATTEMPT" in html and "150 KG" in html and "OPENER" in html
+    for bad in ({"attempt": 5}, {"weight": ""}):
+        with pytest.raises(EditError):
+            build("pixel_attempt", bad)
+    assert arsenal.settle_time("pixel_attempt", {}) <= 0.3
+    for i in ("px-attempt", "px-tx-rep-call", "px-tx-lockout", "px-tr-cta-shrink", "px-cut-loop-trim"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["lift"]["text"] >= 4 and rows["cta"]["transition"] >= 2 and rows["next loop"]["cut"] >= 2

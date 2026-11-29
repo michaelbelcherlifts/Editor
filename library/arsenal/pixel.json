@@ -1272,8 +1272,8 @@
       "text": "LET'S GO",
       "entry": "bounce",
       "look": "pixel",
-      "family": "pixel",
-      "size": 130
+      "family": "press",
+      "size": 94
     },
     "beats": [
       "cta",
@@ -2732,8 +2732,8 @@
       "entry": "step_grow",
       "exit": "fade",
       "look": "pixel",
-      "family": "pixel",
-      "size": 110,
+      "family": "press",
+      "size": 79,
       "y": 0.3,
       "duration": 2.0
     },
@@ -4071,8 +4071,8 @@
       "entry": "blink_in",
       "exit": "step_out",
       "look": "pixel",
-      "family": "pixel",
-      "size": 110,
+      "family": "press",
+      "size": 79,
       "y": 0.24,
       "duration": 2.2
     },
@@ -4603,5 +4603,134 @@
     ],
     "style": "pixel",
     "about": "His status tag (TIRED, SORE), rain over the shot and quiet captions while he says it. Hold it 3 to 5 s and don't add music hits; the turn comes after."
+  },
+  {
+    "id": "px-attempt",
+    "kind": "graphic",
+    "name": "Meet attempt card",
+    "template": "pixel_attempt",
+    "params": {
+      "lift": "SQUAT",
+      "attempt": 3,
+      "weight": "230 KG",
+      "note": "PR attempt"
+    },
+    "beats": [
+      "lift",
+      "stakes",
+      "hook",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The lift, which attempt and the weight, like the meet scoreboard. On frame 1 of a meet or mock-meet reel (place --frame1 at 0:00) or on the walk-out. His real numbers."
+  },
+  {
+    "id": "px-tx-rep-call",
+    "kind": "text",
+    "name": "Rep number popping in",
+    "template": "text_fx",
+    "params": {
+      "text": "REP 5",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.2
+    },
+    "beats": [
+      "lift",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The rep number pops in at the top of each rep that matters (the last two of a set). Place from `stylebrain reps CLIP` so it lands as the rep starts."
+  },
+  {
+    "id": "px-tx-lockout",
+    "kind": "text",
+    "name": "LOCKOUT blinking on",
+    "template": "text_fx",
+    "params": {
+      "text": "LOCKOUT",
+      "entry": "blink_in",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.4
+    },
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "One word blinking on at lockout, a coin chip with it. Swap the word for DEPTH or PAUSED to call a squat or bench standard."
+  },
+  {
+    "id": "px-tr-cta-shrink",
+    "kind": "transition",
+    "name": "Close in to the ask",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "shrink",
+      "duration": 0.7
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Black closes in from the edges in steps and opens on him saying the ask, so the end reads as its own short scene."
+  },
+  {
+    "id": "px-cut-loop-trim",
+    "kind": "cut",
+    "name": "Trim the end so it loops",
+    "how": [
+      "stylebrain loop-check --video OUT.mp4 (where the last frame and sound land against the first)",
+      "stylebrain loop-trim --transcript WORDS.json (cuts the dead air after the last word so the replay starts on time)"
+    ],
+    "beats": [
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The end stops on the last word, not on a pause, so the reel restarts without a gap. Run loop-check first and show him what it would cut."
   }
 ]
