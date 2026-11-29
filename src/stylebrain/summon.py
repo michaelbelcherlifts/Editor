@@ -262,20 +262,9 @@ def hex_rgb(colour: str) -> tuple[int, int, int]:
 
 
 def key_colour(rgba) -> tuple[int, int, int]:
-    """The character's glow colour: its most common strongly coloured hue, made bright."""
-    cv2, np = _np()
-    on = rgba[..., 3] > 127
-    rgb = rgba[..., :3][on].reshape(-1, 1, 3)
-    if len(rgb) == 0:
-        return (180, 120, 255)
-    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).reshape(-1, 3)
-    strong = hsv[(hsv[:, 1] > 70) & (hsv[:, 2] > 60)]
-    if len(strong) < 20:
-        return (200, 190, 255)
-    hist = np.bincount(strong[:, 0] // 6, minlength=31)
-    hue = int(hist.argmax()) * 6 + 3
-    c = cv2.cvtColor(np.array([[[hue, 200, 255]]], np.uint8), cv2.COLOR_HSV2RGB)[0, 0]
-    return int(c[0]), int(c[1]), int(c[2])
+    """The character's glow colour: its main body colour (not a small accent), made bright."""
+    from .compose import body_colour, glow_from
+    return glow_from(body_colour(rgba))
 
 
 # ---- drawn pixel backgrounds ----------------------------------------------------------------------
@@ -450,7 +439,7 @@ def pick_mode(height_m: float | None, types: list[str], my_height: float = 1.8) 
     return "behind"     # bigger than him: it towers behind him, like the edits that go round
 
 
-def _fit_terms(alpha, person, box, head_rows: float = 0.3):
+def _fit_terms(alpha, person, box, head_rows: float = 0.4):
     """For a creature alpha (h x w, bool) laid at box (x, y) on the person grid: how much of it is in frame,
     how much of it and of its head is hidden behind him, and how much of it straddles him (shows on both of his
     sides at the same height, which reads as going through him)."""
@@ -512,11 +501,14 @@ def _facing(alpha) -> float:
 def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_m: float | None = None,
          types: list[str] | None = None, my_height: float = 1.8, height: float | None = None, side: str = "auto",
          lift: float = 0.0, offset: float = 0.0, flip: bool | None = None, grid: int = 8, fallback: bool = True,
-         options: int = 1):
+         options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15):
     """Choose a pose (one of `sprites`), size and place for the creature, by scoring candidates on a coarse grid
     of the photo. Returns (index of the chosen sprite, Placement). `height` (times his height) overrides the
     real-size scaling; side, flip and mode pin those choices. With options > 1, returns a list of that many
-    different choices (by pose, side and mirror), best first."""
+    different choices (by pose, side and mirror), best first. `avoid` is the silhouette of a creature already in
+    the photo: this one keeps clear of it. `compose` weighs the composition score (balance, heads on a diagonal,
+    thirds; compose.composition)."""
+    from .compose import composition
     cv2, np = _np()
     W, H = size
     x0, y0, x1, y1 = person_box(mask)
@@ -526,6 +518,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         mode = pick_mode(height_m, types or [], my_height)
     if mode not in MODES:
         raise EditError(f"place is one of {', '.join(MODES)}")
+    if mode == "sky" and y0 < H * 0.22 and height is None:
+        mode = "behind"      # no open sky above him in this framing: a giant towers behind him instead
     if side not in ("auto", "left", "right", "centre"):
         raise EditError("side is auto, left, right or centre")
     if height is not None:
@@ -556,6 +550,9 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
     sx, sy = gw / W, gh / H
     face = person.copy()
     face[int(shoulder_y * sy):] = False     # his head and neck: nothing in front may cover it
+    taken = None
+    if avoid is not None:
+        taken = cv2.resize(avoid.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA) > 0.3
     best = None
     found = []
     flips = (flip,) if flip is not None else (False, True)
@@ -618,7 +615,27 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         head_cut = cut_l if lean < -0.15 else cut_r if lean > 0.15 else max(cut_l, cut_r)
                         if head_cut > 0.03 or max(cut_l, cut_r) > 0.35 or inside < 0.6:
                             continue
+                        if mode not in FRONT_MODES and (hidden > 0.45 or head_hidden > head_limit
+                                                        or straddle > 0.15):
+                            continue     # mostly hidden, or its face behind his: it reads as a stray shape
+                        if mode not in FRONT_MODES:
+                            # nothing growing out of his head: it stays clear of the space behind his head and neck
+                            a3 = np.zeros_like(person)
+                            ys0, xs0 = max(gy, 0), max(gx, 0)
+                            ys1, xs1 = min(gy + gh_c, gh), min(gx + gw_c, gw)
+                            if ys1 > ys0 and xs1 > xs0:
+                                a3[ys0:ys1, xs0:xs1] = alpha[ys0 - gy:ys1 - gy, xs0 - gx:xs1 - gx]
+                            behind_head = (a3 & face).sum() / max(face.sum(), 1)
+                            if behind_head > head_limit / 3:
+                                continue
                         score = shrink * (3.0 if mode == "sky" else 2.0) - (1 - inside) * 8
+                        if mode == "shoulder":
+                            # it must sit on him: under its feet is his shoulder or arm, not air
+                            fy = min(int(base * sy), gh - 1)
+                            fx0, fx1 = max(int((cx + cw * 0.25) * sx), 0), min(int((cx + cw * 0.75) * sx), gw)
+                            under = person[fy:min(fy + 2, gh), fx0:fx1]
+                            if under.size == 0 or under.mean() < 0.5:
+                                continue
                         if mode in FRONT_MODES:
                             # in front of him: never over his face, little of him covered
                             a = np.zeros_like(person)
@@ -639,17 +656,39 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         # lean toward him (or straight on)
                         toward = -1 if on_right else 1
                         score += 0.4 * lean * toward
+                        if taken is not None:
+                            a2 = np.zeros_like(person)
+                            ys0, xs0 = max(gy, 0), max(gx, 0)
+                            ys1, xs1 = min(gy + gh_c, gh), min(gx + gw_c, gw)
+                            if ys1 > ys0 and xs1 > xs0:
+                                a2[ys0:ys1, xs0:xs1] = alpha[ys0 - gy:ys1 - gy, xs0 - gx:xs1 - gx]
+                            score -= (a2 & taken).sum() / max(a2.sum(), 1) * 20
+                        if compose:
+                            score += compose * composition((x0, y0, x1, y1), (cx, top, cw, ch), (W, H), mode)
                         cand = (score, si, Placement(int(cx), int(top), int(cw), int(ch), int(ground), sd,
                                                      (x0, y0, x1, y1), mode, fl, score, int(base)))
                         found.append(cand)
                         if best is None or score > best[0]:
                             best = cand
+    if best is None and head_limit < 0.3:
+        # nothing with its face fully clear: allow a little more of its head behind him before moving it
+        try:
+            return plan(mask, sprites, size, mode, height_m, types, my_height, height, side, lift, offset, flip,
+                        grid, fallback=fallback, options=options, avoid=avoid, compose=compose, head_limit=0.3)
+        except EditError:
+            pass
     if best is None:
-        for other in ("behind", "beside", "sky", "ground"):
+        small = (height_m or 1.5) <= 0.9 and height is None
+        # a small creature is never blown up to stand behind him: it goes on the floor or his shoulder or nowhere
+        big = (height_m or 1.5) > 1.0 and height is None
+        # and a big one is never shrunk to stand in front of him at his feet: it would cover him and lose its size
+        for other in (("ground", "shoulder") if small else ("behind", "beside", "sky") if big
+                      else ("behind", "beside", "sky", "ground")):
             if fallback and other != mode:
                 try:
                     return plan(mask, sprites, size, other, height_m, types, my_height, height, side, lift,
-                                offset, flip, grid, fallback=False, options=options)
+                                offset, flip, grid, fallback=False, options=options,
+                                avoid=avoid, compose=compose, head_limit=head_limit)
                 except EditError:
                     pass
         raise EditError("no room for the creature in this photo; try another --place or a smaller --height")
@@ -725,8 +764,11 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
            glow_amount: float = 1.0, background: str = "keep",
            block: int | None = None, sparks: int = 22, flip: bool | None = None, seed: int = 5,
            mode: str = "auto", pose: str | None = None, my_height: float = 1.8, cache: Path = CACHE,
-           choice: tuple | None = None, prepared: tuple | None = None) -> dict:
-    """Make the picture; returns what was done (for the report and tests)."""
+           choice: tuple | None = None, prepared: tuple | None = None, stage: str = "none", avoid=None,
+           compose: float = 1.0, person_rgb=None) -> dict:
+    """Make the picture; returns what was done (for the report and tests). `stage` calms the room so he and the
+    creature lead (compose.STAGES). `avoid` is a creature already in the photo to keep clear of; `person_rgb` is
+    the untouched photo to put him back from (when this photo already has a creature in it)."""
     cv2, np = _np()
     dest = Path(out)
     img = cv2.imread(str(photo), cv2.IMREAD_COLOR)
@@ -751,7 +793,8 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     shapes = [trim(a) for a in pics]
     if choice is None:
         pick, p = plan(mask, shapes, (W, H), mode=mode, height_m=info["height_m"], types=info["types"],
-                       my_height=my_height, height=height, side=side, lift=lift, offset=offset, flip=flip)
+                       my_height=my_height, height=height, side=side, lift=lift, offset=offset, flip=flip,
+                       avoid=avoid, compose=compose)
     else:
         pick, p = choice
     # the same size of pixel on screen whatever the creature's size, so every edit has one pixel grid
@@ -791,6 +834,13 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
         if block:
             bg = pixelate(bg.astype(np.uint8), block).astype(np.float32)
 
+    if stage != "none":
+        from .compose import opposite_rgb, stage_room
+        x0, y0, x1, y1 = p.person
+        fx0, fy0 = min(x0, p.x), min(y0, p.y)
+        fx1, fy1 = max(x1, p.x + p.w), max(y1, p.y + p.h)
+        bg = stage_room(bg, mask, ((fx0 + fx1) / 2, (fy0 + fy1) / 2, fx1 - fx0, fy1 - fy0), stage,
+                        opposite_rgb(gcol))
     lum = float((bg[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)).mean() / 255)
     layer = _paste_alpha((H, W), big, p.x, p.y)
     a = layer[..., 3:4] / 255
@@ -800,7 +850,8 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
 
     # 1. coloured light from the creature on the room, falling off with distance
     d = np.sqrt(((xx - cx) / (p.w * 0.9)) ** 2 + ((yy - cy) / (p.h * 0.8)) ** 2)
-    spill = (np.exp(-d * d * 1.1) * 0.38 * g)[..., None]
+    # a giant would wash the whole room in its colour: keep the spill a light touch (no saturation boost)
+    spill = (np.exp(-d * d * 1.1) * 0.24 * g)[..., None]
     scene_lit = _screen(bg, gcol, spill)
     # 2. a pool of its light on the ground, and a soft contact shadow right under it
     gd = np.sqrt(((xx - cx) / (p.w * 0.5)) ** 2 + ((yy - p.base) / (p.h * 0.05 + 4)) ** 2)
@@ -812,11 +863,11 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     # 3. aura: the creature's shape grown and blurred, in its colour
     k = max(3, int(p.h * 0.03)) | 1
     halo = cv2.GaussianBlur(cv2.dilate(a[..., 0], np.ones((k, k), np.uint8)), (0, 0), p.h * 0.035)
-    scene_lit = _screen(scene_lit, gcol, (np.clip(halo * 1.1, 0, 1) * 0.9 * g)[..., None])
+    scene_lit = _screen(scene_lit, gcol, (np.clip(halo * 1.1, 0, 1) * 0.45 * g)[..., None])
     # 4. the creature itself, brought to the room's exposure and colour
     crgb = layer[..., :3]
     room = bg.reshape(-1, 3).mean(0)
-    expo = 0.72 + 0.42 * lum
+    expo = max(0.72 + 0.42 * lum, 0.92)     # it gives off light: never sunk into a dark room
     crgb = crgb * expo
     crgb = crgb * 0.88 + (crgb.mean(-1, keepdims=True) * room / max(room.mean(), 1)) * 0.12
     crgb = _screen(crgb, gcol, np.full((H, W, 1), 0.10 * g, np.float32))
@@ -837,7 +888,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
                 half = s // 2
                 out[sy - half:sy, sx + half // 2:sx + half // 2 + half // 1] = col
     # 6. the person back on top, lit on the edge facing the creature
-    person = rgb.astype(np.float32)
+    person = (rgb if person_rgb is None else person_rgb).astype(np.float32)
     if background != "keep":
         # his feet need a shadow on the new ground
         x0, y0, x1, y1 = p.person
@@ -863,7 +914,8 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     return {"out": str(dest), "side": p.side, "mode": p.mode, "pose": names[pick], "flip": p.flip,
             "height_m": info["height_m"], "box": [p.x, p.y, p.w, p.h], "ground": p.ground,
             "glow": "#%02x%02x%02x" % gcol, "pixel": unit, "sprite": [int(sprite.shape[1]), int(sprite.shape[0])],
-            "background": background, "person": list(p.person)}
+            "background": background, "person": list(p.person), "stage": stage,
+            "_placement": p, "_alpha": sprite[..., 3] > 0}
 
 
 def summon_options(photo: str, character: str, out_dir: str, count: int = 3, **kw) -> list[dict]:
@@ -891,3 +943,46 @@ def summon_options(photo: str, character: str, out_dir: str, count: int = 3, **k
         results.append(summon(photo, character, str(out), choice=take, prepared=(mask, poses), **kw))
     return results
 
+
+
+def summon_group(photo: str, characters: list[str], out: str, stage: str = "pop", **kw) -> list[dict]:
+    """Two or three creatures with him in one photo, composed as a group: the biggest first, then each next one
+    on the other side of him and clear of the ones already there (a triangle of heads, like a family with pets).
+    Returns each creature's report; the last one's `out` is the picture."""
+    cv2, np = _np()
+    from .people import person_matte_raw
+    rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    H, W = rgb.shape[:2]
+    if kw.get("mask_path"):
+        mask = cv2.resize(cv2.imread(str(kw.pop("mask_path")), cv2.IMREAD_GRAYSCALE), (W, H)).astype(np.float32) / 255
+    else:
+        mask = person_matte_raw(rgb)
+    mask = cv2.GaussianBlur(np.clip((mask - 0.35) / 0.3, 0, 1).astype(np.float32), (0, 0), max(W / 900, 0.8))
+    cache = kw.get("cache", CACHE)
+    loaded = [(c, load_poses(c, None, cache)) for c in characters]
+    loaded.sort(key=lambda t: -(t[1][2].get("height_m") or 1.5))      # biggest first: it anchors the picture
+    dest = Path(out)
+    tmp = dest.with_name(dest.stem + ".part" + dest.suffix)
+    current, taken, results, used_sides = str(photo), None, [], []
+    for i, (c, poses) in enumerate(loaded):
+        last = i == len(loaded) - 1
+        side = kw.get("side", "auto")
+        if used_sides and side == "auto":
+            side = "left" if used_sides[-1] == "right" else "right"
+        target = dest if last else tmp.with_name(f"{tmp.stem}{i}{tmp.suffix}")
+        args = {k: v for k, v in kw.items() if k not in ("side", "cache")}
+        try:
+            r = summon(current, c, str(target), prepared=(mask, poses), stage=stage if i == 0 else "none",
+                       avoid=taken, person_rgb=rgb, side=side, cache=cache, **args)
+        except EditError:
+            r = summon(current, c, str(target), prepared=(mask, poses), stage=stage if i == 0 else "none",
+                       avoid=taken, person_rgb=rgb, cache=cache, **args)
+        from .compose import creature_mask
+        cm = creature_mask((H, W), r["_placement"], r["_alpha"])
+        taken = cm if taken is None else np.maximum(taken, cm)
+        used_sides.append(r["side"])
+        results.append(r)
+        current = str(target)
+    for i in range(len(loaded) - 1):
+        tmp.with_name(f"{tmp.stem}{i}{tmp.suffix}").unlink(missing_ok=True)
+    return results

@@ -34,3 +34,52 @@ person, checked on 11 of his own posing photos from his Instagram carousels.
 - `--place behind|beside|sky|shoulder|ground`, `--side`, `--pose`, `--height` pin any choice.
 - Full-body photos with open space on one side work best. A pose that fills the frame (arms out wide) leaves
   no room: the creature then goes small and further back, or say which side with `--side`.
+
+## Composition, colour and groups (round 3)
+
+Michael's notes (28 Nov 2026) on round 2: going behind him without cutting through him is "much, much
+better", but none of the pictures worked yet: study composition, choose creatures by colour, maybe change
+the background a little, and look at couples and owner-with-pet photos for where he and one or more creatures
+go. What we took from the guides (sources below), and what `summon` does with it:
+
+10. **Nothing grows out of his head.** No part of a creature sits in the space behind his head and neck.
+    Portrait guides warn against things sticking out of a subject's head; it was also why Gyarados and
+    Suicune read as going through him.
+11. **Balance and space.** A smaller second subject on the open side balances the main one; centring both
+    is the weakest choice. The score (`compose.composition`) weighs his and its area across the frame
+    centre, puts the two heads at different heights (a diagonal, like a taller and a shorter partner), puts
+    its head near a line of thirds, and keeps it off the frame edge unless the frame cuts it on purpose.
+12. **Colour.** A colour opposite another on the wheel pops; neighbours are calm; a quarter turn tends to
+    clash. One colour should lead and the other stay small (about 70/30 or 90/10). The creature's colour is
+    the hue that covers most of it (its light and dark shades added up), not a small accent.
+    - A room with a clear colour: pick a creature opposite it (`summon-pick` ranks them).
+    - A dark room (most of his gym posing shots): the room gives no colour, so the creature is paired with
+      him. His skin is warm, so cool creatures (blue, teal) pop: the teal and orange of film posters.
+    - `summon PHOTO auto` uses the top pick; `auto:3` makes three.
+13. **Groups like a person with a pet.** One big creature behind on one side, a small one at his feet or
+    perched on his shoulder or raised arm on the other side: a triangle of heads. Never two giants fighting
+    for the frame. `--together` composes them in one picture; with `auto:2 --together` the pick is one big
+    and one small.
+14. **Small ones are never blown up.** A creature up to 0.9 m goes on his shoulder or at his feet or not at
+    all. A perched one must have his shoulder or arm under its feet, not air. A big one is never shrunk to
+    stand in front of him.
+15. **Calm the room.** A room brighter or busier than him competes with him; darken it toward the edges.
+    `--stage pop` darkens the edges and takes a little colour out of the room; `dusk` goes darker for the
+    glow to carry; `tint` leans the room a little toward the opposite of the creature's colour. Only the
+    room changes, never him, and no stage adds saturation. A big creature's glow is a light touch, so it
+    doesn't wash the room in its own colour (which kills the contrast picked in rule 12).
+
+Still unproven: which of these Michael likes (round 3 samples in project files `photo-creatures/round3/`),
+and photos where he fills the frame (arms out wide in a tight crop) still leave little room.
+
+### Sources
+
+- Portrait composition: thirds, negative space, background brightness, layering:
+  slrlounge.com (Portrait Composition: 12 Techniques); bhphotovideo.com (Beginner's Guide to Portrait
+  Composition).
+- Two people of different heights: petapixel.com (How to Photograph Couples with a Height Difference, 2021);
+  digitalcameraworld.com (couple photography poses).
+- Person with pet: shotkit.com (pet and owner poses; family photos with pets).
+- Compositing: horizon and scale (creativelive.com, Jesus Ramirez, matching perspective); contact shadows and
+  ground contact (dreamina.capcut.com, product scene scale and contact shadows).
+- Colour: petapixel.com (complementary colours in photography); phlearn.com (guide to complementary colours).
