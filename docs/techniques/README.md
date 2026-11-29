@@ -22,6 +22,7 @@ says plainly when a number comes from a guide or a single video.
 | [pacing-shape.md](pacing-shape.md) | where in a Short the cuts come thickest (calm hook, busy middle, eased ending) and which shape goes with reach | round 8, 163 Shorts from the creator study |
 | [pattern-interrupts.md](pattern-interrupts.md) | how often something changes on screen (cut, zoom, text), the longest quiet stretch, and how review counts graphics and captions | round 9, 229 Shorts from the creator study |
 | [punch-ins.md](punch-ins.md) | punch-ins and slow zooms: how rare they are among the reference creators, what replaces them, the punch-in detector | round 10, 229 Shorts plus 3 measured cut by cut |
+| [voice-sound.md](voice-sound.md) | cleaning up his voice: high-pass, EQ, de-esser, compression, loudness targets; the Fairlight tools; `export --voice-chain` | round 11, audio guides (Larry Jordan, Sage Audio, Audient, Fairlight manual) |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
 
 Planned rounds: text animation timing; placement on Instagram Reels; ramp
