@@ -92,6 +92,9 @@ Payoff and hook (round 23): `px-record` (a high-score table; his new best pushes
 use his real numbers), `px-cap-payoff-number`, `px-cap-hook-drop`, and two cut recipes that change his
 edit, so only on his yes: `px-cut-cold-open` (the payoff second moved to the start) and
 `px-cut-payoff-ramp` (slow-mo into lockout, one flash).
+`arsenal-show ID` now ends with "goes with": the pairings the entry is part of and what is placed with it,
+so one pick brings up its partners. Round 24: `px-quest` and `px-quest-deadline` (a goal card in his words,
+up on frame 1 with `--frame1`) and `px-pair-goal-arc` (the goal card opens, the high-score table closes).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

@@ -16,6 +16,7 @@ Pick by story first: find the beat, then the energy, then the look.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .edl import EditError
@@ -100,10 +101,31 @@ def describe(e: dict) -> str:
         lines.append(f"  template {e['template']} {json.dumps(e.get('params', {}))[:200]}")
         lines.append(f"  place: stylebrain effect-place {e['id']} --at TIME"
                      + (" --hit (its covered frame lands on TIME: the cut or the music hit)"
-                        if e["kind"] == "transition" else ""))
+                        if e["kind"] == "transition" else
+                        " --hit (its peak lands on TIME: the lockout or the hit)" if e.get("cut_at") else ""))
     for step in e.get("how", []):
         lines.append(f"  how: {step}")
+    mates = goes_with(e["id"])
+    if mates:
+        lines.append("  goes with: " + "; ".join(f"{', '.join(m['with']) or 'alone'} (in {m['pairing']})"
+                                                 for m in mates))
     return "\n".join(lines)
+
+
+_PLACED = re.compile(r"effect-place\s+([\w-]+)")
+
+
+def goes_with(entry_id: str, root: Path = ROOT) -> list[dict]:
+    """The pairings an entry is part of and the other entries placed with it there: a second index
+    alongside beats and energy, so picking one effect brings up what it is used with."""
+    out = []
+    for e in load(root):
+        if e["kind"] != "pairing" or e.get("parody"):
+            continue
+        placed = _PLACED.findall(" ".join(e.get("how", [])))
+        if entry_id in placed:
+            out.append({"pairing": e["id"], "with": [i for i in dict.fromkeys(placed) if i != entry_id]})
+    return out
 
 
 def sound_steps(e: dict, at: float) -> list[str]:

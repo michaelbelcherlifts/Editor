@@ -1794,3 +1794,36 @@ def pixel_record(title: str = "BEST TOTAL", scores: list | None = None, new: lis
           "window.seek(0);")
     body = f"<div class='hs'><div class='tt'>{escape(title.upper())}</div><div class='ls'>{html_rows}</div></div>"
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_quest(goal: str = "Bench 140 kg by March", head: str = "NEW GOAL", reward: str = "", by: str = "",
+                palette: str = "fire", size: int = 54, y: float | None = None, duration: float = 3.5,
+                width: int = 1080, height: int = 1920):
+    """A quest-log card for a hook or the stakes: a header tab (NEW GOAL), his goal in his words and an
+    optional deadline and reward row. Up in 0.2 s, so it reads on frame 1 with --frame1. Sits in the
+    hook slot on a vertical frame, left of the buttons."""
+    if not goal.strip() or not head.strip():
+        raise EditError("the quest card needs a goal and a header")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    if y is None:
+        from .placement import SLOTS
+        a, b = SLOTS["hook"].y
+        y = (a + b) / 2 if height > width else 0.3
+    rows = "".join(f"<div class='rw'><span class='k'>{escape(k)}</span><span>{escape(v)}</span></div>"
+                   for k, v in (("BY", by), ("REWARD", reward)) if v.strip())
+    css = (_faces() + _box_css(".qc", p, u) +
+           f".wrap{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%)}}"
+           f".tab{{display:inline-block;background:{p['frame']};color:#f8f8f8;font-family:{PRESS};"
+           f"font-size:{size * 0.42:.0f}px;padding:{u:.0f}px {1.6 * u:.0f}px;margin:0 0 {u * 2.4:.0f}px {u * 2:.0f}px;"
+           "position:relative;z-index:1;animation:qa .2s steps(2) both}"
+           f".qc{{padding:{2.2 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-weight:700;font-size:{size}px;"
+           "line-height:1.2;animation:qa .2s steps(3) both}@keyframes qa{from{opacity:0}to{opacity:1}}"
+           f".rw{{display:flex;gap:{u * 2:.0f}px;font-size:{size * 0.62:.0f}px;margin-top:{u * 1.2:.0f}px}}"
+           f".k{{font-family:{PRESS};font-size:{size * 0.36:.0f}px;color:{p['accent']};align-self:center;min-width:6ch}}"
+           f".gl::before{{content:'\\25B6';color:{p['accent']};margin-right:{u * 1.5:.0f}px;font-size:{size * 0.6:.0f}px}}")
+    body = (f"<div class='wrap'><div class='tab'>{escape(head.upper())}</div>"
+            f"<div class='qc'><div class='gl'>{escape(goal)}</div>{rows}</div></div>")
+    js = "window.seek=t=>{};"
+    return _page(body, css, width, height, js), float(duration)
