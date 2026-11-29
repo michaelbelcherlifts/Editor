@@ -51,8 +51,15 @@ blaze kennedy." The earlier `iron-gold`, `night-ops` and `chalk-steel` stay in t
    (contrast 1.4, blacks near 0.01, whites rolled to 0.95), teal pushed into the shadows and a little
    warmth into the highlights, skin saturation up 12% and turned 2 degrees golden, reds 40% denser,
    greens turned teal, the rest at 90% colour.
-2. Finish (export): relight (a soft dark falloff centred on the subject's face or movement, found per
-   clip), halation (the brightest 28% blurred, tinted warm and screened back), vignette, fine grain.
+2. Finish (export): relight (flat light on the subject's face and body, found per clip, the room
+   falling smoothly to about 70% around it; lights and whites are spared so they stay lit), halation
+   (the brightest part blurred, tinted warm and screened back), a light vignette, fine grain.
+
+v3 (29 Nov 2026), after the Mac check of v2 (faces at 0.65 to 0.97 of the original, whites below
+0.9, saturation about doubled, no glow): the light mask is wider and gentler with a flat top, bright
+values are spared from it, the shadow tint is smaller and fades out toward black (tinting near-black
+pixels is what doubled saturation), exposure is lowered at most 0.35 stops per clip, and the halation
+threshold is lower and stronger.
 
 ### In Resolve, by hand (Studio 21)
 

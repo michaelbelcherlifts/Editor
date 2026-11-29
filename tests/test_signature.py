@@ -84,7 +84,7 @@ def test_assess_softens_hard_light_and_evens_a_mild_cast():
 
 def test_finish_filter_has_grain_and_vignette(tmp_path):
     f = signature.finish_filter("night-ops", size=(108, 192), work=tmp_path)
-    assert "blend=all_mode=multiply" in f and "noise=" in f
+    assert "lut2=" in f and "noise=" in f
 
 
 def test_edit_list_carries_per_clip_looks_and_finish():
@@ -144,7 +144,7 @@ def test_darkening_a_clip_keeps_white_white():
 
 def test_blaze_finish_relights_around_the_subject_and_glows(tmp_path):
     f = signature.finish_filter("blaze", 0.3, 0.6, tag="f2", size=(108, 192), work=tmp_path)
-    assert "movie=" in f and "blend=all_mode=multiply" in f
+    assert "movie=" in f and "lut2=" in f
     assert "[f2a]" in f and "blend=all_mode=screen" in f and "noise=" in f
     assert "vignette" not in f  # ffmpeg's vignette darkened brightness only and cut a hard black edge
 
@@ -198,3 +198,23 @@ def test_blaze_does_not_grey_whites_or_pile_on_colour(tmp_path):
     sat = lambda a: ((a.max(axis=2) - a.min(axis=2)) / np.maximum(a.max(axis=2), 1e-3)).mean()  # noqa: E731
     assert sat(after) < sat(before) * 1.25
     assert np.percentile(after.max(axis=2), 99) > 0.85
+
+
+@needs_ffmpeg
+def test_blaze_keeps_the_subject_and_lights_bright_while_the_room_falls(tmp_path):
+    # His v2 stills: faces at 0.65 of the original, lights greyed, room only a little darker.
+    from stylebrain import media
+    img = np.full((568, 320, 3), 0.45)
+    img[150:300, 120:200] = [0.78, 0.56, 0.45]  # the subject, around (0.5, 0.4)
+    img[20:40, 10:60] = 0.98  # a strip light in the corner
+    src = tmp_path / "s.png"
+    signature.save_image((img * 255).astype(np.uint8), src)
+    lut = signature.write(tmp_path / "b.cube", signature.get("blaze"))
+    out = media.read_frame(str(signature.grade_image(src, tmp_path / "o.png", "blaze", lut=lut, width=320,
+                                                     at=(0.5, 0.4))), 0).astype(float) / 255
+    plain = media.read_frame(str(signature.grade_image(src, tmp_path / "p.png", "blaze", lut=lut, width=320,
+                                                       finish=False)), 0).astype(float) / 255
+    face = lambda a: a[180:280, 140:180].mean()  # noqa: E731
+    assert face(out) > 0.9 * face(plain)
+    assert out[25:35, 20:50].mean() > 0.85  # the light stays a light
+    assert out[520:, :40].mean() < 0.85 * plain[520:, :40].mean()  # the room around him falls
