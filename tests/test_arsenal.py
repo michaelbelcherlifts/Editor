@@ -1225,3 +1225,25 @@ def test_round60_muffle(tmp_path):
         bake.muffle(str(clip), str(tmp_path / "x.mp4"), cutoff=50)
     with pytest.raises(EditError):
         bake.muffle(str(clip), str(tmp_path / "x.mp4"), 2, 1)
+
+
+def test_round61_horror(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "rgb24", "-"])
+        return np.frombuffer(r.stdout, np.uint8).reshape(224, 128, 3).astype(int)
+
+    def sat(img):
+        return (img.max(axis=2) - img.min(axis=2)).mean()
+    out = bake.horror(str(clip), str(tmp_path / "h.mp4"), 0.5, 1.6, strength=1.0, flicker=0)
+    assert sat(grab(out, 1.0)) < 0.6 * sat(grab(clip, 1.0))                  # colour drained inside
+    assert abs(sat(grab(out, 0.1)) - sat(grab(clip, 0.1))) < 0.15 * sat(grab(clip, 0.1))  # untouched before
+    with pytest.raises(EditError):
+        bake.horror(str(clip), str(tmp_path / "x.mp4"), strength=0)
+    with pytest.raises(EditError):
+        bake.horror(str(clip), str(tmp_path / "x.mp4"), 1.5, 1.0)
