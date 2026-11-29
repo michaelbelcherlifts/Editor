@@ -590,6 +590,15 @@ def _rep_problems(edit: EditList) -> list[str]:
     return problems
 
 
+def cmd_video_map(args) -> None:
+    from . import videomap
+    m = videomap.build(args.video, words=args.words, people=not args.no_people, reps=not args.no_reps)
+    out = args.out or str(Path(".stylebrain") / "maps" / (Path(args.video).stem + ".json"))
+    videomap.save(m, out)
+    print(json.dumps(m, indent=1) if args.json else videomap.summary(m))
+    print(f"saved to {out}")
+
+
 def cmd_reps(args) -> None:
     from . import reps
     box = None
@@ -2860,6 +2869,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--from-edit", action="store_true", help="take the cuts from the project's edit list (exact) instead of the pixels"))
     clip = [A("--transcript", required=True, help="word timings of the clip"),
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
+    add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
+        "colours and spoken lines (the remix engine's first stage)",
+        A("video"), A("--words", help="word timings of the video (the transcribe output), for captions and lines"),
+        A("--out", help="where to save the map (default .stylebrain/maps/NAME.json)"),
+        A("--no-people", action="store_true", help="skip faces and the person's box"),
+        A("--no-reps", action="store_true", help="skip the rep finder"), A("--json", action="store_true"))
     add("reps", cmd_reps, "find where each rep of a lift starts and ends in a clip (a local script, no frames to read)",
         A("video"), A("--between", type=float, nargs=2, metavar=("START", "END"),
                       help="roughly where the set is, in seconds; safest for a single rep"),
