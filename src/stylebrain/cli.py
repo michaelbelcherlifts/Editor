@@ -1194,6 +1194,24 @@ def cmd_lyrics_lrc(args) -> None:
           "talking: check it by ear and fix the words before using it (times are where each line starts in the song).")
 
 
+def cmd_follow_label(args) -> None:
+    from . import bodypose
+    from .follow import anchor_path, follow_label
+    from .render import render_html
+    track = bodypose.load(args.clip)
+    path = anchor_path(track, args.point, args.smooth, _secs(args.start) if args.start else 0.0,
+                       _secs(args.end) if args.end else None)
+    if args.path_out:
+        Path(args.path_out).write_text(json.dumps(path))
+    duration = path[-1][0] + 0.05
+    w, h = (track.width, track.height) if track.width and track.height else (1080, 1920)
+    html, dur = follow_label(path, args.text, args.sub, args.style, args.accent, family=args.font, size=args.size,
+                             lift=args.lift, duration=duration, width=w, height=h)
+    render_html(html, args.out, dur, width=w, height=h)
+    print(f"wrote {args.out} ({dur:.1f} s, {w}x{h}): '{args.text}' follows his {args.point} ({track.found():.0%} of frames "
+          f"found him). Lay it over the clip from the same start; it holds where he was last seen when he leaves the frame.")
+
+
 def cmd_transcribe(args) -> None:
     from .transcribe import transcribe
     speech = None
@@ -2660,6 +2678,15 @@ def main(argv: list[str] | None = None) -> None:
         A("song"), A("--out", required=True), A("--engine"), A("--model"),
         A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
         A("--max-words", type=int, default=7))
+    add("follow-label", cmd_follow_label, "a label pinned to him that moves with him through a clip (body tracking), as a transparent video",
+        A("clip"), A("--text", required=True), A("--sub", default=""), A("--out", required=True),
+        A("--point", default="head", help="head, chest, hips, left_hand, right_hand or feet"),
+        A("--style", default="tag", help="tag, bubble or pixel"), A("--accent", default="#ffd400"),
+        A("--font", default="montserrat"), A("--size", type=int, default=54),
+        A("--lift", type=float, default=0.09, help="how far above the point, as a share of the frame height"),
+        A("--smooth", type=float, default=0.35, help="0 sticks hard, 0.9 floats"),
+        A("--start", help="clip time to start (seconds or m:ss)"), A("--end"),
+        A("--path-out", help="also save the path as .json (for --set path=FILE on the template)"))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))

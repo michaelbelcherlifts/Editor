@@ -57,6 +57,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand
 - `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
 - `src/stylebrain/lyrics.py`: lyric captions in time with the song (`lyric_captions`; .lrc files, `lyrics-lrc` drafts timings from the song)
+- `src/stylebrain/follow.py`: a label that follows him around the frame (`follow_label`, `follow-label`: body tracking from `bodypose`, tag, bubble or pixel name plate)
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`

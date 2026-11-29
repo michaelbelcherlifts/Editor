@@ -360,5 +360,57 @@
    "field-report"
   ],
   "about": "Starts low and gets shoved to full right on the reveal (the PR, the physique, the lights coming on). Pair with `stylebrain brightness` on the clip with the same levels so the picture lights up with it."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [],
+  "id": "gx-follow-tag",
+  "name": "Name tag that follows him (body tracking)",
+  "template": "follow_label",
+  "params": {
+   "text": "MICHAEL",
+   "sub": "516 DOTS",
+   "style": "tag",
+   "duration": 4.0
+  },
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 3,
+  "looks": [
+   "field-report",
+   "editorial",
+   "cinematic",
+   "clean-teaching"
+  ],
+  "about": "CapCut's body tracking: a name tag on a thin leader line pinned above his head, gliding with him as he walks in. Introduce him or a training partner in the first seconds. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [],
+  "id": "gx-follow-bubble",
+  "name": "Speech bubble that follows him",
+  "template": "follow_label",
+  "params": {
+   "text": "one more plate?",
+   "style": "bubble",
+   "family": "caveat",
+   "size": 60,
+   "duration": 3.5
+  },
+  "beats": [
+   "joke",
+   "turn"
+  ],
+  "energy": 3,
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ],
+  "about": "A white speech bubble whose tail stays on him as he moves: his inner thought or what a gym bro is about to say. For the joke beat; keep the line under five words. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
  }
 ]

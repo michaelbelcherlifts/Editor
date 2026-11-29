@@ -64,7 +64,7 @@ Sans, Press Start 2P).
 2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Still to do: blackout, light rays.
 3. Done in round 51: lyric captions synced to the song (`lyric_captions`, `pixel_lyrics`, `lyrics-lrc`).
    Still to do: bilingual captions (a second line in another language).
-4. A sticker or label that follows him (body tracking, MediaPipe already runs for `behind`).
+4. Done in round 52: a label that follows him (`follow_label`, `stylebrain follow-label`: tag, bubble, pixel).
 5. Paper-tear and letter-by-letter spin-in text (Abdaal), a map route animation (documentary style).
 6. Done in round 49: eight more embedded fonts across simple, bold, handwritten, condensed, serif and mono,
    and `stylebrain fonts --sheet`.

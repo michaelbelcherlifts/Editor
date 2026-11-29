@@ -143,6 +143,8 @@ Round 50 (the CapCut and Instagram Edits gaps): `stylebrain transition --kind sp
 
 Round 51: lyric captions that follow the song (`lyric_captions`, styles `karaoke`, `apple` (the music app's rolling lyric view), `pop`; `pixel_lyrics`). Give `--set lrc=song.lrc` (or `lines=[[song_s, "line"]]`) and `--set start=S`, the song time at the clip's first frame. `stylebrain lyrics-lrc SONG --out song.lrc` drafts the timings with the local speech-to-text tool; singing transcribes badly, so check it by ear. Never put a real song's lyrics in the library or the repo: entries carry placeholder lines.
 
+Round 52: a label that follows him (CapCut's body tracking, `follow_label`, styles `tag` (name tag on a leader line), `bubble` (speech bubble whose tail stays on him), `pixel` (pixel name plate)). For his clip run `stylebrain follow-label CLIP --text NAME [--sub LINE] [--point head|chest|hips|left_hand|right_hand|feet] [--style ...] --out label.mov`: MediaPipe reads his body, the path is smoothed (`--smooth`, 0 sticks, 0.9 floats), short losses are bridged and long ones hold where he was last seen. `--path-out p.json` keeps the path for `--set path=p.json`. The label stays left of the apps' buttons.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

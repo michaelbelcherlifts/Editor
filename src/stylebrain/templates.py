@@ -255,6 +255,9 @@ from .volume import brightness_slider, control_center, volume_slider  # noqa: E4
 from .lyrics import lyric_captions  # noqa: E402
 
 TEMPLATES.update({"lyric_captions": lyric_captions})
+from .follow import follow_label  # noqa: E402
+
+TEMPLATES.update({"follow_label": follow_label})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 
