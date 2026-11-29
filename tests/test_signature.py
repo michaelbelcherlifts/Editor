@@ -82,9 +82,9 @@ def test_assess_softens_hard_light_and_evens_a_mild_cast():
     assert a.strength == 0 and "HDR" in a.line()
 
 
-def test_finish_filter_has_grain_and_vignette():
-    f = signature.finish_filter("night-ops")
-    assert "vignette=" in f and "noise=" in f
+def test_finish_filter_has_grain_and_vignette(tmp_path):
+    f = signature.finish_filter("night-ops", size=(108, 192), work=tmp_path)
+    assert "blend=all_mode=multiply" in f and "noise=" in f
 
 
 def test_edit_list_carries_per_clip_looks_and_finish():
@@ -142,10 +142,21 @@ def test_darkening_a_clip_keeps_white_white():
     assert out.min() > 0.95
 
 
-def test_blaze_finish_relights_around_the_subject_and_glows():
-    f = signature.finish_filter("blaze", 0.3, 0.6, tag="f2")
-    assert "x0=w*0.300" in f and "y0=h*0.600" in f
+def test_blaze_finish_relights_around_the_subject_and_glows(tmp_path):
+    f = signature.finish_filter("blaze", 0.3, 0.6, tag="f2", size=(108, 192), work=tmp_path)
+    assert "movie=" in f and "blend=all_mode=multiply" in f
     assert "[f2a]" in f and "blend=all_mode=screen" in f and "noise=" in f
+    assert "vignette" not in f  # ffmpeg's vignette darkened brightness only and cut a hard black edge
+
+
+@needs_ffmpeg
+def test_light_mask_is_soft_and_keeps_the_subject_lit(tmp_path):
+    from stylebrain import media
+    m = signature.light_mask(tmp_path / "m.png", 120, 214, 0.3, 0.4, relight=1.0, vignette=1.0)
+    img = media.read_frame(str(m), 0).astype(float)[:, :, 0] / 255
+    assert img[int(214 * 0.4), int(120 * 0.3)] > 0.97  # the subject is not darkened
+    assert img.min() > 0.25  # never black
+    assert np.abs(np.diff(img, axis=0)).max() < 0.03 and np.abs(np.diff(img, axis=1)).max() < 0.03  # no edge
 
 
 def test_blaze_keeps_reds_dense_and_shadows_teal():
@@ -172,5 +183,18 @@ def test_export_puts_the_subject_into_the_finish(tmp_path):
     lut.write_text("")
     (tmp_path / "a.cube.json").write_text('{"x": 0.3, "y": 0.6}')
     e = EditList.from_clip("/v/a.mov", 100, 24.0).set_signature({"/v/a.mov": str(lut)}, "blaze")
-    f = export._finish(e, "/v/a.mov", 4)
-    assert "x0=w*0.300" in f and "[f4a]" in f
+    f = export._finish(e, "/v/a.mov", 4, (108, 192), tmp_path)
+    assert "light_f4_0.300_0.600.png" in f and "[f4a]" in f
+
+
+@needs_ffmpeg
+def test_blaze_does_not_grey_whites_or_pile_on_colour(tmp_path):
+    from stylebrain import media
+    src = tmp_path / "s.png"
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x568", "-frames:v", "1", str(src)])
+    before = media.read_frame(str(src), 0).astype(float) / 255
+    out = signature.grade_image(src, tmp_path / "o.png", "blaze", width=320, at=(0.5, 0.45))
+    after = media.read_frame(str(out), 0).astype(float) / 255
+    sat = lambda a: ((a.max(axis=2) - a.min(axis=2)) / np.maximum(a.max(axis=2), 1e-3)).mean()  # noqa: E731
+    assert sat(after) < sat(before) * 1.25
+    assert np.percentile(after.max(axis=2), 99) > 0.85

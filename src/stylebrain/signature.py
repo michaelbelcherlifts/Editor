@@ -71,10 +71,10 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
         "inky blacks with teal in the shadows, a soft roll-off below white, warm golden skin, dense crimson "
         "reds, greens turned teal, the background falling dark around a lit subject, warm halation on "
         "lights and fine grain. Built like a print-film emulation (Kodak 2383 family).",
-        contrast=1.4, pivot=0.40, crush=0.02, black=0.01, white=0.95, exposure=-0.2, target_mid=0.30,
-        saturation=0.9, skin_saturation=1.12, skin_hue=2.0, gold=0.05, greens_to_teal=0.75, blues=0.85,
+        contrast=1.4, pivot=0.40, crush=0.02, black=0.01, white=0.97, exposure=-0.1, target_mid=0.40,
+        saturation=0.88, skin_saturation=1.0, skin_hue=0.0, gold=0.0, greens_to_teal=0.75, blues=0.85,
         reds=0.4, shadow_tint=(-0.05, 0.015, 0.045), highlight_tint=(0.02, 0.012, -0.025),
-        grain=0.3, vignette=0.25, relight=0.45, halation=0.5),
+        grain=0.3, vignette=0.4, relight=0.85, halation=0.5),
     Signature(
         "iron-gold",
         "Bright and clean with golden highlights and punchy contrast, skin kept natural. From Dylan Turner's "
@@ -229,24 +229,65 @@ def make(name: str, strength: float = 1.0, base: str | Path = ".") -> Path:
 
 # ---- finish: grain and vignette (ffmpeg) -----------------------------------
 
-def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f") -> str:
+def light_mask(path: str | Path, width: int, height: int, x: float = 0.5, y: float = 0.45,
+               relight: float = 0.0, vignette: float = 0.0) -> Path:
+    """A grey picture to multiply the frame by: 1 on the subject, falling softly away from it.
+
+    Relight is a wide Gaussian around (x, y), never below 1 - 0.55 * relight; vignette darkens the
+    corners a little. Made as an image (not ffmpeg's vignette, which works on brightness only, so
+    colour shot up where it darkened, and which cut to a hard black edge when moved off centre).
+    """
+    import numpy as np
+
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float64)
+    nx, ny = xx / width, yy / height
+    aspect = height / width
+    # Distance from the subject in units of frame width; the light is taller than wide (a person).
+    d2 = ((nx - x) / 0.34) ** 2 + ((ny - y) * aspect / (0.34 * 1.7)) ** 2
+    m = 1 - 0.55 * relight * (1 - np.exp(-d2))
+    corner = ((nx - 0.5) ** 2 + ((ny - 0.5)) ** 2) / 0.5
+    m = m * (1 - 0.35 * vignette * corner ** 1.5)
+    return save_gray(np.clip(m, 0, 1), path)
+
+
+def save_gray(arr, out: str | Path) -> Path:
+    import numpy as np
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    h, w = arr.shape
+    data = (np.clip(arr, 0, 1) * 65535 + 0.5).astype("<u2")
+    run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray16le", "-s", f"{w}x{h}", "-i", "-",
+         "-frames:v", "1", str(out)], input=data.tobytes())
+    return out
+
+
+def _movie(path: str | Path) -> str:
+    escaped = str(Path(path).resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+    return f"movie='{escaped}'"
+
+
+def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f",
+                  size: tuple[int, int] | None = None, work: str | Path | None = None) -> str:
     """An ffmpeg filter for the recipe's finish ("" when it has none).
 
-    Relight darkens the frame away from (x, y), the subject, with a soft falloff (a tracked power
-    window in Resolve terms); halation blurs the brightest parts, tints them warm and adds them back
-    (light bleeding through film); then vignette and grain. `tag` keeps labels unique in a graph.
+    Halation: the brightest parts blurred, tinted warm and screened back (light bleeding through
+    film). Relight and vignette: the frame multiplied by `light_mask` (needs `size`, the frame's
+    width and height, and `work`, a folder for the mask; without them they are left out). Then grain.
+    `tag` keeps labels unique in a graph.
     """
     sig = get(name)
     parts = []
-    if sig.relight > 0:
-        parts.append(f"vignette=angle={0.35 + 0.9 * sig.relight:.3f}:x0=w*{x:.3f}:y0=h*{y:.3f}:mode=forward")
+    w = size[0] if size else 1080
     if sig.halation > 0:
-        op = 0.25 + 0.5 * sig.halation
-        parts.append(f"split[{tag}a][{tag}b];[{tag}b]curves=all='0/0 0.72/0 1/1',gblur=sigma=18,"
-                     f"colorchannelmixer=rr=1:gg=0.5:bb=0.28[{tag}h];[{tag}a][{tag}h]blend=all_mode=screen:"
-                     f"all_opacity={op:.2f}")
-    if sig.vignette > 0:
-        parts.append(f"vignette=angle={0.2 + 0.5 * sig.vignette:.3f}:mode=forward")
+        op = 0.3 + 0.6 * sig.halation
+        parts.append(f"format=gbrp,split[{tag}a][{tag}b];[{tag}b]curves=all='0/0 0.55/0 0.85/0.6 1/1',"
+                     f"gblur=sigma={max(w * 0.022, 3):.1f},colorchannelmixer=rr=1:gg=0.45:bb=0.22[{tag}h];"
+                     f"[{tag}a][{tag}h]blend=all_mode=screen:all_opacity={op:.2f}")
+    if (sig.relight > 0 or sig.vignette > 0) and size and work:
+        mask = light_mask(Path(work) / f"light_{tag}_{x:.3f}_{y:.3f}.png", size[0], size[1], x, y,
+                          sig.relight, sig.vignette)
+        parts.append(f"format=gbrp[{tag}c];{_movie(mask)},format=gbrp,scale={size[0]}:{size[1]}[{tag}m];"
+                     f"[{tag}c][{tag}m]blend=all_mode=multiply")
     if sig.grain > 0:
         parts.append(f"noise=c0s={2 + 10 * sig.grain:.1f}:c0f=t+u")
     return ",".join(parts)
@@ -420,7 +461,12 @@ def grade_image(src: str | Path, out: str | Path, name: str | None, finish: bool
     if name:
         chain.append(_lut_filter(lut or make_tmp(name)))
         if finish and finish_filter(name):
-            chain.append(finish_filter(name, *at))
+            import tempfile
+            from .media import info as _info
+            i = _info(str(src))
+            size = (width, round(i.height * width / i.width / 2) * 2)
+            chain[0] = f"scale={size[0]}:{size[1]}"
+            chain.append(finish_filter(name, *at, size=size, work=tempfile.mkdtemp()))
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-vf", ",".join(chain),
          "-q:v", "3", str(out)])
     return Path(out)
