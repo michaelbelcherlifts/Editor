@@ -335,3 +335,23 @@ def test_ranked_compilation_counts_down_to_number_one(tmp_path):
         ac.compile_ranked(tmp_path, ["c01"], "x", words, {}, render=False, steps=steps)
     with pytest.raises(EditError):
         ac.compile_ranked(tmp_path, ["c01", "c09"], "x", words, {}, render=False, steps=steps)
+
+
+def test_every_clip_and_compilation_saves_its_recipe(tmp_path):
+    words = _talk(STRONG)
+    c = ac.find(words, count=1, min_seconds=5, max_seconds=40)[0]
+    m = ac.make(c, "src.mp4", words, tmp_path, {"story": 4, "hook_text": "Giving roids to bugs", "layout": "clipper"},
+                render=False, fps=30.0, total_frames=10 ** 6, steps=_fake_steps([]))
+    rec = json.loads((tmp_path / "c01.recipe.json").read_text())
+    assert rec["template"] == "auto-clip/clipper" and rec["score"] == m.total
+    v = rec["variables"]
+    assert v["hook"]["line"] == "Giving roids to bugs" and v["footage"]["played"] == m.spans and v["length"] == m.seconds
+    assert v["structure"][0]["said"] and v["format"] == "reel" and rec["parent"] is None
+    seg = {"fps": 30.0, "overlays": [], "fill": True}
+    for cid, a in (("c02", 0), ("c03", 100)):
+        (tmp_path / f"{cid}.edit.json").write_text(json.dumps({**seg, "segments": [
+            {"source": "src.mp4", "src_in": a, "src_out": a + 90}]}))
+    ac.compile_ranked(tmp_path, ["c02", "c03"], "Top 2", words, {}, render=False,
+                      steps={"captions": lambda e, *_: e, "band": lambda *_: "band.mov"})
+    comp = json.loads((tmp_path / "compilation.recipe.json").read_text())
+    assert comp["parent"] == ["c02", "c03"] and [s["place"] for s in comp["variables"]["structure"]] == [2, 1]
