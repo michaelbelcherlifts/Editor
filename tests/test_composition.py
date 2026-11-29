@@ -19,7 +19,7 @@ def _scene(x=100, flip=False, w=200, h=300, W=1000, H=800):
 
 
 def test_clean_take_passes():
-    shape, mask, box, p, a = _scene(x=280)
+    shape, mask, box, p, a = _scene(x=250)
     r = C.check(shape, mask, box, p, a, relation="face-him", gaze_as_drawn="left", feet_seen=False,
                 his_height_px=500)
     assert r["fails"] == ["looks_right"]          # drawn looking left, standing left of him, not mirrored
@@ -88,3 +88,15 @@ def test_not_huge_flags_a_bulky_creature():
     r = C.check(shape, mask, box, p, a, relation="mirror", gaze_as_drawn="camera", feet_seen=False,
                 his_height_px=500)
     assert "not_huge" not in r["fails"]
+
+
+def test_no_touch_needs_a_gap():
+    # Michael, 29 Nov, round 12: "why does it look like it's licking me?"
+    shape, mask, box, p, a = _scene(x=320)          # its outline 5 px from his
+    r = C.check(shape, mask, box, p, a, relation="mirror", gaze_as_drawn="camera", feet_seen=False,
+                his_height_px=500)
+    assert "no_touch" in r["fails"]
+    shape, mask, box, p, a = _scene(x=250)
+    r = C.check(shape, mask, box, p, a, relation="mirror", gaze_as_drawn="camera", feet_seen=False,
+                his_height_px=500)
+    assert "no_touch" not in r["fails"]
