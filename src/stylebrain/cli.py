@@ -949,6 +949,16 @@ def cmd_transition(args) -> None:
     print("\n".join(lines))
 
 
+def cmd_mask_glitch(args) -> None:
+    from . import maskglitch
+    store = _store(args); edit = store.load()
+    at = parse_time(args.at, edit.fps)
+    new, lines = maskglitch.apply(edit, at, store.dir / "transitions", frames=args.frames, mask=args.mask,
+                                  method=args.method)
+    _save(store, edit, new, f"mask glitch at {format_time(at, edit.fps)}")
+    print("\n".join(lines))
+
+
 def cmd_wide_clip(args) -> None:
     from . import people
     out = people.wide_clip(args.source, args.start, args.end, args.out, x=args.x, share=args.share,
@@ -3145,6 +3155,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
+    add("mask-glitch", cmd_mask_glitch, "the next shot's subject, cut out, blinks over the last frames before a cut (white shape, colour), then the cut",
+        A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
+        A("--frames", type=int, default=4, help="frames before the cut, 2 to 12"),
+        A("--mask", help="a picture of the subject's mask (white = subject); else it is found"),
+        A("--method", default="auto", choices=["auto", "person", "centre"],
+          help="how to find the subject: a person, or the main object in the middle of the frame"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",
         A("source"), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--out", required=True), A("--x", type=float, default=0.5, help="centre of the kept part, 0 left to 1 right"),
