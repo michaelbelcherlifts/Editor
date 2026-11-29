@@ -2082,5 +2082,135 @@
    "cinematic"
   ],
   "about": "Each letter turns in on its own vertical axis, like a row of cards flipping over. A section change or a title card."
+ },
+ {
+  "kind": "text",
+  "template": "text_fx",
+  "creators": [
+   "royyschneider",
+   "anderson.taii"
+  ],
+  "sfx": [],
+  "id": "tx-cine-serif-title",
+  "name": "Cinematic red serif title",
+  "params": {
+   "text": "TRANSITIONS",
+   "entry": "blur_in",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "didone",
+   "color": "#e0322d",
+   "size": 170,
+   "y": 0.24,
+   "duration": 2.5
+  },
+  "beats": [
+   "hook",
+   "title",
+   "chapter"
+  ],
+  "energy": 2,
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The opener of the editing-tutorial reels Michael sent (#11 and #12): a huge red high-contrast serif word, often put behind his head with `stylebrain behind`, a small line above it. Playfair Display Black stands in for Sharpe (free, OFL)."
+ },
+ {
+  "kind": "text",
+  "template": "text_fx",
+  "creators": [
+   "royyschneider",
+   "anderson.taii"
+  ],
+  "sfx": [],
+  "id": "tx-classic-serif-sub",
+  "name": "Classic serif subtitle",
+  "params": {
+   "text": "the day everything changed",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "classic",
+   "size": 84,
+   "y": 0.72,
+   "duration": 2.5
+  },
+  "beats": [
+   "setup",
+   "emotion",
+   "talk"
+  ],
+  "energy": 1,
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Times New Roman's look (the first of the five cinematic fonts in DM reel #12) for small story lines and subtitles, here Instrument Serif (free, OFL). Lowercase, calm, no outline."
+ },
+ {
+  "kind": "text",
+  "template": "text_fx",
+  "creators": [
+   "royyschneider",
+   "anderson.taii"
+  ],
+  "sfx": [],
+  "id": "tx-retro-warm",
+  "name": "Retro 70s warm title",
+  "params": {
+   "text": "Bulk season",
+   "entry": "pop",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "retro",
+   "color": "#f5c542",
+   "size": 150,
+   "y": 0.3,
+   "duration": 2.0
+  },
+  "beats": [
+   "title",
+   "chapter",
+   "joke"
+  ],
+  "energy": 3,
+  "looks": [
+   "meme",
+   "field-report"
+  ],
+  "about": "Vintage King's warm yellow 70s script from the fonts reel (DM #12), here Shrikhand (free, OFL). A chapter card for a food or bulk series, or a joke title."
+ },
+ {
+  "kind": "text",
+  "template": "text_fx",
+  "creators": [
+   "royyschneider",
+   "anderson.taii"
+  ],
+  "sfx": [],
+  "id": "tx-script-signature",
+  "name": "Fancy script signature",
+  "params": {
+   "text": "Michael",
+   "entry": "blur_in",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "script",
+   "size": 160,
+   "y": 0.62,
+   "duration": 2.5
+  },
+  "beats": [
+   "cta",
+   "payoff",
+   "emotion"
+  ],
+  "energy": 1,
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Brush Script's fancy calligraphy from the fonts reel (DM #12), here Great Vibes (free, OFL): a name, a signature at the end, or one emotional word. Never for long lines; it is hard to read fast."
  }
 ]

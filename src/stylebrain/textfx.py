@@ -37,6 +37,12 @@ FAMILIES = {
     "narrow": ("'Barlow Condensed','Oswald',sans-serif", 800, "barlow"),
     "oswald": ("'Oswald','Anton',sans-serif", 700, "oswald"),
     "round": ("'Poppins','Inter',Arial,sans-serif", 600, "poppins"),
+    # round 65, the cinematic fonts reel (DM #12): Times-like, Sharpe-like, Vintage King-like, Brush Script-like
+    "classic": ("'Instrument Serif','Times New Roman',Georgia,serif", 400, "instrument"),
+    "classicitalic": ("'Instrument Serif Italic','Instrument Serif',Georgia,serif", 400, "instrumentitalic"),
+    "didone": ("'Playfair Display Black','DM Serif Display',Georgia,serif", 900, "playfair"),
+    "retro": ("'Shrikhand','Archivo Black',serif", 400, "shrikhand"),
+    "script": ("'Great Vibes','Caveat',cursive", 400, "greatvibes"),
 }
 
 MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
