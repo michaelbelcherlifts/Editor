@@ -58,7 +58,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
 - `src/stylebrain/look.py`: colour looks: a LUT made from a reference or a measured style, saved in `library/looks/`
-- `src/stylebrain/signature.py`: Michael's signature look candidates (`iron-gold`, `night-ops`, `chalk-steel`): fixed recipes made into LUTs, each clip measured and evened out first, softened in hard light, plus a grain and vignette finish baked on export (`signature-*`); read `docs/signature-look.md`
+- `src/stylebrain/signature.py`: Michael's signature look, `blaze` (Blaze Kennedy's print-film arena look; the earlier `iron-gold`, `night-ops`, `chalk-steel` were rejected): a LUT per clip, evened out first and softened in hard light, plus a finish baked on export (relight around the subject, halation, vignette, grain) (`signature-*`); read `docs/signature-look.md`
 - `src/stylebrain/transcribe.py`: word-timing transcripts from a local speech-to-text tool
 - `src/stylebrain/autopilot.py`: first cut in one command (retakes, pauses, look, captions, build, review)
 - `src/stylebrain/presets.py`: ready-made first-cut styles (caption treatment and pause length under one name) and their previews

@@ -54,14 +54,27 @@ class Signature:
     shadow_tint: tuple[float, float, float] = (0.0, 0.0, 0.0)
     highlight_tint: tuple[float, float, float] = (0.0, 0.0, 0.0)
     # Finish (not in the LUT)
+    reds: float = 0.0              # dense reds: more saturation, a little darker (print film)
     grain: float = 0.0             # 0..1
     vignette: float = 0.0          # 0..1
+    relight: float = 0.0           # 0..1: darken around the subject, like arena spot light (finish)
+    halation: float = 0.0          # 0..1: warm glow bleeding from bright highlights (finish)
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
 SIGNATURES: dict[str, Signature] = {s.name: s for s in (
+    Signature(
+        "blaze",
+        "Blaze Kennedy's arena look, from frame study of his gymnastics, cheer and military films: deep "
+        "inky blacks with teal in the shadows, a soft roll-off below white, warm golden skin, dense crimson "
+        "reds, greens turned teal, the background falling dark around a lit subject, warm halation on "
+        "lights and fine grain. Built like a print-film emulation (Kodak 2383 family).",
+        contrast=1.4, pivot=0.40, crush=0.02, black=0.01, white=0.95, exposure=-0.2, target_mid=0.30,
+        saturation=0.9, skin_saturation=1.12, skin_hue=2.0, gold=0.05, greens_to_teal=0.75, blues=0.85,
+        reds=0.4, shadow_tint=(-0.05, 0.015, 0.045), highlight_tint=(0.02, 0.012, -0.025),
+        grain=0.3, vignette=0.25, relight=0.45, halation=0.5),
     Signature(
         "iron-gold",
         "Bright and clean with golden highlights and punchy contrast, skin kept natural. From Dylan Turner's "
@@ -166,7 +179,10 @@ def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, st
     sat = sig.saturation * (1 - skin) + sig.skin_saturation * skin
     sat = sat * (1 + sig.gold * gold) * (1 - 0.35 * sig.greens_to_teal * green)
     sat = sat * (1 + (sig.blues - 1) * blue)
+    red = _band(h, 358, 22) * (1 - skin) * np.clip((s - 0.25) / 0.2, 0, 1)
+    sat = sat * (1 + sig.reds * red)
     x = luma + (x - luma) * sat[:, None]
+    x = x * (1 - 0.18 * sig.reds * red)[:, None]  # print film makes reds dense, not bright
     # Turn greens toward teal and skin a touch: a small rotation of the chroma around grey.
     turn = np.radians(sig.greens_to_teal * 35 * green + sig.skin_hue * skin)
     if np.any(turn):
@@ -213,15 +229,36 @@ def make(name: str, strength: float = 1.0, base: str | Path = ".") -> Path:
 
 # ---- finish: grain and vignette (ffmpeg) -----------------------------------
 
-def finish_filter(name: str) -> str:
-    """An ffmpeg filter for the recipe's grain and vignette ("" when it has none)."""
+def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f") -> str:
+    """An ffmpeg filter for the recipe's finish ("" when it has none).
+
+    Relight darkens the frame away from (x, y), the subject, with a soft falloff (a tracked power
+    window in Resolve terms); halation blurs the brightest parts, tints them warm and adds them back
+    (light bleeding through film); then vignette and grain. `tag` keeps labels unique in a graph.
+    """
     sig = get(name)
     parts = []
+    if sig.relight > 0:
+        parts.append(f"vignette=angle={0.35 + 0.9 * sig.relight:.3f}:x0=w*{x:.3f}:y0=h*{y:.3f}:mode=forward")
+    if sig.halation > 0:
+        op = 0.25 + 0.5 * sig.halation
+        parts.append(f"split[{tag}a][{tag}b];[{tag}b]curves=all='0/0 0.72/0 1/1',gblur=sigma=18,"
+                     f"colorchannelmixer=rr=1:gg=0.5:bb=0.28[{tag}h];[{tag}a][{tag}h]blend=all_mode=screen:"
+                     f"all_opacity={op:.2f}")
     if sig.vignette > 0:
         parts.append(f"vignette=angle={0.2 + 0.5 * sig.vignette:.3f}:mode=forward")
     if sig.grain > 0:
         parts.append(f"noise=c0s={2 + 10 * sig.grain:.1f}:c0f=t+u")
     return ",".join(parts)
+
+
+def subject_of(lut: str | Path) -> tuple[float, float]:
+    """Where a clip's subject sits, saved beside its LUT by sign_edit (middle if unknown)."""
+    side = Path(str(lut) + ".json")
+    if side.exists():
+        d = json.loads(side.read_text())
+        return float(d.get("x", 0.5)), float(d.get("y", 0.45))
+    return 0.5, 0.45
 
 
 # ---- measuring a clip ------------------------------------------------------
@@ -330,6 +367,19 @@ def assess(video: str, sig: Signature, samples: int = 12, start: float = 0.0, en
     return assess_pixels(frames, sig, video, _hdr(video))
 
 
+def _subject(video: str, start: float, end: float) -> tuple[float, float]:
+    """The subject's place in a clip (face, else movement), for relight. Middle if not found."""
+    try:
+        from .reframe import subject, track
+        sub = subject(track(video, start, end, per_second=2.0, width=320))
+    except Exception:
+        return 0.5, 0.45
+    if sub.method == "centre":
+        return 0.5, 0.45
+    # A face sits above the body: centre the light a little below it.
+    return round(sub.x, 3), round(min(sub.y + (0.12 if sub.method == "face" else 0.0), 0.8), 3)
+
+
 def clip_lut(sig: Signature, a: Assessment, out_dir: str | Path) -> Path:
     stem = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(a.source).stem) or "clip"
     path = Path(out_dir) / f"{stem}.cube"
@@ -347,7 +397,12 @@ def sign_edit(edit, name: str, out_dir: str | Path, base: str | Path = ".") -> t
         start = min(s.src_in for s in segs) / edit.fps
         end = max(s.src_out for s in segs) / edit.fps
         a = assess(source, sig, start=start, end=end)
-        looks[source] = str(clip_lut(sig, a, out_dir).resolve())
+        path = clip_lut(sig, a, out_dir).resolve()
+        if sig.relight > 0:
+            x, y = _subject(source, start, end)
+            a.stats["subject"] = [x, y]
+            Path(str(path) + ".json").write_text(json.dumps({"x": x, "y": y}))
+        looks[source] = str(path)
         found.append(a)
     (Path(out_dir) / "assessments.json").write_text(json.dumps(
         [{"source": a.source, "gains": a.gains, "stops": a.stops, "strength": a.strength,
@@ -358,14 +413,14 @@ def sign_edit(edit, name: str, out_dir: str | Path, base: str | Path = ".") -> t
 # ---- before / after sheets -------------------------------------------------
 
 def grade_image(src: str | Path, out: str | Path, name: str | None, finish: bool = True, width: int = 540,
-                lut: str | Path | None = None) -> Path:
+                lut: str | Path | None = None, at: tuple[float, float] = (0.5, 0.45)) -> Path:
     """One still (or a video's first frame) through a look and its finish, scaled to `width`."""
     from .look import _lut_filter
     chain = [f"scale={width}:-2"]
     if name:
         chain.append(_lut_filter(lut or make_tmp(name)))
         if finish and finish_filter(name):
-            chain.append(finish_filter(name))
+            chain.append(finish_filter(name, *at))
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-vf", ",".join(chain),
          "-q:v", "3", str(out)])
     return Path(out)
@@ -401,6 +456,13 @@ def save_image(arr, out: str | Path) -> Path:
     return out
 
 
+def _still_subject(arr) -> tuple[float, float]:
+    import numpy as np
+    from .reframe import _faces
+    face = _faces((arr.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)).astype(np.uint8))
+    return (round(face[0], 3), round(min(face[1] + 0.12, 0.8), 3)) if face else (0.5, 0.45)
+
+
 def sheet(stills: list[str], names: list[str], out: str | Path, width: int = 360, even_out: bool = True) -> Path:
     """A grid: one row per still, columns: original, then each look (evened out per still, with finish)."""
     import tempfile
@@ -419,7 +481,7 @@ def sheet(stills: list[str], names: list[str], out: str | Path, width: int = 360
             lut = write(work / f"{i}_{name}.cube", sig, a.gains if even_out else (1, 1, 1),
                         a.stops if even_out else 0.0, a.strength if even_out else 1.0)
             cells.append(read_frame(str(grade_image(still, work / f"{i}_{name}.png", name, lut=lut,
-                                                    width=width)), 0))
+                                                    width=width, at=_still_subject(orig))), 0))
         h = min(c.shape[0] for c in cells)
         rows.append(np.concatenate([c[:h] for c in cells], axis=1))
     head = np.concatenate([_label(t, width) for t in ["original"] + names], axis=1)

@@ -1,4 +1,4 @@
-# Michael's signature look
+# Michael's signature look (blaze)
 
 Goal (Michael, 28 Nov 2026): one grade that is recognisably his on every reel, like Dylan
 Turner's, used wherever the light allows and softened or skipped where it does not. Started
@@ -23,19 +23,50 @@ from Blaze Kennedy, then Dylan Turner.
 Blaze reads as "dark, cool, highlights never hit white". Dylan reads as "clean, bright, golden
 highlights" (part of that is his gym's yellow and navy colours) plus bold yellow captions.
 
-## The three candidates (`uv run stylebrain signature-list`)
+## The look Michael chose: `blaze` (29 Nov 2026)
 
-- **iron-gold** (from Dylan): punchy contrast, clean whites, golden highlights, yellows lifted,
-  skin natural. Light grain, light vignette. Best for bright commercial gyms.
-- **night-ops** (from Blaze): darker by a quarter stop, crushed blacks, whites rolled off at 88%,
-  colour down to 72% with skin held at 90%, greens turned teal, cool shadows. Heavier grain and
-  vignette. Best for dark gyms, night sessions, heavy singles.
-- **chalk-steel** (the middle): matte lifted blacks, softer contrast, teal shadows and warm
-  highlights, colour turned down but skin left alone. Most forgiving in mixed gym light.
+Michael on the first three candidates: "None of those, not aesthetic at all. Make it the same as
+blaze kennedy." The earlier `iron-gold`, `night-ops` and `chalk-steel` stay in the code but are rejected.
 
-All three keep skin hue within a few degrees and greys grey (tested). The pixel RPG overlays go
-on top of the grade, so their palette is untouched; the looks leave plain whites clean so white
-dialogue boxes do not clash with a tinted picture.
+### How Blaze's look is built (research)
+
+- His own LUT pack ("Farshore | Cinematic Lut Pack", blazekennedy.com) is listed as "coming soon",
+  so it can't be bought or studied. He shoots Sony cinema bodies on a gimbal (seen in his BTS reels),
+  most likely log, graded with a LUT, and sells a Topaz upscale and export tutorial.
+- Full-size frames of his gymnastics, cheer and military reels (looked at in the browser, not saved) show a
+  print-film-style grade, the look colourists get from a Kodak 2383 print emulation
+  (Resolve ships one: LUT > Film Looks > "Rec709 Kodak 2383 D65"):
+  - deep inky blacks with teal-cyan in them (the arena dark is navy-teal, never neutral grey)
+  - highlights that roll off softly, never a hard clipped white
+  - warm golden skin, and dense crimson reds (red tights, red seats) that stay saturated but dark
+  - greens turned teal and quiet; overall colour slightly under natural except skin and red
+  - the subject lit and the background falling to near black (arena spot light, or a power window)
+  - warm glow (halation) around stage lights, fine grain, a light vignette
+- What a LUT cannot do: the light. Most of his look is lit arenas, a long lens (blurred background)
+  and slow motion. See "Shooting for it" below.
+
+### What `blaze` does
+
+1. LUT (`library/looks/sig-blaze.cube`): exposure -0.2, a strong print-style S-curve on brightness
+   (contrast 1.4, blacks near 0.01, whites rolled to 0.95), teal pushed into the shadows and a little
+   warmth into the highlights, skin saturation up 12% and turned 2 degrees golden, reds 40% denser,
+   greens turned teal, the rest at 90% colour.
+2. Finish (export): relight (a soft dark falloff centred on the subject's face or movement, found per
+   clip), halation (the brightest 28% blurred, tinted warm and screened back), vignette, fine grain.
+
+### In Resolve, by hand (Studio 21)
+
+Builds put each clip's LUT on node 1. For the finish in Resolve: Magic Mask (Person) or a tracked
+circle window on the subject, then lower Gain/Offset outside by about 0.7 stops (relight); then the
+Film Look Creator effect on the Timeline node graph with halation and bloom on, grain 35mm fine,
+vignette light. Grab the still as a PowerGrade so every reel gets the same finish.
+
+### Shooting for it
+
+- Light from one side or above with the room behind him darker; avoid flat overhead fluorescent fill.
+- A longer lens (or portrait mode on the iPhone) and distance, so the background blurs.
+- 120 fps for lift moments (slowed in the edit), like his gymnastics.
+- Expose for skin and let the background fall dark; the grade can't recover blown windows.
 
 ## How it works
 
