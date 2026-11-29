@@ -904,7 +904,8 @@ def cmd_export(args) -> None:
     store = _store(args); edit = store.load()
     w, h = _wh(args.size, edit)
     out = Path(args.out or Path("exports") / f"{store.project}-v{store.head()}.mp4")
-    export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music)
+    export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music,
+                  voice_chain=args.voice_chain)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
     _rep_problems(edit)
     _placement_lines(edit)
@@ -2739,6 +2740,8 @@ def main(argv: list[str] | None = None) -> None:
     add("export", cmd_export, "render the edit to a file ready to post, then check it", A("out", nargs="?"), *out,
         A("--fit", default="fill", choices=["fill", "fit"], help="fill crops to cover the frame; fit keeps it all with bars"),
         A("--no-sounds", action="store_true"), A("--no-music", action="store_true"),
+        A("--voice-chain", action="store_true",
+          help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
     add("export-check", cmd_export_check, "check a finished file (from here or from Resolve) before posting", A("file"), *out,
         A("--seconds", type=float, help="how long it should be"), A("--no-sheet", action="store_true"),
