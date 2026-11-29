@@ -122,6 +122,16 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
 DEFAULT = "neon"
 
 
+# Looks he turned down (28 Nov 2026: oversaturated, "not aesthetic"). Kept for study; `signature-use` refuses
+# them unless asked for by name with --anyway. The list lives in the knowledge base (rejected-grades).
+REJECTED = ("blaze", "iron-gold", "night-ops", "chalk-steel")
+
+
+def rejected(name: str) -> bool:
+    from . import knowledge
+    return name in (knowledge.param("rejected-grades", "rejected") or REJECTED)
+
+
 def get(name: str | None = None) -> Signature:
     name = name or DEFAULT
     if name not in SIGNATURES:

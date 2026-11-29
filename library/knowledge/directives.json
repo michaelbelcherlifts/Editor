@@ -276,7 +276,8 @@
    "state": "partial",
    "held": [
     "code:src/stylebrain/intent.py",
-    "data:library/knowledge/intents.json"
+    "data:library/knowledge/intents.json",
+    "code:src/stylebrain/autopilot.py (auto --intent)"
    ],
    "verify": [
     {
@@ -286,7 +287,7 @@
      "file": "library/knowledge/intents.json"
     }
    ],
-   "gap": "The lens changes the score and the tier today. It does not yet change the cut itself: autopilot, template-fill and remix must read each lens's edit defaults.",
+   "gap": "Autopilot reads the lens (captions, length check, recipe). Template-fill and remix must read the cut defaults too, and calendar posts carry a goal, not yet an intent.",
    "owner": "Build the end-to-end video system"
   },
   {
@@ -674,7 +675,8 @@
    "quote": "you seem to have only one constant template ... You should match the color scheme, fonts, and effects to the style of video that you're making",
    "state": "partial",
    "held": [
-    "code:src/stylebrain/arsenal.py (named looks, arsenal-tint)"
+    "code:src/stylebrain/arsenal.py (named looks, arsenal-tint)",
+    "setting:rules.py preset (no default look)"
    ],
    "verify": [
     {
@@ -682,9 +684,13 @@
     },
     {
      "command": "arsenal-tint"
+    },
+    {
+     "attr": "stylebrain.rules:SETTINGS.preset.1",
+     "equals": ""
     }
    ],
-   "gap": "The first-cut preset still defaults to `pixel` (rules.py). Nothing rotates looks so the last three posts differ.",
+   "gap": "Nothing rotates looks yet so that the last three posts differ; the pick is still made by hand.",
    "owner": "Plan scripted templates for mass video production"
   },
   {
@@ -1028,12 +1034,11 @@
     "grade"
    ],
    "rule": "The grades blaze, iron-gold, night-ops and chalk-steel were rejected (oversaturated, not aesthetic). Do not offer them again.",
-   "state": "partial",
+   "state": "built",
    "held": [
+    "code:src/stylebrain/signature.py (signature-use refuses them without --anyway)",
     "doc:docs/signature-look.md"
    ],
-   "gap": "Their LUT files are still in library/looks and nothing warns when one is chosen.",
-   "owner": "Build the end-to-end video system",
    "params": {
     "rejected": [
      "blaze",
@@ -1041,7 +1046,16 @@
      "night-ops",
      "chalk-steel"
     ]
-   }
+   },
+   "verify": [
+    {
+     "attr": "stylebrain.signature:REJECTED",
+     "contains": "blaze"
+    },
+    {
+     "command": "signature-use"
+    }
+   ]
   },
   {
    "id": "creatures-real-and-drawn",
@@ -1489,6 +1503,54 @@
     }
    ],
    "how": "library/knowledge/intents.json `outcome_basis`; `ledger --target viral` ranks totals and `--target pull` ranks per 1,000 reached; `ledger-formulas` prints both; `record.outcome` defaults to the same basis."
+  },
+  {
+   "id": "ps2-story-renders-must-play",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story renders must play without glitches or stutters: every frame rendered, no dropped or repeated frames",
+   "state": "gap",
+   "quote": "There were so many glitches and stutters",
+   "gap": "a frame-time check on every ps2 render"
+  },
+  {
+   "id": "ps2-story-voices-must-sound",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story voices must sound lively and acted, not stale read-outs",
+   "state": "gap",
+   "quote": "the voice lines arent great, they are stale",
+   "gap": "voice delivery check (pitch range, pace) on voiced lines"
+  },
+  {
+   "id": "ps2-story-music-must-fit",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story music must fit the story's mood and pacing, not a generic loop",
+   "state": "gap",
+   "quote": "Music doesnt complement the video",
+   "gap": "music picked per beat/mood"
+  },
+  {
+   "id": "ps2-story-pacing-and-text",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story pacing and text placement follow unemployed_corp (study his reels for composition, captions, subtitles)",
+   "state": "gap",
+   "quote": "the pacing is off, Study the account unemployed_corp on instagram to learn video composition, where to put captions, text, subtitles etc.",
+   "gap": "measured unemployed_corp profile as the ps2 default"
   }
  ]
 }

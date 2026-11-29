@@ -480,7 +480,7 @@
     gl.uniform3fv(U.rimC, hex(L.rim || '#000000'));
     gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.ink, hex(S.ink || '#14101e')); gl.uniform3fv(U.lift, hex(S.shadowLift || '#0c0818'));
     gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
-    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 4 / wob : 0, wob > 0 ? RH / 4 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, sh.fog || S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
+    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 2 / wob : 0, wob > 0 ? RH / 2 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, sh.fog || S.fog || [12, 40]); gl.uniform1i(U.tex, 0);   // wobble 1: corners snap to the console's pixel grid
     const vp = M.mul(M.persp(cam.fov, RW / RH, 0.05, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
     gl.uniform1f(U.emit, 0);
     props.forEach(({ pr, buf, tex }) => {
@@ -535,6 +535,36 @@
     else pop.style.opacity = 0;
     const head = document.getElementById('head');
     head.style.opacity = (S.headlineUntil == null || t < S.headlineUntil) ? 1 : 0;
+    const hook = document.getElementById('hook');
+    if (hook) hook.style.opacity = S.hook && t < (S.hookUntil == null ? 4 : S.hookUntil) ? 1 : 0;
+    const subs = document.getElementById('subs');
+    if (subs) {
+      const ch = line && S.captions === 'subs' ? subChunk(line, t) : '';
+      subs.textContent = ch; subs.style.opacity = ch ? 1 : 0;
+      if (ch) subs.style.color = subColor(line.who);
+    }
+  }
+  // Subtitles the unemployed_corp way: 1 to 3 words at a time, each chunk on screen for its share of the line.
+  function chunks(text) {
+    const words = text.split(/\s+/).filter(Boolean), out = []; let cur = [];
+    for (const w of words) { if (cur.length && (cur.length === 3 || (cur.join(' ') + ' ' + w).length > 14)) { out.push(cur.join(' ')); cur = []; }
+      cur.push(w); if (/[.!?,]$/.test(w)) { out.push(cur.join(' ')); cur = []; } }
+    if (cur.length) out.push(cur.join(' '));
+    return out;
+  }
+  function subChunk(line, t) {
+    const cs = chunks(line.text), total = cs.reduce((n, c) => n + c.length + 2, 0), k = (t - line.t) / (line.dur || 2);
+    let acc = 0; for (const c of cs) { acc += (c.length + 2) / total; if (k < acc) return c; }
+    return cs[cs.length - 1] || '';
+  }
+  const SUBCOL = ['#ffd23f', '#ff9a3c', '#7fe0ff', '#9cff7a'];
+  function subColor(who) {
+    const narr = S.narrator || 'me';
+    if (!who || who === narr) return '#ffffff';
+    const c = (S.cast || []).find(x => x.id === who);
+    if (c && c.subColor) return c.subColor;
+    const speakers = [...new Set((S.lines || []).map(l => l.who).filter(w => w && w !== narr))];
+    return SUBCOL[Math.max(0, speakers.indexOf(who)) % SUBCOL.length];
   }
 
   window.seek = (t) => render(Math.max(0, Math.min(t, S.duration - 1e-4)));

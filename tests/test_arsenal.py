@@ -1328,13 +1328,25 @@ def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
         {"label": "Running", "value": 805, "target": 720, "text": "13:25 2-mile"},
         {"label": "FPV", "locked": True}]})
     assert "LIFTING" in html and "800 / 900 KG" in html and "+2.5 KG" in html and "13:25 2-MILE" in html
-    assert "DAY 3" in html and html.count("class='sk") == 3 and "sk lk" in html and "LOCKED" in html
+    assert "DAY 3 OF STAT MAXING" in html and html.count("class='sk") == 3 and "sk lk" in html and "LOCKED" in html
     assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
     assert d >= 4.5
     html, _ = build("pixel_skills", {})
     assert "800 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
+    assert "DAY 1 OF STAT MAXING" in html and "FIGHTING" in html and "LV 3" in html and ">GOOD<" not in html
     for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
                 {"skills": [{"label": str(i)} for i in range(9)]}, {"cells": 2}):
         with pytest.raises(EditError):
             build("pixel_skills", bad)
     assert any(e["id"] == "px-skill-sheet" for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_pixel_area_unlocks_a_new_area_with_its_name_typed_in():
+    html, d = build("pixel_area", {"area": "Shooting range", "line": "Shooting lv 1", "at": 0.3})
+    assert "NEW AREA UNLOCKED!" in html and '"SHOOTING RANGE"' in html and "SHOOTING LV 1" in html
+    assert "class='c'" in html and "class='o'" in html and html.count("class='sp'") == 8 and d == 3.6
+    for bad in ({"area": " "}, {"head": ""}, {"at": 3.0}):
+        with pytest.raises(EditError):
+            build("pixel_area", bad)
+    assert any(e["id"] == "px-area-unlock" and e["template"] == "pixel_area"
+               for e in json.load(open("library/arsenal/pixel.json")))
