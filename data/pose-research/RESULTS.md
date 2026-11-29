@@ -36,38 +36,40 @@ clips mostly are not.
 
 To re-run: `lift_eval.py predict TRACKS pred.json` then `lift_eval.py score pred.json lift-truth/held-out.json`.
 
-## Bodybuilding poses (`stylebrain poses`), part 1
+## Bodybuilding poses (`stylebrain poses`)
 
-Trained on 630 hand-labelled frames from 31 public posing videos (31 channels: stage routines, guest
-posing, posing practice and coaching). Measured by leaving out whole channels (5 folds), so every number is
-for people and cameras the model never saw.
+Trained on 1,484 hand-labelled frames from 78 public posing videos (stage routines, guest posing, posing
+practice, coaching, and some videos with no posing at all, which teach it what is not a pose). Measured by
+leaving out whole channels (5 folds), so every number is for people and cameras the model never saw.
 
 | | right |
 |---|---|
-| all frames | 57.3% of 630 |
-| frames that hold a named pose | 58.6% of 514 |
+| all frames | 66.0% of 1,484 |
+| frames that hold a named pose | 59.6% of 877 |
+| not posing ("other") | 75% of 607 |
 
 | pose | right | | pose | right |
 |---|---|---|---|---|
-| back double biceps | 32/37 (86%) | | relaxed back | 25/39 (64%) |
-| front double biceps | 46/54 (85%) | | rear lat spread | 20/33 (61%) |
-| front lat spread | 37/54 (69%) | | relaxed front | 72/123 (59%) |
-| side chest | 27/48 (56%) | | not posing ("other") | 60/116 (52%) |
-| abs and thigh | 7/15 (47%) | | relaxed side | 11/29 (38%) |
-| classic favourite | 6/18 (33%) | | vacuum | 7/22 (32%) |
-| most muscular | 6/22 (27%) | | side triceps | 4/15 (27%) |
-| single biceps | 1/5 (20%) | | | |
+| front double biceps | 80/92 (87%) | | side chest | 46/91 (51%) |
+| back double biceps | 59/70 (84%) | | side triceps | 23/48 (48%) |
+| abs and thigh | 45/61 (74%) | | most muscular | 13/44 (30%) |
+| relaxed front | 121/184 (66%) | | classic favourite | 6/22 (27%) |
+| relaxed back | 35/54 (65%) | | single biceps | 2/11 (18%) |
+| front lat spread | 60/96 (62%) | | vacuum | 2/23 (9%) |
+| rear lat spread | 29/47 (62%) | | relaxed side | 2/34 (6%) |
 
-The double biceps poses are reliable. The rest are not yet: the commonest mix-ups are relaxed front vs not
-posing, relaxed front vs front lat spread, vacuum vs abs and thigh, and rear lat spread vs relaxed back.
-Each of these differs by things a body-joint model cannot see well (a flared lat, a pulled-in stomach,
-which way the hands face), so more examples help more than a bigger model. Tried and rejected: training also
-on the frames after a judge calls a pose in the captions (50.3%, worse: the athlete is often still moving or
-it is commentary); a random forest scored about 60% but needs a big file and is within noise of the network.
+The model is a forest of 60 decision trees (1.5 MB, runs on numpy). With the first 31 videos (630 frames)
+a small neural network scored 57%; with all 78 the network scored 61% and the forest 66 to 68% (100 trees
+scored 68% but the file was 4 MB). Tried and rejected: training also on the frames after a judge calls a pose
+in the captions (worse: the athlete is often still moving, or it is commentary).
 
-Poses with few examples (single biceps 5, side triceps 15, abs and thigh 15) need the next batch of labels
-(47 more videos are being read on the PC). Until then, trust a pose name when it says "sure" above 0.8, and
-check the `--sheet` before cutting to a named pose.
+The double biceps poses and abs and thigh are reliable. The rest are not yet. The commonest mistakes are side
+chest, side triceps and relaxed side read as not posing (from the side, the joints of a held pose look much
+like standing), relaxed front vs not posing, vacuum read as abs and thigh (the arms are the same; only the
+stomach differs, which joints cannot see), and front lat spread vs relaxed front. Vacuum, relaxed side,
+single biceps and classic favourite need more examples, and vacuum probably needs the picture, not joints.
+Until then, trust a pose name when it says "sure" above 0.8, and check the `--sheet` before cutting to it.
 
-To re-run: `uv run --with scikit-learn python data/pose-research/train_poses.py TRACKS --labels pose-truth/*.txt
---requests label-requests-*.json [--save]`.
+To re-run: `uv run --with scikit-learn python data/pose-research/train_poses.py TRACKS --labels
+pose-truth/labels-part1.txt pose-truth/labels-part2.txt --requests label-requests-part1.json
+label-requests-part2.json [--save]`.

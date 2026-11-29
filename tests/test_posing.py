@@ -87,3 +87,12 @@ def test_model_runs_on_numpy_alone():
                  "layers": [[[[1, 0], [0, 1]], [0, 0]], [[[2, 0], [0, 2]], [0, 0]]]})
     p = m.probabilities([[3.0, 0.0]])
     assert p.shape == (1, 2) and p[0, 0] > 0.99
+
+
+def test_forest_model_runs_on_numpy():
+    # One tree: feature 0 at or below 0 goes to a leaf all "a", else a leaf 3/4 "b".
+    tree = {"feature": [0, -1, -1], "threshold": [0.0, -2, -2], "left": [1, -1, -1], "right": [2, -1, -1],
+            "value": [[], [[0, 1.0]], [[0, 0.25], [1, 0.75]]]}
+    m = P.Model({"labels": ["a", "b"], "mean": [0, 0], "scale": [1, 1], "trees": [tree, tree]})
+    p = m.probabilities(np.array([[-1.0, 5.0], [2.0, 0.0]]))
+    assert np.allclose(p, [[1, 0], [0.25, 0.75]])
