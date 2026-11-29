@@ -39,6 +39,20 @@ FAMILIES = {
     "round": ("'Poppins','Inter',Arial,sans-serif", 600, "poppins"),
 }
 
+MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
+
+
+def assembled_at(text: str, entry: str = "pop", at: float = 0.1, stagger: float | None = None) -> float:
+    """When the last letter, word or line of `text` has finished its entrance (seconds)."""
+    unit, _, length, _ = ENTRIES[entry]
+    step = stagger if stagger is not None else {"letter": 0.035, "word": 0.09, "line": 0.0}[unit]
+    if entry == "typewriter" and stagger is None:
+        step = 0.05
+    words = text.split()
+    n = sum(len(w) + 1 for w in words) if unit == "letter" else len(words)
+    return at + n * step + length + (0.35 if entry == "decode" else 0)
+
+
 # Entry animations. Each: (unit: "letter" | "word" | "line", keyframes body, length s, easing)
 ENTRIES = {
     "pop": ("word", "from{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}to{opacity:1;transform:none}", .3, "ease-out"),
@@ -184,8 +198,10 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     if entry == "decode":
         last_in += 0.35
     out_len = 0.3
-    out_at = max(duration - out_len, last_in)
-    duration = max(duration, last_in + (out_len if exit != "none" else 0.05))
+    # The text must sit still and whole long enough to be read once (docs/techniques/text-animation.md):
+    # never less than Netflix's shortest subtitle event, 5/6 s, after the last unit lands.
+    out_at = max(duration - out_len, last_in + (MIN_STABLE if exit != "none" else 0))
+    duration = max(duration, out_at + out_len if exit != "none" else last_in + 0.05)
     line_anim = f"animation:in {length:.3f}s {ease} {at:.3f}s both" if unit == "line" else ""
     exit_anim = (f"animation:out {out_len}s ease-in {out_at:.3f}s forwards" if EXITS[exit] else "")
     unit_css = (f".u{{display:inline-block;opacity:0;animation:in {length:.3f}s {ease} both}}"

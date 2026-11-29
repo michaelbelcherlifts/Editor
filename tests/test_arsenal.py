@@ -1068,3 +1068,18 @@ def test_round50_spin_stretch_ripple_fisheye_bounce(tmp_path):
     for i in ("cut-spin", "cut-stretch", "cut-ripple", "cut-fisheye", "cut-bounce"):
         e = arsenal.get(i)
         assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
+
+
+def test_text_always_holds_whole_and_still_long_enough_to_read():
+    import re
+    from stylebrain import textfx
+    # a long letter-by-letter line on a short duration: the exit used to start the moment it assembled
+    line = "the bar moved faster on rep five"
+    html, total = textfx.text_fx(line, entry="letters", exit="fade", duration=1.0)
+    out_at = float(re.search(r"animation:out [\d.]+s ease-in ([\d.]+)s", html).group(1))
+    landed = textfx.assembled_at(line, "letters")
+    assert out_at - landed >= textfx.MIN_STABLE - 1e-3   # times are written to the ms
+    assert total >= out_at + 0.3 - 1e-3
+    # a short pop that already holds long enough keeps the length asked for
+    _, total = textfx.text_fx("PR", entry="pop", duration=2.0)
+    assert total == 2.0
