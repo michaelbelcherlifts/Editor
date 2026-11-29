@@ -6441,5 +6441,43 @@
     "sfx": [],
     "style": "pixel",
     "about": "Eight blocks bouncing with the song's loudness under VOL, like an old stereo meter in pixels. Under a lift or a payoff set to music. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+  },
+  {
+    "id": "px-lyrics",
+    "kind": "caption",
+    "name": "Pixel karaoke box",
+    "template": "pixel_lyrics",
+    "params": {
+      "lines": [
+        [
+          10.0,
+          "lights down, bar loaded"
+        ],
+        [
+          11.6,
+          "one more rep, one more"
+        ],
+        [
+          13.2,
+          "nobody sees the early hours"
+        ],
+        [
+          14.8,
+          "but the plates remember"
+        ]
+      ],
+      "start": 10.0,
+      "duration": 6.0
+    },
+    "beats": [
+      "lift",
+      "emotion",
+      "vibe"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The song's line in a pixel text box with a bobbing note, letters lighting up as they're sung like an old game's karaoke. Any palette. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
   }
 ]

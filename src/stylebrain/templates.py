@@ -252,6 +252,9 @@ TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wi
 
 from .volume import brightness_slider, control_center, volume_slider  # noqa: E402
 
+from .lyrics import lyric_captions  # noqa: E402
+
+TEMPLATES.update({"lyric_captions": lyric_captions})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 
@@ -259,7 +262,7 @@ from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
                     pixel_clock, pixel_compare, pixel_episode, pixel_next, pixel_weather, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
                     pixel_transition, pixel_damage, pixel_flash, pixel_sparkle, pixel_captions, pixel_party, pixel_quiz, pixel_guide, pixel_shop, pixel_transform, pixel_save, pixel_continue, pixel_charge,
-                    pixel_status, pixel_dots, pixel_timing, pixel_plates, pixel_rewind, pixel_record, pixel_quest, pixel_freeze, pixel_trade, pixel_stamp, pixel_attempt, pixel_interrupt, pixel_toast, pixel_scan, pixel_name_entry, pixel_warning, pixel_mail, pixel_loading, pixel_chest, pixel_thought, pixel_tiers, pixel_lights, pixel_odds, pixel_volume)
+                    pixel_status, pixel_dots, pixel_timing, pixel_plates, pixel_rewind, pixel_record, pixel_quest, pixel_freeze, pixel_trade, pixel_stamp, pixel_attempt, pixel_interrupt, pixel_toast, pixel_scan, pixel_name_entry, pixel_warning, pixel_mail, pixel_loading, pixel_chest, pixel_thought, pixel_tiers, pixel_lights, pixel_odds, pixel_volume, pixel_lyrics)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
@@ -277,7 +280,7 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_shop": pixel_shop, "pixel_transform": pixel_transform,
                   "pixel_save": pixel_save, "pixel_continue": pixel_continue, "pixel_charge": pixel_charge,
                   "pixel_status": pixel_status, "pixel_dots": pixel_dots, "pixel_timing": pixel_timing,
-                  "pixel_plates": pixel_plates, "pixel_rewind": pixel_rewind, "pixel_record": pixel_record, "pixel_quest": pixel_quest, "pixel_freeze": pixel_freeze, "pixel_trade": pixel_trade, "pixel_stamp": pixel_stamp, "pixel_attempt": pixel_attempt, "pixel_interrupt": pixel_interrupt, "pixel_toast": pixel_toast, "pixel_scan": pixel_scan, "pixel_name_entry": pixel_name_entry, "pixel_warning": pixel_warning, "pixel_mail": pixel_mail, "pixel_loading": pixel_loading, "pixel_chest": pixel_chest, "pixel_thought": pixel_thought, "pixel_tiers": pixel_tiers, "pixel_lights": pixel_lights, "pixel_odds": pixel_odds, "pixel_volume": pixel_volume})
+                  "pixel_plates": pixel_plates, "pixel_rewind": pixel_rewind, "pixel_record": pixel_record, "pixel_quest": pixel_quest, "pixel_freeze": pixel_freeze, "pixel_trade": pixel_trade, "pixel_stamp": pixel_stamp, "pixel_attempt": pixel_attempt, "pixel_interrupt": pixel_interrupt, "pixel_toast": pixel_toast, "pixel_scan": pixel_scan, "pixel_name_entry": pixel_name_entry, "pixel_warning": pixel_warning, "pixel_mail": pixel_mail, "pixel_loading": pixel_loading, "pixel_chest": pixel_chest, "pixel_thought": pixel_thought, "pixel_tiers": pixel_tiers, "pixel_lights": pixel_lights, "pixel_odds": pixel_odds, "pixel_volume": pixel_volume, "pixel_lyrics": pixel_lyrics})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:

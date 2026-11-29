@@ -141,6 +141,8 @@ Round 49: fonts are interchangeable on every template (Michael: "make some of th
 
 Round 50 (the CapCut and Instagram Edits gaps): `stylebrain transition --kind spin|stretch|ripple` bakes a quarter-turn spin, a vertical stretch or a zoom ripple over a cut; `stylebrain fisheye CLIP --out O --start S --end E` and `stylebrain bounce CLIP --out O --at T` make a copy of a clip with an action-cam bulge or a punch-in that springs back on a hit. Entries `cut-spin`, `cut-stretch`, `cut-ripple`, `cut-fisheye`, `cut-bounce` (all change his edit: offer them).
 
+Round 51: lyric captions that follow the song (`lyric_captions`, styles `karaoke`, `apple` (the music app's rolling lyric view), `pop`; `pixel_lyrics`). Give `--set lrc=song.lrc` (or `lines=[[song_s, "line"]]`) and `--set start=S`, the song time at the clip's first frame. `stylebrain lyrics-lrc SONG --out song.lrc` drafts the timings with the local speech-to-text tool; singing transcribes badly, so check it by ear. Never put a real song's lyrics in the library or the repo: entries carry placeholder lines.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

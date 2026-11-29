@@ -2501,3 +2501,39 @@ def pixel_volume(levels: list | None = None, audio: str | None = None, audio_sta
           "sg.forEach((s,i)=>{const on=i<n;s.classList.toggle('on',on);s.style.background=on?s.dataset.c:'#202028';});"
           "waves(pv,v);};window.seek(0);")
     return _page(body, css, width, height, js), float(duration)
+
+
+SPRITES["note"] = ["....KKKK", "....KWWK", "....KKKK", "....K..K", "....K..K", ".KKKK..K", "KWWWK.KK",
+                   "KWWWKKWK", ".KKK.KKK"]
+
+
+def pixel_lyrics(lines: list | None = None, lrc: str | None = None, start: float = 0.0, palette: str = "fire",
+                 size: int = 60, y: float | None = None, hold: float = 4.0, duration: float = 6.0,
+                 width: int = 1080, height: int = 1920):
+    """Song lyrics in a pixel text box with a bobbing music note, each letter lighting up in the palette's
+    accent as it is sung, in steps like an old game's karaoke. Same lines as `lyric_captions`: `lines`
+    [[song_seconds, "line"]] or `lrc` (an .lrc file or its text); `start` is the song time at the clip's
+    first frame. In the text-box slot, left of the buttons."""
+    from .lyrics import timed_lines
+    tl = timed_lines(lines, lrc, start, duration, hold)
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    cy = (y if y is not None else dialogue_y(width, height))
+    rows = "".join(f"<div class='ly' data-i='{i}'>" + "".join(f"<span>{escape(c)}</span>" for c in r["text"].upper()) + "</div>"
+                   for i, r in enumerate(tl))
+    css = (_faces() + _box_css(".lb", p, u) +
+           f".lb{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"padding:{u * 2.4:.0f}px {u * 2.6:.0f}px {u * 2.4:.0f}px {size * 1.9:.0f}px;box-sizing:border-box;min-height:{size * 2.6:.0f}px;"
+           f"visibility:hidden}}.lb .note{{position:absolute;left:{u * 2.4:.0f}px;top:50%;margin-top:{-size * 0.6:.0f}px}}"
+           f".ly{{display:none;font-family:{PRESS};font-size:{size * 0.62:.0f}px;line-height:1.6;color:{p['text']}}}"
+           f".ly span.on{{color:{p['accent']}}}")
+    body = f"<div class='lb'><div class='note'>{sprite_svg('note', size * 1.2 / 9, {'K': p['accent'], 'W': p['text']})}</div>{rows}</div>"
+    js = (f"const L={json.dumps(tl)};const lb=document.querySelector('.lb'),note=document.querySelector('.note'),"
+          "ls=[...document.querySelectorAll('.ly')];"
+          "window.seek=t=>{let any=false;ls.forEach((el,i)=>{const l=L[i];const on=t>=l.at&&t<l.end;el.style.display=on?'block':'none';"
+          "if(!on)return;any=true;const cs=[...el.children];const span=Math.max(0.3,(l.end-l.sung)*0.85);"
+          "const n=Math.floor(Math.max(0,Math.min(1,(t-l.sung)/span))*cs.length+0.001);"
+          "cs.forEach((c,k)=>c.classList.toggle('on',k<n));});lb.style.visibility=any?'visible':'hidden';"
+          "note.style.transform=`translateY(${(Math.floor(t*4)%2)*-6}px)`;};window.seek(0);")
+    return _page(body, css, width, height, js), float(duration)
