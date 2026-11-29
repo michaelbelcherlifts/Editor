@@ -3395,7 +3395,38 @@
       }
     ],
     "style": "pixel",
-    "about": "A save file with one row per skill: lifting at MAX with the bar at about 800 of 900 kg, the 2-mile time, beginner skills at LV 1 and locked ones greyed. Rows fill one after another and today's gain pops. The daily log's end card for 'already elite at lifting, levelling up everything else'. The game-frame research (29 Nov) found the levelling frame lifts channels about 3 to 4x but only beginners use it; David Laid titled a video 'Side Quests Complete'."
+    "about": "A save file headed DAY 1 OF STAT MAXING, one row per skill: lifting at about 800 of 900 kg, the 2-mile at 13:25 toward 12:00 flat, fighting LV 3, beginner skills at LV 1 and locked ones greyed. Rows fill one after another and today's gain pops. The end card for the stat-maxing series. The game-frame research (29 Nov) found the levelling frame lifts channels about 3 to 4x but only beginners use it; David Laid titled a video 'Side Quests Complete'."
+  },
+  {
+    "id": "px-area-unlock",
+    "kind": "graphic",
+    "name": "New area unlocked (stat maxing)",
+    "template": "pixel_area",
+    "params": {
+      "area": "SHOOTING RANGE",
+      "line": "SHOOTING LV 1"
+    },
+    "beats": [
+      "stakes",
+      "turn",
+      "next loop"
+    ],
+    "energy": 3,
+    "creators": [
+      "David Laid"
+    ],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.2
+      },
+      {
+        "tag": "chime",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "A padlock rattles and springs open with a white flash and sparkles, then NEW AREA UNLOCKED! over the place's name, typed in. For the first day at a new skill in the stat-maxing series (his life as an RPG: level up, explore new areas): the range, the mat, the trail. Our own lock sprite; never the franchise name or logo."
   },
   {
     "id": "px-follow-yesno",
