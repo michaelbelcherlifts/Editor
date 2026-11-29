@@ -1091,7 +1091,7 @@ def cmd_summon_pose(args) -> None:
     from . import summon
     pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
-                                     camera=args.camera, mask_path=args.mask,
+                                     camera=args.camera, mask_path=args.mask, finish=args.finish,
                                      room=None if args.room == "none" else args.room if args.room == "auto"
                                      else float(args.room))
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
@@ -3377,6 +3377,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
         A("--camera", type=float, default=1.0), A("--mask"),
+        A("--finish", default="pixel", choices=["pixel", "sprite", "vector"],
+          help="pixel: our pixelation of its art; sprite: its real game sprite blown up whole; vector: its "
+               "drawing scaled with every line kept"),
         A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",

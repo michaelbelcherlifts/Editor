@@ -108,6 +108,13 @@
    "pose": "front",
    "grade": "F",
    "words": "both pikachus dont make sense depth wise and location wise where they are standing; the glow behind them is affecting me in the image as well"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 9,
+   "slides": "carousel-2 (90-pixel grid, ink lines)",
+   "grade": "F",
+   "words": "these look like they're straight out of a horror movie; you've removed their eyeballs and a lot of other things; convert them to vectors and then just scale them up from there"
   }
  ]
 }

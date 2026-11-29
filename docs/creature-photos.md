@@ -200,3 +200,19 @@ Furthermore the glow behind them is affecting me in the image as well."
 34. **Keep the line art.** When a drawing is cut down to sprite pixels, a big pixel that held a fair share of
     dark ink becomes an ink pixel, as a sprite artist would draw it, so the lines inside the body survive
     instead of averaging into grey (his Lucario reference has bold lines inside the body as well as round it).
+
+## Keep every line: sprite or vector (round 9)
+
+Michael on the coarse pixelation of round 9: "These look like they're straight out of a horror movie ...
+You've removed their eyeballs and a lot of other things. What I would do is I would convert them to vectors
+and then just scale them up from there."
+
+35. **Never shrink a drawing to make pixels.** Shrinking averages away small features (eyes, mouths, lines)
+    however carefully it is done. Two finishes keep everything (`summon-pose --finish`):
+    - `sprite`: the creature's real game sprite (Black/White, then Diamond/Pearl, then Emerald), hand-drawn
+      pixel by pixel, blown up by a whole number with hard edges (`summon.blow_up`). Scaling pixel art by
+      nearest neighbour is the pixel-art version of scaling a vector: nothing is lost. This is the look of
+      the Lucario sprite he sent.
+    - `vector`: the creature's vector drawing (the `dream` SVG), drawn at 2000 pixels tall and only ever
+      scaled down, every line kept.
+    `pixel` (our own pixelation of the art) stays only for creatures with neither.

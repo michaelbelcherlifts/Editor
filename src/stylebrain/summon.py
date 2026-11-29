@@ -57,6 +57,10 @@ AUTO_POSES = ("art", "dream")    # tried in turn when the pose is left to the ed
 # a small creature on the floor or a shoulder: the game's idle sprite stands square on its feet, where the
 # artwork often leaps or waves (Michael: a Pikachu "flying" on his arm made no sense)
 RESTING_POSES = ("front", "bw")
+# how the creature is drawn into the photo: our pixelation of its art, its real game sprite blown up whole, or
+# its vector drawing scaled with every line kept
+FINISHES = ("pixel", "sprite", "vector")
+SPRITE_POSES = ("bw", "dp", "gba", "front")     # the hand-pixelled game sprites, best first
 CACHE = Path("library") / "creatures"
 SCENES = ("route", "night-city", "cave", "sunset")
 BACKGROUNDS = ("keep", "pixel") + SCENES
@@ -153,13 +157,13 @@ def read_rgba(path: str | Path):
     p = Path(path)
     img = None
     if p.suffix.lower() == ".svg":
-        tmp = p.with_suffix(".svg.png")
+        tmp = p.with_suffix(".svg.2000.png")     # drawn big: a vector is only ever scaled down from here
         if not tmp.exists():
             try:
                 import cairosvg
             except (ImportError, OSError) as e:
                 raise EditError("drawing SVG poses needs cairosvg (pip install cairosvg)") from e
-            cairosvg.svg2png(url=str(p), write_to=str(tmp), output_height=800)
+            cairosvg.svg2png(url=str(p), write_to=str(tmp), output_height=2000)
         img = cv2.imread(str(tmp), cv2.IMREAD_UNCHANGED)
     elif p.suffix.lower() not in (".gif", ".webp", ".avif"):
         img = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)
@@ -739,7 +743,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         if top + ch * 0.35 > H * 0.9 or (min(base, H) - top) < ch * 0.5:
                             continue     # its head must be in the picture, and at least half of it
                         if cut_off and mode in ("behind", "beside") and top > shoulder_y + (
-                                0.12 * ph_scale if partner else 0):
+                                0.2 * ph_scale if partner else 0):
                             continue     # in a close shot it is only worth having if it looks him in the eye (a
                             # partner its real size may come up to his chest: it stands on his floor, not on a box)
                         # the frame may cut its bottom, and the side away from its head, never its head
@@ -911,6 +915,7 @@ def load_poses(character: str, pose: str | None = None, cache: Path = CACHE) -> 
 def summon(photo: str, character: str, out: str, mask_path: str | None = None, height: float | None = None,
            side: str = "auto", lift: float = 0.0, offset: float = 0.0, detail: int | None = None,
            colours: int = 18, pixel: int | None = None, raw: bool = False, glow: str | None = None,
+           finish: str = "pixel",
            glow_amount: float = 1.0, background: str = "keep",
            block: int | None = None, sparks: int = 22, flip: bool | None = None, seed: int = 5,
            mode: str = "auto", pose: str | None = None, my_height: float = 1.8, cache: Path = CACHE,
@@ -954,9 +959,23 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     # this"; the earlier "stretched" look was blurred edges, fixed by keeping them crisp, not by finer pixels)
     px = pixel or max(3, round(min(W, H) / 90))      # by the short side: a widened room keeps the grid
     rows = detail or max(12, round(p.h / px))
-    sprite = shapes[pick] if raw else pixelize(pics[pick], rows, colours)
+    if finish not in FINISHES:
+        raise EditError(f"finish is one of {', '.join(FINISHES)}")
+    if raw or finish == "vector":
+        # the drawing as it is, drawn from the vector at full size and only ever scaled down: every eye and line
+        # kept (Michael, 29 Nov, on coarse pixelation: "You've removed their eyeballs ... convert them to vectors
+        # and then just scale them up from there")
+        sprite, interp = shapes[pick], cv2.INTER_AREA
+    elif finish == "sprite":
+        # a real game sprite: hand-drawn pixels, each one blown up whole (nearest neighbour), so nothing is lost;
+        # the pixel-art equivalent of scaling a vector
+        sprite, interp = shapes[pick], cv2.INTER_NEAREST
+        sprite = sprite.copy()
+        sprite[..., 3] = np.where(sprite[..., 3] > 127, 255, 0).astype(np.uint8)
+    else:
+        sprite, interp = pixelize(pics[pick], rows, colours), cv2.INTER_NEAREST
     sprite = sprite[:, ::-1] if p.flip else sprite
-    big = cv2.resize(sprite, (p.w, p.h), interpolation=cv2.INTER_AREA if raw else cv2.INTER_NEAREST)
+    big = cv2.resize(sprite, (p.w, p.h), interpolation=interp)
     unit = max(1, round(p.h / sprite.shape[0]))    # one sprite pixel on screen
     gcol = hex_rgb(glow) if glow else key_colour(sprite)
     front = p.mode in FRONT_MODES
@@ -1186,10 +1205,29 @@ def widen_room(rgb, mask, add: int, side: str | None = None):
     return np.ascontiguousarray(wide), wmask, side
 
 
+def blow_up(sprite, height: int = 640):
+    """A small game sprite blown up by a whole number with hard edges (each pixel a block), so placement works
+    on it like on a big drawing and its pixels stay square."""
+    cv2, np = _np()
+    k = max(1, height // max(sprite.shape[0], 1))
+    return cv2.resize(sprite, (sprite.shape[1] * k, sprite.shape[0] * k), interpolation=cv2.INTER_NEAREST)
+
+
+def _first_pose(name: str, poses, cache: Path) -> list[str]:
+    """The first of `poses` this creature has (downloading it), as a one-item list, or an empty list."""
+    for ps in poses:
+        try:
+            fetch_character(f"dex:{name}:{ps}", cache)
+            return [ps]
+        except EditError:
+            continue
+    return []
+
+
 def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, theme: str | None = None,
                    look: str | None = "neon",
                    stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
-                   room: str | float = "auto", **kw) -> tuple[object, list[dict]]:
+                   room: str | float = "auto", finish: str = "pixel", **kw) -> tuple[object, list[dict]]:
     """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
     places it as his posing partner (mirrored, echoing, facing him, or where he points), and finishes the whole
     picture in his look with the depth matte (him and the creature lead, the room calms). Writes `count` takes,
@@ -1217,7 +1255,13 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         raise EditError(f"theme is one of {', '.join(THEMES)}")
     for name, ps, relation in (THEMES[theme] if theme else PARTNERS[pose.kind]):
         try:
+            if finish == "sprite":
+                ps = next(iter(_first_pose(name, SPRITE_POSES, cache)), ps)
+            elif finish == "vector" and ps == "art":
+                ps = next(iter(_first_pose(name, ("dream",), cache)), ps)
             pics, names, info = load_poses(f"dex:{name}", ps, cache)
+            if finish == "sprite":
+                pics = [blow_up(a) for a in pics]
         except EditError:
             continue
         spr = trim(pics[0])
@@ -1265,7 +1309,8 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             if small:
                 continue     # never blown up to fill the gap
             # no room for it at his size beside him: further back on the floor, or a size smaller
-            for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65)):
+            for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65),
+                           ("beside", (rel or 1.0) * 0.6)):
                 try:
                     choice = plan(mask, [spr], (W, H), mode=m2, height_m=real, types=info["types"], height=r2,
                                   side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
@@ -1299,7 +1344,7 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         cv2.imwrite(str(wmask_path), (wmask * 255).astype(np.uint8))
         try:
             pose2, results = summon_partner(str(wide_path), str(out_dir), count, kind, theme, look, stage, camera,
-                                            cache, str(wmask_path), room=None, _widened=True, **kw)
+                                            cache, str(wmask_path), room=None, _widened=True, finish=finish, **kw)
         finally:
             wide_path.unlink(missing_ok=True)
             wmask_path.unlink(missing_ok=True)
@@ -1315,7 +1360,7 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         # a posing partner stands in the room's own light: a faint glow only, so neither its light on him nor a
         # dark ring where the glow is kept off him shows (Michael: "the glow behind them is affecting me")
         kw.setdefault("glow_amount", 0.3)
-        r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage,
+        r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage, finish=finish,
                    camera=camera, cache=cache, **kw)
         if look:
             from .signature import grade_image, save_gray
