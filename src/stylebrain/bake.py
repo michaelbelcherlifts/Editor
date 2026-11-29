@@ -488,6 +488,112 @@ def rolling_shutter(src: str, out: str, hits: list | None = None, start: float =
     return out
 
 
+def invert_frame(frame, matte, target: str = "subject", amount: float = 1.0):
+    """One frame with the colours turned negative on him (`target` "subject"), on everything but him
+    ("background") or on all of it ("all"); `matte` is his matte 0..1 (H x W), `amount` 0..1 blends it in."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    f = frame.astype(np.float32)
+    if target == "all":
+        m = np.ones(frame.shape[:2], np.float32)
+    else:
+        m = np.asarray(matte, np.float32)
+        m = m if target == "subject" else 1 - m
+    m = (m * amount)[..., None]
+    return np.clip(f * (1 - m) + (255 - f) * m, 0, 255).astype(np.uint8)
+
+
+def _mediapipe_matter(fps: float):
+    """A function frame, n -> his matte 0..1, from MediaPipe's person segmenter in video mode (worked out at
+    360 px wide and smoothed over time so the edge does not flicker)."""
+    import cv2
+    import numpy as np
+
+    from .people import _segmenter
+    mp, seg = _segmenter(True)
+    state = {"prev": None}
+
+    def matter(frame, n):
+        h, w = frame.shape[:2]
+        sw = min(360, w)
+        small = cv2.resize(frame, (sw, max(2, int(h * sw / w))))
+        r = seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(small)),
+                                  int(n * 1000 / fps))
+        m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
+        m = m if state["prev"] is None else 0.6 * m + 0.4 * state["prev"]
+        state["prev"] = m
+        m = cv2.resize(np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32), (w, h))   # tight to his edge
+        return cv2.GaussianBlur(m, (0, 0), max(1.0, w * 0.002))
+    matter.close = seg.close
+    return matter
+
+
+def invert(src: str, out: str, hits: list | None = None, start: float = 0.0, end: float | None = None,
+           target: str = "subject", hold: float = 0.15, max_width: int = 1080, matter=None) -> str:
+    """The invert-subject trick (burner report 29 Nov s2, t0mmayyy): his colours flip to a negative while
+    the room stays as it is (`target` "subject"), or the room flips and he stays ("background"), or the
+    whole frame ("all"). On each time in `hits` it flashes for `hold` seconds; with no hits it stays on from
+    `start` to `end`. His shape comes from MediaPipe's person matte; frames outside are passed through."""
+    import subprocess
+
+    import numpy as np
+    if target not in ("subject", "background", "all"):
+        raise EditError("invert target is subject, background or all")
+    if not 0.03 <= hold <= 2:
+        raise EditError("invert hold is 0.03 to 2 seconds")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("invert needs end after start")
+    hits = sorted(float(t) for t in (hits or []))
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None and target != "all":
+        matter = _mediapipe_matter(fps)
+
+    def on(t: float) -> bool:
+        if hits:
+            return any(0 <= t - b < hold for b in hits)
+        return start <= t <= stop
+
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not on(t):
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            m = None if target == "all" else matter(f, n - 1)
+            enc.stdin.write(invert_frame(f, m, target).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the inverted clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

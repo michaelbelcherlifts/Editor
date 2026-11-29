@@ -1390,3 +1390,32 @@ def test_pixel_ladder_marks_his_level_and_locks_the_ones_above():
         with pytest.raises(EditError):
             build("pixel_ladder", bad)
     assert any(e["id"] == "px-level-ladder" for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_round69_invert_subject(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((40, 30, 3), 50, np.uint8)
+    matte = np.zeros((40, 30), np.float32)
+    matte[10:30, 10:20] = 1.0
+    out = bake.invert_frame(frame, matte, "subject")
+    assert out[20, 15, 0] == 205 and out[0, 0, 0] == 50
+    out = bake.invert_frame(frame, matte, "background")
+    assert out[20, 15, 0] == 50 and out[0, 0, 0] == 205
+    assert (bake.invert_frame(frame, None, "all") == 205).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int).reshape(224, 128)
+    half = lambda f, n: np.pad(np.ones((f.shape[0], f.shape[1] // 2), np.float32), ((0, 0), (0, f.shape[1] // 2)))
+    inv = bake.invert(str(clip), str(tmp_path / "i.mp4"), hits=[1.0], hold=0.3, matter=half)
+    a, b = grab(inv, 1.1), grab(clip, 1.1)
+    assert np.abs(a[:, :50] - (255 - b[:, :50])).mean() < 12 and np.abs(a[:, 80:] - b[:, 80:]).mean() < 4
+    assert np.abs(grab(inv, 0.5) - grab(clip, 0.5)).mean() < 3
+    with pytest.raises(EditError):
+        bake.invert(str(clip), str(tmp_path / "x.mp4"), target="sky")
+    e = arsenal.get("cut-invert-subject")
+    assert e["kind"] == "cut" and "offer it" in e["about"]
