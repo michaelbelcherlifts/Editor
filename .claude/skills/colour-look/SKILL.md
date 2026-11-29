@@ -26,10 +26,11 @@ clip. So the look is made here as a `.cube` file and applied on build.
 
 ## His signature look
 
-For his own consistent look on every reel (not a match to one video), use the signature
-looks: `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to compare, then
-`uv run stylebrain signature-use NAME` and `build`. Relay each clip's line (full, softened and
-why). See `docs/signature-look.md`.
+For his own consistent look on every reel (not a match to one video), use the signature look
+`film`: `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to see it, `signature-trace STILL`
+to check no stage adds colour, then `uv run stylebrain signature-use film` and `build`. Relay each
+clip's line (full, softened and why). Never add a saturation boost to it: Michael rejected the
+earlier looks for oversaturation. See `docs/signature-look.md`.
 
 ## A creator's look, with no reference video
 

@@ -937,12 +937,24 @@ def cmd_signature_make(args) -> None:
     from . import signature
     names = list(signature.SIGNATURES) if args.name == "all" else [args.name]
     for name in names:
-        print(f"saved {name} to {signature.make(name, args.strength)} (finish: {signature.finish_filter(name)})")
+        if args.source != "rec709" and args.name == "all" and not signature.get(name).grade:
+            continue
+        print(f"saved {name} to {signature.make(name, args.strength, source=args.source)} "
+              f"(finish: {signature.finish_filter(name)})")
+
+
+def cmd_signature_trace(args) -> None:
+    from . import signature
+    for still in args.stills:
+        print(f"{still} ({args.look}): stage, middle brightness, white, colour, colour against the source")
+        for r in signature.trace(still, args.look):
+            flag = "  << over the source" if r["ratio"] > 1.1 else ""
+            print(f"  {r['stage']:<30} {r['median']:.3f}  {r['white']:.3f}  {r['colour']:.3f}  x{r['ratio']:.2f}{flag}")
 
 
 def cmd_signature_sheet(args) -> None:
     from . import signature
-    names = args.looks.split(",") if args.looks else list(signature.SIGNATURES)
+    names = args.looks.split(",") if args.looks else ["film"]
     for n in names:
         signature.get(n)
     out = signature.sheet(args.stills, names, args.out, args.width, even_out=not args.plain)
@@ -963,7 +975,7 @@ def cmd_signature_use(args) -> None:
     for a in found:
         print(f"  {a.line()}")
     if not args.no_finish:
-        print(f"  finish (grain, vignette) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
+        print(f"  finish (halation, relight, grain) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
 
 
 def cmd_transcribe(args) -> None:
@@ -2260,9 +2272,14 @@ def main(argv: list[str] | None = None) -> None:
     add("look-use", cmd_look_use, "put a saved look on the edit ('none' removes it)", A("name"))
     add("signature-list", cmd_signature_list, "list the signature look candidates")
     add("signature-make", cmd_signature_make, "save a signature look as a plain .cube LUT (or 'all')", A("name"),
-        A("--strength", type=float, default=1.0, help="0 to 1"))
+        A("--strength", type=float, default=1.0, help="0 to 1"),
+        A("--source", default="rec709", choices=["rec709", "slog3", "hlg"],
+          help="the camera values the LUT takes (staged looks only): finished Rec.709, Sony S-Log3, iPhone HLG"))
+    add("signature-trace", cmd_signature_trace,
+        "the colour budget of a look on stills: brightness and colour after each stage", A("stills", nargs="+"),
+        A("--look", default="film"))
     add("signature-sheet", cmd_signature_sheet, "before / after grid of stills through the signature looks",
-        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default all"),
+        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default film"),
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip ('none' removes it)",
         A("name"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
