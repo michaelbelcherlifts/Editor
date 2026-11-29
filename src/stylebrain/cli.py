@@ -366,6 +366,20 @@ def cmd_effect_render(args) -> None:
     print(f"rendered {r.path}: {r.frames} frames at {r.fps:g} fps")
 
 
+def cmd_ps2_story(args) -> None:
+    from . import ps2
+    scene = ps2.load_scene(args.scene)
+    out = ps2.render_story(scene, args.out, args.fps)
+    print(f"rendered {out}: {float(scene['duration']):.1f}s, 1080x1920, PS2 cutscene look with its sound bed")
+
+
+def cmd_ps2_stills(args) -> None:
+    from . import ps2
+    scene = ps2.load_scene(args.scene)
+    for path in ps2.stills(scene, [float(x) for x in args.at.split(",")], args.out):
+        print(path)
+
+
 def cmd_effect_place(args) -> None:
     from .effects import load as load_effect, render_effect, start_frame
     store = _store(args); edit = store.load()
@@ -2499,6 +2513,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--template", required=True), A("--params", help="JSON object, or @file.json"),
         A("--about"), A("--reference", help="where the effect was copied from"))
     add("effect-list", cmd_effect_list, "list saved effects")
+    add("ps2-story", cmd_ps2_story, "render a true story as a PS2-style low-poly cutscene (scene JSON in library/ps2/)",
+        A("scene"), A("--out", required=True), A("--fps", type=float, default=30.0))
+    add("ps2-stills", cmd_ps2_stills, "PNG frames of a PS2 story scene at given times, to check shots",
+        A("scene"), A("--at", required=True, help="comma-separated seconds"), A("--out", default="ps2-stills"))
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
     add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
