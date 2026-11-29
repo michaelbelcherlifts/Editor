@@ -61,6 +61,11 @@ lists options for each story beat (house look first, nothing repeated, a transit
 chapter change every 8 s or more) with the command to place each. It places nothing: show
 Michael the options and place what he picks.
 
+A hook at 0:00 must be on screen on frame 1: in the creator study, text on frame 1 went with the better
+half of a creator's clips (mekluvin, Vince, Alex; `data/creator-study/hits_vs_flops.md`). Most entrances
+start empty, so place a 0:00 hook with `effect-place ID --at 0 --frame1`, which leaves out the entrance.
+`stylebrain arsenal-check --frame1` lists the hook graphics that are empty on their first frame.
+
 To show him an option on his own footage first, `uv run stylebrain arsenal-try ID --clip FILE --at T`
 makes a short MP4 of the clip around T with the entry (or every effect in a combo) laid over, placed as
 `effect-place` would. It changes nothing in the edit; send him the file and place what he picks.

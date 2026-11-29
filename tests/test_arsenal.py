@@ -525,3 +525,19 @@ def test_house_look_sounds_are_all_made_here():
     assert wanted - made == set()
     for chip in ("coin", "jump", "hit8", "lowhp", "miss", "fanfare", "tick"):
         assert chip in BASICS
+
+
+def test_frame1_settle_and_skip(tmp_path):
+    pytest.importorskip("playwright")
+    from stylebrain.effects import render_template
+    from stylebrain.media import info
+    params = {"text": "NEW PR", "entry": "step_pop", "exit": "none", "look": "pixel", "family": "pixel",
+              "at": 0.2, "duration": 1.5}
+    t = arsenal.settle_time("text_fx", params, width=90, height=160)
+    assert 0.2 <= t <= 0.8
+    full = render_template("text_fx", params, tmp_path / "a.mov", 10, 90, 160)
+    cut = render_template("text_fx", params, tmp_path / "b.mov", 10, 90, 160, skip=t)
+    assert full.frames - cut.frames == round(t * 10)
+    assert info(cut.path).frames == cut.frames
+    row = arsenal.frame1([{"id": "late", "kind": "text", "template": "text_fx", "params": params}], 90, 160)[0]
+    assert row == {"id": "late", "on_frame_1": False, "settle": pytest.approx(t)}

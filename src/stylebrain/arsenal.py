@@ -365,3 +365,54 @@ def try_on(name: str, clip: str | Path, at: float, out: str | Path, before: floa
          "-filter_complex", ";".join(chains), "-map", f"[{last}]", *audio, "-c:v", "libx264", "-pix_fmt", "yuv420p",
          "-crf", "20", "-t", f"{t1 - t0:.3f}", str(out)])
     return out, notes
+
+
+def settle_time(template: str, params: dict, width: int = 540, height: int = 960, step: float = 0.05,
+                limit: float = 2.5, share: float = 0.9) -> float:
+    """When a graphic has finished coming in: the first moment its drawn area reaches `share` of
+    the most it reaches in the first `limit` seconds. A hook that has to be on frame 1 is rendered
+    from here (`effect-place --frame1`), so the first frame already carries the words."""
+    from .render import _SEEK, _browser
+    from .templates import build
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("measuring needs playwright; run `uv sync --all-extras`") from None
+    params = {**params}
+    if template != "html":
+        params.update(width=width, height=height)
+    html, duration = build(template, params)
+    areas = []
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.set_content(html, wait_until="load")
+        page.evaluate("document.fonts.ready")
+        t = 0.0
+        while t <= min(limit, duration) + 1e-9:
+            page.evaluate(_SEEK, t * 1000.0)
+            b = page.evaluate(_BOX_JS)
+            areas.append((t, (b[2] - b[0]) * (b[3] - b[1]) if b else 0.0))
+            t = round(t + step, 4)
+        browser.close()
+    top = max(a for _t, a in areas)
+    if top <= 0:
+        return 0.0
+    return next(t for t, a in areas if a >= share * top)
+
+
+def frame1(entries: list[dict] | None = None, width: int = 540, height: int = 960) -> list[dict]:
+    """Hook entries and whether they show anything on frame 1 as they stand. In the creator study,
+    text on frame 1 went with the better half of a creator's clips (data/creator-study/hits_vs_flops.md),
+    so a hook that only arrives after its entrance loses the first frame. Captions are left out:
+    they follow his words."""
+    entries = entries if entries is not None else [e for e in search(beat="hook", style=None)
+                                                     if "template" in e and e["kind"] not in ("transition", "cut", "caption")]
+    rows = check(entries, width, height, samples=(0.0,))
+    out = []
+    for e, r in zip(entries, rows):
+        row = {"id": e["id"], "on_frame_1": r["box"] is not None, "settle": None}
+        if r["box"] is None:
+            row["settle"] = settle_time(e["template"], e.get("params", {}), width, height)
+        out.append(row)
+    return out
