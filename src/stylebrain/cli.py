@@ -1207,7 +1207,7 @@ def cmd_export(args) -> None:
 def cmd_recipe_set(args) -> None:
     from . import recipes
     store = _store(args); store.head()
-    said = recipes.set_meta(store, goal=args.goal, series=args.series, episode=args.episode, idea=args.idea,
+    said = recipes.set_meta(store, goal=args.goal, intent=args.intent, series=args.series, episode=args.episode, idea=args.idea,
                             look=args.look, grade=args.grade, fonts=args.fonts, captions=args.captions,
                             hook_line=args.hook_line, hook_type=args.hook_type, hook_clip=args.hook_clip,
                             hook_mode=args.hook_mode, hook_spoken=args.hook_spoken,
@@ -3447,7 +3447,7 @@ def main(argv: list[str] | None = None) -> None:
           help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
     add("recipe-set", cmd_recipe_set, "say what the edit list cannot know about this video (goal, hook, look, what it tests)",
-        A("--goal"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
+        A("--goal"), A("--intent", help="the lens it is judged by, such as reach or follows"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
         A("--grade"), A("--fonts", nargs="*"), A("--captions", help="the caption preset"), A("--hook-line"),
         A("--hook-type", help="a hook type from `stylebrain hooks`"), A("--hook-clip", help="a ledger id, such as h-..."),
         A("--hook-mode", choices=["front", "over"]), A("--hook-spoken", help="the first spoken line"),

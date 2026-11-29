@@ -34,14 +34,14 @@ def test_the_project_flag_is_not_part_of_a_step(project):
 
 
 def test_build_reads_the_edit(project):
-    recipes.set_meta(project, goal="follows", hook_line="THIS ONE CUE", hook_type="how-to", hook_clip="h-bench-405")
+    recipes.set_meta(project, goal="follows", intent="follows", hook_line="THIS ONE CUE", hook_type="how-to", hook_clip="h-bench-405")
     r = recipes.build(project, today="2026-11-29")
     assert r["id"] == "demo-v3" and r["made"] == "2026-11-29"
     assert r["source"]["files"] == ["/v/a.mov"] and r["length"] == 16.0
     assert [b["source_in"] for b in r["structure"]] == [0.0, 4.0, 14.0] and r["cuts"] == [2.0, 10.0]
     assert r["opening"] == {"source": "/v/a.mov", "in": 0.0, "out": 2.0}
     assert r["pace"] == {"shots": 3, "cuts_per_minute": 7.5}
-    assert r["goal"] == "follows" and r["hook"]["line"] == "THIS ONE CUE" and r["assets"] == {"hook": ["h-bench-405"]}
+    assert r["goal"] == "follows" and r["intent"] == "follows" and r["hook"]["line"] == "THIS ONE CUE" and r["assets"] == {"hook": ["h-bench-405"]}
     assert len(r["steps"]) == 3 and r["song"] is None
     with pytest.raises(EditError, match="no field"):
         recipes.set_meta(project, colour="red")

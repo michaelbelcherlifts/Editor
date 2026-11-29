@@ -25,10 +25,10 @@ from .store import Store
 JOURNAL = "commands.jsonl"
 META = "recipe-meta.json"
 # What Michael or Claude says about a video that the edit list cannot know.
-META_FIELDS = ("goal", "series", "episode", "idea", "look", "grade", "fonts", "captions", "hook_line", "hook_type",
+META_FIELDS = ("goal", "intent", "series", "episode", "idea", "look", "grade", "fonts", "captions", "hook_line", "hook_type",
                "hook_clip", "hook_mode", "hook_spoken", "hook_draft", "angle", "hypothesis", "parent", "post", "template")
 # Top-level keys compared with the parent to say what a remix changed.
-COMPARED = ("source", "format", "goal", "series", "look", "grade", "fonts", "captions", "hook", "angle", "opening",
+COMPARED = ("source", "format", "goal", "intent", "series", "look", "grade", "fonts", "captions", "hook", "angle", "opening",
             "structure", "song", "effects", "cuts", "length", "pace")
 NOT_REPLAYED = {"undo", "goto", "use", "export", "build", "recipe-save", "recipe-set"}
 
@@ -149,7 +149,7 @@ def build(store: Store, out: str | Path | None = None, base: str | Path = ".", t
         "template": said.get("template"),
         "source": {"files": files, "post": said.get("post")},
         "format": edit.format or None,
-        "goal": said.get("goal"), "series": said.get("series"), "episode": said.get("episode"), "idea": said.get("idea"),
+        "goal": said.get("goal"), "intent": said.get("intent"), "series": said.get("series"), "episode": said.get("episode"), "idea": said.get("idea"),
         "look": said.get("look"),
         "grade": said.get("grade") or edit.finish or (Path(edit.look).stem if edit.look else None),
         "fonts": said.get("fonts") or [],
