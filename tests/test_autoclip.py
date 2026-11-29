@@ -306,3 +306,32 @@ def test_value_fix_names_an_editable_part_when_close():
         return m
     assert ac.fix_for(made([("Value/emotion", 6, 15), ("Hook", 10, 20), ("Payoff", 14, 15)])).startswith("Hook")
     assert ac.fix_for(made([("Value/emotion", 3, 15), ("Hook", 18, 20)])).startswith("Value/emotion")
+
+
+def test_headline_notes_follow_the_clip_channel_study():
+    assert ac.headline_notes("Togi would've made him $4 million") == []
+    vague = ac.headline_notes("Bro literally said :)")
+    assert any("meme" in n for n in vague) and any("number" in n for n in vague)
+    assert any("8 or fewer" in n for n in ac.headline_notes("one two three four five six seven eight nine 9"))
+    assert ac.headline_notes("") and ac.headline_notes("Wait for it...")
+
+
+def test_ranked_compilation_counts_down_to_number_one(tmp_path):
+    words = _talk(STRONG) + _talk(STRONG, start=200)
+    seg = {"fps": 30.0, "overlays": [], "fill": True}
+    for cid, a in (("c01", 0), ("c02", 200), ("c03", 400)):
+        e = {**seg, "segments": [{"source": "src.mp4", "src_in": a * 30, "src_out": a * 30 + 300, "x": 0.3, "zoom": 1.2}]}
+        (tmp_path / f"{cid}.edit.json").write_text(json.dumps(e))
+    bands = []
+    steps = {"captions": lambda e, *_: e, "band": lambda t, sub, secs: bands.append((t, sub)) or "band.mov"}
+    _target, log = ac.compile_ranked(tmp_path, ["c02", "c01", "c03"], "Top 3 moments", words,
+                                    {"c02": {"hook_text": "The best one"}}, render=False, steps=steps)
+    edit = json.loads((tmp_path / "compilation.edit.json").read_text())
+    assert [s["src_in"] for s in edit["segments"]] == [12000, 0, 6000]       # #3, #2, then #1 last
+    assert edit["fill"] is False and all(s["zoom"] == 1.0 and s["x"] == 0.5 for s in edit["segments"])
+    assert bands[-1] == ("Top 3 moments", "#1  The best one") and [o["at"] for o in edit["overlays"]] == [0, 300, 600]
+    assert log[0].startswith("#3 c03") and log[-1] == "total 30s"
+    with pytest.raises(EditError):
+        ac.compile_ranked(tmp_path, ["c01"], "x", words, {}, render=False, steps=steps)
+    with pytest.raises(EditError):
+        ac.compile_ranked(tmp_path, ["c01", "c09"], "x", words, {}, render=False, steps=steps)

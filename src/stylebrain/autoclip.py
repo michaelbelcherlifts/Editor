@@ -655,6 +655,8 @@ def sheet(made: list[Made], out: str | Path, source: str, title: str = "") -> Pa
         cuts = "".join(f"<li>{html.escape(x)}</li>" for x in m.cuts)
         notes = "".join(f"<li>{html.escape(x)}</li>" for x in m.notes)
         rep = f"<p class='rep'>{html.escape(m.skipped)}</p>" if m.skipped else ""
+        if m.judge.get("hook_text"):
+            rep += "".join(f"<p class='src'>headline: {html.escape(x)}</p>" for x in headline_notes(m.judge["hook_text"]))
         cards.append(
             f"<section class='card{' dim' if m.skipped else ''}'>{video}<div class='body'>"
             f"<h2><span class='rank'>#{n}</span> {head}</h2>"
@@ -781,3 +783,95 @@ def judging_brief(cands: list[Candidate]) -> str:
             lines.append(f"  [{ln['start']:.2f}-{ln['end']:.2f}] {ln['text']}")
         lines.append("")
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ headlines and compilations
+
+VAGUE = re.compile(r"\b(bro|bruh|literally|wait for it|no way|insane|crazy|wild|lol|lmao|fr)\b|:\)|😂|💀", re.IGNORECASE)
+
+
+def headline_notes(text: str) -> list[str]:
+    """What the clip-channel study says about a headline (docs in the auto-clip skill).
+
+    Their 1M+ nuggets named the person, what happened and the number ("Togi would've made him
+    millions"); vague meme titles ("Bro literally said :)") stayed in the thousands.
+    """
+    text = (text or "").strip()
+    if not text:
+        return ["no headline: the clipper layout and the first frame need one"]
+    notes = []
+    n = len(text.split())
+    if n > 8:
+        notes.append(f"{n} words: keep it to 8 or fewer so it reads in one glance")
+    if VAGUE.search(text) and not re.search(r"\d|\$", text):
+        notes.append("reads as a meme caption: say who, what happened and the number instead")
+    if not re.search(r"\d|\$|\b(million|thousand|hundred|twice|double|half)\b", text, re.IGNORECASE):
+        notes.append("no number: the million-view nugget titles all carry one ($, kg, days, reps), when the clip has it")
+    if text.endswith("...") or text.lower().startswith(("watch ", "wait ")):
+        notes.append("teases instead of saying the premise: say it plainly (\"giving roids to bugs\")")
+    return notes
+
+
+def compile_ranked(out_dir: str | Path, picks: list[str], title: str, words: list[Word], judgements: dict,
+                   width: int = 1080, height: int = 1920, render: bool = True, captions: bool = True,
+                   steps=None) -> tuple[Path, list[str]]:
+    """A ranked compilation ("Top 3 ..."): the picked clips, best first in `picks`, played as a
+    count-down so number 1 comes last, in the clipper layout with the title in the top band and
+    the place and the clip's own hook in the bottom band.
+
+    Uses each clip's saved `cXX.edit.json` from clip-cut, so the cuts are the ones reviewed.
+    """
+    from dataclasses import replace as _replace
+
+    steps = steps or {}
+    out_dir = Path(out_dir)
+    if not title.strip():
+        raise EditError("a compilation needs a title, such as \"Top 3 Togi moments\"")
+    if len(picks) < 2:
+        raise EditError("a compilation needs at least two clips")
+    order = list(reversed(picks))                 # count down: the best plays last
+    segs, sections, fps, log = [], [], None, []
+    for place, cid in zip(range(len(order), 0, -1), order, strict=True):
+        path = out_dir / f"{cid}.edit.json"
+        if not path.exists():
+            raise EditError(f"{cid} has no edit in {out_dir}: run clip-cut for it first")
+        e = EditList.from_dict(json.loads(path.read_text()))
+        if fps is None:
+            fps = e.fps
+        elif abs(e.fps - fps) > 0.01:
+            raise EditError(f"{cid} is at {e.fps:g} fps and the others at {fps:g}: cut them from one recording")
+        start = sum(s.duration for s in segs)
+        segs += [_replace(s, x=0.5, y=0.5, zoom=1.0) for s in e.segments]
+        hook = ((judgements.get(cid) or {}).get("hook_text") or "").strip()
+        sections.append((place, cid, start, e.duration, hook))
+        log.append(f"#{place} {cid}: {e.duration / e.fps:.1f}s from {_clock(e.segments[0].src_in / e.fps)}"
+                   + (f": \"{hook}\"" if hook else ""))
+    edit = EditList(fps=fps, segments=tuple(segs), fill=False)
+    heard = timeline_words(edit, words)
+    if captions and heard:
+        breaks = sorted(set(_joins(edit, jumps_only=True)) | {round(s / fps, 3) for _, _, s, _, _ in sections[1:]})
+        if "captions" in steps:
+            edit = steps["captions"](edit, heard, width, height)
+        else:
+            from .autopilot import place_captions
+            edit = place_captions(edit, heard, width, height, breaks=breaks)
+    for place, cid, start, frames, hook in sections:
+        sub = f"#{place}" + (f"  {hook}" if hook else "")
+        if "band" in steps:
+            path = steps["band"](title, sub, frames / fps)
+        else:
+            from .effects import render_template
+            path = render_template("clipper", {"headline": title, "sub": sub, "duration": frames / fps}, None,
+                                   fps, width, height, f"rank-{cid}").path
+        edit = edit.add_overlay(Overlay(f"#{place} band", str(Path(path).resolve()), start, frames, 3))
+    seconds = edit.duration / fps
+    log.append(f"total {seconds:.0f}s" + ("; over 3 minutes, too long for Reels and Shorts" if seconds > 180 else ""))
+    (out_dir / "compilation.edit.json").write_text(json.dumps(edit.to_dict(), indent=2) + "\n")
+    target = out_dir / "compilation.mp4"
+    if render:
+        if "export" in steps:
+            steps["export"](edit, target, width, height)
+        else:
+            from .export import render as export_render
+            export_render(edit, target, width, height, "fit")
+    return target, log

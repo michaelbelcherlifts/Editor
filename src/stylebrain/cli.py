@@ -2410,8 +2410,34 @@ def cmd_clip_cut(args) -> None:
         tag = f"  ({m.skipped})" if m.skipped else ""
         print(f"  #{n} {m.candidate.id}  {m.total}/100  {m.seconds:.0f}s  {m.score['verdict']}{tag}")
         print(f"      fix: {ac.fix_for(m)}")
+        for note in ac.headline_notes(m.judge["hook_text"]) if m.judge.get("hook_text") else []:
+            print(f"      headline: {note}")
         for line in m.cuts:
             print(f"      cut: {line}")
+
+
+def cmd_clip_compile(args) -> None:
+    from . import autoclip as ac
+    out = Path(args.dir)
+    data, _ = ac.load_candidates(out)
+    review = out / "review.json"
+    judge_path = out / "judgements.json"
+    judgements = json.loads(judge_path.read_text()) if judge_path.exists() else {}
+    if args.ids:
+        picks = [x.strip() for x in args.ids.split(",") if x.strip()]
+    else:
+        if not review.exists():
+            raise EditError(f"no review.json in {out}: run clip-cut first, or name the clips with --ids")
+        ranked = [r for r in json.loads(review.read_text()) if r.get("score") and not r.get("skipped")]
+        picks = [r["id"] for r in ranked[:args.top]]
+    words = tr.drop_phantom_speech(tr.load_words(data["transcript"]))
+    w, h = _wh(args.size)
+    target, log = ac.compile_ranked(out, picks, args.title, words, judgements, w, h,
+                                    render=not args.no_render, captions=not args.no_captions)
+    print(f"ranked compilation, counting down to #1 ({', '.join(picks)} best first):")
+    for line in log:
+        print(f"  {line}")
+    print(f"{'rendered' if not args.no_render else 'planned'}: {target}  (nothing has been posted)")
 
 
 def cmd_format(args) -> None:
@@ -3204,6 +3230,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"),
         A("--layout", default="crop", choices=["crop", "clipper"],
           help="crop follows the subject in 9:16; clipper fits the whole picture between bands with the hook as headline"))
+    add("clip-compile", cmd_clip_compile, "join the best cut clips into a ranked count-down (\"Top 3 ...\"), number 1 last",
+        A("dir", help="the folder clip-cut wrote"), A("--title", required=True, help="top band, such as 'Top 3 Togi moments'"),
+        A("--top", type=int, default=3, help="how many of the ranked clips (default 3)"),
+        A("--ids", help="clip ids, best first, instead of the ranking"), A("--size", help="default: 1080x1920"),
+        A("--no-render", action="store_true"), A("--no-captions", action="store_true"))
     add("footage-setup", cmd_footage_setup, "find Google Drive and set the inbox, finals and footage library folders",
         A("--inbox", help="default: My Drive/Style Brain/Inbox"), A("--finals", help="default: My Drive/Style Brain/Finals"),
         A("--library", help="where footage is kept, such as the SSD (default: Videos/Style Brain Footage)"))
