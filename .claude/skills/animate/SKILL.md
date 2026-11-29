@@ -79,6 +79,11 @@ Fix the entry's `x`, `y` or `size` until it reports none; full-frame entries (we
 library rounds fill the top rows. Ending and follow entries in the house look: `px-save-screen`
 (save bar, then SAVED!), `px-follow-yesno` (YES/NO menu), `px-continue` (countdown) and, for a lift,
 `px-charge` (a meter that fills to MAX! on lockout; place with `--hit` on the lockout frame).
+Low point and lift (round 21): `px-status` (his name box with a feeling tag: SORE, STUCK), `px-dots`
+(a text box typing slow dots, then his short line), `px-plates` (the bar loads plate by plate to the
+set's weight; set the real plates), `px-timing` (a meter stops in the green on lockout, then GOOD LIFT;
+`--hit` on lockout), `px-cap-lift-call` (cue-word captions where he talks over a lift), and the pairings
+`px-pair-low-point` and `px-pair-weight-reveal`.
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
