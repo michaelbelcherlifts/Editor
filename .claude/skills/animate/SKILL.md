@@ -112,6 +112,8 @@ Round 29: `px-attempt` (meet attempt card, frame-1 ready), `px-tx-rep-call`, `px
 family `press` (Press Start 2P) for short words with C, S or digits.
 Round 30 (the turn): `px-interrupt` (his setup line cut off mid-word, a red !, then the turn line),
 `px-tx-but`, `px-cap-turn`, `px-pair-turn`, and `px-tr-value-fade` (between teaching points only when the place changes).
+Round 31: `px-toast-joke` (an achievement toast for a bad habit), `px-toast-cta` (a light ask at the top),
+`px-tx-me` (ME label over him), `px-cap-joke-drop` (punchline only), `px-cut-value-broll` (show it as he says it).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

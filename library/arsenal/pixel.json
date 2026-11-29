@@ -4855,5 +4855,118 @@
     ],
     "style": "pixel",
     "about": "The text box gets cut off and, on the moment it goes wrong in the footage ({end}), one red flash. Then hold on him for the reaction."
+  },
+  {
+    "id": "px-toast-joke",
+    "kind": "graphic",
+    "name": "Achievement toast for a bad habit",
+    "template": "pixel_toast",
+    "params": {
+      "title": "ACHIEVEMENT",
+      "line": "Skipped leg day (again)",
+      "sprite": "star"
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A game toast slides down with an 'achievement' for the dumb thing on screen (third coffee, ego lift, skipped warm-up). His words; generic achievement wording, no game's name."
+  },
+  {
+    "id": "px-toast-cta",
+    "kind": "graphic",
+    "name": "Unlock toast for the ask",
+    "template": "pixel_toast",
+    "params": {
+      "title": "UNLOCKED",
+      "line": "Full program: link in bio",
+      "sprite": "dumbbell"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A light ask as a toast at the top while he keeps talking, so the end of a teaching reel doesn't stop for a card. Coaching or program link only when the calendar marks the post for it."
+  },
+  {
+    "id": "px-tx-me",
+    "kind": "text",
+    "name": "ME label dropping in",
+    "template": "text_fx",
+    "params": {
+      "text": "▼ ME",
+      "entry": "step_drop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.3,
+      "duration": 1.6
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The meme label: ME drops in over the guy doing the dumb thing (it's him). Move y and x to sit just above his head."
+  },
+  {
+    "id": "px-cap-joke-drop",
+    "kind": "caption",
+    "name": "Punchline drop captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "And that's why I don't deload",
+      "kind": "drop",
+      "max_words": 2
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The punchline two words at a time, dropping on each word. Only the punchline; setup lines get the normal captions."
+  },
+  {
+    "id": "px-cut-value-broll",
+    "kind": "cut",
+    "name": "Show it as he says it",
+    "how": [
+      "stylebrain broll CLIP --at {at} --duration 1.5 (the lift or object he names, over his talking for 1 to 2 s)"
+    ],
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "On a teaching point, cut away to the thing he's describing for a second or two, sound still his voice, then back. Needs the B-roll shot; changes his edit, so offer it."
   }
 ]

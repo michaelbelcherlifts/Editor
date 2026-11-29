@@ -692,3 +692,15 @@ def test_round30_interrupt_and_turn_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["turn"]["text"] >= 4 and rows["value"]["transition"] >= 2
+
+
+def test_round31_toast_and_joke_cta_value_entries():
+    html, d = build("pixel_toast", {"title": "achievement", "line": "Third coffee", "sprite": "star"})
+    assert "ACHIEVEMENT" in html and "Third coffee" in html and d > 0
+    for bad in ({"sprite": "nope"}, {"line": ""}, {"at": 2.8}):
+        with pytest.raises(EditError):
+            build("pixel_toast", bad)
+    for i in ("px-toast-joke", "px-toast-cta", "px-tx-me", "px-cap-joke-drop", "px-cut-value-broll"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["text"] >= 3 and rows["value"]["cut"] >= 2 and rows["cta"]["total"] >= 24
