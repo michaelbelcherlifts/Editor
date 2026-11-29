@@ -6479,5 +6479,27 @@
     "sfx": [],
     "style": "pixel",
     "about": "The song's line in a pixel text box with a bobbing note, letters lighting up as they're sung like an old game's karaoke. Any palette. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
+  },
+  {
+    "id": "px-follow-tag",
+    "kind": "graphic",
+    "name": "Pixel name plate that follows him",
+    "template": "follow_label",
+    "params": {
+      "text": "MICHAEL",
+      "sub": "LV 516",
+      "style": "pixel",
+      "accent": "#f8c838",
+      "duration": 4.0
+    },
+    "beats": [
+      "hook",
+      "setup"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A pixel name plate on a dotted line pinned above his head, like the name over a character walking around the map. Introduce him or whoever he's training with. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
   }
 ]
