@@ -231,14 +231,15 @@ TEMPLATES = {
 }
 
 from .kinetic import (burst, clipper, counter, end_card, hud_card, kinetic_scatter, kinetic_type,  # noqa: E402
-                      mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue, tally)
+                      mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue, tally,
+                      countdown)
 from .explainers import checklist, compare_chart, form_cue, lift_diagram, meet_lights, tempo_counter  # noqa: E402
 from .looks import big_title, house_captions, house_hook, notification  # noqa: E402
 
 TEMPLATES.update({
     "kinetic_type": kinetic_type, "kinetic_scatter": kinetic_scatter, "mid_captions": mid_captions, "title_bar": title_bar,
     "end_card": end_card, "counter": counter, "clipper": clipper, "hud_card": hud_card,
-    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally,
+    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally, "countdown": countdown,
     "lift_diagram": lift_diagram, "form_cue": form_cue, "tempo_counter": tempo_counter,
     "compare_chart": compare_chart, "checklist": checklist, "meet_lights": meet_lights,
     "spaced_title": spaced_title, "plain_captions": plain_captions, "burst": burst,

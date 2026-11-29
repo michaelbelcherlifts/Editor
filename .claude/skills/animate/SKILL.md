@@ -199,6 +199,7 @@ Run `uv run stylebrain templates` for the list. Today:
 | `weight_tag` | The weight held at the top in both units ("365 LBS / 166 KG"), yellow, for a whole lift (tracker slot) | `lbs` or `kg`, `duration`, `y` |
 | `dialogue` | Each spoken line in quotes as it is said, one at a time (pop-up slot): real moments with strangers or teammates | `lines` ([{text, at, end}]), `y` |
 | `tally` | A running total that climbs as amounts land, a "+650 BREAKFAST" pop on each, optional goal bar (tracker slot): eat-like-me challenges, what I eat in a day, protein for $X | `adds` ([{at, amount, note}]), `goal`, `unit`, `label` |
+| `countdown` | A "ranking X, wait for #1" board: slots #1 to #N fill from the bottom rank up on the word, a big rank number and note pop with each pick, #1 stays ??? until the reveal (top of frame): rankings, tier talk, "every test event ranked" | `picks` ([{at, label, note}], last rank first), `title`, `tease`, `hold` |
 | `meet_lights` | The three referee lights of a meet, white or red, lighting in turn | `lights` = ["white","white","red"], `label` (e.g. "GOOD LIFT") |
 | `clipper` | Vertical frame: bands round a fitted landscape clip, headline on top | `headline`, `sub`, `duration`, `accent_words` |
 | `lift_diagram` | Muscle diagram preset for a lift | `lift` (bench, squat, deadlift, sumo_deadlift, rdl, overhead_press, row, pull_up, dip, hip_thrust, lunge, close_grip_bench, low_bar_squat), `only` |
