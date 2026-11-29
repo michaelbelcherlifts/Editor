@@ -34,7 +34,7 @@ CAPTIONS = {
 }
 # overlay transitions from the arsenal for each look (placed with their peak on his cut)
 TRANSITIONS = {
-    "pixel": ["px-tr-checker", "px-tr-bars", "px-tr-swirl"],    # not the dither fade: it holds black
+    "pixel": ["px-tr-checker", "px-tr-bars"],    # not the dither fade (holds black) or the swirl (half-frame)
     "cinematic": ["tr-flash-long", "tr-dip"],
     "clean-teaching": ["tr-swipe", "tr-iris"],
     "neon-night": ["tr-camera-flash", "tr-flash"],
@@ -43,6 +43,7 @@ TRANSITIONS = {
 }
 PLATE_FILL = {"pixel": "#101828", "cinematic": "#0b0b0b", "clean-teaching": "#151515", "neon-night": "#0d0a1a",
               "editorial": "#111111", "field-report": "#1c1f14"}
+VOICE_LOSS_DB = -3.0        # the separated voice may be at most this much quieter than in the old mix
 ZOOM_CAP = 1.25            # his rule: a punch-in to crop the old captions out only up to this much (setting)
 
 
@@ -237,7 +238,7 @@ def voice_track(video: str, words: list[dict], work: str | Path, log=print) -> d
     wav = work / f"{name}.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "2", "-ar", "44100", str(wav)], check=True)
     log(f"  pulling his voice out of the mix ({name}) ...")
-    r = subprocess.run([tool, "--two-stems", "vocals", "-n", "htdemucs", "-o", str(work), str(wav)],
+    r = subprocess.run([tool, "--two-stems", "vocals", "-n", "htdemucs", "-d", "cpu", "-o", str(work), str(wav)],
                        capture_output=True, text=True)
     stem = work / "htdemucs" / name
     if r.returncode or not (stem / "vocals.wav").exists():
@@ -247,10 +248,13 @@ def voice_track(video: str, words: list[dict], work: str | Path, log=print) -> d
     out = work / f"{name}.voice.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", str(stem / "vocals.wav"), "-map", "0:v:0",
                     "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", str(out)], check=True)
+    change = round(voice["speech_db"] - before["speech_db"], 1)
+    if change < VOICE_LOSS_DB:          # the split took part of his voice with the music: do not use it
+        return {"file": None, "music": None, "note": f"the separated voice lost {-change:.0f} dB of his voice"}
     under = None if rest["speech_db"] is None or before["speech_db"] is None else \
         round(rest["speech_db"] - before["speech_db"], 1)
     return {"file": str(out), "music_under_db": under, "music": under is not None and under > -30.0,
-            "voice_change_db": round(voice["speech_db"] - before["speech_db"], 1),
+            "voice_change_db": change,
             "pauses_before_db": before["pause_db"], "pauses_after_db": voice["pause_db"],
             "heard": False}
 
