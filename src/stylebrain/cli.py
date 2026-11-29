@@ -813,21 +813,28 @@ def cmd_behind(args) -> None:
 def cmd_summon(args) -> None:
     from . import summon
     chars = args.character
-    many = len(chars) > 1
-    outs = []
+    many = len(chars) > 1 or args.options > 1
+    kw = dict(mask_path=args.mask, height=args.height, side=args.side, lift=args.lift, offset=args.offset,
+              detail=args.detail, pixel=args.pixel, colours=args.colours, raw=args.raw, glow=args.glow,
+              glow_amount=args.glow_amount, background=args.background, block=args.block, sparks=args.sparks,
+              flip=True if args.flip else None, seed=args.seed, mode=args.place, pose=args.pose,
+              my_height=args.my_height)
+    results = []
     for c in chars:
+        if args.options > 1:
+            results += summon.summon_options(args.photo, c, args.out, args.options, **kw)
+            continue
         name = c.split("/")[-1].replace("dex:", "").replace(":", "-").rsplit(".", 1)[0]
         out = Path(args.out) / f"{Path(args.photo).stem}-{name}.jpg" if many else Path(args.out)
-        r = summon.summon(args.photo, c, str(out), mask_path=args.mask, height=args.height, side=args.side,
-                          lift=args.lift, offset=args.offset, detail=args.detail, colours=args.colours, raw=args.raw,
-                          glow=args.glow, glow_amount=args.glow_amount, background=args.background, block=args.block,
-                          sparks=args.sparks, flip=args.flip, seed=args.seed)
-        outs.append(r["out"])
-        print(f"wrote {r['out']}: {c} on the {r['side']}, glow {r['glow']}, {r['background']} background, "
-              f"sprite {r['sprite'][0]}x{r['sprite'][1]} pixels, each {r['pixel']} px on screen.")
+        results.append(summon.summon(args.photo, c, str(out), **kw))
+    for r in results:
+        size = f", {r['height_m']:g} m tall" if r.get("height_m") else ""
+        print(f"wrote {r['out']}: {r['pose']} pose{size}, {r['mode']} you on the {r['side']}"
+              f"{', mirrored' if r['flip'] else ''}, glow {r['glow']}, {r['background']} background, "
+              f"each pixel {r['pixel']} px.")
     if many:
         from .social import contact
-        sheet = contact(outs, Path(args.out) / "overview.jpg")
+        sheet = contact([r["out"] for r in results], Path(args.out) / "overview.jpg")
         print(f"overview: {sheet}")
     print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
 
@@ -2652,17 +2659,23 @@ def main(argv: list[str] | None = None) -> None:
                       help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),
         A("--out", required=True, help="the picture; a folder when you give several characters"),
         A("--mask", help="a person mask (white = you) instead of finding you with MediaPipe"),
-        A("--height", type=float, default=1.6, help="its height as a share of yours"),
+        A("--place", default="auto", choices=["auto", "behind", "beside", "sky", "shoulder", "ground"],
+          help="where it goes; auto picks from its real size and kind"),
+        A("--pose", help="art, home, front, back, gba, dp, bw, showdown, showdown-back, shiny (default: the best fit of several)"),
+        A("--my-height", type=float, default=1.8, help="your height in metres, to scale creatures to their real size"),
+        A("--height", type=float, help="its height as a share of yours (overrides real size)"),
         A("--side", default="auto", choices=["auto", "left", "right", "centre"]),
         A("--lift", type=float, default=0.0, help="raise it off the ground, as a share of your height (fliers)"),
         A("--offset", type=float, default=0.0, help="move it sideways, as a share of the width"),
-        A("--detail", type=int, default=84, help="how many big pixels tall the art becomes (fewer = chunkier)"),
+        A("--pixel", type=int, help="size of one pixel on screen (default: the photo width / 120)"),
+        A("--detail", type=int, help="how many pixels tall the art becomes instead (fewer = chunkier)"),
         A("--colours", type=int, default=18, help="palette size of the pixel art"),
         A("--raw", action="store_true", help="keep the art as it is, not pixelated"),
         A("--glow", help="glow colour #rrggbb (default: the character's own colour)"),
         A("--glow-amount", type=float, default=1.0, help="0 for no glow or spill, 1 normal, up to 2"),
         A("--background", default="keep", help="keep, pixel (your photo pixelated), route, night-city, cave, sunset, or an image"),
         A("--block", type=int, help="pixel size of a drawn or pixelated background"),
+        A("--options", type=int, default=1, help="write this many different takes (pose, side, mirror) to pick from"),
         A("--sparks", type=int, default=22), A("--flip", action="store_true", help="mirror the character"),
         A("--seed", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",

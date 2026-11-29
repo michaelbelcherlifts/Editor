@@ -73,7 +73,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
 - `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)
-- `src/stylebrain/summon.py`: a real creature (downloaded by name) or any character image standing behind him in a photo, pixelated in the house look, with shared glow, shadow and rim light, and drawn pixel backgrounds (`summon`)
+- `src/stylebrain/summon.py`: a real creature (downloaded by name, several official poses) or any character image with him in a photo, pixelated in the house look: placed by its real size (shoulder, at his feet, beside, behind, sky), never through his body (`docs/creature-photos.md`), with shared glow, shadow and rim light, and drawn pixel backgrounds (`summon`, `--options` for takes to pick from)
 - `src/stylebrain/social.py`: stills for Instagram and YouTube: photo edits, carousels, covers, story suggestions, and the package a reel becomes
 - `src/stylebrain/content.py`: the content plan: idea backlog, series, calendar, weekly plans, shoot lists, calls to action (`library/content/`, not committed; never posts)
 - `src/stylebrain/formats.py`: formats (reel, short, longform): the frame, loudness and checks for where a video is posted
