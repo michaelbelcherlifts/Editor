@@ -2551,15 +2551,18 @@ def pixel_skills(skills: list | None = None, title: str = "SAVE FILE", day: int 
     for the stat that moved today. For the daily log: "already maxed at lifting, levelling the rest".
     skills: [{"label", "level"?, "value"?, "target"?, "unit"?, "text"?, "gain"?, "locked"?}]. The default
     rows are his real numbers on 29 Nov 2026 (about 800 kg toward 900, a 13:25 2-mile, shooting and lock
-    picking at level 1, FPV locked); change them as they move."""
+    picking at level 1, FPV and night vision locked); the total was "about 800", so confirm it with him
+    before posting. Keep MAX for a full bar (the target reached). Labels and numbers use Press Start 2P,
+    where C and O can't be confused ("LOCK PICKING" read as "LOOK PIOKING" in Pixelify Sans)."""
     skills = skills if skills is not None else [
-        {"label": "LIFTING", "level": "MAX", "value": 800, "target": 900, "unit": "KG"},
-        {"label": "RUNNING", "value": 805, "target": 720, "text": "13:25 2-MILE"},
+        {"label": "LIFTING", "level": "ELITE", "value": 800, "target": 900, "unit": "KG"},
+        {"label": "RUNNING", "level": "GOOD", "value": 805, "target": 720, "text": "13:25 2-MILE"},
         {"label": "SHOOTING", "level": "LV 1", "value": 1, "target": 10},
         {"label": "LOCK PICKING", "level": "LV 1", "value": 1, "target": 10},
-        {"label": "FPV", "locked": True}]
-    if not skills or len(skills) > 7:
-        raise EditError("pixel_skills takes 1 to 7 skills")
+        {"label": "FPV", "locked": True},
+        {"label": "NIGHT VISION", "locked": True}]
+    if not skills or len(skills) > 8:
+        raise EditError("pixel_skills takes 1 to 8 skills")
     if step < 0 or at < 0 or not 4 <= cells <= 24:
         raise EditError("at and step are 0 or more, cells 4 to 24")
     rows = []
@@ -2621,11 +2624,11 @@ def pixel_skills(skills: list | None = None, title: str = "SAVE FILE", day: int 
            f"border-bottom:{u * 0.7:.0f}px solid {p['frame2']}}}"
            f".sk{{margin-top:{1.4 * u:.0f}px;opacity:0;animation:in .2s steps(3) forwards}}"
            "@keyframes in{to{opacity:1}}"
-           ".hd{display:flex;justify-content:space-between}"
+           f".hd{{display:flex;justify-content:space-between;font-family:{PRESS};font-size:{size * 0.62:.0f}px;line-height:1.5}}"
            f".lv{{color:{p['accent']}}}"
            f".br{{display:flex;gap:{u * 0.5:.0f}px;height:{1.8 * u:.0f}px;margin-top:{0.6 * u:.0f}px}}"
            f".br i{{flex:1;background:{p['shadow']}}}.br i.on{{background:{p['accent']}}}"
-           f".nm{{font-size:{size * 0.62:.0f}px;opacity:.9;margin-top:{0.4 * u:.0f}px;min-height:1em}}"
+           f".nm{{font-family:{PRESS};font-size:{size * 0.42:.0f}px;opacity:.9;margin-top:{0.4 * u:.0f}px;min-height:1em}}"
            f".gn{{margin-left:{1.4 * u:.0f}px;color:{p['accent']};opacity:0;animation:gp .9s steps(4) forwards}}"
            "@keyframes gp{0%{opacity:0}20%{opacity:1}100%{opacity:1}}"
            ".lk{filter:grayscale(1) brightness(.75)}.lk .lv{color:inherit}")

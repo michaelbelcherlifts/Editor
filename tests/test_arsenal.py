@@ -1332,9 +1332,9 @@ def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
     assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
     assert d >= 4.5
     html, _ = build("pixel_skills", {})
-    assert "800 / 900 KG" in html and "13:25 2-MILE" in html
+    assert "800 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
     for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
-                {"skills": [{"label": str(i)} for i in range(8)]}, {"cells": 2}):
+                {"skills": [{"label": str(i)} for i in range(9)]}, {"cells": 2}):
         with pytest.raises(EditError):
             build("pixel_skills", bad)
     assert any(e["id"] == "px-skill-sheet" for e in json.load(open("library/arsenal/pixel.json")))
