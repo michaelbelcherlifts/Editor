@@ -1173,3 +1173,29 @@ def test_round56_paper_scraps_and_spinning_letters():
     assert "rotateY(-100deg)" in html
     for i in ("tx-paper-tip", "tx-paper-note", "tx-spin-letters", "tx-flip-letters"):
         assert arsenal.get(i)["looks"]
+
+
+def test_round58_mask_flash_and_dream(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media, transitions
+    frame = np.full((40, 30, 3), 90, np.uint8)
+    matte = np.zeros((40, 30), np.float32)
+    matte[10:30, 10:20] = 1.0
+    out = transitions.blur_frame(frame, 1.0, "maskflash", matte=matte)
+    assert out[20, 15].tolist() == [90, 90, 90] and out[2, 2].min() > 250       # he stays, the room flashes
+    assert transitions.blur_frame(frame, 1.0, "maskflash").min() > 250          # no matte: a plain flash
+    assert (transitions.blur_frame(frame, 0, "maskflash", matte=matte) == frame).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    dr = bake.dream(str(clip), str(tmp_path / "dr.mp4"), 0.5, 1.5, 0.8)
+    assert np.abs(grab(dr, 1.0) - grab(clip, 1.0)).mean() > 5 and np.abs(grab(dr, 0.1) - grab(clip, 0.1)).mean() < 3
+    with pytest.raises(EditError):
+        bake.dream(str(clip), str(tmp_path / "x.mp4"), strength=2)
+    for i in ("cut-maskflash", "cut-dream"):
+        e = arsenal.get(i)
+        assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]

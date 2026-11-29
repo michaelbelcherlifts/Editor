@@ -602,5 +602,54 @@
    "neon-night"
   ],
   "about": "Soft god rays stream out of a light in the shot (the gym's ceiling light, a window, the sun) and ease in and out (CapCut's light rays). Best on a dark room with one bright light; on a white wall it barely shows. One a video, on the payoff or a walk-in. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-maskflash",
+  "kind": "cut",
+  "name": "Mask flash into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind maskflash"
+  ],
+  "beats": [
+   "payoff",
+   "hook",
+   "turn"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The room flashes white into the cut while he stays in it, then the next shot's room fades back in around him (the Resolve mask flash tutorial Michael sent). His matte comes from MediaPipe; with no person in the frame it falls back to a plain flash. On a hit or the drop. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-dream",
+  "kind": "cut",
+  "name": "Dream look on a memory",
+  "how": [
+   "stylebrain dream CLIP --out OUT --start {at} --end {end} --strength 0.6"
+  ],
+  "beats": [
+   "emotion",
+   "vibe",
+   "setup"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "neon-night"
+  ],
+  "about": "The dream effect (the tutorial Michael sent): a soft glow over the whole picture, lifted shadows and a little warmth, easing in and out. For a flashback, a 'when I started' clip or the calm after a PR; pair with slow motion. It changes his edit, so offer it."
  }
 ]
