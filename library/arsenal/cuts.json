@@ -826,7 +826,10 @@
    "art3.studi0"
   ],
   "sfx": [
-   "impact"
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
   ],
   "looks": [
    "meme",
