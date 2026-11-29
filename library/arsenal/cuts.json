@@ -837,5 +837,35 @@
    "field-report"
   ],
   "about": "Burner report 29 Nov s2 (art3.studi0, Resolve tutorial, 3.5K likes): the picture bends sideways in a wave down the frame, like a phone's rolling shutter on a heavy hit, then settles. Put the kick on a plate slam, a bar hitting the pins or the beat drop, with an impact sound on the same frame. Keep it to one or two hits a video. It changes the look of his clip, so offer it."
+ },
+ {
+  "id": "cut-invert-subject",
+  "kind": "cut",
+  "name": "Invert him, not the room",
+  "how": [
+   "stylebrain invert CLIP --out OUT --hits {beat times} --hold 0.15",
+   "--target background flips the room and leaves him; --start A --end B holds it for a stretch"
+  ],
+  "beats": [
+   "turn",
+   "lift",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [
+   "t0mmayyy"
+  ],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "meme",
+   "neon-night",
+   "editorial"
+  ],
+  "about": "Burner report 29 Nov s2 (t0mmayyy): his colours flip to a negative for a few frames while the room stays as it is, on the beat or the moment the bar moves. The person matte keeps the flip on people (everyone in frame, so spotters flip too; best on a shot of him alone). Two or three flashes at most, each on a beat or a hit. It changes the look of his clip, so offer it."
  }
 ]

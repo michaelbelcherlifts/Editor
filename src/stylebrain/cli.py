@@ -1016,6 +1016,14 @@ def cmd_rolling_shutter(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (pair each hit with an impact sound)")
 
 
+def cmd_invert(args) -> None:
+    from .bake import invert
+    hits = [_secs(x) for x in args.hits.split(",")] if args.hits else None
+    out = invert(args.clip, args.out, hits, _secs(args.start), _secs(args.end) if args.end else None,
+                 args.target, args.hold)
+    print(f"wrote {out}; put it in with `broll` or `replace` (a hit or a bass note on each flash)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3701,6 +3709,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--decay", type=float, default=0.4, help="seconds each hit takes to settle"),
         A("--waves", type=float, default=1.5, help="wave bends down the frame (0.5 to 6)"),
         A("--rgb", type=float, default=0.3, help="red/blue split along the wave, 0 to 1"))
+    add("invert", cmd_invert, "a copy of a clip where his colours flip to a negative and the room stays (or the room flips and he stays), flashed on each hit or on for a stretch",
+        A("clip"), A("--out", required=True), A("--hits", help="comma-separated clip times it flashes, e.g. 1.2,3.4"),
+        A("--start", default="0"), A("--end"),
+        A("--target", default="subject", choices=["subject", "background", "all"]),
+        A("--hold", type=float, default=0.15, help="seconds each flash lasts (0.03 to 2)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
