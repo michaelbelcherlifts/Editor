@@ -996,9 +996,21 @@
    ],
    "rule": "The neon look is subtle and calm, like a LUT slapped on: no unnatural colours, skin never tinted, the foreground pops.",
    "quote": "like a LUT that you just slap on ... calm",
-   "state": "recorded",
+   "state": "partial",
    "held": [
-    "doc:docs/signature-look.md"
+    "doc:docs/signature-look.md",
+    "code:src/stylebrain/grade.py",
+    "check:signature-trace"
+   ],
+   "gap": "signature-trace flags skin that leaves the reference band (hue 12-32 deg, saturation 0.22-0.52) at each stage; 'calm' and 'the foreground pops' are still judged by eye",
+   "verify": [
+    {
+     "command": "signature-trace"
+    },
+    {
+     "attr": "stylebrain.grade:SKIN_SAT.1",
+     "at_most": 0.52
+    }
    ]
   },
   {
