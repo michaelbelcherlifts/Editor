@@ -22,6 +22,7 @@ says plainly when a number comes from a guide or a single video.
 | [pacing-shape.md](pacing-shape.md) | where in a Short the cuts come thickest (calm hook, busy middle, eased ending) and which shape goes with reach | round 8, 163 Shorts from the creator study |
 | [pattern-interrupts.md](pattern-interrupts.md) | how often something changes on screen (cut, zoom, text), the longest quiet stretch, and how review counts graphics and captions | round 9, 229 Shorts from the creator study |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
+| [look-per-video.md](look-per-video.md) | one look per video: study the original's colours, title and edits, then pick from the whole library; no single template across videos | 29 Nov 2026, Michael's correction on the trial reposts |
 
 Planned rounds: text animation timing; placement on Instagram Reels; ramp
 lengths measured on Shorts; match cuts; re-hooks (spoken); Resolve techniques
