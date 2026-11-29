@@ -46,11 +46,13 @@ POSES = {
     "relaxed_side": "relaxed, side (quarter turn)",
     "relaxed_back": "relaxed, back",
     "single_biceps": "single biceps flex",
+    "other": "not posing (standing, walking, talking)",
     "transition": "moving between poses",
 }
 MODEL = Path(__file__).parent / "data" / "pose_model.json"
 STILL = 0.35        # body movement (torso lengths a second) under this is holding a pose
 SHORTEST = 0.6      # a pose held less than this many seconds is part of a transition
+MOVING = 1.2        # body movement over this is a transition between poses, whatever the arms look like
 UNSURE = 0.5        # a frame the classifier is less sure of than this is not called a pose
 
 # The judges' calls in prejudging, as they appear in captions, for labelling training footage.
@@ -139,7 +141,34 @@ def features(image, world) -> list[float]:
     order = float(np.sign(img[B.L_SHOULDER, 0] - img[B.R_SHOULDER, 0]))
     return [*high, *low, *knees, abs(leg_forward), hands_apart, elbows_apart, hands_to_head, hands_height,
             hands_depth, float(np.cos(rad)), abs(float(np.sin(rad))), min(sh_img / torso_img, 3) / 3, face, ears,
-            abs(float(vis[B.L_SHOULDER] - vis[B.R_SHOULDER])), order, float(head[2]), float(head[1])]
+            abs(float(vis[B.L_SHOULDER] - vis[B.R_SHOULDER])), order, float(head[2]), float(head[1]),
+            *picture_arms(img)]
+
+
+def picture_arms(img) -> list[float]:
+    """The arms measured in the picture itself (the 3D joints are guessed and jitter): each elbow's bend,
+    how high each upper arm is raised against the torso, and where each hand and elbow is against the
+    shoulders, in torso lengths. The more raised arm comes first, so mirrored poses measure alike."""
+    import numpy as np
+    p = np.asarray(img, float)[:, :2]
+    mid_s = (p[B.L_SHOULDER] + p[B.R_SHOULDER]) / 2
+    mid_h = (p[B.L_HIP] + p[B.R_HIP]) / 2
+    down = mid_h - mid_s
+    torso = float(np.linalg.norm(down)) or 1e-3
+    down = down / torso
+    across = np.array([-down[1], down[0]])
+
+    def arm(s, e, w):
+        bend = _angle(p[s], p[e], p[w]) / 180
+        lift = _angle(p[e], p[s], p[s] + down) / 180
+        hand = (p[w] - p[s]) / torso
+        elbow = (p[e] - p[s]) / torso
+        return [bend, lift, float(hand @ down), abs(float(hand @ across)), float(elbow @ down), abs(float(elbow @ across))]
+    a, b = arm(B.L_SHOULDER, B.L_ELBOW, B.L_WRIST), arm(B.R_SHOULDER, B.R_ELBOW, B.R_WRIST)
+    hi, lo = (a, b) if a[1] >= b[1] else (b, a)
+    wide = float(np.linalg.norm(p[B.L_SHOULDER] - p[B.R_SHOULDER])) / torso
+    hands_apart = float(np.linalg.norm(p[B.L_WRIST] - p[B.R_WRIST])) / torso
+    return [*hi, *lo, wide, hands_apart]
 
 
 
@@ -241,6 +270,8 @@ def frame_poses(track: B.Track, model: Model | None = None):
     for i in range(n):
         if track.image[i] is None:
             labels[i], sure[i] = "", 0.0
+        elif move[i] > MOVING:
+            labels[i] = "transition"
     return labels, sure, move
 
 
@@ -255,7 +286,7 @@ def held_poses(times, labels, sure, move, still: float = STILL, shortest: float 
     i, n = 0, len(t)
     while i < n:
         lab = labels[i]
-        if not lab or lab == "transition" or sure[i] < UNSURE:
+        if not lab or lab in ("transition", "other") or sure[i] < UNSURE:
             i += 1
             continue
         j = i
