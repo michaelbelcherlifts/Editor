@@ -1057,6 +1057,16 @@ def cmd_react(args) -> None:
           f"Add it with `add-source {out}` or lay it over the main track with `broll`.")
 
 
+def cmd_split(args) -> None:
+    from . import people
+    out = people.split_clip(args.a, args.b, args.out, layout=args.layout, gap=args.gap, colour=args.colour,
+                            a_start=args.a_start, b_start=args.b_start, duration=args.duration, sound=args.sound,
+                            fps=args.fps, a_x=args.a_x, b_x=args.b_x)
+    where = "top and bottom" if args.layout == "stack" else "side by side"
+    print(f"wrote {out}: both clips {where}, {args.sound} sound. "
+          f"Add it with `add-source {out}`; labels go on with a text template.")
+
+
 def cmd_speech_only(args) -> None:
     from . import people
     out, n = people.speech_only(args.source, args.transcript, args.out)
@@ -3161,6 +3171,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--clip-start", type=float, default=0.0), A("--face-start", type=float, default=0.0),
         A("--duration", type=float), A("--sound", default="face", choices=["face", "clip", "both"]),
         A("--fps", type=float, default=30.0))
+    add("split", cmd_split, "two clips at once, stacked or side by side (these can coexist, day 1 vs now)",
+        A("a", help="top (stack) or left (side) clip"), A("b", help="bottom or right clip"), A("--out", required=True),
+        A("--layout", default="stack", choices=["stack", "side"]), A("--gap", type=int, default=8),
+        A("--colour", default="white"), A("--a-start", type=float, default=0.0), A("--b-start", type=float, default=0.0),
+        A("--duration", type=float), A("--sound", default="a", choices=["a", "b", "both"]),
+        A("--fps", type=float, default=30.0), A("--a-x", type=float, default=0.5), A("--b-x", type=float, default=0.5))
     add("speech-only", cmd_speech_only, "copy a clip with its sound muted wherever nobody is talking",
         A("source"), A("--transcript", required=True, help="word timings of the source"), A("--out", required=True))
     add("export", cmd_export, "render the edit to a file ready to post, then check it", A("out", nargs="?"), *out,

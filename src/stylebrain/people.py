@@ -9,6 +9,8 @@
 - react_clip: a reaction layout: a clip fills the frame and his face-cam sits in a framed box in a corner,
   above the caption band (the deadpan "react to a gym clip" format, e.g. Jack Overton PT, 100K subs,
   Shorts up to 23M views, Nov 2026)
+- split_clip: two clips at once, stacked top and bottom or side by side, with a thin divider: the "these can
+  coexist" split screen (SocialBee, 26 Nov 2026), day 1 against week 6 in the same light, lift against run
 
 Michael asked for all three after round 1 of the practice reels: "put text behind people", "zoom out and
 include the weights", and better music.
@@ -112,6 +114,54 @@ def react_clip(clip: str, face: str, out: str, corner: str = "bottom-left", size
         graph += ";[0:a][1:a]amix=inputs=2:duration=shortest:normalize=0[a]"
     length = ["-t", f"{duration}"] if duration else []
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{clip_start}", "-i", clip, "-ss", f"{face_start}", "-i", face,
+         *length, "-filter_complex", graph, "-map", "[v]", *maps, "-shortest",
+         "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", out])
+    return Path(out)
+
+
+LAYOUTS = ("stack", "side")
+
+
+def split_filter(layout: str = "stack", gap: int = 8, colour: str = "white", width: int = W, height: int = H,
+                 fps: float = 30.0, a_x: float = 0.5, b_x: float = 0.5) -> str:
+    """The ffmpeg filter for `split_clip`: input 0 is the top (or left) half, input 1 the bottom (or right),
+    each filled and centre-cropped to its half, with a `gap`-pixel divider in `colour`. `a_x`, `b_x` move each
+    crop across its source (0 left, 1 right) so the person stays in frame."""
+    if layout not in LAYOUTS:
+        raise EditError(f"layout is one of {', '.join(LAYOUTS)}")
+    if not 0 <= gap <= 40:
+        raise EditError("gap is between 0 and 40 pixels")
+    if not (0 <= a_x <= 1 and 0 <= b_x <= 1):
+        raise EditError("a_x and b_x are between 0 and 1")
+    if layout == "stack":
+        pw, ph = width, (height - gap) // 2 // 2 * 2
+    else:
+        pw, ph = (width - gap) // 2 // 2 * 2, height
+    def half(i, x):
+        return (f"[{i}:v]fps={fps:g},scale={pw}:{ph}:force_original_aspect_ratio=increase,"
+                f"crop={pw}:{ph}:(iw-{pw})*{x:g}:(ih-{ph})/2,setsar=1[p{i}]")
+    pos = f"0:{height - ph}" if layout == "stack" else f"{width - pw}:0"
+    return (f"color=c={colour}:s={width}x{height}:r={fps:g}[base];{half(0, a_x)};{half(1, b_x)};"
+            f"[base][p0]overlay=0:0:shortest=1[t];[t][p1]overlay={pos}:shortest=1[v]")
+
+
+def split_clip(a: str, b: str, out: str, layout: str = "stack", gap: int = 8, colour: str = "white",
+               a_start: float = 0.0, b_start: float = 0.0, duration: float | None = None, sound: str = "a",
+               fps: float = 30.0, a_x: float = 0.5, b_x: float = 0.5) -> Path:
+    """Render two clips at once: `a` on top (or left), `b` below (or right). The result is as long as the
+    shorter input, or `duration`. `sound` keeps a's audio, b's, or both mixed. Show each lift whole: pick
+    starts with `reps` first. Put labels on with a text template over the top."""
+    if sound not in ("a", "b", "both"):
+        raise EditError("sound is a, b or both")
+    if duration is not None and duration <= 0:
+        raise EditError("duration must be positive")
+    graph = split_filter(layout, gap, colour, fps=fps, a_x=a_x, b_x=b_x)
+    maps = {"a": ["-map", "0:a?"], "b": ["-map", "1:a?"]}.get(sound, ["-map", "[a]"])
+    if sound == "both":
+        graph += ";[0:a][1:a]amix=inputs=2:duration=shortest:normalize=0[a]"
+    length = ["-t", f"{duration}"] if duration else []
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a_start}", "-i", a, "-ss", f"{b_start}", "-i", b,
          *length, "-filter_complex", graph, "-map", "[v]", *maps, "-shortest",
          "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", out])
