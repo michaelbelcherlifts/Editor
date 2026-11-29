@@ -728,3 +728,21 @@ def test_round33_name_entry_and_cta_loop_value_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 4 and rows["value"]["pairing"] >= 4
+
+
+def test_round34_warning_banner_and_hook_joke_lift_entries():
+    html, d = build("pixel_warning", {"line": "This will fix it.", "word": "warning"})
+    assert "WARNING" in html and "This will fix it." in html and d > 0
+    for bad in ({"line": ""}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_warning", bad)
+    assert arsenal.settle_time("pixel_warning", {}) <= 0.3
+    for i in ("px-warning", "px-warning-joke", "px-tr-joke-swirl", "px-cap-lift-tag", "px-cut-lift-angle"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["transition"] >= 2 and rows["lift"]["caption"] >= 4 and rows["hook"]["total"] >= 29
+
+
+def test_pages_turn_ligatures_off():
+    from stylebrain.pagekit import _page
+    assert "font-variant-ligatures:none" in _page("<p>fix</p>", "", 1080, 1920)

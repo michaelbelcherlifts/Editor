@@ -5258,5 +5258,118 @@
     "sfx": [],
     "style": "pixel",
     "about": "The picture slows under the end card or keyword so the ask gets a beat to read without a freeze. Changes his edit: offer it."
+  },
+  {
+    "id": "px-warning",
+    "kind": "graphic",
+    "name": "Hazard banner hook",
+    "template": "pixel_warning",
+    "params": {
+      "line": "This will fix your deadlift.",
+      "word": "WARNING"
+    },
+    "beats": [
+      "hook",
+      "stakes"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A yellow-black hazard band with WARNING blinking three times and his hook line under it. Up on frame 1 (--frame1). His line; keep it a real claim, not clickbait he can't pay off."
+  },
+  {
+    "id": "px-warning-joke",
+    "kind": "graphic",
+    "name": "Hazard banner joke",
+    "template": "pixel_warning",
+    "params": {
+      "line": "Leg day in progress.",
+      "word": "CAUTION",
+      "stripe": "#f05838"
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The same banner as a joke label over a struggle (leg day, the last rep of a set, the Uber Eats bag)."
+  },
+  {
+    "id": "px-tr-joke-swirl",
+    "kind": "transition",
+    "name": "Fast swirl to the punchline",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "swirl",
+      "duration": 0.5
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A half-second swirl from the setup to the punchline, like a scene jump. Use one per reel at most."
+  },
+  {
+    "id": "px-cap-lift-tag",
+    "kind": "caption",
+    "name": "Lift numbers captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two twenty for a triple paused",
+      "kind": "tag",
+      "accent_words": [
+        "two",
+        "twenty",
+        "triple"
+      ]
+    },
+    "beats": [
+      "lift",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says the set before or during a lift: the weight and reps in type badges. Never over wordless lifting."
+  },
+  {
+    "id": "px-cut-lift-angle",
+    "kind": "cut",
+    "name": "Second angle on the last rep",
+    "how": [
+      "stylebrain broll SECOND_ANGLE --at {at} --duration 1.5 (the last rep from the other camera, synced; the rep still plays whole across both)"
+    ],
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Cut to the second camera for the last rep only, on the start of the rep, so the grind gets a new view. Needs two angles of the same set; run `stylebrain reps` on both."
   }
 ]
