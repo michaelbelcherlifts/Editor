@@ -141,4 +141,9 @@ def text(base: str | Path = ".") -> str:
         lines.append(f"  {name:<18} {_show(data['settings'].get(name, default)):<10} {'his ' if mine else '    '} {what}")
     lines.append("Notes in his words (read these before every edit):" if data["notes"] else "No notes yet.")
     lines += [f"  {n}. {note['text']}  ({note['added']})" for n, note in enumerate(data["notes"], 1)]
+    from . import knowledge
+    standing = knowledge.select(scope="edit") + [d for d in knowledge.select(scope="text") if "edit" not in d["scope"]]
+    if standing:
+        lines.append("Standing rules for any edit (`stylebrain know --scope edit` for more):")
+        lines += [f"  {d['id']}: {d['rule']}" for d in standing]
     return "\n".join(lines)

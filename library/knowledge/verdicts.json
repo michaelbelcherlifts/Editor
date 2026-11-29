@@ -1,0 +1,8 @@
+{
+ "about": "His own tier calls on finished videos, in his words. The tier lines in intents.json are set against these. Add with `stylebrain verdict`.",
+ "verdicts": [
+  {"video": "three-gyms-v4", "tier": "B", "said": "2026-11-28", "intent": "viral",
+   "words": "overall the execution looks good. I'll give it a B ... the concept and the clips that I gave you weren't very strong, so it's not going to be a viral video",
+   "lesson": "execution alone tops out at B; the next gain is concept and footage"}
+ ]
+}

@@ -750,12 +750,77 @@ def cmd_music_add(args) -> None:
     from . import music
     from .edl import Music
     store = _store(args); edit = store.load()
-    path = Path(args.file).resolve()
+    song = None
+    if re.fullmatch(r"s-[a-z0-9-]+", args.file) and not Path(args.file).exists():   # a song from the library
+        from . import songs
+        song = songs.get_song(args.file)
+        path = songs.get(args.file).resolve()
+        if args.start == 0.0 and song["starts"].get("start"):
+            args.start = song["starts"]["start"]
+    else:
+        path = Path(args.file).resolve()
     info = music.analyse(path)
     new = edit.set_music(Music(str(path), args.start, args.gain, not args.no_duck))
+    if song:
+        songs.used(song["id"])
+        if song["use"] == "in_app":
+            print(f"  note: {song['id']} is marked to be added in the app when posting, not mixed into the file")
     _save(store, edit, new, f"music: {path.name} from {args.start:g}s at {args.gain:g} dB")
     pulse = "a clear pulse" if info["clear"] >= 0.5 else "no clear pulse, so beat times are a rough guide"
     print(f"  {info['bpm']:g} beats a minute, {pulse}; {len(music.timeline_beats(new, info['beats']))} beats fall in the edit")
+
+
+def _span(text, kind=float):
+    lo, _, hi = text.partition("-")
+    return kind(lo), kind(hi or lo)
+
+
+def _song_fields(args) -> dict:
+    return {"artist": args.artist or "", "tags": args.tags or [], "looks": args.looks or [], "energy": args.energy,
+            "use": args.use, "licence": args.licence, "brand_safe": args.brand_safe, "found": args.found or ""}
+
+
+def cmd_song_add(args) -> None:
+    from . import songs
+    if args.playlist:
+        added, skipped = songs.add_playlist(args.url, **_song_fields(args))
+        print(f"added {len(added)} songs from the playlist" + (f"; {len(skipped)} were already in the library" if skipped else ""))
+        for s in added:
+            print("  " + songs.line(s))
+        return
+    s = songs.add(args.url, args.title, start=args.start, song_id=args.id, **_song_fields(args))
+    print(f"added {songs.line(s)}\n  nothing is downloaded until an edit uses it (music-add {s['id']}) or `song-get {s['id']}`")
+
+
+def cmd_song_list(args) -> None:
+    from . import songs
+    items = songs.pick(tag=args.tag, look=args.look, energy=_span(args.energy, int) if args.energy else None,
+                       tempo=_span(args.tempo) if args.tempo else None, source=args.source, use=args.use,
+                       brand_safe=args.brand_safe)
+    if not items:
+        print("no songs fit" if songs.load() else "the song library is empty; add a link with `stylebrain song-add URL`")
+        return
+    print(f"{len(items)} songs, least used first:")
+    for s in items:
+        print("  " + songs.line(s))
+
+
+def cmd_song_get(args) -> None:
+    from . import songs
+    for sid in args.ids:
+        path = songs.get(sid)
+        s = songs.get_song(sid)
+        tempo = f"{s['tempo']:g} beats a minute" if s.get("tempo") else "tempo not measured"
+        print(f"{sid}: {path} ({tempo})")
+
+
+def cmd_song_set(args) -> None:
+    from . import songs
+    starts = dict(pair.split("=", 1) for pair in args.mark or [])
+    s = songs.set_fields(args.id, tags=args.tags, looks=args.looks, energy=args.energy, use=args.use,
+                         licence=args.licence, brand_safe=True if args.brand_safe else None, title=args.title,
+                         artist=args.artist, starts=starts or None)
+    print(songs.line(s) + (f"\n  start points: {s['starts']}" if s["starts"] else ""))
 
 
 def cmd_music_remove(args) -> None:
@@ -1035,7 +1100,7 @@ def cmd_summon_pose(args) -> None:
     from . import summon
     pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
-                                     camera=args.camera, mask_path=args.mask,
+                                     camera=args.camera, mask_path=args.mask, finish=args.finish,
                                      room=None if args.room == "none" else args.room if args.room == "auto"
                                      else float(args.room))
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
@@ -1135,21 +1200,67 @@ def cmd_export(args) -> None:
     export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music,
                   voice_chain=args.voice_chain)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
+    from . import recipes
+    print(f"recipe: {recipes.save(store, video=out)}")
     _rep_problems(edit)
     _placement_lines(edit)
     if args.no_check:
         return
-    c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"))
+    c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"),
+                     talking=edit.music is not None and not args.no_music)
     print(c.text())
     if not c.ok:
         sys.exit(1)
+
+
+def cmd_recipe_set(args) -> None:
+    from . import recipes
+    store = _store(args); store.head()
+    said = recipes.set_meta(store, goal=args.goal, intent=args.intent, series=args.series, episode=args.episode, idea=args.idea,
+                            look=args.look, grade=args.grade, fonts=args.fonts, captions=args.captions,
+                            hook_line=args.hook_line, hook_type=args.hook_type, hook_clip=args.hook_clip,
+                            hook_mode=args.hook_mode, hook_spoken=args.hook_spoken,
+                            hook_draft=True if args.hook_draft else None, angle=args.angle,
+                            hypothesis=args.hypothesis, parent=args.parent, post=args.post, template=args.template)
+    print(f"{store.project}: " + ("; ".join(f"{k} {v}" for k, v in said.items()) or "nothing set yet"))
+
+
+def cmd_recipe_save(args) -> None:
+    from . import recipes
+    store = _store(args)
+    path = recipes.save(store, out=args.out, video=args.video)
+    print(f"wrote {path}")
+    print(recipes.describe(recipes.read(path)[0]))
+
+
+def cmd_recipe_show(args) -> None:
+    from . import recipes
+    for r in recipes.read(args.file):
+        if args.id and r.get("id") != args.id:
+            continue
+        print(json.dumps(r, indent=1) if args.json else recipes.describe(r))
+        if args.steps:
+            for step in r.get("steps") or []:
+                print("    " + " ".join(str(a) for a in step))
+
+
+def cmd_recipe_run(args) -> None:
+    from . import recipes
+    found = [r for r in recipes.read(args.file) if not args.id or r.get("id") == args.id]
+    if len(found) != 1:
+        raise EditError(f"{args.file} holds {len(found)} matching recipes; name one with --id")
+    swap = dict(pair.split("=", 1) for pair in args.swap or [])
+    n = recipes.replay(found[0], args.name, main, swap)
+    recipes.set_meta(Store(args.name), parent=found[0].get("id"))
+    print(f"{args.name}: rebuilt from {found[0].get('id')} in {n} steps; `stylebrain export` renders it")
 
 
 def cmd_export_check(args) -> None:
     from . import export
     w, h = _wh(args.size)
     file = Path(args.file)
-    c = export.check(file, args.seconds, w, h, args.lufs, sheet=None if args.no_sheet else file.with_suffix(".frames.jpg"))
+    c = export.check(file, args.seconds, w, h, args.lufs, sheet=None if args.no_sheet else file.with_suffix(".frames.jpg"),
+                     talking=args.talking)
     print(json.dumps({"file": c.file, **c.facts, "problems": c.problems, "notes": c.notes, "sheet": c.sheet}, indent=2)
           if args.json else c.text())
     if not c.ok:
@@ -1482,7 +1593,106 @@ def cmd_score(args) -> None:
     if duration is None:
         duration = words[-1].end if words else 0.0
     result = sc.score(words, duration, cuts, frame, audio, judge)
+    from . import intent as it
+    if args.all_intents:
+        rows = it.all_lenses(result, judge)
+        print(json.dumps({**result.to_dict(), "lenses": rows}, indent=2) if args.json
+              else result.text() + "\nThrough each intent, best first:\n" + it.format_all(rows))
+        return
+    if args.intent:
+        lens = it.lens(result, args.intent, judge)
+        print(json.dumps({**result.to_dict(), "lens": lens}, indent=2) if args.json else result.text() + "\n" + it.format_lens(lens))
+        return
     print(json.dumps(result.to_dict(), indent=2) if args.json else result.text())
+
+
+def cmd_know(args) -> None:
+    from . import knowledge as kb
+    rows = kb.load()
+    if args.id:
+        print(json.dumps(kb.get(args.id), indent=2, ensure_ascii=False))
+        return
+    if args.gaps:
+        gaps = [d for d in kb.gaps(rows) if not args.scope or args.scope in d["scope"]]
+        if args.json:
+            print(json.dumps(gaps, indent=2, ensure_ascii=False))
+            return
+        for d in gaps:
+            print(f"{d['state']:<8} {d['id']}: {d.get('gap') or 'written down only; nothing stops it being broken'}"
+                  + (f"  [{d['owner']}]" if d.get("owner") else ""))
+        s = kb.summary(rows)
+        print(f"{s['total']} rules: {s['built']} held by the software, {s['partial']} partly, {s['recorded']} written down only, "
+              f"{s['gap'] + s['backlog']} not held yet.")
+        return
+    if args.json:
+        print(json.dumps(kb.select(rows, scope=args.scope, intent=args.intent, state=args.state), indent=2, ensure_ascii=False))
+        return
+    print(kb.brief(args.scope, args.intent, [d for d in rows if not args.state or d["state"] == args.state], quotes=args.quotes))
+
+
+def cmd_know_add(args) -> None:
+    from . import knowledge as kb
+    d = kb.add(args.rule, quote=args.quote or "", scope=args.scope or None, who=args.who, said=args.said, did=args.id,
+               gap=args.gap or "", private=args.private)
+    print(f"written down as {d['id']} ({'private' if args.private else 'library/knowledge/directives.json'}). "
+          "It is marked as not held yet: build a check or a setting for it, then set its state and a verify entry.")
+
+
+def cmd_know_check(args) -> None:
+    from . import knowledge as kb
+    if args.recipe:
+        from . import intent as it
+        from . import recipes
+        breaks = []
+        for r in recipes.read(args.recipe):
+            breaks += kb.check_recipe(r)
+            if r.get("intent") and r["intent"] not in it.names():
+                breaks.append({"id": "intent-lenses", "rule": f"a recipe's intent is one of {', '.join(it.names())}",
+                               "found": [str(r["intent"])], "context": "recipe"})
+    else:
+        text = Path(args.file).read_text() if args.file else " ".join(args.text)
+        if not text.strip():
+            raise EditError("give some words, --file or --recipe")
+        breaks = kb.check_text(text, args.context, flags=set(args.allow or []))
+    print(json.dumps(breaks, indent=2, ensure_ascii=False) if args.json else kb.format_breaks(breaks))
+    if breaks:
+        raise SystemExit(1)
+
+
+def cmd_know_verify(args) -> None:
+    from . import intent as it
+    from . import knowledge as kb
+    rows = kb.load()
+    bad = kb.problems(rows) + it.problems()
+    failed = kb.verify(rows)
+    for line in bad:
+        print(f"  file: {line}")
+    for did, why in failed.items():
+        print(f"  {did}: {'; '.join(why)}")
+    s = kb.summary(rows)
+    print(f"{s['total']} rules checked: {s['built']} held and proven, {len(failed)} with a claim that does not hold, "
+          f"{len(bad)} problem(s) in the files.")
+    if bad or failed:
+        raise SystemExit(1)
+
+
+def cmd_intents(args) -> None:
+    from . import intent as it
+    if args.calibration:
+        print(it.format_calibration(it.calibration()))
+        return
+    print(json.dumps(it.load(), indent=2) if args.json else it.listing())
+
+
+def cmd_verdict(args) -> None:
+    from . import intent as it
+    machine = None
+    if args.score_json:
+        data = json.loads(Path(args.score_json).read_text())
+        machine = data.get("lens") or {"total": data["total"], "tier": it.tier_of(data["total"])}
+    v = it.add_verdict(args.video, args.tier, args.words or "", args.intent, machine, args.said)
+    print(f"logged: {v['video']} is a {v['tier']} as {v['intent']}"
+          + (f"; the machine said {machine['tier']} ({machine['total']})" if machine else "") + ". " + it.format_calibration(it.calibration()))
 
 
 def _json_arg(text: str | None, default):
@@ -1649,6 +1859,10 @@ def cmd_script_check(args) -> None:
         return
     text = Path(args.script).read_text()
     out = story.check_script(text)
+    from . import knowledge as kb
+    out["rule_breaks"] = kb.check_text(text, "script")
+    out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
+                                                  for b in out["rule_breaks"]]
     if args.story:
         try:
             out["story_points"] = story.story_points(_json_arg(args.story, {}))
@@ -1923,6 +2137,9 @@ def cmd_idea_add(args) -> None:
     plan.save()
     ep = f", episode {i['episode']} of {i['series']}" if i["series"] else ""
     print(f"{i['id']}: {i['title']} ({i['format']}, {i['pillar']}{ep})")
+    from . import knowledge as kb
+    for b in kb.check_text("\n".join(x for x in (args.title, args.hook, args.note) if x), "idea"):
+        print(f"  WARNING, breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})")
 
 
 def cmd_idea_import(args) -> None:
@@ -2866,7 +3083,29 @@ def main(argv: list[str] | None = None) -> None:
         A("--seconds", type=float, help="clip length when no video is given"),
         A("--judge", help="Claude's judgements as JSON or @file (see --questions)"),
         A("--questions", action="store_true", help="list the judgements and flags"), A("--json", action="store_true"),
-        A("--from-edit", action="store_true", help="take the cuts from the project's edit list (exact) instead of the pixels"))
+        A("--from-edit", action="store_true", help="take the cuts from the project's edit list (exact) instead of the pixels"),
+        A("--intent", help="judge it for what it is meant to do and give a tier, S to D (`intents` lists them)"),
+        A("--all-intents", action="store_true", help="the score through every intent: what this video is best used for"))
+    add("intents", cmd_intents, "the intent lenses (reach, follows, consistency, coaching ...) and the tier ladder",
+        A("--calibration", action="store_true", help="how the machine's tiers compare with his verdicts so far"), A("--json", action="store_true"))
+    add("verdict", cmd_verdict, "log the tier he gave a finished video, in his words, to set the tier lines",
+        A("video"), A("tier", help="S, A, B, C or D"), A("--words", help="what he said"), A("--intent"),
+        A("--score-json", help="the `score --intent ... --json` output for the same video"), A("--said", help="the day, default today"))
+    add("know", cmd_know, "his standing rules for a job, from the knowledge base (read before starting)",
+        A("id", nargs="?", help="show one rule in full"), A("--scope", help="edit, hook, story, text, look, grade, sound, music, "
+          "photo, ps2, calendar, distribution, trials, remix, templates, model, footage, longform, process, brand"),
+        A("--intent"), A("--state", help="built, partial, recorded, gap or backlog"), A("--gaps", action="store_true",
+          help="the rules the software does not hold yet"), A("--quotes", action="store_true"), A("--json", action="store_true"))
+    add("know-add", cmd_know_add, "write down a rule, preference or finding the moment he gives it",
+        A("rule", help="the rule in one line"), A("--quote", help="his words"), A("--scope", action="append"), A("--id"),
+        A("--who", default="michael", help="michael, finding, research or house"), A("--said", help="the day, default today"),
+        A("--gap", help="what would have to be built to hold it"), A("--private", action="store_true",
+          help="keep it out of the public repository (his numbers, plans not public)"))
+    add("know-check", cmd_know_check, "test a hook line, script, caption, idea or recipe against his rules",
+        A("text", nargs="*"), A("--file"), A("--recipe", help="a recipe file: its hook, on-screen text and captions are tested"),
+        A("--context", default="on_screen", help="on_screen, script, caption or idea"),
+        A("--allow", action="append", help="a flag that switches a rule off for this text, such as parody"), A("--json", action="store_true"))
+    add("know-verify", cmd_know_verify, "prove every rule said to be held by code really is (also run by the tests)")
     clip = [A("--transcript", required=True, help="word timings of the clip"),
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
     add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
@@ -3126,11 +3365,33 @@ def main(argv: list[str] | None = None) -> None:
         A("--all", action="store_true", help="include review markers written by this tool"),
         A("--clear", action="store_true", help="remove the review markers this tool wrote"),
         A("--json", action="store_true"))
-    add("music-add", cmd_music_add, "put a music track under the edit", A("file"),
+    add("music-add", cmd_music_add, "put a music track under the edit: a file, or a song id from the library", A("file"),
         A("--start", type=float, default=0.0, help="seconds into the song where the edit begins"),
         A("--gain", type=float, default=-21.0, help="level in dB (default -21: clearly under his voice)"),
         A("--no-duck", action="store_true", help="do not lower it under speech"))
     add("music-remove", cmd_music_remove, "take the music off")
+    song = [A("--artist"), A("--tags", nargs="*", help="words to find it by, such as rap, chiptune, hype, calm"),
+            A("--looks", nargs="*", help="named looks it suits, such as pixel or neon-night"),
+            A("--energy", type=int, help="1 (calm) to 5 (all out)"),
+            A("--use", choices=["baked", "in_app"], default="baked",
+              help="baked: mixed into the export; in_app: added in the app when posting"),
+            A("--licence", default="unknown", help="what is known about its licence (recorded, never blocks)"),
+            A("--brand-safe", action="store_true", help="cleared for paid work"),
+            A("--found", help="where it came from, such as a trend report")]
+    add("song-add", cmd_song_add, "add a song to the library by its link (YouTube, SoundCloud, an Instagram reel) or file",
+        A("url"), A("--title"), A("--id", help="its id (default: s- and the title)"),
+        A("--start", type=float, help="seconds in where edits should begin"),
+        A("--playlist", action="store_true", help="the link is a playlist: add every song in it"), *song)
+    add("song-list", cmd_song_list, "songs that fit, least used first", A("--tag"), A("--look"),
+        A("--energy", help="such as 3-5"), A("--tempo", help="beats a minute, such as 90-130"),
+        A("--source", choices=["youtube", "soundcloud", "instagram", "file", "link"]),
+        A("--use", choices=["baked", "in_app"]), A("--brand-safe", action="store_true"))
+    add("song-get", cmd_song_get, "download songs now and measure their tempo (music-add does this by itself)",
+        A("ids", nargs="+"))
+    add("song-set", cmd_song_set, "change a song's tags, looks, energy or start points", A("id"), A("--title"),
+        A("--artist"), A("--tags", nargs="*"), A("--looks", nargs="*"), A("--energy", type=int),
+        A("--use", choices=["baked", "in_app"]), A("--licence"), A("--brand-safe", action="store_true"),
+        A("--mark", nargs="*", help="named start points in seconds, such as drop=31.4"))
     add("music-beats", cmd_music_beats, "show the tempo, the beats and how far each cut is from one")
     add("music-snap", cmd_music_snap, "move cuts back onto the beat by trimming the clip before each",
         A("--max-trim", type=float, default=0.3, help="most seconds a cut may move"),
@@ -3303,6 +3564,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
         A("--camera", type=float, default=1.0), A("--mask"),
+        A("--finish", default="pixel", choices=["pixel", "sprite", "vector"],
+          help="pixel: our pixelation of its art; sprite: its real game sprite blown up whole; vector: its "
+               "drawing scaled with every line kept"),
         A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
@@ -3328,8 +3592,25 @@ def main(argv: list[str] | None = None) -> None:
         A("--voice-chain", action="store_true",
           help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
+    add("recipe-set", cmd_recipe_set, "say what the edit list cannot know about this video (goal, hook, look, what it tests)",
+        A("--goal"), A("--intent", help="the lens it is judged by, such as reach or follows"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
+        A("--grade"), A("--fonts", nargs="*"), A("--captions", help="the caption preset"), A("--hook-line"),
+        A("--hook-type", help="a hook type from `stylebrain hooks`"), A("--hook-clip", help="a ledger id, such as h-..."),
+        A("--hook-mode", choices=["front", "over"]), A("--hook-spoken", help="the first spoken line"),
+        A("--hook-draft", action="store_true", help="the hook line is a draft he has not approved"),
+        A("--angle", help="what this version is going for"), A("--hypothesis", help="what this version tests"),
+        A("--parent", help="the recipe this one was remixed from"), A("--post", help="the post's shortcode"),
+        A("--template", help="the template it was built from"))
+    add("recipe-save", cmd_recipe_save, "write this video's recipe (export does this by itself, beside the file)",
+        A("--out", help="the recipe file to write"), A("--video", help="the finished file it goes beside"))
+    add("recipe-show", cmd_recipe_show, "read a recipe file", A("file"), A("--id"), A("--steps", action="store_true"),
+        A("--json", action="store_true"))
+    add("recipe-run", cmd_recipe_run, "rebuild a recipe as a new project, with files or words swapped", A("file"),
+        A("name", help="the new project's name"), A("--id", help="which recipe, when the file holds a reel's set"),
+        A("--swap", nargs="*", help="OLD=NEW: replace a path or text in every step (new footage, a new hook line)"))
     add("export-check", cmd_export_check, "check a finished file (from here or from Resolve) before posting", A("file"), *out,
         A("--seconds", type=float, help="how long it should be"), A("--no-sheet", action="store_true"),
+        A("--talking", action="store_true", help="he talks over music: note if the music sits too close under the words"),
         A("--json", action="store_true"))
     add("clip-find", cmd_clip_find, "propose reel-length moments from a long recording, for judging", A("video"),
         A("--transcript", help="word timings (default: VIDEO.words.json or the YouTube .en-orig.vtt beside it, "
@@ -3370,7 +3651,13 @@ def main(argv: list[str] | None = None) -> None:
 
     args = p.parse_args(argv)
     try:
+        # Every command that changes a project goes in its journal, so a recipe's steps are the real ones.
+        target = args.name if args.command in ("new", "auto") else (args.project or current_project())
+        before = Store(target).head() if target and Store(target).exists() else 0
         args.fn(args)
+        if target and Store(target).exists() and Store(target).head() != before:
+            from . import recipes
+            recipes.journal(Store(target), list(argv if argv is not None else sys.argv[1:]), before, Store(target).head())
     except EditError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(2)

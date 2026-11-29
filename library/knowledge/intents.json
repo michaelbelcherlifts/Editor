@@ -1,0 +1,75 @@
+{
+ "about": "Intent lenses: what a video is for changes how it is judged and how it is cut. Read by src/stylebrain/intent.py. Every number here is a proposal until his results and his own verdicts set it; change the file, not the code.",
+ "version": 1,
+ "updated": "2026-11-29",
+ "default": "viral",
+ "tiers": {
+  "about": "The ladder a lens total is read on. S and A also need the story judged 4 or 5 of 5 (his verdict on three-gyms v4: good execution on a weak concept is a B). A score with parts nobody judged cannot be called above B.",
+  "ladder": [["S", 90], ["A", 80], ["B", 65], ["C", 50], ["D", 0]],
+  "story_for_top": 4,
+  "unjudged_cap": "B",
+  "words": {"S": "post first, give it the best slot and the full five trial versions", "A": "post", "B": "post; fine for keeping the cadence, not a bet on a hit", "C": "one fix away: recut the weakest part first", "D": "do not post; the concept or the footage is the problem"}
+ },
+ "metrics": ["reach", "shares", "saves", "follows", "comments", "likes"],
+ "lenses": {
+  "viral": {
+   "name": "Viral (everything)",
+   "for": "The default, and the one a formula is proven on: every metric together.",
+   "said": "2026-11-29",
+   "quote": "viral is some combination of followers gained, likes, comments, literally all of them",
+   "parts": {"hook": 25, "pacing": 20, "payoff": 15, "value": 15, "share": 10, "trend": 10, "craft": 5},
+   "outcome": {"reach": 1, "shares": 1, "saves": 1, "follows": 2, "comments": 1, "likes": 1},
+   "outcome_note": "follows counted double is a proposal, not his words",
+   "edit": {"seconds": [11, 30], "pace": "fast or steady, by the story", "cta": "follow, or none", "trial_axes": ["hook_line", "hook_clip", "opening"]},
+   "post_from": "B"
+  },
+  "reach": {
+   "name": "Reach",
+   "for": "Travel to people who do not follow him. Sendable, short, hook-led.",
+   "parts": {"hook": 30, "pacing": 22, "payoff": 13, "value": 5, "share": 18, "trend": 9, "craft": 3},
+   "outcome": {"reach": 3, "shares": 3, "saves": 0.5, "follows": 0.5, "comments": 1, "likes": 1},
+   "edit": {"seconds": [11, 15], "pace": "fast: a change every 1 to 2 s", "cta": "none", "hook": "a proven hook clip from the ledger in front (`ledger-prescribe`)", "trial_axes": ["hook_clip", "hook_line", "opening"]},
+   "post_from": "B",
+   "evidence": "His 2026 reels of 11 to 15 s had the best hit rate; sends mark hits. Nothing measured before posting has predicted reach yet."
+  },
+  "follows": {
+   "name": "Follows",
+   "for": "Turn viewers into followers: teach something worth saving, or continue a series.",
+   "parts": {"hook": 20, "pacing": 12, "payoff": 18, "value": 28, "share": 7, "trend": 5, "craft": 10},
+   "outcome": {"reach": 0.5, "shares": 1, "saves": 2.5, "follows": 4, "comments": 1, "likes": 0.5},
+   "edit": {"seconds": [21, 45], "pace": "steady: taught or told", "cta": "follow (say what the next one is)", "hook": "a number or a mistake on frame 1", "captions": "on", "trial_axes": ["hook_line", "opening", "length"]},
+   "wants": {"value": 4},
+   "post_from": "B",
+   "evidence": "His how-to reels were saved about ten times as often and followed about 3.5 times as often; reels of 21 s and over got about four times the saves."
+  },
+  "consistency": {
+   "name": "Consistency",
+   "for": "Keep the cadence and keep followers warm with a video that costs almost no hand time. The bar is lower on purpose.",
+   "parts": {"hook": 22, "pacing": 20, "payoff": 15, "value": 15, "share": 8, "trend": 5, "craft": 15},
+   "outcome": {"reach": 1, "shares": 1, "saves": 1, "follows": 1, "comments": 1, "likes": 2},
+   "edit": {"seconds": [11, 30], "pace": "by the template", "cta": "none", "build": "by script from a template or autopilot, no hand steps", "trial_axes": []},
+   "post_from": "C"
+  },
+  "coaching": {
+   "name": "Coaching ask",
+   "for": "Send the right people to his coaching. Trust first: teach one real thing, then one clear ask.",
+   "parts": {"hook": 18, "pacing": 10, "payoff": 20, "value": 32, "share": 5, "trend": 3, "craft": 12},
+   "outcome": {"reach": 0.5, "shares": 0.5, "saves": 2, "follows": 2, "comments": 1.5, "likes": 0.5},
+   "outcome_note": "the real measure is link taps, DMs and sign-ups, which no export carries yet",
+   "edit": {"seconds": [25, 60], "pace": "steady", "cta": "coaching, once, at the end", "captions": "on", "trial_axes": ["hook_line", "cta"]},
+   "needs": ["cta"],
+   "wants": {"value": 4},
+   "limits": "at most two a week and never the house pixel look on a paid ad (directives coaching-asks-limited, no-house-look-on-ads)",
+   "post_from": "B"
+  },
+  "community": {
+   "name": "Community",
+   "for": "Get people talking: reacts, submitted lifts, a prompt that feeds the next episode.",
+   "parts": {"hook": 22, "pacing": 15, "payoff": 15, "value": 13, "share": 22, "trend": 8, "craft": 5},
+   "outcome": {"reach": 1, "shares": 2, "saves": 0.5, "follows": 1, "comments": 4, "likes": 1},
+   "edit": {"seconds": [15, 40], "pace": "by the bit", "cta": "a comment prompt", "trial_axes": ["hook_line", "opening"]},
+   "needs": ["cta"],
+   "post_from": "B"
+  }
+ }
+}

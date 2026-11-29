@@ -31,3 +31,14 @@ the centre. `--fit fit` keeps the whole picture with bars. Say which was used.
 
 The straight export does not include anything he changed by hand in Resolve.
 If he has polished the timeline there, say that before exporting this way.
+
+## The recipe
+
+Every export writes `NAME.recipe.json` beside the file: the footage, cuts, song, effects and the commands
+that made the video, so it can be rebuilt or remixed by script (`docs/template-plan.md`). Before exporting,
+say what the edit list cannot know:
+
+`uv run stylebrain recipe-set --goal follows --hook-line "THIS ONE CUE" --hook-type how-to --hook-clip h-bench-405 --look clean-teaching --hypothesis "the number on frame 1 stops the scroll"`
+
+A remix names its `--parent` (the recipe id it came from) and the recipe then lists what changed.
+`uv run stylebrain recipe-run FILE NEWNAME --swap /old/clip.mp4=/new/clip.mp4` rebuilds a recipe as a new project.

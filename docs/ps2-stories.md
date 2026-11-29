@@ -41,9 +41,9 @@ sync beyond a flapping mouth. It reads as a stylised game cutscene, not a Pixar 
 
 ## The low-poly rules (Michael's six, 29 Nov 2026)
 
-1. Few triangles, flat shading: boxes with one normal per face (about 200 to 300 triangles a person).
-2. 64 px textures: the whole face is one 64x64 picture (lids, catch-lights, nostrils, lips; 6 expressions, mouth open and shut).
-3. Draw it tiny, don't smooth it: 320x240 by default, scaled up with nearest filtering.
+1. Few triangles, flat shading: every body part is a faceted ring mesh (5 to 8 sides) with one normal per triangle, about 370 triangles a person (`window.PS2_TRIS` lists them; a test keeps them under 420). Not boxes: Michael, on v3, "boxes aren't low-poly".
+2. 64 px textures: the whole face is one 64x64 picture (lids, catch-lights, nostrils, lips; 6 expressions, mouth open and shut), and so are the clothes (`shirtTex`/`pantsTex`: camo, cadet, stripe, tee, tank, jeans) and the sets (stone, grass, water, wood, windows, flag, periodic table).
+3. Draw it tiny, don't smooth it: 256x192 by default, scaled up with nearest filtering.
 4. Snap every corner: each vertex snaps to a half-resolution grid (`wobble`, 0 turns it off), which gives the wobble.
 5. Slice it open when explaining a thing (a cutaway). Not built yet; worth doing for explainers, not for stories.
 6. A new pose on every sentence: a character who speaks a line without a set action takes the next gesture (talk, point, shrug, hand out, arms crossed, facepalm); `pose` on a line picks one.
@@ -67,6 +67,15 @@ The look: night streets, warm lamp light, rain, low angles, big white words one 
 (`captions: "words"`). The biggest one seen (togi3d with Togi, 322K likes in 5 days) is smooth Pixar-like 3D
 with Togi's real audio: the true story and the collab carried it, not the look.
 
+## Look and sound after Michael's v3 notes (29 Nov)
+
+v3 was "so dark, so dreary" with "terrible" voices. v4 rules: a bright day palette (blue sky, lifted lilac
+shadows, `shadowLift` around `#3a3f6a`, never the old near-black), the real place (West Point, not a generic
+street), someone reacting in every frame, the teacher in camouflage, and an upbeat song. `music: "chip"` (or
+`{"style": "chip", "bpm": 152, "gain": 0.5, "duck": 0.3}`) plays a console-style loop made in code (I-V-vi-IV,
+arpeggios, a hook, drums; nothing to license) that dips under every spoken line; `{"file": "song.wav", "start": 12}`
+uses a real song instead.
+
 ## Voices
 
 `stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.
@@ -80,7 +89,9 @@ with Togi's real audio: the true story and the collab carried it, not the look.
 1. Write the story as 5 to 8 beats: premise and stakes in the first 2 s (numbers on
    screen), the line that starts it, the reaction, the grind, the time jump, the payoff.
 2. Copy `library/ps2/west-point-chem-teacher.json` and change the cast, shots, lines
-   and pops. Sets: `classroom`, `gym`, `street` (more are boxes in `props`).
+   and pops. Sets: `westpoint` (the Plain, granite barracks, clock tower, flag, Hudson, hills), `classroom` (sunny, wood benches), `gym` (Army weight room), `street` (night walk); more are boxes in `props`.
+   Dress people with `uniform` (`cadet`, `camo` with the patrol cap, `pt`, `gym`) and fill every frame with `crowd`
+   extras (`at`, `face`, `do`, `uniform`, `acts` for reactions), which get varied skin and hair.
 3. Check shots: `stylebrain ps2-stills SCENE --at 1,3,6 --out stills/`.
 4. Render: `stylebrain ps2-story SCENE --out story.mp4` (picture plus a sound bed:
    text blips, whooshes on cuts, hits under the big words).

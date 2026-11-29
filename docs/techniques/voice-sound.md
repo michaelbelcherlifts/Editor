@@ -57,6 +57,6 @@ as jokes instead of noise.
 
 ## Next to measure
 
-- Loudness and voice-to-music gap on reference Shorts (Vince Wilkinson, Jeff
-  Nippard) with the browser pane's audio, to set how far the bed sits under him.
+- Voice-to-music gap: measured in round 22 ([voice-music-gap.md](voice-music-gap.md)),
+  12 to 22 dB on 5 talking Shorts.
 - Run the chain on his own gym footage and compare by ear with Voice Isolation.

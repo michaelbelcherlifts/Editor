@@ -15,6 +15,22 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 `docs/creature-photos-playbook.md` is the template for creature photos (every step and rule as a script would follow it; his grades in `data/creature-photos/grades.json`): read it before making one, and log each grade he gives.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
+`docs/system.md` is the map of the whole machine (what makes a good video, how it is edited, how it is distributed, how results come back) and the roadmap; read it before adding a new piece.
+
+## His rules live in the software
+
+- Michael's rules, preferences and findings are data in `library/knowledge/` (`directives.json`, `intents.json`,
+  `distribution.json`, `verdicts.json`; private ones in `library/knowledge/private/`, not committed). Before any job, run
+  `uv run stylebrain know --scope SCOPE` (edit, hook, story, text, look, grade, calendar, trials, remix, templates ...).
+- When he gives a new preference, rule or finding, write it down the same turn with `uv run stylebrain know-add "the rule"
+  --quote "his words" --scope SCOPE` (`--private` for his numbers or plans not public). A note in memory is not enough.
+  Then build the check or setting that holds it, set its `state` to `built` and add a `verify` entry; `uv run stylebrain
+  know-verify` (also a test) proves every such claim. `uv run stylebrain know --gaps` is the list of what is not held yet.
+- Every video has an intent (`uv run stylebrain intents`). Score with `uv run stylebrain score ... --intent NAME` to get the
+  tier, S to D, and put `intent` in its recipe. When he grades a finished video, log it: `uv run stylebrain verdict NAME TIER
+  --words "..."`.
+- Test any hook line, on-screen text, script, caption or idea with `uv run stylebrain know-check` before showing it to him.
+
 ## Rules
 
 - Never edit a Resolve timeline in place to cut, trim or move clips. Change the
@@ -79,6 +95,8 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/learn.py`: clip attributes, the private clip dataset (`library/clips/`, not committed) and the model that finds what goes with performance
 - `src/stylebrain/sfx.py`: the sound library (`library/sfx/`, not committed), automatic placement with a cap per minute, and the mixes that go on audio tracks above the ones the clips use (A2 up)
 - `src/stylebrain/music.py`: a music track under the edit: tempo and beats, cuts moved onto the beat, the bed lowered under speech
+- `src/stylebrain/songs.py`: the song library: a list of links (YouTube, SoundCloud, an Instagram reel) with tags, energy and looks, downloaded only when an edit uses the song (`song-add`, `song-list`, `song-get`, `song-set`; `music-add SONG_ID`; `library/songs/`, not committed)
+- `src/stylebrain/recipes.py`: recipes: every command that changes a project is journalled, `export` writes NAME.recipe.json beside the file (footage, hook, look, song, effects, cuts and the commands that made it), `recipe-set` adds what the edit cannot know (goal, hook line and type, hook clip, what it tests, parent), `recipe-run FILE NAME --swap OLD=NEW` rebuilds one with new footage or words. Set `recipe-set` before every export so the recipe is complete
 - `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
 - `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)
@@ -105,6 +123,8 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
 - `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
 - `src/stylebrain/ps2.py`, `ps2_engine.js`: true stories retold as PS2-style low-poly cutscenes (`ps2-story`, `ps2-stills`; scenes in `library/ps2/`), made with our own WebGL engine, free and offline; read `docs/ps2-stories.md` (the format, and cutting to real footage at the end)
+- `src/stylebrain/knowledge.py`: the knowledge base (`library/knowledge/directives.json`): his rules as data, the brief for a job (`know`), the word check (`know-check`), the proof that code holds each rule (`know-verify`), and `know-add`
+- `src/stylebrain/intent.py`: intent lenses and tiers (`library/knowledge/intents.json`): the rubric score re-read for reach, follows, consistency, coaching or community, a tier S to D, results weighed by intent, and his verdicts (`intents`, `score --intent`, `verdict`)
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
 ## Development

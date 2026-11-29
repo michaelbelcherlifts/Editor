@@ -167,3 +167,24 @@ def test_voice_chain_takes_out_rumble_and_evens_out_loud_and_soft_words(tmp_path
         return 20 * np.log10(band(x[6000:42000], 1000) / band(x[54000:90000], 1000))
     gap_before, gap_after = gap(a), gap(b)
     assert gap_after < gap_before - 3                                           # loud and soft sit closer together
+
+
+def _talk(path, bed):
+    # "words": a 220 Hz tone on 0.25 s, off 0.1 s; under it pink noise at `bed` amplitude (0 for none)
+    voice = "sine=f=220:d=4,volume=2.5,volume='if(lt(mod(t,0.35),0.25),1,0)':eval=frame"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=180x320:r=30:d=4", "-f", "lavfi", "-i", voice]
+    if bed:
+        cmd += ["-f", "lavfi", "-i", f"anoisesrc=c=pink:a={bed}:d=4", "-filter_complex",
+                "[1][2]amix=inputs=2:normalize=0[a]", "-map", "0:v", "-map", "[a]"]
+    media.run(cmd + ["-pix_fmt", "yuv420p", "-shortest", str(path)])
+    return path
+
+
+def test_voice_gap_reads_how_far_the_music_sits_under_the_words(tmp_path):
+    quiet = export.voice_gap(_talk(tmp_path / "quiet.mp4", 0.02))   # bed about -48 dB, words about -13
+    busy = export.voice_gap(_talk(tmp_path / "busy.mp4", 0.8))      # bed about -16 dB, nearly as loud as the words
+    assert quiet["gap_db"] > 25 and abs(quiet["floor_db"] + 48) < 4
+    assert busy["gap_db"] < export.GAP_MIN
+    c = export.check(tmp_path / "busy.mp4", width=180, height=320, talking=True)
+    assert c.facts["gap_db"] == busy["gap_db"] and any("music may cover words" in n for n in c.notes)
+    assert not any("cover words" in n for n in export.check(tmp_path / "busy.mp4", width=180, height=320).notes)

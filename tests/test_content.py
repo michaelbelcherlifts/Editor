@@ -134,7 +134,7 @@ def test_commands_end_to_end(tmp_path, monkeypatch, capsys):
     main(["series-add", "one-cue", "--name", "One cue", "--premise", "One fix per episode"])
     main(["idea-add", "Cue one", "--pillar", "strength", "--series", "one-cue", "--shots", "side;front"])
     main(["idea-import", "ideas.json", "--source", "trend"])
-    main(["plan-settings", "--set", "volume.long-form=0", "--set", "coaching_per_week=1"])
+    main(["plan-settings", "--set", "volume.long-form=0", "--set", "volume.reel=7", "--set", "coaching_per_week=1"])
     main(["plan-week", MON])
     out = capsys.readouterr().out
     assert "Proposed 8 posts" in out and "nothing posts by itself" in out

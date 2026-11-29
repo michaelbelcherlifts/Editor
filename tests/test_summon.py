@@ -258,3 +258,16 @@ def test_widen_room_carries_the_wall_on_the_plain_side():
 def test_jpeg_keeps_full_colour_resolution():
     params = sm.jpeg_params()
     assert params[:2] == [cv2.IMWRITE_JPEG_QUALITY, 95]
+
+
+def test_blow_up_keeps_square_pixels():
+    spr = np.zeros((10, 8, 4), np.uint8)
+    spr[2, 3] = (255, 0, 0, 255)
+    big = sm.blow_up(spr, height=100)
+    assert big.shape[:2] == (100, 80)
+    assert (big[20:30, 30:40, 0] == 255).all() and big[19, 30, 3] == 0   # one pixel became a 10 x 10 block
+
+
+def test_finishes():
+    assert sm.FINISHES == ("pixel", "sprite", "vector")
+    assert "bw" in sm.SPRITE_POSES and "home" not in sm.SPRITE_POSES
