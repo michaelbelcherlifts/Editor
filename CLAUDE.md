@@ -11,6 +11,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
 `docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
+`docs/template-plan.md` is the plan for templates (a proven formula saved with blanks), recipes (one video's filled-in variables, saved beside every output), the proof rule and the virality projection. Read it before building anything that mass-produces videos.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
