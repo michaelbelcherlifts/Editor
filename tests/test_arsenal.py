@@ -680,3 +680,15 @@ def test_round29_attempt_card_and_lift_cta_loop_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["lift"]["text"] >= 4 and rows["cta"]["transition"] >= 2 and rows["next loop"]["cut"] >= 2
+
+
+def test_round30_interrupt_and_turn_entries():
+    html, d = build("pixel_interrupt", {"first": "I was ready", "then": "Then it broke.", "cut": 1.0})
+    assert "I was ready" in html and "Then it broke." in html and d > 1.0 + 0.5
+    for bad in ({"first": ""}, {"cut": 0}):
+        with pytest.raises(EditError):
+            build("pixel_interrupt", bad)
+    for i in ("px-interrupt", "px-tx-but", "px-cap-turn", "px-tr-value-fade", "px-pair-turn"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["turn"]["text"] >= 4 and rows["value"]["transition"] >= 2

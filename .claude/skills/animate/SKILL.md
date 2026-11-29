@@ -110,6 +110,8 @@ together `px-pair-goal-fail-win` over the goal card; `px-tr-reveal-grid` (grid r
 Round 29: `px-attempt` (meet attempt card, frame-1 ready), `px-tx-rep-call`, `px-tx-lockout`, `px-tr-cta-shrink`,
 `px-cut-loop-trim`. Big one-word text in the `pixel` family reads C as O and 5 as S at a glance: use
 family `press` (Press Start 2P) for short words with C, S or digits.
+Round 30 (the turn): `px-interrupt` (his setup line cut off mid-word, a red !, then the turn line),
+`px-tx-but`, `px-cap-turn`, `px-pair-turn`, and `px-tr-value-fade` (between teaching points only when the place changes).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

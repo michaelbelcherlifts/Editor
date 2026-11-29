@@ -4732,5 +4732,128 @@
     "sfx": [],
     "style": "pixel",
     "about": "The end stops on the last word, not on a pause, so the reel restarts without a gap. Run loop-check first and show him what it would cut."
+  },
+  {
+    "id": "px-interrupt",
+    "kind": "text",
+    "name": "Text box cut off by the turn",
+    "template": "pixel_interrupt",
+    "params": {
+      "first": "I was ready for 200 kg",
+      "then": "Then my belt snapped.",
+      "cut": 1.2
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "miss",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "His setup line types on and gets cut off mid-word, a red ! pops, then the turn line types in. Both lines are his; set cut to when he's interrupted in the footage."
+  },
+  {
+    "id": "px-tx-but",
+    "kind": "text",
+    "name": "BUT... blinking in",
+    "template": "text_fx",
+    "params": {
+      "text": "BUT...",
+      "entry": "blink_in",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 90,
+      "y": 0.24,
+      "duration": 1.4
+    },
+    "beats": [
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "One word on the turn, blinking like a warning. Over the half-second of silence before the bad news or the twist."
+  },
+  {
+    "id": "px-cap-turn",
+    "kind": "caption",
+    "name": "Turn-line captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "But then the bar didn't move",
+      "kind": "cursor",
+      "accent_words": [
+        "but",
+        "didn't"
+      ]
+    },
+    "beats": [
+      "turn",
+      "emotion"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The cursor captions with the turn words (but, then, didn't) in the accent colour, so the change reads even with the sound off."
+  },
+  {
+    "id": "px-tr-value-fade",
+    "kind": "transition",
+    "name": "Quick stepped fade between points",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "fade",
+      "duration": 0.5
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A half-second four-step fade between two points of a teaching reel when the shot changes place (rack to bench). Not between every point; a straight cut is the default."
+  },
+  {
+    "id": "px-pair-turn",
+    "kind": "pairing",
+    "name": "The turn",
+    "how": [
+      "stylebrain effect-place px-interrupt --at {at}",
+      "stylebrain effect-place px-hit-flash-red --at {end} --hit"
+    ],
+    "beats": [
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "miss",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The text box gets cut off and, on the moment it goes wrong in the footage ({end}), one red flash. Then hold on him for the reaction."
   }
 ]
