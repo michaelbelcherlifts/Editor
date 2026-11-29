@@ -133,6 +133,14 @@
    "grade": "F",
    "words": "the others you made them non pixelated so no good",
    "changed": "vector finish dropped as a default"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 11,
+   "slides": "all (Lickitung and Lickilicky looking at him, Machamp)",
+   "grade": "C",
+   "words": "These are getting better. But some of the pokemon are huge!",
+   "changed": "real-height sizing capped at his height, not_huge composition check (area at most 1.2 of his), smaller sizes and a step back tried, failing takes retried with more room"
   }
  ]
 }

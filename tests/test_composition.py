@@ -76,3 +76,15 @@ def test_save_writes_record(tmp_path):
     d = json.loads(C.save(rep, take, {"creature": "machamp"}).read_text())
     assert d["creature"] == "machamp" and d["composition"]["ok"]
     assert C.line({**rep, "fails": ["size"]}).startswith("composition 0/0 (failed: size")
+
+
+def test_not_huge_flags_a_bulky_creature():
+    # Michael, 29 Nov: "some of the pokemon are huge!"
+    shape, mask, box, p, a = _scene(x=0, w=480, h=600)
+    r = C.check(shape, mask, box, p, a, relation="mirror", gaze_as_drawn="camera", feet_seen=False,
+                his_height_px=600)
+    assert "not_huge" in r["fails"]
+    shape, mask, box, p, a = _scene(x=280)
+    r = C.check(shape, mask, box, p, a, relation="mirror", gaze_as_drawn="camera", feet_seen=False,
+                his_height_px=500)
+    assert "not_huge" not in r["fails"]
