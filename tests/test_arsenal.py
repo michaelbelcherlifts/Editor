@@ -1083,3 +1083,31 @@ def test_text_always_holds_whole_and_still_long_enough_to_read():
     # a short pop that already holds long enough keeps the length asked for
     _, total = textfx.text_fx("PR", entry="pop", duration=2.0)
     assert total == 2.0
+
+def test_round51_lyric_captions_follow_the_song(tmp_path):
+    from stylebrain import lyrics
+    from stylebrain.transcript import Word
+    lrc = "[ar:Someone]\n[00:10.00] first line here\n[00:12.50][00:20.00] chorus line\n[00:15.00]\n[00:16.2] <00:16.2>last <00:16.8>one\n"
+    assert lyrics.parse_lrc(lrc) == [(10.0, "first line here"), (12.5, "chorus line"), (16.2, "last one"),
+                                     (20.0, "chorus line")]
+    tl = lyrics.timed_lines(lrc=lrc, start=11.0, duration=8.0)
+    assert tl[0] == {"text": "first line here", "at": 0.0, "end": 1.5, "sung": -1.0}
+    assert [r["text"] for r in tl] == ["first line here", "chorus line", "last one"]
+    f = tmp_path / "s.lrc"
+    f.write_text(lrc)
+    assert lyrics.timed_lines(lrc=str(f), start=11.0, duration=8.0) == tl
+    for bad in ({"lrc": str(tmp_path / "none.lrc")}, {"lines": [[1, "x"]], "start": 30}, {}):
+        with pytest.raises(EditError):
+            lyrics.timed_lines(duration=5, **bad)
+    words = [Word("one", 0.0, 0.3), Word("two", 0.35, 0.6), Word("three", 1.6, 1.9)]
+    assert lyrics.lrc_from_words(words) == "[00:00.00] one two\n[00:01.60] three\n"
+    for style in lyrics.STYLES:
+        html, d = build("lyric_captions", {"lrc": lrc, "start": 11.0, "style": style, "duration": 8})
+        assert "chorus line" in html.lower() and d == 8
+    with pytest.raises(EditError):
+        build("lyric_captions", {"lrc": lrc, "style": "scroll"})
+    html, _ = build("pixel_lyrics", {"lines": [[0, "Go up"]], "duration": 3})
+    assert "<span>G</span>" in html
+    for i in ("cap-lyrics-karaoke", "cap-lyrics-apple", "cap-lyrics-pop", "px-lyrics"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])

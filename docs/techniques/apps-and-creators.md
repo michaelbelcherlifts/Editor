@@ -62,7 +62,8 @@ Sans, Press Start 2P).
 1. Done in round 50: spin, zoom ripple, vertical stretch (`transition --kind`). Still to do: 3D rotate and the
    In & Out set (glitch out, particles in, displace).
 2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Still to do: blackout, light rays.
-3. Lyrics captions synced to the song, and bilingual captions (a second line in another language).
+3. Done in round 51: lyric captions synced to the song (`lyric_captions`, `pixel_lyrics`, `lyrics-lrc`).
+   Still to do: bilingual captions (a second line in another language).
 4. A sticker or label that follows him (body tracking, MediaPipe already runs for `behind`).
 5. Paper-tear and letter-by-letter spin-in text (Abdaal), a map route animation (documentary style).
 6. Done in round 49: eight more embedded fonts across simple, bold, handwritten, condensed, serif and mono,

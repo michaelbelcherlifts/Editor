@@ -940,12 +940,14 @@ def cmd_summon_pose(args) -> None:
     from . import summon
     pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
-                                     camera=args.camera, mask_path=args.mask)
+                                     camera=args.camera, mask_path=args.mask,
+                                     room=None if args.room == "none" else args.room if args.room == "auto"
+                                     else float(args.room))
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
     for r in rs:
         print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
               f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
-              f"{r['look'] or 'no'} look.")
+              f"{r['look'] or 'no'} look." + (f" {r['room']}." if r.get("room") else ""))
     if len(rs) > 1:
         from .social import contact
         print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
@@ -1172,6 +1174,16 @@ def cmd_signature_use(args) -> None:
         print(f"  {a.line()}")
     if not args.no_finish:
         print(f"  finish (halation, relight, grain) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
+
+
+def cmd_lyrics_lrc(args) -> None:
+    from .lyrics import lrc_from_words
+    from .transcribe import transcribe
+    _, words = transcribe(args.song, None, args.engine, args.model)
+    text = lrc_from_words(words, args.gap, args.max_words)
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(f"wrote {args.out}: {text.count(chr(10))} lines from {len(words)} words. Singing transcribes worse than "
+          "talking: check it by ear and fix the words before using it (times are where each line starts in the song).")
 
 
 def cmd_transcribe(args) -> None:
@@ -2629,6 +2641,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
         A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+    add("lyrics-lrc", cmd_lyrics_lrc, "a draft .lrc lyrics file for a song (timed lines) from the local speech-to-text tool",
+        A("song"), A("--out", required=True), A("--engine"), A("--model"),
+        A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
+        A("--max-words", type=int, default=7))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))
@@ -3035,7 +3051,9 @@ def main(argv: list[str] | None = None) -> None:
           help="what you're doing in the photo: picks creatures that do the same (tongue: Lickitung)"),
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
-        A("--camera", type=float, default=1.0), A("--mask"))
+        A("--camera", type=float, default=1.0), A("--mask"),
+        A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
+                                         "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
