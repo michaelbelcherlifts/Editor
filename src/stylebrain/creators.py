@@ -21,6 +21,10 @@ from .style import pacing, save
 # Below this many clips a profile is still written but marked as thin.
 MIN_CLIPS = 8
 
+# Pooled styles: one profile from several creators' clips. "gym" is the shared look of the
+# lifting creators (docs/techniques/colour.md): muted colour, deep blacks, slightly warm.
+GROUPS = {"gym": ("alex", "cbum", "luka", "mekluvin", "vince", "tren")}
+
 
 def load_records(folder: str | Path) -> list[dict]:
     """Every record file in a study folder (`records/*.json` or the folder itself)."""
@@ -157,6 +161,16 @@ def build(folder: str | Path, base: str | Path = ".", names: dict[str, str] | No
         n = p["study"]["clips"]
         save(slug, p, about=f"{label}: medians over {n} measured {p['study']['format']} clips", base=base)
         done.append((slug, n))
+    for name, members in GROUPS.items():
+        recs = [r for m in members for r in groups.get(m, [])]
+        if not recs or name in groups:
+            continue
+        p = profile(recs, name)
+        n = p["study"]["clips"]
+        have = [m for m in members if m in groups]
+        save(name, p, about=f"{name}: medians over {n} {p['study']['format']} clips pooled from {', '.join(have)}",
+             base=base)
+        done.append((name, n))
     return done
 
 

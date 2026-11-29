@@ -1,0 +1,120 @@
+{
+  "name": "gym",
+  "about": "gym: medians over 124 short clips pooled from alex, cbum, luka, mekluvin, vince, tren",
+  "source": "data/creator-study",
+  "frame": {
+    "shape": "vertical",
+    "width": 360,
+    "height": 640,
+    "fps": 30,
+    "seconds": 39.0
+  },
+  "cuts": [],
+  "pacing": {
+    "shots": 6,
+    "cuts_per_minute": 10.0,
+    "median_shot": 3.33,
+    "mean_shot": 4.8,
+    "short_shot": 1.79,
+    "long_shot": 8.055,
+    "longest_shot": 11.915,
+    "cuts_per_minute_by_quarter": [
+      10.55,
+      10.1,
+      8.15,
+      5.35
+    ],
+    "hook": {
+      "seconds": 15.0,
+      "cuts": 3,
+      "median_shot": 3.49,
+      "first_cut": 3.29
+    }
+  },
+  "colour": {
+    "brightness": 0.353,
+    "contrast": 0.739,
+    "saturation": 0.234,
+    "warmth": 0.048,
+    "green_magenta": -0.005,
+    "black_point": 0.009,
+    "white_point": 0.917,
+    "shadow_rgb": [
+      33,
+      29,
+      29
+    ],
+    "highlight_rgb": [
+      219,
+      209,
+      198
+    ]
+  },
+  "audio": null,
+  "study": {
+    "clips": 124,
+    "format": "short",
+    "thin": false,
+    "subscribers": 1340000.0,
+    "views_median": 44816.0,
+    "views_range": [
+      348,
+      9076654
+    ],
+    "cuts_per_minute_iqr": [
+      4.125,
+      17.9
+    ],
+    "cuts_in_first_3s": 0.0,
+    "text_share": 0.692,
+    "text_changes_per_10s": 11.65,
+    "captions_share": 0.48,
+    "text_on_frame_1_share": 0.7,
+    "text_position": 0.456,
+    "zoom_events_per_minute": 0.0,
+    "letterbox_share": 0.0,
+    "talking_share": 0.82,
+    "hook_types": {
+      "question": 0.27,
+      "number": 0.35,
+      "you": 0.42,
+      "me": 0.48,
+      "money": 0.07,
+      "warning": 0.06
+    },
+    "top": [
+      {
+        "id": "o-QimLtgN_M",
+        "title": "This Made Me Quit The Gym \ud83d\ude2d",
+        "views": 9076654
+      },
+      {
+        "id": "8IctMS6njg0",
+        "title": "Natty days",
+        "views": 6577394
+      },
+      {
+        "id": "B_UIeWKgmsk",
+        "title": "Testing if Gymbros Lie",
+        "views": 3927422
+      }
+    ],
+    "bottom": [
+      {
+        "id": "roS8-7AYxyE",
+        "title": "360 Degrees Coaching To Improve Your Personal Training",
+        "views": 538
+      },
+      {
+        "id": "R0YAnFnxrmY",
+        "title": "4 Factors When Programming For Longevity",
+        "views": 455
+      },
+      {
+        "id": "n9duFx5oZUQ",
+        "title": "Gym Marketing Language To Improve Results",
+        "views": 348
+      }
+    ]
+  }
+}
