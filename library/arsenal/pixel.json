@@ -3226,5 +3226,91 @@
     ],
     "style": "pixel",
     "about": "The same card for gear, a supplement or a gym. Gear reels and \"what's in my bag\"."
+  },
+  {
+    "id": "px-shop",
+    "kind": "graphic",
+    "name": "Shop list with money ticking down",
+    "template": "pixel_shop",
+    "params": {
+      "title": "MEET PREP",
+      "money": 500,
+      "items": [
+        [
+          "BELT",
+          120
+        ],
+        [
+          "SLEEVES",
+          90
+        ],
+        [
+          "SINGLET",
+          70
+        ],
+        [
+          "MEET FEE",
+          150
+        ]
+      ]
+    },
+    "beats": [
+      "value",
+      "joke",
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 1.6
+      },
+      {
+        "tag": "blip",
+        "at": 2.05
+      },
+      {
+        "tag": "blip",
+        "at": 2.5
+      },
+      {
+        "tag": "blip",
+        "at": 2.95
+      }
+    ],
+    "style": "pixel",
+    "about": "A shop list where each item gets bought and the money ticks down, going red when it's nearly gone. What powerlifting costs, a week of food, gear. Set his real prices."
+  },
+  {
+    "id": "px-transform",
+    "kind": "transition",
+    "name": "Transformation reveal",
+    "template": "pixel_transform",
+    "params": {
+      "before": "DAY 1",
+      "after": "DAY 365",
+      "burst_at": 2.4,
+      "duration": 4.0
+    },
+    "cut_at": 0.6,
+    "beats": [
+      "payoff",
+      "turn"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "riser",
+        "at": 0.4
+      },
+      {
+        "tag": "chime",
+        "at": 2.4
+      }
+    ],
+    "style": "pixel",
+    "about": "Before and after labels swap faster and faster with the frame flashing, then a white burst on the cut to the after shot and sparkles. Physique or strength transformations; place with --hit on the cut."
   }
 ]

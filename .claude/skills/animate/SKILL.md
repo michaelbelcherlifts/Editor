@@ -48,6 +48,9 @@ pick (`px-party`, `px-party-split`). Ready-made combos: `px-pair-area-change`, `
 `pixel_quiz` asks his question with lettered options and a countdown, and lights the answer on the reveal
 (`px-quiz`, `px-quiz-guess`: comment hooks and retention beats). `pixel_guide` is a numbered field-guide card
 for a food, supplement or piece of gear with stats and his note typing out (`px-guide-food`, `px-guide-gear`).
+`pixel_shop` lists items with prices and buys them in turn while the money ticks down (`px-shop`: what
+powerlifting costs, a food budget). `pixel_transform` swaps before and after labels faster and faster into a
+white burst on the cut (`px-transform`, place with `--hit` on the cut to the after shot).
 
 ## The arsenal first
 

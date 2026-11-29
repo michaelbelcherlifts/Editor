@@ -1396,3 +1396,93 @@ def pixel_guide(name: str = "OATS", number: int = 1, kind: str = "CARB", sprite:
             f"<div class='bd'><div class='wn'>{sprite_svg(sprite, max(3, round(size / 6)))}</div><div class='ss'>{rows}</div></div>"
             f"<div class='ln'>{chars}</div></div>")
     return _page(body, css, width, height), float(max(duration, 0.9 + 0.035 * n + 0.8))
+
+
+def pixel_shop(items: list | None = None, money: float = 500, currency: str = "$", buy_at: float | None = None,
+               title: str = "PRO SHOP", palette: str = "fire", size: int = 50, y: float | None = None,
+               duration: float = 4.0, width: int = 1080, height: int = 1920):
+    """A shop list: a money box at the top, items with prices sliding in, and from buy_at the cursor
+    buys each item in turn, the money ticking down in steps. "What powerlifting costs", a meal-prep
+    budget, gear. items [[name, price], ...]; money is what he starts with."""
+    items = items if items is not None else [["BELT", 120], ["SLEEVES", 90], ["SINGLET", 70], ["MEET FEE", 150]]
+    if not 1 <= len(items) <= 6 or any(len(i) != 2 for i in items):
+        raise EditError("a shop has 1 to 6 [name, price] items")
+    try:
+        prices = [float(i[1]) for i in items]
+    except (TypeError, ValueError):
+        raise EditError("each price is a number") from None
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    cy = y if y is not None else (0.42 if height > width else 0.5)
+    buy_at = buy_at if buy_at is not None else 0.6 + 0.15 * len(items) + 0.4
+    rows = "".join(f"<div class='it' data-i='{k}'><span class='cu'>&#9654;</span><span class='nm'>{escape(str(n).upper())}</span>"
+                   f"<span class='pr'>{escape(currency)}{float(c):,.0f}</span></div>" for k, (n, c) in enumerate(items))
+    css = (_faces() + _box_css(".mb", p, u) + _box_css(".ls", p, u) +
+           f".sh{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px}}"
+           f".mb{{display:flex;justify-content:space-between;padding:{1.2 * u:.0f}px {2.4 * u:.0f}px;margin-bottom:{3 * u:.0f}px}}"
+           f".mb b{{font-family:{PRESS};font-size:{size * 0.55:.0f}px;align-self:center}}"
+           f".ls{{padding:{1.6 * u:.0f}px {2.4 * u:.0f}px}}"
+           f".it{{display:flex;align-items:center;line-height:1.5;opacity:0;animation:si .2s steps(4) forwards}}"
+           + "".join(f".it[data-i='{k}']{{animation-delay:{0.6 + 0.15 * k:.2f}s}}" for k in range(len(items))) +
+           "@keyframes si{from{opacity:1;transform:translateX(-30%)}to{opacity:1;transform:none}}"
+           f".cu{{width:1.2em;font-size:.7em;color:{p['accent']};visibility:hidden}}.nm{{flex:1}}"
+           f".it.sold .nm,.it.sold .pr{{text-decoration:line-through;color:{p['shadow']}}}"
+           f".it.on .cu{{visibility:visible}}#mo.low{{color:{HP_COLOURS[2]}}}")
+    js = (f"const P={json.dumps(prices)},M={float(money)},B={buy_at},G=0.45,C={json.dumps(currency)};"
+          "const its=document.querySelectorAll('.it'),mo=document.getElementById('mo');"
+          "window.seek=t=>{let spent=0;its.forEach((e,i)=>{const at=B+i*G;const sold=t>=at+0.2;"
+          "e.classList.toggle('on',t>=at&&!sold);e.classList.toggle('sold',sold);"
+          "if(t>=at){const k=Math.min((t-at)/0.3,1);spent+=P[i]*Math.floor(k*5)/5;}});"
+          "const left=M-spent;mo.textContent=C+Math.round(left).toLocaleString('en-US');mo.classList.toggle('low',left<0.2*M);};"
+          "window.seek(0);")
+    body = (f"<div class='sh'><div class='mb'><b>{escape(title.upper())}</b><span id='mo'></span></div>"
+            f"<div class='ls'>{rows}</div></div>")
+    end = buy_at + len(items) * 0.45 + 0.8
+    return _page(body, css, width, height, js), float(max(duration, end))
+
+
+def pixel_transform(before: str = "DAY 1", after: str = "DAY 365", at: float = 0.4, swaps: int = 8,
+                    burst_at: float = 2.4, palette: str = "fire", size: int = 110, y: float = 0.22,
+                    duration: float = 4.0, width: int = 1080, height: int = 1920):
+    """The transformation reveal: two labels swap back and forth, faster and faster, with the frame
+    flashing, then a white burst and the new label holds with sparkles. Put it over a before shot
+    cutting to the after shot on burst_at (the cut goes there; cut_at in the arsenal)."""
+    if not before.strip() or not after.strip():
+        raise EditError("transform needs a before and an after label")
+    if not 2 <= swaps <= 20 or not at < burst_at < duration:
+        raise EditError("swaps is 2 to 20, and at < burst_at < duration")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    # swap times speed up towards the burst: gaps shrink geometrically
+    gaps = [0.6 ** i for i in range(swaps)]
+    scale = (burst_at - at) / sum(gaps)
+    times, t = [], at
+    for g in gaps:
+        t += g * scale
+        times.append(round(t, 3))
+    u = max(3.0, size / 14)
+    stars = "".join(f"<i style='left:{50 + 34 * math.cos(a):.1f}%;top:{50 + 60 * math.sin(a):.1f}%'></i>"
+                    for a in [2 * math.pi * k / 8 for k in range(8)])
+    css = (_faces() +
+           f".lb{{position:absolute;left:50%;top:{y * 100:.1f}%;transform:translate(-50%,-50%);font-family:{PRESS};"
+           f"font-size:{size * 0.6:.0f}px;color:#f8f8f8;white-space:nowrap;"
+           f"text-shadow:{u:.0f}px {u:.0f}px 0 {p['dark']},-{u * 0.5:.0f}px 0 0 {p['dark']},0 -{u * 0.5:.0f}px 0 {p['dark']}}}"
+           f"#af{{color:{p['frame2']}}}"
+           "#fl{position:absolute;inset:0;background:#fff;opacity:0}"
+           f".st{{position:absolute;left:50%;top:{y * 100:.1f}%;width:{size * 4:.0f}px;height:{size * 1.6:.0f}px;transform:translate(-50%,-50%)}}"
+           f".st i{{position:absolute;width:{size * 0.22:.0f}px;height:{size * 0.22:.0f}px;margin:-{size * 0.11:.0f}px;"
+           "background:linear-gradient(#f8f0a0,#f8f0a0) center/34% 100% no-repeat,linear-gradient(#f8f0a0,#f8f0a0) center/100% 34% no-repeat;"
+           "visibility:hidden}")
+    js = (f"const T={json.dumps(times)},A={at},X={burst_at};const b=document.getElementById('bf'),a=document.getElementById('af'),"
+          "f=document.getElementById('fl'),ss=document.querySelectorAll('.st i');"
+          "window.seek=t=>{let n=0;for(const s of T)if(t>=s)n++;const done=t>=X;"
+          "const show=t>=A;b.style.visibility=show&&!done&&n%2===0?'visible':'hidden';"
+          "a.style.visibility=show&&(done||n%2===1)?'visible':'hidden';"
+          "let fo=0;if(done&&t<X+0.5)fo=1-Math.floor((t-X)/0.5*4)/4;else if(show&&!done){const near=T.some(s=>t>=s&&t<s+0.04);fo=near?0.5:0;}"
+          "f.style.opacity=fo;ss.forEach((s,i)=>s.style.visibility=(done&&t>X+0.2&&Math.floor(t*6+i)%3!==0)?'visible':'hidden');};"
+          "window.seek(0);")
+    body = (f"<div id='fl'></div><div class='lb' id='bf'>{escape(before.upper())}</div>"
+            f"<div class='lb' id='af'>{escape(after.upper())}</div><div class='st'>{stars}</div>")
+    return _page(body, css, width, height, js), float(duration)
