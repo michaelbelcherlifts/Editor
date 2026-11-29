@@ -873,3 +873,28 @@ def test_round42_any_look_plan_tint_and_general_entries():
     assert {"tall", "serif", "condensed", "mono", "clean"} <= fams
     rows = {r["beat"]: r for r in arsenal.gaps("general")}
     assert rows["cta"]["total"] >= 5 and rows["lift"]["total"] >= 10 and rows["value"]["graphic"] >= 1
+
+
+def test_round43_named_looks():
+    assert {"pixel", "cinematic", "clean-teaching", "neon-night", "editorial"} <= set(arsenal.LOOKS)
+    for name in arsenal.LOOKS:
+        found = arsenal.search(look=name)
+        assert len(found) >= 10, name
+        assert all(name in arsenal.entry_looks(e) for e in found)
+    assert all(e.get("style") == "pixel" for e in arsenal.search(look="pixel"))
+    assert not any(e.get("style") == "pixel" for e in arsenal.search(look="cinematic"))
+    with pytest.raises(EditError):
+        arsenal.search(look="vaporwave")
+    beats = [{"label": "hook", "start": 0}, {"label": "stakes", "start": 3}, {"label": "payoff", "start": 9},
+             {"label": "cta", "start": 13}]
+    rows = arsenal.plan(beats, 16, look="cinematic")
+    ids = [o["id"] for r in rows for o in r["options"]] + [r["transition"]["id"] for r in rows if r.get("transition")]
+    assert ids and all("cinematic" in arsenal.entry_looks(arsenal.get(i)) for i in ids)
+    for i in ("tr-cine-dip", "tr-cine-leak", "tr-teach-swipe", "tr-neon-glitch", "tx-cine-loop", "tx-neon-follow",
+              "tx-ed-stakes", "tx-ed-cta-box", "cap-value-boxed", "gx-teach-label", "gx-ed-checklist"):
+        e = arsenal.get(i)
+        assert e.get("looks") and (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    assert "cinematic" in arsenal.looks_text()
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 9 and rows["stakes"]["transition"] >= 2

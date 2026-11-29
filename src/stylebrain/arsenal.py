@@ -26,6 +26,41 @@ KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing")
 HOUSE_STYLE = "pixel"   # Michael's house look since 2026-11-28: the retro handheld RPG pixel style
 NEEDED = ("id", "kind", "name", "beats", "energy", "about")
 
+# Named looks (Michael, 29 Nov: each video gets its own palette, fonts and effects, so no two look
+# alike). A video picks one look and takes its entries; an entry names its looks in "looks", and
+# every pixel-style entry belongs to "pixel". Accents are suggestions: arsenal-tint gives the
+# video's own colour.
+LOOKS = {
+    "pixel": {"about": "retro handheld RPG: pixel fonts, typing boxes, stepped pop-ups, battle transitions",
+              "fonts": ["pixel", "press"], "accents": ["#3870b8", "#38a050", "#5848a0", "#e83828"]},
+    "cinematic": {"about": "film-title calm: serif or tall type in warm off-white, slow fades, dips and light leaks",
+                  "fonts": ["serif", "tall"], "accents": ["#f2e8d5", "#d9b26f", "#8fa9b8"]},
+    "clean-teaching": {"about": "how-to clarity: Inter or Montserrat, soft sage or blue accents, checklists and boxed cues",
+                       "fonts": ["clean", "heavy", "mono"], "accents": ["#9bd17a", "#7fb3ff", "#f4f4f4"]},
+    "neon-night": {"about": "night gym energy: Anton with neon glow in cyan or magenta, glitch cuts",
+                   "fonts": ["condensed", "tall"], "accents": ["#36c5d8", "#ff4fd8", "#b4ff5a"]},
+    "editorial": {"about": "magazine minimal: spaced Bebas titles, black and white with one accent, hard cuts",
+                  "fonts": ["tall", "condensed", "mono"], "accents": ["#ffffff", "#ff4d4d", "#ffd400"]},
+}
+
+
+def entry_looks(e: dict) -> list[str]:
+    """The named looks an entry belongs to: its "looks", plus "pixel" for every pixel-style entry."""
+    looks = list(e.get("looks", []))
+    if e.get("style") == HOUSE_STYLE and "pixel" not in looks:
+        looks.append("pixel")
+    return looks
+
+
+def looks_text(root: Path = ROOT) -> str:
+    entries = load(root)
+    lines = []
+    for name, look in LOOKS.items():
+        n = sum(1 for e in entries if name in entry_looks(e))
+        lines.append(f"{name:<15} {n:>4} entries  fonts {', '.join(look['fonts'])}  accents "
+                     f"{' '.join(look['accents'])}\n{'':<15} {look['about']}")
+    return "\n".join(lines)
+
 
 def load(root: Path = ROOT) -> list[dict]:
     entries, seen = [], set()
@@ -50,12 +85,14 @@ def get(entry_id: str, root: Path = ROOT) -> dict:
 
 def search(kind: str | None = None, beat: str | None = None, energy: str | None = None,
            creator: str | None = None, find: str | None = None, style: str | None = None,
-           parody: bool = False, root: Path = ROOT) -> list[dict]:
+           parody: bool = False, root: Path = ROOT, look: str | None = None) -> list[dict]:
     """Filter the arsenal. energy is one number or a range such as 3-5. style "pixel" is the
     house look; "any" or None gives everything. House-style entries come first.
     Parody entries (game-script catchphrases) are left out unless parody=True: Michael wants
     the games' look, not their lines, so those are opt-in and used rarely."""
     lo, hi = 1, 5
+    if look and look not in LOOKS:
+        raise EditError(f"look is one of {', '.join(LOOKS)}")
     if energy:
         try:
             parts = [int(p) for p in str(energy).split("-")]
@@ -77,6 +114,8 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
         if e.get("parody") and not parody:
             continue
         if style and style != "any" and (e.get("style") or "general") != style:
+            continue
+        if look and look not in entry_looks(e):
             continue
         out.append(e)
     return out
@@ -200,7 +239,7 @@ BEAT_PICKS = {
 
 
 def plan(beats: list[dict], duration: float | None = None, style: str = "any", per: int = 3,
-         transition_gap: float = 8.0, root: Path = ROOT) -> list[dict]:
+         transition_gap: float = 8.0, root: Path = ROOT, look: str | None = None) -> list[dict]:
     """Options from the arsenal for each story beat of an edit: beats are [{"label", "start"}] as
     `stylebrain beats` takes them (each runs to the next one's start). For each beat, up to `per`
     entries that serve it (an entry named for the beat, such as a hook box on the hook, leads; with
@@ -223,7 +262,7 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "any", p
         wanted, energy = BEAT_PICKS[b["label"]]
         options = []
         for want in wanted:
-            for e in search(beat=want, energy=energy, style=style, root=root):
+            for e in search(beat=want, energy=energy, style=style, root=root, look=look):
                 if e["id"] in used or e["kind"] == "transition" or any(o["id"] == e["id"] for o in options):
                     continue
                 options.append(e)
@@ -234,7 +273,7 @@ def plan(beats: list[dict], duration: float | None = None, style: str = "any", p
                "options": [{"id": o["id"], "kind": o["kind"], "name": o["name"],
                             "place": _place_step(o, start, stop)} for o in options]}
         if i > 0 and b["label"] != ordered[i - 1]["label"] and start - last_tr >= transition_gap:
-            tr = [e for e in search(kind="transition", style=style, root=root) if e["id"] not in used]
+            tr = [e for e in search(kind="transition", style=style, root=root, look=look) if e["id"] not in used]
             if tr:
                 used.add(tr[0]["id"])
                 last_tr = start

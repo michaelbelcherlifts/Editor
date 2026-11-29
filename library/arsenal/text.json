@@ -115,7 +115,11 @@
     "at": 0.1
    }
   ],
-  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos."
+  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
  },
  {
   "id": "decode-hud",
@@ -144,7 +148,12 @@
     "at": 0.1
    }
   ],
-  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel."
+  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel.",
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "mask-rise-title",
@@ -166,7 +175,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title."
+  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "blur-in-cinematic",
@@ -189,7 +201,11 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke."
+  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ]
  },
  {
   "id": "stamp-verdict",
@@ -241,7 +257,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card."
+  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "underline-key",
@@ -310,7 +329,11 @@
     "at": 0.1
    }
   ],
-  "about": "A neon sign stuttering on. Gym-at-night mood."
+  "about": "A neon sign stuttering on. Gym-at-night mood.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "glitch-in",
@@ -513,7 +536,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Letters grow in quickly one after another."
+  "about": "Letters grow in quickly one after another.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "drop-bounce",
@@ -566,7 +592,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "A boxed line slides in low on the frame. A quick credential."
+  "about": "A boxed line slides in low on the frame. A quick credential.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "flip-reveal",
@@ -660,7 +689,10 @@
     "at": -0.6
    }
   ],
-  "about": "Letters start spread wide and pull together. Cinematic."
+  "about": "Letters start spread wide and pull together. Cinematic.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "wipe-reveal",
@@ -728,7 +760,10 @@
   "energy": 1,
   "creators": [],
   "sfx": [],
-  "about": "Plain sentence-case words fading up. Lets the moment breathe."
+  "about": "Plain sentence-case words fading up. Lets the moment breathe.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "meme-tilt",
@@ -789,7 +824,10 @@
    "vince"
   ],
   "sfx": [],
-  "about": "Looks like the app's own text tool: white, thin black outline, upper third."
+  "about": "Looks like the app's own text tool: white, thin black outline, upper third.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cta-follow",
@@ -1005,7 +1043,11 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "The save ask in Bebas Neue, rising softly with a sage accent on SAVE. A calm look for teaching reels; set accent to the video's colour."
+  "about": "The save ask in Bebas Neue, rising softly with a sage accent on SAVE. A calm look for teaching reels; set accent to the video's colour.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
  },
  {
   "id": "tx-stakes-serif",
@@ -1030,7 +1072,10 @@
   "energy": 3,
   "creators": [],
   "sfx": [],
-  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones."
+  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones.",
+  "looks": [
+   "cinematic"
+  ]
  },
  {
   "id": "tx-pr-neon",
@@ -1059,7 +1104,10 @@
     "at": 0.1
    }
   ],
-  "about": "NEW PR slams in Anton with a cyan neon glow. Fits night or neon-graded videos; match accent to the room's light."
+  "about": "NEW PR slams in Anton with a cyan neon glow. Fits night or neon-graded videos; match accent to the room's light.",
+  "looks": [
+   "neon-night"
+  ]
  },
  {
   "id": "tx-value-mono",
@@ -1086,6 +1134,121 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "A numbered teaching cue typed in a monospace box, like a coach's notes. For clean how-to reels."
+  "about": "A numbered teaching cue typed in a monospace box, like a coach's notes. For clean how-to reels.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
+ },
+ {
+  "id": "tx-cine-loop",
+  "kind": "text",
+  "name": "To be continued, in serif",
+  "template": "text_fx",
+  "params": {
+   "text": "To be continued.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "loop",
+   "cta"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A quiet film-style end line for a series episode, fading in on the last shot. The next part is the call to action."
+ },
+ {
+  "id": "tx-neon-follow",
+  "kind": "text",
+  "name": "Follow for part 2, magenta neon",
+  "template": "text_fx",
+  "params": {
+   "text": "FOLLOW FOR PART 2",
+   "entry": "flicker",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 96,
+   "accent": "#ff4fd8",
+   "y": 0.3
+  },
+  "beats": [
+   "cta",
+   "loop"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The follow ask flickers on like a neon sign in magenta. Night and neon edits; series reels only."
+ },
+ {
+  "id": "tx-ed-stakes",
+  "kind": "text",
+  "name": "Spaced title for the stakes",
+  "template": "spaced_title",
+  "params": {
+   "text": "LAST ATTEMPT",
+   "size": 140,
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "title"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "cinematic"
+  ],
+  "about": "Two words in wide-spaced Bebas over the walk-up, magazine style. Only when it is truly the last attempt."
+ },
+ {
+  "id": "tx-ed-cta-box",
+  "kind": "text",
+  "name": "Comment keyword, black on white",
+  "template": "text_fx",
+  "params": {
+   "text": "COMMENT PLAN",
+   "entry": "snap",
+   "exit": "fade",
+   "look": "box",
+   "family": "heavy",
+   "size": 96,
+   "color": "#111111",
+   "box": "#ffffff",
+   "accent": "#ff4d4d",
+   "accent_words": [
+    "plan"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "The comment keyword snapped in as a white label with the keyword in one accent. Only when he really sends something for it."
  }
 ]

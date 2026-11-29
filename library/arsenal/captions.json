@@ -560,7 +560,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each line sits on a dark rounded box. Readable over busy footage."
+  "about": "Each line sits on a dark rounded box. Readable over busy footage.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cap-minimal",
@@ -632,7 +635,10 @@
   "energy": 1,
   "creators": [],
   "sfx": [],
-  "about": "Small sentence-case captions, no outline. Lets the footage carry it."
+  "about": "Small sentence-case captions, no outline. Lets the footage carry it.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cap-pill",
@@ -1008,7 +1014,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "His follow ask in clean Inter captions with a soft blue underline under the active word. Low-key, for videos that aren't loud."
+  "about": "His follow ask in clean Inter captions with a soft blue underline under the active word. Low-key, for videos that aren't loud.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cap-lift-tall",
@@ -1032,6 +1041,38 @@
   "energy": 4,
   "creators": [],
   "sfx": [],
-  "about": "What he says right before or between reps, one big Bebas word at a time with a coral key word. Real speech only."
+  "about": "What he says right before or between reps, one big Bebas word at a time with a coral key word. Real speech only.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
+ },
+ {
+  "id": "cap-value-boxed",
+  "kind": "caption",
+  "name": "Teaching line on a dark band",
+  "template": "caption_style",
+  "params": {
+   "text": "Brace first then breathe into your belt",
+   "style": "boxed_line",
+   "family": "clean",
+   "accent": "#9bd17a",
+   "accent_words": [
+    "brace",
+    "belt"
+   ],
+   "size": 80
+  },
+  "beats": [
+   "value",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "His teaching line on a dark band, key words in sage. Calm and readable for how-to reels."
  }
 ]
