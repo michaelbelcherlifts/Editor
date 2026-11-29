@@ -1,0 +1,16 @@
+{
+  "about": "Michael's grades of creature photo samples, for learning what he likes. One entry per graded sample or set. See docs/creature-photos-playbook.md.",
+  "grades": [
+    {"date": "2026-11-28", "round": 1, "slides": "all", "grade": "F", "words": "low-key none of these; some of these overlap with me and cut through my body; repose them or move them so it makes sense with the location"},
+    {"date": "2026-11-28", "round": 2, "slides": "all", "grade": "D", "words": "behind-not-through much, much better but none work; study composition, colour, background, couples and pet photos"},
+    {"date": "2026-11-28", "round": 3, "slides": "lapras", "grade": "C-", "words": "closest would be just the Lapras; consider the camera position and what kind of creature it is (Pikachu shouldn't fly, Articuno shouldn't stand); blue glow bleeding onto me"},
+    {"date": "2026-11-28", "round": 4, "slides": "all", "grade": "D", "words": "none better; the biggest thing is it needs to complement the pose I'm doing; consider backgrounds; edit the whole photo (cyberpunk look, masking)"},
+    {"date": "2026-11-28", "round": 5, "slides": "machamp punching", "photo": "DdkGhvHEZPl_02", "creature": "machamp", "pose": "dream", "grade": "C", "words": "this is the right direction; I like the Machamp that's punching, a C rating"},
+    {"date": "2026-11-28", "round": 5, "slides": "gengar with tongue-out photo", "photo": "DdWWBgKjHyf_01", "creature": "gengar", "grade": "D", "words": "I would edit a lickitung to complement the photo, that's some synergy; instead of just the Gengar who's just kind of hanging out"},
+    {"date": "2026-11-28", "round": 5, "slides": "lucarios", "creature": "lucario", "grade": "D", "words": "just kind of there; not standing on the ground, just kind of floating; let them have positional awareness"},
+    {"date": "2026-11-29", "round": 6, "slides": "all", "grade": "C", "words": "why do these look so low res, like the licky tongue, looks like it was just stretched; pixel quality should match; slightly better, still worry about positioning relative to me"},
+    {"date": "2026-11-29", "round": 7, "slides": "lickitung", "photo": "DdWWBgKjHyf_01", "creature": "lickitung", "pose": "dream", "grade": "A", "words": "the likitung is good; carousel with these"},
+    {"date": "2026-11-29", "round": 7, "slides": "2D machamps", "photo": "DdkGhvHEZPl_02, DdWWBgKjHyf_05", "creature": "machamp", "pose": "dream/art", "grade": "A", "words": "the 2d machamps are good; carousel with these"},
+    {"date": "2026-11-29", "round": 7, "slides": "3D machamp", "photo": "DdWWBgKjHyf_05", "creature": "machamp", "pose": "home", "grade": "F", "words": "I dont like the 3d sprites"}
+  ]
+}

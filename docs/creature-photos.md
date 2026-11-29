@@ -24,8 +24,8 @@ person, checked on 11 of his own posing photos from his Instagram carousels.
 7. **Poses.** Each creature has several official poses (artwork, 3D render, the game sprites of each era,
    and the sprite seen from behind). `summon` tries the artwork and the render and keeps the one that fits the
    space; `--pose back` puts it beside him looking the same way when he is shown from behind.
-8. **One pixel grid.** Every creature is pixelated to the same pixel size on screen (photo width / 120),
-   whatever its size, so a carousel reads as one set.
+8. **One pixel grid.** Every creature is pixelated to the same pixel size on screen, whatever its size, so a
+   carousel reads as one set (now 200 pixels across the short side: rule 28).
 9. **Light to scale.** A small creature lights less of the room and less of his edge than a big one.
 
 ## How to use it

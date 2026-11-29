@@ -778,5 +778,34 @@
    "neon-night"
   ],
   "about": "The real-way Control Center edit (lenscrafteronwheels, burner report 29 Nov): a screen recording of the real swipe-down over black, laid over the footage with its black keyed out (screen blend: the panel glows through; key: solid). His own phone, his own song and album art, no drawn copy. The drawn version is the control_center template; use this when he has filmed his screen. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-hud-tracker",
+  "kind": "cut",
+  "name": "HUD tracker on the lift",
+  "how": [
+   "stylebrain hud CLIP --out OUT --points head,left_hand,right_hand --inset right_hand --beats {beats} --panel 0.06,0.56"
+  ],
+  "beats": [
+   "lift",
+   "stakes",
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [
+   "damnn_.danny"
+  ],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "field-report",
+   "cinematic"
+  ],
+  "about": "The HUD tracker edit (damnn_.danny, 'This took forever..', burner report 29 Nov): green corner-bracket boxes pinned to body points with readouts, dotted lines between them, a grey zoom panel on the grip, and the picture glitching on the beat. For a lift: hands and head, panel on the grip ('this edit took longer than my meet prep'). Points come from body tracking, so hands hidden behind his head or a crowded frame track badly; check the preview. It changes his edit, so offer it."
  }
 ]
