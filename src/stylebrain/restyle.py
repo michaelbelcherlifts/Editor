@@ -82,7 +82,7 @@ def _key(text: str) -> str:
     return re.sub(r"\W", "", str(text).lower())
 
 
-def plate_rect(boxes: list[dict], band: dict | None, min_w: float = 0.44, min_h: float = 0.06,
+def plate_rect(boxes: list[dict], band: dict | None, min_w: float = 0.56, min_h: float = 0.06,
                pad: tuple[float, float] = (0.03, 0.014)) -> list[float] | None:
     """The plate: every measured caption box inside it with a margin, centred where they sit, at least wide and
     tall enough to carry new captions. None when there are no old captions."""
@@ -277,8 +277,11 @@ def looks(m: dict, n: int, records: list[dict] | None = None) -> list[str]:
 
 
 def caption_size(words: list[dict], family: str, rect: list[float], per: int, width: int = 1080,
-                 height: int = 1920) -> int:
-    """The biggest caption size whose longest group of `per` words fits the plate."""
+                 height: int = 1920, style: str = "") -> int:
+    """The biggest caption size whose longest group of `per` words fits the plate. The `minimal` style draws
+    at 62% of the size it is given, so it is given more."""
+    if style == "minimal":
+        return int(caption_size(words, family, rect, per, width, height) / 0.62)
     from .textfx import _CHAR_W
     cw = _CHAR_W.get(family, 0.66)
     groups = [" ".join(_clean(w["word"]) for w in words[i:i + per]) for i in range(0, len(words), per)]
@@ -328,7 +331,7 @@ def plan(m: dict, words: list[dict], boxes: list[dict], title: str, song_files: 
             LOOKS[name]["accents"][1]
         per = 1 if cap["style"] == "single" else 2
         r = rect or [0.2, 0.70, 0.8, 0.76]
-        size = caption_size(words, cap["family"], r, per)
+        size = caption_size(words, cap["family"], r, per, style=cap["style"])
         trs = TRANSITIONS.get(name, ["tr-flash"])
         song = None
         if not pending and song_files:

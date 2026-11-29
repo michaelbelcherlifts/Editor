@@ -22,7 +22,7 @@ def test_the_plate_holds_every_old_caption_and_stays_out_of_the_apps():
     boxes = [{"box": [0.45, 0.70, 0.55, 0.73]}, {"box": [0.38, 0.705, 0.66, 0.735]}]
     r = rs.plate_rect(boxes, None)
     assert r[0] <= 0.35 and r[2] >= 0.69 and r[1] <= 0.69 and r[3] >= 0.745 and r[3] <= 0.80
-    assert r[2] - r[0] >= 0.44
+    assert r[2] - r[0] >= 0.56
 
 
 def test_spans_join_short_pauses_and_zoomed_shots_need_no_plate():
@@ -75,3 +75,9 @@ def test_with_records_the_looks_follow_look_next():
             enumerate(["pixel", "cinematic", "editorial"])]
     order = rs.looks(_map(), 5, recs)
     assert len(set(order)) == 5 and order[0] not in ("pixel", "cinematic", "editorial")
+
+
+def test_minimal_captions_are_given_more_size_so_they_read_as_big_as_the_rest():
+    ws = _words()
+    rect = [0.2, 0.7, 0.8, 0.76]
+    assert rs.caption_size(ws, "serif", rect, 2, style="minimal") > rs.caption_size(ws, "serif", rect, 2) * 1.5
