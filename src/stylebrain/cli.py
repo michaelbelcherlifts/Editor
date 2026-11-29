@@ -1300,6 +1300,22 @@ def cmd_follow_label(args) -> None:
           f"found him). Lay it over the clip from the same start; it holds where he was last seen when he leaves the frame.")
 
 
+def cmd_hud(args) -> None:
+    from . import bodypose, hud
+    from .follow import anchor_path
+    start = _secs(args.start) if args.start else 0.0
+    end = _secs(args.end) if args.end else None
+    track = bodypose.load(args.clip)
+    points = [p.strip() for p in args.points.split(",") if p.strip()]
+    paths = {p: anchor_path(track, p, args.smooth, start, end) for p in points}
+    beats = [_secs(b) for b in args.beats.split(",")] if args.beats else []
+    panel = tuple(float(v) for v in args.panel.split(","))
+    out = hud.bake(args.clip, args.out, paths, start, end, args.colour, args.inset or None, args.zoom, beats,
+                   panel=panel)
+    print(f"wrote {out}: HUD on {', '.join(points)} ({track.found():.0%} of frames found him); "
+          f"put it in with `broll` or `replace`")
+
+
 def cmd_transcribe(args) -> None:
     from .transcribe import transcribe
     speech = None
@@ -2797,6 +2813,13 @@ def main(argv: list[str] | None = None) -> None:
         A("song"), A("--out", required=True), A("--engine"), A("--model"),
         A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
         A("--max-words", type=int, default=7))
+    add("hud", cmd_hud, "a copy of a clip with a HUD tracker: green boxes on body points joined by dotted lines, a grey zoom panel on one, glitches on the beat",
+        A("clip"), A("--out", required=True), A("--start"), A("--end"),
+        A("--points", default="head,left_hand,right_hand", help="body points to box: head, chest, hips, left_hand, right_hand, feet"),
+        A("--inset", default="right_hand", help="the point the zoom panel shows ('' for none)"),
+        A("--zoom", type=float, default=2.5), A("--panel", default="0.6,0.12", help="the zoom panel's top-left corner x,y"),
+        A("--beats", help="clip times to glitch on, comma separated"),
+        A("--colour", default="#39ff14"), A("--smooth", type=float, default=0.3))
     add("follow-label", cmd_follow_label, "a label pinned to him that moves with him through a clip (body tracking), as a transparent video",
         A("clip"), A("--text", required=True), A("--sub", default=""), A("--out", required=True),
         A("--point", default="head", help="head, chest, hips, left_hand, right_hand or feet"),

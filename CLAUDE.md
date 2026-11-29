@@ -58,6 +58,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
 - `src/stylebrain/lyrics.py`: lyric captions in time with the song (`lyric_captions`; .lrc files, `lyrics-lrc` drafts timings from the song)
 - `src/stylebrain/follow.py`: a label that follows him around the frame (`follow_label`, `follow-label`: body tracking from `bodypose`, tag, bubble or pixel name plate)
+- `src/stylebrain/hud.py`: the HUD tracker (`hud`): green boxes on body points, dotted lines, a grey zoom panel and glitches on the beat, baked into a copy of the clip
 - `src/stylebrain/bilingual.py`: captions in two languages (`bilingual_captions`: his words word by word, a translation under them from lines or an .srt)
 - `src/stylebrain/maproute.py`: a route drawn across a map, stop by stop (`map_route`: drawn town or a map screenshot, atlas or night)
 - `src/stylebrain/series.py`: the day-counter series header (`series_header`: "day {n} of ... until ...", the day rolling up) and the odometer digit roll (`digit_roll`)
