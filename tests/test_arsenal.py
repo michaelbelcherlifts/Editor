@@ -898,3 +898,17 @@ def test_round43_named_looks():
     assert "cinematic" in arsenal.looks_text()
     rows = {r["beat"]: r for r in arsenal.gaps("general")}
     assert rows["cta"]["total"] >= 9 and rows["stakes"]["transition"] >= 2
+
+
+def test_round44_cinematic_and_neon_cover_every_beat():
+    new = ["tx-cine-hook", "tx-cine-lift", "tx-cine-joke", "tx-cine-value", "tx-cine-cta", "tx-neon-hook",
+           "tx-neon-joke", "tx-neon-value", "cap-cine-subtitle", "cap-neon-value", "cap-neon-cta"]
+    for i in new:
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    for look in ("cinematic", "neon-night"):
+        found = arsenal.search(look=look)
+        for beat, (serves, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(serves) & {b.lower() for b in e["beats"]} for e in found), (look, beat)
+    assert all(arsenal.get(i)["params"].get("family") in ("serif", None) or "cine" not in i or
+               arsenal.get(i)["template"] == "spaced_title" for i in new)
