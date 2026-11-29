@@ -26,6 +26,7 @@ says plainly when a number comes from a guide or a single video.
 | [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | rounds 12 and 14, references, the Netflix paper, and 72 cuts in 4 Shorts measured |
 | [text-animation.md](text-animation.md) | how long text entrances, staggers and exits last; the stable window (text whole and still); `text_fx` now always holds 5/6 s | round 13, Material Design, readability guides, Netflix minimum; not yet measured on Shorts |
 | [loops.md](loops.md) | whether a Short that runs back into itself does better; seam problems first, a matching last frame shows no link with reach | round 15, 232 Shorts from the creator study |
+| [hook-timing.md](hook-timing.md) | the first second: text on frame 1 (the clearest reach signal), an early cut, and why a short silence before the first word doesn't hurt | round 16, 232 Shorts from the creator study |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
 | [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
 
