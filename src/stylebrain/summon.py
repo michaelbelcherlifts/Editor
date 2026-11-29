@@ -52,10 +52,11 @@ DEX_STYLES = {"art": ("other/official-artwork/{n}.png", 99999), "home": ("other/
               "shiny": ("other/official-artwork/shiny/{n}.png", 99999),
               "dream": ("other/dream-world/{n}.svg", 649),      # a second set of drawn poses, often in action
               "bw-back": ("versions/generation-v/black-white/back/{n}.png", 649)}
-AUTO_POSES = ("art", "home")     # tried in turn when the pose is left to the editor
+AUTO_POSES = ("art", "dream")    # tried in turn when the pose is left to the editor; drawn 2D art only, never
+# the 3D `home` renders (Michael, 29 Nov: "I dont like the 3d sprites"); `--pose home` still asks for one
 # a small creature on the floor or a shoulder: the game's idle sprite stands square on its feet, where the
 # artwork often leaps or waves (Michael: a Pikachu "flying" on his arm made no sense)
-RESTING_POSES = ("front", "home")
+RESTING_POSES = ("front", "bw")
 CACHE = Path("library") / "creatures"
 SCENES = ("route", "night-city", "cave", "sunset")
 BACKGROUNDS = ("keep", "pixel") + SCENES

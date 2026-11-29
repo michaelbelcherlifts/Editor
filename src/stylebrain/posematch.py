@@ -28,39 +28,35 @@ KINDS = ("double-biceps", "flex-one", "back", "side", "arm-out", "relaxed")
 # His pose -> creatures in official poses that answer it: (dex name, pose, relation). Relations:
 # mirror (same pose, other side of him, mirrored), echo (same pose, same facing), face-him, point-to (on the side
 # he points to, facing that way), back (its back to the camera too). Poses checked by eye on the official art.
+# Drawn 2D poses only (art, dream, game sprites): Michael, 29 Nov: "I dont like the 3d sprites" (the home renders).
 PARTNERS = {
-    "double-biceps": [("machamp", "home", "mirror"), ("machamp", "art", "mirror"), ("machamp", "dream", "mirror"),
-                      ("buzzwole", "home", "mirror"),
+    "double-biceps": [("machamp", "art", "mirror"), ("machamp", "dream", "mirror"),
                       ("bewear", "art", "mirror"), ("conkeldurr", "art", "mirror")],
     "flex-one": [("machamp", "dream", "mirror"), ("primeape", "art", "mirror"), ("buzzwole", "art", "mirror"),
                  ("infernape", "art", "mirror"), ("hitmonchan", "dream", "face-him")],
     "back": [("machamp", "back", "back"), ("buzzwole", "back", "back"), ("lucario", "back", "back"),
              ("charizard", "back", "back"), ("gengar", "back", "back"), ("snorlax", "back", "back")],
-    "side": [("hitmonchan", "art", "echo"), ("hitmonchan", "home", "echo"), ("lucario", "home", "echo"),
-             ("gallade", "dream", "echo"), ("pangoro", "art", "echo")],
+    "side": [("hitmonchan", "art", "echo"), ("lucario", "art", "echo"), ("gallade", "dream", "echo"), ("pangoro", "art", "echo")],
     "arm-out": [("charizard", "dream", "point-to"), ("lucario", "dream", "point-to"), ("garchomp", "dream", "point-to"),
                 ("pikachu", "front", "point-to"), ("blaziken", "dream", "point-to"), ("infernape", "dream", "point-to")],
     "relaxed": [("gengar", "art", "face-him"), ("gengar", "dream", "face-him"), ("snorlax", "art", "face-him"),
-                ("pikachu", "front", "face-him"), ("machamp", "home", "mirror")],
+                ("pikachu", "front", "face-him")],
 }
 
 
 # What he's doing in the still -> creatures that do the same thing (Michael: tongue out wants Lickitung,
 # "that's some synergy there", not a creature "just kind of hanging out"). Poses checked by eye.
 THEMES = {
-    "tongue": [("lickitung", "art", "face-him"), ("lickitung", "dream", "echo"), ("lickitung", "home", "face-him"),
-               ("lickilicky", "art", "face-him")],
-    "flex": [("machamp", "art", "mirror"), ("machamp", "home", "mirror"), ("buzzwole", "home", "mirror"),
-             ("primeape", "dream", "mirror"), ("conkeldurr", "art", "mirror")],
-    "punch": [("machamp", "dream", "mirror"), ("hitmonchan", "art", "face-him"), ("hitmonchan", "home", "face-him"),
-              ("pangoro", "art", "mirror")],
+    "tongue": [("lickitung", "art", "face-him"), ("lickitung", "dream", "echo"), ("lickilicky", "art", "face-him")],
+    "flex": [("machamp", "dream", "mirror"), ("machamp", "art", "mirror"), ("primeape", "dream", "mirror"), ("conkeldurr", "art", "mirror")],
+    "punch": [("machamp", "dream", "mirror"), ("hitmonchan", "art", "face-him"), ("pangoro", "art", "mirror")],
     "kick": [("hitmonlee", "art", "mirror"), ("hitmonlee", "dream", "mirror"), ("blaziken", "dream", "mirror")],
-    "lift": [("gurdurr", "art", "echo"), ("gurdurr", "home", "echo"), ("conkeldurr", "art", "echo"),
+    "lift": [("gurdurr", "art", "echo"), ("conkeldurr", "art", "echo"),
              ("machamp", "art", "echo")],
     "eat": [("munchlax", "art", "face-him"), ("munchlax", "dream", "face-him"), ("snorlax", "art", "face-him")],
     "sleep": [("snorlax", "art", "echo"), ("snorlax", "dream", "echo")],
     "hype": [("annihilape", "art", "mirror"), ("primeape", "dream", "mirror"), ("primeape", "art", "mirror")],
-    "run": [("rapidash", "art", "echo"), ("rapidash", "home", "echo"), ("arcanine", "art", "echo")],
+    "run": [("rapidash", "art", "echo"), ("arcanine", "art", "echo")],
 }
 
 

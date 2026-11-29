@@ -61,3 +61,11 @@ def test_floor_line_says_whether_his_feet_are_in_the_picture():
 def test_themes_pick_creatures_that_do_the_same():
     assert {n for n, _, _ in pm.THEMES["tongue"]} <= {"lickitung", "lickilicky"}
     assert all(len(v) >= 1 for v in pm.THEMES.values())
+
+
+def test_partners_are_drawn_2d_art_only():
+    """Michael: 'I dont like the 3d sprites' (the home renders)."""
+    from stylebrain import summon as sm
+    tables = list(pm.PARTNERS.values()) + list(pm.THEMES.values())
+    assert all(ps != "home" for t in tables for _, ps, _ in t)
+    assert "home" not in sm.AUTO_POSES and "home" not in sm.RESTING_POSES

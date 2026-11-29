@@ -175,8 +175,9 @@ me doing a front double bi as well."
 29. **Crisp to the last step.** The composite stays lossless (PNG) until the grade, and every JPEG keeps full
     colour resolution (4:4:4, quality 95). Ordinary 4:2:0 JPEGs halve the colour detail, which smears red and
     pink pixel edges like the Lickitung's tongue.
-30. **Flat drawn art before 3D renders.** The `dream` and `art` poses pixelate crisply; `home` poses are soft 3D
-    renders and look blurry once pixelated, so use them only when no drawn pose answers his.
+30. **Drawn 2D art only.** The `dream` and `art` poses (and the game sprites) pixelate crisply; the `home`
+    poses are soft 3D renders. Michael, 29 Nov, on round 7: "The likitung and the 2d machamps are good, I dont
+    like the 3d sprites". No partner, theme or automatic pick uses `home`; only `--pose home` asks for one.
 31. **Carry the room on.** When he fills the frame and no partner his size fits, `summon-pose` continues the
     wall and floor beside him (`summon.widen_room`): the strip between him and the plainest edge (one with no
     sign or logo, found by its horizontal strokes) is reflected outward and falls off slightly in brightness,
