@@ -80,6 +80,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/sfx.py`: the sound library (`library/sfx/`, not committed), automatic placement with a cap per minute, and the mixes that go on audio tracks above the ones the clips use (A2 up)
 - `src/stylebrain/music.py`: a music track under the edit: tempo and beats, cuts moved onto the beat, the bed lowered under speech
 - `src/stylebrain/songs.py`: the song library: a list of links (YouTube, SoundCloud, an Instagram reel) with tags, energy and looks, downloaded only when an edit uses the song (`song-add`, `song-list`, `song-get`, `song-set`; `music-add SONG_ID`; `library/songs/`, not committed)
+- `src/stylebrain/recipes.py`: recipes: every command that changes a project is journalled, `export` writes NAME.recipe.json beside the file (footage, hook, look, song, effects, cuts and the commands that made it), `recipe-set` adds what the edit cannot know (goal, hook line and type, hook clip, what it tests, parent), `recipe-run FILE NAME --swap OLD=NEW` rebuilds one with new footage or words. Set `recipe-set` before every export so the recipe is complete
 - `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
 - `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)

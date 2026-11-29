@@ -1191,6 +1191,8 @@ def cmd_export(args) -> None:
     export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music,
                   voice_chain=args.voice_chain)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
+    from . import recipes
+    print(f"recipe: {recipes.save(store, video=out)}")
     _rep_problems(edit)
     _placement_lines(edit)
     if args.no_check:
@@ -1200,6 +1202,48 @@ def cmd_export(args) -> None:
     print(c.text())
     if not c.ok:
         sys.exit(1)
+
+
+def cmd_recipe_set(args) -> None:
+    from . import recipes
+    store = _store(args); store.head()
+    said = recipes.set_meta(store, goal=args.goal, intent=args.intent, series=args.series, episode=args.episode, idea=args.idea,
+                            look=args.look, grade=args.grade, fonts=args.fonts, captions=args.captions,
+                            hook_line=args.hook_line, hook_type=args.hook_type, hook_clip=args.hook_clip,
+                            hook_mode=args.hook_mode, hook_spoken=args.hook_spoken,
+                            hook_draft=True if args.hook_draft else None, angle=args.angle,
+                            hypothesis=args.hypothesis, parent=args.parent, post=args.post, template=args.template)
+    print(f"{store.project}: " + ("; ".join(f"{k} {v}" for k, v in said.items()) or "nothing set yet"))
+
+
+def cmd_recipe_save(args) -> None:
+    from . import recipes
+    store = _store(args)
+    path = recipes.save(store, out=args.out, video=args.video)
+    print(f"wrote {path}")
+    print(recipes.describe(recipes.read(path)[0]))
+
+
+def cmd_recipe_show(args) -> None:
+    from . import recipes
+    for r in recipes.read(args.file):
+        if args.id and r.get("id") != args.id:
+            continue
+        print(json.dumps(r, indent=1) if args.json else recipes.describe(r))
+        if args.steps:
+            for step in r.get("steps") or []:
+                print("    " + " ".join(str(a) for a in step))
+
+
+def cmd_recipe_run(args) -> None:
+    from . import recipes
+    found = [r for r in recipes.read(args.file) if not args.id or r.get("id") == args.id]
+    if len(found) != 1:
+        raise EditError(f"{args.file} holds {len(found)} matching recipes; name one with --id")
+    swap = dict(pair.split("=", 1) for pair in args.swap or [])
+    n = recipes.replay(found[0], args.name, main, swap)
+    recipes.set_meta(Store(args.name), parent=found[0].get("id"))
+    print(f"{args.name}: rebuilt from {found[0].get('id')} in {n} steps; `stylebrain export` renders it")
 
 
 def cmd_export_check(args) -> None:
@@ -3402,6 +3446,22 @@ def main(argv: list[str] | None = None) -> None:
         A("--voice-chain", action="store_true",
           help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
+    add("recipe-set", cmd_recipe_set, "say what the edit list cannot know about this video (goal, hook, look, what it tests)",
+        A("--goal"), A("--intent", help="the lens it is judged by, such as reach or follows"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
+        A("--grade"), A("--fonts", nargs="*"), A("--captions", help="the caption preset"), A("--hook-line"),
+        A("--hook-type", help="a hook type from `stylebrain hooks`"), A("--hook-clip", help="a ledger id, such as h-..."),
+        A("--hook-mode", choices=["front", "over"]), A("--hook-spoken", help="the first spoken line"),
+        A("--hook-draft", action="store_true", help="the hook line is a draft he has not approved"),
+        A("--angle", help="what this version is going for"), A("--hypothesis", help="what this version tests"),
+        A("--parent", help="the recipe this one was remixed from"), A("--post", help="the post's shortcode"),
+        A("--template", help="the template it was built from"))
+    add("recipe-save", cmd_recipe_save, "write this video's recipe (export does this by itself, beside the file)",
+        A("--out", help="the recipe file to write"), A("--video", help="the finished file it goes beside"))
+    add("recipe-show", cmd_recipe_show, "read a recipe file", A("file"), A("--id"), A("--steps", action="store_true"),
+        A("--json", action="store_true"))
+    add("recipe-run", cmd_recipe_run, "rebuild a recipe as a new project, with files or words swapped", A("file"),
+        A("name", help="the new project's name"), A("--id", help="which recipe, when the file holds a reel's set"),
+        A("--swap", nargs="*", help="OLD=NEW: replace a path or text in every step (new footage, a new hook line)"))
     add("export-check", cmd_export_check, "check a finished file (from here or from Resolve) before posting", A("file"), *out,
         A("--seconds", type=float, help="how long it should be"), A("--no-sheet", action="store_true"),
         A("--talking", action="store_true", help="he talks over music: note if the music sits too close under the words"),
@@ -3445,7 +3505,13 @@ def main(argv: list[str] | None = None) -> None:
 
     args = p.parse_args(argv)
     try:
+        # Every command that changes a project goes in its journal, so a recipe's steps are the real ones.
+        target = args.name if args.command in ("new", "auto") else (args.project or current_project())
+        before = Store(target).head() if target and Store(target).exists() else 0
         args.fn(args)
+        if target and Store(target).exists() and Store(target).head() != before:
+            from . import recipes
+            recipes.journal(Store(target), list(argv if argv is not None else sys.argv[1:]), before, Store(target).head())
     except EditError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(2)

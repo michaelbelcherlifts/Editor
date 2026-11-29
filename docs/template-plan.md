@@ -243,7 +243,7 @@ Most of the hard parts are built. What is missing is the layer that ties them to
 | Auto-clipper for long recordings | Exists | Feeds clips; could fill footage blanks |
 | Long-form structure check, chapters, outline | Exists | No long-form template yet |
 | Photo creatures, carousels, covers, stories | Exists | Can become still-image templates later |
-| **Recipe file saved with every video** | Started | Repost thread is writing them on the Mac; needs to be a command (`recipe-save`) every build calls |
+| Recipe file saved with every video | Exists | `export` writes it beside the file; `recipe-set`, `recipe-save`, `recipe-show`, `recipe-run` (`src/stylebrain/recipes.py`). The ledger does not read recipes yet |
 | **Template files, `template-fill`, `template-run`** | Missing | The core of this plan |
 | **Batch runner and contact sheet** | Missing | Trial sets have a first-frames sheet to build on |
 | Song library (`song-add`, `song-list`, `song-get`, `song-set`) | Exists | Links from YouTube, SoundCloud and Instagram, downloaded on first use |
@@ -265,7 +265,7 @@ Each diamond is the gate to the next phase. Phases 0 and 1 overlap: recording st
 
 **Phase 0, record (start now).** Small, separate changes to the editor:
 
-- `recipe-save`: every build and export writes a recipe beside the file, in the format the repost reels now use. `recipe-run` replays one.
+- Recipes: built. Every export writes a recipe beside the file, in the format the repost reels use; `recipe-run` rebuilds one as a new project with footage or words swapped.
 - Song library: built (`song-add`, `song-list`, `song-get`, `song-set`).
 - Results pulled automatically at 24 hours, 72 hours and 7 days, if you agree to connect insights (see open questions).
 - Footage index: readers run on every pulled clip.
