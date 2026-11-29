@@ -144,22 +144,29 @@ def features(image, world) -> list[float]:
 
 
 
+MAIN = [B.NOSE, B.L_SHOULDER, B.R_SHOULDER, B.L_ELBOW, B.R_ELBOW, B.L_WRIST, B.R_WRIST, B.L_HIP, B.R_HIP,
+        B.L_KNEE, B.R_KNEE, B.L_ANKLE, B.R_ANKLE]
+
+
 def motion(track: B.Track):
-    """How fast the body moves in each frame, in torso lengths a second (from the 3D joints, so a
-    camera that moves does not count)."""
+    """How fast the body moves in each frame, in torso lengths a second: the median movement of the main
+    joints in the picture (the 3D joints jitter too much frame to frame to tell a held pose from a slow
+    move). The median ignores one joint that flickers; a camera pan does count, so a held pose filmed by
+    a moving camera reads as slow movement."""
     import numpy as np
-    n = len(track.world)
+    n = len(track.image)
+    aspect = (track.width / track.height) if track.height else 1.0
     out = np.full(n, np.nan)
-    prev = None
-    for i in range(n):
-        w = track.world[i]
-        if w is None:
-            prev = None
+    for i in range(1, n):
+        p, q = track.image[i - 1], track.image[i]
+        if p is None or q is None:
             continue
-        p, _ = body_frame(w)
-        if prev is not None:
-            out[i] = float(np.mean(np.linalg.norm(p - prev, axis=1))) * track.per_second
-        prev = p
+        torso = float(np.hypot(((q[B.L_SHOULDER, 0] + q[B.R_SHOULDER, 0]) - (q[B.L_HIP, 0] + q[B.R_HIP, 0])) / 2 * aspect,
+                               ((q[B.L_SHOULDER, 1] + q[B.R_SHOULDER, 1]) - (q[B.L_HIP, 1] + q[B.R_HIP, 1])) / 2))
+        if torso < 1e-3:
+            continue
+        d = np.hypot((q[MAIN, 0] - p[MAIN, 0]) * aspect, q[MAIN, 1] - p[MAIN, 1])
+        out[i] = float(np.median(d)) / torso * track.per_second
     return out
 
 
