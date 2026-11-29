@@ -255,5 +255,24 @@
    "field-report"
   ],
   "about": "The whole iPhone edit he sent: the swipe-down panel shows the song that's playing, the volume rises with the build, and the video cuts in on the drop."
+ },
+ {
+  "id": "pair-muffle-pov",
+  "kind": "pairing",
+  "name": "Lockout + muffled room",
+  "how": [
+   "Cut to the lockout; stylebrain muffle from the lockout frame for 2 to 4 seconds with --ring 0.4; hook text 'how the gym sounds after ...' from frame 1."
+  ],
+  "beats": [
+   "payoff",
+   "joke",
+   "lift"
+  ],
+  "energy": 2,
+  "creators": [
+   "adamkyu"
+  ],
+  "sfx": [],
+  "about": "The sound gag needs no setup: the lift lands, the world goes underwater with a ring, then snaps back on the next cut (a hit or the music returning on the beat)."
  }
 ]

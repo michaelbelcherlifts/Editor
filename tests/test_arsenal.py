@@ -1199,3 +1199,29 @@ def test_round58_mask_flash_and_dream(tmp_path):
     for i in ("cut-maskflash", "cut-dream"):
         e = arsenal.get(i)
         assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
+
+
+def test_round60_muffle(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=3", "-f", "lavfi",
+               "-i", "anoisesrc=d=3:c=white:a=0.3", "-shortest", str(clip)])
+
+    def highs(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-t", "0.5", "-i", str(path), "-af", "highpass=f=3000",
+                       "-f", "s16le", "-ac", "1", "-ar", "16000", "-"])
+        return float(np.abs(np.frombuffer(r.stdout, np.int16).astype(float)).mean())
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).reshape(224, 128).astype(int)
+    out = bake.muffle(str(clip), str(tmp_path / "m.mp4"), 1.0, 2.6, cutoff=400, ring=0.5, ease=0.2)
+    assert highs(out, 1.6) < 0.3 * highs(clip, 1.6)                          # muffled inside
+    assert highs(out, 0.2) > 0.7 * highs(clip, 0.2)                          # untouched before
+    assert grab(out, 1.6)[:8, :8].mean() < grab(clip, 1.6)[:8, :8].mean() - 5  # the corners darken
+    with pytest.raises(EditError):
+        bake.muffle(str(clip), str(tmp_path / "x.mp4"), cutoff=50)
+    with pytest.raises(EditError):
+        bake.muffle(str(clip), str(tmp_path / "x.mp4"), 2, 1)

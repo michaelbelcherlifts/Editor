@@ -298,3 +298,47 @@ def dream(src: str, out: str, start: float = 0.0, end: float | None = None, stre
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def muffle(src: str, out: str, start: float = 0.0, end: float | None = None, cutoff: float = 500.0,
+           ring: float = 0.0, ease: float = 0.3, vignette: float = 0.5) -> str:
+    """The "how life sounds after X hits" effect: from `start` to `end` seconds the clip's sound goes muffled
+    (as if through a wall or underwater) and a dark vignette closes in, easing in and out. `cutoff` is the
+    low-pass in Hz (200 to 2000, lower is more muffled); `ring` 0 to 1 adds a quiet high ringing in the ears
+    (after a heavy pull or a loud hit); `vignette` 0 to 1 (0 leaves the picture alone)."""
+    if not 200 <= cutoff <= 2000 or not 0 <= ring <= 1 or not 0 <= vignette <= 1 or ease < 0:
+        raise EditError("muffle needs cutoff 200 to 2000 Hz, ring 0 to 1 and vignette 0 to 1")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("muffle needs end after start")
+    e = max(ease, 1e-3)
+    k = f"min(clip((t-{start})/{e},0,1),clip(({stop}-t)/{e},0,1))"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src]
+    parts = []
+    vmap = "0:v"
+    if vignette > 0:
+        # angle 0 is no vignette; PI/2 is the strongest; saturation drops a little with it
+        parts.append(f"[0:v]vignette=angle='{vignette * 1.2:.3f}*{k}':eval=frame,"
+                     f"eq=saturation='1-{0.35 * vignette:.3f}*{k}':eval=frame[v]")
+        vmap = "[v]"
+    amap = None
+    if has_audio(src):
+        a = (f"[0:a]asplit=2[dry][wet];[dry]volume='1-{k}':eval=frame[d];"
+             f"[wet]lowpass=f={cutoff:.0f},lowpass=f={cutoff:.0f},volume='1.4*{k}':eval=frame[w];")
+        if ring > 0:
+            cmd += ["-f", "lavfi", "-t", f"{i.duration:.3f}", "-i", "sine=frequency=3900:sample_rate=48000"]
+            a += (f"[1:a]volume='{0.06 * ring:.4f}*{k}':eval=frame,aformat=channel_layouts=stereo[r];"
+                  "[d][w][r]amix=inputs=3:normalize=0:duration=first[a]")
+        else:
+            a += "[d][w]amix=inputs=2:normalize=0:duration=first[a]"
+        parts.append(a)
+        amap = "[a]"
+    if parts:
+        cmd += ["-filter_complex", ";".join(parts)]
+    cmd += ["-map", vmap]
+    if amap:
+        cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    run(cmd + _VIDEO_OUT + [out])
+    return out

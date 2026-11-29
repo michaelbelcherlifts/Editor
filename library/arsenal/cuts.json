@@ -651,5 +651,30 @@
    "neon-night"
   ],
   "about": "The dream effect (the tutorial Michael sent): a soft glow over the whole picture, lifted shadows and a little warmth, easing in and out. For a flashback, a 'when I started' clip or the calm after a PR; pair with slow motion. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-muffle",
+  "kind": "cut",
+  "name": "Muffled sound after the hit",
+  "how": [
+   "stylebrain muffle CLIP --out OUT --start {at} --end {end} --cutoff 500 --ring 0.4"
+  ],
+  "beats": [
+   "payoff",
+   "joke",
+   "emotion",
+   "lift"
+  ],
+  "energy": 2,
+  "creators": [
+   "adamkyu"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "meme",
+   "editorial"
+  ],
+  "about": "The 'how life sounds after X hits' POV (adamkyu, 141K likes, burner trend report 29 Nov): the room's sound goes muffled as if underwater, a dark vignette closes in, and a faint ring in the ears; it eases back out. After a heavy pull ('how the gym sounds after you pull 600'), a hard hit or bad news. Text on screen names the X. It changes his edit, so offer it."
  }
 ]
