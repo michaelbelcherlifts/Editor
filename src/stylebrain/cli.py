@@ -590,6 +590,18 @@ def _rep_problems(edit: EditList) -> list[str]:
     return problems
 
 
+def cmd_remix(args) -> None:
+    from . import remix
+    songs = sorted(str(p) for p in Path(args.songs).glob("*.mp3")) if args.songs else []
+    hooks = None
+    if args.hooks:
+        raw = json.loads(Path(args.hooks).read_text())
+        hooks = [h if isinstance(h, dict) else {"line": h} for h in raw]
+    res = remix.run(args.video, args.words, args.out, args.name, args.map, args.intent, songs, hooks, args.versions,
+                    args.plan_only)
+    print(remix.summary(res))
+
+
 def cmd_video_map(args) -> None:
     from . import videomap
     m = videomap.build(args.video, words=args.words, people=not args.no_people, reps=not args.no_reps)
@@ -3232,6 +3244,15 @@ def main(argv: list[str] | None = None) -> None:
     add("know-verify", cmd_know_verify, "prove every rule said to be held by code really is (also run by the tests)")
     clip = [A("--transcript", required=True, help="word timings of the clip"),
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
+    add("remix", cmd_remix, "the remix engine: re-edit a video into scored, different versions (map, plan, place, gate, "
+        "score, pick, render); nothing posts",
+        A("video"), A("--words", required=True, help="word timings of the video (the transcribe output)"),
+        A("--out", default="exports/remix", help="folder for the versions and the set file"),
+        A("--name", help="name for the files (default the video's name)"), A("--map", help="a saved video map to use"),
+        A("--intent", default="viral", help="the lens the versions are judged by (`stylebrain intents`)"),
+        A("--songs", help="a folder of songs the short versions may use"),
+        A("--hooks", help="a JSON list of hook lines in his words ({line, type, draft}) to use before the engine's own"),
+        A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"))
     add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
         "colours and spoken lines (the remix engine's first stage)",
         A("video"), A("--words", help="word timings of the video (the transcribe output), for captions and lines"),

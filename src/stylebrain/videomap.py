@@ -300,6 +300,16 @@ def grow_to_plate(frame, box: list[float], tol: float = 30.0, limit: tuple[float
     return [round((x0 - l) / w, 3), round((y0 - t) / h, 3), round((x1 + r) / w, 3), round((y1 + b_) / h, 3)]
 
 
+def snap_to_cuts(spans: list[dict], cuts: list[float], within: float = 0.1) -> list[dict]:
+    """Move a start or end that lands just off a cut onto the cut: a title leaves with its shot."""
+    for s in spans:
+        for key in ("start", "end"):
+            near = [c for c in cuts if abs(c - s[key]) <= within]
+            if near:
+                s[key] = min(near, key=lambda c: abs(c - s[key]))
+    return spans
+
+
 def refine_edges(video: str, spans: list[dict], fps: float = 30.0, window: float = 0.25) -> list[dict]:
     """Move each span's start and end onto the frame where its box changes most, read at full rate."""
     import numpy as np
@@ -427,7 +437,7 @@ def faces_in(rgb) -> list[list[float]]:
     except ImportError:
         raise EditError("finding faces needs MediaPipe; run `uv sync --extra people`") from None
     det = vision.FaceDetector.create_from_options(vision.FaceDetectorOptions(
-        base_options=BaseOptions(model_asset_path=str(_face_model())), min_detection_confidence=0.5))
+        base_options=BaseOptions(model_asset_path=str(_face_model())), min_detection_confidence=0.75))
     h, w = rgb.shape[:2]
     with det:
         r = det.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
@@ -535,7 +545,7 @@ def build(video: str, words: str | Path | None = None, people: bool = True, reps
         b = grow_to_plate(f, t["box"])
         t["box"] = [round(max(0.0, b[0] - TITLE_MARGIN), 3), round(max(0.0, b[1] - TITLE_MARGIN), 3),
                     round(min(1.0, b[2] + TITLE_MARGIN), 3), round(min(1.0, b[3] + TITLE_MARGIN), 3)]
-    titles = refine_edges(video, titles)
+    titles = snap_to_cuts(refine_edges(video, titles), [s["start"] for s in shots[1:]])
     cuts = [s["start"] for s in shots[1:]]
     frames = read_frames(video, 0.0, meta.duration, fps=10.0, width=180)
     insets = [i for i in find_insets(frames, 10.0, cuts)
