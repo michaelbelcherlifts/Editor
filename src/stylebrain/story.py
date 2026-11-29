@@ -548,6 +548,33 @@ STORY_QUESTIONS = {
     "payoff": "Is the question answered on screen, and is something different by the end? 1 never, 5 fully",
 }
 
+# its.normss, "Scripting Hooks 101" (Nov 2026): a viewer stays only while the video keeps answering three
+# questions, and a good reel repeats and escalates them the whole way through, not just in the hook.
+THREE_QUESTIONS = {
+    "missing": ("What am I missing?", "a curiosity gap: something held back, a question, a 'before you learn it'",
+                r"(\?|\b(why|how|what|secret|nobody|no one|most people|mistake|wrong|before|until|finally|only|"
+                r"the one|here'?s|turns out|actually|never|stop)\b)"),
+    "for_me": ("Is this for me?", "say who it is for, or their pain, fear or dream (you, your bench, lifters, skinny guys)",
+               r"\b(you|your|you're|lifters?|beginners?|natty|naturals?|skinny|hardgainers?|gym|bench|squat|deadlift|"
+               r"pr|physique|bodybuilders?|powerlifters?|anyone)\b"),
+    "care": ("Why should I care?", "stakes: what it costs, what is lost or won, how big (a number, years, an injury)",
+             r"(\d|\b(wasted|waste|lose|lost|ruin|injur|hurt|fail|stuck|plateau|year|month|never|cost|kill|"
+             r"broke|biggest|worst|best|without|save|double|faster)\w*)"),
+}
+
+
+def three_questions(text: str, max_words: int = 25) -> dict:
+    """Which of its.normss's three questions an opening answers, read from its words. A heuristic: it
+    reads the words, not the delivery, so treat a miss as a prompt to check, not a verdict. Also flags
+    an opening too long to take in at once ("more brain power equals more swiping")."""
+    low = _low(text)
+    answered = {k: bool(re.search(pat, low)) for k, (_, _, pat) in THREE_QUESTIONS.items()}
+    words = len(text.split())
+    add = [f"{THREE_QUESTIONS[k][0]} {THREE_QUESTIONS[k][1]}" for k, ok in answered.items() if not ok]
+    if words > max_words:
+        add.append(f"keep it simple: {words} words; say it in {max_words} or fewer")
+    return {"answered": answered, "count": sum(answered.values()), "words": words, "add": add}
+
 
 def story_points(answers: dict) -> float:
     """Story out of 25 from the five STORY_QUESTIONS answered 1 to 5 (missing ones count as 3)."""
@@ -601,6 +628,7 @@ def check_script(text: str) -> dict:
         "new_question_late": bool(late),
         "has_numbers": bool(re.search(r"\d", text)),
         "ending_echoes_opening": len(lines) > 1 and _overlap(lines[0], lines[-1]) >= 0.25,
+        "three_questions": three_questions(" ".join(lines[:2])) if lines else None,
     }
     notes = list(out["hook_problems"])
     if out["average_sentence_words"] > 14:
