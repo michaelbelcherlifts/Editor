@@ -76,12 +76,14 @@ def sheets(requests: str, footage: str, folder: str) -> None:
         for s in range(0, len(items), 12):
             part = items[s:s + 12]
             cmd, graph = ["ffmpeg", "-v", "error", "-y"], []
+            # Windows ffmpeg has no default font for drawtext: name one.
+            font = ":fontfile='C\\:/Windows/Fonts/arial.ttf'" if sys.platform == "win32" else ""
             for k, it in enumerate(part):
                 x0, y0, x1, y1 = it["box"]
                 cmd += ["-ss", f"{it['t']:.2f}", "-i", str(src)]
                 graph.append(f"[{k}:v]trim=end_frame=1,scale=360:-2,setsar=1,"
                              f"drawbox=x=iw*{x0}:y=ih*{y0}:w=iw*{x1 - x0}:h=ih*{y1 - y0}:color=red:t=3,"
-                             f"drawtext=text='{s + k + 1}  {it['t']:.1f}s':fontcolor=white:fontsize=20:box=1:boxcolor=black@0.7:x=4:y=4[f{k}]")
+                             f"drawtext=text='{s + k + 1}  {it['t']:.1f}s':fontcolor=white:fontsize=20:box=1:boxcolor=black@0.7:x=4:y=4{font}[f{k}]")
             n = len(part)
             cols = min(4, n)
             layout = "|".join(f"{'+'.join(['w0'] * (i % cols)) or '0'}_{'+'.join(['h0'] * (i // cols)) or '0'}" for i in range(n))

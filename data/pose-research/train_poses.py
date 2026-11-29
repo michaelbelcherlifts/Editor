@@ -84,7 +84,7 @@ def call_rows(tracks_dir: Path, tracks: dict):
 def fit(X, y, seed=0):
     from sklearn.neural_network import MLPClassifier
     mean, scale = X.mean(axis=0), X.std(axis=0) + 1e-6
-    clf = MLPClassifier(hidden_layer_sizes=(64, 32), alpha=3e-3, max_iter=800, random_state=seed)
+    clf = MLPClassifier(hidden_layer_sizes=(128, 64), alpha=1.0, max_iter=1500, random_state=seed)
     # Balance the poses: repeat the rarer ones so a common pose does not drown them out.
     counts = Counter(y)
     top = max(counts.values())
