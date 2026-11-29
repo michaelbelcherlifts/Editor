@@ -432,10 +432,10 @@
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, RW, RH);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_STENCIL, RW, RH);   // 24-bit depth: ground and paths 2 cm apart don't flicker
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbTex, 0);
-  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rb);
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
 
@@ -481,7 +481,7 @@
     gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.ink, hex(S.ink || '#14101e')); gl.uniform3fv(U.lift, hex(S.shadowLift || '#0c0818'));
     gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
     const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 2 / wob : 0, wob > 0 ? RH / 2 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, sh.fog || S.fog || [12, 40]); gl.uniform1i(U.tex, 0);   // wobble 1: corners snap to the console's pixel grid
-    const vp = M.mul(M.persp(cam.fov, RW / RH, 0.05, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
+    const vp = M.mul(M.persp(cam.fov, RW / RH, 0.12, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
     gl.uniform1f(U.emit, 0);
     props.forEach(({ pr, buf, tex }) => {
       if (pr.show && (t < pr.show[0] || t >= pr.show[1])) return;
