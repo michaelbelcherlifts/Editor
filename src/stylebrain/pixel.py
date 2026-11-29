@@ -1948,3 +1948,36 @@ def pixel_attempt(lift: str = "SQUAT", attempt: int = 3, weight: str = "230 KG",
     body = (f"<div class='ac'><div class='hd'><span>{escape(lift.upper())}</span><span>{nth} ATTEMPT</span></div>"
             f"<div class='wt'>{escape(weight.upper())}</div>{extra}</div>")
     return _page(body, css, width, height, "window.seek=t=>{};"), float(duration)
+
+
+def pixel_interrupt(first: str = "I was ready for 200 kg", then: str = "Then my belt snapped.", cut: float = 1.2,
+                    palette: str = "fire", size: int = 54, duration: float | None = None,
+                    width: int = 1080, height: int = 1920):
+    """The turn, as a text box that gets cut off: his first line types on and stops mid-word with a
+    dash at `cut`, a red ! bubble pops on the box's corner, then the box clears and his second line
+    types in. Sits in the text-box slot."""
+    if not first.strip() or not then.strip() or cut <= 0:
+        raise EditError("the interrupt needs a first line, a then line and cut above 0")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    from .placement import dialogue_y
+    cy = dialogue_y(width, height)
+    rate = max(len(first) / max(cut, 0.1), 12.0)
+    total = float(duration if duration is not None else cut + 0.7 + len(then) / 30 + 1.0)
+    css = (_faces() + _box_css(".ib", p, u) +
+           f".ib{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;min-height:{size * 2.4:.0f}px;padding:{2.4 * u:.0f}px {2.6 * u:.0f}px;"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px;line-height:1.25;animation:ia .25s steps(4) both}}"
+           "@keyframes ia{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}"
+           f".bx{{position:absolute;right:{u * 2:.0f}px;top:-{size * 1.3:.0f}px;background:#f8f8f8;color:{p['accent']};"
+           f"font-family:{PRESS};font-size:{size * 0.8:.0f}px;padding:{u:.0f}px {u * 1.6:.0f}px;"
+           f"border:{u * 0.7:.0f}px solid {p['dark']};visibility:hidden}}")
+    js = (f"const F={json.dumps(first)},N={json.dumps(then)},C={cut},R={rate:.2f};"
+          "const tx=document.getElementById('it'),bx=document.querySelector('.bx');"
+          "window.seek=t=>{bx.style.visibility=(t>=C&&t<C+0.7&&Math.floor((t-C)*10)%3!==2)?'visible':'hidden';"
+          "if(t<C){tx.textContent=F.slice(0,Math.floor(t*R));}"
+          "else if(t<C+0.5){tx.textContent=F.slice(0,Math.floor(C*R))+'—';}"
+          "else{tx.textContent=N.slice(0,Math.floor((t-C-0.5)*30));}};window.seek(0);")
+    body = "<div class='ib'><span id='it'></span><div class='bx'>!</div></div>"
+    return _page(body, css, width, height, js), total
