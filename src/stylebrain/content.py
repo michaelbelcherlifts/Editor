@@ -608,7 +608,7 @@ class Plan:
                 elif idea.get("series"):
                     name = self.data["series"].get(idea["series"], {}).get("name", idea["series"])
                     frames.append({"kind": "question", "post": p["id"], "when": "evening",
-                                   "text": f"What should the next {name} be?",
+                                   "text": f"{name}: what should the next episode be?",
                                    "sticker": "Question box: your ideas for the next episode"})
                 elif p["format"] == "reel":
                     frames.append({"kind": "poll", "post": p["id"], "when": "a couple of hours after",
