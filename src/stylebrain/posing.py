@@ -202,14 +202,25 @@ def motion(track: B.Track):
 # ---------------------------------------------------------------- the classifier
 
 class Model:
-    """A small neural network (two layers) saved as plain numbers, so running it needs only numpy."""
+    """The pose classifier saved as plain numbers, so running it needs only numpy: either a small neural
+    network (`layers`) or a forest of decision trees (`trees`, each as parallel lists: feature, threshold,
+    left, right, and at a leaf the share of each pose as [label index, share] pairs; a leaf has feature
+    -1)."""
 
     def __init__(self, d: dict):
         import numpy as np
         self.labels = d["labels"]
         self.mean = np.asarray(d["mean"], float)
         self.scale = np.asarray(d["scale"], float)
-        self.layers = [(np.asarray(w, float), np.asarray(b, float)) for w, b in d["layers"]]
+        self.layers = [(np.asarray(w, float), np.asarray(b, float)) for w, b in d.get("layers", [])]
+        self.trees = []
+        for t in d.get("trees", []):
+            value = np.zeros((len(t["value"]), len(self.labels)))
+            for i, cell in enumerate(t["value"]):
+                for k, share in cell:
+                    value[i, int(k)] = share
+            self.trees.append({"feature": np.asarray(t["feature"], int), "threshold": np.asarray(t["threshold"], float),
+                               "left": np.asarray(t["left"], int), "right": np.asarray(t["right"], int), "value": value})
         self.about = d.get("about", {})
 
     @classmethod
@@ -222,6 +233,20 @@ class Model:
     def probabilities(self, x):
         import numpy as np
         h = (np.atleast_2d(np.asarray(x, float)) - self.mean) / self.scale
+        if self.trees:
+            out = np.zeros((len(h), len(self.labels)))
+            rows = np.arange(len(h))
+            for t in self.trees:
+                node = np.zeros(len(h), int)
+                while True:
+                    f = t["feature"][node]
+                    inner = f >= 0
+                    if not inner.any():
+                        break
+                    go_left = h[rows[inner], f[inner]] <= t["threshold"][node[inner]]
+                    node[inner] = np.where(go_left, t["left"][node[inner]], t["right"][node[inner]])
+                out += t["value"][node]
+            return out / len(self.trees)
         for k, (w, b) in enumerate(self.layers):
             h = h @ w + b
             if k < len(self.layers) - 1:

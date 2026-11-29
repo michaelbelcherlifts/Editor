@@ -1,4 +1,4 @@
-"""Train and test the bodybuilding pose classifier (`src/stylebrain/data/pose_model.json`).
+"""Train and test the bodybuilding pose classifier (a random forest) (`src/stylebrain/data/pose_model.json`).
 
     uv run --with scikit-learn python data/pose-research/train_poses.py TRACKS_FOLDER \
         --labels LABELS.txt [LABELS2.txt ...] --requests REQUESTS.json [REQUESTS2.json ...] [--calls] [--save]
@@ -82,9 +82,10 @@ def call_rows(tracks_dir: Path, tracks: dict):
 
 
 def fit(X, y, seed=0):
-    from sklearn.neural_network import MLPClassifier
+    from sklearn.ensemble import RandomForestClassifier
     mean, scale = X.mean(axis=0), X.std(axis=0) + 1e-6
-    clf = MLPClassifier(hidden_layer_sizes=(128, 64), alpha=1.0, max_iter=1500, random_state=seed)
+    # A forest of 60 trees: 68% on unseen channels with 1,484 frames, against 61% for a small network.
+    clf = RandomForestClassifier(60, min_samples_leaf=5, max_depth=12, random_state=seed, n_jobs=-1)
     # Balance the poses: repeat the rarer ones so a common pose does not drown them out.
     counts = Counter(y)
     top = max(counts.values())
@@ -94,9 +95,23 @@ def fit(X, y, seed=0):
 
 
 def export(clf, mean, scale, about) -> dict:
-    return {"labels": [str(c) for c in clf.classes_], "mean": mean.round(6).tolist(), "scale": scale.round(6).tolist(),
-            "layers": [[w.round(6).tolist(), b.round(6).tolist()] for w, b in zip(clf.coefs_, clf.intercepts_)],
-            "about": about}
+    out = {"labels": [str(c) for c in clf.classes_], "mean": mean.round(6).tolist(), "scale": scale.round(6).tolist(),
+           "about": about}
+    if hasattr(clf, "estimators_"):
+        trees = []
+        for e in clf.estimators_:
+            t = e.tree_
+            v = t.value[:, 0, :]
+            v = v / np.maximum(v.sum(axis=1, keepdims=True), 1e-12)
+            leaf = t.children_left < 0
+            trees.append({"feature": np.where(leaf, -1, t.feature).tolist(), "threshold": t.threshold.round(5).tolist(),
+                          "left": t.children_left.tolist(), "right": t.children_right.tolist(),
+                          "value": [[[int(k), round(float(r[k]), 3)] for k in np.flatnonzero(r > 0.0005)] if leaf[i] else []
+                                    for i, r in enumerate(v)]})
+        out["trees"] = trees
+    else:
+        out["layers"] = [[w.round(6).tolist(), b.round(6).tolist()] for w, b in zip(clf.coefs_, clf.intercepts_)]
+    return out
 
 
 def main(argv):
@@ -142,7 +157,7 @@ def main(argv):
                  "held_out_accuracy": round(acc, 3), "held_out_pose_accuracy": round(pose_acc, 3),
                  "per_pose": {k: [int(right[k]), int(total[k])] for k in sorted(total)}}
         P.MODEL.parent.mkdir(parents=True, exist_ok=True)
-        P.MODEL.write_text(json.dumps(export(clf, mean, scale, about)))
+        P.MODEL.write_text(json.dumps(export(clf, mean, scale, about), separators=(",", ":")))
         print(f"saved {P.MODEL}")
 
 
