@@ -51,8 +51,9 @@ Michael picks; everything else is mechanical.
    always stands. (`summon.plan` with `partner=True, feet=...`)
 7. **Make room if needed.** If he fills the frame and no partner his size fits, carry the wall on beside
    him from the plainest side (`summon.widen_room`, `--room`), up to a square picture.
-8. **Pixelate.** About 90 pixels across the short side of the photo (a sprite his size is some 60 pixels tall), the same grid for every creature, palette
-   cut to 18 colours, one-pixel dark outline (`summon.pixelize`).
+8. **Draw it without losing anything.** Never shrink the art to make pixels (it took the creatures' eyes).
+   `--finish sprite`: the real game sprite blown up whole (hand-drawn pixels, like his Lucario reference);
+   `--finish vector`: the SVG drawing scaled from full size. Which one is his call (round 10).
 9. **Light it into the room.** A faint glow (0.3) from the creature's own colour onto the room, never onto him;
    a soft contact shadow under its feet; rim light only if asked (`summon.summon`).
 10. **Grade the whole picture.** His signature look (`neon`) over him and the creature together, using a
