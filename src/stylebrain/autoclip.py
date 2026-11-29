@@ -425,6 +425,7 @@ class Made:
     cuts: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     skipped: str = ""
+    spans: list = field(default_factory=list)      # source seconds played, in order
 
     @property
     def total(self) -> int:
@@ -466,6 +467,7 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         from .media import probe
         fps, total_frames = probe(source)
     spans, made.cuts = plan_cut(cand, words, judge)
+    made.spans = [[round(a, 3), round(b, 3)] for a, b in spans]
     edit = build_edit(str(source), fps, spans, total_frames)
     heard = timeline_words(edit, words)
     made.seconds = round(edit.duration / fps, 2)
@@ -542,7 +544,43 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
     result = sc.score(heard, made.seconds, cuts, frame, audio, rubric)
     made.score = result.to_dict()
     made.score["text"] = "\n".join(line for line in result.text().splitlines() if "Give --video" not in line)
+    rec = recipe(made, str(source), layout, captions=bool(captions and heard), punch=punch, cut_times=cuts)
+    (out_dir / f"{cand.id}.recipe.json").write_text(json.dumps(rec, indent=2) + "\n")
     return made
+
+
+RECIPE_VERSION = 1
+
+
+def recipe(made: Made, source: str, layout: str, captions: bool, punch: bool, cut_times=()) -> dict:
+    """The clip's recipe (docs/template-plan.md): every blank the auto-clip formula filled, saved
+    beside the file, so a winner can be rebuilt, remixed or turned into a template later."""
+    from datetime import datetime
+    j, c = made.judge, made.candidate
+    beats = j.get("spans") or [[j.get("start", c.start), j.get("end", c.end)]]
+    secs = made.seconds or 0.0
+    return {
+        "recipe": RECIPE_VERSION, "template": f"auto-clip/{layout}", "template_version": 1,
+        "made": datetime.now().astimezone().date().isoformat(), "id": c.id, "file": made.file,
+        "variables": {
+            "footage": {"source": source, "played": made.spans},
+            "hook": {"line": j.get("hook_text") or "", "clip": None,
+                     "type": (hook_type(j.get("hook_text") or "") or {}).get("type")},
+            "opening": {"cold_open": j.get("cold_open"),
+                        "line": _said_lines(c, j["cold_open"]) if j.get("cold_open") else
+                        (c.lines[0]["text"] if c.lines else "")},
+            "structure": [{"beat": k, "source": [float(a), float(b)], "said": _said_lines(c, (a, b))}
+                          for k, (a, b) in enumerate(beats, 1)],
+            "look": layout, "grade": None, "captions": "captions" if captions else None,
+            "effects": ["punch-ins"] if punch else [], "song": None, "sounds": None,
+            "length": round(secs, 2),
+            "pace": round(10 * len(list(cut_times)) / secs, 2) if secs else None,
+            "format": "reel",
+        },
+        "judge": j, "score": made.score["total"] if made.score else None,
+        "weakest_fix": fix_for(made) if made.score else "",
+        "parent": None, "changed": [],
+    }
 
 
 def punch_ins(edit: EditList, heard: list[Word], zoom: float = 1.15, every: float = 2.5) -> tuple[EditList, list[str]]:
@@ -868,6 +906,16 @@ def compile_ranked(out_dir: str | Path, picks: list[str], title: str, words: lis
     log.append(f"total {seconds:.0f}s" + ("; over 3 minutes, too long for Reels and Shorts" if seconds > 180 else ""))
     (out_dir / "compilation.edit.json").write_text(json.dumps(edit.to_dict(), indent=2) + "\n")
     target = out_dir / "compilation.mp4"
+    from datetime import datetime
+    (out_dir / "compilation.recipe.json").write_text(json.dumps({
+        "recipe": RECIPE_VERSION, "template": "auto-clip/count-down", "template_version": 1,
+        "made": datetime.now().astimezone().date().isoformat(), "file": target.name if render else "",
+        "variables": {"title": title, "structure": [{"place": p, "clip": cid, "hook": h, "seconds": round(f / fps, 2)}
+                                                   for p, cid, _, f, h in sections],
+                      "look": "clipper", "captions": "captions" if captions else None,
+                      "length": round(seconds, 2), "format": "reel"},
+        "parent": list(picks), "changed": [],
+    }, indent=2) + "\n")
     if render:
         if "export" in steps:
             steps["export"](edit, target, width, height)

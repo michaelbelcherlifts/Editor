@@ -76,6 +76,14 @@ Layout for 1 to 3 is `--layout clipper` (or `"layout": "clipper"` per clip): the
 landscape picture between black bands, the hook as a headline in the top band, word
 captions. Crop (the default) is for footage where one person fills the frame.
 
+## Recipes
+
+Every cut clip writes `cXX.recipe.json` beside it, and a compilation writes `compilation.recipe.json`
+(the format in `docs/template-plan.md`: template `auto-clip/crop`, `auto-clip/clipper` or
+`auto-clip/count-down`, the source and every span played, hook line and type, opening, beats, look,
+captions, length, cuts per 10 s, the judgement and the score). When a clip is posted and its
+results come back, these are what a winning formula is pulled from.
+
 ## Rules
 
 - Never post anything. Approved clips can go to the content calendar as drafts.
