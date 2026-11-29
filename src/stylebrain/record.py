@@ -310,6 +310,8 @@ def row(record: dict, records: list[dict] | None = None) -> dict:
         o = outcome(record, records)
         if o:
             out.update({"outcome": o["score"], "outcome.viral": o["viral"]})
+            pull = outcome(record, records, basis="per_reach")
+            out["outcome.pull"] = pull["viral"] if pull else None        # the same results per 1,000 reached, beside size
     return out
 
 
@@ -369,7 +371,10 @@ def describe(record: dict, records: list[dict] | None = None) -> str:
     if records is not None:
         o = outcome(record, records)
         if o and o["score"] is not None:
-            lines.append(f"  results rank {o['score']:.2f} through {o['intent']} ({o['viral']:.2f} as viral), against {o['against']} posts at {o['age']}")
+            pull = outcome(record, records, basis="per_reach")
+            beside = f", pull {pull['viral']:.2f} per 1,000 reached" if pull and pull.get("viral") is not None else ""
+            lines.append(f"  results rank {o['score']:.2f} through {o['intent']} (size {o['viral']:.2f} as viral{beside}), "
+                         f"against {o['against']} posts at {o['age']}")
     lack = missing(record)
     if lack:
         lines.append("  still needs: " + "; ".join(lack))
