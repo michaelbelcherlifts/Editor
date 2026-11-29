@@ -772,3 +772,16 @@ def test_round36_loading_bar_and_hook_lift_value_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33
+
+
+def test_round37_chest_and_payoff_cta_low_entries():
+    html, d = build("pixel_chest", {"item": "600 lb squat", "title": "you got"})
+    assert "YOU GOT" in html and "600 LB SQUAT" in html and d > 0
+    for bad in ({"item": ""}, {"title": " "}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_chest", bad)
+    for i in ("px-chest", "px-chest-cta", "px-cap-payoff-drop", "px-tr-payoff-ball", "px-tx-cta-save",
+              "px-tr-low-fade"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32

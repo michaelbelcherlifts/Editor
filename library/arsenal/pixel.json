@@ -5665,5 +5665,159 @@
     "sfx": [],
     "style": "pixel",
     "about": "The first line is framed closer than the rest so frame 1 is his face, then it widens as the story starts. Changes his edit: offer it."
+  },
+  {
+    "id": "px-chest",
+    "kind": "graphic",
+    "name": "Treasure chest payoff",
+    "template": "pixel_chest",
+    "params": {
+      "item": "600 lb squat",
+      "title": "YOU GOT"
+    },
+    "beats": [
+      "payoff",
+      "number"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "fanfare",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "A chest shakes, flips open with sparkles and the number he hit rises out of it. Place it on the lockout or just after, never over the rep itself. His real number only."
+  },
+  {
+    "id": "px-chest-cta",
+    "kind": "graphic",
+    "name": "Chest with the free thing",
+    "template": "pixel_chest",
+    "params": {
+      "item": "Comment PLAN",
+      "title": "FREE PROGRAM",
+      "palette": "leaf"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "coin",
+        "at": 0.5
+      }
+    ],
+    "style": "pixel",
+    "about": "The call to action as loot: the chest opens on what he gives away and the keyword. Only when there is a real free thing to send."
+  },
+  {
+    "id": "px-cap-payoff-drop",
+    "kind": "caption",
+    "name": "Payoff words slam in",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Six hundred. Finally.",
+      "kind": "drop",
+      "max_words": 2,
+      "size": 96,
+      "accent_words": [
+        "six",
+        "hundred"
+      ]
+    },
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The words he says after the lift dropping in two at a time, big, the number in the accent colour. After lockout, never over the rep."
+  },
+  {
+    "id": "px-tr-payoff-ball",
+    "kind": "transition",
+    "name": "Ball spin into the result",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "ball",
+      "duration": 0.8
+    },
+    "cut_at": 0.4,
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      },
+      {
+        "tag": "hit8",
+        "at": 0.4
+      }
+    ],
+    "style": "pixel",
+    "about": "Our ball sprite spins up to cover the cut from the lift to his reaction or the result screen. Once per reel, at the payoff; place with --hit."
+  },
+  {
+    "id": "px-tx-cta-save",
+    "kind": "text",
+    "name": "SAVE popping in",
+    "template": "text_fx",
+    "params": {
+      "text": "SAVE ▶",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 80,
+      "y": 0.24,
+      "duration": 1.6
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "One word for the save ask on teaching reels, on the word as he says it. Teaching reels get saved most, so this is the ask to use there; one ask per reel."
+  },
+  {
+    "id": "px-tr-low-fade",
+    "kind": "transition",
+    "name": "Slow fade into the low point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "fade",
+      "duration": 1.0,
+      "palette": "night"
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A one-second stepped fade to dark into the bad day or the miss, so the mood drops with the picture. No sound."
   }
 ]
