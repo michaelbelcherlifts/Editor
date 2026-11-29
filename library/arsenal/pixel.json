@@ -3429,6 +3429,32 @@
     "about": "A padlock rattles and springs open with a white flash and sparkles, then NEW AREA UNLOCKED! over the place's name, typed in. For the first day at a new skill in the stat-maxing series (his life as an RPG: level up, explore new areas): the range, the mat, the trail. Our own lock sprite; never the franchise name or logo."
   },
   {
+    "id": "px-level-ladder",
+    "kind": "graphic",
+    "name": "Levels of ... ladder (stat maxing)",
+    "template": "pixel_ladder",
+    "params": {
+      "you": 8
+    },
+    "beats": [
+      "setup",
+      "stakes",
+      "payoff"
+    ],
+    "energy": 2,
+    "creators": [
+      "Pierre Dalati"
+    ],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.2
+      }
+    ],
+    "style": "pixel",
+    "about": "One rung per level, level 1 at the bottom, rising one by one; his rung lights up with a blinking YOU tag and the levels he hasn't reached are greyed with a lock. For 'Levels of ...' reels: Pierre Dalati's 'Levels of' Shorts hit 1 to 7M (Levels of Learning New Skills 3.1M, Nov 2026). Ends a levels reel by placing him on the ladder with his real number."
+  },
+  {
     "id": "px-follow-yesno",
     "kind": "graphic",
     "name": "Follow for part 2? YES / NO",

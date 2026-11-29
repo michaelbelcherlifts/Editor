@@ -2699,3 +2699,64 @@ def pixel_area(area: str = "SHOOTING RANGE", head: str = "NEW AREA UNLOCKED!", l
           "ab.style.visibility=sy>0?'visible':'hidden';ab.style.transform='scaleY('+sy+')';"
           "an.textContent=N.slice(0,Math.max(0,Math.floor((t-B-0.2)*20)));};window.seek(0);")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_ladder(levels: list | None = None, you: int | None = 8, title: str = "LEVELS OF STRENGTH",
+                 at: float = 0.2, step: float = 0.35, palette: str = "sea", size: int = 50, y: float | None = None,
+                 duration: float | None = None, width: int = 1080, height: int = 1920):
+    """The 'Levels of ...' ladder for the stat-maxing series: `title` over one rung per level, level 1
+    at the bottom. Rungs appear from the bottom up, one every `step` seconds from `at`; his rung
+    (`you`, counted from 1) lights up with a blinking YOU tag. A level with "locked": true is greyed
+    with a lock (the level he hasn't reached yet, such as a 900 kg total or a 12:00 two-mile).
+    levels: [{"label", "note"?, "locked"?}] or plain strings, level 1 first, 2 to 10 of them.
+    The default is the strength ladder with his 800 kg total (confirm it before posting) and 900 locked."""
+    levels = levels if levels is not None else [
+        {"label": "EMPTY BAR"}, {"label": "FIRST PLATE"}, {"label": "BODYWEIGHT SQUAT"},
+        {"label": "2 PLATE BENCH"}, {"label": "3 PLATE SQUAT"}, {"label": "4 PLATE DEADLIFT"},
+        {"label": "FIRST MEET"}, {"label": "800 KG TOTAL", "note": "ELITE"}, {"label": "900 KG TOTAL", "locked": True}]
+    if not levels or not 2 <= len(levels) <= 10:
+        raise EditError("pixel_ladder takes 2 to 10 levels")
+    rows = []
+    for lv in levels:
+        lv = {"label": lv} if isinstance(lv, str) else lv
+        if not isinstance(lv, dict) or not str(lv.get("label", "")).strip():
+            raise EditError("each level needs a label")
+        rows.append({"label": str(lv["label"]).strip().upper(), "note": str(lv.get("note", "")).strip().upper(),
+                     "locked": bool(lv.get("locked"))})
+    if you is not None and not 1 <= you <= len(rows):
+        raise EditError("you is a level number from 1 to the number of levels")
+    if step < 0 or at < 0:
+        raise EditError("at and step are 0 or more")
+    end = at + step * len(rows) + 1.6
+    duration = float(duration if duration is not None else max(end, 4.0))
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.86)
+    cy = y if y is not None else (0.42 if height > width else 0.5)
+    html = []
+    for i in reversed(range(len(rows))):
+        r, n = rows[i], i + 1
+        me = you == n
+        cls = "rg" + (" lk" if r["locked"] else "") + (" me" if me else "")
+        tag = "<b class='yu'>&#9664; YOU</b>" if me else ""
+        note = f" <span class='nt'>{escape(r['note'])}</span>" if r["note"] else ""
+        lock = "&#128274; " if r["locked"] else ""
+        html.append(f"<div class='{cls}' data-t='{at + i * step:.3f}'><span class='ln'>LV {n}</span>"
+                    f"<span class='lb'>{lock}{escape(r['label'])}{note}</span>{tag}</div>")
+    css = (_faces() + _box_css(".ld", p, u) +
+           f".ld{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{1.8 * u:.0f}px {2.2 * u:.0f}px}}"
+           f".tt{{font-family:{PRESS};font-size:{size * 0.6:.0f}px;color:{p['accent']};margin-bottom:{1.2 * u:.0f}px}}"
+           f".rg{{display:flex;align-items:center;gap:{1.4 * u:.0f}px;margin-top:{0.7 * u:.0f}px;padding:{0.5 * u:.0f}px {u:.0f}px;"
+           f"border:{u * 0.5:.0f}px solid {p['shadow']};visibility:hidden}}"
+           f".ln{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;min-width:{size * 2.6:.0f}px;opacity:.8}}"
+           f".lb{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;flex:1}}"
+           f".nt{{margin-left:{u:.0f}px;color:{p['accent']}}}"
+           f".me{{background:{p['accent']};color:#f8f8f8;border-color:{p['frame']};text-shadow:none}}.me .nt{{color:#f8f8f8}}"
+           f".yu{{font-family:{PRESS};font-size:{size * 0.42:.0f}px}}"
+           ".lk{filter:grayscale(1) brightness(.75)}")
+    js = ("const R=[...document.querySelectorAll('.rg')],Y=document.querySelector('.yu');"
+          "window.seek=t=>{R.forEach(r=>{r.style.visibility=t>=+r.dataset.t?'visible':'hidden'});"
+          "if(Y)Y.style.visibility=(Math.floor(t*3)%2===0)?'visible':'hidden';};window.seek(0);")
+    body = f"<div class='ld'><div class='tt'>{escape(title.upper())}</div>{''.join(html)}</div>"
+    return _page(body, css, width, height, js), duration
