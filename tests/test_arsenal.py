@@ -759,3 +759,16 @@ def test_round35_mail_and_cta_low_stakes_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["cta"]["total"] >= 31 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
+
+
+def test_round36_loading_bar_and_hook_lift_value_entries():
+    html, d = build("pixel_loading", {"label": "loading squat", "done": "go"})
+    assert "LOADING SQUAT" in html and '"GO"' in html and d > 0
+    for bad in ({"label": ""}, {"fill": 0}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_loading", bad)
+    for i in ("px-loading", "px-tx-lift-name", "px-tr-lift-checker", "px-cap-hook-cursor", "px-cap-value-tag",
+              "px-tr-value-drip", "px-cut-hook-punch"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33

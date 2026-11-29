@@ -5503,5 +5503,167 @@
     "sfx": [],
     "style": "pixel",
     "about": "The walk to the bar slows a little before a heavy attempt so the stakes sink in; the lift itself plays at real speed. Changes his edit: offer it."
+  },
+  {
+    "id": "px-loading",
+    "kind": "graphic",
+    "name": "Loading bar before the lift",
+    "template": "pixel_loading",
+    "params": {
+      "label": "Loading 500 lb deadlift",
+      "done": "READY"
+    },
+    "beats": [
+      "hook",
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "coin",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "A segmented bar fills in uneven game-like steps while he sets up, then READY blinks as the first rep starts. Set fill to the walk-up length; never cover the bar path."
+  },
+  {
+    "id": "px-tx-lift-name",
+    "kind": "text",
+    "name": "Lift name pops in",
+    "template": "text_fx",
+    "params": {
+      "text": "DEADLIFT",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 90,
+      "y": 0.2,
+      "duration": 1.6
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "The lift's name pops in over the set-up, upper left, gone before the first rep. Weight and reps go in a caption tag instead."
+  },
+  {
+    "id": "px-tr-lift-checker",
+    "kind": "transition",
+    "name": "Checker into the next set",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "checker",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "lift",
+      "escalation"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A fast checkerboard between two sets of a montage, cut in the middle with --hit. Between sets only, never inside a rep."
+  },
+  {
+    "id": "px-cap-hook-cursor",
+    "kind": "caption",
+    "name": "Hook typed three words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Nobody tells you this about the squat",
+      "kind": "cursor",
+      "max_words": 3,
+      "accent_words": [
+        "nobody"
+      ]
+    },
+    "beats": [
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His spoken hook typed behind a blinking cursor, three words at a time, from frame 1. Quieter than the drop captions for a calm opener."
+  },
+  {
+    "id": "px-cap-value-tag",
+    "kind": "caption",
+    "name": "Teaching captions with cue badges",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Brace first then breathe into your belt",
+      "kind": "tag",
+      "accent_words": [
+        "brace",
+        "belt"
+      ]
+    },
+    "beats": [
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he explains a cue: the key words sit in badges so the cue is the thing a viewer reads and saves."
+  },
+  {
+    "id": "px-tr-value-drip",
+    "kind": "transition",
+    "name": "Drip into the next teaching point",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "drip",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Columns drip down and away between two teaching points when the place changes. No sound, so his voice carries; a straight cut stays the default."
+  },
+  {
+    "id": "px-cut-hook-punch",
+    "kind": "cut",
+    "name": "Punch in on the hook line",
+    "how": [
+      "stylebrain reframe --from 0 --to {at} --zoom 1.15 (closer framing while he says the hook; back to normal on the next line)"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The first line is framed closer than the rest so frame 1 is his face, then it widens as the story starts. Changes his edit: offer it."
   }
 ]
