@@ -569,16 +569,59 @@ def cmd_reps(args) -> None:
             box = ()
         if len(box) != 4:
             raise EditError("--box is x0,y0,x1,y1 as shares of the frame, such as 0.2,0.25,0.95,0.5")
-    result = reps.measure(args.video, tuple(args.between) if args.between else None, box)
+    between = tuple(args.between) if args.between else None
+    method = args.method
+    if method == "auto":
+        try:
+            import mediapipe  # noqa: F401
+            method = "flow" if box else "pose"
+        except ImportError:
+            method = "flow"
+    if method == "pose":
+        from . import lifts
+        result = lifts.measure(args.video, between, args.lift)
+        # Tested on public clips (data/pose-research/RESULTS.md) the body reads which lift it is better than
+        # it counts reps; the bar's movement was right on his side-on bench sets. In auto, when the body is
+        # unsure or the lift is a bench, the bar's movement is read too and its reps are used if it is sure.
+        if args.method == "auto" and (result["unsure"] or not result["reps"] or result.get("lift") == "bench"):
+            flow = reps.measure(args.video, between, box)
+            if flow["reps"] and not flow["unsure"]:
+                print(f"Reps from the bar's movement; the lift ({result.get('lift') or 'unknown'}) from the body.")
+                flow.update({k: result[k] for k in ("lift", "told_from") if k in result})
+                result, method = flow, "flow"
+            elif not result["reps"]:
+                print("The body method found no rep; trying the bar's movement instead.")
+                result, method = flow, "flow"
+    else:
+        result = reps.measure(args.video, between, box)
     saved = reps.save(result)
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print(reps.text(result))
+        if method == "pose":
+            from . import lifts
+            print("\n".join(lifts.describe(result)))
         print(f"saved to {saved}")
     found = [reps.Rep(**r) for r in result["reps"]]
     if found and args.sheet:
         print(f"check sheet (start, far point, end of each rep): {reps.sheet(args.video, found, args.sheet)}")
+
+
+def cmd_poses(args) -> None:
+    from . import bodypose, posing
+    track = bodypose.load(args.video, keep=args.person)
+    result = posing.read_poses(track)
+    out = Path(".stylebrain") / "poses" / (Path(args.video).name + ".json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2))
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(posing.text(result))
+        print(f"saved to {out}")
+    if args.sheet and result["poses"]:
+        print(f"check sheet (the frame at each pose hit): {posing.sheet(args.video, result['poses'], args.sheet)}")
 
 
 def cmd_rep_trim(args) -> None:
@@ -2572,12 +2615,20 @@ def main(argv: list[str] | None = None) -> None:
                       help="roughly where the set is, in seconds; safest for a single rep"),
         A("--box", metavar="x0,y0,x1,y1", help="where the bar is, as shares of the frame (left,top,right,bottom)"),
         A("--sheet", help="save the frame at each rep's start, far point and end to this image"),
+        A("--method", default="auto", choices=["auto", "pose", "flow"],
+          help="pose: from the body's joints (tells the lift, phases and idle time); flow: from the bar's "
+               "movement; auto (default): pose when MediaPipe is installed"),
+        A("--lift", choices=["bench", "squat", "deadlift", "sumo"], help="the lift, if you know it (pose method)"),
         A("--json", action="store_true"))
     plat = A("--platform", default="all", choices=["all", "reels", "tiktok", "shorts"], help="which app's buttons to clear (default: all three)")
     add("placement", cmd_placement, "where captions, pop-ups and graphics go on a vertical video: safe box, slots, covered areas", plat)
     add("placement-guide", cmd_placement_guide, "a transparent picture of the covered areas and slots to lay over the edit",
         plat, A("--out", default="exports/placement-guide.png"), A("--size", help="WIDTHxHEIGHT, default the edit's frame or 1080x1920"))
     add("placement-check", cmd_placement_check, "which overlays land under an app's buttons or on each other", plat)
+    add("poses", cmd_poses, "which bodybuilding poses are held in a clip and when each is hit (a local model)",
+        A("video"), A("--sheet", help="save the frame at each pose hit, labelled, to this image"),
+        A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
+        A("--json", action="store_true"))
     add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment")
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
