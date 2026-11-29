@@ -16,7 +16,7 @@ says plainly when a number comes from a guide or a single video.
 |---|---|---|
 | [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
 | [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot |
-| [speed-ramps.md](speed-ramps.md) | slow and fast speeds, ramp shape (sharp in, gentle out), where the slow part lands, frame rate, motion blur | round 5, editing guides; ramp lengths not yet measured |
+| [speed-ramps.md](speed-ramps.md) | slow and fast speeds, ramp shape (sharp in, gentle out), where the slow part lands, frame rate, motion blur | round 5, editing guides; round 25 tried 3 gym edits with `rampfind.js`, no ramp confirmed |
 | [cut-on-action.md](cut-on-action.md) | movement on each side of a cut: still cuts, cutting into or out of motion, lift montages vs skits | round 6, 4 Shorts measured |
 | [colour.md](colour.md) | the colour of the reference Shorts (muted, deep, slightly warm for gym creators), the pooled `gym` style, colour vs views | round 7, 230 Shorts from the creator study |
 | [pacing-shape.md](pacing-shape.md) | where in a Short the cuts come thickest (calm hook, busy middle, eased ending) and which shape goes with reach | round 8, 163 Shorts from the creator study |
@@ -38,7 +38,7 @@ says plainly when a number comes from a guide or a single video.
 | [saved-reels-nov-2026.md](saved-reels-nov-2026.md) | band slice, lens blackout and camera-flash transitions, the ghost pose stack, shotbysob's sound pairings, muffle and ear ring, gym montage pacing, serif type, hollow text, its.normss's three hook questions | 23 saved reels, frame sheets and transcripts |
 
 Planned rounds: placement on Instagram Reels; ramp
-lengths measured on Shorts; Resolve techniques
+lengths by tracking a point (frame differences failed, round 25); Resolve techniques
 (Fusion, Fairlight); frame-by-frame breakdowns of each reference
 creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,
 Russel Orhii and others in project memory).
