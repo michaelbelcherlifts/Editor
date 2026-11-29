@@ -259,7 +259,8 @@ def cmd_render(args) -> None:
 
 def cmd_arsenal(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody,
+                           look=getattr(args, "look", None))
     if args.json:
         print(json.dumps(found, indent=1))
         return
@@ -281,7 +282,8 @@ def cmd_arsenal_show(args) -> None:
 
 def cmd_arsenal_sheet(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody,
+                           look=args.look)
     out = arsenal.sheet(found, args.out, args.width, args.height, args.columns)
     print(f"{out}: {sum('template' in e for e in found)} graphics")
 
@@ -347,9 +349,14 @@ def cmd_arsenal_tint(args) -> None:
     print(f"accent {arsenal.pick_accent(colours)}\nstylebrain effect-place {args.name} --at T {flags}")
 
 
+def cmd_arsenal_looks(args) -> None:
+    from . import arsenal
+    print(arsenal.looks_text())
+
+
 def cmd_arsenal_plan(args) -> None:
     from . import arsenal
-    rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
+    rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per, look=args.look)
     print(json.dumps(rows, indent=2) if args.json else arsenal.plan_text(rows))
 
 
@@ -2417,7 +2424,8 @@ def main(argv: list[str] | None = None) -> None:
     pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
-            A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)")]
+            A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
+            A("--look", help="one named look (see arsenal-looks), e.g. cinematic or clean-teaching")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",
@@ -2451,7 +2459,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
         A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),
         A("--style", default="any", help="any (default: options alternate between looks), pixel or general"),
-        A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"))
+        A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"),
+        A("--look", help="keep to one named look (see arsenal-looks) so the video holds together"))
+    add("arsenal-looks", cmd_arsenal_looks, "the named looks a video can pick (fonts, accents, how many entries)")
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
         A("--hit", action="store_true", help="--at is where its peak lands (a transition's covered frame), "
