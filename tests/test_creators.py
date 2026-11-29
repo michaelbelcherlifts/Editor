@@ -41,3 +41,18 @@ def test_style_from_study_writes_styles(tmp_path, monkeypatch, capsys):
     assert "saved style 'demo' from 4 clips (thin)" in capsys.readouterr().out
     main(["style-show", "demo"])
     assert "thin" in capsys.readouterr().out
+
+
+def test_gym_style_pools_the_lifting_creators(tmp_path):
+    folder = tmp_path / "records"
+    folder.mkdir()
+    for slug, n, sat in (("vince", 3, 0.2), ("cbum", 3, 0.3), ("japes", 3, 0.9)):
+        for i in range(n):
+            r = rec(i, 100 + i, [5.0]); r["creator"] = slug; r["attributes"]["saturation"] = sat
+            r["meta"]["id"] = f"{slug}{i}"
+            (folder / f"{slug}__{i}.json").write_text(json.dumps(r))
+    done = dict(creators.build(folder, base=tmp_path))
+    assert done["gym"] == 6                                   # golf creators stay out
+    gym = style.load("gym", base=tmp_path)
+    assert gym["colour"]["saturation"] == 0.25
+    assert "vince" in gym["about"] and "japes" not in gym["about"]

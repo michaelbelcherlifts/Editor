@@ -1,0 +1,75 @@
+# Colour of the reference Shorts
+
+What the picture looks like in the creators Michael follows, and whether colour has
+anything to do with views.
+
+## Measured (round 7, 29 Nov 2026)
+
+These numbers come from the creator study (`data/creator-study/`). It has 230 Shorts
+from 12 creators, measured in the browser about 8 times a second. All values run
+from 0 to 1. Saturation is the mean HSV saturation. Warmth is red minus blue.
+Contrast is the 95th percentile of luma minus the 5th.
+
+| group | brightness | contrast | saturation | warmth | black point | white point |
+|---|---|---|---|---|---|---|
+| Gym creators pooled (`gym` style, 124 clips: Alex Eubank, Chris Bumstead, Luka Hocevar, MekLuvin, Vince Wilkinson, Tren Twins) | 0.35 | 0.74 | 0.23 | 0.048 | 0.009 | 0.92 |
+| Vince Wilkinson | 0.41 | 0.76 | 0.21 | 0.030 | 0.009 | 0.86 |
+| Chris Bumstead | 0.28 | 0.68 | 0.26 | 0.060 | 0.007 | 0.86 |
+| Tren Twins | 0.20 | 0.58 | 0.37 | 0.053 | 0.008 | 0.83 |
+| Golf (Good Good, Japes) | 0.43 to 0.57 | 0.65 | 0.35 to 0.43 | 0.06 to 0.08 | 0.09 to 0.12 | 0.91 to 0.94 |
+| Storytellers (Noah Anderson, Jun Yuh) | 0.46 | 0.71 to 0.74 | 0.21 to 0.29 | 0.01 to 0.06 | 0.005 to 0.04 | 0.92 to 0.94 |
+| Phone footage as filmed (`look.PHONE_BASELINE`) | 0.40 | — | 0.28 | 0.03 | 0.03 | 0.92 |
+
+What this shows:
+
+1. **The gym look is muted, deep and a little warm.** Saturation is 0.21 to 0.26 for
+   every lifting creator except the Tren Twins. That is about 15% less colour than
+   phone footage straight off the camera. Blacks sit almost at zero (0.007 to
+   0.017), so the shadows are crushed, not lifted. The picture is slightly warm
+   (+0.03 to +0.06). It is darker than phone footage (0.35 against 0.40), because
+   gyms are dark and the grade keeps them that way.
+2. **The Tren Twins are the outlier.** Their picture is the darkest and lowest in
+   contrast but the most colourful (0.37 saturation). That fits their anime and
+   night-edit style.
+3. **Outdoor creators are a different world.** Golf Shorts carry grass and sky: they
+   are brighter, more saturated, have lifted blacks (0.09 to 0.12) and lean green.
+   Do not use them as a colour reference for the gym.
+4. **Colour does not go with views.** Within each creator, none of the nine colour
+   numbers tracks reach against the creator's usual (all |rho| under 0.10, all
+   p above 0.3, n = 117 clips with views data). The same held for most edit
+   attributes in the first model (see the project memory note
+   first-model-results). Grade for the brand, not for the algorithm.
+5. **No "bright hook".** Brightness in the first 3 seconds is the same as the rest
+   (median change -0.005).
+
+## What the editor does
+
+- New: `stylebrain style-from-study` also writes a pooled `gym` style from the six
+  lifting creators (`creators.GROUPS`). Use it as a colour and pacing target:
+  `uv run stylebrain look-from-style gym-look --style gym --footage CLIP` makes a LUT that moves his footage onto the
+  shared gym look, and `uv run stylebrain review gym` compares a cut with it.
+- The signature looks (`docs/signature-look.md`) against the gym range, taking the
+  recipes' saturation as a multiplier on phone footage (0.28). This is a rough
+  estimate, not a measurement on his footage:
+  - `chalk-steel` (0.86x) lands at about 0.24, inside the gym range.
+  - `night-ops` (0.70x) lands at about 0.20, a little under it.
+  - `iron-gold` (1.05x, plus 25% on golds) lands above every lifting creator except
+    the Tren Twins.
+
+  Which signature to use stays Michael's choice. This is only where each one sits.
+
+## In the house pixel RPG look
+
+The retro palette LUT (`look-pixel`) raises saturation (1.25x). That makes pixel
+graphics pop against footage only if the footage stays muted. Grade the footage
+toward the gym look (about 0.23 saturation, blacks near zero), and keep the bright
+game colours for the overlays: the text box, the HP bar and the pop-ups. Do not put
+the 1.25x palette on the footage underneath a pixel-heavy video. Save it for full
+"battle screen" moments.
+
+## Next to measure
+
+- Measure the signature looks on his real gym footage (`signature-assess`) against
+  the `gym` numbers, instead of the estimate above.
+- Colour on Instagram Reels (Adam Yu, Dylan Turner), which may grade differently
+  from YouTube Shorts.
