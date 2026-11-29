@@ -103,6 +103,10 @@ class Slot:
 SLOTS: dict[str, Slot] = {
     "hook": Slot("hook", (0.10, 0.30), "on frame 1, gone by about 3 to 5 s",
                  "Russel Orhii's hook 8 to 30%, gone by 5 s; Noah Anderson's at 38 to 45% from 4 s"),
+    "hook_low": Slot("hook_low", (0.55, 0.72), "on frame 1 when he talks from the first word: the hook where "
+                     "the captions will run, so the eye stays in one place",
+                     "creator study: Shorts whose text in the first 3 s sits below the middle reached further "
+                     "than the same creator's others (reach rank 0.65 vs 0.49 for text at the top, 191 Shorts)"),
     "tracker": Slot("tracker", (0.10, 0.18), "from the moment it starts to the end, changing on each beat",
                     "Noah Anderson's calorie counter 12 to 16%, on screen for the rest of the video"),
     "callout": Slot("callout", (0.12, 0.24), "a second or two on the beat it names (a weight, a PR)",

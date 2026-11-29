@@ -103,6 +103,42 @@ What changed in the editor because of this:
   share buttons are there on every app.
 - Emotes (!, ?, ...) go above the head, in the callout band, not over the face.
 
+## Where text sits against reach (round 17, creator study)
+
+The creator study scans each Short second by second and records which of six
+horizontal bands its text is in (0 is the top, 5 the bottom). Each Short's
+reach was ranked against the same creator's other Shorts (232 Shorts, 11
+creators).
+
+| text in the first 3 s, average band | Shorts | median reach rank |
+|---|---|---|
+| top (bands 0 to 1, top quarter) | 68 | 0.49 |
+| upper middle (about band 2) | 36 | 0.55 |
+| lower middle (about band 3) | 53 | 0.50 |
+| low (band 3.5 and down, below about 58%) | 34 | **0.65** |
+
+- **Overall, text lower on screen goes with more reach.** For the average
+  text position over the whole Short, rho is +0.20 (p 0.004, n 217). It holds
+  with text on frame 1, text share, motion, cuts and length held equal (rho
+  +0.21, p 0.002). For text in the first 3 s, rho is +0.17 (p 0.02); for text
+  after 3 s, +0.18 (p 0.009).
+- **Text at the very top shows no gain** (`text_top_share`, rho -0.01).
+- **Creators differ.** CBum (+0.49), Good Good (+0.66) and Alex Eubank
+  (+0.48) lean low; Noah Anderson leans high (-0.23); Vince Wilkinson shows
+  nothing (+0.04).
+- **The limit:** the scan can't tell a hook from a caption. A Short that
+  talks from its first word usually has captions low from frame 1, so "low
+  early text" may partly mean "captions from the start" rather than "the
+  hook placed low". Read it as: a hook down where the captions run did at
+  least as well as one at the top.
+
+What changed: a new `hook_low` slot (55 to 72% of the height), for a hook
+that sits where the captions will run, so the eye stays in one place from
+frame 1. It sits above every app's covered area. The top `hook` slot stays
+as the default, because the measured reference hooks (Russel Orhii, Noah
+Anderson) sit there. `hook_low` is an option to offer and to test in trial
+reels (the hook-text version).
+
 ## Next to measure
 
 - The same frame-by-frame look at Instagram Reels from his creators (Dylan
