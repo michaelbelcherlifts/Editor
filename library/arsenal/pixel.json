@@ -6253,5 +6253,150 @@
     "sfx": [],
     "style": "pixel",
     "about": "His words right before or between reps, two at a time behind the cursor. Only real speech; never over wordless lifting."
+  },
+  {
+    "id": "px-odds",
+    "kind": "graphic",
+    "name": "Odds roll",
+    "template": "pixel_odds",
+    "params": {
+      "label": "Odds of a 600 squat",
+      "value": 34
+    },
+    "beats": [
+      "stakes",
+      "hook",
+      "number"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "thud",
+        "at": 1.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The percent rolls like a slot reel and lands on his honest guess, the bar filling red, yellow or green. Low odds make the stakes; pay it off with the lights or the chest."
+  },
+  {
+    "id": "px-tx-stakes-last",
+    "kind": "text",
+    "name": "One attempt left",
+    "template": "text_fx",
+    "params": {
+      "text": "LAST ATTEMPT",
+      "entry": "step_slide",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 72,
+      "y": 0.22,
+      "duration": 1.8
+    },
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.1
+      }
+    ],
+    "style": "pixel",
+    "about": "Two words that slide in over the walk-up when it is his last chance (third attempt, last set). Only when true."
+  },
+  {
+    "id": "px-cap-stakes-tag",
+    "kind": "caption",
+    "name": "Stakes said out loud",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two misses so far so this is it",
+      "kind": "tag",
+      "accent_words": [
+        "two",
+        "misses"
+      ]
+    },
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says what is on the line: the facts (misses, weight, what it means) in badges."
+  },
+  {
+    "id": "px-pair-stakes-odds",
+    "kind": "pairing",
+    "name": "Odds, then the verdict",
+    "how": [
+      "stylebrain effect-place px-odds --at {at} (before the attempt)",
+      "stylebrain effect-place px-lights --at {end} (after lockout; px-lights-miss on a miss)"
+    ],
+    "beats": [
+      "stakes",
+      "payoff"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Set the odds before the lift and answer them with the judging lights after it, so the reel opens a question and closes it."
+  },
+  {
+    "id": "px-cap-cta-cursor",
+    "kind": "caption",
+    "name": "The follow ask, a few words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Follow if you want to see the meet",
+      "kind": "cursor",
+      "max_words": 3,
+      "accent_words": [
+        "follow"
+      ]
+    },
+    "beats": [
+      "cta",
+      "loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His follow ask typed behind the cursor, three words at a time, with the reason (what comes next) in the same line."
+  },
+  {
+    "id": "px-tr-cta-grid",
+    "kind": "transition",
+    "name": "Grid into the ask",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "grid",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "Squares fill in a spiral from the last story shot and clear on him asking. Place with --hit; one transition into the ask at most."
   }
 ]

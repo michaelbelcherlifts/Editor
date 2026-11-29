@@ -824,3 +824,16 @@ def test_round40_judging_lights_and_lift_payoff_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["lift"]["total"] >= 39 and rows["payoff"]["total"] >= 35
+
+
+def test_round41_odds_roll_and_stakes_cta_entries():
+    html, d = build("pixel_odds", {"label": "odds", "value": 80})
+    assert "ODDS" in html and "V=80" in html and "#38a050" in html and d > 0
+    for bad in ({"label": ""}, {"value": 101}, {"roll": 0}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_odds", bad)
+    for i in ("px-odds", "px-tx-stakes-last", "px-cap-stakes-tag", "px-pair-stakes-odds", "px-cap-cta-cursor",
+              "px-tr-cta-grid"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
