@@ -1,6 +1,6 @@
 """Read the body joints of every downloaded test clip and save only the numbers (no pictures).
 
-    uv run python data/pose-research/export_tracks.py FOOTAGE_FOLDER OUT_FOLDER
+    uv run python data/pose-research/export_tracks.py FOOTAGE_FOLDER OUT_FOLDER [POSING_FRAMES_A_SECOND]
 
 FOOTAGE_FOLDER is what collect.py made. OUT_FOLDER gets one `ID.npz` per clip (times, the 33 joints in
 the picture with visibility, the 33 joints in 3D, frame size) and a copy of index.json and the posing
@@ -31,7 +31,7 @@ def pack(track: B.Track, path: Path) -> None:
                         size=np.array([track.width, track.height]), per_second=np.float32(track.per_second))
 
 
-def main(src: str, out: str) -> None:
+def main(src: str, out: str, posing_rate: str = "5") -> None:
     src, out = Path(src), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     index = json.loads((src / "index.json").read_text())
@@ -49,7 +49,7 @@ def main(src: str, out: str) -> None:
         if not vids or target.exists():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        rate = 5.0 if kind == "posing" else 10.0
+        rate = float(posing_rate) if kind == "posing" else 10.0
         try:
             track = B.read(str(vids[0]), per_second=rate, people=3 if kind == "posing" else 2)
         except Exception as ex:  # noqa: BLE001
@@ -61,4 +61,4 @@ def main(src: str, out: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])
