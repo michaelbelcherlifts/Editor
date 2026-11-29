@@ -100,6 +100,24 @@ def _loudness(path: str | Path) -> dict:
             "peak": float(peak.group(1)) if peak and peak.group(1) != "-inf" else None}
 
 
+# The voice clean-up, in the order a Fairlight dialogue strip runs it (docs/techniques/voice-sound.md):
+# rumble and handling noise out below 80 Hz, a gentle dip in the boxy 300-500 Hz range, a little
+# presence at 3.5 kHz, sibilance tamed at about 6.5 kHz, then about 3:1 compression so loud and soft
+# words sit closer together (a few dB of gain reduction, never squashed). Loudness is set afterwards
+# by the same one-gain stage as always, so the chain only changes tone and dynamics.
+VOICE_CHAIN = ("highpass=f=80:poles=2,highpass=f=80:poles=2,"   # 24 dB an octave
+               "equalizer=f=400:width_type=q:w=1.0:g=-2.5,"
+               "equalizer=f=3500:width_type=q:w=1.2:g=2.0,"
+               "deesser=i=0.4:m=0.5:f=0.27:s=o,"
+               "acompressor=threshold=-24dB:ratio=3:attack=5:release=120:knee=4:makeup=2")
+
+
+def clean_voice(src: Path, out: Path) -> Path:
+    """The voice track through `VOICE_CHAIN`."""
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", VOICE_CHAIN, "-ar", "48000", str(out)])
+    return out
+
+
 def _finished_sound(mix: Path, gain: float, out: Path) -> Path:
     """The mix at its final level, with peaks held under the ceiling, as the sound that goes in the file.
 
@@ -122,8 +140,9 @@ def _finished_sound(mix: Path, gain: float, out: Path) -> Path:
 
 
 def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 1920, fit: str = "fill",
-           lufs: float = LUFS, sounds: bool = True, music: bool = True) -> Path:
-    """Render the whole edit to one mp4."""
+           lufs: float = LUFS, sounds: bool = True, music: bool = True, voice_chain: bool = False) -> Path:
+    """Render the whole edit to one mp4. `voice_chain` runs the clips' own sound through the voice
+    clean-up (high-pass, EQ, de-esser, compressor) before the mix."""
     from . import sfx
 
     if not edit.segments:
@@ -159,6 +178,8 @@ def render(edit: EditList, out: str | Path, width: int = 1080, height: int = 192
         else:
             run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-vn",
                  "-t", f"{total:.4f}", "-ar", "48000", str(voice_wav)])
+        if voice_chain:
+            voice_wav = clean_voice(voice_wav, work / "voice-clean.wav")
         layers = [voice_wav]
         if sounds and edit.sounds:
             layers.append(sfx.mix(edit, work / "sfx.wav"))

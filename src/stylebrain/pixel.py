@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from html import escape
 
 from .edl import EditError
@@ -60,10 +61,36 @@ PALETTES = {
 HP_COLOURS = ("#58d080", "#f8c030", "#f05838")   # high, middle, low
 
 
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}(/dark)?$")
+
+
+def _mix(hex_: str, other: str, k: float) -> str:
+    a = [int(hex_[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
+def palette_from(accent: str, dark: bool = False) -> dict:
+    """A full box palette from one colour (a video's own accent, e.g. from ref-palette): the frame is
+    the colour, the inner frame a lighter tint, the fill white (or deep navy with dark=True)."""
+    if not _HEX.match(accent.split("/")[0]):
+        raise EditError("a palette colour is #rrggbb")
+    accent = accent.split("/")[0].lower()
+    if dark:
+        return dict(frame=accent, frame2=_mix(accent, "#ffffff", 0.45), fill=_mix(accent, "#101018", 0.82),
+                    text="#f0f0f8", shadow=_mix(accent, "#000000", 0.6), accent=_mix(accent, "#ffffff", 0.3),
+                    dark=_mix(accent, "#000000", 0.75))
+    return dict(frame=_mix(accent, "#000000", 0.1), frame2=_mix(accent, "#ffffff", 0.5), fill="#f8f8f8",
+                text="#404048", shadow="#d0d0c8", accent=accent, dark=_mix(accent, "#000000", 0.75))
+
+
 def _pal(palette: str) -> dict:
-    if palette not in PALETTES:
-        raise EditError(f"palette is one of {', '.join(PALETTES)}")
-    return PALETTES[palette]
+    """A named palette, or any colour as "#rrggbb" (light fill) or "#rrggbb/dark" (dark fill)."""
+    if palette in PALETTES:
+        return PALETTES[palette]
+    if isinstance(palette, str) and _HEX.match(palette):
+        return palette_from(palette, palette.endswith("/dark"))
+    raise EditError(f"palette is one of {', '.join(PALETTES)}, or a colour as #rrggbb or #rrggbb/dark")
 
 
 def _faces() -> str:
@@ -2378,4 +2405,31 @@ def pixel_lights(lights: str = "WWW", verdict: str = "", at: float = 0.0, stagge
           "vd.style.transform='scale('+(q>=0&&q<0.1?1.25:1)+')';};window.seek(0);")
     body = (f"<div class='lw'><div class='lr'>{''.join(svg(c) for c in lights)}</div>"
             f"<div class='vd'>{escape(verdict.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_odds(label: str = "ODDS OF A 600 SQUAT", value: int = 34, at: float = 0.0, roll: float = 1.0,
+               palette: str = "fire", size: int = 48, y: float = 0.20, duration: float = 3.0,
+               width: int = 1080, height: int = 1920):
+    """Odds on screen: `label` over a percent that rolls through numbers for `roll` seconds like a slot
+    reel, then lands on `value` with a bar filled to it (red under 40, yellow under 70, green above).
+    For stakes (how likely the lift is) or a hook. His own honest guess; upper left of the frame."""
+    if not label.strip() or not 0 <= value <= 100 or roll <= 0 or not 0 <= at < duration - roll:
+        raise EditError("the odds need a label, a value 0 to 100, roll > 0 and 0 <= at < duration - roll")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.78)
+    colour = "#e83828" if value < 40 else "#f8d030" if value < 70 else "#38a050"
+    css = (_faces() + _box_css(".ob", p, u) +
+           f".ob{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;padding:{u * 1.6:.0f}px {u * 2:.0f}px;"
+           f"box-sizing:border-box}}.ol{{font-family:{PRESS};font-size:{size * 0.5:.0f}px;color:{p['accent']}}}"
+           f".on{{font-family:{PRESS};font-size:{size * 1.5:.0f}px;line-height:1.15;margin:{u * 1.8:.0f}px 0 {u * 1.4:.0f}px}}"
+           f".ot{{height:{size * 0.6:.0f}px;background:#202028;padding:{u * 0.5:.0f}px;box-sizing:border-box}}"
+           f".of{{height:100%;width:0;background:{colour}}}")
+    js = (f"const A={at},R={roll},V={int(value)};const ob=document.querySelector('.ob'),on=document.querySelector('.on'),"
+          "of=document.querySelector('.of');"
+          "window.seek=t=>{const k=t-A;ob.style.visibility=k>=0?'visible':'hidden';"
+          "if(k<R){const f=Math.floor(Math.max(k,0)/0.06);on.textContent=((f*37+11)%100)+'%';of.style.width='0%';}"
+          "else{on.textContent=V+'%';of.style.width=(Math.min(Math.floor((k-R)/0.05)+1,4)/4*V)+'%';}};window.seek(0);")
+    body = f"<div class='ob'><div class='ol'>{escape(label.upper())}</div><div class='on'>0%</div><div class='ot'><div class='of'></div></div></div>"
     return _page(body, css, width, height, js), float(duration)
