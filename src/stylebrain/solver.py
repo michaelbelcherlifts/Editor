@@ -188,7 +188,7 @@ def blocks_over(m: dict, pieces: list[list[float]], at: float, dur: float, cover
         t += STEP
     for p in placed:                               # a graphic's exit runs a little past its time
         if p.box and p.at < at + dur + TAIL and at < p.at + p.dur + TAIL:
-            blocks.append(_grow(p.box, 0.01))
+            blocks.append(_grow(p.box, 0.025))
     return blocks
 
 
@@ -274,3 +274,16 @@ def report(results: list[Placed]) -> str:
         else:
             lines.append(f"  {p.id:<28} {p.at:6.2f}s  NO ROOM: {'; '.join(p.notes)}")
     return "\n".join(lines)
+
+
+def rendered_duration(entry_id: str, sets: dict, fallback: float) -> float:
+    """How long a graphic really stays up once rendered (its entrance and exit can run past the time asked
+    for), so the solver keeps the space clear for all of it."""
+    try:
+        from . import arsenal
+        from .templates import build
+        e = arsenal.get(entry_id)
+        params = {**e.get("params", {}), **sets}
+        return float(build(e["template"], params)[1])
+    except Exception:
+        return fallback

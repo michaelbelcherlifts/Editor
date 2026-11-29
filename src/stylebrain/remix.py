@@ -340,7 +340,8 @@ def place_graphics(m: dict, c: dict) -> dict:
         reqs.append(sv.Request("hook", 0.0, hook_dur, min(max(w, 0.5), 0.84), max(h, 0.1), "hook", min_dur=1.5))
     for k, lb in enumerate(c["labels"]):
         w, h = sv.text_size(lb["text"], c["look"]["label"]["size"], c["look"]["family"])
-        reqs.append(sv.Request(f"label{k}", lb["at"], 1.6, w, h, "popup", min_dur=0.8))
+        real = sv.rendered_duration("pop-outline", {**c["look"]["label"], "text": lb["text"], "duration": 1.6}, 1.6)
+        reqs.append(sv.Request(f"label{k}", lb["at"], real, w, h, "popup", min_dur=min(real, 0.8)))
     for p in sv.place(m, pieces, reqs, placed=fixed, framing=framing):
         if not p.box:
             dropped.append(p.id)
@@ -529,6 +530,32 @@ def steps(c: dict, source: str, out: str) -> list[list[str]]:
     return cmds
 
 
+def qa(c: dict, m: dict, out: str, ocr=None) -> list[str]:
+    """Checks on the rendered file itself: the old title's words must not show anywhere they are not
+    covered (read back with the text reader at each stretch it had, and at the cut points)."""
+    from .media import read_frame
+    from . import videomap
+    ocr = ocr or videomap.ocr_image
+    problems = []
+    title_words = {w for t in m.get("title") or [] for w in re.findall(r"[a-z]{4,}", t["text"].lower())}
+    if not title_words:
+        return problems
+    times = []
+    for t in m.get("title") or []:
+        for a, b in sv.source_spans(c["pieces"], t["start"], t["end"]):
+            times.append(round((a + b) / 2, 2))
+    times += [round(x + 0.1, 2) for x in visual_changes(c)[:6]]
+    for t in sorted(set(x for x in times if x < c["length"])):
+        try:
+            seen = " ".join(txt.lower() for txt, conf, _box in ocr(read_frame(out, t, width=720)) if conf >= 0.5)
+        except EditError:
+            continue
+        found = [w for w in title_words if w in seen and w not in c["hook"]["line"].lower()]
+        if len(found) >= 2:
+            problems.append(f"the old title shows at {t:.1f}s ({', '.join(sorted(found)[:4])})")
+    return problems
+
+
 def _run(project: str, args: list[str], base: str | Path = ".") -> str:
     import subprocess
     import sys
@@ -559,7 +586,8 @@ def render(c: dict, source: str, out: str, project: str, map_path: str | None, w
         said = _run(project, cmd, base)
         if cmd[0] in ("export",):
             report = [ln for ln in said.splitlines() if "problem" in ln or "ready to post" in ln or "LUFS" in ln]
-    c["render"] = {"file": out, "report": report}
+    m = json.loads(Path(map_path).read_text()) if map_path and Path(map_path).exists() else None
+    c["render"] = {"file": out, "report": report, "qa": qa(c, m, out) if m else []}
     found = recipes.read(Path(out).with_suffix(".recipe.json")) if Path(out).with_suffix(".recipe.json").exists() else []
     if found:
         recipe = found[0]
@@ -569,7 +597,7 @@ def render(c: dict, source: str, out: str, project: str, map_path: str | None, w
         rec.measure(row, timeline_words(c, words), c["length"], visual_changes(c), {"width": 1080, "height": 1920})
         rec.save(row, base)
         c["record"] = row["id"]
-    log(f"  rendered {Path(out).name}: " + "; ".join(report[-2:]))
+    log(f"  rendered {Path(out).name}: " + "; ".join(report[-2:] + c["render"]["qa"]))
     return c
 
 
@@ -634,4 +662,9 @@ def summary(result: dict) -> str:
             lines.append(f"       gate: {g}")
         if c.get("file"):
             lines.append(f"       -> {c['file']}")
+            for ln in (c.get("render") or {}).get("report", []):
+                if "problem" in ln:
+                    lines.append(f"       {ln.strip()}")
+            for q in (c.get("render") or {}).get("qa", []):
+                lines.append(f"       check: {q}")
     return "\n".join(lines)

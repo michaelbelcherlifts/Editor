@@ -44,3 +44,40 @@ Measured on the five repost reels (29 Nov 2026), against what was found by hand:
 
 Gaps carried to stage 4 (placement): the solver treats every face, inset, title stretch, caption band and
 label as off limits, and checks the rendered frames, so a missed inset is caught after render.
+
+## Stage 4: the placement solver (`solver.py`)
+
+Every graphic's box comes from the solver, never from a hand-typed position. For each graphic and every
+0.2 s it is up (and its exit, 0.45 s after), it keeps clear of: the apps' always-covered areas, faces (plus
+2%), the whole person in a lift shot or the upper part of a whole body (the bar is in his hands), the old
+title while it shows, his caption band, insets, other text on screen and graphics already placed. Punch-ins
+are followed: boxes are moved to where they show on screen, and a title the punch-in crops out needs no
+cover. It tries the graphic's slot, then anywhere in the safe box, then 90/80/75% size, then (when the
+graphic allows) a shorter time; a graphic with no clear box is dropped and listed, never forced.
+`covers()` gives a sign cut to the old title's own box for exactly each stretch it shows in the edit; the
+hook rides on the first one.
+
+Durations are the real rendered ones (`rendered_duration`: an entrance and exit can run past the time asked).
+
+## Stages 2, 3, 5, 6, 7: `stylebrain remix VIDEO --words W.json`
+
+- plan: his lines as whole-sentence pieces (a piece touching a lift takes the whole lift shot); openings
+  ranked by hook type, a number with a unit, a result word and how early the line is (a call to action
+  never opens); a lift shot and an inset are openings too.
+- hook lines: his own words. `--hooks FILE` gives lines to use first (his title, his caption, his best
+  spoken line, chosen with judgement; anything not in his words is marked `draft`). Without it the engine
+  uses his old title and his strongest lines, cut at a clause and never left hanging on "in" or "the".
+- bundles: each a new angle (opening, hook line, body, a named look from the library tinted to the video's
+  own colour, a song from `--songs` on the short ones). Singles: the best-scoring bundle with only its hook
+  line changed, and with only its opening changed (`parent`, `changed`), so a win can be traced.
+- gates: house rules on every on-screen word (`knowledge.check_text`), length in the intent's range,
+  the hook found a clear box, nothing static for more than 8 s, no two alike.
+- score: `score.py` through the intent lens (`intent.lens`). With no judgements the lens holds the tier at
+  B or below; judged parts come from Claude or Michael.
+- pick: the best bundle, its two single-change children, then the best bundles that differ.
+- render: each pick is built with ordinary commands (cut, add-source, reframe, effect-place, music-add,
+  recipe-set, export), so undo, rep-check and placement-check run as on any edit; the recipe is written
+  beside the file and a record is added (`library/records/`) with the map path and the lens score. Then the
+  rendered file is read back with the text reader: the old title's words must not show anywhere.
+- the set: `OUT/NAME.remix.json` holds every candidate with its gates and score; `--plan-only` stops
+  before rendering.
