@@ -746,3 +746,16 @@ def test_round34_warning_banner_and_hook_joke_lift_entries():
 def test_pages_turn_ligatures_off():
     from stylebrain.pagekit import _page
     assert "font-variant-ligatures:none" in _page("<p>fix</p>", "", 1080, 1920)
+
+
+def test_round35_mail_and_cta_low_stakes_entries():
+    html, d = build("pixel_mail", {"line": "Comment PLAN.", "sender": "coach"})
+    assert "NEW MESSAGE" in html and "FROM: COACH" in html and "Comment PLAN." in html and d > 0
+    for bad in ({"line": ""}, {"sender": " "}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_mail", bad)
+    for i in ("px-mail", "px-mail-low", "px-cap-cta-drop", "px-tr-cta-doors", "px-cap-low-cursor",
+              "px-cut-stakes-walkup"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["total"] >= 31 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4

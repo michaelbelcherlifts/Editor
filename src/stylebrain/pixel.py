@@ -2114,3 +2114,51 @@ def pixel_warning(line: str = "This will fix your deadlift.", word: str = "WARNI
     body = (f"<div class='wb'><div class='bd'><span class='wd'>{escape(word.upper())}</span></div>"
             f"<div class='ln'>{escape(line)}</div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+_ENVELOPE = ["kkkkkkkkkkkkkkkk",
+             "kwkwwwwwwwwwwkwk",
+             "kwwkwwwwwwwwkwwk",
+             "kwwwkwwwwwwkwwwk",
+             "kwwwwkkwwkkwwwwk",
+             "kwwwwwwkkwwwwwwk",
+             "kwwwwwwwwwwwwwwk",
+             "kwwwwwwwwwwwwwwk",
+             "kwwwwwwwwwwwwwwk",
+             "kkkkkkkkkkkkkkkk"]
+
+
+def pixel_mail(line: str = "Comment PLAN and I'll send you the program.", sender: str = "MICHAEL",
+               at: float = 0.0, palette: str = "fire", size: int = 48, y: float | None = None,
+               duration: float = 3.5, width: int = 1080, height: int = 1920):
+    """New mail, game style: a pixel envelope hops in at `at` with a NEW MESSAGE tag, then a box
+    opens under it with FROM `sender` and his line typing in. For a call to action (the ask as a
+    letter) or a low point (a message from his coach). Pop-up slot, left of the buttons."""
+    if not line.strip() or not sender.strip() or not 0 <= at < duration - 0.5:
+        raise EditError("the mail needs a line, a sender and 0 <= at < duration - 0.5")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    yy = _popup_y(width, height) if y is None else y
+    rects = "".join(f"<rect x='{x}' y='{r}' width='1.02' height='1.02' fill='{'#202028' if c == 'k' else '#f8f8f8'}'/>"
+                    for r, row in enumerate(_ENVELOPE) for x, c in enumerate(row))
+    env = (f"<svg class='ev' width='{16 * u * 0.9:.0f}' height='{10 * u * 0.9:.0f}' viewBox='0 0 16 10' "
+           f"shape-rendering='crispEdges'>{rects}</svg>")
+    css = (_faces() + _box_css(".mb", p, u) +
+           f".mw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{yy * 100:.1f}%;transform:translateY(-50%)}}"
+           f".hd{{display:flex;align-items:center;gap:{u * 2:.0f}px}}"
+           f".nt{{font-family:{PRESS};font-size:{size * 0.45:.0f}px;color:#f8f8f8;background:{p['accent']};"
+           f"padding:{u:.0f}px {u * 1.5:.0f}px}}"
+           f".mb{{margin-top:{u * 2:.0f}px;padding:{1.4 * u:.0f}px {2 * u:.0f}px;box-sizing:border-box}}"
+           f".fr{{font-family:{PRESS};font-size:{size * 0.42:.0f}px;color:{p['accent']}}}"
+           f".ml{{font-family:{PIXEL};font-weight:700;font-size:{size}px;margin-top:{u:.0f}px;min-height:1.2em}}")
+    js = (f"const A={at},L={json.dumps(line)};const hd=document.querySelector('.hd'),ev=document.querySelector('.ev'),"
+          "mb=document.querySelector('.mb'),ml=document.querySelector('.ml');"
+          "window.seek=t=>{const k=t-A;hd.style.visibility=k>=0?'visible':'hidden';"
+          "const hop=k<0.3?[0,-3,-1,0][Math.min(Math.floor(k/0.075),3)]:0;ev.style.transform='translateY('+(hop*"
+          f"{u:.1f}"
+          ")+'px)';mb.style.visibility=k>=0.35?'visible':'hidden';"
+          "const n=Math.max(0,Math.min(L.length,Math.floor((k-0.4)/0.03)));ml.textContent=L.slice(0,n);};window.seek(0);")
+    body = (f"<div class='mw'><div class='hd'>{env}<span class='nt'>NEW MESSAGE</span></div>"
+            f"<div class='mb'><div class='fr'>FROM: {escape(sender.upper())}</div><div class='ml'></div></div></div>")
+    return _page(body, css, width, height, js), float(max(duration, 0.4 + 0.03 * len(line) + 1.2))

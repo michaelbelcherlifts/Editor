@@ -119,6 +119,7 @@ Round 32: `px-scan` and `px-scan-gear` (corner brackets close on a spot, readout
 Round 33: `px-name-entry` (comment keyword rolls in like an arcade name entry), `px-tx-follow`, `px-tx-again`,
 `px-tr-low-drip`, `px-pair-value-scan` (scan the fault, then the fix number), `px-cut-cta-hold` (slow the last second).
 Round 34: `pixel_warning` is a striped hazard band with a blinking WARNING word and Michael's own line under it, for a hook that flags a mistake ("This will fix your deadlift."). `px-warning-joke` is the joke variant, `px-tr-joke-swirl` a short swirl into a punchline, `px-cap-lift-tag` a lift caption tag and `px-cut-lift-angle` an angle-change cut on a lift (offer it; it changes his edit). Ligatures are off on every page (Pixelify drew "fi" as one glyph that read as "A").
+Round 35: `pixel_mail` is a pixel envelope that hops in with a NEW MESSAGE tag, then his line types into a box under FROM: sender. `px-mail` is the ask as a letter, `px-mail-low` a message from his coach for a low point (only one he really got). Also `px-cap-cta-drop`, `px-tr-cta-doors` (place with --hit), `px-cap-low-cursor` (quiet, no sound) and `px-cut-stakes-walkup` (slows the walk to the bar; offer it).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
