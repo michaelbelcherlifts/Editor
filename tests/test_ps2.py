@@ -90,3 +90,9 @@ def test_speak_lines_fits_each_line_to_its_audio(tmp_path):
     assert bed.exists()
     with pytest.raises(EditError):
         ps2.speak_lines({**scene, "voices": {"a": {"engine": "robot"}}}, tmp_path, {"kokoro": fake})
+
+
+def test_word_captions_option_is_in_the_page():
+    scene = {**tiny(), "captions": "words"}
+    html = ps2.scene_html(scene)
+    assert 'id="word"' in html and '"captions": "words"' in html

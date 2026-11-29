@@ -58,13 +58,22 @@ That short is 2D characters in a 3D three.js world, the same build-it-in-code ro
 - Check stills before rendering (`ps2-stills`): their first pass had cameras inside houses.
 - Measure the reference, don't describe it.
 
+## What the PS2 reels on Instagram do (burner scouting, 29 Nov)
+
+Report: project files `trend-reports/2026-11-29-s2.md`. The tools they name are paid (Seedance, Higgsfield,
+OpenArt), and most of these reels sell a course ("comment PS2"). Their method is three reference images
+(character sheet, place, details), one video prompt, then a 4:3 480p export "so it looks like a PS2 game".
+The look: night streets, warm lamp light, rain, low angles, big white words one at a time mid-screen
+(`captions: "words"`). The biggest one seen (togi3d with Togi, 322K likes in 5 days) is smooth Pixar-like 3D
+with Togi's real audio: the true story and the collab carried it, not the look.
+
 ## Voices
 
 `stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.
 - Other characters: Kokoro-82M (Apache-2.0), stock voices such as `am_onyx` (deep) or `am_michael`.
 - Michael (narrator by default, and any line `who: "me"`): Chatterbox (MIT) cloning his voice from a clean 10 to 15 s clip of him talking (`voices.me.ref`). Keep the clip and model out of the public repo.
 - `say` changes the spoken words; `bleep: true` ends the line on a bleep (the box can still show "b*tch").
-- Both download models from Hugging Face once, so they run on his Mac (the cloud box can't reach it). Instagram asks for the AI label on realistic AI voices.
+- Both download models from Hugging Face once, so they run on his Mac (the cloud box can't reach it). Installed there 29 Nov (`uv pip install kokoro soundfile chatterbox-tts`, plus setuptools 80.10.2 and spaCy's en_core_web_sm); they are not in pyproject, so `uv sync` removes them: reinstall after a sync. Write numbers out in `say` ("one twenty-eight"); digits get misread. His own recorded voice beats any clone when he has time to record. Instagram asks for the AI label on realistic AI voices.
 
 ## How to make one
 

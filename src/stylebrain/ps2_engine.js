@@ -400,7 +400,7 @@
 
   // ---------- text: headline, subtitles with the speaker's name, big pop words ----------
   function overlays(t) {
-    const sub = document.getElementById('sub'), who = document.getElementById('who'), txt = document.getElementById('txt');
+    const word = document.getElementById('word'), sub = document.getElementById('sub'), who = document.getElementById('who'), txt = document.getElementById('txt');
     const line = (S.lines || []).find(l => t >= l.t && t < l.t + (l.dur || 2));
     if (line) {
       sub.style.opacity = 1;
@@ -408,7 +408,14 @@
       who.textContent = name; who.style.display = name ? 'inline-block' : 'none';
       const n = Math.floor((t - line.t) * (line.typeRate || S.typeRate || 38));   // typed on, like a game text box
       txt.textContent = line.text.slice(0, n);
+      if (S.captions === 'words') {     // big white words, one at a time, in the middle of the picture
+        sub.style.opacity = 0;
+        const words = line.text.split(/\s+/); let c = 0, i = 0;
+        while (i < words.length - 1 && c + words[i].length < n) { c += words[i].length + 1; i++; }
+        word.textContent = words[i]; word.style.opacity = 1;
+      }
     } else sub.style.opacity = 0;
+    if (!line || S.captions !== 'words') word.style.opacity = 0;
     const pop = document.getElementById('pop');
     const pw = (S.pops || []).find(x => t >= x.t && t < x.t + (x.dur || 1));
     if (pw) { const k = Math.min(1, (t - pw.t) / 0.08); pop.textContent = pw.text; pop.style.opacity = 1;
