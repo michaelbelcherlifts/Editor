@@ -2114,3 +2114,53 @@ def pixel_warning(line: str = "This will fix your deadlift.", word: str = "WARNI
     body = (f"<div class='wb'><div class='bd'><span class='wd'>{escape(word.upper())}</span></div>"
             f"<div class='ln'>{escape(line)}</div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_sign(text: str = "STEAL MY|BENCH PROGRAM", rect: list | None = None, palette: str = "fire",
+               size: int | None = None, at: float = 0.0, duration: float = 3.0, exit: str = "cut",
+               family: str = "auto", width: int = 1080, height: int = 1920):
+    """A pixel sign drawn at an exact box: the hook on frame 1 that also covers an old burned-in
+    title (a reel's black pill) only while that title shows. `rect` is [left, top, right, bottom]
+    as shares of the frame; measure the title and give its box with a small margin. `text` is one
+    or two short lines split by "|". The fill is opaque, so nothing under the box shows through.
+    The sign is up at `at` (0 = on frame 1, no entrance) and leaves at the end of `duration`:
+    exit "cut" (gone on the cut, for a cover) or "step" (shrinks out in steps over 0.2 s).
+    `size` is the font size in design pixels; left out, the text is fitted to the box.
+    family: pixel (Pixelify Sans), press (Press Start 2P) or auto, which takes press for lines of up
+    to 16 letters (big Pixelify reads 5 as S and C as O at a glance) and pixel for longer ones."""
+    rect = list(rect) if rect is not None else [0.10, 0.09, 0.90, 0.265]
+    if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1):
+        raise EditError("rect is [left, top, right, bottom] as shares of the frame, such as [0.1, 0.09, 0.9, 0.27]")
+    lines = [ln.strip() for ln in text.split("|") if ln.strip()]
+    if not lines or len(lines) > 3:
+        raise EditError("the sign needs one to three lines of text, split by |")
+    if exit not in ("cut", "step"):
+        raise EditError("exit is cut or step")
+    if family not in ("auto", "pixel", "press"):
+        raise EditError("family is auto, pixel or press")
+    if not 0 <= at < duration:
+        raise EditError("the sign needs 0 <= at < duration")
+    if family == "auto":
+        family = "press" if max(len(ln) for ln in lines) <= 16 else "pixel"
+    face, char_w = (PRESS, 1.0) if family == "press" else (PIXEL, 0.62)
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    left, top = sw * rect[0], sh * rect[1]
+    w, h = sw * (rect[2] - rect[0]), sh * (rect[3] - rect[1])
+    u = max(4.0, min(w, h) / 40)
+    inner_w, inner_h = w - 8 * u, h - 6 * u
+    longest = max(len(ln) for ln in lines)
+    fit = min(inner_h / (len(lines) * 1.3), inner_w / (max(longest, 1) * char_w))
+    font = float(size) if size else max(18.0, fit)
+    out = max(duration - 0.2, at)
+    css = (_faces() + _box_css(".sg", p, u) +
+           f".sg{{position:absolute;left:{left:.0f}px;top:{top:.0f}px;width:{w:.0f}px;height:{h:.0f}px;"
+           f"box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;"
+           f"font-family:{face};font-weight:700;font-size:{font:.0f}px;line-height:1.25;text-align:center;"
+           f"transform-origin:50% 50%}}.sg div{{white-space:nowrap}}")
+    js = (f"const A={at},O={out:.3f},X={json.dumps(exit)};const s=document.querySelector('.sg');"
+          "window.seek=t=>{s.style.visibility=t>=A?'visible':'hidden';"
+          "if(X==='step'&&t>O){const k=Math.min(4,Math.floor((t-O)/0.05)+1);s.style.transform='scale('+(1-k*0.25)+')';}"
+          "else{s.style.transform='none';}};window.seek(0);")
+    body = "<div class='sg'>" + "".join(f"<div>{escape(ln)}</div>" for ln in lines) + "</div>"
+    return _page(body, css, width, height, js), float(duration)

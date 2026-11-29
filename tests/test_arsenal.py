@@ -746,3 +746,19 @@ def test_round34_warning_banner_and_hook_joke_lift_entries():
 def test_pages_turn_ligatures_off():
     from stylebrain.pagekit import _page
     assert "font-variant-ligatures:none" in _page("<p>fix</p>", "", 1080, 1920)
+
+
+def test_pixel_sign_covers_an_exact_box():
+    html, d = build("pixel_sign", {"text": "405 AT|175 LB", "rect": [0.1, 0.1, 0.9, 0.25], "duration": 2.7})
+    assert d == 2.7 and "405 AT" in html and "175 LB" in html
+    # the box sits at the rect on a 1080x1920 frame, opaque fill, and press for short lines
+    assert "left:108px;top:192px;width:864px;height:288px" in html
+    assert "Press Start 2P','Pixelify" in html
+    long_html, _ = build("pixel_sign", {"text": "MY FOUR DAY BENCH BLOCK"})
+    assert "font-family:'Pixelify Sans'" in long_html
+    for bad in ({"text": ""}, {"rect": [0.9, 0.1, 0.1, 0.2]}, {"rect": [0.1, 0.1]}, {"exit": "fade"},
+                {"at": 5, "duration": 3}, {"text": "A|B|C|D"}, {"family": "comic"}):
+        with pytest.raises(EditError):
+            build("pixel_sign", bad)
+    entry = arsenal.get("px-sign-cover")
+    assert entry["style"] == "pixel" and entry["template"] == "pixel_sign" and "hook" in entry["beats"]

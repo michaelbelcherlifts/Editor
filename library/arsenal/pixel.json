@@ -5371,5 +5371,34 @@
     "sfx": [],
     "style": "pixel",
     "about": "Cut to the second camera for the last rep only, on the start of the rep, so the grind gets a new view. Needs two angles of the same set; run `stylebrain reps` on both."
+  },
+  {
+    "id": "px-sign-cover",
+    "kind": "graphic",
+    "name": "Hook sign over an old title",
+    "template": "pixel_sign",
+    "params": {
+      "text": "STEAL MY|BENCH PROGRAM",
+      "rect": [
+        0.1,
+        0.09,
+        0.9,
+        0.265
+      ],
+      "duration": 2.7
+    },
+    "beats": [
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel sign at the exact box of an old burned-in title (the black pill on a reposted reel), carrying the new hook in his words. Measure the title, set rect to its box with a small margin and duration to how long the title shows; place it again over each later stretch where the title comes back. Never a full-width box held for the whole video."
   }
 ]

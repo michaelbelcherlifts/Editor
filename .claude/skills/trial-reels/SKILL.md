@@ -27,9 +27,12 @@ Nothing is posted by this. He posts in the app, or says "post v2 as a trial"
    - If the reel's hook is a pixel text box (the house look), set `"style": "pixel"`
      with the box's own `y` and `size`: the new line goes in the same box, no cover
      needed. Set `seconds` to how long that box stays up.
-   - If the reel already has other text on frame 1, set `cover` to a box over it
-     (x, y, w, h in pixels, full width works best) and `y` so the new line sits
-     in the same place.
+   - If the reel already has other text on frame 1 (an old burned-in title), cover it
+     only while it shows, with a pixel sign cut to the title's own size:
+     `effect-place px-sign-cover --at 0 --frame1 --set text="LINE|LINE" --set rect=[l,t,r,b]`
+     (measure the title's box), placed again over each later stretch where the title
+     comes back; or crop it out with a punch-in. Never a full-width box held for the
+     whole video: Michael rejected that (29 Nov 2026, it covered the content).
    - Length: cut dead time (a walkout, a pause), never the payoff or a sentence.
    - Write a one-line hypothesis for each.
 2. `uv run stylebrain trial-make SPEC --check --share-on DATE` renders
