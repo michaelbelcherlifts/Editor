@@ -22,7 +22,7 @@ are `parody` entries, shown only with `--parody`, and used only when he asks.
 Explainers in the house look: `pixel_movecard` (a lift's numbers), `pixel_checklist` (ticked cues;
 set `ticks` to his words), `pixel_counter` (rep tally; set `times` to the lockouts from `reps`),
 `pixel_bag` (macros, a meal, or an end card with `line` as his call to action), `pixel_trainer_card`
-(intro) and `pixel_badge` (milestones). `pixel_talk` puts a real exchange in speech bubbles on each
+(intro) and `pixel_badge` (milestones). `pixel_skills` is the levelling save screen: one row per skill with its level and a bar toward the target (lifting MAX at 800 of 900 kg, beginner skills LV 1, locked ones greyed), the end card for his daily log. `pixel_talk` puts a real exchange in speech bubbles on each
 speaker's side (fill `lines` from the transcript), `pixel_nametag` says who is talking and
 `pixel_progress` shows where an episode sits in a series. Series also get `pixel_episode` (EP. N and his
 same opening line on frame 1) and `pixel_map` (our lifter walking to this episode's stop);
