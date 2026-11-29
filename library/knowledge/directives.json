@@ -1489,6 +1489,54 @@
     }
    ],
    "how": "library/knowledge/intents.json `outcome_basis`; `ledger --target viral` ranks totals and `--target pull` ranks per 1,000 reached; `ledger-formulas` prints both; `record.outcome` defaults to the same basis."
+  },
+  {
+   "id": "ps2-story-renders-must-play",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story renders must play without glitches or stutters: every frame rendered, no dropped or repeated frames",
+   "state": "gap",
+   "quote": "There were so many glitches and stutters",
+   "gap": "a frame-time check on every ps2 render"
+  },
+  {
+   "id": "ps2-story-voices-must-sound",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story voices must sound lively and acted, not stale read-outs",
+   "state": "gap",
+   "quote": "the voice lines arent great, they are stale",
+   "gap": "voice delivery check (pitch range, pace) on voiced lines"
+  },
+  {
+   "id": "ps2-story-music-must-fit",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story music must fit the story's mood and pacing, not a generic loop",
+   "state": "gap",
+   "quote": "Music doesnt complement the video",
+   "gap": "music picked per beat/mood"
+  },
+  {
+   "id": "ps2-story-pacing-and-text",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 story pacing and text placement follow unemployed_corp (study his reels for composition, captions, subtitles)",
+   "state": "gap",
+   "quote": "the pacing is off, Study the account unemployed_corp on instagram to learn video composition, where to put captions, text, subtitles etc.",
+   "gap": "measured unemployed_corp profile as the ps2 default"
   }
  ]
 }
