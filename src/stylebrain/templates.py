@@ -253,7 +253,7 @@ TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wi
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
                     pixel_clock, pixel_compare, pixel_episode, pixel_next, pixel_weather, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
-                    pixel_transition, pixel_damage, pixel_flash, pixel_sparkle, pixel_captions, pixel_party, pixel_quiz, pixel_guide)
+                    pixel_transition, pixel_damage, pixel_flash, pixel_sparkle, pixel_captions, pixel_party, pixel_quiz, pixel_guide, pixel_shop, pixel_transform)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
@@ -267,7 +267,8 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_next": pixel_next, "pixel_weather": pixel_weather,
                   "pixel_damage": pixel_damage, "pixel_flash": pixel_flash, "pixel_sparkle": pixel_sparkle,
                   "pixel_captions": pixel_captions, "pixel_party": pixel_party,
-                  "pixel_quiz": pixel_quiz, "pixel_guide": pixel_guide})
+                  "pixel_quiz": pixel_quiz, "pixel_guide": pixel_guide,
+                  "pixel_shop": pixel_shop, "pixel_transform": pixel_transform})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:

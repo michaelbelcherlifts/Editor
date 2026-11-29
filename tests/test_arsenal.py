@@ -502,3 +502,16 @@ def test_try_on_lays_a_combo_over_a_clip(tmp_path):
     assert abs(info(str(out)).duration - 2.0) < 0.25
     with pytest.raises(EditError):
         arsenal.try_on("px-hit-flash", clip, 9.0, tmp_path / "x.mp4")
+
+
+def test_pixel_shop_and_transform():
+    html, d = build("pixel_shop", {"money": 300, "items": [["BELT", 120], ["FEE", 150]]})
+    assert html.count("class='it'") == 2 and d >= 4.0
+    for bad in ({"items": []}, {"items": [["X", "lots"]]}, {"items": [["X"]]}):
+        with pytest.raises(EditError):
+            build("pixel_shop", bad)
+    html, d = build("pixel_transform", {"before": "Day 1", "after": "Day 90", "swaps": 6})
+    assert "DAY 90" in html and d == 4.0
+    for bad in ({"after": " "}, {"swaps": 1}, {"burst_at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_transform", bad)
