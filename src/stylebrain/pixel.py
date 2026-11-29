@@ -2195,3 +2195,68 @@ def pixel_loading(label: str = "LOADING 500 LB DEADLIFT", done: str = "READY", a
     body = (f"<div class='lw'><div class='ll'>{escape(label.upper())}</div>"
             f"<div class='lb'>{cells}<span class='pc'>0%</span></div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+_CHEST_SHUT = ["..KKKKKKKKKKKK..",
+               ".KHHHHHHHHHHHHK.",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHKKHHHHHHK",
+               "KHHHHHHYYHHHHHHK",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHHHHHHHHHK",
+               "KKKKKKKKKKKKKKKK"]
+_CHEST_OPEN = ["..KKKKKKKKKKKK..",
+               ".KHHHHHHHHHHHHK.",
+               "KYYYYYYYYYYYYYYK",
+               "KKKKKKKKKKKKKKKK",
+               "KWYWYWYWYWYWYWYK",
+               "KHHHHHHYYHHHHHHK",
+               "KHHHHHHHHHHHHHHK",
+               "KYYYYYYYYYYYYYYK",
+               "KHHHHHHHHHHHHHHK",
+               "KKKKKKKKKKKKKKKK"]
+
+
+def _grid_svg(rows: list[str], px: float, cls: str) -> str:
+    cols = {"K": "#202028", "H": "#8a5028", "Y": "#f8d030", "W": "#f8f8f8"}
+    rects = "".join(f"<rect x='{x}' y='{y}' width='1.02' height='1.02' fill='{cols[c]}'/>"
+                    for y, row in enumerate(rows) for x, c in enumerate(row) if c in cols)
+    return (f"<svg class='{cls}' width='{len(rows[0]) * px:.0f}' height='{len(rows) * px:.0f}' "
+            f"viewBox='0 0 {len(rows[0])} {len(rows)}' shape-rendering='crispEdges'>{rects}</svg>")
+
+
+def pixel_chest(item: str = "600 lb squat", title: str = "YOU GOT", at: float = 0.0, palette: str = "fire",
+                size: int = 56, y: float | None = None, duration: float = 3.5, width: int = 1080, height: int = 1920):
+    """A treasure chest: it shakes twice from `at`, the lid flips open at +0.5 s with a flash of
+    sparkles, and `title` over `item` rises out of it in steps. For a payoff (the number he got)
+    or a call to action (the free thing he gives). Pop-up slot, left of the buttons."""
+    if not item.strip() or not title.strip() or not 0 <= at < duration - 0.8:
+        raise EditError("the chest needs an item, a title and 0 <= at < duration - 0.8")
+    p = _pal(palette)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.80)
+    yy = _popup_y(width, height) if y is None else y
+    css = (_faces() + _box_css(".it", p, u) +
+           f".cw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{yy * 100:.1f}%;display:flex;"
+           f"flex-direction:column;align-items:center}}"
+           f".it{{padding:{u:.0f}px {2 * u:.0f}px;text-align:center;margin-bottom:{u * 2:.0f}px}}"
+           f".ti{{font-family:{PRESS};font-size:{size * 0.45:.0f}px;color:{p['accent']}}}"
+           f".nm{{font-family:{PRESS};font-size:{size * 0.8:.0f}px;margin-top:{u:.0f}px}}"
+           f".ch{{position:relative}}.sp{{position:absolute;top:-{u * 3:.0f}px}}")
+    js = (f"const A={at};const cw=document.querySelector('.cw'),it=document.querySelector('.it'),"
+          "sh=document.querySelector('.shut'),op=document.querySelector('.open'),ch=document.querySelector('.ch'),"
+          "sp=[...document.querySelectorAll('.sp')];"
+          "window.seek=t=>{const k=t-A;cw.style.visibility=k>=0?'visible':'hidden';"
+          "const shake=k<0.5?[0,-1,1,0,-1,1,0,0][Math.min(Math.floor(k/0.0625),7)]:0;"
+          f"ch.style.transform='translateX('+(shake*{u:.1f})+'px)';const o=k>=0.5;"
+          "sh.style.display=o?'none':'';op.style.display=o?'':'none';"
+          "sp.forEach((s,i)=>s.style.visibility=(o&&k<1.1&&Math.floor((k-0.5)/0.1)%2===i%2)?'visible':'hidden');"
+          "const r=o?Math.min(Math.floor((k-0.5)/0.06)+1,4)/4:0;it.style.visibility=r>0?'visible':'hidden';"
+          "it.style.transform='translateY('+((1-r)*60)+'%)';};window.seek(0);")
+    spr = "".join(f"<span class='sp' style='left:{x}%'>{sprite_svg('sparkle', u * 0.9)}</span>" for x in (-30, 40, 100))
+    body = (f"<div class='cw'><div class='it'><div class='ti'>{escape(title.upper())}</div>"
+            f"<div class='nm'>{escape(item.upper())}</div></div>"
+            f"<div class='ch'>{spr}{_grid_svg(_CHEST_SHUT, u * 2.6, 'shut')}{_grid_svg(_CHEST_OPEN, u * 2.6, 'open')}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
