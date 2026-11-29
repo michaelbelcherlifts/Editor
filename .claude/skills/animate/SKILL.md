@@ -147,6 +147,8 @@ Round 52: a label that follows him (CapCut's body tracking, `follow_label`, styl
 
 Round 53: captions in two languages (`bilingual_captions`, styles `stack`, `edits` (the app's white card), `subtitle` (film subtitles)). His words come word by word from `words` (or `text`); the second line is `--set second=` one line per group, `[[seconds, "line"]]` or a translated .srt (`stylebrain srt` gives the English one to translate). Claude writes the translation; ask Michael to have a speaker check it before posting. `lang=ES` adds a language tag.
 
+Round 54 (the rest of Edits' In & Out set): `stylebrain transition --kind flip|glitch|displace|particles` bakes a 3D card turn (the next shot turns in from the other side; `--left` turns the other way), an RGB-split glitch with jumping slices, a liquid wave warp, or squares that drift apart and fade. Entries `cut-flip`, `cut-glitch`, `cut-displace`, `cut-particles` (all change his edit: offer them).
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

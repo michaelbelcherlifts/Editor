@@ -13,6 +13,11 @@ zoom: a radial smear out from the centre, as if rushing into the frame.
 spin: the picture turns (up to a quarter turn) and smears round its centre, zoomed so no corner shows.
 stretch: the picture stretches tall and smears up and down (Instagram Edits' Vertical Stretch).
 ripple: rings ripple out from the centre while it pushes in (Edits' Zoom Ripple).
+flip: the picture turns away on its vertical axis in perspective and the next shot turns in from the
+other side (Edits' 3D rotate), over a dim, soft copy of the frame.
+glitch: colour channels split and slices of the picture jump sideways (Edits' Glitch Out).
+displace: the picture warps in liquid waves (Edits' Displace).
+particles: the picture breaks into squares that drift apart and fade (Edits' Particles In and Out).
 pixel: the house look's dissolve: the picture breaks into ever bigger blocks up to the cut
 and comes back out of them after it, in steps like an old handheld.
 Both are the transitions in cinematic military and gym edits that hide a
@@ -29,7 +34,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles")
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
@@ -42,12 +47,16 @@ def strengths(n: int, outgoing: bool) -> list[float]:
     return up if outgoing else up[::-1]
 
 
-def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int | None = None):
-    """Blur one frame (an H x W x 3 uint8 array). amount 0 to 1; whip slides by up to a third of the width."""
+def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int | None = None,
+               outgoing: bool = True):
+    """Blur one frame (an H x W x 3 uint8 array). amount 0 to 1; whip slides by up to a third of the width.
+    `outgoing` says which side of the cut the frame is on (flip turns the other way coming in)."""
     import numpy as np
     if amount <= 0:
         return frame
     h, w = frame.shape[:2]
+    if kind in ("flip", "glitch", "displace", "particles"):
+        return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
         k = amount ** 0.5   # the blocks start growing early, so the dissolve reads over every frame
         step = PIXEL_STEPS[min(len(PIXEL_STEPS) - 1, int(round(k * (len(PIXEL_STEPS) - 1))))]
@@ -98,6 +107,86 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
     return (acc / samples).astype(np.uint8)
 
 
+def _backdrop(frame):
+    """A dim, soft copy of the frame for what shows behind a turned or broken picture."""
+    import numpy as np
+    h, w = frame.shape[:2]
+    small = mosaic(frame, max(8, w // 24))[::max(8, w // 24), ::max(8, w // 24)].astype(np.float32)
+    ys = np.linspace(0, small.shape[0] - 1, h)          # stretched back up smoothly (bilinear), no blocks
+    xs = np.linspace(0, small.shape[1] - 1, w)
+    y0, x0 = ys.astype(int), xs.astype(int)
+    y1, x1 = np.minimum(y0 + 1, small.shape[0] - 1), np.minimum(x0 + 1, small.shape[1] - 1)
+    fy, fx = (ys - y0)[:, None, None], (xs - x0)[None, :, None]
+    top = small[y0][:, x0] * (1 - fx) + small[y0][:, x1] * fx
+    bot = small[y1][:, x0] * (1 - fx) + small[y1][:, x1] * fx
+    return ((top * (1 - fy) + bot * fy) * 0.3).astype(np.uint8)
+
+
+def _in_out(frame, amount: float, kind: str, direction: int, outgoing: bool):
+    import numpy as np
+    h, w = frame.shape[:2]
+    if kind == "flip":
+        th = (1 if outgoing else -1) * direction * amount * np.radians(84)
+        d = 1.6 * w                                     # camera distance: a phone-held perspective
+        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+        xs -= w / 2
+        ys -= h / 2
+        den = d * np.cos(th) - xs * np.sin(th)
+        u = np.where(den > 1, xs * d / np.maximum(den, 1), 1e9)
+        v = ys * (d + u * np.sin(th)) / d
+        ok = (np.abs(u) < w / 2) & (np.abs(v) < h / 2)
+        out = _backdrop(frame)
+        xi = np.clip((u + w / 2).astype(np.int32), 0, w - 1)
+        yi = np.clip((v + h / 2).astype(np.int32), 0, h - 1)
+        shade = (1 - 0.35 * amount)                      # the turned face catches less light
+        out[ok] = (frame[yi[ok], xi[ok]].astype(np.float32) * shade).astype(np.uint8)
+        return out
+    rng = np.random.default_rng(int(amount * 1000) + (0 if outgoing else 7))
+    if kind == "glitch":
+        out = frame.copy()
+        shift = int(round(amount * w * 0.03)) * direction
+        out[..., 0] = np.roll(frame[..., 0], shift, axis=1)
+        out[..., 2] = np.roll(frame[..., 2], -shift, axis=1)
+        for _ in range(int(3 + amount * 9)):          # slices that jump sideways
+            y0 = int(rng.integers(0, h - 2))
+            y1 = min(h, y0 + int(rng.integers(max(2, h // 120), max(3, h // 18))))
+            out[y0:y1] = np.roll(out[y0:y1], int(rng.normal(0, amount * w * 0.08)), axis=1)
+        if amount > 0.6:                              # a hard flicker frame near the cut
+            out = np.clip(out.astype(np.int16) + int(60 * (amount - 0.6)), 0, 255).astype(np.uint8)
+        return out
+    if kind == "displace":
+        ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+        k = 2 * np.pi / (min(w, h) * 0.22)
+        dx = amount * w * 0.045 * np.sin(ys * k + amount * 9) * direction
+        dy = amount * h * 0.02 * np.sin(xs * k * 1.3 + amount * 7)
+        xi = np.clip((xs + dx).astype(np.int32), 0, w - 1)
+        yi = np.clip((ys + dy).astype(np.int32), 0, h - 1)
+        return frame[yi, xi]
+    # particles: squares drift outward and fade, the ones furthest out going first
+    cell = max(8, w // 36)
+    out = _backdrop(frame)
+    rows, cols = -(-h // cell), -(-w // cell)
+    rr = np.random.default_rng(11)                    # the same squares every frame, so they travel
+    thr = rr.random((rows, cols)) * 0.8
+    ang = rr.random((rows, cols)) * 2 * np.pi
+    for r in range(rows):
+        for c in range(cols):
+            y0, x0 = r * cell, c * cell
+            tile = frame[y0:y0 + cell, x0:x0 + cell]
+            go = max(0.0, amount - thr[r, c]) / 0.2
+            if go >= 1:
+                continue
+            off = go * cell * 6
+            ny = int(y0 + np.sin(ang[r, c]) * off - go * cell * 3)
+            nx = int(x0 + np.cos(ang[r, c]) * off)
+            if ny < 0 or nx < 0 or ny + tile.shape[0] > h or nx + tile.shape[1] > w:
+                continue
+            a = 1 - go
+            dst = out[ny:ny + tile.shape[0], nx:nx + tile.shape[1]]
+            dst[:] = (tile * a + dst * (1 - a)).astype(np.uint8)
+    return out
+
+
 def mosaic(frame, block: int):
     """Blocks of `block` pixels, each filled with its own average colour (the frame keeps its size)."""
     import numpy as np
@@ -130,7 +219,7 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
     amt = strengths(frames, outgoing)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    body = b"".join(blur_frame(p, a, kind, direction).tobytes() for p, a in zip(pics, amt))
+    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing).tobytes() for p, a in zip(pics, amt))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                     "-r", f"{fps:g}", "-i", "-", *_VIDEO_OUT, str(out)], input=body, capture_output=True, check=True)
     return out
@@ -172,5 +261,5 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'dissolve' if kind == 'pixel' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines
