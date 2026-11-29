@@ -3844,5 +3844,143 @@
     ],
     "style": "pixel",
     "about": "For a series reel: the next-episode card names what's coming, then the YES/NO follow menu. Only on series posts, where a follow buys the next part."
+  },
+  {
+    "id": "px-record",
+    "kind": "graphic",
+    "name": "High-score table (new PR)",
+    "template": "pixel_record",
+    "params": {
+      "title": "BEST TOTAL",
+      "scores": [
+        [
+          "2025",
+          "780 KG"
+        ],
+        [
+          "2024",
+          "742 KG"
+        ],
+        [
+          "2023",
+          "701 KG"
+        ]
+      ],
+      "new": [
+        "2026",
+        "811 KG"
+      ],
+      "at": 1.0
+    },
+    "cut_at": 0.28,
+    "beats": [
+      "payoff",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "fanfare",
+        "at": 1.0
+      }
+    ],
+    "style": "pixel",
+    "about": "His old bests in a high-score list, then the new number pushes them down and blinks in at first. Use his real numbers (total, a lift, a mile time). Place with --hit on the frame the PR is confirmed."
+  },
+  {
+    "id": "px-cap-payoff-number",
+    "kind": "caption",
+    "name": "Payoff number captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Eight hundred eleven kilos",
+      "kind": "drop",
+      "max_words": 2,
+      "size": 90,
+      "accent_words": [
+        "eight",
+        "hundred",
+        "eleven"
+      ]
+    },
+    "beats": [
+      "payoff",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Two words at a time, dropping in big, the number in the accent colour. For the line where he says the result."
+  },
+  {
+    "id": "px-cap-hook-drop",
+    "kind": "caption",
+    "name": "Hook line drop captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "This cue added twenty kilos to my bench",
+      "kind": "drop",
+      "max_words": 3,
+      "box": true,
+      "accent_words": [
+        "twenty",
+        "bench"
+      ]
+    },
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His spoken hook line in short chunks on a dark plate, the claim's number and lift in the accent. Pair with a frame-1 graphic; captions alone start empty."
+  },
+  {
+    "id": "px-cut-cold-open",
+    "kind": "cut",
+    "name": "Payoff first (cold open)",
+    "how": [
+      "stylebrain move {at} {end} 0 (the lockout or reaction, 1 to 2 s, moved to the very start)",
+      "stylebrain effect-place px-tr-flashes --at {end} --hit (flash back to the start of the story)"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The best second of the video plays first, then a flash cuts back to how it started. Only with his yes: it reorders his edit. Keep the full lift later (a lift is shown whole)."
+  },
+  {
+    "id": "px-cut-payoff-ramp",
+    "kind": "cut",
+    "name": "Slow-mo into lockout",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.4 --ramp 0.15 --ramp-out 0.5 (sharp in, gentle out)",
+      "stylebrain effect-place px-hit-flash --at {end} --hit"
+    ],
+    "beats": [
+      "payoff",
+      "lift"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The last half second before lockout slows to 40% and snaps back with one white flash on lockout. Run `stylebrain reps CLIP` first so the ramp sits inside the rep, not across a cut."
   }
 ]

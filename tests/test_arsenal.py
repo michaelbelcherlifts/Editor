@@ -593,3 +593,14 @@ def test_round22_rewind_and_ending_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["cta"]["caption"] >= 2 and rows["next loop"]["pairing"] >= 3
+
+
+def test_round23_record_table_and_payoff_hook_entries():
+    html, d = build("pixel_record", {"scores": [["2025", "780 KG"]], "new": ["2026", "811 KG"], "at": 0.5})
+    assert "BEST TOTAL" in html and "811 KG" in html and "N=1" in html and d > 0.5
+    for bad in ({"scores": []}, {"new": ["x"]}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_record", bad)
+    for i in ("px-record", "px-cap-payoff-number", "px-cap-hook-drop", "px-cut-cold-open", "px-cut-payoff-ramp"):
+        assert arsenal.get(i)["style"] == "pixel"
+    assert min(r["total"] for r in arsenal.gaps()) >= 17

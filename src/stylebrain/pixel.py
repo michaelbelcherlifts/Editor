@@ -1753,3 +1753,44 @@ def pixel_rewind(start: str = "0:24", word: str = "REWIND", line: str = "", per:
     body = (f"<div class='rw'><div class='hd'><span class='ar'>&#9664;&#9664;</span>"
             f"<span>{escape(word.upper())}</span></div><div class='ck'></div>{sub}</div>")
     return _page(body, css, width, height, js), total
+
+
+def pixel_record(title: str = "BEST TOTAL", scores: list | None = None, new: list | None = None, at: float = 1.0,
+                 palette: str = "fire", size: int = 50, y: float | None = None, duration: float = 3.6,
+                 width: int = 1080, height: int = 1920):
+    """A high-score table for a PR: his earlier bests listed ([[label, value], ...], best first), then
+    at `at` the rows step down one place and `new` ([label, value]) drops into first, blinking in the
+    accent colour. For the payoff beat; sits in the pop-up slot."""
+    scores = [["2025", "780 KG"], ["2024", "742 KG"], ["2023", "701 KG"]] if scores is None else scores
+    new = ["2026", "811 KG"] if new is None else new
+    if not title.strip() or not 1 <= len(scores) <= 5 or len(new) != 2 or any(len(r) != 2 for r in scores):
+        raise EditError("record needs a title, 1 to 5 [label, value] scores and new as [label, value]")
+    if not 0 <= at < duration:
+        raise EditError("0 <= at < duration")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.8)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    rh = size * 1.35
+    rows = [new] + [list(r) for r in scores]
+    html_rows = "".join(f"<div class='r{' nw' if i == 0 else ''}' data-i='{i}'><b class='k'></b>"
+                        f"<span>{escape(str(a).upper())}</span><span class='v'>{escape(str(b).upper())}</span></div>"
+                        for i, (a, b) in enumerate(rows))
+    css = (_faces() + _box_css(".hs", p, u) +
+           f".hs{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PRESS};font-size:{size * 0.55:.0f}px;"
+           "animation:ha .25s steps(4) both}@keyframes ha{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}"
+           f".tt{{color:{p['accent']};margin-bottom:{u * 1.5:.0f}px}}"
+           f".ls{{position:relative;height:{rh * len(scores):.0f}px;overflow:hidden}}"
+           f".r{{position:absolute;left:0;right:0;height:{rh:.0f}px;display:flex;align-items:center;gap:{u * 2:.0f}px}}"
+           ".r .v{margin-left:auto}.r .k{width:3ch}"
+           f".r.nw{{color:{p['accent']}}}")
+    js = (f"const A={at},RH={rh:.1f},N={len(scores)};const rs=[...document.querySelectorAll('.r')];"
+          "window.seek=t=>{const k=t<A?0:Math.min(Math.floor((t-A)/0.08)+1,4)/4;"
+          "rs.forEach(r=>{const i=+r.dataset.i;let pos;"
+          "if(i===0){pos=-(1-k)*RH*1.2;r.style.visibility=t<A?'hidden':(k<1||Math.floor((t-A)*6)%2===0||t>A+1.2?'visible':'hidden');}"
+          "else{pos=(i-1+k)*RH;r.style.visibility=pos<N*RH-1?'visible':'hidden';}"
+          "r.style.top=pos+'px';const rank=i===0?1:(t<A?i:i+1);r.querySelector('.k').textContent=rank+'.';});};"
+          "window.seek(0);")
+    body = f"<div class='hs'><div class='tt'>{escape(title.upper())}</div><div class='ls'>{html_rows}</div></div>"
+    return _page(body, css, width, height, js), float(duration)
