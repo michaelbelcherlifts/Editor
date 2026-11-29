@@ -55,10 +55,46 @@ peak, and land the pixel pop-up or HP bar on the slowest frame. Then ease out ov
 about half a second while the text box types. A whip speed-up into the next shot works
 like a battle transition: put the transition's covered frame on the fastest frame.
 
+## Measured on Shorts (round 25, 29 Nov 2026): not found yet
+
+- **Script:** `data/technique-research/rampfind.js`, pasted into a YouTube
+  Shorts page in the browser pane. Run `await rfrun(36)`, then check each
+  candidate by eye with `await rfstrip(t0, t1)`, which lays 8 frames across the
+  top of the page for a screenshot.
+- **What it reads:** how much the picture changes from one new frame to the
+  next, inside each shot. A slow stretch is one where that falls under 40% of
+  the shot's busy level for a quarter second or more. The ramp in is the time
+  it takes to fall from 80% to 40%. The ramp out is the time to climb back to
+  80%. Frames shown twice (slow motion made by doubling 30 fps frames) are
+  counted separately, and player stalls are left out.
+- **Check:** in headless Chromium, a texture ramping to 0.3x over 0.2 s,
+  holding 0.8 s and easing back over 0.5 s read a ramp in of 0.15 to 0.20 s,
+  a slow stretch of 0.80 s and a ramp out of 0.33 s (to 80% speed). One second
+  of doubled frames was found, but read as 1.3 s long.
+
+Three gym edits were read: "How I make CINEMATIC gym videos" (`gNrhEse-yrg`,
+1.8M views), an aesthetic gym edit (`sUk5Tc4LLac`) and a deadlift motivation
+edit (`CMUDOa5V-q4`). The script flagged 11 slow stretches. Three were checked
+frame by frame, and none was a speed ramp:
+
+- a cut into a calmer shot that the cut finder missed (two dark shots);
+- a hand moving fast onto the bar, then settling;
+- a fade to black under a text card.
+
+So the picture alone cannot tell a ramp from a move that simply ends. The
+cinematic B-roll Short plays its shots in steady slow motion from start to
+cut (24 fps, shots 0.9 to 1.8 s), with no ramp inside them.
+
+The ramp lengths above still come from editing guides, not from measurement.
+The editor's defaults have not changed.
+
 ## Next to measure
 
-- Ramp lengths in frames on reference Shorts. Use frame differences per sample
-  in the browser pane: motion per frame drops when the speed drops.
+- Ramp lengths in frames on reference Shorts. Frame differences alone failed
+  (round 25). Next, track one point, such as the bar end, through a lift with a
+  known natural speed, and see whether its speed drops faster than a real lift
+  slows. Or find Shorts whose description says "speed ramp" and step through
+  them frame by frame.
 - How often fitness creators ramp at all: Vince Wilkinson's montages and
   Dylan Turner's flex edits.
 
