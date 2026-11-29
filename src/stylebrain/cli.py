@@ -1195,7 +1195,8 @@ def cmd_export(args) -> None:
     _placement_lines(edit)
     if args.no_check:
         return
-    c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"))
+    c = export.check(out, edit.duration / edit.fps, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"),
+                     talking=edit.music is not None and not args.no_music)
     print(c.text())
     if not c.ok:
         sys.exit(1)
@@ -1205,7 +1206,8 @@ def cmd_export_check(args) -> None:
     from . import export
     w, h = _wh(args.size)
     file = Path(args.file)
-    c = export.check(file, args.seconds, w, h, args.lufs, sheet=None if args.no_sheet else file.with_suffix(".frames.jpg"))
+    c = export.check(file, args.seconds, w, h, args.lufs, sheet=None if args.no_sheet else file.with_suffix(".frames.jpg"),
+                     talking=args.talking)
     print(json.dumps({"file": c.file, **c.facts, "problems": c.problems, "notes": c.notes, "sheet": c.sheet}, indent=2)
           if args.json else c.text())
     if not c.ok:
@@ -3402,6 +3404,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--no-check", action="store_true"))
     add("export-check", cmd_export_check, "check a finished file (from here or from Resolve) before posting", A("file"), *out,
         A("--seconds", type=float, help="how long it should be"), A("--no-sheet", action="store_true"),
+        A("--talking", action="store_true", help="he talks over music: note if the music sits too close under the words"),
         A("--json", action="store_true"))
     add("clip-find", cmd_clip_find, "propose reel-length moments from a long recording, for judging", A("video"),
         A("--transcript", help="word timings (default: VIDEO.words.json or the YouTube .en-orig.vtt beside it, "
