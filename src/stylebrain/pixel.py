@@ -1894,3 +1894,31 @@ def pixel_trade(line: str = "Send this to your lifting partner.", give: str = "Y
     body = (f"<div class='tw'><div class='rw'><div class='nb'>{escape(give.upper())}</div><div class='sp'>{spr}</div>"
             f"<div class='nb'>{escape(get.upper())}</div></div><div class='ln'><span id='tt'></span></div></div>")
     return _page(body, css, width, height, js), float(max(duration, at + travel + 0.2 + len(line) / 30 + 0.8))
+
+
+def pixel_stamp(word: str = "CLEARED", at: float = 0.3, tilt: float = -8, colour: str = "#e03838",
+                size: int = 120, x: float = 0.42, y: float = 0.30, duration: float = 2.4,
+                width: int = 1080, height: int = 1920):
+    """A stamp for a payoff: `word` in a thick pixel frame drops from large to its size in three hard
+    steps at `at`, tilted by `tilt` degrees, with a one-frame shake, then holds. Put it over a goal card
+    or a lift's last frame (CLEARED, DONE, PR, GOOD LIFT). Centred at x, y; kept left of the buttons."""
+    if not word.strip() or not 0 <= at < duration or not -30 <= tilt <= 30:
+        raise EditError("the stamp needs a word, 0 <= at < duration and tilt from -30 to 30")
+    sw, sh, _ = _stage(width, height)
+    u = max(4.0, size / 12)
+    reach = rail() - 0.02 if height > width else 0.96
+    fit = sw * (reach - 0.04) / max(len(word) * 0.95 + 1.2, 1)
+    fs = min(size, fit)
+    cx = min(x, reach - 0.5 * (len(word) * 0.95 + 1.2) * fs / sw - 0.01)
+    css = (_faces() +
+           f".st{{position:absolute;left:{max(cx, 0.06) * 100:.1f}%;top:{y * 100:.1f}%;font-family:{PRESS};"
+           f"font-size:{fs:.0f}px;color:{colour};border:{u:.0f}px solid {colour};padding:{u:.0f}px {u * 1.5:.0f}px;"
+           f"background:rgba(255,255,255,.08);text-shadow:{u * 0.5:.0f}px {u * 0.5:.0f}px 0 rgba(0,0,0,.35);"
+           "white-space:nowrap;visibility:hidden}")
+    js = (f"const A={at},R={tilt};const st=document.querySelector('.st');"
+          "window.seek=t=>{const k=t-A;if(k<0){st.style.visibility='hidden';return;}st.style.visibility='visible';"
+          "const n=Math.min(Math.floor(k/0.04),3);const s=[2.2,1.6,1.15,1][n];"
+          "const j=(n===3&&k<0.2)?(Math.floor(k*60)%2?4:-4):0;"
+          "st.style.transform='translate(-50%,-50%) translate('+j+'px,0) rotate('+R+'deg) scale('+s+')';};window.seek(0);")
+    body = f"<div class='st'>{escape(word.upper())}</div>"
+    return _page(body, css, width, height, js), float(duration)
