@@ -233,3 +233,24 @@ def test_every_library_scene_passes_the_check():
         scene = ps2.load_scene(path)
         assert ps2.check_scene(scene) == [], path.name
         assert "window.seek" in ps2.scene_html(scene)
+
+
+def test_overworld_scene_checks_and_draws(tmp_path):
+    from stylebrain import overworld
+    scene = ps2.load_scene(SCENE.parent / "togi-flower-lady-overworld.json")
+    assert scene["engine"] == "overworld" and ps2.check_scene(scene) == []
+    bad = json.loads(json.dumps(scene))
+    bad["hook"] = "like Pokemon"
+    bad["cast"][0]["acts"] = [{"t": 0, "do": "fly"}]
+    problems = overworld.check_scene(bad)
+    assert any("franchise" in p for p in problems) and any("unknown action" in p for p in problems)
+    np = pytest.importorskip("numpy")
+    from PIL import Image
+    try:
+        paths = ps2.stills(scene, [2.0, 14.0], tmp_path)
+    except Exception as e:                      # no browser on this machine
+        pytest.skip(str(e))
+    a, b = (np.asarray(Image.open(p).convert("RGB")).astype(int) for p in paths)
+    assert a.shape == (1920, 1080, 3) and a.std() > 30 and abs(a - b).mean() > 10        # two different busy frames
+    box = a[1240:1400, 100:980]                                                         # the dialogue box, 63 to 78% down
+    assert (box.min(axis=2) > 230).mean() > 0.5

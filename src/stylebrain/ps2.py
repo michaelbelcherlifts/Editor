@@ -31,7 +31,8 @@ Actions: idle, talk, walk, run, point, cheer, shock, shrug, facepalm, crossed,
 flex, sit, drive, handout, wave, phone, sleep, laugh, bench (lying, pressing; give the
 character `barbell`), curl (`dumbbells`), press, march, clap, write, jumpcheer, salute, raisehand,
 desksleep, lookout, whisper, covermouth, slapdesk, laughback (seated reactions), spot, carry (with `plate`),
-wipe (with `towel`). `skyTop` (scene or shot) draws a gradient sky from `sky` at the horizon to `skyTop`. A `beret` (its colour)
+wipe (with `towel`), holdrod (with `rod`), drink (seated, with `can`), lever (a slot machine), slump, deal (cards).
+`bib` gives fishing bib overalls in that colour. `skyTop` (scene or shot) draws a gradient sky from `sky` at the horizon to `skyTop`. A `beret` (its colour)
 sits on the head. Set patterns are 64 px; besides main's kinds, brick, window (four panes and a glint),
 books (shelves of spines) and poster with words (`["poster", paper, ink, "LINE|LINE"]`). A shot can
 carry its own `sky`, `light` and `fog`; `vignette` and `scanlines` soften the frame.
@@ -51,7 +52,7 @@ ACTIONS = ("idle", "talk", "walk", "run", "point", "cheer", "shock", "shrug", "f
            "flex", "sit", "drive", "handout", "wave", "phone", "sleep", "laugh",
            "bench", "curl", "press", "march", "clap", "write", "jumpcheer",
            "salute", "raisehand", "desksleep", "lookout", "whisper", "covermouth", "slapdesk", "laughback",
-           "spot", "carry", "wipe")
+           "spot", "carry", "wipe", "holdrod", "drink", "lever", "slump", "deal")
 EXPRESSIONS = ("neutral", "happy", "shock", "angry", "sad", "smug")
 
 # Vertical frame: the 4:3 picture sits in the middle of 1080x1920, the headline in the
@@ -237,6 +238,9 @@ def scene_props(scene: dict) -> list[dict]:
 
 def check_scene(scene: dict) -> list[str]:
     """Problems that would make a broken render, in plain words."""
+    if scene.get("engine") == "overworld":
+        from . import overworld
+        return overworld.check_scene(scene)
     out = []
     if not scene.get("shots"):
         out.append("the scene has no camera shots")
@@ -262,6 +266,9 @@ def check_scene(scene: dict) -> list[str]:
 
 
 def scene_html(scene: dict) -> str:
+    if scene.get("engine") == "overworld":      # the DS-era overworld look has its own engine
+        from . import overworld
+        return overworld.scene_html(scene)
     problems = check_scene(scene)
     if problems:
         raise EditError("; ".join(problems))
@@ -277,17 +284,42 @@ def scene_html(scene: dict) -> str:
         if s["internal"][0] > s["internal"][1]:
             s["internal"] = [270, 480]
         s["captions"] = "subs"
+    hand = s.get("layout") == "handheld"
     top, pw, ph = (0, W, H) if full else (PIC_TOP, PIC_W, PIC_H)
+    left = 0
+    if hand:      # a two-screen handheld: the story on the top screen, the talk box on the bottom one
+        s["captions"] = "box"
+        top, left, pw, ph = 150, 40, 1000, 750
     extra = f"""
 #hook{{position:absolute;left:90px;right:90px;top:{int(H * 0.13)}px;text-align:center;font:30px/1.5 'Press Start 2P',monospace;
   color:#fff;-webkit-text-stroke:7px #000;paint-order:stroke fill;opacity:0}}
 #subs{{position:absolute;left:60px;right:60px;top:{int(H * SUB_Y)}px;text-align:center;font:30px/1.45 'Press Start 2P',monospace;
   text-transform:uppercase;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}}
 #head,#sub{{display:none}}""" if full else ""
+    if hand:
+        fr, ac = s.get("frame", "#d84838"), s.get("accent", "#f8b070")
+        extra = f"""
+body{{background:linear-gradient(180deg,#2a2f3c 0%,#1d212b 48%,#161922 52%,#232836 100%)!important}}
+#gl{{box-shadow:0 0 0 10px #0c0e13,0 0 0 14px #3a4050}}
+#bot{{position:absolute;left:40px;top:1010px;width:1000px;height:750px;box-shadow:0 0 0 10px #0c0e13,0 0 0 14px #3a4050;
+  background:repeating-linear-gradient(0deg,transparent 0 46px,#d6e4ef 46px 50px),
+  repeating-linear-gradient(90deg,transparent 0 46px,#d6e4ef 46px 50px),#eaf2f8}}
+#hinge{{position:absolute;left:0;right:0;top:918px;height:70px;display:flex;justify-content:center;gap:18px;align-items:center}}
+#hinge i{{width:14px;height:14px;border-radius:7px;background:#3a4050;display:block}}
+#place{{position:absolute;left:70px;top:1040px;padding:14px 26px;background:{fr};color:#fff;font:40px/1 'Pixelify Sans',monospace;
+  box-shadow:0 0 0 6px #fff,0 0 0 12px {fr};letter-spacing:2px;opacity:0}}
+#hook{{position:absolute;left:60px;right:60px;top:40px;text-align:center;font:26px/1.5 'Press Start 2P',monospace;color:#f0f0f8;opacity:0}}
+#sub{{left:80px!important;right:80px!important;top:1330px!important;min-height:380px!important;background:#fbfbf6!important;
+  border:8px solid {fr}!important;box-shadow:0 0 0 8px #fbfbf6,0 0 0 16px {ac},0 10px 0 16px #0004!important;border-radius:14px!important;
+  padding:46px 44px!important;font:54px/1.45 'Pixelify Sans',monospace!important;color:#383840!important}}
+#who{{top:-44px!important;left:30px!important;background:{fr}!important;color:#fff!important;font:34px 'Pixelify Sans',monospace!important;
+  border:6px solid #fbfbf6!important;padding:8px 18px!important}}
+#pop{{top:330px!important}}
+#subs,#word,#head{{display:none}}"""
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-{font_faces('pressstart', 'anton')}
+{font_faces('pressstart', 'anton', 'pixel')}
 html,body{{margin:0;width:{W}px;height:{H}px;background:#000;overflow:hidden}}
-#gl{{position:absolute;left:0;top:{top}px;width:{pw}px;height:{ph}px;image-rendering:pixelated}}
+#gl{{position:absolute;left:{left}px;top:{top}px;width:{pw}px;height:{ph}px;image-rendering:pixelated}}
 #head{{position:absolute;left:70px;right:70px;bottom:{H - PIC_TOP + 36}px;
   text-align:center;font:64px/1.08 Anton,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:1px;
   text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.8)}}
@@ -303,6 +335,7 @@ html,body{{margin:0;width:{W}px;height:{H}px;background:#000;overflow:hidden}}
   -webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:0 8px 0 #000;white-space:nowrap}}{extra}
 </style></head><body>
 <canvas id="gl" width="{pw}" height="{ph}"></canvas>
+{'<div id="bot"></div><div id="hinge"><i></i><i></i></div><div id="place"></div>' if hand else ''}
 <div id="hook">{s.get("hook", "")}</div>
 <div id="subs"></div>
 <div id="head">{head}</div>
