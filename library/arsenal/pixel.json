@@ -5371,5 +5371,137 @@
     "sfx": [],
     "style": "pixel",
     "about": "Cut to the second camera for the last rep only, on the start of the rep, so the grind gets a new view. Needs two angles of the same set; run `stylebrain reps` on both."
+  },
+  {
+    "id": "px-mail",
+    "kind": "graphic",
+    "name": "New message ask",
+    "template": "pixel_mail",
+    "params": {
+      "line": "Comment PLAN and I'll send you the program.",
+      "sender": "MICHAEL"
+    },
+    "beats": [
+      "cta",
+      "next loop"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel envelope hops in with a NEW MESSAGE tag and his ask types into a box under it, as a letter from him. A softer call to action than a banner; one keyword, his wording."
+  },
+  {
+    "id": "px-mail-low",
+    "kind": "graphic",
+    "name": "Message from coach",
+    "template": "pixel_mail",
+    "params": {
+      "line": "Take a deload week.",
+      "sender": "COACH",
+      "palette": "sea"
+    },
+    "beats": [
+      "low point",
+      "emotion",
+      "turn"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The low point told as a message from his coach (or anyone real: set sender). Works as the turn too, when the message is what changes his plan. Use only a message he really got."
+  },
+  {
+    "id": "px-cap-cta-drop",
+    "kind": "caption",
+    "name": "Ask drops in word by word",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Save this for leg day",
+      "kind": "drop",
+      "accent_words": [
+        "save"
+      ]
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says the ask: each word drops in with a step bounce, the action word in the accent colour."
+  },
+  {
+    "id": "px-tr-cta-doors",
+    "kind": "transition",
+    "name": "Doors shut into the ask",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "doors",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "Two halves slide shut on the last story shot and open on the ask, so the ask reads as its own scene. Place with --hit."
+  },
+  {
+    "id": "px-cap-low-cursor",
+    "kind": "caption",
+    "name": "Low point, a few words at a time",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Three misses in a row",
+      "kind": "cursor",
+      "max_words": 3,
+      "size": 60
+    },
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "While he says what went wrong: a blinking cursor types three words at a time, quiet and slow. No sound effect on a low point."
+  },
+  {
+    "id": "px-cut-stakes-walkup",
+    "kind": "cut",
+    "name": "Slow the walk to the bar",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.6 (the walk-up before the attempt slows; stop before the first rep starts)"
+    ],
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The walk to the bar slows a little before a heavy attempt so the stakes sink in; the lift itself plays at real speed. Changes his edit: offer it."
   }
 ]
