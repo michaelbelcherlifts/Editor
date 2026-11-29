@@ -22,6 +22,9 @@ frame through the flash (the Resolve mask flash; his matte from MediaPipe, a pla
 particles: the picture breaks into squares that drift apart and fade (Edits' Particles In and Out).
 pixel: the house look's dissolve: the picture breaks into ever bigger blocks up to the cut
 and comes back out of them after it, in steps like an old handheld.
+slice: a band slice (ishaanthakurr's physique reel, Nov 2026): the picture splits into horizontal
+bands that slide sideways in turn, furthest on the frame either side of the cut. Cleaner than glitch:
+no colour split.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -36,7 +39,8 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice")
+SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
@@ -57,6 +61,8 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
     if amount <= 0:
         return frame
     h, w = frame.shape[:2]
+    if kind == "slice":
+        return slice_frame(frame, amount, direction)
     if kind == "maskflash":
         return mask_flash(frame, amount, matte)
     if kind in ("flip", "glitch", "displace", "particles"):
@@ -204,6 +210,56 @@ def _in_out(frame, amount: float, kind: str, direction: int, outgoing: bool):
     return out
 
 
+def slice_offsets(n: int, seed: int = 7) -> list[float]:
+    """How far each of n bands slides, -1 to 1: neighbours go opposite ways, by uneven amounts,
+    so it reads as a glitch and not as a wave. Fixed by the seed, so a re-bake matches."""
+    import random
+    rnd = random.Random(seed)
+    return [(1 if i % 2 == 0 else -1) * (0.35 + 0.65 * rnd.random()) for i in range(n)]
+
+
+def slice_frame(frame, amount: float, direction: int = 1, bands: int = SLICE_BANDS):
+    """The band slice on one frame: horizontal bands slid sideways by up to a fifth of the width.
+    The bands wrap round (what leaves one side comes in the other), so no black edge shows."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    out = frame.copy()
+    edges = np.linspace(0, h, bands + 1).astype(int)
+    for (a, b), off in zip(zip(edges, edges[1:]), slice_offsets(bands)):
+        dx = int(round(direction * off * amount * w / 5))
+        out[a:b] = np.roll(frame[a:b], dx, axis=1)
+    return out
+
+
+def dark_runs(levels: list[float], fps: float, threshold: float = 0.08, min_frames: int = 2) -> list[tuple[float, float]]:
+    """Where the picture goes nearly black for a moment (a hand over the lens, a body passing the
+    camera): (start, end) seconds of each run of at least `min_frames` frames whose mean level
+    (0 to 1) is under `threshold`. A blackout cut goes in the middle of one of these."""
+    runs, start = [], None
+    for i, v in enumerate(list(levels) + [1.0]):
+        if v < threshold and start is None:
+            start = i
+        elif v >= threshold and start is not None:
+            if i - start >= min_frames:
+                runs.append((start / fps, i / fps))
+            start = None
+    return runs
+
+
+def cover_points(src: str, fps: float = 24.0, threshold: float = 0.08) -> list[tuple[float, float]]:
+    """The blackout moments in a clip (see dark_runs), read from a small grey copy of every frame."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", f"fps={fps:g},scale=32:18", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (32 * 18)
+    if n == 0:
+        raise EditError(f"could not read frames from {Path(src).name}")
+    levels = np.frombuffer(raw[:n * 32 * 18], np.uint8).reshape(n, -1).mean(axis=1) / 255
+    return dark_runs(levels.tolist(), fps, threshold)
+
+
 def mosaic(frame, block: int):
     """Blocks of `block` pixels, each filled with its own average colour (the frame keeps its size)."""
     import numpy as np
@@ -286,5 +342,5 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines

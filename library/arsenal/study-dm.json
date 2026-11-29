@@ -1,0 +1,537 @@
+[
+ {
+  "id": "tr-band-slice",
+  "kind": "cut",
+  "name": "Band slice glitch",
+  "how": [
+   "stylebrain transition --at {at} --kind slice --frames 5"
+  ],
+  "beats": [
+   "turn",
+   "beat",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [
+   "ishaanthakurr",
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.15
+   }
+  ],
+  "about": "The picture splits into horizontal bands that slide sideways in turn, furthest next to the cut: ishaanthakurr's reveal into a held pose (about 2 frames), and the band break inside anderson.taii's film burn.",
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "cut-lens-blackout",
+  "kind": "cut",
+  "name": "Blackout (hand over the lens)",
+  "how": [
+   "stylebrain cover-find CLIP   (both clips: where the picture goes nearly black)",
+   "end the outgoing piece and start the incoming one on those dark frames"
+  ],
+  "beats": [
+   "chapter",
+   "time",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.2
+   }
+  ],
+  "about": "Shot in camera: he puts his hand over the lens (or walks past it), then pulls it away somewhere else. About 0.35 s of black between them. No effect needed: cut on the dark frames.",
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "tr-camera-flash",
+  "kind": "transition",
+  "name": "Camera flash",
+  "template": "wipe",
+  "params": {
+   "kind": "flash",
+   "duration": 0.2
+  },
+  "beats": [
+   "turn",
+   "payoff",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [
+   "anderson.taii",
+   "shotbysob"
+  ],
+  "sfx": [
+   {
+    "tag": "flash",
+    "at": -0.25
+   }
+  ],
+  "cut_at": 0.5,
+  "about": "One near-white frame on the cut that drops away in about a fifth of a second, with the flash's whine and pop under it. Shorter and harder than tr-flash.",
+  "looks": [
+   "editorial",
+   "cinematic"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "cut-ghost-stack",
+  "kind": "cut",
+  "name": "Ghost pose stack (dream)",
+  "how": [
+   "stylebrain ghost-stack CLIP --start {at} --end {end} --out ghost.mp4   (--other CLIP twice for other poses)",
+   "stylebrain ghost-stack CLIP --start {end} --end END2 --out panel.mp4 --colour   (the three-up colour panel after it)",
+   "lay them in with broll"
+  ],
+  "beats": [
+   "payoff",
+   "lift",
+   "emotion"
+  ],
+  "energy": 3,
+  "creators": [
+   "ishaanthakurr"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -0.8
+   }
+  ],
+  "about": "His pose plays in colour while grey ghosts of his other poses fade in above and below over about 0.8 s, then it cuts to the same poses stacked in colour. Made for a physique or posing reel; grey only, never extra colour.",
+  "looks": [
+   "cinematic"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "text-hollow-behind",
+  "kind": "text",
+  "name": "Hollow text behind him",
+  "template": "big_title",
+  "params": {
+   "text": "LEG DAY",
+   "duration": 3.0,
+   "size": 380,
+   "y": 0.3
+  },
+  "how": [
+   "render this big_title to a .mov",
+   "stylebrain behind BASE.mp4 TITLE.mov --out hollow.mp4 --hollow 6"
+  ],
+  "beats": [
+   "hook",
+   "title",
+   "chapter"
+  ],
+  "energy": 3,
+  "creators": [
+   "filianospyre",
+   "anderson.taii",
+   "royyschneider"
+  ],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0.0
+   }
+  ],
+  "about": "A huge word sits behind him; where his body covers it only the letters' outline is drawn across him, so it reads solid behind and hollow in front. The 'top five TRANSITIONS' and 'top 5 FONTS' openers use the plain behind version.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "type-serif-classic",
+  "kind": "text",
+  "name": "Classic serif title",
+  "template": "text_fx",
+  "params": {
+   "text": "Film your lifts like a documentary",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "font": "serif",
+   "uppercase": false,
+   "size": 104,
+   "y": 0.2,
+   "duration": 2.6
+  },
+  "beats": [
+   "title",
+   "setup",
+   "chapter"
+  ],
+  "energy": 1,
+  "creators": [
+   "royyschneider",
+   "bennettlooper"
+  ],
+  "sfx": [],
+  "about": "Plain classic serif (Times-style), sentence case, warm white with a soft shadow; royyschneider's first pick of five. Calm, so it suits a slow open or a teaching reel.",
+  "looks": [
+   "cinematic"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "type-serif-italic-mix",
+  "kind": "text",
+  "name": "Serif with an italic word",
+  "template": "text_fx",
+  "params": {
+   "text": "Why your bench feels heavy",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "font": "serif",
+   "uppercase": false,
+   "accent_words": [
+    "feels",
+    "heavy"
+   ],
+   "accent_style": "italic",
+   "size": 118,
+   "y": 0.22,
+   "duration": 2.8
+  },
+  "beats": [
+   "hook",
+   "title",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [
+   "withian.t",
+   "its.normss",
+   "bennettlooper"
+  ],
+  "sfx": [],
+  "about": "A serif line where the words that carry the feeling turn italic, same colour: the quiet cinematic hook of teaching reels ('Why your Claude edits feel AI').",
+  "looks": [
+   "cinematic"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "cap-serif-single",
+  "kind": "caption",
+  "name": "Serif one word at a time",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "nobody",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "cares",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "about",
+     "start": 0.84,
+     "end": 1.12
+    },
+    {
+     "word": "your",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "PR",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "until",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "you",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "show",
+     "start": 2.44,
+     "end": 2.72
+    },
+    {
+     "word": "them",
+     "start": 2.76,
+     "end": 3.04
+    }
+   ],
+   "style": "single",
+   "family": "serif",
+   "font": "serif",
+   "uppercase": false,
+   "accent_words": [
+    "PR",
+    "show"
+   ],
+   "accent": "#c8302c",
+   "y": 0.5,
+   "size": 118
+  },
+  "beats": [
+   "talk",
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [
+   "its.normss"
+  ],
+  "sfx": [],
+  "about": "One word at a time, mid-frame, in a serif, lower case; the key word in a deep red. its.normss changes the shot about once a second under it.",
+  "looks": [
+   "cinematic"
+  ],
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-riser-reveal",
+  "kind": "pairing",
+  "name": "Metallic riser into the reveal",
+  "how": [
+   "sfx-place riser 1.2 s before {at} so it ends on the reveal"
+  ],
+  "beats": [
+   "payoff",
+   "turn",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [
+   "shotbysob"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -1.2
+   }
+  ],
+  "about": "The sound climbs and stops dead on the reveal: the weight on the bar, the PR number, the physique shot.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-camera-flash",
+  "kind": "pairing",
+  "name": "Camera flash on a white flash",
+  "how": [
+   "Place tr-camera-flash on the cut; sfx-place flash 0.25 s before it so the pop lands on the white frame."
+  ],
+  "beats": [
+   "turn",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [
+   "shotbysob",
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "flash",
+    "at": -0.25
+   }
+  ],
+  "about": "The flash's whine rises into the cut and pops on the white frame.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-shutter-still",
+  "kind": "pairing",
+  "name": "Shutter on a still",
+  "how": [
+   "freeze or hold a frame at {at}; sfx-place shutter on that frame"
+  ],
+  "beats": [
+   "payoff",
+   "joke",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [
+   "shotbysob"
+  ],
+  "sfx": [
+   {
+    "tag": "shutter",
+    "at": 0.0
+   }
+  ],
+  "about": "Two quick shutter clicks as the picture stops: a pose held, a photo-style freeze, a before shot.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-whoosh-whip",
+  "kind": "pairing",
+  "name": "Whoosh under any movement transition",
+  "how": [
+   "sfx-place whoosh about 0.15 s before the cut of a whip pan, band slice or blackout"
+  ],
+  "beats": [
+   "beat",
+   "time",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [
+   "shotbysob",
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.15
+   }
+  ],
+  "about": "The one sound under every transition that moves: it starts before the cut and peaks on it.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-old-flash-memory",
+  "kind": "pairing",
+  "name": "Old camera flash into a flashback",
+  "how": [
+   "tr-flash-long on the cut into the old clip; sfx-place flash on it; shutter as the old shot settles"
+  ],
+  "beats": [
+   "emotion",
+   "time",
+   "chapter"
+  ],
+  "energy": 2,
+  "creators": [
+   "shotbysob"
+  ],
+  "sfx": [
+   {
+    "tag": "flash",
+    "at": -0.3
+   },
+   {
+    "tag": "shutter",
+    "at": 0.2
+   }
+  ],
+  "about": "For going back in time: last year's lift, the first gym day.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "pair-muffle-ring",
+  "kind": "pairing",
+  "name": "Muffled song and an ear ring on the grind",
+  "how": [
+   "stylebrain muffle CLIP --start {at} --end {end} --ring 0.5 --vignette 0 --out muffled.mp4   (round 62's muffle)",
+   "sfx-place thud on {end}, where the song comes back clear"
+  ],
+  "beats": [
+   "lift",
+   "stakes",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [
+   "filianospyre"
+  ],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 1.5
+   }
+  ],
+  "about": "From filianospyre's leg-press breakdown: under the hardest rep the song goes dull as if through a wall, a high ring sits on top, and on lockout the song snaps back with a sub hit. Two to three sound layers at once, never one.",
+  "sources": [
+   "study-dm"
+  ]
+ },
+ {
+  "id": "cut-beat-montage-09",
+  "kind": "cut",
+  "name": "Gym montage on beat markers (about 0.9 s a shot)",
+  "how": [
+   "stylebrain music-beats SONG (or mark the beats by hand)",
+   "cut each shot on a beat: about one beat in two at 130 BPM",
+   "riser into the first lift, sub hit and whoosh on the section change"
+  ],
+  "beats": [
+   "lift",
+   "beat",
+   "montage"
+  ],
+  "energy": 4,
+  "creators": [
+   "filianospyre",
+   "fitnessxgabby",
+   "adamkyu"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -1.2
+   },
+   {
+    "tag": "whoosh",
+    "at": -0.15
+   }
+  ],
+  "about": "Measured on the three gym montages in the saved reels: shots of 0.6 to 1.0 s cut on the song's beats, a lift held longer than the shots around it. Lifts still show whole: no cut inside a rep (rep-check).",
+  "sources": [
+   "study-dm"
+  ]
+ }
+]

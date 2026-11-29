@@ -197,8 +197,29 @@ def speech_only(src: str, words_file: str, out: str, pad: float = 0.12) -> tuple
     return Path(out), len(spans)
 
 
-def composite(bg, text, mask):
-    """One frame: text (RGBA) over the background, then the person (where mask is 1) back on top."""
+def outline(alpha, width: int):
+    """The rim of a shape: alpha minus alpha shrunk by `width` pixels (a square min filter, done in two
+    passes so it stays quick on a full frame). Floats 0..1 in, floats 0..1 out."""
+    import numpy as np
+    a = np.asarray(alpha, dtype=np.float32)
+    if width <= 0:
+        return np.zeros_like(a)
+    shrunk = a.copy()
+    for axis in (0, 1):
+        pad = [(0, 0), (0, 0)]
+        pad[axis] = (width, width)
+        p = np.pad(shrunk, pad, mode="constant")
+        n = a.shape[axis]
+        shrunk = np.min([np.take(p, range(k, k + n), axis=axis) for k in range(2 * width + 1)], axis=0)
+    return np.clip(a - shrunk, 0, 1)
+
+
+def composite(bg, text, mask, hollow: int = 0):
+    """One frame: text (RGBA) over the background, then the person (where mask is 1) back on top.
+
+    hollow > 0 is the hollow text effect (filianospyre's CapCut tutorial, Nov 2026): where the person
+    covers the letters, their outline (`hollow` pixels wide) is still drawn over him, so the word reads
+    as solid behind him and as an outline across his body."""
     import numpy as np
     out = bg.astype(np.float32)
     if text is not None:
@@ -206,6 +227,9 @@ def composite(bg, text, mask):
         out = out * (1 - alpha) + text[..., :3].astype(np.float32) * alpha
     m = mask[..., None] if mask.ndim == 2 else mask
     out = out * (1 - m) + bg.astype(np.float32) * m
+    if hollow and text is not None:
+        rim = outline(text[..., 3].astype(np.float32) / 255, hollow)[..., None] * m
+        out = out * (1 - rim) + text[..., :3].astype(np.float32) * rim
     return out.clip(0, 255).astype(np.uint8)
 
 
@@ -228,9 +252,10 @@ def _frames(path: str, pix: str, channels: int):
         yield np.frombuffer(b, np.uint8).reshape(H, W, channels)
 
 
-def behind(base: str, text: str, out: str, fps: float = 30.0, feather: float = 7.0) -> Path:
+def behind(base: str, text: str, out: str, fps: float = 30.0, feather: float = 7.0, hollow: int = 0) -> Path:
     """Put a transparent text layer (a .mov from `render`, e.g. big_title) behind the person in `base`.
-    Both are 1080x1920 and start together. The mask is smoothed over time so its edge does not flicker."""
+    Both are 1080x1920 and start together. The mask is smoothed over time so its edge does not flicker.
+    hollow > 0 keeps the letters' outline (that many pixels) drawn across him: the hollow text effect."""
     try:
         import cv2
         import mediapipe as mp
@@ -253,7 +278,7 @@ def behind(base: str, text: str, out: str, fps: float = 30.0, feather: float = 7
             m = 0.6 * m + 0.4 * prev
         prev = m
         m = cv2.GaussianBlur(np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32), (0, 0), feather)
-        enc.stdin.write(composite(bg, next(layer, None), m).tobytes())
+        enc.stdin.write(composite(bg, next(layer, None), m, hollow).tobytes())
     enc.stdin.close()
     if enc.wait() != 0:
         raise EditError(f"ffmpeg could not write {out}")

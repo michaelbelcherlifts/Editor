@@ -933,6 +933,13 @@ def cmd_shutter(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_ghost_stack(args) -> None:
+    from .bake import ghost_stack
+    out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
+                      band=args.band, fade=args.fade, colour=args.colour)
+    print(f"wrote {out}; put it in with `broll` or `replace` (a riser under the fade-in, a hit on the cut out)")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -949,6 +956,17 @@ def cmd_transition(args) -> None:
     print("\n".join(lines))
 
 
+def cmd_cover_find(args) -> None:
+    from . import transitions
+    runs = transitions.cover_points(args.clip, threshold=args.threshold)
+    if not runs:
+        print("no blackout moment in this clip (nothing goes nearly black for two frames or more)")
+        return
+    for a, b in runs:
+        print(f"  {a:6.2f}s to {b:6.2f}s  dark for {b - a:.2f}s: cut at {(a + b) / 2:.2f}s")
+    print("A blackout cut: end the outgoing piece and start the next one on these dark frames (hand over the lens).")
+
+
 def cmd_wide_clip(args) -> None:
     from . import people
     out = people.wide_clip(args.source, args.start, args.end, args.out, x=args.x, share=args.share,
@@ -959,7 +977,7 @@ def cmd_wide_clip(args) -> None:
 
 def cmd_behind(args) -> None:
     from . import people
-    out = people.behind(args.base, args.text, args.out, fps=args.fps)
+    out = people.behind(args.base, args.text, args.out, fps=args.fps, hollow=args.hollow)
     print(f"wrote {out}: the text layer sits behind the person. Lay it over the main track with `broll`.")
 
 
@@ -1551,6 +1569,11 @@ def cmd_hooks(args) -> None:
     print(f"layers: {lay['layers']} of {len(story.HOOK_LAYERS)} (" + (", ".join(lay["have"]) or "none") + ")")
     for a in lay["add"]:
         print(f"  could add {a}")
+    tq = story.three_questions(args.spoken)
+    print(f"three questions (its.normss): {tq['count']} of 3 answered ("
+          + (", ".join(story.THREE_QUESTIONS[k][0] for k, ok in tq["answered"].items() if ok) or "none") + ")")
+    for a in tq["add"]:
+        print(f"  answer {a}")
     problems = story.check_hook_option(args.spoken, args.text or "")
     print("hook ok" if not problems else "\n".join(f"  {p}" for p in problems))
 
@@ -3136,15 +3159,24 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
         A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
         A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
+    add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
+        A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
+        A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
+        A("--offset", type=float, default=0.6, help="without --other: how far ahead and behind the ghosts play, seconds"),
+        A("--band", type=float, default=0.3, help="each ghost band's share of the height"),
+        A("--fade", type=float, default=0.8, help="seconds the ghosts take to fade in"),
+        A("--colour", action="store_true", help="the three-up colour panel instead (no grey, no fade)"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
         A("--duration", type=float, default=0.5))
-    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles or pixel dissolve over a cut, baked into the frames on each side",
+    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles, pixel dissolve or band slice (slice) over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
+    add("cover-find", cmd_cover_find, "where a clip goes nearly black (a hand over the lens): the place for a blackout cut",
+        A("clip"), A("--threshold", type=float, default=0.08, help="mean level 0 to 1 counted as black"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",
         A("source"), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--out", required=True), A("--x", type=float, default=0.5, help="centre of the kept part, 0 left to 1 right"),
@@ -3155,7 +3187,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--fps", type=float))
     add("behind", cmd_behind, "put a text layer (e.g. a rendered big_title) behind the person in a vertical clip",
         A("base", help="the 1080x1920 clip"), A("text", help="transparent .mov, same start"), A("--out", required=True),
-        A("--fps", type=float, default=30.0))
+        A("--fps", type=float, default=30.0),
+        A("--hollow", type=int, default=0, help="hollow text: keep the letters' outline this many pixels wide across him (6 suits a 400 px title)"))
     add("summon", cmd_summon, "a creature or character standing behind you in a photo, in the pixel look",
         A("photo"), A("character", nargs="+",
                       help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),

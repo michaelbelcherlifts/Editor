@@ -402,3 +402,54 @@ def shutter(src: str, out: str, fps: float = 24.0, angle: float = 180.0, smooth:
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
+                 opacity: float = 0.85, colour: bool = False) -> str:
+    """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
+    across the top and bottom (`band` of the height each), grey and see-through, fading in over `fade`
+    seconds. colour=True gives the payoff panel instead: three stacked colour bands, no fade."""
+    if not 0.1 <= band <= 0.45:
+        raise EditError("band is a share of the height from 0.1 to 0.45")
+    bh = int(round(height * band / 2) * 2)
+    cover = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1"
+    parts = [f"[0:v]{cover},format=yuv420p[c]"]
+    for i in (1, 2):
+        g = f"[{i}:v]{cover},crop={width}:{bh}:0:(ih-{bh})/2"
+        if colour:
+            g += ",format=yuva420p"
+        else:
+            # grey, a touch softer in contrast, never more colour: the look stays calm
+            g += (f",hue=s=0,eq=contrast=0.92,format=yuva420p,colorchannelmixer=aa={opacity:g}"
+                  f",fade=t=in:st=0:d={fade:g}:alpha=1")
+        parts.append(f"{g}[g{i}]")
+    parts.append(f"[c][g1]overlay=0:0:eof_action=pass[t]")
+    parts.append(f"[t][g2]overlay=0:{height - bh}:eof_action=pass,format=yuv420p[v]")
+    return ";".join(parts)
+
+
+def ghost_stack(src: str, out: str, start: float, end: float, others: list[str] | None = None,
+                offset: float = 0.6, band: float = 0.3, fade: float = 0.8, colour: bool = False,
+                width: int = 1080, height: int = 1920) -> str:
+    """The ghost pose stack (ishaanthakurr's physique reel, Nov 2026): the pose plays in colour while
+    grey ghosts of other poses fade in above and below him. `others` are up to two clips for the top and
+    bottom bands (their start is used); without them the same clip is used `offset` seconds ahead and
+    behind, so the ghosts are his own next and last moves. colour=True is the three-up colour panel the
+    reel cuts to after it."""
+    if end <= start:
+        raise EditError("end must be after start")
+    dur = end - start
+    others = list(others or [])
+    if len(others) > 2:
+        raise EditError("give at most two other clips (top and bottom)")
+    srcs = [(src, start)]
+    for i, sign in enumerate((1, -1)):
+        srcs.append((others[i], 0.0) if i < len(others) else (src, max(0.0, start + sign * offset)))
+    cmd = ["ffmpeg", "-v", "error", "-y"]
+    for path, at in srcs:
+        cmd += ["-ss", f"{at:.3f}", "-t", f"{dur:.3f}", "-i", path]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd += ["-filter_complex", stack_filter(width, height, band, fade, colour=colour), "-map", "[v]", "-an",
+            *_VIDEO_OUT, out]
+    run(cmd)
+    return out

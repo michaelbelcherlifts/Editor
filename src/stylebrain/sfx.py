@@ -128,6 +128,12 @@ BASICS = {
     "select": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.04)\\,988\\,1976))*t)):d=0.09", "afade=t=out:st=0.06:d=0.03",
                ["select", "menu", "8bit"]),
     "riser": ("anoisesrc=color=white:duration=1.2:seed=7", "highpass=f=800,afade=t=in:st=0:d=1.15,afade=t=out:st=1.15:d=0.05,volume=0.7", ["riser", "build"]),
+    # The camera sounds shotbysob names among his five most used (Nov 2026): a shutter's two clicks for a
+    # still or a freeze, and a flash's rising whine and pop for a white flash cut.
+    "shutter": ("aevalsrc=0.7*(random(0)-0.5)*(lt(t\\,0.012)+between(t\\,0.07\\,0.085)):d=0.14",
+                "highpass=f=1500,volume=1.4", ["shutter", "camera", "still", "freeze"]),
+    "flash": ("aevalsrc=0.12*sin(2*PI*(2500+5000*t)*t)*lt(t\\,0.3)+0.7*(random(0)-0.5)*between(t\\,0.3\\,0.33):d=0.45",
+              "afade=t=out:st=0.33:d=0.12", ["flash", "camera", "hit"]),
     # Chip sounds for the house look: square waves like an old handheld, all made here.
     "coin": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.06)\\,988\\,1319))*t)):d=0.3", "afade=t=out:st=0.12:d=0.18",
              ["coin", "money", "8bit"]),
