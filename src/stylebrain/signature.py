@@ -118,7 +118,12 @@ SIGNATURES: dict[str, Signature] = {s.name: s for s in (
 )}
 
 
-def get(name: str) -> Signature:
+# Michael's pick, 28 Nov 2026: "I like the calm neon as the default". `film` stays as the plain variant.
+DEFAULT = "neon"
+
+
+def get(name: str | None = None) -> Signature:
+    name = name or DEFAULT
     if name not in SIGNATURES:
         raise EditError(f"no signature look named {name!r} ({', '.join(SIGNATURES)})")
     return SIGNATURES[name]
@@ -621,7 +626,7 @@ def sheet(stills: list[str], names: list[str], out: str | Path, width: int = 360
     return save_image(np.concatenate([head] + rows, axis=0), out)
 
 
-def trace(still: str | Path, name: str = "film", width: int = 360) -> list[dict]:
+def trace(still: str | Path, name: str = DEFAULT, width: int = 360) -> list[dict]:
     """The colour budget of a staged look on one still: how bright and how colourful the picture is
     after each stage, against the neutral rendering. The check that no stage piles colour on."""
     import tempfile

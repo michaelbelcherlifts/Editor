@@ -954,7 +954,7 @@ def cmd_signature_trace(args) -> None:
 
 def cmd_signature_sheet(args) -> None:
     from . import signature
-    names = args.looks.split(",") if args.looks else ["film"]
+    names = args.looks.split(",") if args.looks else [signature.DEFAULT]
     for n in names:
         signature.get(n)
     out = signature.sheet(args.stills, names, args.out, args.width, even_out=not args.plain)
@@ -2299,12 +2299,12 @@ def main(argv: list[str] | None = None) -> None:
           help="the camera values the LUT takes (staged looks only): finished Rec.709, Sony S-Log3, iPhone HLG"))
     add("signature-trace", cmd_signature_trace,
         "the colour budget of a look on stills: brightness and colour after each stage", A("stills", nargs="+"),
-        A("--look", default="film"))
+        A("--look", default="neon", help="default neon, his pick"))
     add("signature-sheet", cmd_signature_sheet, "before / after grid of stills through the signature looks",
-        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default film"),
+        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default neon, his pick"),
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
-    add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip ('none' removes it)",
-        A("name"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+    add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
+        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))
