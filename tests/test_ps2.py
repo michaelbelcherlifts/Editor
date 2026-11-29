@@ -96,3 +96,62 @@ def test_word_captions_option_is_in_the_page():
     scene = {**tiny(), "captions": "words"}
     html = ps2.scene_html(scene)
     assert 'id="word"' in html and '"captions": "words"' in html
+
+
+def test_crowd_and_uniforms_fill_in_the_cast():
+    scene = tiny()
+    scene["cast"][0]["uniform"] = "camo"
+    scene["crowd"] = [{"at": [1, 0, 0], "do": "sit"}, {"at": [2, 0, 0], "uniform": "pt", "acts": [{"t": 0, "do": "cheer"}]}]
+    cast = ps2.full_cast(scene)
+    assert len(cast) == 3
+    assert cast[0]["shirtTex"] == "camo" and cast[0]["hat"] == "patrol" and cast[0]["name"] == "A"
+    assert cast[1]["shirtTex"] == "cadet" and cast[1]["acts"][0]["do"] == "sit"
+    assert cast[2]["logo"] and cast[2]["acts"][0]["do"] == "cheer"
+    assert cast[1]["skin"] != cast[2]["skin"]            # extras don't all look alike
+    scene["crowd"].append({"do": "moonwalk", "at": [0, 0, 0]})
+    assert any("moonwalk" in p for p in ps2.check_scene(scene))
+
+
+def test_west_point_set_is_bright_stone_and_grass():
+    props = ps2.scene_props({"sets": [{"name": "westpoint", "at": [60, 0]}]})
+    kinds = {p["tex"][0] for p in props if p.get("tex")}
+    assert {"stone", "grass", "water", "flag", "windows"} <= kinds
+    assert len(props) > 60
+
+
+def test_music_bed_plays_and_ducks_under_a_voice(tmp_path):
+    np = pytest.importorskip("numpy")
+    import wave
+    scene = tiny()
+    scene["duration"] = 4.0
+    scene["lines"] = [{"t": 2.0, "dur": 1.5, "text": "Hi."}]
+    voice = tmp_path / "v.wav"
+    with wave.open(str(voice), "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(32000)
+        f.writeframes(np.zeros(100, np.int16).tobytes())
+    scene["voice_files"] = {"0": str(voice)}
+    scene["pops"], scene["shots"] = [], scene["shots"][:1]
+    scene["music"] = "chip"
+    out = ps2.story_sound(scene, tmp_path / "bed.wav")
+    with wave.open(str(out)) as f:
+        a = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float)
+    rms = lambda s, e: np.sqrt(np.mean(a[int(s * 32000):int(e * 32000)] ** 2))   # noqa: E731
+    assert rms(0.5, 1.8) > 1000                      # the song plays
+    assert rms(2.3, 3.2) < 0.6 * rms(0.5, 1.8)      # and dips under the spoken line
+
+
+def test_characters_are_a_few_hundred_flat_triangles():
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+
+    from stylebrain.render import _browser
+    scene = tiny()
+    scene["crowd"] = [{"at": [1, 0, 0], "uniform": "camo"}]
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": ps2.W, "height": ps2.H})
+        page.set_content(ps2.scene_html(scene), wait_until="load")
+        tris = dict(page.evaluate("window.PS2_TRIS"))
+        browser.close()
+    for n in tris.values():
+        assert 200 <= n <= 420, tris
