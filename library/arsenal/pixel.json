@@ -6115,5 +6115,143 @@
     "sfx": [],
     "style": "pixel",
     "about": "After a miss, the shot of him sitting or walking off plays a touch slower so the low point lands before the turn. Never on the rep itself. Changes his edit: offer it."
+  },
+  {
+    "id": "px-lights",
+    "kind": "graphic",
+    "name": "Three white lights",
+    "template": "pixel_lights",
+    "params": {
+      "lights": "WWW"
+    },
+    "beats": [
+      "payoff",
+      "lift",
+      "number"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      },
+      {
+        "tag": "blip",
+        "at": 0.6
+      },
+      {
+        "tag": "blip",
+        "at": 0.9
+      },
+      {
+        "tag": "fanfare",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "Meet judging lights as pixel lamps switching on one by one after lockout, then GOOD LIFT steps in. Only for a lift that was judged (or he judges honestly himself); his meet footage is the best place."
+  },
+  {
+    "id": "px-lights-miss",
+    "kind": "graphic",
+    "name": "Red lights on a miss",
+    "template": "pixel_lights",
+    "params": {
+      "lights": "WRR",
+      "palette": "night"
+    },
+    "beats": [
+      "emotion",
+      "turn",
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.3
+      },
+      {
+        "tag": "miss",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "The same lights on a failed or turned-down lift: one white, two red, NO LIFT. The low point of a meet story; let it sit, then cut to the turn."
+  },
+  {
+    "id": "px-tr-lift-shrink",
+    "kind": "transition",
+    "name": "Close in on the attempt",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "shrink",
+      "duration": 0.5
+    },
+    "cut_at": 0.25,
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The black closes in from the edges in steps from the walk-up and opens on the set-up for the attempt. Before the lift, never inside it; place with --hit."
+  },
+  {
+    "id": "px-tx-lift-depth",
+    "kind": "text",
+    "name": "Depth call",
+    "template": "text_fx",
+    "params": {
+      "text": "GOOD DEPTH",
+      "entry": "step_pop",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 70,
+      "y": 0.22,
+      "duration": 1.2
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.05
+      }
+    ],
+    "style": "pixel",
+    "about": "A short call on the bottom of a squat when he hits depth. Upper left, gone in a second; only where depth is clearly visible."
+  },
+  {
+    "id": "px-cap-lift-cursor",
+    "kind": "caption",
+    "name": "What he says under the bar",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Last rep here we go",
+      "kind": "cursor",
+      "max_words": 2,
+      "size": 70
+    },
+    "beats": [
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His words right before or between reps, two at a time behind the cursor. Only real speech; never over wordless lifting."
   }
 ]
