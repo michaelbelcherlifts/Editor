@@ -379,3 +379,26 @@ def horror(src: str, out: str, start: float = 0.0, end: float | None = None, str
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def shutter(src: str, out: str, fps: float = 24.0, angle: float = 180.0, smooth: bool = False) -> str:
+    """The cinematic shutter (DM reel #01, bennettlooper: "not 4K60; 1/50 shutter"): phones film at a fast
+    shutter, so motion looks stuttery and sharp. This blends the frames that a 1/(2*fps) shutter (the 180
+    degree rule) would have caught into each output frame and plays it at `fps` (24 or 30), so a swinging
+    bar or a fast turn gets real-looking motion blur. Best from 60 or 120 fps footage; `smooth` first
+    makes in-between frames (slower) so 30 fps footage blurs without ghost copies. angle 45 to 360."""
+    if not 12 <= fps <= 60 or not 45 <= angle <= 360:
+        raise EditError("shutter needs fps 12 to 60 and an angle of 45 to 360 degrees")
+    i = info(src)
+    rate = i.fps * (4 if smooth else 1)
+    if rate < fps:
+        raise EditError(f"the clip is {i.fps:g} fps; the shutter look needs footage at {fps:g} fps or more")
+    n = max(1, round(angle / 360 / fps * rate))
+    chain = ([f"minterpolate=fps={rate:g}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"] if smooth else []) + \
+        ([f"tmix=frames={n}"] if n > 1 else []) + [f"fps={fps:g}"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", ",".join(chain)]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
