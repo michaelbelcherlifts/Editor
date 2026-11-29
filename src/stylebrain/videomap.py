@@ -477,17 +477,27 @@ def people_in_shot(video: str, shot: dict, samples: int = 3) -> dict:
             "person": union(persons)}
 
 
+def body_lift(video: str, shot: dict) -> str | None:
+    """The lift the body is doing in a shot (bench, squat, deadlift...), from its joints, or None: a talking
+    head nods and waves, which moves like reps, but its body is not lying, squatting or hinging."""
+    try:
+        from . import lifts
+        return lifts.measure(video, (shot["start"], shot["end"])).get("lift") or None
+    except Exception:                             # no MediaPipe, no body found, or a shot it cannot read
+        return None
+
+
 def reps_in_shot(video: str, shot: dict) -> dict:
     from . import reps as rp
     if shot["end"] - shot["start"] < 1.0:
-        return {"reps": [], "unsure": True}
+        return {"reps": [], "unsure": True, "body": None}
     try:
         r = rp.measure(video, between=(shot["start"], shot["end"]))
     except EditError:
-        return {"reps": [], "unsure": True}
+        r = {"reps": [], "unsure": True}
     inside = [x for x in r["reps"] if x["start"] >= shot["start"] - 0.05 and x["end"] <= shot["end"] + 0.05]
     return {"reps": [{"start": x["start"], "end": x["end"], "depth": x.get("depth")} for x in inside],
-            "unsure": bool(r.get("unsure")) or len(inside) != len(r["reps"])}
+            "unsure": bool(r.get("unsure")) or len(inside) != len(r["reps"]), "body": body_lift(video, shot)}
 
 
 # ---------------------------------------------------------------- spoken lines
@@ -542,7 +552,8 @@ def build(video: str, words: str | Path | None = None, people: bool = True, reps
             # a talking head nods and gestures, which the rep finder reads as reps: a lift is a shot
             # whose reps are sure and where no face fills the frame
             big_face = any(f[3] - f[1] > 0.12 for f in s.get("faces") or [])
-            s["lift"]["likely"] = bool(s["lift"]["reps"]) and not s["lift"]["unsure"] and not big_face
+            lf = s["lift"]
+            lf["likely"] = bool(lf["body"]) or (bool(lf["reps"]) and not lf["unsure"] and not big_face)
     return {
         "video": str(video), "width": meta.width, "height": meta.height, "fps": meta.fps,
         "duration": round(meta.duration, 3), "shots": shots,
