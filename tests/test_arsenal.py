@@ -642,3 +642,15 @@ def test_round26_pause_screen_and_joke_low_stakes_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["joke"]["transition"] >= 1 and rows["low point"]["caption"] >= 2 and rows["stakes"]["pairing"] >= 2
+
+
+def test_round27_trade_screen_and_loop_cta_entries():
+    html, d = build("pixel_trade", {"line": "Send this to him.", "give": "you", "get": "partner"})
+    assert "PARTNER" in html and "Send this to him." in html and d >= 0.4 + 0.8
+    for bad in ({"sprite": "nope"}, {"line": ""}, {"travel": 0}):
+        with pytest.raises(EditError):
+            build("pixel_trade", bad)
+    for i in ("px-trade-share", "px-tx-part2", "px-cap-loop-line", "px-pair-deadpan-loop", "px-pair-share-cta"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["cta"] >= 22 and rows["next loop"] >= 22
