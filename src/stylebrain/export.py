@@ -270,6 +270,26 @@ class Check:
         return "\n".join(lines)
 
 
+# How far the quiet between words sits under the loud parts, on reference Shorts with talking
+# (docs/techniques/voice-music-gap.md, round 22): 12 to 22 dB, median 18. Under GAP_MIN the music or room
+# may cover words on a phone speaker.
+GAP_MIN = 10.0
+
+
+def voice_gap(file: str | Path) -> dict | None:
+    """Loudness per 50 ms: the loud parts (90th percentile), the floor (10th) and the gap between, in dB."""
+    cmd = ["ffmpeg", "-v", "error", "-nostats", "-i", str(file), "-vn", "-af",
+           "aresample=48000,asetnsamples=n=2400:p=0,astats=metadata=1:reset=1,"
+           "ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-", "-f", "null", "-"]
+    out = run(cmd, text=True).stdout
+    vals = sorted(max(-90.0, float(v)) if v not in ("-inf", "inf", "nan") else -90.0
+                  for v in re.findall(r"RMS_level=(-?inf|nan|-?[0-9.]+)", out))
+    if len(vals) < 20:
+        return None
+    loud, floor = vals[int(len(vals) * 0.9)], vals[int(len(vals) * 0.1)]
+    return {"voice_db": round(loud, 1), "floor_db": round(floor, 1), "gap_db": round(loud - floor, 1)}
+
+
 def _spans(err: str, start: str, end: str) -> list[tuple[float, float]]:
     a = [float(x) for x in re.findall(start + r":\s*(-?[0-9.]+)", err)]
     b = [float(x) for x in re.findall(end + r":\s*(-?[0-9.]+)", err)]
@@ -277,8 +297,11 @@ def _spans(err: str, start: str, end: str) -> list[tuple[float, float]]:
 
 
 def check(file: str | Path, expect_seconds: float | None = None, width: int = 1080, height: int = 1920,
-          lufs: float = LUFS, sheet: str | Path | None = None) -> Check:
-    """Look over a rendered file the way a platform, and then a viewer, would."""
+          lufs: float = LUFS, sheet: str | Path | None = None, talking: bool = False) -> Check:
+    """Look over a rendered file the way a platform, and then a viewer, would.
+
+    talking: he speaks over music in this file; notes when the music sits too close under the words.
+    """
     file = str(file)
     i = info(file)
     secs = i.duration
@@ -304,6 +327,14 @@ def check(file: str | Path, expect_seconds: float | None = None, width: int = 10
             c.problems.append(f"too {way}: {loud['lufs']:g} LUFS, aim for {lufs:g}")
         if loud["peak"] is not None and loud["peak"] > PEAK + 0.1:
             c.problems.append(f"peaks reach {loud['peak']:g} dB and may distort after upload (keep under {PEAK:g})")
+        if talking:
+            g = voice_gap(file)
+            if g:
+                c.facts.update(g)
+                if g["gap_db"] < GAP_MIN:
+                    c.notes.append(f"the quiet between words is only {g['gap_db']:g} dB under the loud parts; "
+                                   "reference Shorts keep 12 to 22 dB, so the music may cover words on a phone. "
+                                   "Lower the bed (music-add --gain) if it sounds busy")
 
     filters = "blackdetect=d=0.1:pix_th=0.04,freezedetect=n=0.003:d=2"
     cmd = ["ffmpeg", "-v", "info", "-nostats", "-i", file, "-vf", filters]
