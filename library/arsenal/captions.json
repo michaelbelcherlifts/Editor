@@ -1074,5 +1074,82 @@
    "clean-teaching"
   ],
   "about": "His teaching line on a dark band, key words in sage. Calm and readable for how-to reels."
+ },
+ {
+  "id": "cap-cine-subtitle",
+  "kind": "caption",
+  "name": "Film subtitles",
+  "template": "caption_style",
+  "params": {
+   "text": "I trained six years for this one lift",
+   "style": "minimal",
+   "family": "serif",
+   "color": "#f2e8d5",
+   "size": 104,
+   "uppercase": false
+  },
+  "beats": [
+   "talk",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "Quiet sentence-case serif captions, like subtitles in a film. For cinematic stories; no keyword colours."
+ },
+ {
+  "id": "cap-neon-value",
+  "kind": "caption",
+  "name": "Two-colour neon keywords",
+  "template": "caption_style",
+  "params": {
+   "text": "Drive the floor then squeeze the bar",
+   "style": "sweep",
+   "family": "condensed",
+   "accent": "#36c5d8",
+   "accent2": "#ff4fd8",
+   "size": 96
+  },
+  "beats": [
+   "value",
+   "talk"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "Captions where keywords alternate cyan and magenta, for teaching in a night-gym video."
+ },
+ {
+  "id": "cap-neon-cta",
+  "kind": "caption",
+  "name": "Bouncing ask in magenta",
+  "template": "caption_style",
+  "params": {
+   "text": "Comment NIGHT for my program",
+   "style": "bounce_active",
+   "family": "condensed",
+   "accent": "#ff4fd8",
+   "accent_words": [
+    "night"
+   ],
+   "size": 96
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The comment ask with the active word jumping and the keyword in magenta. Only when he really sends something."
  }
 ]
