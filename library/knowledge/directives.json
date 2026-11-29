@@ -1,0 +1,1450 @@
+{
+ "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
+ "version": 1,
+ "updated": "2026-11-29",
+ "directives": [
+  {
+   "id": "system-not-memory",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Every preference, rule or finding he gives is written into the knowledge base the same turn (`know-add`), and turned into a check or setting when a machine can test it. Notes in Claude's memory are not enough.",
+   "quote": "I think that you've just been keeping it in your memory instead of building out this system, which is the end goal",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/knowledge.py",
+    "doc:CLAUDE.md"
+   ],
+   "verify": [
+    {
+     "command": "know"
+    },
+    {
+     "command": "know-add"
+    },
+    {
+     "command": "know-check"
+    },
+    {
+     "file": "library/knowledge/directives.json"
+    }
+   ]
+  },
+  {
+   "id": "script-first",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "process",
+    "edit",
+    "remix"
+   ],
+   "rule": "Work that repeats is a script, not Claude reading frames or hand-building versions. If a step was done by hand twice, it becomes a command.",
+   "quote": "run a script so that you don't have to waste tokens on doing this in your context window",
+   "state": "partial",
+   "held": [
+    "doc:docs/system.md"
+   ],
+   "gap": "No count of hand steps per video yet; recipes record the steps, nothing flags a step with no command behind it.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "automated-machine",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "process",
+    "model"
+   ],
+   "rule": "The end state is a robust, scripted, data-driven machine covering what makes a good video, how to edit it, and how to distribute it, that keeps improving from results.",
+   "quote": "my intent is to make this a automated machine so that you don't have to keep burning tokens",
+   "state": "partial",
+   "held": [
+    "doc:docs/system.md"
+   ],
+   "gap": "See the roadmap in docs/system.md: video record, projection, lens-driven editing and the insights pull are not built.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "free-and-local",
+   "said": "2026-11-26",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Everything runs free and local inside his Claude subscription: no paid APIs or services.",
+   "state": "recorded",
+   "held": [
+    "doc:docs/PRD.md"
+   ]
+  },
+  {
+   "id": "never-auto-post",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "distribution",
+    "process"
+   ],
+   "rule": "Nothing is posted without his own click or his own words asking for it. Never on a schedule, never by itself.",
+   "quote": "I want one button",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/publish.py",
+    "skill:cross-post"
+   ],
+   "verify": [
+    {
+     "command": "publish"
+    },
+    {
+     "file": "docs/publishing-setup.md"
+    }
+   ]
+  },
+  {
+   "id": "creative-choices-his",
+   "said": "2026-11-26",
+   "who": "house",
+   "scope": [
+    "edit",
+    "process"
+   ],
+   "rule": "Creative choices are his: offer options, add no effect or cut that was not asked for. Autopilot may cut retakes and pauses and must list every cut.",
+   "state": "recorded",
+   "held": [
+    "doc:CLAUDE.md"
+   ]
+  },
+  {
+   "id": "build-what-is-missing",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "When the editor cannot do something yet, build it (with tests) without asking, and tell him after.",
+   "quote": "Whenever you find something that the editor can't do yet ... just go ahead and build it. You don't have to ask for permission.",
+   "state": "recorded",
+   "held": [
+    "doc:CLAUDE.md"
+   ]
+  },
+  {
+   "id": "merge-when-tests-pass",
+   "said": "2026-11-26",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Claude may merge its own pull requests in the editor when tests pass.",
+   "state": "recorded"
+  },
+  {
+   "id": "one-good-video-first",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Current focus: get one good video all the way through. Big systems are built in the order that serves that path.",
+   "state": "recorded",
+   "held": [
+    "doc:docs/system.md"
+   ]
+  },
+  {
+   "id": "never-idle",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "When nothing else is running, research (pacing, hooks, text effects, fonts, creators) and turn findings into dated ideas in the calendar.",
+   "state": "recorded",
+   "held": [
+    "skill:trend-scout",
+    "skill:content-calendar"
+   ]
+  },
+  {
+   "id": "installs-need-his-yes",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Installing anything on his Mac or PC needs a yes he typed himself in that session.",
+   "state": "recorded"
+  },
+  {
+   "id": "no-signed-in-downloads",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "process",
+    "footage"
+   ],
+   "rule": "Never download from Instagram signed in to his account (risk of account flags); signed out, by permalink only.",
+   "state": "recorded"
+  },
+  {
+   "id": "footage-stays-private",
+   "said": "2026-11-28",
+   "who": "house",
+   "scope": [
+    "footage",
+    "process"
+   ],
+   "rule": "His originals are read-only and never go through git: the repository is public. Working files go beside them, not in place.",
+   "state": "built",
+   "held": [
+    "doc:docs/footage.md",
+    "setting:.gitignore"
+   ],
+   "verify": [
+    {
+     "file": "docs/footage.md"
+    },
+    {
+     "command": "footage-pull"
+    }
+   ]
+  },
+  {
+   "id": "story-over-visuals",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "edit",
+    "model"
+   ],
+   "rule": "Judge story and hook before style. A format or effect does nothing without a story, a hook and a reason to keep watching; every effect names the story beat it serves.",
+   "quote": "learning an editing style is not enough",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/score.py (story gate caps the total at 55)",
+    "data:library/arsenal (entries tagged by beat)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.score:JUDGEMENTS",
+     "contains": "story"
+    },
+    {
+     "command": "arsenal"
+    }
+   ]
+  },
+  {
+   "id": "concept-over-polish",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "story",
+    "model"
+   ],
+   "rule": "Good execution on a weak concept or weak clips is a B at best. A video cannot be graded A or S unless the story is judged strong.",
+   "quote": "the execution looks good. I'll give it a B ... the concept and the clips that I gave you weren't very strong, so it's not going to be a viral video",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/intent.py (tier gate)",
+    "data:library/knowledge/intents.json"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.intent:STORY_FOR_TOP",
+     "at_least": 4
+    }
+   ]
+  },
+  {
+   "id": "intent-lenses",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model",
+    "edit",
+    "calendar"
+   ],
+   "rule": "Every video has an intent (reach, follows, consistency, coaching and so on) that changes how it is judged and how it is edited.",
+   "quote": "what the intent behind that certain video is. Is it to get reach, no followers, maintain consistency, have a call to action for coaching? Etc. And there's so many different lenses.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/intent.py",
+    "data:library/knowledge/intents.json"
+   ],
+   "verify": [
+    {
+     "command": "intents"
+    },
+    {
+     "file": "library/knowledge/intents.json"
+    }
+   ],
+   "gap": "The lens changes the score and the tier today. It does not yet change the cut itself: autopilot, template-fill and remix must read each lens's edit defaults.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "tiers-b-to-s",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model"
+   ],
+   "rule": "Every finished video gets a tier (S, A, B, C, D) and the machine should turn out B tier up to S tier.",
+   "quote": "you can produce, you know, B tier up to S tier videos",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/intent.py",
+    "data:library/knowledge/verdicts.json"
+   ],
+   "verify": [
+    {
+     "command": "verdict"
+    },
+    {
+     "attr": "stylebrain.intent:TIERS",
+     "contains": "S"
+    }
+   ],
+   "gap": "Tier lines are a proposal until enough of his own verdicts are logged to set them (`verdict`, `intents --calibration`).",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "predict-from-everything",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model"
+   ],
+   "rule": "Virality is predicted from every characteristic of a video (hook, pacing, story, edit, intent, song and the rest) by regression or machine learning on data that keeps growing.",
+   "quote": "machine learning that on literally everything to basically make these predictions of, hey, what's a good video? Literally all of the characteristics of it.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/learn.py",
+    "code:src/stylebrain/ledger.py"
+   ],
+   "verify": [
+    {
+     "command": "learn"
+    },
+    {
+     "command": "backtest"
+    }
+   ],
+   "gap": "There is no single record per video joining recipe, measured features, intent and results; learn.py sees edit attributes only. Results are typed in, not pulled.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "viral-is-all-metrics",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model",
+    "trials"
+   ],
+   "rule": "Viral means a combination of every metric (follows gained, likes, comments, shares, saves, reach), not one number. The combined score is the default lens and the one the proof rule uses.",
+   "quote": "viral is some combination of followers gained, likes, comments, literally all of them",
+   "state": "partial",
+   "held": [
+    "data:library/knowledge/intents.json (lens `viral`)",
+    "code:src/stylebrain/intent.py (outcome_score)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.intent:DEFAULT",
+     "equals": "viral"
+    }
+   ],
+   "gap": "The weights (follows counted double) are a proposal he has not confirmed; the ranking against the 40 nearest posts is in the ledger, not yet joined to the lens.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "day-trading",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "model",
+    "calendar",
+    "trials"
+   ],
+   "rule": "Treat posting like day trading: every post states its bet before it goes out, results are backtested, and strategies are derived from the record.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/content.py (bets)",
+    "code:src/stylebrain/learn.py (backtest)"
+   ],
+   "verify": [
+    {
+     "command": "bets"
+    },
+    {
+     "command": "backtest"
+    },
+    {
+     "attr": "stylebrain.content:BET_FIELDS",
+     "contains": "bet"
+    }
+   ]
+  },
+  {
+   "id": "feedback-loop",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model",
+    "distribution"
+   ],
+   "rule": "Results flow back from insights into the scores and rules, so each round of videos changes the next.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/learn.py",
+    "code:src/stylebrain/trials.py (trial-learn)",
+    "code:src/stylebrain/ledger.py"
+   ],
+   "verify": [
+    {
+     "command": "trial-learn"
+    },
+    {
+     "command": "clip-import"
+    }
+   ],
+   "gap": "Insights are a typed export, not a pull; no command re-fits lens weights or tier lines from results; nothing proposes a rule change from a result.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "value-for-follows",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "story",
+    "calendar"
+   ],
+   "rule": "Videos deliver value to earn follows: more how-to (meal prep, getting calories in, carb balancing, refeed into a meet, gut and water cut).",
+   "state": "recorded",
+   "held": [
+    "data:content plan (ideas i169 to i174)",
+    "data:library/knowledge/intents.json (lens `follows`)"
+   ]
+  },
+  {
+   "id": "hook-ledger",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "hook",
+    "model"
+   ],
+   "rule": "Log which hook clip, hook line and b-roll every reel and trial version uses, and cross it with results to prescribe remixes.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/ledger.py"
+   ],
+   "verify": [
+    {
+     "command": "ledger-prescribe"
+    },
+    {
+     "command": "ledger-predict"
+    },
+    {
+     "file": "docs/hook-ledger.md"
+    }
+   ]
+  },
+  {
+   "id": "hooks-in-his-words",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "hook",
+    "story"
+   ],
+   "rule": "Hook lines are in his own words. A drafted line is marked as a draft until he approves it. Never invent his numbers; use a [bracket] where his real number is needed.",
+   "state": "partial",
+   "held": [
+    "data:recipe hook.draft",
+    "data:content plan placeholders"
+   ],
+   "gap": "Nothing stops a recipe with `hook.draft: true` from being exported as final.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "teach-or-joke",
+   "said": "2026-11-28",
+   "who": "research",
+   "scope": [
+    "story",
+    "hook"
+   ],
+   "rule": "A PR clip alone does not travel. Each video teaches something or lands a joke.",
+   "state": "recorded",
+   "held": [
+    "data:growth research round 42"
+   ]
+  },
+  {
+   "id": "series",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "calendar",
+    "story"
+   ],
+   "rule": "Run series people can follow: same opening line and episode number on frame 1, an end card naming the next episode, a comment prompt that feeds it, one dated payoff per season.",
+   "quote": "a lot of these guys do series, and that's something that people can follow and stick along for",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/series.py",
+    "code:src/stylebrain/content.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.series:__name__",
+     "equals": "stylebrain.series"
+    }
+   ],
+   "gap": "The four series mechanics are not checked on a finished episode (frame-1 number, end card, prompt).",
+   "owner": "Plan the content calendar"
+  },
+  {
+   "id": "trends-must-be-current",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Trend ideas must be current, with dated evidence; an old trend only with a niche spin that makes it relevant now. One-off trend videos are filmed on their own date.",
+   "state": "recorded",
+   "held": [
+    "data:content plan (`one_off`)",
+    "skill:trend-scout"
+   ]
+  },
+  {
+   "id": "whole-reps",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A lift is shown whole: no piece starts or ends inside a rep.",
+   "quote": "you cut half of the bench press out",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/reps.py",
+    "check:rep-check (run by build and export)"
+   ],
+   "verify": [
+    {
+     "command": "reps"
+    },
+    {
+     "command": "rep-check"
+    }
+   ]
+  },
+  {
+   "id": "end-at-lockout",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A lift piece ends at lockout, not after the re-rack. A rack or walk-off stays only when it carries a story beat or a spoken line.",
+   "quote": "dead space where nothing seems to be happening",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/reps.py",
+    "check:rep-trim"
+   ],
+   "verify": [
+    {
+     "command": "rep-trim"
+    },
+    {
+     "attr": "stylebrain.reps:TAIL",
+     "at_most": 0.35
+    }
+   ]
+  },
+  {
+   "id": "whole-idea-of-a-moment",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The full idea of a clip has to be there: a joke line, a cue or a sentence is never cut in half either.",
+   "quote": "the full idea of the clip needs to be there",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/score.py (mid_sentence penalty)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.score:FLAGS",
+     "contains": "mid_sentence"
+    }
+   ],
+   "gap": "Only lifts are checked on the cut itself; a cut inside a spoken sentence is a judged flag, not a build check.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "whole-lifter-in-frame",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "footage"
+   ],
+   "rule": "A lift shot shows the whole lifter and the plates.",
+   "state": "gap",
+   "gap": "No check. The body tracker (bodypose.py) could flag a clip where joints or plates leave the frame, at footage intake.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "text-placement",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "text",
+    "edit"
+   ],
+   "rule": "Text follows the measured slots: hook 10 to 30% down and gone by 3 to 5 s, no giant header that stays, an old burned-in title covered only at its own size while it shows, no boxes over burned-in captions.",
+   "quote": "the giant persistent top header covered the content",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/placement.py",
+    "check:placement-check (run by build and export)",
+    "doc:docs/techniques/placement.md"
+   ],
+   "verify": [
+    {
+     "command": "placement-check"
+    },
+    {
+     "file": "docs/techniques/placement.md"
+    }
+   ]
+  },
+  {
+   "id": "text-hold",
+   "said": "2026-11-29",
+   "who": "research",
+   "scope": [
+    "text"
+   ],
+   "rule": "Text stays up long enough to read: about 17 characters a second.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/textfx.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.textfx:READ_CPS",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "id": "style-variety",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "look",
+    "edit",
+    "templates",
+    "remix"
+   ],
+   "rule": "No single default template. Colours, fonts and effects are picked per video from the whole library, starting from that video's own look; the pixel look is one option among many, and no two videos look alike.",
+   "quote": "you seem to have only one constant template ... You should match the color scheme, fonts, and effects to the style of video that you're making",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/arsenal.py (named looks, arsenal-tint)"
+   ],
+   "verify": [
+    {
+     "command": "arsenal-looks"
+    },
+    {
+     "command": "arsenal-tint"
+    }
+   ],
+   "gap": "The first-cut preset still defaults to `pixel` (rules.py). Nothing rotates looks so the last three posts differ.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "pixel-house-look",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "The retro handheld monster-RPG pixel look (dialogue boxes, HP bars, battle transitions, our own sprites) is a house look, carrying his normal wording.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/pixel.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.pixel:__name__",
+     "equals": "stylebrain.pixel"
+    }
+   ]
+  },
+  {
+   "id": "no-franchise-on-screen",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "look",
+    "text",
+    "photo"
+   ],
+   "rule": "Never the game franchise's name or logo on screen, nor the name of the game the neon look nods to. His videos are not about the games.",
+   "state": "built",
+   "held": [
+    "check:know-check",
+    "code:src/stylebrain/knowledge.py"
+   ],
+   "verify": [
+    {
+     "command": "know-check"
+    }
+   ],
+   "check": {
+    "contexts": [
+     "on_screen",
+     "caption",
+     "script"
+    ],
+    "terms": [
+     "pokemon",
+     "pokémon",
+     "nintendo",
+     "game freak",
+     "firered",
+     "fire red",
+     "leafgreen",
+     "pokeball",
+     "poké ball",
+     "pokedex",
+     "pokédex",
+     "gotta catch",
+     "cyberpunk 2077"
+    ]
+   }
+  },
+  {
+   "id": "no-parody-lines",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "look",
+    "text"
+   ],
+   "rule": "Game-script catchphrases are off unless he asks: the games' look, his own wording.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/arsenal.py (parody entries hidden)",
+    "check:know-check"
+   ],
+   "verify": [
+    {
+     "command": "know-check"
+    },
+    {
+     "command": "arsenal"
+    }
+   ],
+   "check": {
+    "contexts": [
+     "on_screen"
+    ],
+    "unless": "parody",
+    "patterns": [
+     "\\bused [A-Z][A-Z ]+!",
+     "super effective",
+     "a wild .+ appeared",
+     "fainted!"
+    ]
+   }
+  },
+  {
+   "id": "no-house-look-on-ads",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "look",
+    "brand"
+   ],
+   "rule": "Drop the pixel look and creature art for brand deals, ads and anything copyright-sensitive, and ask him first.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/sfx.py (--ad keeps to own and CC0 sounds)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.sfx:SAFE",
+     "contains": "cc0"
+    }
+   ],
+   "gap": "A recipe marked as an ad is not stopped from using pixel templates or creature photos.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "sound-restraint",
+   "said": "2026-11-27",
+   "who": "house",
+   "scope": [
+    "sound"
+   ],
+   "rule": "Automatic sound effects are capped per minute and kept low; risers only when asked.",
+   "state": "built",
+   "held": [
+    "setting:rules.py sounds_per_minute, sound_gain"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.rules:SETTINGS.sounds_per_minute.1",
+     "at_most": 8.0
+    }
+   ]
+  },
+  {
+   "id": "songs-from-links",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "music"
+   ],
+   "rule": "Songs come from a list of links (YouTube, SoundCloud, an Instagram reel; popular rap is fine) and are downloaded only when an edit uses one.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/songs.py"
+   ],
+   "verify": [
+    {
+     "command": "song-add"
+    },
+    {
+     "attr": "stylebrain.songs:SOURCES",
+     "contains": "soundcloud"
+    }
+   ]
+  },
+  {
+   "id": "phone-ui-with-the-song",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "look",
+    "music"
+   ],
+   "rule": "A phone-interface moment is the whole swipe-down Control Center with the song playing, not a lone slider; the volume moves with the song.",
+   "quote": "It's the Apple swipe down menu that made it so cool, not just the volume",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/volume.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.volume:__name__",
+     "equals": "stylebrain.volume"
+    }
+   ]
+  },
+  {
+   "id": "fonts-interchangeable",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "text",
+    "look"
+   ],
+   "rule": "Fonts are interchangeable: any template takes any embedded font.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/pagekit.py"
+   ],
+   "verify": [
+    {
+     "command": "fonts"
+    }
+   ]
+  },
+  {
+   "id": "tight-no-pauses",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Keep it tight: no dead pauses, strong exposition (how his old gaming videos were cut).",
+   "state": "built",
+   "held": [
+    "setting:rules.py pause_min_gap",
+    "code:src/stylebrain/autopilot.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.rules:SETTINGS.pause_min_gap.1",
+     "at_most": 0.6
+    }
+   ]
+  },
+  {
+   "id": "check-transcripts",
+   "said": "2026-11-27",
+   "who": "finding",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The speech tool writes song lyrics, borrowed voices and gym noise down as his speech; check a transcript against the video before cutting on it.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/transcript.py (drop_phantom_speech)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.transcript:drop_phantom_speech.__name__",
+     "equals": "drop_phantom_speech"
+    }
+   ],
+   "gap": "The sung-words check missed a slow song and a rap on his real reels.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "neon-default-grade",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "grade"
+   ],
+   "rule": "His default grade is the calm neon look; film is the plain variant.",
+   "quote": "I like the calm neon as the default",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/signature.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.signature:DEFAULT",
+     "equals": "neon"
+    }
+   ]
+  },
+  {
+   "id": "no-saturation-boost",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "grade"
+   ],
+   "rule": "Never add saturation above the source. A grade is built in fixed stages with a reason per stage, and checked with `signature-trace` before he sees it.",
+   "quote": "there's crazy oversaturation ... I think you're just doing it without structure",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/grade.py",
+    "check:signature-trace",
+    "doc:docs/grading-pipeline.md"
+   ],
+   "verify": [
+    {
+     "command": "signature-trace"
+    },
+    {
+     "attr": "stylebrain.grade:Grade.saturation",
+     "at_most": 1.0
+    }
+   ]
+  },
+  {
+   "id": "depth-subject-forward",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "grade"
+   ],
+   "rule": "Bring him and the object he is using forward: skin graded separately and naturally, the look and halation on the room only.",
+   "quote": "bring myself and whatever object I'm interacting with forward",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/signature.py",
+    "code:src/stylebrain/people.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.people:__name__",
+     "equals": "stylebrain.people"
+    }
+   ]
+  },
+  {
+   "id": "neon-stays-subtle",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "grade"
+   ],
+   "rule": "The neon look is subtle and calm, like a LUT slapped on: no unnatural colours, skin never tinted, the foreground pops.",
+   "quote": "like a LUT that you just slap on ... calm",
+   "state": "recorded",
+   "held": [
+    "doc:docs/signature-look.md"
+   ]
+  },
+  {
+   "id": "rejected-grades",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "grade"
+   ],
+   "rule": "The grades blaze, iron-gold, night-ops and chalk-steel were rejected (oversaturated, not aesthetic). Do not offer them again.",
+   "state": "partial",
+   "held": [
+    "doc:docs/signature-look.md"
+   ],
+   "gap": "Their LUT files are still in library/looks and nothing warns when one is chosen.",
+   "owner": "Build the end-to-end video system",
+   "params": {
+    "rejected": [
+     "blaze",
+     "iron-gold",
+     "night-ops",
+     "chalk-steel"
+    ]
+   }
+  },
+  {
+   "id": "creatures-real-and-drawn",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "photo"
+   ],
+   "rule": "Creature photos use real creatures, downloaded, in drawn 2D art only (no 3D renders), at battle-sprite pixel size.",
+   "quote": "NO 3D sprites",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/summon.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.summon:AUTO_POSES",
+     "lacks": "home"
+    },
+    {
+     "command": "summon"
+    }
+   ]
+  },
+  {
+   "id": "creature-fits-his-pose",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "photo"
+   ],
+   "rule": "The creature answers his pose (synergy), stands where it makes sense (on his floor line, never through his body), and no glow touches him.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/posematch.py",
+    "doc:docs/creature-photos-playbook.md"
+   ],
+   "verify": [
+    {
+     "command": "summon-pose"
+    }
+   ],
+   "gap": "He is still grading rounds; the playbook is not yet a one-command template."
+  },
+  {
+   "id": "creatures-personal-only",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "photo",
+    "brand"
+   ],
+   "rule": "Creature photos are for personal posts only, never a sponsored one.",
+   "state": "recorded",
+   "held": [
+    "doc:docs/creature-photos.md"
+   ]
+  },
+  {
+   "id": "log-every-grade",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "photo",
+    "model"
+   ],
+   "rule": "Every grade he gives a creature photo is logged, so the playbook becomes a script.",
+   "state": "built",
+   "held": [
+    "data:data/creature-photos/grades.json"
+   ],
+   "verify": [
+    {
+     "file": "data/creature-photos/grades.json"
+    }
+   ]
+  },
+  {
+   "id": "stories-not-lifting",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Animated retellings are true stories from his life, not lifting (animated lifting is not impressive), and they cut to real footage of the same event at the end.",
+   "state": "recorded",
+   "held": [
+    "doc:docs/ps2-stories.md"
+   ]
+  },
+  {
+   "id": "low-poly-rules",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "The low-poly look follows his six rules (few flat-shaded triangles, 64 px textures, drawn tiny, vertex wobble, a new pose every sentence) and must be bright and upbeat with a soundtrack, a set that looks like the real place, and something happening in every frame.",
+   "quote": "so dark, so dreary",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/ps2.py"
+   ],
+   "verify": [
+    {
+     "command": "ps2-story"
+    }
+   ],
+   "gap": "The slice-open explainer view is not built; he has not approved a version yet."
+  },
+  {
+   "id": "voice-sounds-like-him",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2",
+    "voice"
+   ],
+   "rule": "A cloned voice has to sound close to him or it is not used; his own recorded lines are the fallback.",
+   "quote": "voices terrible",
+   "state": "gap",
+   "gap": "No similarity gate on a cloned line; the voices are not an install extra, so a sync removes them.",
+   "owner": "Make AI PS2-style story animations"
+  },
+  {
+   "id": "cadence",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "calendar",
+    "distribution"
+   ],
+   "rule": "Ten reels a week from the second week, one carousel a week, stories every day, a long video every other week; about 70% filmed in one four-hour Sunday session.",
+   "state": "built",
+   "held": [
+    "data:library/knowledge/distribution.json",
+    "code:src/stylebrain/content.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.content:DEFAULT_SETTINGS.volume.reel",
+     "equals": 10
+    },
+    {
+     "attr": "stylebrain.content:DEFAULT_SETTINGS.batch.day",
+     "equals": "sun"
+    },
+    {
+     "command": "plan-stories"
+    },
+    {
+     "command": "shoot-list"
+    }
+   ]
+  },
+  {
+   "id": "coaching-asks-limited",
+   "said": "2026-11-27",
+   "who": "house",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "At most two coaching asks a week and at least 30% of posts with no ask; coaching asks go mostly in stories.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/content.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.content:DEFAULT_SETTINGS.coaching_per_week",
+     "at_most": 2
+    }
+   ]
+  },
+  {
+   "id": "five-trial-versions",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "trials",
+    "distribution"
+   ],
+   "rule": "Every reel is made in five versions for Instagram Trial Reels (a control plus one change each); only the winner goes to everyone, and auto-share stays off.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/trials.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.trials:COUNT",
+     "equals": 5
+    },
+    {
+     "command": "trial-make"
+    }
+   ]
+  },
+  {
+   "id": "he-picks-by-projection",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "trials",
+    "model"
+   ],
+   "rule": "Every version carries a virality projection he can sort by; he chooses which versions are uploaded.",
+   "state": "gap",
+   "gap": "No projection is attached to a version yet. The lens score and tier are the stand-in until the model has data.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "versions-must-differ",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "trials",
+    "remix"
+   ],
+   "rule": "Versions of one reel must really differ: a new first shot or first line with a body to match. No speed-only or caption-only versions.",
+   "quote": "the versions were too alike",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/trials.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.trials:KINDS",
+     "contains": "opening"
+    }
+   ],
+   "gap": "trial-make still accepts a set made only of pace and caption changes.",
+   "owner": "Build the reel remix script"
+  },
+  {
+   "id": "remix-engine",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "One deep script analyses a video, re-edits it into variations with the effects library and other shoots, scores them and shows him only the best picks.",
+   "quote": "what it was supposed to be doing this whole time",
+   "state": "backlog",
+   "gap": "Being built on the Mac as `stylebrain remix`.",
+   "owner": "Build the reel remix script"
+  },
+  {
+   "id": "reposts-as-trials",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "distribution"
+   ],
+   "rule": "Old reels are reposted as trial reels, re-edited so they read as fresh uploads; teaching reels first, not the jokes that already went wide.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/trials.py"
+   ],
+   "verify": [
+    {
+     "command": "trial-make"
+    }
+   ],
+   "gap": "The ranking of what to repost was a one-off analysis, not a command.",
+   "owner": "Build the reel remix script"
+  },
+  {
+   "id": "clip-long-into-short",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "distribution",
+    "longform"
+   ],
+   "rule": "Long recordings are clipped into scored short candidates.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/autoclip.py"
+   ],
+   "verify": [
+    {
+     "command": "clip-find"
+    },
+    {
+     "command": "clip-cut"
+    }
+   ]
+  },
+  {
+   "id": "amplify-with-versions",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "distribution"
+   ],
+   "rule": "After a video is done, reach is multiplied on purpose: reposts, clips and animated versions of the same story.",
+   "quote": "The reposts, the clipping, the AI versions of these videos to really exacerbate this reach",
+   "state": "partial",
+   "held": [
+    "data:library/knowledge/distribution.json"
+   ],
+   "verify": [
+    {
+     "file": "library/knowledge/distribution.json"
+    }
+   ],
+   "gap": "Nothing plans the follow-on versions of a finished video (repost date, clips, animated retelling) in the calendar by itself.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "when-and-how-often",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "distribution",
+    "calendar"
+   ],
+   "rule": "The system answers when to post and how often, from his own results.",
+   "quote": "when are we posting? How often can we post?",
+   "state": "gap",
+   "gap": "Hour and weekday showed no link to results in his 2026 export; no command tests posting time or frequency as a bet yet.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "one-button-cross-post",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "distribution"
+   ],
+   "rule": "One button posts a short to Instagram, TikTok, YouTube Shorts and Facebook Reels; long videos are handled separately.",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/publish.py",
+    "code:src/stylebrain/crosspost.py"
+   ],
+   "verify": [
+    {
+     "command": "publish"
+    },
+    {
+     "command": "crosspost"
+    }
+   ],
+   "gap": "Not yet tested against the real APIs; his accounts are not connected."
+  },
+  {
+   "id": "templates-after-proof",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "templates"
+   ],
+   "rule": "Templates come after a formula is proven by trials; until the model earns trust, Claude recommends and he approves. Every reel saves its recipe from now on.",
+   "state": "partial",
+   "held": [
+    "doc:docs/template-plan.md"
+   ],
+   "verify": [
+    {
+     "file": "docs/template-plan.md"
+    }
+   ],
+   "gap": "template-fill, template-run and batch are not built; recipes are landing now.",
+   "owner": "Plan scripted templates for mass video production"
+  },
+  {
+   "id": "long-form-targets",
+   "said": "2026-11-27",
+   "who": "research",
+   "scope": [
+    "longform"
+   ],
+   "rule": "Long YouTube videos follow the measured structure targets (opening, chapters, re-hooks, payoff late).",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/longform.py",
+    "doc:docs/long-form.md"
+   ],
+   "verify": [
+    {
+     "file": "docs/long-form.md"
+    }
+   ]
+  },
+  {
+   "id": "dashboard",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "process",
+    "distribution"
+   ],
+   "rule": "One dashboard to manage everything: chat, Resolve, stats, posting, competitors, current hooks, predicted virality.",
+   "state": "backlog",
+   "gap": "Not started; comes after one good video and the video record.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "insights-hookup",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model"
+   ],
+   "rule": "His Instagram insights are pulled automatically (retention, saves, follows, link taps), not typed in.",
+   "state": "backlog",
+   "gap": "He has said he will connect insights; the pull is not built.",
+   "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "conversion-tracking",
+   "said": "2026-11-27",
+   "who": "michael",
+   "scope": [
+    "model",
+    "brand"
+   ],
+   "rule": "Track conversion from videos to coaching clients and brand deals.",
+   "state": "backlog",
+   "gap": "Not started (PRD W14).",
+   "owner": "Build the end-to-end video system"
+  }
+ ]
+}
