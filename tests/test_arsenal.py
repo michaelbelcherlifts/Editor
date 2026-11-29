@@ -630,3 +630,15 @@ def test_round25_stakes_value_cta_entries():
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["cta"]["cut"] >= 1 and rows["value"]["cut"] >= 1 and rows["lift"]["transition"] >= 1
     assert {m["pairing"] for m in arsenal.goes_with("px-tx-value-step")} == {"px-pair-value-list"}
+
+
+def test_round26_pause_screen_and_joke_low_stakes_entries():
+    html, d = build("pixel_freeze", {"label": "Yep. That's me.", "at": 0.2})
+    assert "PAUSE" in html and "That" in html and d > 0.2
+    with pytest.raises(EditError):
+        build("pixel_freeze", {"label": ""})
+    for i in ("px-freeze", "px-tr-joke-cut", "px-cap-low", "px-cap-payoff-tag", "px-pair-stakes-set",
+              "px-pair-joke-pause"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["transition"] >= 1 and rows["low point"]["caption"] >= 2 and rows["stakes"]["pairing"] >= 2

@@ -1827,3 +1827,34 @@ def pixel_quest(goal: str = "Bench 140 kg by March", head: str = "NEW GOAL", rew
             f"<div class='qc'><div class='gl'>{escape(goal)}</div>{rows}</div></div>")
     js = "window.seek=t=>{};"
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_freeze(label: str = "Yep. That's me.", at: float = 0.0, word: str = "PAUSE", palette: str = "fire",
+                 size: int = 56, duration: float = 2.5, width: int = 1080, height: int = 1920):
+    """A pause screen for a joke: a stepped pixel frame closes in round the picture, a PAUSE tag blinks
+    top left, and his label types into a box low left ("Yep. That's me."). Put it over a frozen frame
+    or a held shot; the picture itself is not touched."""
+    if not label.strip() or not word.strip() or not 0 <= at < duration:
+        raise EditError("the pause screen needs a label, a word and 0 <= at < duration")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.7)
+    from .placement import dialogue_y
+    cy = dialogue_y(width, height)
+    bw = round(sw * 0.035)
+    css = (_faces() + _box_css(".lb", p, u) +
+           f".fr{{position:absolute;inset:0;box-sizing:border-box;border:0 solid {p['dark']};opacity:.85}}"
+           f".pz{{position:absolute;left:5%;top:{0.12 * 100 if height > width else 6:.0f}%;font-family:{PRESS};"
+           f"font-size:{size * 0.55:.0f}px;color:#f8f8f8;background:{p['frame']};padding:{u:.0f}px {1.6 * u:.0f}px}}"
+           f".lb{{position:absolute;left:{lft:.0f}px;max-width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};font-weight:700;font-size:{size}px}}")
+    js = (f"const A={at},L={json.dumps(label)},B={bw};const fr=document.querySelector('.fr'),pz=document.querySelector('.pz'),"
+          "lb=document.querySelector('.lb'),tx=document.getElementById('lt');"
+          "window.seek=t=>{const k=t-A;const s=Math.min(Math.max(Math.floor(k/0.05)+1,0),4)/4;"
+          "fr.style.borderWidth=(s*B)+'px';pz.style.visibility=k>=0&&(Math.floor(k*3)%2===0)?'visible':'hidden';"
+          "lb.style.visibility=k>=0.2?'visible':'hidden';tx.textContent=L.slice(0,Math.max(0,Math.floor((k-0.2)*28)));};"
+          "window.seek(0);")
+    body = (f"<div class='fr'></div><div class='pz'>&#10074;&#10074; {escape(word.upper())}</div>"
+            f"<div class='lb'><span id='lt'></span></div>")
+    return _page(body, css, width, height, js), float(duration)
