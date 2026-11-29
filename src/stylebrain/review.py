@@ -70,6 +70,19 @@ def compare(mine: dict, target: dict, limit: int = 8) -> list[Suggestion]:
                                   f"You cut {mp['cuts_per_minute']:g} times a minute; {name} cuts "
                                   f"{tp['cuts_per_minute']:g}. Yours is {word} overall."))
 
+    # Shape of the pace: cuts that pile up toward the end, against the reference Shorts, where the
+    # busiest part is the middle and the last fifth eases off; within a creator, clips whose cuts
+    # thin out toward the end beat their usual reach (docs/techniques/pacing-shape.md).
+    q = mp.get("cuts_per_minute_by_quarter") or []
+    if len(q) == 4 and mp["cuts_per_minute"] > 0 and duration >= 15:
+        early, late = (q[0] + q[1]) / 2, q[3]
+        if late > max(early, 1.0) * 1.5:
+            out.append(Suggestion(duration * 0.75, "pace",
+                                  f"Your cuts speed up toward the end ({late:g} a minute in the last quarter against "
+                                  f"{early:g} in the first half). Reference Shorts cut most in the middle and ease off "
+                                  "at the end, and their clips that front-load the cuts do better. Move some of the "
+                                  "fast cutting earlier and let the payoff breathe."))
+
     # Long shots
     limit_len = max(tp["long_shot"] * 1.5, tp["median_shot"] * 3, 2.0)
     edges = [0.0, *mine["cuts"], duration]
