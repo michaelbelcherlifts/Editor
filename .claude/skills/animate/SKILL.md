@@ -88,6 +88,10 @@ Endings (round 22): `px-rewind` (a clock runs back to 0:00 on the last second so
 `start` to its length), `px-tr-loop` (covered on the last frame), `px-cap-cta` and `px-cap-cta-tag` (his
 spoken ask, the comment keyword in a badge), and the pairings `px-pair-save-cta` (teaching reels: ask
 for the save), `px-pair-loop-back` and `px-pair-follow-next` (series reels only).
+Payoff and hook (round 23): `px-record` (a high-score table; his new best pushes the old ones down;
+use his real numbers), `px-cap-payoff-number`, `px-cap-hook-drop`, and two cut recipes that change his
+edit, so only on his yes: `px-cut-cold-open` (the payoff second moved to the start) and
+`px-cut-payoff-ramp` (slow-mo into lockout, one flash).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
