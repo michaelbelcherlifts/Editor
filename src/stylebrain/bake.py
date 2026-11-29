@@ -453,3 +453,54 @@ def ghost_stack(src: str, out: str, start: float, end: float, others: list[str] 
             *_VIDEO_OUT, out]
     run(cmd)
     return out
+
+
+def screen_overlay(base: str, rec: str, out: str, at: float = 0.0, rec_start: float = 0.0, length: float | None = None,
+                   crop: list[float] | None = None, x: float = 0.5, y: float = 0.3, width: float = 0.8,
+                   mode: str = "screen", fade: float = 0.15, rec_audio: float = 0.0) -> str:
+    """A phone screen recording laid over a clip with its black keyed out (the real-way Control Center edit,
+    burner report 29 Nov: record the swipe-down on a black screen, put it over the footage, blend Screen).
+    `at` is when it appears in the clip; `rec_start` and `length` pick the part of the recording; `crop`
+    [x, y, w, h] keeps a box of the recording (shares of its frame); `x`, `y` place its centre and `width`
+    its width (shares of the clip's frame). mode "screen" (black vanishes, light parts glow through) or
+    "key" (black cut out, the rest solid). `rec_audio` 0 to 1 mixes in the recording's own sound."""
+    if mode not in ("screen", "key"):
+        raise EditError("screen_overlay mode is screen or key")
+    if not 0.05 <= width <= 1.5 or not 0 <= rec_audio <= 1:
+        raise EditError("screen_overlay needs width 0.05 to 1.5 and rec_audio 0 to 1")
+    if not Path(rec).exists():
+        raise EditError(f"no screen recording at {rec}")
+    b, r = info(base), info(rec)
+    span = length if length is not None else r.duration - rec_start
+    if span <= 0 or rec_start < 0 or at < 0:
+        raise EditError("screen_overlay needs a positive length inside the recording")
+    cx, cy, cw, ch = crop or [0, 0, 1, 1]
+    if not (0 <= cx < 1 and 0 <= cy < 1 and 0 < cw <= 1 - cx + 1e-9 and 0 < ch <= 1 - cy + 1e-9):
+        raise EditError("crop is [x, y, w, h] as shares of the recording, inside it")
+    W, H = b.width - b.width % 2, b.height - b.height % 2
+    ow = max(2, int(W * width) // 2 * 2)
+    e = max(fade, 1e-3)
+    rec_chain = (f"[1:v]trim=start={rec_start:.3f}:duration={span:.3f},setpts=PTS-STARTPTS+{at:.3f}/TB,fps={b.fps:g},"
+                 f"crop=iw*{cw:.4f}:ih*{ch:.4f}:iw*{cx:.4f}:ih*{cy:.4f},scale={ow}:-2")
+    a = f"clip((T-{at:.3f})/{e},0,1)*clip(({at + span:.3f}-T)/{e},0,1)"
+    if mode == "screen":
+        # the recording on a black frame the size of the clip, then screen-blended: black adds nothing
+        vf = (f"{rec_chain}[r];color=black:s={W}x{H}:r={b.fps:g}:d={b.duration:.3f}[k];"
+              f"[k][r]overlay=x=W*{x:.4f}-w/2:y=H*{y:.4f}-h/2:eof_action=pass,format=gbrp[top];"
+              f"[0:v]crop={W}:{H},format=gbrp[bot];"
+              f"[bot][top]blend=all_expr='A+(255-A)*B/255*{a}'{_window(at, at + span)},format=yuv420p[v]")
+    else:
+        vf = (f"{rec_chain},format=rgba,colorkey=black:0.12:0.08,colorchannelmixer=aa=1[r];"
+              f"[0:v]crop={W}:{H}[bg];[bg][r]overlay=x=W*{x:.4f}-w/2:y=H*{y:.4f}-h/2:eof_action=pass:"
+              f"enable='between(t,{at:.3f},{at + span:.3f})',format=yuv420p[v]")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", base, "-i", rec]
+    maps = ["-map", "[v]"]
+    if has_audio(base) and rec_audio > 0 and has_audio(rec):
+        vf += (f";[1:a]atrim=start={rec_start:.3f}:duration={span:.3f},asetpts=PTS-STARTPTS,"
+               f"adelay={int(at * 1000)}:all=1,volume={rec_audio}[ra];[0:a][ra]amix=inputs=2:normalize=0:duration=first[a]")
+        maps += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
+    elif has_audio(base):
+        maps += ["-map", "0:a", "-c:a", "copy"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    run(cmd + ["-filter_complex", vf] + maps + _VIDEO_OUT + ["-t", f"{b.duration:.3f}", out])
+    return out

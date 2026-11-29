@@ -1296,3 +1296,27 @@ def test_round63_shutter(tmp_path):
     media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x64:r=15:d=1", str(slow)])
     with pytest.raises(EditError):
         bake.shutter(str(slow), str(tmp_path / "x.mp4"), fps=24)
+
+
+def test_round66_screen_overlay(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    base, rec = tmp_path / "b.mp4", tmp_path / "r.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=0x404040:s=120x200:r=10:d=2", str(base)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=60x100:r=10:d=1", "-vf",
+               "drawbox=x=15:y=25:w=30:h=50:c=white:t=fill", str(rec)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).reshape(200, 120).astype(int)
+    for mode in ("screen", "key"):
+        out = bake.screen_overlay(str(base), str(rec), str(tmp_path / f"{mode}.mp4"), at=0.5, length=1.0,
+                                  x=0.5, y=0.5, width=0.5, mode=mode, fade=0.05)
+        g = grab(out, 1.0)
+        assert g[100, 60] > 200 and abs(g[10, 10] - 64) < 12        # the white panel shows, black vanished
+        assert abs(grab(out, 0.2)[100, 60] - 64) < 12               # not there before `at`
+    with pytest.raises(EditError):
+        bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), mode="add")
+    with pytest.raises(EditError):
+        bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), crop=[0.5, 0, 0.8, 1])

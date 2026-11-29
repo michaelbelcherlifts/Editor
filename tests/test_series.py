@@ -18,3 +18,17 @@ def test_header_without_tick_and_bad_input():
     for kw in ({"text": "no number here"}, {"day": 0}, {"style": "banner"}, {"family": "comic"}):
         with pytest.raises(EditError):
             series_header(**kw)
+
+
+def test_digit_roll_rolls_only_the_changed_columns():
+    from stylebrain.series import digit_roll
+    page, d = digit_roll("2025", "2026")
+    assert d == 3.0 and page.count("class='c ch'") == 1 and "data-k='1'" in page
+    page, _ = digit_roll("585", "600", spins=1)
+    assert page.count("class='c ch'") == 3 and "data-k='15'" in page        # 5 to 6, plus one full turn
+    page, _ = digit_roll("99", "100")                                          # padded to the longer one
+    assert page.count("class='c ch'") == 3
+    with pytest.raises(EditError):
+        digit_roll("", "1")
+    with pytest.raises(EditError):
+        digit_roll("1", "2", spins=9)
