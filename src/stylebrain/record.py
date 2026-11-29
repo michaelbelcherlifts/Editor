@@ -397,3 +397,35 @@ def listing(records: list[dict], now: dt.datetime | None = None) -> str:
     if owed:
         lines.append("Readings owed: " + "; ".join(f"{d['id']} {d['platform']} at {d['age']}" for d in owed))
     return "\n".join(lines)
+
+
+# Look rotation -------------------------------------------------------------------------------
+
+def look_of(record: dict) -> str | None:
+    look = (record.get("recipe") or {}).get("look") if isinstance(record.get("recipe"), dict) else None
+    look = look if look is not None else (record.get("variables") or {}).get("look")
+    return (look.get("name") if isinstance(look, dict) else look) or None
+
+
+def next_look(records: list[dict], looks: list[str] | None = None, avoid: int | None = None,
+              fits: list[str] | None = None) -> dict:
+    """The look for the next video so neighbouring videos differ (his style-variety rule).
+
+    Looks used by the last `avoid` videos are left out; of the rest, the one used longest ago (or
+    never) comes first. `fits` narrows the choice to looks that suit the video, when any is free.
+    Returns {"look", "order", "recent", "why"}; `order` is every free look, best first.
+    """
+    from . import arsenal, knowledge
+    looks = list(looks or arsenal.LOOKS)
+    avoid = int(knowledge.param("style-variety", "avoid_last", 3) if avoid is None else avoid)
+    avoid = max(0, min(avoid, len(looks) - 1))
+    used = [look_of(r) for r in sorted(records, key=lambda r: (r.get("made") or "", r["id"]))]
+    used = [u for u in used if u]
+    recent = used[-avoid:] if avoid else []
+    last = {name: max((i for i, u in enumerate(used) if u == name), default=-1) for name in looks}
+    free = sorted((n for n in looks if n not in recent), key=lambda n: (last[n], looks.index(n)))
+    order = [n for n in free if n in (fits or [])] + [n for n in free if n not in (fits or [])] if fits else free
+    pick = order[0]
+    why = ("never used" if last[pick] < 0 else f"last used {len(used) - last[pick]} videos ago")
+    return {"look": pick, "order": order, "recent": recent,
+            "why": f"{pick}: {why}" + (f"; the last {len(recent)} videos used {', '.join(recent)}" if recent else "")}

@@ -126,6 +126,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/knowledge.py`: the knowledge base (`library/knowledge/directives.json`): his rules as data, the brief for a job (`know`), the word check (`know-check`), the proof that code holds each rule (`know-verify`), and `know-add`
 - `src/stylebrain/intent.py`: intent lenses and tiers (`library/knowledge/intents.json`): the rubric score re-read for reach, follows, consistency, coaching or community, a tier S to D, results weighed by intent, and his verdicts (`intents`, `score --intent`, `verdict`)
 - `src/stylebrain/record.py`: the video record (`library/records/`, not committed): one row per video joining its recipe, intent, measured features, cached judgements, score and tier, his verdict, posts and results at 24h, 72h and 7d (`record-add RECIPE`, `record-post`, `record-result`, `records`, `learn --records`). After every export run `record-add`; when he posts, `record-post`; `records --due` lists the readings owed
+- `src/stylebrain/clipindex.py`: the footage index (`library/footage-index.json`, not committed): one row per clip (length, frame, talking, lift, reps, tags, which videos used it). Before picking footage run `footage-find` (`--lift --min-reps --speech --unused --vertical`); after a pull run `footage-index --shoot NAME`. `look-next` (in `record.py`) names the look for the next video so the last three differ; `plan-intents WEEK` shows a week's posts by intent
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
 ## Development

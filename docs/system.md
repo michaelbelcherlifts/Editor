@@ -17,7 +17,7 @@ templates, recipes and the projection in detail; this document ties them togethe
 | Stage | Question it answers | Runs on | State |
 | --- | --- | --- | --- |
 | Know | What has he told us, and does the software hold it? | `library/knowledge/`, `know*` | built (phase 1) |
-| Plan | What gets made this week, and what is each video for? | content calendar, hooks, intents | built, intent not yet on every post |
+| Plan | What gets made this week, and what is each video for? | content calendar, hooks, intents | built; every post has an intent (`plan-intents`) |
 | Make | How is it cut, styled, sounded and checked? | edit list, arsenal, looks, songs, checks, recipes | built piece by piece; assembled by hand or autopilot |
 | Judge | Is it good, for what it is meant to do? | rubric score, intent lens, tier | built (phase 1); projection missing |
 | Distribute | Where, when, how many versions, what follows? | trials, cross-post, publish, reposts, clips, PS2 stories | commands exist; nothing plans them together |
@@ -60,8 +60,12 @@ enforces.
 | Trend reports | burner account, `docs/trend-scout.md` | | ideas marked `one_off` |
 | Bets | `content.py` (`bets`) | results | a score per bet |
 
-Gap: a calendar post has a `goal` (reach or follows) but not yet an `intent` from the lens file, and nothing checks
-the week's mix of intents (how many reach bets, how many follow builders, how many coaching asks).
+Every idea can carry an `intent` from the lens file (`idea-add --intent`, `idea-set ID --set intent=NAME`). When none
+is set it is read from what is known: a coaching ask is a coaching video, a goal of reach or follows is that lens,
+anything else is the default. `plan-intents WEEK` shows the week's mix and lists the posts whose intent was only read.
+
+Gap: there is no target mix yet (how many reach bets, follow builders and coaching asks a week should hold). That is
+his call, and then results should move it.
 
 ## Make
 
@@ -76,9 +80,15 @@ One video, command by command, as it runs today:
 6. Checks: `rep-check`, `placement-check`, `hook-check`, `know-check`, `export-check`.
 7. Out: `export`, which saves the recipe beside the file (`recipes.py`).
 
-Gaps: there is no clip-level footage index (which lift, how many reps, speech, already used), so picking footage still
-means looking. The look is not rotated so that neighbouring posts differ. The first-cut preset still defaults to the
-pixel look, against his style-variety rule. An intent does not yet change any of these steps.
+Picking footage is a lookup: `footage-index CLIPS` (or `--shoot NAME`) keeps one row per clip in
+`library/footage-index.json` (length, frame, sound, whether he talks and how the line starts, lift and rep count, hand
+tags, which finished videos used it), and `footage-find --lift squat --min-reps 3 --unused --vertical` answers from it.
+`footage-index` with no clips lists what the readers have not been run on yet. `look-next` names the look for the next
+video: never one of the last three videos' looks, the one used longest ago first. `auto --intent` sets captions and
+checks the length against the lens.
+
+Gaps: the index is filled when someone runs it, not yet at footage intake. Lift names come from the pose reader (Mac
+only) or are typed. Template-fill and remix do not read the lens's cut defaults yet.
 
 ## Judge
 
@@ -163,7 +173,7 @@ file. JSON files are fine up to a few thousand records; past that the record mov
 | --- | --- | --- | --- |
 | 1 | Knowledge base, lenses, tiers, verdicts, this map | yes: rules and the tier apply to the next cut | this thread, done |
 | 2 | Video record, results at fixed ages, cached judgements (built); one private data home (not built) | yes: the first real video becomes row one | this thread |
-| 3 | Lens-driven making: intent on every calendar post and recipe; autopilot, template-fill and remix read the lens's cut defaults; look rotation; footage index | yes | this thread with the template and remix threads |
+| 3 | Lens-driven making: intent on every calendar post and recipe, look rotation, footage index, autopilot reads the lens (built); template-fill and remix read the lens's cut defaults (not built) | yes | this thread with the template and remix threads |
 | 4 | Projection with a range on every version; three calls logged per video (model, Claude, his gut) | after about 20 recorded videos | template thread |
 | 5 | Distribution planner: follow-on versions planned per video, the trial budget chosen by projection, posting time and frequency tested as bets | after posting starts | this thread |
 | 6 | Insights pull and the learning pass: re-fit lens weights and tier lines, propose rule changes from results, weekly report | when his insights are connected | this thread |
@@ -179,8 +189,8 @@ These are the places a script cannot decide yet, and so where tokens are still s
 | --- | --- | --- |
 | Six rubric scores (story, promise, payoff, value, share, trend) | Claude, every video | cached in the video record; later a small local model trained on the cached ones and his verdicts |
 | Hook line wording | Claude drafts, he approves | hook library by type, ledger of lines that worked, drafts marked until he says yes |
-| Which take, which footage | Claude looks | footage index filled by the readers at intake |
-| Which look and effects | Claude picks | arsenal by beat and look, rotation rule, lens defaults |
+| Which take, which footage | `footage-find`, then Claude looks at the few that fit | the index filled at intake; takes ranked by the readers |
+| Which look and effects | `look-next` for the look, Claude picks effects | arsenal by beat and look, lens defaults |
 | Concept strength | his verdict | verdict log, then the model |
 
 What never moves to a script: creative direction and the click that posts.

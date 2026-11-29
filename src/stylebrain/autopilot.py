@@ -270,7 +270,7 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
             result.notes.append(f"the cut is {seconds:.0f}s; a {lens['name'].lower()} video runs {low} to {high}s. "
                                 + ("Find what to lose." if seconds > high else "It may need more to say."))
     if not chosen:
-        result.notes.append("no look chosen: pick one for this video from the whole library (`arsenal-looks`, `presets`), "
+        result.notes.append("no look chosen: pick one for this video from the whole library (`look-next` names one the last videos did not use; `arsenal-looks`, `presets`), "
                             "starting from the footage's own colours")
 
     if build:
