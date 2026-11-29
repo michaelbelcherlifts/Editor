@@ -1922,3 +1922,29 @@ def pixel_stamp(word: str = "CLEARED", at: float = 0.3, tilt: float = -8, colour
           "st.style.transform='translate(-50%,-50%) translate('+j+'px,0) rotate('+R+'deg) scale('+s+')';};window.seek(0);")
     body = f"<div class='st'>{escape(word.upper())}</div>"
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_attempt(lift: str = "SQUAT", attempt: int = 3, weight: str = "230 KG", note: str = "",
+                  palette: str = "fire", size: int = 52, y: float = 0.16, duration: float = 3.0,
+                  width: int = 1080, height: int = 1920):
+    """A meet attempt card, as a platform scoreboard shows it: the lift and attempt number in a header
+    row, then the weight big, with an optional note row (OPENER, PR ATTEMPT). Up in 0.2 s so it reads
+    on frame 1; sits in the callout slot, left of the buttons."""
+    if not lift.strip() or not weight.strip() or not 1 <= int(attempt) <= 4:
+        raise EditError("the attempt card needs a lift, a weight and an attempt from 1 to 4")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.66)
+    nth = {1: "1ST", 2: "2ND", 3: "3RD", 4: "4TH"}[int(attempt)]
+    extra = f"<div class='nt'>{escape(note.upper())}</div>" if note.strip() else ""
+    css = (_faces() + _box_css(".ac", p, u) +
+           f".ac{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;box-sizing:border-box;"
+           f"padding:{1.6 * u:.0f}px {2.2 * u:.0f}px;font-family:{PRESS};animation:aa .2s steps(3) both}}"
+           "@keyframes aa{from{opacity:0}to{opacity:1}}"
+           f".hd{{display:flex;justify-content:space-between;font-size:{size * 0.45:.0f}px;color:{p['accent']}}}"
+           f".wt{{font-size:{size * 1.1:.0f}px;margin-top:{u * 1.4:.0f}px}}"
+           f".nt{{font-size:{size * 0.38:.0f}px;margin-top:{u * 1.2:.0f}px;background:{p['frame']};color:#f8f8f8;"
+           f"display:inline-block;padding:{u * 0.6:.0f}px {u:.0f}px}}")
+    body = (f"<div class='ac'><div class='hd'><span>{escape(lift.upper())}</span><span>{nth} ATTEMPT</span></div>"
+            f"<div class='wt'>{escape(weight.upper())}</div>{extra}</div>")
+    return _page(body, css, width, height, "window.seek=t=>{};"), float(duration)
