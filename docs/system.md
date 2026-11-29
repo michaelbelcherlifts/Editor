@@ -123,7 +123,7 @@ weekday showed no link to results in his 2026 export.
 Today: a typed Instagram export (`clip-import`), trial results typed in (`trial-result`), the hook ledger (`ledger-*`),
 bets (`bets`), a walk-forward backtest (`backtest`) and an attribute model (`learn`). They do not share a row.
 
-The missing centre is the **video record**: one row per video that joins everything.
+The centre is the **video record** (`record.py`, `library/records/`, built 29 Nov): one row per video that joins everything. `record-add RECIPE` after an export, `record-post` when he posts, `record-result` at each age, `records` for the table, `learn --records` to fit on it.
 
 ```
 record id = recipe id (+ post shortcode once posted)
@@ -162,7 +162,7 @@ file. JSON files are fine up to a few thousand records; past that the record mov
 | Phase | What | Serves one good video now? | Owner |
 | --- | --- | --- | --- |
 | 1 | Knowledge base, lenses, tiers, verdicts, this map | yes: rules and the tier apply to the next cut | this thread, done |
-| 2 | Video record, results at fixed ages, cached judgements, one private data home | yes: the first real video becomes row one | this thread |
+| 2 | Video record, results at fixed ages, cached judgements (built); one private data home (not built) | yes: the first real video becomes row one | this thread |
 | 3 | Lens-driven making: intent on every calendar post and recipe; autopilot, template-fill and remix read the lens's cut defaults; look rotation; footage index | yes | this thread with the template and remix threads |
 | 4 | Projection with a range on every version; three calls logged per video (model, Claude, his gut) | after about 20 recorded videos | template thread |
 | 5 | Distribution planner: follow-on versions planned per video, the trial budget chosen by projection, posting time and frequency tested as bets | after posting starts | this thread |

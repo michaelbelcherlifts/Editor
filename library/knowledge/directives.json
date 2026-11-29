@@ -327,7 +327,8 @@
    "state": "partial",
    "held": [
     "code:src/stylebrain/learn.py",
-    "code:src/stylebrain/ledger.py"
+    "code:src/stylebrain/ledger.py",
+    "code:src/stylebrain/record.py (one row per video)"
    ],
    "verify": [
     {
@@ -335,9 +336,15 @@
     },
     {
      "command": "backtest"
+    },
+    {
+     "command": "record-add"
+    },
+    {
+     "command": "records"
     }
    ],
-   "gap": "There is no single record per video joining recipe, measured features, intent and results; learn.py sees edit attributes only. Results are typed in, not pulled.",
+   "gap": "The record exists (record.py) but holds no real videos yet, results are typed in rather than pulled, and the model needs about 20 posted rows before a fit means anything.",
    "owner": "Build the end-to-end video system"
   },
   {

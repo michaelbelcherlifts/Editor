@@ -1667,6 +1667,67 @@ def cmd_know_verify(args) -> None:
         raise SystemExit(1)
 
 
+def cmd_record_add(args) -> None:
+    from . import recipes
+    from . import record as rec
+    found = recipes.read(args.recipe)
+    if len(found) > 1 and (args.video or args.transcript or args.judge):
+        raise EditError("that file holds several recipes; measure them one at a time from their own recipe files")
+    records = rec.load_all()
+    for recipe in found:
+        row = rec.from_recipe(recipe, args.intent)
+        if args.map:
+            row["map"] = args.map
+        if args.video or args.transcript or args.seconds or args.judge:
+            words = tr.drop_phantom_speech(tr.load_words(args.transcript)) if args.transcript else []
+            cuts = frame = audio = None
+            duration = args.seconds or (recipe.get("length") if isinstance(recipe.get("length"), (int, float)) else None)
+            if args.video:
+                from . import style
+                m = style.measure(args.video, None)
+                cuts, frame, audio, duration = m["cuts"], m["frame"], m["audio"], m["frame"]["seconds"]
+            elif isinstance(recipe.get("cuts"), list):
+                cuts = [float(c) for c in recipe["cuts"]]
+            if duration is None:
+                duration = words[-1].end if words else 0.0
+            rec.measure(row, words, duration, cuts, frame, audio, _json_arg(args.judge, None))
+        rec.save(row)
+        print(rec.describe(row, records))
+
+
+def cmd_record_post(args) -> None:
+    from . import record as rec
+    row = rec.load(args.id)
+    p = rec.add_post(row, args.url, args.platform, args.trial, args.posted, args.version)
+    rec.save(row)
+    print(f"{row['id']}: noted on {p['platform']}{' as a trial' if p['trial'] else ''} at {p['posted']}. "
+          f"Numbers are read at {', '.join(rec.AGES)} (`record-result`).")
+
+
+def cmd_record_result(args) -> None:
+    from . import record as rec
+    row = rec.load(args.id)
+    rec.add_result(row, {m: getattr(args, m) for m in rec.METRICS}, args.age, args.post)
+    rec.save(row)
+    print(rec.describe(row, rec.load_all()))
+
+
+def cmd_records(args) -> None:
+    from . import record as rec
+    rows = rec.load_all()
+    if args.id:
+        row = rec.load(args.id)
+        print(json.dumps(row, indent=2, ensure_ascii=False) if args.json else rec.describe(row, rows))
+    elif args.csv:
+        Path(args.csv).write_text(rec.to_csv(rows))
+        print(f"{len(rows)} rows written to {args.csv}")
+    elif args.due:
+        owed = [d for r in rows for d in rec.due(r)]
+        print("\n".join(f"{d['id']}: {d['platform']} {d['post']} at {d['age']}" for d in owed) or "No readings owed.")
+    else:
+        print(json.dumps([rec.row(r, rows) for r in rows], indent=2) if args.json else rec.listing(rows))
+
+
 def cmd_intents(args) -> None:
     from . import intent as it
     if args.calibration:
@@ -1681,7 +1742,14 @@ def cmd_verdict(args) -> None:
     if args.score_json:
         data = json.loads(Path(args.score_json).read_text())
         machine = data.get("lens") or {"total": data["total"], "tier": it.tier_of(data["total"])}
-    v = it.add_verdict(args.video, args.tier, args.words or "", args.intent, machine, args.said)
+    from . import record as rec
+    row = rec.load(args.video) if rec.path(args.video).exists() else None
+    if row and not machine and row.get("score"):
+        machine = {"total": row["score"]["lens_total"], "tier": row["score"]["tier"]}
+    v = it.add_verdict(args.video, args.tier, args.words or "", args.intent or (row or {}).get("intent"), machine, args.said)
+    if row:
+        row["verdict"] = {k: v[k] for k in ("tier", "said", "words") if k in v}
+        rec.save(row)
     print(f"logged: {v['video']} is a {v['tier']} as {v['intent']}"
           + (f"; the machine said {machine['tier']} ({machine['total']})" if machine else "") + ". " + it.format_calibration(it.calibration()))
 
@@ -1919,7 +1987,11 @@ def cmd_clip_pull(args) -> None:
 def cmd_learn(args) -> None:
     from . import learn
     within = True if args.within else False if args.mixed else None
-    result = learn.fit(learn.load_all(), args.target, only_mine=args.mine, within=within)
+    clips = learn.load_all()
+    if args.records:
+        from . import record as rec
+        clips = rec.as_clips(rec.load_all()) + ([] if args.records == "only" else clips)
+    result = learn.fit(clips, args.target, only_mine=args.mine, within=within)
     print(json.dumps(result, indent=2) if args.json else learn.report(result))
 
 
@@ -3082,6 +3154,20 @@ def main(argv: list[str] | None = None) -> None:
     add("verdict", cmd_verdict, "log the tier he gave a finished video, in his words, to set the tier lines",
         A("video"), A("tier", help="S, A, B, C or D"), A("--words", help="what he said"), A("--intent"),
         A("--score-json", help="the `score --intent ... --json` output for the same video"), A("--said", help="the day, default today"))
+    nums = [A(f"--{m.replace('_', '-')}", type=float, dest=m) for m in
+            ("views", "reach", "likes", "comments", "shares", "saves", "follows", "skip_rate", "avg_watch")]
+    add("record-add", cmd_record_add, "start or refresh a video's record from its recipe: measure, score by intent, test the rules",
+        A("recipe", help="the NAME.recipe.json saved beside the export"), A("--intent"), A("--map", help="the video map file, when remix made one"),
+        A("--video", help="the finished file, to measure cuts, frame and sound"), A("--transcript"), A("--seconds", type=float),
+        A("--judge", help="the judgements as JSON or @file; kept in the record and reused next time"))
+    add("record-post", cmd_record_post, "note where and when he posted a video (nothing here posts)", A("id"), A("url"),
+        A("--platform"), A("--trial", action="store_true"), A("--posted", help="when, like 2026-12-01T18:00 (default now)"),
+        A("--version", help="the trial version id, when it is one"))
+    add("record-result", cmd_record_result, "store a post's numbers at 24h, 72h or 7d", A("id"),
+        A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
+    add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",
+        A("id", nargs="?"), A("--due", action="store_true", help="readings that are owed"), A("--csv", help="write the flat table to a file"),
+        A("--json", action="store_true"))
     add("know", cmd_know, "his standing rules for a job, from the knowledge base (read before starting)",
         A("id", nargs="?", help="show one rule in full"), A("--scope", help="edit, hook, story, text, look, grade, sound, music, "
           "photo, ps2, calendar, distribution, trials, remix, templates, model, footage, longform, process, brand"),
@@ -3167,7 +3253,9 @@ def main(argv: list[str] | None = None) -> None:
     add("learn", cmd_learn, "learn which attributes go with clips doing well", A("--target", default="reach"),
         A("--mine", action="store_true", help="use only your own clips"), A("--json", action="store_true"),
         A("--within", action="store_true", help="compare each clip with its own creator's usual (the default when there are several creators)"),
-        A("--mixed", action="store_true", help="pool all creators together; mostly learns who the creator is"))
+        A("--mixed", action="store_true", help="pool all creators together; mostly learns who the creator is"),
+        A("--records", nargs="?", const="with", choices=("with", "only"),
+          help="include the video records (recipe choices and intent as well as edit attributes); `only` to use nothing else"))
     add("clip-pull", cmd_clip_pull, "copy clip records from a shared folder into the learning set", A("folder"))
     add("sfx-basics", cmd_sfx_basics, "make a starter set of sounds (pop, click, whoosh, thud, riser)")
     add("sfx-add", cmd_sfx_add, "add a sound file to the library", A("file"), A("--tags", required=True),
