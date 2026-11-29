@@ -102,3 +102,9 @@ def test_numbers_said_as_words_become_labels():
              (4.0, 4.2, "four", "four"), (4.2, 4.3, "to", "to"), (4.3, 4.5, "five", "five"), (4.5, 4.8, "reps.", "reps")]
     labels = remix.labels_in(words, 0.0, 10.0)
     assert [lb["text"] for lb in labels] == ["3X5", "4-5 REPS"]
+
+
+def test_a_number_followed_by_a_filler_word_gets_no_label():
+    words = [(1.0, 1.2, "three", "three"), (1.2, 1.4, "that", "that"), (5.0, 5.2, "two", "two"),
+             (5.2, 5.5, "months", "months")]
+    assert [lb["text"] for lb in remix.labels_in(words, 0.0, 10.0)] == ["2 MONTHS"]

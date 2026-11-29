@@ -158,6 +158,10 @@ def _spoken_numbers(ws: list[tuple]) -> list[tuple]:
     return out
 
 
+LABEL_FILLER = {"that", "the", "a", "an", "and", "of", "to", "is", "it", "i", "you", "we", "so", "but", "or",
+                "then", "this", "those", "these", "was", "are", "in", "on", "at", "for", "with", "my"}
+
+
 def labels_in(words: list[tuple[float, float, str, str]], a: float, b: float) -> list[dict]:
     """Labels for the numbers he says between source seconds a and b: the number and the word after it."""
     out = []
@@ -165,7 +169,10 @@ def labels_in(words: list[tuple[float, float, str, str]], a: float, b: float) ->
     for k, (s, e, raw, _n) in enumerate(ws):
         if re.search(r"\d", raw):
             nxt = [ws[j][2] for j in range(k + 1, min(k + 3, len(ws)))]
-            text = " ".join([raw] + [w for w in nxt[:1] if not re.search(r"\d", w)]).upper()
+            after = [w for w in nxt[:1] if not re.search(r"\d", w)]
+            if after and re.sub(r"\W", "", after[0].lower()) in LABEL_FILLER:
+                continue                    # "three that" says nothing on screen: no label
+            text = " ".join([raw] + after).upper()
             text = re.sub(r"[^\w%+/ -]", "", text)[:18].strip()
             if out and s - out[-1]["src"] < 1.2:
                 continue
