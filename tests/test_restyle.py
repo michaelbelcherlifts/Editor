@@ -59,3 +59,12 @@ def test_every_version_differs_in_look_font_and_captions_and_keeps_the_cut():
     clean = rs.plan(m, _words(), [], "OLD TITLE", ["a.mp3", "b.mp3"], {"music": False, "floor_db": -60}, n=3)
     assert [v["song"]["file"] for v in clean["versions"]] == ["a.mp3", "b.mp3", "a.mp3"]
 
+
+
+def test_with_his_voice_pulled_out_every_version_gets_a_new_song():
+    voice = {"file": "/x/reel.voice.mp4", "music": True, "music_under_db": -22.0, "voice_change_db": -1.1,
+             "pauses_before_db": -20.0, "pauses_after_db": -22.0}
+    s = rs.plan(_map(), _words(), [], "OLD TITLE", ["a.mp3", "b.mp3"], voice, n=3)
+    assert all(v["song"] and not v["song_pending"] for v in s["versions"])
+    assert s["versions"][2]["song"] == {"file": "a.mp3", "start": 12.0}      # more versions than songs
+    assert any("not yet heard by ear" in x for x in s["notes"])

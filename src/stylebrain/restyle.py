@@ -44,7 +44,6 @@ TRANSITIONS = {
 PLATE_FILL = {"pixel": "#101828", "cinematic": "#0b0b0b", "clean-teaching": "#151515", "neon-night": "#0d0a1a",
               "editorial": "#111111", "field-report": "#1c1f14"}
 ZOOM_CAP = 1.25            # his rule: a punch-in to crop the old captions out only up to this much (setting)
-CLEAN_FLOOR_DB = -45.0      # quietest 5% of the sound under this: no music under his voice
 
 
 # ---------------------------------------------------------------- his old captions
@@ -200,21 +199,60 @@ def transition_points(m: dict, min_gap: float = 1.5, edge: float = 0.6, rep_pad:
 
 # ---------------------------------------------------------------- the voice and the song
 
-def music_under_voice(video: str, words: list[dict]) -> dict:
-    """Is there music under his voice? The quietest 5% of 50 ms windows: a clean voice track drops near
-    silence between words; music under it keeps the floor up."""
+def levels(path: str, words: list[dict]) -> dict:
+    """Loudness (dB, RMS) while he speaks and in the pauses between his words."""
     import subprocess
 
     import numpy as np
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
                          capture_output=True).stdout
     a = np.frombuffer(raw, dtype=np.float32)
-    if a.size < 1600:
-        return {"floor_db": None, "music": None}
-    win = a[: a.size // 800 * 800].reshape(-1, 800)
-    db = 20 * np.log10(np.sqrt((win ** 2).mean(1)) + 1e-9)
-    floor = float(np.percentile(db, 5))
-    return {"floor_db": round(floor, 1), "music": floor > CLEAN_FLOOR_DB}
+    db = lambda x: round(float(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)), 1) if x.size else None
+    cut = lambda s, e: a[int(max(0.0, s) * 16000):int(max(0.0, e) * 16000)]
+    speech = [cut(w["start"], w["end"]) for w in words]
+    pauses = [cut(p["end"] + 0.05, n["start"] - 0.05) for p, n in zip(words, words[1:]) if n["start"] - p["end"] > 0.2]
+    return {"speech_db": db(np.concatenate(speech)) if speech else db(a),
+            "pause_db": db(np.concatenate(pauses)) if pauses else None}
+
+
+def separator() -> str | None:
+    """The stem separator (Demucs, installed as its own tool), or None."""
+    import shutil
+    return shutil.which("demucs") or (str(Path.home() / ".local/bin/demucs")
+                                      if (Path.home() / ".local/bin/demucs").exists() else None)
+
+
+def voice_track(video: str, words: list[dict], work: str | Path, log=print) -> dict:
+    """His voice alone: the old mix split into voice and everything else (Demucs, htdemucs), the voice put back
+    on the picture as NAME.voice.mp4. Measured: how loud the music was under him (the other stem while he
+    speaks, against his voice), and how much the split changed his voice and the pauses. Nobody has listened to
+    it: these are numbers only. Without the separator: the music check from the mix alone, no voice file."""
+    import subprocess
+    work = Path(work)
+    name = Path(video).stem
+    tool = separator()
+    if not tool:
+        return {"file": None, "music": None, "note": "no stem separator installed"}
+    work.mkdir(parents=True, exist_ok=True)
+    wav = work / f"{name}.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "2", "-ar", "44100", str(wav)], check=True)
+    log(f"  pulling his voice out of the mix ({name}) ...")
+    r = subprocess.run([tool, "--two-stems", "vocals", "-n", "htdemucs", "-o", str(work), str(wav)],
+                       capture_output=True, text=True)
+    stem = work / "htdemucs" / name
+    if r.returncode or not (stem / "vocals.wav").exists():
+        raise EditError(f"the stem separator failed: {(r.stderr or r.stdout)[-300:]}")
+    before, voice, rest = levels(str(wav), words), levels(str(stem / "vocals.wav"), words), \
+        levels(str(stem / "no_vocals.wav"), words)
+    out = work / f"{name}.voice.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", str(stem / "vocals.wav"), "-map", "0:v:0",
+                    "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", str(out)], check=True)
+    under = None if rest["speech_db"] is None or before["speech_db"] is None else \
+        round(rest["speech_db"] - before["speech_db"], 1)
+    return {"file": str(out), "music_under_db": under, "music": under is not None and under > -30.0,
+            "voice_change_db": round(voice["speech_db"] - before["speech_db"], 1),
+            "pauses_before_db": before["pause_db"], "pauses_after_db": voice["pause_db"],
+            "heard": False}
 
 
 # ---------------------------------------------------------------- versions
@@ -263,10 +301,17 @@ def plan(m: dict, words: list[dict], boxes: list[dict], title: str, song_files: 
     versions = []
     if not rect:
         notes.append("no old captions found: new captions go in the caption slot without a plate")
-    pending = voice.get("music") is not False
+    pending = not voice.get("file") and voice.get("music") is not False
     if pending:
-        notes.append(f"song pending: music sits under his voice (quietest sound {voice.get('floor_db')} dB); "
-                     "swapping the song needs his voice pulled out first")
+        notes.append("song pending: his voice could not be pulled out of the old mix "
+                     f"({voice.get('note', 'no separated voice')})")
+    elif voice.get("file"):
+        notes.append(f"his voice alone (Demucs): the old music sat {-voice['music_under_db']:.0f} dB under him; "
+                     f"his voice changed {voice['voice_change_db']:+.1f} dB, pauses {voice['pauses_before_db']} -> "
+                     f"{voice['pauses_after_db']} dB; not yet heard by ear")
+    if not pending and song_files and n > len(song_files):
+        notes.append(f"only {len(song_files)} songs in the folder: versions past {len(song_files)} reuse one "
+                     "from a later point in it")
     for k, name in enumerate(looks(m, n)):
         cap = CAPTIONS.get(name, {"id": "cap-box-active", "style": "box_active", "family": LOOKS[name]["fonts"][0]})
         accent = LOOKS[name]["accents"][k % len(LOOKS[name]["accents"])] if name != "cinematic" else \
@@ -376,7 +421,7 @@ def run(video: str, words_json: str, out_dir: str, map_path: str, songs: list[st
     title = re.sub(r"[^\w' %+-]", "", title).strip()
     log(f"reading where his old captions sit ({name}) ...")
     boxes = caption_boxes(video, words, m.get("caption_band"))
-    voice = music_under_voice(video, words)
+    voice = voice_track(video, words, Path(out_dir) / "voice", log) if not plan_only or separator() else {}
     s = plan(m, words, boxes, title, sorted(songs or []), voice, n, zoom_cap)
     s.update(name=name, video=video, map=map_path)
     out = Path(out_dir)
@@ -389,13 +434,13 @@ def run(video: str, words_json: str, out_dir: str, map_path: str, songs: list[st
             if v["gates"]:
                 log(f"  r{v['n']} dropped: {'; '.join(v['gates'])}")
                 continue
-            render(v, video, words, map_path, name, base, log)
+            render(v, voice.get("file") or video, words, map_path, name, base, log, parent=Path(video).name)
     (out / f"{name}.restyle.json").write_text(json.dumps(s, indent=1) + "\n")
     return s
 
 
 def render(v: dict, source: str, words: list[dict], map_path: str, name: str, base: str | Path = ".",
-           log=print) -> dict:
+           log=print, parent: str | None = None) -> dict:
     """Build and export one version as an ordinary project, check its frames, write its record."""
     import shutil
 
@@ -423,7 +468,7 @@ def render(v: dict, source: str, words: list[dict], map_path: str, name: str, ba
     found = recipes.read(rp) if rp.exists() else []
     if found:
         recipe = found[0]
-        recipe.update({"angle": "restyle", "parent": Path(source).name, "changed": CHANGED if not v["song_pending"]
+        recipe.update({"angle": "restyle", "parent": parent or Path(source).name, "changed": CHANGED if not v["song_pending"]
                        else [c for c in CHANGED if c != "song"]})
         rp.write_text(json.dumps(recipe, indent=1) + "\n")
         row = rec.from_recipe(recipe, "viral", base)
