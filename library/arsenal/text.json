@@ -2296,5 +2296,30 @@
    "cinematic",
    "neon-night"
   ]
+ },
+ {
+  "id": "tx-cover-plate",
+  "kind": "text",
+  "name": "Caption plate over old captions",
+  "template": "cover_plate",
+  "params": {
+   "rect": [
+    0.28,
+    0.7,
+    0.72,
+    0.76
+   ],
+   "fill": "#111111",
+   "radius": 0.3,
+   "duration": 3.0
+  },
+  "beats": [
+   "talk"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "about": "An opaque bar cut to his old burned-in caption band, up only while they show; new captions sit on it (restyle mode).",
+  "looks": []
  }
 ]

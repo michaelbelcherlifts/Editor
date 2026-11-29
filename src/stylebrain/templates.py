@@ -247,9 +247,10 @@ TEMPLATES.update({
 })
 
 
-from .textfx import caption_style, sign_card, text_fx, wipe  # noqa: E402
+from .textfx import caption_style, cover_plate, sign_card, text_fx, wipe  # noqa: E402
 
-TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe, "sign_card": sign_card})
+TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe, "sign_card": sign_card,
+                  "cover_plate": cover_plate})
 
 from .volume import brightness_slider, control_center, volume_slider  # noqa: E402
 

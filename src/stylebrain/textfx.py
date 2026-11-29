@@ -598,3 +598,20 @@ def sign_card(text: str = "STEAL MY|BENCH PROGRAM", rect: list | None = None, fa
           "s.style.transform='translateY('+dy+'px) rotate('+R+'deg) scale('+sc+')';};window.seek(0);")
     body = "<div class='sg'>" + "".join(f"<div>{escape(ln)}</div>" for ln in lines) + "</div>"
     return _page(body, css, width, height, js), float(duration)
+
+
+def cover_plate(rect: list | None = None, fill: str = "#111111", radius: float = 0.3, border: str | None = None,
+                border_width: float = 0.0, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A plain opaque plate at an exact box: the bar new captions sit on, over his old burned-in captions,
+    up for exactly the time they show. rect is [left, top, right, bottom] as shares of the frame."""
+    rect = list(rect) if rect is not None else [0.28, 0.70, 0.72, 0.76]
+    if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1):
+        raise EditError("rect is [left, top, right, bottom] as shares of the frame")
+    if duration <= 0 or not 0 <= radius <= 0.5:
+        raise EditError("the plate needs a duration above 0 and radius from 0 to 0.5")
+    sw, sh, _ = _stage(width, height)
+    w, h = sw * (rect[2] - rect[0]), sh * (rect[3] - rect[1])
+    edge = f"border:{border_width:.0f}px solid {border};" if border and border_width else ""
+    css = (f".pl{{position:absolute;left:{sw * rect[0]:.0f}px;top:{sh * rect[1]:.0f}px;width:{w:.0f}px;"
+           f"height:{h:.0f}px;box-sizing:border-box;background:{fill};{edge}border-radius:{h * radius:.0f}px}}")
+    return _page("<div class='pl'></div>", css, width, height), float(duration)

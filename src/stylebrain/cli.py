@@ -599,6 +599,14 @@ def cmd_clip_index(args) -> None:
 def cmd_remix(args) -> None:
     from . import remix
     songs = sorted(str(p) for p in Path(args.songs).glob("*.mp3")) if args.songs else []
+    if args.mode == "restyle":
+        from . import restyle
+        if not args.map:
+            raise EditError("restyle needs the reel's video map (--map; `stylebrain video-map` makes one)")
+        res = restyle.run(args.video, args.words, args.out, args.map, songs, args.versions, args.name,
+                          args.plan_only, zoom_cap=args.zoom_cap)
+        print(restyle.summary(res))
+        return
     hooks = None
     if args.hooks:
         raw = json.loads(Path(args.hooks).read_text())
@@ -3259,7 +3267,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--songs", help="a folder of songs the short versions may use"),
         A("--hooks", help="a JSON list of hook lines in his words ({line, type, draft}) to use before the engine's own"),
         A("--footage", help="a clip index of his other shoots (`clip-index`), for cutaways of whole reps"),
-        A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"))
+        A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"),
+        A("--mode", choices=["remix", "restyle"], default="remix",
+          help="restyle: keep his cut and hook; change only captions, fonts, transitions and the song"),
+        A("--zoom-cap", type=float, default=1.25,
+          help="restyle: the most punch-in used to crop his old captions off-frame (else a plate covers them)"))
     add("clip-index", cmd_clip_index, "read the clips of his other shoots (lift, whole reps, colours) for the remix engine",
         A("folder"), A("--out", default="library/footage-index.json"), A("--only", nargs="*", help="only these file names"))
     add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
