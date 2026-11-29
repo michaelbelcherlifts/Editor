@@ -26,7 +26,7 @@ def test_blur_smears_a_sharp_edge_and_leaves_zero_alone():
         mids = ((b > 30) & (b < 225)).sum()
         assert b.shape == f.shape and mids > 0, kind
     with pytest.raises(EditError):
-        transitions.blur_frame(f, 0.5, "spin")
+        transitions.blur_frame(f, 0.5, "swirl")
 
 
 def _fake(made):
@@ -55,7 +55,7 @@ def test_apply_refuses_far_from_a_cut_and_bad_kinds(tmp_path):
     with pytest.raises(EditError):
         transitions.apply(edit, 100, "whip", tmp_path, baker=_fake([]))
     with pytest.raises(EditError):
-        transitions.apply(edit, 60, "spin", tmp_path, baker=_fake([]))
+        transitions.apply(edit, 60, "swirl", tmp_path, baker=_fake([]))
     with pytest.raises(EditError):
         transitions.apply(EditList(30.0, (Segment("a.mp4", 0, 60),)), 30, "zoom", tmp_path, baker=_fake([]))
 

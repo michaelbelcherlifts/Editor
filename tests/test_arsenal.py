@@ -119,7 +119,8 @@ def test_pixel_house_style():
     from stylebrain import pixel
     house = arsenal.search(style="pixel")
     assert len(house) >= 45 and all(e["style"] == "pixel" for e in house)
-    assert arsenal.search(beat="payoff")[0]["style"] == "pixel"          # the house look comes first
+    looks = {e.get("style") or "general" for e in arsenal.search(beat="payoff")}
+    assert {"pixel", "general"} <= looks                                  # pixel is one look among many
     assert all(e.get("style") != "pixel" for e in arsenal.search(style="general"))
     for name in pixel.PALETTES:
         build("pixel_dialogue", {"text": "Hi | there", "palette": name})
@@ -324,7 +325,7 @@ def test_round6_clock_quest_reward_and_house_grade(tmp_path):
 def test_arsenal_plan_offers_options_per_beat_without_repeats():
     beats = [{"label": "hook", "start": 0}, {"label": "setup", "start": 2.5}, {"label": "value", "start": 6},
              {"label": "lift", "start": 12}, {"label": "payoff", "start": 16}, {"label": "next loop", "start": 20}]
-    rows = arsenal.plan(beats, 23)
+    rows = arsenal.plan(beats, 23, style="pixel")
     assert [r["label"] for r in rows] == [b["label"] for b in beats]
     ids = [o["id"] for r in rows for o in r["options"]]
     assert len(ids) == len(set(ids)) and all(len(r["options"]) <= 3 for r in rows)
@@ -837,3 +838,233 @@ def test_round41_odds_roll_and_stakes_cta_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
+
+
+def test_round42_any_look_plan_tint_and_general_entries():
+    from stylebrain import pixel
+    beats = [{"label": "hook", "start": 0}, {"label": "value", "start": 4}, {"label": "lift", "start": 9},
+             {"label": "payoff", "start": 13}, {"label": "cta", "start": 17}]
+    rows = arsenal.plan(beats, 20)                                       # default: any look
+    for r in rows:
+        looks = [arsenal.get(o["id"]).get("style") or "general" for o in r["options"]]
+        assert len(set(looks)) >= 2, (r["label"], looks)                  # options alternate between looks
+    pal = pixel.palette_from("#2f8fa0")
+    assert pal["accent"] == "#2f8fa0" and pal["fill"] == "#f8f8f8"
+    assert pixel.palette_from("#2f8fa0", dark=True)["fill"] != "#f8f8f8"
+    html, _ = build("pixel_chest", {"palette": "#2f8fa0/dark"})
+    assert "#2f8fa0" in html
+    with pytest.raises(EditError):
+        build("pixel_chest", {"palette": "teal"})
+    cols = [{"hex": "#0c0c0c", "share": 0.6}, {"hex": "#f4f4f4", "share": 0.2}, {"hex": "#2f8fa0", "share": 0.1},
+            {"hex": "#8a8a8a", "share": 0.1}]
+    assert arsenal.pick_accent(cols) == "#2f8fa0"
+    assert arsenal.pick_accent([{"hex": "#777777", "share": 1}]) == "#5a7a9a"
+    assert arsenal.tint("px-chest", cols) == {"palette": "#2f8fa0"}
+    assert arsenal.tint("px-chest", cols, dark=True) == {"palette": "#2f8fa0/dark"}
+    assert arsenal.tint("hook-slam", cols) == {"accent": "#2f8fa0"}
+    assert arsenal.tint("px-cut-hook-punch", cols) == {}
+    new = ["gx-meet-lights", "gx-weight-tag", "gx-checklist", "gx-rep-counter", "tx-cta-tall", "tx-stakes-serif",
+           "tx-pr-neon", "tx-value-mono", "cap-cta-underline", "cap-lift-tall"]
+    for i in new:
+        e = arsenal.get(i)
+        assert (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    fams = {arsenal.get(i)["params"].get("family") for i in new} - {None}
+    assert {"tall", "serif", "condensed", "mono", "clean"} <= fams
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 5 and rows["lift"]["total"] >= 10 and rows["value"]["graphic"] >= 1
+
+
+def test_round43_named_looks():
+    assert {"pixel", "cinematic", "clean-teaching", "neon-night", "editorial"} <= set(arsenal.LOOKS)
+    for name in arsenal.LOOKS:
+        found = arsenal.search(look=name)
+        assert len(found) >= 10, name
+        assert all(name in arsenal.entry_looks(e) for e in found)
+    assert all(e.get("style") == "pixel" for e in arsenal.search(look="pixel"))
+    assert not any(e.get("style") == "pixel" for e in arsenal.search(look="cinematic"))
+    with pytest.raises(EditError):
+        arsenal.search(look="vaporwave")
+    beats = [{"label": "hook", "start": 0}, {"label": "stakes", "start": 3}, {"label": "payoff", "start": 9},
+             {"label": "cta", "start": 13}]
+    rows = arsenal.plan(beats, 16, look="cinematic")
+    ids = [o["id"] for r in rows for o in r["options"]] + [r["transition"]["id"] for r in rows if r.get("transition")]
+    assert ids and all("cinematic" in arsenal.entry_looks(arsenal.get(i)) for i in ids)
+    for i in ("tr-cine-dip", "tr-cine-leak", "tr-teach-swipe", "tr-neon-glitch", "tx-cine-loop", "tx-neon-follow",
+              "tx-ed-stakes", "tx-ed-cta-box", "cap-value-boxed", "gx-teach-label", "gx-ed-checklist"):
+        e = arsenal.get(i)
+        assert e.get("looks") and (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    assert "cinematic" in arsenal.looks_text()
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 9 and rows["stakes"]["transition"] >= 2
+
+
+def test_round44_cinematic_and_neon_cover_every_beat():
+    new = ["tx-cine-hook", "tx-cine-lift", "tx-cine-joke", "tx-cine-value", "tx-cine-cta", "tx-neon-hook",
+           "tx-neon-joke", "tx-neon-value", "cap-cine-subtitle", "cap-neon-value", "cap-neon-cta"]
+    for i in new:
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    for look in ("cinematic", "neon-night"):
+        found = arsenal.search(look=look)
+        for beat, (serves, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(serves) & {b.lower() for b in e["beats"]} for e in found), (look, beat)
+    assert all(arsenal.get(i)["params"].get("family") in ("serif", None) or "cine" not in i or
+               arsenal.get(i)["template"] == "spaced_title" for i in new)
+
+
+def test_round45_every_named_look_covers_every_beat_and_field_report():
+    assert "field-report" in arsenal.LOOKS
+    for look in arsenal.LOOKS:
+        found = arsenal.search(look=look)
+        for beat, (serves, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(serves) & {b.lower() for b in e["beats"]} for e in found), (look, beat)
+    for i in ("tx-field-hook", "tx-field-stakes", "tx-field-payoff", "tx-field-lift", "tx-field-joke",
+              "tx-field-value", "tx-field-low", "tx-field-cta", "cap-field-talk", "tr-field-shutter",
+              "tx-teach-hook", "tx-ed-hook"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    rows = arsenal.plan([{"label": "hook", "start": 0}, {"label": "stakes", "start": 3},
+                         {"label": "payoff", "start": 10}], 14, look="field-report")
+    assert all("field-report" in arsenal.entry_looks(arsenal.get(o["id"])) for r in rows for o in r["options"])
+
+
+def test_round46_volume_slider_follows_the_song(tmp_path):
+    from stylebrain import media, music
+    song = tmp_path / "song.wav"                      # a hit every half second (120 BPM)
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+               "aevalsrc='sin(2*PI*80*t)*exp(-12*mod(t,0.5))':d=4:s=22050", str(song)])
+    loud = music.loudness(song, 0, 4)
+    assert len(loud) in (119, 120) and max(loud) == pytest.approx(1, abs=0.01)
+    assert loud[1] > loud[12]                          # loud on the hit, quiet before the next
+    lv = music.volume_levels(song, 0, 4)
+    first, last = [v for t, v in lv if t < 1], [v for t, v in lv if t > 3]
+    assert max(last) > max(first) + 0.4 and max(last) > 0.85  # builds toward full
+    assert max(last) - min(last) > 0.1                         # and pulses between hits
+    follow = music.volume_levels(song, 0, 4, mode="follow", react=0)
+    assert max(v for _, v in follow) > 0.9 and min(v for t, v in follow if t > 0.5) < 0.6
+    assert music.slider_levels(2, [0.1, 0.5, 0.9]) == [[0.0, 0.1], [1.0, 0.5], [2.0, 0.9]]
+    for bad in ([0.5], [[0, 2], [1, 1]], "loud"):
+        with pytest.raises(EditError):
+            music.slider_levels(2, bad)
+    with pytest.raises(EditError):
+        music.level_track([0.5, 0.5], mode="wobble")
+    html, d = build("volume_slider", {"audio": str(song), "duration": 3})
+    assert "const L=[[0.0," in html and d == 3
+    assert "translateX" in build("volume_slider", {"kind": "hud"})[0]
+    for bad in ({"kind": "dial"}, {"at": 2.8}, {"size": 4}, {"audio": str(tmp_path / "none.wav")}):
+        with pytest.raises(EditError):
+            build("volume_slider", bad)
+    html, _ = build("pixel_volume", {"levels": [[0, 0.2], [1, 1]], "segments": 8, "label": "vol"})
+    assert html.count("class='sg'") == 8 and "VOL" in html and "#e83828" in html
+    with pytest.raises(EditError):
+        build("pixel_volume", {"segments": 2})
+    for i in ("gx-volume-build", "gx-volume-follow", "gx-volume-hud", "px-volume", "px-volume-follow"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    assert arsenal.get("px-volume")["style"] == "pixel" and "cinematic" in arsenal.entry_looks(arsenal.get("gx-volume-build"))
+    assert arsenal.tint("gx-volume-build", [{"hex": "#2f8fa0", "share": 1}]) == {"accent": "#2f8fa0"}
+    assert arsenal.get("pair-volume-drop")["kind"] == "pairing"
+
+
+def test_round47_every_look_has_a_transition_for_every_beat():
+    for look in [k for k in arsenal.LOOKS if k != "pixel"]:
+        found = arsenal.search(look=look, kind="transition")
+        for beat, (tags, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(e["beats"]) & set(tags) for e in found), (look, beat)
+    for e in arsenal.search(kind="transition"):          # every colour an entry sets shows on screen
+        if e.get("template") != "wipe":
+            continue
+        html, _ = build("wipe", e["params"])
+        for key in ("color", "color2"):
+            if key in e["params"]:
+                assert e["params"][key] in html, (e["id"], key)
+
+
+def test_round48_control_center_and_brightness(tmp_path):
+    from stylebrain import bake, media
+    song = tmp_path / "song.m4a"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "aevalsrc='sin(2*PI*80*t)*exp(-12*mod(t,0.5))':d=4",
+               "-metadata", "title=Test Song", "-metadata", "artist=Test Artist", str(song)])
+    html, d = build("control_center", {"audio": str(song), "focus_at": 1.0, "duration": 4})
+    assert "Test Song" in html and "Test Artist" in html and "Do Not Disturb" in html and d == 4
+    assert "Lock In" in build("control_center", {"title": "x", "focus": "Lock In", "focus_at": 1.0})[0]
+    for bad in ({"at": 3.5}, {"tilt": 60}, {"close": 0.2}, {"focus_at": 3.5}, {"art": str(tmp_path / "none.jpg")}):
+        with pytest.raises(EditError):
+            build("control_center", bad)
+    html, _ = build("brightness_slider", {"levels": [[0, 0.6], [1, 0.1]]})
+    assert "class='dm'" in html and "B0=0.6" in html and "<circle" in html
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=64x112:r=10:d=2", str(clip)])
+    out = bake.brightness(str(clip), str(tmp_path / "b.mp4"), [[0, 0.5], [1, 0.0], [1.5, 1.0]])
+
+    def luma(t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", out, "-frames:v", "1", "-vf", "scale=1:1",
+                       "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+        return r.stdout[0]
+    assert luma(0.95) < luma(0.05) - 15 and luma(1.8) > luma(0.05) + 15
+    with pytest.raises(EditError):
+        bake.brightness(str(clip), str(tmp_path / "x.mp4"), [[0, 0.5]])
+    for i in ("gx-control-center", "gx-control-center-focus", "gx-control-center-wall", "gx-brightness-dim",
+              "gx-brightness-up"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    assert arsenal.get("pair-phone-swipe-drop")["kind"] == "pairing"
+
+
+def test_round49_more_fonts_any_template_can_take(tmp_path):
+    from pathlib import Path
+    from stylebrain import pagekit
+    from stylebrain.textfx import FAMILIES
+    fonts = Path(pagekit.__file__).parent / "fonts"
+    for key, (family, file) in pagekit.EMBEDDED.items():
+        assert (fonts / file).stat().st_size > 10_000, key
+        assert (fonts / f"OFL-{Path(file).stem}.txt").exists(), key
+    assert {"simple", "bold", "handwritten", "condensed", "serif", "mono"} <= set(pagekit.FONT_GROUPS)
+    assert all(k in pagekit.EMBEDDED for g in pagekit.FONT_GROUPS.values() for k in g)
+    for name in ("caveat", "archivo", "dmserif", "barlow"):
+        html, _ = build("pixel_odds", {"font": name})            # any template takes any font
+        assert pagekit.EMBEDDED[name][0] in html and "@font-face" in html
+    for fam in ("hand", "marker", "black", "narrow", "oswald", "round", "serif", "mono"):
+        html, _ = build("text_fx", {"text": "test", "family": fam})
+        assert FAMILIES[fam][2] and pagekit.EMBEDDED[FAMILIES[fam][2]][0] in html
+    assert "handwritten" in pagekit.fonts_text()
+    page, h = pagekit.font_sheet_page("Bench 405")
+    assert page.count("class='r'") == len({k for g in pagekit.FONT_GROUPS.values() for k in g}) and h > 1000
+    for i in ("tx-hand-note", "tx-hand-diary", "tx-black-hook", "tx-narrow-stakes", "tx-serif-payoff",
+              "tx-round-value", "cap-hand-talk", "cap-narrow-hype"):
+        e = arsenal.get(i)
+        assert e.get("looks")
+        build(e["template"], e["params"])
+
+
+def test_round50_spin_stretch_ripple_fisheye_bounce(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media, transitions
+    yy, xx = np.mgrid[0:96, 0:54]
+    frame = np.stack([(xx * 4) % 256, (yy * 2) % 256, ((xx + yy) * 3) % 256], -1).astype(np.uint8)
+    for kind in ("spin", "stretch", "ripple"):
+        assert kind in transitions.KINDS
+        assert (transitions.blur_frame(frame, 0, kind) == frame).all()
+        moved = transitions.blur_frame(frame, 0.8, kind)
+        assert moved.shape == frame.shape and np.abs(moved.astype(int) - frame).mean() > 5, kind
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    fe = bake.fisheye(str(clip), str(tmp_path / "fe.mp4"), 0.5, 1.5, 0.8)
+    assert np.abs(grab(fe, 1.0) - grab(clip, 1.0)).mean() > 5 and np.abs(grab(fe, 0.1) - grab(clip, 0.1)).mean() < 3
+    bo = bake.bounce(str(clip), str(tmp_path / "bo.mp4"), 1.0, 0.2, 0.5)
+    assert np.abs(grab(bo, 1.05) - grab(clip, 1.05)).mean() > 5 and np.abs(grab(bo, 1.8) - grab(clip, 1.8)).mean() < 3
+    for bad in ({"strength": 2}, {"start": 1.5, "end": 1.0}):
+        with pytest.raises(EditError):
+            bake.fisheye(str(clip), str(tmp_path / "x.mp4"), **bad)
+    with pytest.raises(EditError):
+        bake.bounce(str(clip), str(tmp_path / "x.mp4"), 1.0, amount=0.5)
+    for i in ("cut-spin", "cut-stretch", "cut-ripple", "cut-fisheye", "cut-bounce"):
+        e = arsenal.get(i)
+        assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]

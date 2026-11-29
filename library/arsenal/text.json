@@ -115,7 +115,11 @@
     "at": 0.1
    }
   ],
-  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos."
+  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
  },
  {
   "id": "decode-hud",
@@ -144,7 +148,12 @@
     "at": 0.1
    }
   ],
-  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel."
+  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel.",
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "mask-rise-title",
@@ -166,7 +175,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title."
+  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "blur-in-cinematic",
@@ -189,7 +201,11 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke."
+  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ]
  },
  {
   "id": "stamp-verdict",
@@ -241,7 +257,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card."
+  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "underline-key",
@@ -310,7 +329,11 @@
     "at": 0.1
    }
   ],
-  "about": "A neon sign stuttering on. Gym-at-night mood."
+  "about": "A neon sign stuttering on. Gym-at-night mood.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "glitch-in",
@@ -513,7 +536,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Letters grow in quickly one after another."
+  "about": "Letters grow in quickly one after another.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "drop-bounce",
@@ -566,7 +592,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "A boxed line slides in low on the frame. A quick credential."
+  "about": "A boxed line slides in low on the frame. A quick credential.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "flip-reveal",
@@ -660,7 +689,10 @@
     "at": -0.6
    }
   ],
-  "about": "Letters start spread wide and pull together. Cinematic."
+  "about": "Letters start spread wide and pull together. Cinematic.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "wipe-reveal",
@@ -728,7 +760,10 @@
   "energy": 1,
   "creators": [],
   "sfx": [],
-  "about": "Plain sentence-case words fading up. Lets the moment breathe."
+  "about": "Plain sentence-case words fading up. Lets the moment breathe.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "meme-tilt",
@@ -789,7 +824,10 @@
    "vince"
   ],
   "sfx": [],
-  "about": "Looks like the app's own text tool: white, thin black outline, upper third."
+  "about": "Looks like the app's own text tool: white, thin black outline, upper third.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cta-follow",
@@ -980,5 +1018,942 @@
   ],
   "sfx": [],
   "about": "A total that climbs as each amount lands (calories, protein, plates, dollars) with a '+650 BREAKFAST' pop and an optional goal bar, in the tracker slot. For eat-like-me challenges and what-I-eat-in-a-day reels: the viewer stays to see the total reach the goal."
+ },
+ {
+  "id": "tx-cta-tall",
+  "kind": "text",
+  "name": "Save ask in tall type",
+  "template": "text_fx",
+  "params": {
+   "text": "SAVE THIS FOR LEG DAY",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "tall",
+   "size": 120,
+   "accent": "#9bd17a",
+   "accent_words": [
+    "save"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "The save ask in Bebas Neue, rising softly with a sage accent on SAVE. A calm look for teaching reels; set accent to the video's colour.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
+ },
+ {
+  "id": "tx-stakes-serif",
+  "kind": "text",
+  "name": "Quiet serif stakes line",
+  "template": "text_fx",
+  "params": {
+   "text": "One attempt left.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 90,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "emotion"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones.",
+  "looks": [
+   "cinematic"
+  ]
+ },
+ {
+  "id": "tx-pr-neon",
+  "kind": "text",
+  "name": "PR in neon",
+  "template": "text_fx",
+  "params": {
+   "text": "NEW PR",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 170,
+   "accent": "#36c5d8",
+   "y": 0.3
+  },
+  "beats": [
+   "payoff",
+   "lift"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "about": "NEW PR slams in Anton with a cyan neon glow. Fits night or neon-graded videos; match accent to the room's light.",
+  "looks": [
+   "neon-night"
+  ]
+ },
+ {
+  "id": "tx-value-mono",
+  "kind": "text",
+  "name": "Cue label, typed mono",
+  "template": "text_fx",
+  "params": {
+   "text": "CUE 1: BRACE",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 70,
+   "accent": "#7fb3ff",
+   "accent_words": [
+    "brace"
+   ],
+   "y": 0.25
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "A numbered teaching cue typed in a monospace box, like a coach's notes. For clean how-to reels.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
+ },
+ {
+  "id": "tx-cine-loop",
+  "kind": "text",
+  "name": "To be continued, in serif",
+  "template": "text_fx",
+  "params": {
+   "text": "To be continued.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "loop",
+   "cta"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A quiet film-style end line for a series episode, fading in on the last shot. The next part is the call to action."
+ },
+ {
+  "id": "tx-neon-follow",
+  "kind": "text",
+  "name": "Follow for part 2, magenta neon",
+  "template": "text_fx",
+  "params": {
+   "text": "FOLLOW FOR PART 2",
+   "entry": "flicker",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 96,
+   "accent": "#ff4fd8",
+   "y": 0.3
+  },
+  "beats": [
+   "cta",
+   "loop"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The follow ask flickers on like a neon sign in magenta. Night and neon edits; series reels only."
+ },
+ {
+  "id": "tx-ed-stakes",
+  "kind": "text",
+  "name": "Spaced title for the stakes",
+  "template": "spaced_title",
+  "params": {
+   "text": "LAST ATTEMPT",
+   "size": 140,
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "title"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "cinematic"
+  ],
+  "about": "Two words in wide-spaced Bebas over the walk-up, magazine style. Only when it is truly the last attempt."
+ },
+ {
+  "id": "tx-ed-cta-box",
+  "kind": "text",
+  "name": "Comment keyword, black on white",
+  "template": "text_fx",
+  "params": {
+   "text": "COMMENT PLAN",
+   "entry": "snap",
+   "exit": "fade",
+   "look": "box",
+   "family": "heavy",
+   "size": 96,
+   "color": "#111111",
+   "box": "#ffffff",
+   "accent": "#ff4d4d",
+   "accent_words": [
+    "plan"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "The comment keyword snapped in as a white label with the keyword in one accent. Only when he really sends something for it."
+ },
+ {
+  "id": "tx-cine-hook",
+  "kind": "text",
+  "name": "Serif hook line",
+  "template": "text_fx",
+  "params": {
+   "text": "Six years for one lift.",
+   "entry": "blur_in",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 92,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.28
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A film-opening line in warm off-white serif, blurring into focus on frame 1. For cinematic stories where the hook is the stakes in one sentence. His line."
+ },
+ {
+  "id": "tx-cine-lift",
+  "kind": "text",
+  "name": "Lift name, wide-spaced",
+  "template": "spaced_title",
+  "params": {
+   "text": "DEADLIFT",
+   "size": 118,
+   "y": 0.24,
+   "color": "#f2e8d5",
+   "spacing": 0.3
+  },
+  "beats": [
+   "lift",
+   "title"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The lift's name in wide Bebas letters over the set-up, like a chapter card, gone before the first rep."
+ },
+ {
+  "id": "tx-cine-joke",
+  "kind": "text",
+  "name": "Deadpan serif aside",
+  "template": "text_fx",
+  "params": {
+   "text": "It was not fine.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 1.6
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A dry narrator line fading in after the setup, in the same serif as the rest of the film. The calm is the joke; no sound."
+ },
+ {
+  "id": "tx-cine-value",
+  "kind": "text",
+  "name": "Lesson card",
+  "template": "text_fx",
+  "params": {
+   "text": "Lesson one: brace before you breathe.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 72,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "accent": "#d9b26f",
+   "accent_words": [
+    "brace"
+   ],
+   "y": 0.28,
+   "duration": 2.6
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A teaching point written like a title card in a documentary, with the key word in muted gold."
+ },
+ {
+  "id": "tx-cine-cta",
+  "kind": "text",
+  "name": "Follow the journey",
+  "template": "text_fx",
+  "params": {
+   "text": "Follow the journey.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "The follow ask as a quiet end card line, for a meet-prep or series film. One ask, last shot."
+ },
+ {
+  "id": "tx-neon-hook",
+  "kind": "text",
+  "name": "Night session hook, glitching in",
+  "template": "text_fx",
+  "params": {
+   "text": "3AM GYM SESSION",
+   "entry": "glitch",
+   "exit": "glitch_out",
+   "look": "neon",
+   "family": "condensed",
+   "size": 120,
+   "accent": "#36c5d8",
+   "y": 0.26
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The hook glitches in under a cyan glow, like a sign flickering on. Night and neon-lit footage."
+ },
+ {
+  "id": "tx-neon-joke",
+  "kind": "text",
+  "name": "One word in magenta neon",
+  "template": "text_fx",
+  "params": {
+   "text": "BRO.",
+   "entry": "shake",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 170,
+   "accent": "#ff4fd8",
+   "y": 0.26,
+   "duration": 1.2
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.05
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "One deadpan word shaking in with a magenta glow on the reaction shot. His word for the moment, once per reel."
+ },
+ {
+  "id": "tx-neon-value",
+  "kind": "text",
+  "name": "Cue decoding in lime",
+  "template": "text_fx",
+  "params": {
+   "text": "CUE: DRIVE THE FLOOR",
+   "entry": "decode",
+   "exit": "fade",
+   "look": "neon",
+   "family": "tall",
+   "size": 96,
+   "accent": "#b4ff5a",
+   "y": 0.26
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "A teaching cue decoding letter by letter in a lime glow, like a HUD readout."
+ },
+ {
+  "id": "tx-field-hook",
+  "kind": "text",
+  "name": "Day and time stamp",
+  "template": "text_fx",
+  "params": {
+   "text": "DAY 47 / 0500 HRS",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 76,
+   "color": "#d8c9a3",
+   "box": "#1b1f14",
+   "y": 0.22
+  },
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A typed day and time stamp on frame 1, like a field log. For series and early-morning training; real day count only."
+ },
+ {
+  "id": "tx-field-stakes",
+  "kind": "text",
+  "name": "Objective card",
+  "template": "text_fx",
+  "params": {
+   "text": "OBJECTIVE: 600 LB SQUAT",
+   "entry": "slide_left",
+   "exit": "fade",
+   "look": "box",
+   "family": "condensed",
+   "size": 74,
+   "color": "#f4f0e6",
+   "box": "#6f7d4a",
+   "y": 0.24
+  },
+  "beats": [
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The goal of the video as a mission objective on an olive label. Pay it off with tx-field-payoff."
+ },
+ {
+  "id": "tx-field-payoff",
+  "kind": "text",
+  "name": "Objective complete",
+  "template": "text_fx",
+  "params": {
+   "text": "OBJECTIVE COMPLETE",
+   "entry": "stamp",
+   "exit": "fade",
+   "look": "box",
+   "family": "condensed",
+   "size": 80,
+   "color": "#1b1f14",
+   "box": "#d8c9a3",
+   "y": 0.24
+  },
+  "beats": [
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The objective stamped complete on a sand label right after lockout. Only when it really was."
+ },
+ {
+  "id": "tx-field-lift",
+  "kind": "text",
+  "name": "Lift and sets, slammed",
+  "template": "text_fx",
+  "params": {
+   "text": "DEADLIFT 3 X 1",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "condensed",
+   "size": 110,
+   "color": "#f4f0e6",
+   "accent": "#c9b37e",
+   "accent_words": [
+    "3",
+    "x",
+    "1"
+   ],
+   "y": 0.22
+  },
+  "beats": [
+   "lift",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The lift and its sets in Anton over the set-up, numbers in sand gold. Gone before the first rep."
+ },
+ {
+  "id": "tx-field-joke",
+  "kind": "text",
+  "name": "Not in the manual",
+  "template": "text_fx",
+  "params": {
+   "text": "(not in the manual)",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "mono",
+   "size": 64,
+   "uppercase": false,
+   "color": "#d8c9a3",
+   "y": 0.3,
+   "duration": 1.8
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A dry typed aside after something improvised or ridiculous. Quiet, no sound."
+ },
+ {
+  "id": "tx-field-value",
+  "kind": "text",
+  "name": "Numbered step, typed",
+  "template": "text_fx",
+  "params": {
+   "text": "STEP 1: BRACE",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 72,
+   "color": "#c9b37e",
+   "box": "#1b1f14",
+   "y": 0.22
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "Each teaching step typed like a field manual line. For the AFT and ruck how-tos especially."
+ },
+ {
+  "id": "tx-field-low",
+  "kind": "text",
+  "name": "Regroup",
+  "template": "text_fx",
+  "params": {
+   "text": "Mission failed. Regroup.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "mono",
+   "size": 66,
+   "uppercase": false,
+   "color": "#d8c9a3",
+   "y": 0.3,
+   "duration": 2.4
+  },
+  "beats": [
+   "emotion",
+   "low point"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A calm typed line after a miss or a bad day, before the turn. Let it sit."
+ },
+ {
+  "id": "tx-field-cta",
+  "kind": "text",
+  "name": "Follow for the next day",
+  "template": "text_fx",
+  "params": {
+   "text": "FOLLOW FOR DAY 48",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "condensed",
+   "size": 96,
+   "color": "#f4f0e6",
+   "accent": "#c9b37e",
+   "accent_words": [
+    "48"
+   ],
+   "y": 0.26
+  },
+  "beats": [
+   "cta",
+   "loop"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The follow ask as the next entry in the log. Series reels with a real day count."
+ },
+ {
+  "id": "tx-teach-hook",
+  "kind": "text",
+  "name": "Numbered teaching hook",
+  "template": "text_fx",
+  "params": {
+   "text": "3 FIXES FOR A STUCK BENCH",
+   "entry": "pop",
+   "exit": "fade",
+   "look": "box",
+   "family": "heavy",
+   "size": 84,
+   "color": "#111111",
+   "box": "#ffffff",
+   "accent": "#3a78d8",
+   "accent_words": [
+    "3"
+   ],
+   "y": 0.22
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A clean white label with the number in blue, up on frame 1. Numbered how-to hooks get saved; pay off every number."
+ },
+ {
+  "id": "tx-ed-hook",
+  "kind": "text",
+  "name": "Mask-rise editorial hook",
+  "template": "text_fx",
+  "params": {
+   "text": "NOBODY TALKS ABOUT THIS",
+   "entry": "mask_rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "tall",
+   "size": 140,
+   "accent": "#ff4d4d",
+   "accent_words": [
+    "nobody"
+   ],
+   "y": 0.24
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "Tall Bebas rising out of a mask on frame 1, one word in red. Magazine-cover energy for a contrarian hook."
+ },
+ {
+  "id": "tx-hand-note",
+  "kind": "text",
+  "name": "Handwritten aside",
+  "template": "text_fx",
+  "params": {
+   "text": "honestly? not bad",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "hand",
+   "size": 110,
+   "uppercase": false,
+   "color": "#ffffff",
+   "y": 0.3,
+   "duration": 1.8
+  },
+  "beats": [
+   "joke",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "A note in Caveat, like he scribbled it on the frame: a dry aside or a small tip. Quiet, no sound."
+ },
+ {
+  "id": "tx-hand-diary",
+  "kind": "text",
+  "name": "Diary line on the low point",
+  "template": "text_fx",
+  "params": {
+   "text": "day 3. still sore.",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "marker",
+   "size": 84,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.34,
+   "duration": 2.4
+  },
+  "beats": [
+   "emotion",
+   "setup"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "A handwritten diary line in Kalam, typed out letter by letter. For the quiet, honest moment."
+ },
+ {
+  "id": "tx-black-hook",
+  "kind": "text",
+  "name": "Archivo Black slam",
+  "template": "text_fx",
+  "params": {
+   "text": "NOBODY TRAINS LIKE THIS",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "box",
+   "family": "black",
+   "size": 96,
+   "color": "#111111",
+   "y": 0.22,
+   "duration": 1.6,
+   "box": "#ffd400"
+  },
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "The hook slammed in Archivo Black on a yellow box: wide, heavy, magazine cover. One line, frame one."
+ },
+ {
+  "id": "tx-narrow-stakes",
+  "kind": "text",
+  "name": "Narrow stakes line",
+  "template": "text_fx",
+  "params": {
+   "text": "LAST ATTEMPT. 30 SECONDS.",
+   "entry": "slide_right",
+   "exit": "fade",
+   "look": "outline",
+   "family": "narrow",
+   "size": 104,
+   "color": "#ffffff",
+   "y": 0.2,
+   "duration": 2.0
+  },
+  "beats": [
+   "stakes",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report",
+   "neon-night"
+  ],
+  "about": "Barlow Condensed fits a long stakes line on one row without shrinking it. Numbers stay readable."
+ },
+ {
+  "id": "tx-serif-payoff",
+  "kind": "text",
+  "name": "Serif payoff",
+  "template": "text_fx",
+  "params": {
+   "text": "Six hundred.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 130,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "payoff",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The number written out in DM Serif Display, quiet and big, after the lift lands. Lets the moment breathe."
+ },
+ {
+  "id": "tx-round-value",
+  "kind": "text",
+  "name": "Rounded tip label",
+  "template": "text_fx",
+  "params": {
+   "text": "Brace before you unrack",
+   "entry": "pop",
+   "exit": "fade",
+   "look": "pill",
+   "family": "round",
+   "size": 72,
+   "uppercase": false,
+   "color": "#111111",
+   "y": 0.24,
+   "duration": 2.2,
+   "box": "#9bd17a"
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A tip on a soft pill in Poppins: friendly and clear, for teaching reels."
  }
 ]

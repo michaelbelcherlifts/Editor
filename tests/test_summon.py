@@ -114,13 +114,34 @@ def test_behind_never_goes_through_him():
     assert not (left_of_him and right_of_him)
 
 
-def test_pick_mode_from_real_size():
-    assert sm.pick_mode(0.4, ["electric"]) == "shoulder"
-    assert sm.pick_mode(0.8, ["fighting"]) == "ground"
-    assert sm.pick_mode(1.2, ["fighting"]) == "beside"
-    assert sm.pick_mode(2.0, ["psychic"]) == "behind"
-    assert sm.pick_mode(7.0, ["dragon", "flying"]) == "sky"
+def test_pick_mode_from_real_size_and_behaviour():
+    assert sm.pick_mode(0.4, ["electric"], shape="quadruped") == "ground"      # a small walker: at his feet
+    assert sm.pick_mode(0.3, ["normal", "flying"], shape="wings") == "shoulder"  # a small bird perches
+    assert sm.pick_mode(0.8, ["fighting"], shape="humanoid") == "ground"
+    assert sm.pick_mode(1.2, ["fighting"], shape="humanoid") == "beside"
+    assert sm.pick_mode(2.0, ["psychic"], shape="upright") == "behind"
+    assert sm.pick_mode(1.7, ["ice", "flying"], shape="wings") == "air"         # Articuno flies, never stands
+    assert sm.pick_mode(7.0, ["dragon", "flying"], shape="squiggle") == "sky"
+    assert sm.pick_mode(1.3, ["ghost", "poison"], shape="ball") == "float"
+    assert sm.pick_mode(2.5, ["water", "ice"], shape="fish") == "behind"        # Lapras rests on the floor
     assert sm.pick_mode(None, []) == "behind"
+
+
+def test_further_back_is_smaller_by_perspective():
+    mask = np.zeros((640, 360), np.float32)
+    mask[200:601, 60:121] = 1                     # him: 400 px tall, feet at 600
+    _, p = sm.plan(mask, [wide(100, 60)], (360, 640), mode="behind", height_m=2.0, camera=1.0)
+    horizon = 600 - 400 * 1.0 / 1.8
+    # feet further back (higher) than his, and its size follows the horizon: (base - horizon) * 2.0 / 1.0
+    assert p.base < 600
+    assert abs(p.h - (p.base - horizon) * 2.0) < 4
+
+
+def test_flier_is_off_the_floor():
+    mask = np.zeros((640, 360), np.float32)
+    mask[200:601, 60:121] = 1
+    _, p = sm.plan(mask, [wide(60, 80)], (360, 640), height_m=1.7, types=["ice", "flying"], shape="wings")
+    assert p.mode in ("air", "sky") and p.base < 600 - 400 * 0.3
 
 
 def test_shoulder_sits_on_his_shoulder_not_his_face():
@@ -168,8 +189,9 @@ def test_summon_puts_it_behind_him_with_glow(tmp_path):
               glow_amount=0, sparks=0, mode="beside")
     flat = cv2.cvtColor(cv2.imread(str(tmp_path / "flat.jpg")), cv2.COLOR_BGR2RGB).astype(int)
     assert np.abs(flat[400, 120] - src[400, 120]).sum() < 15
-    # with it on, his side facing the creature catches its light
-    assert res[400, 148].sum() > flat[400, 148].sum()
+    # with it on, he stays clean: no glow on him (Michael: the blue blur bleeding into him)
+    assert np.abs(res[400, 120] - src[400, 120]).sum() < 15
+    assert np.abs(res[400, 146] - src[400, 146]).sum() < 25
     # the creature shows where he is not
     cx, cy = min(x + w // 2, 355), y + h // 2
     assert np.abs(res[cy, cx] - src[cy, cx]).sum() > 60
@@ -199,3 +221,19 @@ def test_cli_summon_several_characters(tmp_path, monkeypatch, capsys):
     printed = capsys.readouterr().out
     assert (tmp_path / "set" / "photo-a.jpg").exists() and (tmp_path / "set" / "overview.jpg").exists()
     assert "Personal posts only" in printed
+
+
+def test_partner_stands_on_his_floor_line():
+    """Michael: 'not standing on the ground, just kind of floating'. A partner's feet are on his floor."""
+    mask = np.zeros((640, 360), np.float32)
+    mask[200:600, 60:121] = 1
+    _, p = sm.plan(mask, [wide()], (360, 640), mode="beside", height=0.9, partner=True, feet=(592.0, True))
+    assert p.ground >= 598                       # his soles, not the ankle landmarks
+    assert p.base >= 590
+
+
+def test_partner_in_a_close_shot_is_cut_by_the_frame_not_floating():
+    mask = np.zeros((640, 360), np.float32)
+    mask[100:640, 60:141] = 1
+    _, p = sm.plan(mask, [wide(120, 30)], (360, 640), mode="beside", height=0.9, partner=True, feet=(820.0, False))
+    assert p.base >= 638                         # its feet are below the picture, like his

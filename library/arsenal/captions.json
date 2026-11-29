@@ -560,7 +560,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each line sits on a dark rounded box. Readable over busy footage."
+  "about": "Each line sits on a dark rounded box. Readable over busy footage.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cap-minimal",
@@ -632,7 +635,10 @@
   "energy": 1,
   "creators": [],
   "sfx": [],
-  "about": "Small sentence-case captions, no outline. Lets the footage carry it."
+  "about": "Small sentence-case captions, no outline. Lets the footage carry it.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cap-pill",
@@ -988,5 +994,248 @@
   ],
   "sfx": [],
   "about": "CBum's look: 1 to 3 words, white bold capitals, small, just below the middle, no box."
+ },
+ {
+  "id": "cap-cta-underline",
+  "kind": "caption",
+  "name": "Ask with an underline",
+  "template": "caption_style",
+  "params": {
+   "text": "Follow for the rest of meet prep",
+   "style": "underline_active",
+   "family": "clean",
+   "accent": "#7fb3ff",
+   "size": 84
+  },
+  "beats": [
+   "cta",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "His follow ask in clean Inter captions with a soft blue underline under the active word. Low-key, for videos that aren't loud.",
+  "looks": [
+   "clean-teaching"
+  ]
+ },
+ {
+  "id": "cap-lift-tall",
+  "kind": "caption",
+  "name": "Words under the bar, one at a time",
+  "template": "caption_style",
+  "params": {
+   "text": "Last rep here we go",
+   "style": "single",
+   "family": "tall",
+   "size": 150,
+   "accent": "#ff7a59",
+   "accent_words": [
+    "last"
+   ]
+  },
+  "beats": [
+   "lift",
+   "talk"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "What he says right before or between reps, one big Bebas word at a time with a coral key word. Real speech only.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
+ },
+ {
+  "id": "cap-value-boxed",
+  "kind": "caption",
+  "name": "Teaching line on a dark band",
+  "template": "caption_style",
+  "params": {
+   "text": "Brace first then breathe into your belt",
+   "style": "boxed_line",
+   "family": "clean",
+   "accent": "#9bd17a",
+   "accent_words": [
+    "brace",
+    "belt"
+   ],
+   "size": 80
+  },
+  "beats": [
+   "value",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "His teaching line on a dark band, key words in sage. Calm and readable for how-to reels."
+ },
+ {
+  "id": "cap-cine-subtitle",
+  "kind": "caption",
+  "name": "Film subtitles",
+  "template": "caption_style",
+  "params": {
+   "text": "I trained six years for this one lift",
+   "style": "minimal",
+   "family": "serif",
+   "color": "#f2e8d5",
+   "size": 104,
+   "uppercase": false
+  },
+  "beats": [
+   "talk",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "Quiet sentence-case serif captions, like subtitles in a film. For cinematic stories; no keyword colours."
+ },
+ {
+  "id": "cap-neon-value",
+  "kind": "caption",
+  "name": "Two-colour neon keywords",
+  "template": "caption_style",
+  "params": {
+   "text": "Drive the floor then squeeze the bar",
+   "style": "sweep",
+   "family": "condensed",
+   "accent": "#36c5d8",
+   "accent2": "#ff4fd8",
+   "size": 96
+  },
+  "beats": [
+   "value",
+   "talk"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "Captions where keywords alternate cyan and magenta, for teaching in a night-gym video."
+ },
+ {
+  "id": "cap-neon-cta",
+  "kind": "caption",
+  "name": "Bouncing ask in magenta",
+  "template": "caption_style",
+  "params": {
+   "text": "Comment NIGHT for my program",
+   "style": "bounce_active",
+   "family": "condensed",
+   "accent": "#ff4fd8",
+   "accent_words": [
+    "night"
+   ],
+   "size": 96
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The comment ask with the active word jumping and the keyword in magenta. Only when he really sends something."
+ },
+ {
+  "id": "cap-field-talk",
+  "kind": "caption",
+  "name": "Field captions on a dark band",
+  "template": "caption_style",
+  "params": {
+   "text": "Twelve miles with forty pounds before work",
+   "style": "boxed_line",
+   "family": "condensed",
+   "accent": "#c9b37e",
+   "accent_words": [
+    "twelve",
+    "forty"
+   ],
+   "size": 88
+  },
+  "beats": [
+   "talk",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "His words in Anton on a dark band, numbers in sand gold. For ruck, AFT and training-log videos."
+ },
+ {
+  "id": "cap-hand-talk",
+  "kind": "caption",
+  "name": "Handwritten captions",
+  "template": "caption_style",
+  "params": {
+   "text": "I did not expect that to go up",
+   "style": "single",
+   "family": "hand",
+   "size": 120,
+   "accent": "#ffd400",
+   "accent_words": [
+    "not"
+   ],
+   "uppercase": false
+  },
+  "beats": [
+   "talk",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "One word at a time in Caveat: casual, personal, like a vlog diary. Not for loud hype edits."
+ },
+ {
+  "id": "cap-narrow-hype",
+  "kind": "caption",
+  "name": "Narrow hype captions",
+  "template": "caption_style",
+  "params": {
+   "text": "Two plates a side for the first time",
+   "style": "box_active",
+   "family": "narrow",
+   "size": 110,
+   "accent": "#36c5d8",
+   "accent_words": [
+    "two",
+    "first"
+   ]
+  },
+  "beats": [
+   "talk",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Barlow Condensed with the spoken word boxed in cyan. Fits more words per line on a vertical frame."
  }
 ]

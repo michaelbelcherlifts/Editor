@@ -58,6 +58,11 @@ the handle and follower count before following; unverified ones say so):
 - **Cool guy:** Luc Bongiovanni, one or two each of FPV drones, lock picking and
   shooting creators found by search.
 - **Food:** one or two meal-prep or high-calorie eating creators.
+- **Editing tutorials** (Michael, 29 Nov): creators who teach CapCut and
+  Instagram Edits tricks, text and font effects, and phone-UI effects (the
+  iPhone Control Center swipe-down with the now-playing album art, volume and
+  brightness sliders driving the video). Their techniques go to the effects
+  library thread.
 
 Searches to watch from (watch the top reels, like the good ones): powerlifting,
 powerlifting meme, deadlift PR, bench press, gym humor, hybrid athlete, army
@@ -115,6 +120,10 @@ Feed in niche: 14 of 20 reels. Warm-up: day 1. Actions: 8 follows, 11 likes.
 ## Audio
 - Sound name, reel count, trending arrow yes or no, which idea fits.
 
+## Editing techniques
+- Technique (creator, link): what it looks like, which app, the steps if shown,
+  and which arsenal entry it would become.
+
 ## Ideas (also in the ideas JSON)
 1. Title: hook, format, story arc, reference link.
 
@@ -128,4 +137,5 @@ Each report has at least five ideas. The ideas JSON is a list ready for
 (evidence with the date and numbers, and whether it is time-limited),
 `hook_type`, `topic`, `pace` (fast or steady) and `goal` (reach or follows).
 Only time-limited ideas go to the calendar thread straight away; the growth
-research rounds pick up the rest.
+research rounds pick up the rest. Editing techniques go to the effects library
+thread ("Grow the animation and effect library") after each session.

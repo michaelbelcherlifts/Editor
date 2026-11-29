@@ -27,10 +27,16 @@ FAMILIES = {
     "condensed": ("'Anton','Bebas Neue',Impact,sans-serif", 400, "anton"),
     "tall": ("'Bebas Neue','Anton',Impact,sans-serif", 400, "bebas"),
     "clean": ("'Inter',Arial,sans-serif", 800, "inter"),
-    "mono": ("'JetBrains Mono','Courier New',monospace", 800, None),
+    "mono": ("'Space Mono','JetBrains Mono','Courier New',monospace", 700, "spacemono"),
     "pixel": ("'Pixelify Sans','Press Start 2P',monospace", 700, "pixel"),
     "press": ("'Press Start 2P','Pixelify Sans',monospace", 400, "pressstart"),
-    "serif": ("Georgia,'Times New Roman',serif", 700, None),
+    "serif": ("'DM Serif Display',Georgia,'Times New Roman',serif", 400, "dmserif"),
+    "hand": ("'Caveat','Kalam',cursive", 700, "caveat"),
+    "marker": ("'Kalam','Caveat',cursive", 700, "kalam"),
+    "black": ("'Archivo Black','Montserrat',Arial,sans-serif", 400, "archivo"),
+    "narrow": ("'Barlow Condensed','Oswald',sans-serif", 800, "barlow"),
+    "oswald": ("'Oswald','Anton',sans-serif", 700, "oswald"),
+    "round": ("'Poppins','Inter',Arial,sans-serif", 600, "poppins"),
 }
 
 # Entry animations. Each: (unit: "letter" | "word" | "line", keyframes body, length s, easing)

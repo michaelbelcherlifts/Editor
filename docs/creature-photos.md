@@ -83,3 +83,83 @@ and photos where he fills the frame (arms out wide in a tight crop) still leave 
 - Compositing: horizon and scale (creativelive.com, Jesus Ramirez, matching perspective); contact shadows and
   ground contact (dreamina.capcut.com, product scene scale and contact shadows).
 - Colour: petapixel.com (complementary colours in photography); phlearn.com (guide to complementary colours).
+
+## Camera, behaviour and keeping him clean (round 4)
+
+Michael's notes (28 Nov 2026) on round 3: only the Lapras was close. "Consider the location of the camera"
+and "what type of [creature] they are, because it doesn't make sense for Pikachu to be flying and Articuno to
+be on the ground"; and the blue glow "bleeding into" him took away from him. So:
+
+16. **Behaviour from body shape and kind.** The open data gives each creature a body shape (wings, bug-wings,
+    squiggle, fish, quadruped, upright, humanoid, ball, heads, tentacles...). `summon.behaviour` reads it:
+    - **flies**: wings or bug-wings, or a flying serpent (Rayquaza, Gyarados). Never stands: in the air
+      beside him (`air`), big ones in the sky; small birds perch on a shoulder or raised arm.
+    - **floats**: a ghost or psychic ball, heads or tentacles (Gastly), plus known hoverers (Mew, Darkrai):
+      just off the floor (`float`).
+    - **walks**: everything else stands on the floor, never flies; fish shapes (Lapras) rest on it. Small
+      walkers sit at his feet like a pet (or on his shoulder when the floor is out of the picture, up to
+      0.6 m); a winged walker (Charizard) may take off only when there is no floor room.
+17. **Resting poses for small ones.** On the floor or a shoulder a small creature uses the game's idle
+    sprite, which stands square on its feet; the official artwork often leaps or waves and read as flying.
+18. **Camera height and perspective.** The horizon is at the camera's height (about waist height, 1 m, for
+    full-body shots; `--camera` to change it), and every figure standing on the same floor is cut by the
+    horizon at that real height. So a creature of real height R with its feet at y is (y − horizon) × R ÷
+    camera tall: further back means its feet higher in the frame and smaller, by the same rule as him.
+    A pet at his feet must be seen whole, on a floor that is in the picture.
+19. **He stays clean.** None of the creature's glow, haze or sparks lands on him or just round his outline,
+    no coloured light on his skin (`--rim` adds a thin edge only when asked), and his edge is firm so the lit
+    room doesn't show through a soft halo.
+
+What this can't know yet: how deep the room is. In his gym shots the wall is close behind him, so a big
+creature placed far back by perspective can look like it is inside the wall; `--place beside` or a photo with
+open floor fixes that.
+
+More sources: Detective Pikachu's VFX (creatures blocked with stand-ins at their real height, kept as
+ordinary members of the scene; beforesandafters.com, awn.com); horizon at camera height, about waist height
+for full-body shots (uniquephoto.com Q&A; creativelive.com, Jesus Ramirez, examples of perspective in
+compositing); Chace Mao's real-life Pokemon photos (Lapras by a pool, Machamp beside a man lifting, Pikachu
+on a shoulder; boredpanda.com).
+
+## A creature that complements his pose (round 5, `summon-pose`)
+
+Michael (28 Nov 2026) on round 4: "the biggest thing is that it needs to complement the pose that I'm doing",
+with the background and the whole photo edited too (the neon look and depth masking from the grade work).
+
+20. **Read his pose.** MediaPipe's body landmarks sort the still into double biceps, one-arm flex, side pose,
+    arm out (and where it points), relaxed, or back pose (the landmarks can't tell front from back, so a head
+    showing more hair than face counts as his back). `--his-pose` corrects a wrong reading.
+21. **Answer it with a real pose.** `posematch.PARTNERS` lists, per pose, creatures whose official art
+    already strikes an answering pose (checked by eye): Machamp, Buzzwole, Primeape and Conkeldurr flexing
+    next to his double biceps (mirrored, like a couple's matching pose); backs (Machamp's back sprite) next
+    to his back pose; Hitmonchan, Lucario and Gallade side stances echoing his side pose; an action pose on
+    the side he points to, facing where he points; Gengar's grin next to his tongue out. The 'dream' poses
+    (a second drawn set, to number 649) add more choices.
+22. **Outline match.** Each candidate pose (and its mirror image) is laid over his silhouette, his mirrored
+    for a mirror pose; the one whose head and arms echo his scores highest.
+23. **Posing partner size.** A partner that is his size or bigger is shown near his height (0.75 to 1.1
+    of him), heads a little apart. A small one keeps its real size at his feet.
+24. **One finished picture.** The composite goes through his signature look (`neon` by default, `--look`)
+    with the depth matte covering him and the creature together, so both lead and the room calms.
+
+Not solved yet: a photo where he fills the frame (back pose with arms wide) leaves no room for a partner his
+size; the partner then stands further back and smaller, or there is no take.
+
+## Synergy and positional awareness (round 6)
+
+Michael on round 5: the punching Machamp was right ("a C rating"); for the tongue-out photo "I would edit a
+lickitung … that's some synergy there. Instead of just the Gengar who's just kind of hanging out"; and "the
+Lucarios are … not standing on the ground. They're just kind of floating."
+
+25. **Match what he is doing, not only how he stands.** `summon-pose --theme` picks creatures known for the
+    same thing: `tongue` (Lickitung, Lickilicky), `flex`, `punch` (Machamp, Hitmonchan, Pangoro), `kick`
+    (Hitmonlee), `lift` (Gurdurr, Conkeldurr), `eat`, `sleep`, `hype`, `run` (`posematch.THEMES`). A
+    creature that does the same thing he does reads as a joke between them; one that only stands there reads
+    as a sticker. The theme is chosen by hand: a tongue or a punch can't be read reliably from a still.
+26. **Same floor as him.** His feet are read from the body landmarks (`posematch.floor_line`: the lowest heel
+    or toe, and whether it is inside the picture). When they are in the picture the creature's feet go on
+    his floor line, at his soles (the bottom of his silhouette, as the ankle landmarks sit higher), no more
+    than a step behind him. When his feet are below the frame, the landmarker still estimates them there, so
+    the creature's feet are below the frame too and the frame cuts it, never a creature whose feet stop in
+    mid-air above the frame bottom.
+27. **Its real height, even when that is short.** In a close shot a partner smaller than him reaches his chest,
+    not his eyes: it is not raised to look tall.

@@ -83,8 +83,9 @@ def _smooth(x, n: int):
     return np.convolve(padded, np.ones(n) / n, mode="valid")[: len(x)]
 
 
-def moves(speed, per_second: float = PER_SECOND) -> list[Move]:
-    """The big moves in a line of up-and-down speed (share of the frame per second, + is down)."""
+def moves(speed, per_second: float = PER_SECOND, floor: float | None = None) -> list[Move]:
+    """The big moves in a line of up-and-down speed (share of the frame per second, + is down). Moves under
+    0.4 of the third biggest are dropped, or under `floor` when it is given."""
     import numpy as np
 
     v = _smooth(speed, max(1, round(per_second * 0.2)))
@@ -118,6 +119,8 @@ def moves(speed, per_second: float = PER_SECOND) -> list[Move]:
         out.append(Move(first, max(last, first), total))
     if not out:
         return []
+    if floor is not None:
+        return [m for m in out if abs(m.travel) >= floor]
     sizes = sorted((abs(m.travel) for m in out), reverse=True)
     typical = sizes[min(2, len(sizes) - 1)]      # the third biggest: one stray lunge cannot set the bar
     return [m for m in out if abs(m.travel) >= 0.4 * typical]

@@ -103,3 +103,72 @@ def shake(src: str, out: str, at: float, duration: float = 0.3, amount: float = 
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def brightness(src: str, out: str, levels: list, at: float = 0.0, base: float | None = None,
+               strength: float = 0.5) -> str:
+    """Brighten and darken the clip itself along phone brightness levels ([[t, 0-1], ...] counted from `at`
+    in the clip), so the picture follows a `brightness_slider` placed with the same levels. `base` is the
+    level where the picture stays as filmed (default the first level); above it the mid-tones lift (a
+    level of 1 over a base of 0.5 at strength 0.5 is gamma 1.4), below it they sink the same way."""
+    from .music import slider_levels
+
+    pts = slider_levels(1.0, levels) if levels else []
+    if len(pts) < 2 or not 0 < strength <= 1.5:
+        raise EditError("brightness needs two or more levels and a strength above 0 up to 1.5")
+    b0 = pts[0][1] if base is None else float(base)
+    expr = f"{pts[-1][1]}"
+    for (t1, v1), (t2, v2) in reversed(list(zip(pts, pts[1:]))):
+        expr = f"if(lt(t,{at + t2}),{v1}+({v2}-{v1})*(t-{at + t1})/{max(t2 - t1, 1e-3)},{expr})"
+    expr = f"if(lt(t,{at + pts[0][0]}),{pts[0][1]},{expr})"
+    d = f"(({expr})-{b0})"
+    vf = f"eq=eval=frame:gamma='pow(2,{d}*{2 * strength})':brightness='{d}*{0.12 * strength}'"
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def fisheye(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.5,
+            ease: float = 0.15) -> str:
+    """A fisheye bulge on the picture from `start` to `end` seconds (Instagram Edits and CapCut's fisheye):
+    the middle swells toward the lens like a skate or action cam, easing in and out over `ease` seconds.
+    strength 0.1 (a hint) to 1 (a full GoPro bulge); the frame is zoomed so the edges stay filled."""
+    if not 0.05 <= strength <= 1.0 or ease < 0:
+        raise EditError("fisheye strength is 0.05 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("fisheye needs end after start")
+    k = f"min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1))"
+    vf = (f"format=yuv444p,split[a][b];[b]lenscorrection=k1={-0.45 * strength:.3f}:k2={-0.12 * strength:.3f},"
+          f"scale={int(w * (1 + 0.35 * strength)) // 2 * 2}:{int(h * (1 + 0.35 * strength)) // 2 * 2},crop={w}:{h}[f];"
+          f"[a][f]blend=all_expr='A*(1-{k})+B*{k}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def bounce(src: str, out: str, at: float, amount: float = 0.08, duration: float = 0.5) -> str:
+    """The picture punches in on a hit at `at` and springs back with a small bounce (Edits' bounce effect):
+    up to `amount` larger, settling over `duration` seconds. Pair it with a hit or a bass drop."""
+    if not 0.01 <= amount <= 0.3 or duration <= 0:
+        raise EditError("bounce needs an amount 0.01 to 0.3 and a duration above 0")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    u = f"((t-{at})/{duration})"
+    z = f"(1+{amount}*between(t,{at},{at + duration})*exp(-4*{u})*abs(cos(3*PI*{u})))"
+    vf = (f"scale=w='2*trunc({w}*{z}/2)':h='2*trunc({h}*{z}/2)':eval=frame,"
+          f"crop={w}:{h}:'(in_w-{w})/2':'(in_h-{h})/2'")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
