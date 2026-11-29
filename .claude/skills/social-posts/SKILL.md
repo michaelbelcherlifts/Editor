@@ -59,29 +59,33 @@ so a lift is not caught mid-blur. Sizes: portrait 1080x1350, square
 
 ## A creature or character behind him (`summon`)
 
-Michael wants carousel photos with a big character standing behind him, like the viral edits of a
-glowing creature on a street, but in the house pixel look. Real creatures only, never made up: give them
-by name and they are downloaded. Any other character (anime, heroes) comes from an image file or web
-address he picks; a flat background is keyed out.
+Michael wants carousel photos with a big character with him, like the viral edits of a glowing creature on a
+street, but in the house pixel look. Real creatures only, never made up: give them by name and they are
+downloaded. Any other character (anime, heroes) comes from an image file or web address he picks; a flat
+background is keyed out. Read `docs/creature-photos.md` (where they go and why) first.
 
 ```
-uv run stylebrain summon PHOTO.jpg dex:rayquaza --out OUT.jpg
-uv run stylebrain summon PHOTO.jpg dex:charizard:gba dex:gengar hero.png --out DIR   # several: one each + overview.jpg
+uv run stylebrain summon PHOTO.jpg dex:gengar --options 3 --out DIR     # three takes to pick from + overview.jpg
+uv run stylebrain summon PHOTO.jpg dex:pikachu --out OUT.jpg            # 0.4 m: sits on his shoulder
+uv run stylebrain summon PHOTO.jpg dex:lucario --pose back --out OUT.jpg   # beside him, seen from behind
 ```
 
-- `dex:NAME[:art|gba|home|shiny]`: `art` (default) is the official artwork turned into pixel art;
-  `gba` is the real handheld-era sprite (numbers 1 to 386, the chunkiest and most authentic look).
-  Names come from the open PokeAPI index; a typo lists close names. Downloads cache in `library/creatures/`.
-- Pixel look: `--detail 84` big pixels tall (fewer is chunkier), `--colours 18`, `--raw` keeps the art as is.
-- Placement: on his ground line, `--height 1.6` times his height, on the side with more room (`--side`),
-  `--lift 0.2` for fliers, `--offset` to slide it, `--flip` to mirror. A close shot makes it tower over his
-  shoulder, mostly hidden: full-body photos with room beside him work best.
-- Light: aura, colour spill on the room and ground, contact shadow, rim light on his near edge, pixel
-  sparks. `--glow #rrggbb` overrides the colour, `--glow-amount 0..2`, `--sparks N`.
+- Where it goes comes from its real size and kind (`--place auto`): shoulder, ground (at his feet), beside,
+  behind, sky. It never shows on both sides of him (that read as "cutting through my body") and its head is
+  never hidden or cut by the frame.
+- Poses (`--pose`): art, home (3D render), front, back, gba, dp, bw, showdown, showdown-back, shiny. With no
+  pose it tries art and home and keeps the better fit. Names come from the open PokeAPI index; a typo lists
+  close names. Downloads cache in `library/creatures/`.
+- Pixel look: every creature on the same pixel grid (`--pixel`, default photo width / 120), `--colours 18`,
+  `--raw` keeps the art as is.
+- Pin anything: `--side`, `--height` (times his), `--my-height`, `--lift`, `--offset`, `--flip`.
+- Light: aura, colour spill on the room and ground, contact shadow, rim light on his near edge, pixel sparks,
+  all scaled to the creature's size. `--glow #rrggbb`, `--glow-amount 0..2`, `--sparks N`.
 - Background: `--background keep|pixel|route|night-city|cave|sunset|IMAGE` (`--block` sets the pixel size).
-- He is cut out with MediaPipe (`uv sync --extra people`) or `--mask`. Whatever the matte calls him
-  (bar and plates in his hands usually) stays in front.
+- He is cut out with MediaPipe (`uv sync --extra people`) or `--mask`. Other people in the photo stay in
+  front too.
+- Pick photos with room beside him. Look at every take before showing him: a pose that fills the frame
+  leaves no good spot.
 - No text is put on screen, so the franchise name never appears. Characters are other people's art:
   fine for his personal posts, never for paid or brand posts (ask him first).
 - Then crop to a post size with `social photo OUT.jpg --size portrait`.
-

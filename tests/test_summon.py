@@ -54,7 +54,7 @@ def test_fetch_character_uses_cache_and_refuses_gba_past_386(tmp_path):
     assert sm.fetch_character("dex:rayquaza", cache=tmp_path) == tmp_path / "rayquaza-art.png"
     with pytest.raises(EditError, match="1 to 386"):
         sm.fetch_character("dex:lucario:gba", cache=tmp_path)
-    with pytest.raises(EditError, match="dex style"):
+    with pytest.raises(EditError, match="dex pose"):
         sm.fetch_character("dex:lucario:nope", cache=tmp_path)
     with pytest.raises(EditError, match="no character image"):
         sm.fetch_character(str(tmp_path / "missing.png"), cache=tmp_path)
@@ -87,22 +87,59 @@ def test_small_sprite_keeps_its_own_pixels(tmp_path):
     assert sprite.shape[:2] == (40, 20)
 
 
-def test_place_stands_it_on_his_ground_on_the_open_side():
+def wide(h=120, w=60):
+    spr = np.zeros((h, w, 4), np.uint8)
+    spr[..., 3] = 255
+    return spr
+
+
+def test_beside_stands_on_his_ground_without_touching_him():
     mask = np.zeros((640, 360), np.float32)
     mask[260:601, 90:151] = 1
-    p = sm.place(mask, (100, 60), (360, 640), height=1.5)
+    i, p = sm.plan(mask, [wide()], (360, 640), mode="beside", height=1.0)
     assert p.side == "right"                     # more room right of him
-    assert p.ground == 600 and p.y + p.h == 600
-    assert p.x + p.w > 151 and p.x < 151         # beside him, overlapping a little
-    left = sm.place(mask, (100, 60), (360, 640), side="left", lift=0.2)
-    assert left.side == "left" and left.y + left.h < 600
+    assert p.ground == 600 and p.base == 600 and p.y + p.h == 600
+    assert p.x >= 150                            # no overlap with him
+    left = sm.plan(mask, [wide()], (360, 640), mode="beside", side="left", height=0.6)[1]
+    assert left.side == "left" and left.x + left.w <= 92
 
 
-def test_close_shot_towers_over_him():
+def test_behind_never_goes_through_him():
+    """A creature wider than him must not show on both his sides (Michael: 'cut through my body')."""
     mask = np.zeros((640, 360), np.float32)
-    mask[60:640, 60:300] = 1
-    p = sm.place(mask, (100, 60), (360, 640))
-    assert p.h > 640 and p.y < 40
+    mask[200:601, 60:121] = 1
+    _, p = sm.plan(mask, [wide(100, 80)], (360, 640), mode="behind")
+    left_of_him = p.x < 60
+    right_of_him = p.x + p.w > 121
+    assert not (left_of_him and right_of_him)
+
+
+def test_pick_mode_from_real_size():
+    assert sm.pick_mode(0.4, ["electric"]) == "shoulder"
+    assert sm.pick_mode(0.8, ["fighting"]) == "ground"
+    assert sm.pick_mode(1.2, ["fighting"]) == "beside"
+    assert sm.pick_mode(2.0, ["psychic"]) == "behind"
+    assert sm.pick_mode(7.0, ["dragon", "flying"]) == "sky"
+    assert sm.pick_mode(None, []) == "behind"
+
+
+def test_shoulder_sits_on_his_shoulder_not_his_face():
+    mask = np.zeros((640, 360), np.float32)
+    cv2.circle(mask, (180, 130), 30, 1, -1)        # head
+    mask[165:600, 120:241] = 1                     # body, shoulders at 165
+    sy, (l, r) = sm.shoulder_line(mask, sm.person_box(mask))
+    assert 160 <= sy <= 175 and l == 120 and r == 240
+    _, p = sm.plan(mask, [wide(40, 40)], (360, 640), mode="shoulder", height=0.25)
+    assert p.base > 160 and p.y + p.h < 260        # on the shoulder line
+    assert p.x + p.w <= 165 or p.x >= 195          # beside the head, not over the face (one grid cell of slack)
+
+
+def test_several_takes_differ():
+    mask = np.zeros((640, 360), np.float32)
+    mask[260:601, 150:211] = 1
+    takes = sm.plan(mask, [wide(), wide(100, 80)], (360, 640), mode="beside", options=3)
+    keys = {(i, p.side, p.flip) for i, p in takes}
+    assert len(takes) == 3 and len(keys) == 3
 
 
 def test_place_needs_a_person():
@@ -121,14 +158,14 @@ def test_summon_puts_it_behind_him_with_glow(tmp_path):
     photo, mask_path, mask = photo_and_mask(tmp_path)
     char = creature_png(tmp_path / "c.png")
     out = tmp_path / "out.jpg"
-    r = sm.summon(str(photo), str(char), str(out), mask_path=str(mask_path), detail=40)
+    r = sm.summon(str(photo), str(char), str(out), mask_path=str(mask_path), detail=40, mode="beside")
     res = cv2.cvtColor(cv2.imread(str(out)), cv2.COLOR_BGR2RGB).astype(int)
     src = cv2.cvtColor(cv2.imread(str(photo)), cv2.COLOR_BGR2RGB).astype(int)
     assert r["side"] == "right" and r["ground"] == 600
     x, y, w, h = r["box"]
     # he stays in front: with the light off, inside him is the photo untouched
     sm.summon(str(photo), str(char), str(tmp_path / "flat.jpg"), mask_path=str(mask_path), detail=40,
-              glow_amount=0, sparks=0)
+              glow_amount=0, sparks=0, mode="beside")
     flat = cv2.cvtColor(cv2.imread(str(tmp_path / "flat.jpg")), cv2.COLOR_BGR2RGB).astype(int)
     assert np.abs(flat[400, 120] - src[400, 120]).sum() < 15
     # with it on, his side facing the creature catches its light
