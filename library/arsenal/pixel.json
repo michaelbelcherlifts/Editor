@@ -6501,5 +6501,32 @@
     "sfx": [],
     "style": "pixel",
     "about": "A pixel name plate on a dotted line pinned above his head, like the name over a character walking around the map. Introduce him or whoever he's training with. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
+  },
+  {
+    "id": "px-series-day",
+    "kind": "graphic",
+    "name": "Pixel day-counter series header",
+    "template": "series_header",
+    "params": {
+      "day": 53,
+      "text": "DAY {n} OF BENCHING UNTIL 405",
+      "style": "pixel",
+      "accent": "#f8c838",
+      "duration": 3.0
+    },
+    "beats": [
+      "hook",
+      "setup"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.4
+      }
+    ],
+    "style": "pixel",
+    "about": "The day-counter series line in the house text box, the day rolling up from yesterday's. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
   }
 ]

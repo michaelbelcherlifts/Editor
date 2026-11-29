@@ -157,6 +157,8 @@ Round 57 (documentary maps): `map_route` draws a route across a map stop by stop
 
 Round 58 (from the tutorials Michael sent to the burner, trend-reports/dm-study): `stylebrain transition --kind maskflash` flashes the room white into the cut while he stays (MediaPipe matte; a plain flash with no person); `stylebrain dream CLIP --out O --start S --end E [--strength 0.6 --warm 0.3]` gives a stretch of a clip the soft dream glow. Entries `cut-maskflash`, `cut-dream` (both change his edit: offer them).
 
+Round 59: `series_header` is the day-counter series line at the top of a post (`--set day=N --set text="day {n} of ... until ..."`; the number rolls up from yesterday's; styles `meme` (white band), `native` (app text), `pixel`). Entries `gx-series-meme`, `gx-series-native`, `px-series-day`. Take the day from the series in the content calendar.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
