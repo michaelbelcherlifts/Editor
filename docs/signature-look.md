@@ -59,6 +59,30 @@ Timeline colour space DaVinci Wide Gamut / Intermediate, output Rec.709 Gamma 2.
 
 Builds put each clip's LUT on node 1, which covers 1 to 4, 6 and 8 for Rec.709 clips.
 
+### `neon`: a night-city look in the same stages (29 Nov 2026)
+
+Michael: "Can you research how to make it Cyberpunk 2077-esque?" Research (grading guides for the
+neon cyberpunk look; the game's own art notes give no grading numbers): shadows cyan-blue, mid tones
+cool and quiet, highlights magenta-pink, amber only as an accent, skin pulled back to natural on its
+own node, glow on lights with a low threshold and wide radius, light chromatic aberration and grain
+last. Never the game's name or logo on screen.
+
+`neon` uses the `film` stages with these changes:
+
+- Exposure -0.3 stops, contrast 1.3.
+- Stage 6 tint: blacks and dark greys cyan-blue, bright neutrals magenta-pink. Skin (hue 5 to 55
+  degrees) and anything already coloured are left out, so no colour is piled onto colour.
+- Stage 7 adds bloom: every channel above 65% spreads wide, slightly pink.
+- Stage 8: the room falls a full stop and takes cyan light on the left of him and magenta on the
+  right (two gelled lamps), starting just outside the flat light he stands in. Only lamps keep
+  their own white.
+- Stage 9: red and blue pulled 1.5 thousandths of the width apart, then grain.
+
+Glitch accents are edit effects, not grade: ask the effects library for them.
+`signature-trace --look neon` will show the relight stage over the source: that colour is the look.
+What the tests hold instead: skin hue within 5 degrees and no stronger, his face unchanged by the
+finish, no gym colour stronger than its source in the LUT.
+
 ### Not done yet
 
 - iPhone HLG clips in `export` and `build` are still skipped until converted; the HLG LUT exists for
