@@ -79,7 +79,7 @@ for x in (0.2, 5.2, 19.6, 24.6):
     lot.append(O("palm", x, 6.3))
 for x in (2.2, 3.4, 21.6, 22.8):
     lot.append(O("bush", x, 6.1))
-lot += [O("carts", 6.6, 6.2), O("bench", 16.4, 6.2), O("bin", 18.6, 6.2), O("bin", 9.2, 6.15), O("crate", 19.6, 6.2), O("crate", 20.4, 6.3, color="#b08850")]
+lot += [O("carts", 6.6, 6.2), O("bench", 16.4, 6.2), O("bin", 18.6, 6.2), O("bin", 9.2, 6.15), O("crate", 19.6, 6.2), O("crate", 20.2, 6.3, color="#b08850")]
 for i in range(13):                       # bollards along the kerb, with a gap at the stall
     x = 1.3 + i * 2
     if not 10.5 < x < 16.5:
@@ -93,6 +93,13 @@ for row, y in enumerate((14, 21)):        # two rows of bays: lines, cars, lamp 
                          face="up" if (i + row) % 3 else "down"))
     lot += [O("lamp", 8.9, y - 3.2), O("lamp", 19.3, y - 3.2)]
 lot.append(O("hedge", 2, 16.4, w=22))
+for y in range(7, 24, 2):                 # a border of trees down both sides and along the bottom, as those maps have
+    lot += [O("tree", -0.6, y + 0.4), O("tree", 24.6, y + 0.4)]
+for x in range(1, 25, 2):
+    lot.append(O("tree", x, 23.6))
+lot += [O("flowerbed", 1.2, 6.25, w=1), O("flowerbed", 4.0, 6.25, w=1), O("flowerbed", 21.0, 6.3, w=1), O("flowerbed", 23.6, 6.25, w=1),
+        O("vending", 10.3, 6.0), O("vending", 14.2, 6.0, color="#4888e8"), O("mailbox", 15.6, 6.2), O("post", 21.9, 8.3),
+        O("fence", 0, 9.3, w=2), O("fence", 24, 9.3, w=2), O("mat", 11.5, 6.4, w=2, color="#58a868")]
 for x in (3, 9, 15, 21):
     lot.append(O("tree", x, 16.2))
 # her stall: there on the first visit, gone on the second
@@ -138,7 +145,7 @@ for i, (x, y, f) in enumerate(((10.3, 9.0, "right"), (9.6, 8.5, "right"), (15.6,
            acts=[{"t": 0, "do": "stand", "face": f}, {"t": T["l2"] + 0.8 + 0.1 * i, "do": "hop", "face": f, "emote": "!"}, {"t": T["joy"] + 0.1 * i, "do": "cheer", "face": f}])
 
 # ================= his room =================
-room = [O("wall", 1, 2, w=10, h=3, color="#6a58a8", z=-40),
+room = [O("wall", 1, 2, w=10, h=3, color="#8878d0", stripes=True, z=-40),
         O("neon", 1, 0, w=10, color="#f858d8", dy=6, z=-30), O("neon", 1, 2, w=10, color="#58d8f8", dy=-8, z=-30),
         O("poster", 1.4, 2, text="10|M", color="#2a2238", ink="#f8d848", dy=-12, z=-20), O("poster", 9.6, 2, color="#f8f0d8", ink="#e83850", dy=-12, z=-20),
         O("plaque", 2.7, 2, color="#c8ccd8", dy=-22, z=-20), O("plaque", 8.5, 2, color="#f8d848", dy=-22, z=-20),
@@ -157,7 +164,7 @@ room = [O("wall", 1, 2, w=10, h=3, color="#6a58a8", z=-40),
         O("rug", 2, 14, w=8, h=3, color="#38b0b0"), O("couch", 4.2, 15.6, color="#e87820"), O("table", 4.5, 13.6, w=2, color="#6a4830"),
         O("cash", 4.8, 13.6, n=3, dy=-8, z=2), O("can", 5.9, 13.6, dy=-9, z=2), O("can", 5.5, 13.6, color="#f890b0", dy=-9, z=2),
         O("shelf", 1.2, 12.4, w=1, seed=6), O("plant", 10.1, 14.6), O("crate", 9.6, 12.2), O("crate", 10.1, 12.8, color="#b08850"), O("trophy", 9.75, 12.2, dy=-11, z=1),
-        O("cabinet", 10.1, 6.0), O("bin", 1.3, 7.2), O("cash", 7.2, 10.4, n=2), O("cash", 3.1, 11.5, n=3), O("crate", 1.3, 15.8), O("plant", 1.2, 16.0, dx=14)]
+        O("cabinet", 10.1, 6.0), O("bin", 1.3, 7.2), O("tv", 6.2, 12.4), O("console", 6.6, 13.0), O("bed", 9.7, 9.6, color="#f0a020"), O("mat", 5, 16.3, w=2), O("cash", 7.2, 10.4, n=2), O("cash", 3.1, 11.5, n=3), O("crate", 1.3, 15.8), O("plant", 1.2, 16.0, dx=14)]
 person("gamer", "room", 6.9, 14.9, "up", show=(T["room"], T["gone"]), hat="cap", hatColor="#58a868",
        acts=[{"t": T["room"], "do": "sit", "face": "up"}, {"t": T["l4"] + 1.1, "do": "cheer", "face": "up"}, {"t": T["guilt"], "do": "sit", "face": "up", "emote": "..."}])
 person("lifter", "room", 8.4, 10.6, "left", show=(T["room"], T["gone"]), build="big", shirt="#e83850", sleeves="none",
@@ -171,7 +178,7 @@ person("friend_room", "room", 2.6, 8.6, "right", show=(T["room"], T["gone"]), bu
        acts=[{"t": T["room"], "do": "jump", "face": "right"}, {"t": T["l4"] + 1.0, "do": "cheer", "face": "right"}, {"t": T["guilt"], "do": "stand", "face": "up", "emote": "..."}])
 
 # ================= the private investigator's office =================
-office = [O("wall", 1, 2, w=10, h=3, color="#d8c498", panel=True, z=-40),
+office = [O("wall", 1, 2, w=10, h=3, color="#f0dca8", panel=True, z=-40), O("mat", 5, 16.3, w=2, color="#4878c8"),
           O("board", 1.6, 2, dy=-8, z=-20), O("window", 5.4, 2, color="#f8d8a0", blinds=True, dy=-10, z=-20), O("poster", 7.6, 2, text="P|I", color="#f8f0d8", ink="#383848", dy=-12, z=-20),
           O("clock", 4.6, 2, dy=-26, z=-20), O("door", 9.3, 2, glass=True, dy=0, z=-20),
           O("rug", 3, 8, w=6, h=4, color="#b04858"),
@@ -184,10 +191,10 @@ office = [O("wall", 1, 2, w=10, h=3, color="#d8c498", panel=True, z=-40),
           O("coatstand", 8.6, 3.5), O("plant", 10.0, 3.6), O("plant", 1.3, 10.0),
           O("shelf", 9.0, 6.6, w=2, seed=9), O("crate", 9.2, 9.6), O("crate", 9.9, 10.0, color="#b08850"), O("crate", 9.4, 8.9, color="#d8b070"),
           O("bin", 8.4, 6.2), O("table", 1.4, 8.4, w=1), O("mug", 1.7, 8.4, dy=-9, z=2),
-          O("desk", 6.5, 12.2, w=3, color="#98a0b0"), O("monitor", 7.4, 12.2, color="#88c8f0", dy=-13, z=1), O("phone", 8.6, 12.2, dy=-14, z=2), O("chair", 7.5, 13.3, color="#4878c8", face="up", z=6),
+          O("desk", 6.5, 12.2, w=3, color="#98a0b0"), O("pc", 7.4, 12.2, dy=-12, z=1), O("phone", 8.6, 12.2, dy=-14, z=2), O("chair", 7.5, 13.3, color="#4878c8", face="up", z=6),
           O("chair", 1.4, 13.6, color="#505868"), O("chair", 2.4, 13.6, color="#505868"), O("chair", 3.4, 13.6, color="#505868"), O("table", 1.6, 15.2, w=2), O("folder", 2.0, 15.2, dy=-8, z=2),
           O("plant", 10.0, 15.8), O("plant", 4.6, 13.4), O("cabinet", 10.1, 12.6), O("cabinet", 10.1, 13.7, open=True), O("crate", 5.4, 16.2), O("crate", 6.2, 16.3, color="#b08850"),
-          O("door", 5.2, 17.0, dy=-4), O("poster", 1.3, 12.0, text="WA|NT", color="#f8f0d8", ink="#c83838", dy=-2), O("bin", 9.2, 14.2)]
+          O("poster", 1.3, 12.0, text="WA|NT", color="#f8f0d8", ink="#c83838", dy=-2), O("bin", 9.2, 14.2)]
 person("recept", "office", 7.5, 13.2, "up", show=(T["office"], T["end"] + 1), style="long", shirt="#f890b0",
        acts=[{"t": T["office"], "do": "sit", "face": "up"}, {"t": T["l9"] + 1.5, "do": "sit", "face": "left", "emote": "!"}, {"t": T["payoff"], "do": "sit", "face": "left", "emote": "?"}])
 person("waiting", "office", 2.4, 13.5, "down", show=(T["office"], T["end"] + 1), hat="visor",
@@ -209,14 +216,14 @@ person("clerk", "office", 2.3, 5.4, "left", show=(T["office"], T["end"] + 1), st
              {"t": T["payoff"], "do": "stand", "face": "right", "emote": "?"}])
 
 maps = {
-    "lot": {"w": 26, "h": 24, "base": "asphalt", "outdoor": True, "tint": "#fff4dc",
+    "lot": {"w": 26, "h": 24, "base": "asphalt", "outdoor": True, "tint": "#fffaf0",
             "fills": [{"tile": "pavement", "x": 0, "y": 6, "w": 26, "h": 3}, {"tile": "kerb", "x": 0, "y": 9, "w": 26, "h": 1},
                       {"tile": "grass", "x": 0, "y": 0, "w": 26, "h": 6}, {"tile": "grass", "x": 1, "y": 16, "w": 24, "h": 1},
                       {"tile": "flowers", "x": 1, "y": 16, "w": 1, "h": 1}, {"tile": "flowers", "x": 24, "y": 16, "w": 1, "h": 1, "color": "#f8d848"}],
             "objects": lot},
-    "room": {"w": 12, "h": 18, "base": "void", "tint": "#d8c8ff",
+    "room": {"w": 12, "h": 18, "base": "void", "tint": "#ece0ff",
              "fills": [{"tile": "darkwood", "x": 1, "y": 3, "w": 10, "h": 14}], "objects": room},
-    "office": {"w": 12, "h": 18, "base": "void", "tint": "#fff0d0",
+    "office": {"w": 12, "h": 18, "base": "void", "tint": "#fff8e8",
                "fills": [{"tile": "wood", "x": 1, "y": 3, "w": 10, "h": 14}, {"tile": "tile", "x": 1, "y": 13, "w": 10, "h": 4, "color": "#e8e0d0"}], "objects": office},
 }
 shots = [
