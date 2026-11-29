@@ -209,8 +209,14 @@ def story_sound(scene: dict, out: str | Path, rate: int = 32000) -> Path:
         j = min(n, i + len(sig))
         mix[i:j] += gain * sig[: j - i]
 
+    voiced = {int(k): v for k, v in (scene.get("voice_files") or {}).items()}
+    for idx, path in voiced.items():
+        ln = scene["lines"][idx]
+        add(ln["t"], _read_wav(path, rate, np), 1.0)
     blip_t = np.arange(int(0.035 * rate)) / rate
-    for ln in scene.get("lines", []):
+    for idx, ln in enumerate(scene.get("lines", [])):
+        if idx in voiced:          # a spoken line needs no typing blips
+            continue
         pitch = 520 if ln.get("who") else 400
         chars = len(ln["text"])
         for k in range(0, chars, 2):
@@ -240,6 +246,101 @@ def story_sound(scene: dict, out: str | Path, rate: int = 32000) -> Path:
         f.setframerate(rate)
         f.writeframes(pcm.tobytes())
     return out
+
+
+def _read_wav(path, rate: int, np):
+    """A wav as float mono at `rate` (linear resampling is fine for speech)."""
+    import wave
+    with wave.open(str(path)) as f:
+        sr, ch, sw = f.getframerate(), f.getnchannels(), f.getsampwidth()
+        raw = f.readframes(f.getnframes())
+    a = np.frombuffer(raw, {2: np.int16, 4: np.int32}[sw]).astype(np.float32) / (2 ** (8 * sw - 1))
+    if ch > 1:
+        a = a.reshape(-1, ch).mean(axis=1)
+    if sr != rate and len(a):
+        a = np.interp(np.arange(int(len(a) * rate / sr)) * sr / rate, np.arange(len(a)), a).astype(np.float32)
+    return a
+
+
+# Voices. Every line can be spoken: by a stock voice (Kokoro-82M, Apache-2.0) or, for Michael's own
+# lines, a clone of his voice from a short clean clip of him talking (Chatterbox, MIT). Both run on
+# his own computer; models download once from Hugging Face. A scene says who sounds like what:
+#   "voices": {"teacher": {"engine": "kokoro", "voice": "am_onyx", "speed": 0.92},
+#              "me": {"engine": "clone", "ref": "voice/michael-10s.wav"}}
+# and a line spoken by nobody on screen uses "narrator" (defaults to "me": the story is his).
+# `say` replaces the spoken words (the text box keeps `text`), `bleep: true` ends the line on a bleep.
+def line_voice(scene: dict, line: dict) -> dict | None:
+    voices = scene.get("voices") or {}
+    key = line.get("voice") or line.get("who") or scene.get("narrator", "me")
+    return voices.get(key)
+
+
+def speak_lines(scene: dict, folder: str | Path, engines: dict | None = None) -> dict:
+    """Write one wav per voiced line and return a copy of the scene that uses them: each line's
+    `dur` grows to fit its audio and its text types on in time with the speech. `engines` maps an
+    engine name to a function (text, voice_spec) -> (samples float32, sample_rate), for tests."""
+    import wave
+
+    import numpy as np
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    engines = engines or {"kokoro": _kokoro, "clone": _chatterbox}
+    out = json.loads(json.dumps(scene))
+    files = {}
+    for i, ln in enumerate(out.get("lines", [])):
+        spec = line_voice(out, ln)
+        if not spec:
+            continue
+        if spec.get("engine") not in engines:
+            raise EditError(f"line {i}: unknown voice engine {spec.get('engine')!r} (kokoro or clone)")
+        audio, sr = engines[spec["engine"]](ln.get("say") or ln["text"].replace("*", ""), spec)
+        audio = np.asarray(audio, dtype=np.float32)
+        if ln.get("bleep"):
+            bt = np.arange(int(0.32 * sr)) / sr
+            audio = np.concatenate([audio, 0.35 * np.sin(2 * np.pi * 1000 * bt).astype(np.float32)])
+        peak = float(np.abs(audio).max()) or 1.0
+        path = folder / f"line-{i:02d}.wav"
+        with wave.open(str(path), "wb") as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(sr)
+            f.writeframes((audio / peak * 0.9 * 32767).astype(np.int16).tobytes())
+        secs = len(audio) / sr
+        ln["dur"] = max(float(ln.get("dur", 2)), secs + 0.25)
+        ln["typeRate"] = max(8.0, len(ln["text"]) / max(secs * 0.9, 0.3))
+        files[str(i)] = str(path)
+    out["voice_files"] = files
+    return out
+
+
+def _kokoro(text: str, spec: dict):
+    try:
+        from kokoro import KPipeline
+    except ImportError:
+        raise EditError("stock voices need Kokoro: `uv pip install kokoro soundfile` (and espeak-ng)") from None
+    import numpy as np
+    voice = spec.get("voice", "am_michael")
+    pipe = _CACHE.setdefault(("kokoro", voice[0]), KPipeline(lang_code=voice[0]))
+    parts = [np.asarray(a) for _, _, a in pipe(text, voice=voice, speed=float(spec.get("speed", 1.0)))]
+    return np.concatenate(parts), 24000
+
+
+def _chatterbox(text: str, spec: dict):
+    try:
+        from chatterbox.tts import ChatterboxTTS
+    except ImportError:
+        raise EditError("his cloned voice needs Chatterbox: `uv pip install chatterbox-tts`") from None
+    import torch
+    if "chatterbox" not in _CACHE:
+        dev = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+        _CACHE["chatterbox"] = ChatterboxTTS.from_pretrained(device=dev)
+    model = _CACHE["chatterbox"]
+    wav = model.generate(text, audio_prompt_path=spec["ref"], exaggeration=float(spec.get("exaggeration", 0.5)),
+                         cfg_weight=float(spec.get("cfg", 0.5)))
+    return wav.squeeze().cpu().numpy(), model.sr
+
+
+_CACHE: dict = {}
 
 
 def render_story(scene: dict, out: str | Path, fps: float = 30.0) -> Path:

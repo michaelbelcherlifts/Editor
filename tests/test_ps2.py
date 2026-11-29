@@ -68,3 +68,25 @@ def test_render_draws_a_lit_low_poly_frame(tmp_path):
     assert img[:200].mean() < 5                       # the bars above stay black
     info = json.loads(media.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(out)]).stdout)
     assert {s["codec_type"] for s in info["streams"]} == {"video", "audio"}
+
+
+def test_speak_lines_fits_each_line_to_its_audio(tmp_path):
+    np = pytest.importorskip("numpy")
+    scene = tiny()
+    scene["lines"] = [{"t": 0, "dur": 0.5, "who": "a", "text": "You're a skinny b*tch.", "say": "You're a skinny", "bleep": True},
+                      {"t": 0.6, "dur": 1, "text": "I was 18."}]
+    scene["voices"] = {"a": {"engine": "kokoro", "voice": "am_onyx"}, "me": {"engine": "clone", "ref": "x.wav"}}
+    said = []
+
+    def fake(text, spec):
+        said.append((text, spec["engine"]))
+        return np.full(24000, 0.1, np.float32), 24000          # one second of "speech"
+
+    out = ps2.speak_lines(scene, tmp_path, {"kokoro": fake, "clone": fake})
+    assert said == [("You're a skinny", "kokoro"), ("I was 18.", "clone")]   # narrator is him by default
+    assert out["lines"][0]["dur"] > 1.3                       # one second plus the bleep plus a breath
+    assert set(out["voice_files"]) == {"0", "1"}
+    bed = ps2.story_sound({**out, "duration": 3.0}, tmp_path / "bed.wav")
+    assert bed.exists()
+    with pytest.raises(EditError):
+        ps2.speak_lines({**scene, "voices": {"a": {"engine": "robot"}}}, tmp_path, {"kokoro": fake})

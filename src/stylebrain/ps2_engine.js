@@ -48,19 +48,23 @@
   // ---------- shaders ----------
   const VS = `attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec2 uv;
   uniform mat4 mvp; uniform mat4 model; uniform vec3 L; uniform vec3 Lc; uniform vec3 amb; uniform vec3 eye;
-  uniform vec3 rimC;
+  uniform vec3 rimC; uniform vec2 snapRes; uniform float push;
   varying vec3 vc; varying vec2 vuv; varying float vd;
   void main(){ vec4 w = model*vec4(p,1.0); vec3 nn = normalize((model*vec4(n,0.0)).xyz);
     float d = max(dot(nn, normalize(L)), 0.0);
     float rim = pow(1.0-max(dot(nn, normalize(eye-w.xyz)),0.0), 3.0);
-    vc = c*(amb + Lc*d) + rimC*rim; vuv = uv; vd = length(eye-w.xyz); gl_Position = mvp*vec4(p,1.0); }`;
+    vc = c*(amb + Lc*d) + rimC*rim; vuv = uv; vd = length(eye-w.xyz);
+    vec4 cp = mvp*vec4(p + n*push, 1.0);
+    if (snapRes.x > 0.0) { vec2 q = cp.xy/cp.w; q = floor(q*snapRes + 0.5)/snapRes; cp.xy = q*cp.w; }
+    gl_Position = cp; }`;
   const FS = `precision mediump float; varying vec3 vc; varying vec2 vuv; varying float vd;
-  uniform sampler2D tex; uniform float useTex; uniform vec3 fogC; uniform vec2 fog; uniform float emit;
+  uniform sampler2D tex; uniform float useTex; uniform vec3 fogC; uniform vec2 fog; uniform float emit; uniform vec3 ink; uniform float inkOn; uniform vec3 lift;
   float bayer(vec2 q){ q = mod(floor(q),4.0); float i = q.x + q.y*4.0;
     return mod(i*5.0+floor(i/4.0)*2.0, 16.0)/16.0; }
   void main(){ vec4 t = useTex > 0.5 ? texture2D(tex, vuv) : vec4(1.0);
     if (t.a < 0.5) discard;
-    vec3 col = mix(vc, vec3(1.0), emit) * t.rgb;
+    vec3 col = mix(vc, vec3(1.0), emit) * t.rgb; col = lift + col*(1.0-lift);
+    if (inkOn > 0.5) col = ink;
     float f = clamp((vd-fog.x)/(fog.y-fog.x), 0.0, 1.0); col = mix(col, fogC, f);
     col += (bayer(gl_FragCoord.xy)-0.5)/32.0; col = floor(col*32.0)/32.0;
     gl_FragColor = vec4(col,1.0); }`;
@@ -78,7 +82,7 @@
     gl.linkProgram(p); return p;
   }
   const P = prog(VS, FS), PP = prog(PVS, PFS);
-  const U = {}; ['mvp', 'model', 'L', 'Lc', 'amb', 'eye', 'tex', 'useTex', 'fogC', 'fog', 'emit', 'rimC'].forEach(k => U[k] = gl.getUniformLocation(P, k));
+  const U = {}; ['mvp', 'model', 'L', 'Lc', 'amb', 'eye', 'tex', 'useTex', 'fogC', 'fog', 'emit', 'rimC', 'snapRes', 'push', 'ink', 'inkOn', 'lift'].forEach(k => U[k] = gl.getUniformLocation(P, k));
   const A = { p: gl.getAttribLocation(P, 'p'), n: gl.getAttribLocation(P, 'n'), c: gl.getAttribLocation(P, 'c'), uv: gl.getAttribLocation(P, 'uv') };
 
   // ---------- textures (drawn on small canvases, nearest filter) ----------
@@ -94,29 +98,39 @@
   function canvasOf(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
   function shade(h, k) { const c = hex(h); return 'rgb(' + c.map(v => Math.round(Math.min(1, v * k) * 255)).join(',') + ')'; }
 
-  // A face is 32x32: eyes, brows, nose shadow, mouth. Expressions change brows, eyes and mouth.
+  // A face is 64x64 ("this is my whole face"): eyes with lids and a catch-light, brows, nose with
+  // nostrils, lips, cheek shading and stubble. Expressions change brows, eyes and mouth.
   function faceTex(ch, expr, open) {
-    return canvasOf(32, 32, (g) => {
-      g.fillStyle = ch.skin; g.fillRect(0, 0, 32, 32);
-      g.fillStyle = shade(ch.skin, 0.86); g.fillRect(0, 26, 32, 6);           // jaw shadow
-      if (ch.beard) { g.fillStyle = ch.beard; g.globalAlpha = 0.55; g.fillRect(4, 22, 24, 10); g.globalAlpha = 1; }
-      const eyeY = 13, wide = expr === 'shock';
-      g.fillStyle = '#f4f1ea'; g.fillRect(8, eyeY, 6, wide ? 5 : 4); g.fillRect(18, eyeY, 6, wide ? 5 : 4);
-      g.fillStyle = ch.eyes || '#3b2a1e'; g.fillRect(10, eyeY + 1, 3, wide ? 3 : 3); g.fillRect(19, eyeY + 1, 3, wide ? 3 : 3);
-      g.fillStyle = '#111'; g.fillRect(11, eyeY + 1, 1, 2); g.fillRect(20, eyeY + 1, 1, 2);
-      g.fillStyle = ch.hair; // brows
-      if (expr === 'angry') { g.fillRect(8, 10, 3, 2); g.fillRect(11, 11, 3, 2); g.fillRect(18, 11, 3, 2); g.fillRect(21, 10, 3, 2); }
-      else if (expr === 'shock' || expr === 'sad') { g.fillRect(8, 9, 6, 2); g.fillRect(18, 9, 6, 2); }
-      else if (expr === 'smug') { g.fillRect(8, 10, 6, 2); g.fillRect(18, 9, 6, 2); }
-      else { g.fillRect(8, 10, 6, 2); g.fillRect(18, 10, 6, 2); }
-      g.fillStyle = shade(ch.skin, 0.75); g.fillRect(15, 15, 2, 5); g.fillRect(14, 19, 4, 1);   // nose
-      g.fillStyle = '#5a2626';
-      if (expr === 'shock') { g.fillRect(13, 22, 6, 6); g.fillStyle = '#220c0c'; g.fillRect(14, 23, 4, 4); }
-      else if (open) { g.fillRect(12, 22, 8, 4); g.fillStyle = '#220c0c'; g.fillRect(13, 23, 6, 2); }
-      else if (expr === 'happy' || expr === 'smug') { g.fillRect(11, 22, 10, 2); g.fillRect(10, 21, 2, 1); g.fillRect(20, 21, 2, 1);
-        if (expr === 'smug') { g.fillStyle = ch.skin; g.fillRect(10, 21, 2, 1); } }
-      else if (expr === 'sad' || expr === 'angry') { g.fillRect(12, 23, 8, 2); g.fillRect(11, 24, 1, 1); g.fillRect(20, 24, 1, 1); }
-      else { g.fillRect(12, 23, 8, 2); }
+    return canvasOf(64, 64, (g) => {
+      const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+      R(0, 0, 64, 64, ch.skin);
+      R(0, 0, 64, 6, shade(ch.hair, 1));                      // hairline
+      R(0, 50, 64, 14, shade(ch.skin, 0.88));                  // jaw shadow
+      R(2, 30, 8, 12, shade(ch.skin, 0.93)); R(54, 30, 8, 12, shade(ch.skin, 0.93));   // cheeks
+      if (ch.beard) { g.globalAlpha = 0.5; R(6, 44, 52, 20, ch.beard); g.globalAlpha = 1; }
+      const wide = expr === 'shock', eyeY = 25, eh = wide ? 9 : (expr === 'happy' || expr === 'smug' ? 5 : 7);
+      [[14, 1], [37, -1]].forEach(([x]) => {
+        R(x, eyeY, 13, eh, '#f2efe8');
+        R(x + 3, eyeY + (wide ? 1 : 0), 7, Math.min(eh, 7), ch.eyes || '#4a3320');
+        R(x + 5, eyeY + (wide ? 2 : 1), 3, Math.min(eh - 1, 4), '#0d0d0d');
+        R(x + 5, eyeY + 1, 1, 1, '#ffffff');                     // catch-light
+        R(x, eyeY - 1, 13, 2, shade(ch.skin, 0.7));              // upper lid
+      });
+      const brow = shade(ch.hair, 0.9), by = 19;
+      if (expr === 'angry') { R(14, by, 5, 3, brow); R(19, by + 2, 8, 3, brow); R(37, by + 2, 8, 3, brow); R(45, by, 5, 3, brow); }
+      else if (expr === 'shock' || expr === 'sad') { R(14, by - 3, 13, 3, brow); R(37, by - 3, 13, 3, brow);
+        if (expr === 'sad') { R(22, by - 4, 5, 2, brow); R(37, by - 4, 5, 2, brow); } }
+      else if (expr === 'smug') { R(14, by, 13, 3, brow); R(37, by - 3, 13, 3, brow); }
+      else { R(14, by, 13, 3, brow); R(37, by, 13, 3, brow); }
+      R(29, 28, 6, 12, shade(ch.skin, 0.84)); R(27, 39, 10, 3, shade(ch.skin, 0.72));   // nose
+      R(27, 40, 3, 2, shade(ch.skin, 0.55)); R(34, 40, 3, 2, shade(ch.skin, 0.55));     // nostrils
+      const lip = '#8e4a43', dark = '#2a0f0f';
+      if (expr === 'shock') { R(25, 45, 14, 13, lip); R(27, 47, 10, 9, dark); }
+      else if (open) { R(23, 46, 18, 8, lip); R(25, 48, 14, 4, dark); R(26, 48, 12, 1, '#e9e4da'); }
+      else if (expr === 'happy') { R(21, 46, 22, 4, lip); R(19, 44, 3, 2, lip); R(42, 44, 3, 2, lip); R(23, 47, 18, 2, '#e9e4da'); }
+      else if (expr === 'smug') { R(24, 47, 18, 3, lip); R(41, 45, 3, 2, lip); }
+      else if (expr === 'sad' || expr === 'angry') { R(24, 48, 16, 3, lip); R(22, 50, 3, 2, lip); R(39, 50, 3, 2, lip); }
+      else { R(24, 47, 16, 3, lip); }
     });
   }
   function patternTex(spec) {
@@ -265,8 +279,15 @@
     let act = 'idle', t0 = 0, expr = track.expr || 'neutral';
     (track.acts || []).forEach(a => { if (t >= a.t) { act = a.do; t0 = a.t; if (a.expr) expr = a.expr; } });
     const p = base(); (ACT[act] || ACT.idle)(t - t0, p);
-    const talking = (S.lines || []).some(l => l.who === track.id && t >= l.t && t < l.t + (l.dur || 2) - 0.15);
-    if (talking && act === 'idle') ACT.talk(t - t0, p);
+    const mine = (S.lines || []).filter(l => l.who === track.id);
+    const cur = mine.find(l => t >= l.t && t < l.t + (l.dur || 2) - 0.15);
+    const talking = !!cur;
+    if (cur && (act === 'idle' || act === 'talk') && !(track.acts || []).some(a => a.t >= cur.t - 0.05 && a.t <= t)) {
+      const GEST = ['talk', 'point', 'shrug', 'handout', 'crossed', 'talk', 'facepalm'];
+      const g = cur.pose || GEST[mine.indexOf(cur) % GEST.length];
+      (ACT[g] || ACT.talk)(t - cur.t, p);
+      if (g !== 'talk') { p.head[1] += Math.sin(t * 3.1) * 5; }
+    }
     const mouth = talking && Math.floor(t * 9) % 2 === 0;
     let root = M.mul(M.t(at[0], at[1] + (p.bob || 0) - (p.drop || 0), at[2]), M.ry(face * D2R));
     if (p.lie) root = M.mul(root, M.mul(M.t(0, 0.15, 0), M.rx(-90 * D2R)));
@@ -307,11 +328,17 @@
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
 
-  function draw(buf, model, vp, tex) {
+  const OUT = S.outline == null ? 0.012 : S.outline;
+  function draw(buf, model, vp, tex, outline) {
     gl.uniformMatrix4fv(U.model, false, model); gl.uniformMatrix4fv(U.mvp, false, M.mul(vp, model));
     gl.bindTexture(gl.TEXTURE_2D, tex || WHITE); gl.uniform1f(U.useTex, tex ? 1 : 0);
     [['p', 3], ['n', 3], ['c', 3], ['uv', 2]].forEach(([k, n]) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[k]); gl.enableVertexAttribArray(A[k]); gl.vertexAttribPointer(A[k], n, gl.FLOAT, false, 0, 0); });
     gl.drawArrays(gl.TRIANGLES, 0, buf.count);
+    if (OUT > 0 && outline !== false) {           // ink outline: the back faces pushed out, drawn flat
+      gl.cullFace(gl.FRONT); gl.uniform1f(U.push, OUT); gl.uniform1f(U.inkOn, 1);
+      gl.drawArrays(gl.TRIANGLES, 0, buf.count);
+      gl.cullFace(gl.BACK); gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
+    }
   }
 
   function shotAt(t) {
@@ -320,8 +347,16 @@
     const i = shots.indexOf(s), end = i + 1 < shots.length ? shots[i + 1].t : S.duration;
     const k = s.ease === false ? (t - s.t) / (end - s.t) : ease((t - s.t) / (end - s.t));
     const eye = lerp3(s.from, s.to || s.from, k), look = lerp3(s.look, s.look2 || s.look, k);
+    let fov = lerp(s.fov || 45, s.fov2 || s.fov || 45, k);
+    // glide: instead of a hard cut, the camera travels from where the last shot ended (slow in, slow out)
+    if (s.glide && i > 0) {
+      const g = typeof s.glide === 'number' ? s.glide : 0.77, kk = (t - s.t) / g;
+      if (kk < 1) { const p = shots[i - 1], e = ease(kk);
+        eye.splice(0, 3, ...lerp3(p.to || p.from, eye, e)); look.splice(0, 3, ...lerp3(p.look2 || p.look, look, e));
+        fov = lerp(p.fov2 || p.fov || 45, fov, e); }
+    }
     if (s.shake) { eye[0] += Math.sin(t * 37) * s.shake; eye[1] += Math.cos(t * 29) * s.shake; }
-    return { eye, look, fov: lerp(s.fov || 45, s.fov2 || s.fov || 45, k), flash: Math.max(0, 1 - (t - s.t) / 0.12) * (s.flash ? 1 : 0) };
+    return { fov,  eye, look, flash: Math.max(0, 1 - (t - s.t) / 0.12) * (s.flash && !s.glide ? 1 : 0) };
   }
 
   function render(t) {
@@ -332,7 +367,9 @@
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P);
     gl.uniform3fv(U.L, L.dir || [0.4, 1, 0.6]); gl.uniform3fv(U.Lc, hex(L.color || '#fff4e0')); gl.uniform3fv(U.amb, hex(L.ambient || '#5a5f78'));
     gl.uniform3fv(U.rimC, hex(L.rim || '#000000'));
-    gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
+    gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.ink, hex(S.ink || '#14101e')); gl.uniform3fv(U.lift, hex(S.shadowLift || '#0c0818'));
+    gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
+    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 2 / wob : 0, wob > 0 ? RH / 2 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
     const vp = M.mul(M.persp(cam.fov, RW / RH, 0.05, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
     gl.uniform1f(U.emit, 0);
     props.forEach(({ pr, buf, tex }) => {
@@ -341,7 +378,7 @@
       if (pr.path) { for (let i = 0; i + 1 < pr.path.length; i++) if (t >= pr.path[i].t && t < pr.path[i + 1].t) { at = lerp3(pr.path[i].at, pr.path[i + 1].at, ease((t - pr.path[i].t) / (pr.path[i + 1].t - pr.path[i].t))); } if (t >= pr.path[pr.path.length - 1].t) at = pr.path[pr.path.length - 1].at; }
       if (pr.spin) rot = [rot[0], rot[1] + t * pr.spin, rot[2]];
       gl.uniform1f(U.emit, pr.glow || 0);
-      draw(buf, M.mul(M.t(...at), M.rot(rot)), vp, pr.tex ? tex : null);
+      draw(buf, M.mul(M.t(...at), M.rot(rot)), vp, pr.tex ? tex : null, pr.outline != null ? pr.outline : Math.max(...(pr.size || [1])) < 3);
     });
     gl.uniform1f(U.emit, 0);
     chars.forEach(({ track, rig }) => {
@@ -369,7 +406,7 @@
       sub.style.opacity = 1;
       const name = line.who ? ((S.cast || []).find(c => c.id === line.who) || {}).name || '' : '';
       who.textContent = name; who.style.display = name ? 'inline-block' : 'none';
-      const n = Math.floor((t - line.t) * (S.typeRate || 38));   // typed on, like a game text box
+      const n = Math.floor((t - line.t) * (line.typeRate || S.typeRate || 38));   // typed on, like a game text box
       txt.textContent = line.text.slice(0, n);
     } else sub.style.opacity = 0;
     const pop = document.getElementById('pop');
