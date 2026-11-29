@@ -48,6 +48,12 @@ DEX_STYLES = {"art": ("other/official-artwork/{n}.png", 99999), "home": ("other/
               "gba": ("versions/generation-iii/emerald/{n}.png", 386),
               "dp": ("versions/generation-iv/diamond-pearl/{n}.png", 493),
               "bw": ("versions/generation-v/black-white/{n}.png", 649),
+              # the other handheld eras: each era drew the creature again, often looking another way
+              "pt": ("versions/generation-iv/platinum/{n}.png", 493),
+              "hgss": ("versions/generation-iv/heartgold-soulsilver/{n}.png", 493),
+              "frlg": ("versions/generation-iii/firered-leafgreen/{n}.png", 151),
+              "rs": ("versions/generation-iii/ruby-sapphire/{n}.png", 386),
+              "crystal": ("versions/generation-ii/crystal/{n}.png", 251),
               "showdown": ("other/showdown/{n}.gif", 99999), "showdown-back": ("other/showdown/back/{n}.gif", 99999),
               "shiny": ("other/official-artwork/shiny/{n}.png", 99999),
               "dream": ("other/dream-world/{n}.svg", 649),      # a second set of drawn poses, often in action
@@ -60,7 +66,8 @@ RESTING_POSES = ("front", "bw")
 # how the creature is drawn into the photo: our pixelation of its art, its real game sprite blown up whole, or
 # its vector drawing scaled with every line kept
 FINISHES = ("pixel", "sprite", "vector")
-SPRITE_POSES = ("bw", "dp", "gba", "front")     # the hand-pixelled game sprites, best first
+SPRITE_POSES = ("bw", "pt", "hgss", "dp", "gba", "frlg", "rs", "crystal", "front")   # hand-pixelled game
+# sprites, best first; which way each one looks is in data/creature-photos/sprite-gaze.json
 CACHE = Path("library") / "creatures"
 SCENES = ("route", "night-city", "cave", "sunset")
 BACKGROUNDS = ("keep", "pixel") + SCENES
@@ -750,7 +757,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         head_cut = cut_l if lean < -0.15 else cut_r if lean > 0.15 else max(cut_l, cut_r)
                         if mode == "ground" and (base > H + 2 or max(cut_l, cut_r) > 0.05):
                             continue     # a pet at his feet is seen whole, standing on a floor that is in the picture
-                        if head_cut > 0.03 or max(cut_l, cut_r) > 0.35 or inside < (0.85 if mode == "ground" else 0.6):
+                        if head_cut > 0.03 or max(cut_l, cut_r) > (0.04 if partner else 0.35) or inside < (0.85 if mode == "ground" else 0.6):
                             continue
                         if mode not in FRONT_MODES and (hidden > 0.45 or head_hidden > head_limit
                                                         or straddle > 0.15):
@@ -787,7 +794,9 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         else:
                             score -= head_hidden * 25 + straddle * 60
                             target = {"behind": 0.12, "beside": 0.0, "sky": 0.05, "air": 0.0, "float": 0.0}[mode]
-                            score -= abs(hidden - target) * 6
+                            # a posing partner stands clear of him, not tucked behind (the composition check's
+                            # clear_of_him; Michael's tongue still had Lickilicky's tongue hidden behind his arm)
+                            score -= abs(hidden - target) * (25 if partner and mode == "beside" else 6)
                             if mode == "behind" and hidden < 0.03 and not perspective:
                                 score -= 1.5      # not behind him at all: then it is just beside
                         if perspective:
@@ -1227,7 +1236,7 @@ def _first_pose(name: str, poses, cache: Path) -> list[str]:
 def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, theme: str | None = None,
                    look: str | None = "neon",
                    stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
-                   room: str | float = "auto", finish: str = "pixel", **kw) -> tuple[object, list[dict]]:
+                   room: str | float = "auto", finish: str = "sprite", **kw) -> tuple[object, list[dict]]:
     """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
     places it as his posing partner (mirrored, echoing, facing him, or where he points), and finishes the whole
     picture in his look with the depth matte (him and the creature lead, the room calms). Writes `count` takes,
@@ -1253,11 +1262,25 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     tried = []
     if theme and theme not in THEMES:
         raise EditError(f"theme is one of {', '.join(THEMES)}")
+    from .composition import WANTS, check as composition_check, gaze as sprite_gaze, gaze_table, rank_gaze, want_flip
+    table = gaze_table()
+    feet_seen = bool(pose.feet and pose.feet[1])
+    his_h = None
+    try:
+        his_h = (shoulder_line(mask, (x0, y0, x1, y1))[0] - y0) / 0.24     # his whole height, feet in shot or not
+    except Exception:
+        pass
+    jobs = []
     for name, ps, relation in (THEMES[theme] if theme else PARTNERS[pose.kind]):
+        if finish == "sprite":
+            # every era's sprite it has, those whose eyes suit its part first (composition.rank_gaze)
+            have = [p2 for p2 in SPRITE_POSES if _first_pose(name, (p2,), cache)]
+            jobs += [(name, p2, relation) for p2 in rank_gaze(name, have, relation, table)[:3]]
+        else:
+            jobs.append((name, ps, relation))
+    for name, ps, relation in jobs:
         try:
-            if finish == "sprite":
-                ps = next(iter(_first_pose(name, SPRITE_POSES, cache)), ps)
-            elif finish == "vector" and ps == "art":
+            if finish == "vector" and ps == "art":
                 ps = next(iter(_first_pose(name, ("dream",), cache)), ps)
             pics, names, info = load_poses(f"dex:{name}", ps, cache)
             if finish == "sprite":
@@ -1289,6 +1312,14 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             want = -1 if side == "right" else 1
             fl = lean * want < 0
             match = {fl: silhouette_match(alpha[:, ::-1] if fl else alpha, mask, mirror=True)}
+        # its eyes decide the mirroring where they can: looking at him (or where he points), never past him
+        g = sprite_gaze(name, ps, table) if finish == "sprite" else None
+        if WANTS.get(relation) in ("him", "out"):
+            toward = side if relation == "point-to" else ("left" if side == "right" else "right")
+            f2 = want_flip(g, toward)
+            if f2 is not None and f2 != fl:
+                fl = f2
+                match = {fl: silhouette_match(alpha[:, ::-1] if fl else alpha, mask, mirror=relation != "point-to")}
         real = info.get("height_m") or 1.5
         # a posing partner reads best near his size (the couples rule: heads close, a little apart in height)
         small = real < 1.0
@@ -1300,29 +1331,30 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             # stand it on, and perched by his shoulder it reads as floating (Michael on the Pikachus: they "dont
             # make sense depth wise and location wise where they are standing")
             continue
-        try:
-            choice = plan(mask, [spr], (W, H), mode=mode, height_m=real, types=info["types"], height=rel,
-                          side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                          fallback=False, partner=True, feet=pose.feet)
-        except EditError:
-            choice = None
-            if small:
-                continue     # never blown up to fill the gap
-            # no room for it at his size beside him: further back on the floor, or a size smaller
-            for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65),
-                           ("beside", (rel or 1.0) * 0.6)):
-                try:
-                    choice = plan(mask, [spr], (W, H), mode=m2, height_m=real, types=info["types"], height=r2,
-                                  side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                                  fallback=False, feet=pose.feet, partner=True)
-                    break
-                except EditError:
-                    continue
-            if choice is None:
+        # its size: as near his as fits, then a step smaller; every placement that fits is checked and the
+        # composition check (not the first fit) decides between them, so a big one isn't kept by covering him
+        tries = [(mode, rel)]
+        if not small:
+            base = rel or 1.0
+            tries += [("beside", base * 0.85), ("beside", base * 0.72), ("behind", None), ("behind", base * 0.65),
+                      ("beside", base * 0.6)]
+        found = 0
+        for m2, r2 in tries:
+            try:
+                choice = plan(mask, [spr], (W, H), mode=m2, height_m=real, types=info["types"], height=r2,
+                              side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
+                              fallback=False, partner=True, feet=pose.feet)
+            except EditError:
                 continue
-        score = match[fl] * 4 + choice[1].score * 0.3
-        tried.append((score, name, ps, relation, match[fl], choice, (pics, [ps], info)))
-    tried.sort(key=lambda t: -t[0])
+            score = match[fl] * 4 + choice[1].score * 0.3 - found * 0.2     # its own size first, other things equal
+            report = composition_check((H, W), mask, (x0, y0, x1, y1), choice[1], alpha, relation=relation,
+                                       gaze_as_drawn=g, feet_seen=feet_seen, small=small, his_height_px=his_h)
+            tried.append((score, name, ps, relation, match[fl], choice, (pics, [ps], info), report))
+            found += 1
+            if not report["fails"] or found >= 3:
+                break
+    # takes that break a composition rule go last, however well their outline matches
+    tried.sort(key=lambda t: (len(t[7]["fails"]), -t[0]))
     picked, seen = [], set()
     for t in tried:
         if t[1] not in seen:
@@ -1330,8 +1362,10 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             picked.append(t)
         if len(picked) == count:
             break
-    if not picked or (room not in ("auto", None, 0) and not widened):
-        if room in (None, 0) or widened:
+    # no partner, or none that passes the composition check: carry the room on beside him and try again there
+    failing = picked and all(t[7]["fails"] for t in picked) and room == "auto" and not widened
+    if not picked or failing or (room not in ("auto", None, 0) and not widened):
+        if (room in (None, 0) or widened) and not picked:
             raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
         share = 0.0 if room == "auto" else float(room)
         add = int(W * share) if share else max(H - W, int(W * 0.35))
@@ -1354,7 +1388,7 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     results = []
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for i, (score, name, ps, relation, match, choice, poses) in enumerate(picked, 1):
+    for i, (score, name, ps, relation, match, choice, poses, report) in enumerate(picked, 1):
         out = out_dir / f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}.jpg"
         flat = out.with_suffix(".flat.png") if look else out     # lossless until the last step: hard pixel edges
         # a posing partner stands in the room's own light: a faint glow only, so neither its light on him nor a
@@ -1371,6 +1405,11 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             grade_image(flat, out, look, width=W - W % 2, at=at, matte=matte)
             flat.unlink(missing_ok=True)
             Path(matte).unlink(missing_ok=True)
-        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look, theme=theme)
+        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look, theme=theme,
+                 composition=report)
+        from .composition import save as save_composition
+        save_composition(report, out, {"photo": str(photo), "creature": name, "pose": ps, "finish": finish,
+                                       "relation": relation, "theme": theme, "his_pose": pose.kind,
+                                       "side": r["side"], "flip": r["flip"], "look": look})
         results.append(r)
     return pose, results

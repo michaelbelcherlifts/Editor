@@ -1099,10 +1099,21 @@ def cmd_summon_pose(args) -> None:
         print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
               f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
               f"{r['look'] or 'no'} look." + (f" {r['room']}." if r.get("room") else ""))
+        if r.get("composition"):
+            from .composition import line
+            print(f"  {line(r['composition'])}")
     if len(rs) > 1:
         from .social import contact
         print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
     print("Personal posts only: characters are other people's art.")
+
+
+def cmd_summon_sprites(args) -> None:
+    from .composition import gaze_table, sprite_sheet
+    out, names = sprite_sheet(args.name, args.out)
+    known = gaze_table().get(args.name, {})
+    print(f"wrote {out}: {', '.join(f'{n} ({known[n]})' if n in known else n for n in names)}")
+    print("Label where each one looks (camera, left, right, away) in data/creature-photos/sprite-gaze.json.")
 
 
 def cmd_summon(args) -> None:
@@ -3686,6 +3697,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--camera", type=float, default=1.0,
           help="camera height in metres (about waist height for full-body shots): sets the horizon for perspective"),
         A("--rim", type=float, default=0.0, help="a thin edge of its light on you, 0 (off, the default) to 1"))
+    add("summon-sprites", cmd_summon_sprites, "every era's game sprite of one creature on a sheet, to label its gaze",
+        A("name"), A("--out", default="sprites.png", help="the sheet to write"))
     add("summon-pose", cmd_summon_pose, "a real creature that complements your pose in a photo, finished in your look",
         A("photo"), A("--out", required=True, help="a folder for the takes and overview.jpg"),
         A("--count", type=int, default=3, help="how many different creatures to try"),
@@ -3696,8 +3709,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
         A("--camera", type=float, default=1.0), A("--mask"),
-        A("--finish", default="pixel", choices=["pixel", "sprite", "vector"],
-          help="pixel: our pixelation of its art; sprite: its real game sprite blown up whole; vector: its "
+        A("--finish", default="sprite", choices=["pixel", "sprite", "vector"],
+          help="sprite (his pick, 29 Nov): its real game sprite blown up whole; pixel: our pixelation of its art; vector: its "
                "drawing scaled with every line kept"),
         A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
