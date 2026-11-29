@@ -1,9 +1,9 @@
 """Train and test the bodybuilding pose classifier (`src/stylebrain/data/pose_model.json`).
 
-    uv run --with scikit-learn python data/pose-research/train_poses.py FOOTAGE_FOLDER [--save]
+    uv run --with scikit-learn python data/pose-research/train_poses.py TRACKS_FOLDER [--save]
 
-FOOTAGE_FOLDER is what `collect.py` made (posing/*.mp4, their .vtt captions, index.json). Labels come
-from two places:
+TRACKS_FOLDER is what `export_tracks.py` made (posing/*.npz joint numbers, index.json), with the
+posing videos' .vtt captions copied into posing/ (or calls.json). Labels come from two places:
 
 - the judges' calls in prejudging captions ("front double biceps" ...): the frames after a call where
   the body is still are that pose, up to the next call or nine seconds;
@@ -29,26 +29,22 @@ from stylebrain import bodypose as B
 from stylebrain import posing as P
 
 HERE = Path(__file__).parent
-CACHE = HERE / ".cache"
 FAST = 1.2          # body movement (torso lengths a second) over this is a transition
-EVERY = 2           # take every n-th labelled frame (neighbouring frames are near copies)
+EVERY = 1           # every labelled frame (posing is read at 2.5 to 5 frames a second)
 
 
 def tracks(folder: Path) -> dict[str, B.Track]:
-    out = {}
-    for v in sorted((folder / "posing").glob("*.mp4")):
-        try:
-            out[v.stem] = B.load(str(v), base=CACHE, people=3)
-        except Exception as e:  # noqa: BLE001
-            print(f"skip {v.name}: {e}")
-    return out
+    return {p.stem: B.from_npz(p) for p in sorted((folder / "posing").glob("*.npz"))}
 
 
 def call_labels(folder: Path, vid: str, length: float) -> list[tuple[float, float, str]]:
     vtts = sorted((folder / "posing").glob(vid + "*.vtt"))
-    if not vtts:
+    if vtts:
+        said = P.calls(vtts[0].read_text(errors="ignore"))
+    elif (folder / "calls.json").exists():
+        said = [tuple(x) for x in json.loads((folder / "calls.json").read_text()).get(vid, [])]
+    else:
         return []
-    said = P.calls(vtts[0].read_text(errors="ignore"))
     out = []
     for k, (at, pose) in enumerate(said):
         nxt = said[k + 1][0] if k + 1 < len(said) else length

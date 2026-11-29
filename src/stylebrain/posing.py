@@ -299,33 +299,44 @@ def text(result: dict) -> str:
 # ---------------------------------------------------------------- labelling training footage
 
 def calls(vtt_text: str) -> list[tuple[float, str]]:
-    """The poses called in a caption file (WebVTT), with the time each call is said."""
-    out = []
-    stamp = re.compile(r"(\d+):(\d\d):(\d\d)\.(\d+)\s+-->")
-    word = re.compile(r"<(\d+):(\d\d):(\d\d)\.(\d+)><c>([^<]*)</c>")
+    """The poses called in a caption file (WebVTT), with the time each call is said: the time of the
+    call's first word where the captions time each word (YouTube's automatic captions), else the
+    caption's start."""
+    stamp = re.compile(r"(\d+):(\d\d):(\d\d)\.(\d+)")
+
+    def secs(m):
+        h, mi, s_, ms = m.groups()
+        return int(h) * 3600 + int(mi) * 60 + int(s_) + int(ms) / 1000
+
+    out: list[tuple[float, str]] = []
     t0 = None
-    seen = set()
     for line in vtt_text.splitlines():
-        m = stamp.match(line)
-        if m:
-            h, mi, s, ms = m.groups()
-            t0 = int(h) * 3600 + int(mi) * 60 + int(s) + int(ms) / 1000
+        if "-->" in line:
+            m = stamp.search(line)
+            t0 = secs(m) if m else None
             continue
-        if t0 is None or not line.strip() or "-->" in line:
+        if t0 is None or not line.strip():
             continue
-        # Word-timed lines repeat in YouTube captions; only the ones with word times are read once.
-        clean = re.sub(r"<[^>]+>", "", line).lower()
+        # Split the line into words with their times: "<00:00:10.900><c> front</c>" starts at 10.9 s.
+        words, at = [], t0
+        for piece in re.split(r"(<\d+:\d\d:\d\d\.\d+>)", line):
+            m = stamp.fullmatch(piece.strip("<>")) if piece.startswith("<") else None
+            if m:
+                at = secs(m)
+                continue
+            for w in re.sub(r"<[^>]+>", "", piece).split():
+                words.append((at, w.lower()))
+        text, starts = "", []
+        for when, w in words:
+            starts.append((len(text), when))
+            text += w + " "
         for pattern, pose in CALLS:
-            for m in re.finditer(pattern, clean):
-                at = t0
-                for w in word.finditer(line):
-                    if w.group(5).strip().lower() and w.start() <= m.start() + 10:
-                        h, mi, s, ms = w.groups()[:4]
-                        at = int(h) * 3600 + int(mi) * 60 + int(s) + int(ms) / 1000
-                key = (pose, round(at))
-                if key not in seen and not any(p == pose and abs(a - at) < 4 for a, p in out):
-                    seen.add(key)
-                    out.append((round(at, 2), pose))
+            for m in re.finditer(pattern, text):
+                when = max((w for pos, w in starts if pos <= m.start()), default=t0)
+                # YouTube repeats each caption line once more without word times: a call already
+                # heard within a few seconds is the same call.
+                if not any(p == pose and abs(a - when) < 4 for a, p in out):
+                    out.append((round(when, 2), pose))
     return sorted(out)
 
 
