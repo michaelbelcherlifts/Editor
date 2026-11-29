@@ -471,3 +471,16 @@ def test_pixel_party():
                 {"members": [{"name": "X", "sprite": "dragon"}]}):
         with pytest.raises(EditError):
             build("pixel_party", bad)
+
+
+def test_pixel_quiz_and_guide():
+    html, d = build("pixel_quiz", {"answer": 1, "reveal_at": 2.0})
+    assert html.count("class='qo'") == 4 and d == 4.0
+    for bad in ({"options": ["A"]}, {"answer": 7}, {"question": " "}, {"reveal_at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_quiz", bad)
+    html, d = build("pixel_guide", {"name": "Rice", "number": 12, "stats": [["KCAL", 200]]})
+    assert "No.012" in html and "RICE" in html and d >= 4.0
+    for bad in ({"name": ""}, {"sprite": "dragon"}, {"stats": [["a"]]}):
+        with pytest.raises(EditError):
+            build("pixel_guide", bad)

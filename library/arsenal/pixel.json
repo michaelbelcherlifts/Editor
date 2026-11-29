@@ -3089,5 +3089,142 @@
     ],
     "style": "pixel",
     "about": "His punchline blinks on and off, then the ... emote holds the beat before the next cut. Powerlifting humour, \"mid at both\"."
+  },
+  {
+    "id": "px-quiz",
+    "kind": "graphic",
+    "name": "Quiz with countdown",
+    "template": "pixel_quiz",
+    "params": {
+      "question": "Which lift moves the most weight?",
+      "options": [
+        "SQUAT",
+        "BENCH",
+        "DEADLIFT",
+        "OVERHEAD PRESS"
+      ],
+      "answer": 2,
+      "reveal_at": 2.4
+    },
+    "cut_at": 0.6,
+    "beats": [
+      "hook",
+      "stakes",
+      "cta"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.35
+      },
+      {
+        "tag": "chime",
+        "at": 2.4
+      }
+    ],
+    "style": "pixel",
+    "about": "His question with lettered options and a stepped countdown; the right answer lights up on the reveal. A comment hook (\"answer before it shows\") or a retention beat before the payoff."
+  },
+  {
+    "id": "px-quiz-guess",
+    "kind": "graphic",
+    "name": "Guess the number",
+    "template": "pixel_quiz",
+    "params": {
+      "question": "How much did I eat today?",
+      "options": [
+        "2,500 KCAL",
+        "3,500 KCAL",
+        "4,500 KCAL"
+      ],
+      "answer": 2,
+      "reveal_at": 2.0
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "hook",
+      "joke",
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "chime",
+        "at": 2.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Three guesses at a number with the reveal. What-I-eat-in-a-day openers and the PR-attempt guess."
+  },
+  {
+    "id": "px-guide-food",
+    "kind": "graphic",
+    "name": "Field-guide card: food",
+    "template": "pixel_guide",
+    "params": {
+      "name": "OATS",
+      "number": 1,
+      "kind": "CARB",
+      "sprite": "heart",
+      "line": "Slow carbs before a heavy day."
+    },
+    "beats": [
+      "value",
+      "setup"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      },
+      {
+        "tag": "blip",
+        "at": 0.9
+      }
+    ],
+    "style": "pixel",
+    "about": "A numbered card for a food: type tag, macros, and his note typing out. What-I-eat reels, one card per meal."
+  },
+  {
+    "id": "px-guide-gear",
+    "kind": "graphic",
+    "name": "Field-guide card: gear",
+    "template": "pixel_guide",
+    "params": {
+      "name": "LEVER BELT",
+      "number": 7,
+      "kind": "GEAR",
+      "sprite": "badge",
+      "stats": [
+        [
+          "WIDTH",
+          "10 MM"
+        ],
+        [
+          "USED SINCE",
+          "2019"
+        ]
+      ],
+      "line": "Click, brace, lift.",
+      "palette": "classic"
+    },
+    "beats": [
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The same card for gear, a supplement or a gym. Gear reels and \"what's in my bag\"."
   }
 ]

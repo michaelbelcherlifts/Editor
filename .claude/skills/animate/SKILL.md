@@ -45,6 +45,9 @@ shrink, checker, and `fade` (a dithered fade for a change of place), `doors` (ha
 `pixel_party` shows his lifts (or his week) as a party screen with levels, HP bars and a cursor on today's
 pick (`px-party`, `px-party-split`). Ready-made combos: `px-pair-area-change`, `px-pair-failed-lift`,
 `px-pair-rep-count`, `px-pair-episode-open`, `px-pair-joke-blink`, `px-pair-pr-hit` (see `stylebrain arsenal --kind pairing`).
+`pixel_quiz` asks his question with lettered options and a countdown, and lights the answer on the reveal
+(`px-quiz`, `px-quiz-guess`: comment hooks and retention beats). `pixel_guide` is a numbered field-guide card
+for a food, supplement or piece of gear with stats and his note typing out (`px-guide-food`, `px-guide-gear`).
 
 ## The arsenal first
 
