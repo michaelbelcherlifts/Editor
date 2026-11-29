@@ -488,5 +488,55 @@
    "cinematic"
   ],
   "about": "The same route on a dark city map with a glowing cyan line: the early-morning drive to the gym or to work. Calm, cinematic. Give the stops with --set stops=[[x, y, \"label\"], ...] (shares of the map); --set image=map.png puts a real map screenshot under the route. Drawn town by default, so nothing is downloaded."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [],
+  "id": "gx-series-meme",
+  "name": "Day-counter series header (meme band)",
+  "template": "series_header",
+  "params": {
+   "day": 53,
+   "text": "day {n} of benching until I hit 405",
+   "style": "meme",
+   "duration": 3.0
+  },
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 2,
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "field-report"
+  ],
+  "about": "The day-counter series line on a white band across the top, the classic meme caption (crumleymemes 'day 92 of posting memes until one goes viral': 1.3M likes, 325K shares). Keep it on for the whole reel; the goal in the line is the reason to come back. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
+ },
+ {
+  "kind": "graphic",
+  "creators": [],
+  "sfx": [],
+  "id": "gx-series-native",
+  "name": "Day-counter series header (app text)",
+  "template": "series_header",
+  "params": {
+   "day": 12,
+   "text": "day {n} of eating 4000 calories until I'm 200 lb",
+   "style": "native",
+   "duration": 3.0
+  },
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 2,
+  "looks": [
+   "clean-teaching",
+   "field-report",
+   "neon-night"
+  ],
+  "about": "The same series line in white with a thin black edge, like the app's own text tool: lower-key, sits over any shot. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
  }
 ]
