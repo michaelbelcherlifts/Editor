@@ -1722,6 +1722,18 @@
    "state": "gap",
    "quote": "The sky is pretty bad on the walk-up scene",
    "gap": "sky gradient and clouds in the engine"
+  },
+  {
+   "id": "ps2-stories-stay-on-free",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories stay on free tools (free tiers only); no paid video models",
+   "state": "gap",
+   "quote": "And yes, we're going to stick with the free tiers.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
