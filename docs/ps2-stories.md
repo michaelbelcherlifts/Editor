@@ -90,6 +90,18 @@ Michael on v5: "so many glitches and stutters ... the pacing is off". Measured f
 - Stutter cause in v5: corner snapping on a coarse grid (a quarter of the console resolution) made the
   whole picture lurch every few frames. `wobble` 1 now snaps to the console's own pixel grid.
 
+### Their sound (5 reels downloaded and measured on the Mac, 29 Nov)
+
+- Lines are short back-and-forth replies: 0.4 to 2.3 s, 1 to 8 words, about 3.5 words a second, about 1 s
+  of silence between lines (0.4 to 1.4 s), then a long 2.4 to 4.9 s pause right before the payoff line.
+- Voices are acted: pitch moves about 6 semitones per line (1 to 28); questions swing wide, deadpan answers stay flat.
+- No music under the dialogue in any of the 5. Only room sound 7 to 15 dB under the voices, a different room
+  on every cut. Music arrives only after the payoff: a bass-heavy song (~144 bpm) at voice level or louder.
+- No whooshes and no pops on text: just ambience changing on cuts and real scene sounds (doors, footsteps,
+  an "Ow!"), within 0.15 s of a cut.
+- So for our stories: no music bed under the talking (leave `music` off), room tone per shot, and the song
+  starts at the payoff and runs into the real footage.
+
 ## Voices
 
 `stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.

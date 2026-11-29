@@ -1581,6 +1581,18 @@
    "state": "gap",
    "quote": "the pacing is off, Study the account unemployed_corp on instagram to learn video composition, where to put captions, text, subtitles etc.",
    "gap": "measured unemployed_corp profile as the ps2 default"
+  },
+  {
+   "id": "ps2-stories-no-music-under",
+   "said": "2026-11-29",
+   "who": "research",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories: no music under dialogue; room tone per shot; the song starts at the payoff and runs into the real footage",
+   "state": "gap",
+   "quote": "Music doesnt complement the video",
+   "gap": "story_sound: per-shot ambience and music start time"
   }
  ]
 }
