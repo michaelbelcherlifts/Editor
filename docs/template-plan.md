@@ -168,7 +168,7 @@ After that the status moves on its own:
 | Wearing out | Results falling with each reuse | Recommended less, flagged to you |
 | Retired | Below luck over its last 12 uses | Kept for the record, not offered |
 
-The trial budget is the real limit on how fast this goes. Creators report about 5 trials a day is safe, so 35 a week. Ten reels a week with 5 versions each is 50. My recommendation is 3 versions for reels from a proven template (control plus 2 tests) and the full 5 only for formulas still in testing, which lands near 35.
+The trial budget is the real limit on how fast this goes. Creators report about 5 trials a day is safe, so 35 a week. Ten reels a week with 5 versions each is 50. Michael's call (28 Nov): every reel still gets all 5 versions, each version carries its projected hit chance, and he chooses which ones get uploaded. The sheet sorts versions by projection and shows how many uploads the week has left. Until the model exists, a version's projection is the ledger's hit chance for the pieces that have a record plus the rubric score, shown with how many posts it rests on.
 
 ## Scoring loop and virality projection
 
@@ -215,7 +215,7 @@ A normal week at level 1 has two moments that need you: approving the recipes an
 2. **Recommend.** For each post on the calendar, `template-recommend` offers up to three recipes. Each shows the template, the hook line, the look, the song, the hit chance with its range, and one line on why. Test slots are marked as tests and say what they are testing.
 3. **You approve the recipes.** One sheet for the whole week. Per post you pick one of the three, change a blank in plain words ("use the other hook", "no song"), or skip it. You also tap your gut call, which is logged as your prediction.
 4. **Build previews.** `batch` builds a small fast preview of every approved recipe and its trial versions, and runs the checks. Failures come back as a list with reasons.
-5. **You approve the files.** A contact sheet shows frame 1 and the first three seconds of each. Approve, reject, or send one back with a note. A note that would apply again becomes a house rule or a new template version.
+5. **You approve the files.** A contact sheet shows frame 1 and the first three seconds of each. Every version shows its projected hit chance and the sheet sorts by it, so you choose which versions get uploaded. Approve, reject, or send one back with a note. A note that would apply again becomes a house rule or a new template version.
 6. **Finish.** Approved recipes render at full quality, with captions, titles and hashtags for each app, and are copied to the Drive finals folder with a posting sheet.
 7. **Post.** You post, or you press the one-button poster. Nothing posts on its own, at any level.
 8. **Learn.** Results are pulled at 24 hours, 72 hours and 7 days into the ledger. Trial winners are named. Records, statuses and the model update, and the three predictions are scored. This feeds step 2 of the next week.
@@ -290,7 +290,7 @@ Gate: level 2 in the table above.
 
 None of these block Phase 0. Each has a default I will work to until you say otherwise.
 
-- [ ] **Trial budget.** 10 reels a week times 5 versions is 50 trials, over the roughly 35 a week that creators report as safe. Default: 3 versions for proven templates, 5 for formulas in testing.
+- [ ] **Trial budget.** 10 reels a week times 5 versions is 50 trials, over the roughly 35 a week that creators report as safe. Decided 28 Nov: keep 5 versions per reel; you pick which get uploaded from their projections.
 - [ ] **Which goal counts as "viral".** Your data says reach and follows come from different reels. Default: each template is proven for one goal, and the weekly mix is yours to set (today's plan leans on follows and saves from teaching reels, with jokes for reach).
 - [ ] **Songs: baked in or added in the app.** Default: free chiptunes are baked in; chart songs are marked `in_app` and named on the posting sheet.
 - [ ] **Reading insights automatically.** This means using the Instagram connection the poster already needs, to read your own posts' numbers. It is free and official, but it is a sign-in. Default: not connected until you say yes; results keep coming from exports and typed-in trial numbers.
