@@ -1237,5 +1237,133 @@
    "field-report"
   ],
   "about": "Barlow Condensed with the spoken word boxed in cyan. Fits more words per line on a vertical frame."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-lyrics-karaoke",
+  "name": "Karaoke lyrics on the song",
+  "template": "lyric_captions",
+  "params": {
+   "lines": [
+    [
+     10.0,
+     "lights down, bar loaded"
+    ],
+    [
+     11.6,
+     "one more rep, one more"
+    ],
+    [
+     13.2,
+     "nobody sees the early hours"
+    ],
+    [
+     14.8,
+     "but the plates remember"
+    ]
+   ],
+   "start": 10.0,
+   "style": "karaoke",
+   "duration": 6.0
+  },
+  "beats": [
+   "lift",
+   "emotion",
+   "vibe"
+  ],
+  "energy": 3,
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The song's line in white with a gold fill sweeping across as it's sung (Edits' lyrics). For a lift montage carried by the song, no talking. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-lyrics-apple",
+  "name": "Music-app lyrics rolling up",
+  "template": "lyric_captions",
+  "params": {
+   "lines": [
+    [
+     10.0,
+     "lights down, bar loaded"
+    ],
+    [
+     11.6,
+     "one more rep, one more"
+    ],
+    [
+     13.2,
+     "nobody sees the early hours"
+    ],
+    [
+     14.8,
+     "but the plates remember"
+    ]
+   ],
+   "start": 10.0,
+   "style": "apple",
+   "duration": 6.0
+  },
+  "beats": [
+   "emotion",
+   "setup",
+   "vibe"
+  ],
+  "energy": 2,
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "The phone's music-app lyric view: big left-aligned lines rolling up, the sung line bright and the rest dim and soft. Pairs with the Control Center swipe-down. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
+ },
+ {
+  "kind": "caption",
+  "creators": [],
+  "sfx": [],
+  "id": "cap-lyrics-pop",
+  "name": "Lyrics popping in word by word",
+  "template": "lyric_captions",
+  "params": {
+   "lines": [
+    [
+     10.0,
+     "lights down, bar loaded"
+    ],
+    [
+     11.6,
+     "one more rep, one more"
+    ],
+    [
+     13.2,
+     "nobody sees the early hours"
+    ],
+    [
+     14.8,
+     "but the plates remember"
+    ]
+   ],
+   "start": 10.0,
+   "style": "pop",
+   "family": "barlow",
+   "uppercase": true,
+   "duration": 6.0
+  },
+  "beats": [
+   "lift",
+   "escalation",
+   "hook"
+  ],
+  "energy": 4,
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Each word of the line pops in on its beat in Barlow Condensed. Loud, for the build into the lift. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
  }
 ]

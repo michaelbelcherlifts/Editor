@@ -1176,6 +1176,16 @@ def cmd_signature_use(args) -> None:
         print(f"  finish (halation, relight, grain) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
 
 
+def cmd_lyrics_lrc(args) -> None:
+    from .lyrics import lrc_from_words
+    from .transcribe import transcribe
+    _, words = transcribe(args.song, None, args.engine, args.model)
+    text = lrc_from_words(words, args.gap, args.max_words)
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(f"wrote {args.out}: {text.count(chr(10))} lines from {len(words)} words. Singing transcribes worse than "
+          "talking: check it by ear and fix the words before using it (times are where each line starts in the song).")
+
+
 def cmd_transcribe(args) -> None:
     from .transcribe import transcribe
     speech = None
@@ -2631,6 +2641,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
         A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+    add("lyrics-lrc", cmd_lyrics_lrc, "a draft .lrc lyrics file for a song (timed lines) from the local speech-to-text tool",
+        A("song"), A("--out", required=True), A("--engine"), A("--model"),
+        A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
+        A("--max-words", type=int, default=7))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))
