@@ -54,9 +54,9 @@ enough hits (4 of 6, or 5 of 12); the topics, weeks and scripted-build checks ar
   effects add on the log-odds scale; the source reel's standing counts half (reposts regress).
 
 `--target viral` is every metric together, which is how Michael defines viral ("followers gained, likes,
-comments, literally all of them", 29 Nov 2026): the post's percentile on reach, views, likes, comments, shares,
-saves and follows among the 40 posts around it, averaged (follows count twice: a proposal, the weights are
-`VIRAL` in `ledger.py`), and that average placed among the same posts. `ledger-formulas` uses it by default.
+comments, literally all of them", 29 Nov 2026): the post's percentile on reach, likes, comments, shares,
+saves and follows among the 40 posts around it, averaged (follows count twice: a proposal; the weights are the
+`viral` lens's `outcome` in `library/knowledge/intents.json`), and that average placed among the same posts. `ledger-formulas` uses it by default.
 
 ## Testing a hook in trials
 

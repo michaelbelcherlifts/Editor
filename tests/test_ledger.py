@@ -282,3 +282,17 @@ def test_ledger_recipes_command(tmp_path, monkeypatch, capsys):
     assert ledger.load()["posts"]["DdTBfWlJ_hQ"]["type"] == "trial"
     main(["ledger-formulas", "--by", "series"])
     assert "one-cue" in capsys.readouterr().out
+
+
+def test_posted_link_reaches_the_video_record_and_weights_come_from_the_viral_lens(tmp_path, monkeypatch):
+    from stylebrain import intent, record
+    assert ledger.viral_weights() == {m: float(w) for m, w in intent.get("viral")["outcome"].items()}
+    assert "views" not in ledger.viral_weights()
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "exports").mkdir()
+    (tmp_path / "exports" / "cue-1-v3.recipe.json").write_text(json.dumps(_recipe("cue-1-v3")))
+    record.save(record.from_recipe(_recipe("cue-1-v3")))
+    main(["ledger-recipes"])
+    main(["ledger-posted", "cue-1-v3", "https://www.instagram.com/reel/DdTBfWlJ_hQ/", "--when", "2026-11-30T18:00"])
+    posts = record.load("cue-1-v3")["posts"]
+    assert len(posts) == 1 and posts[0]["shortcode"] == "DdTBfWlJ_hQ" and posts[0]["posted"] == "2026-11-30T18:00"

@@ -2492,6 +2492,12 @@ def cmd_ledger_posted(args) -> None:
     code = ledger.posted(led, args.recipe, args.link, when=args.when, kind="trial" if args.trial else None)
     ledger.save(led)
     print(f"{args.recipe} is post {code}; its results arrive with `stylebrain ledger-import EXPORT.csv`")
+    from . import record
+    if record.path(args.recipe).exists() and "/" in args.link:      # the link is typed once: the video record gets it too
+        rec = record.load(args.recipe)
+        record.add_post(rec, args.link, trial=args.trial, posted=args.when)
+        record.save(rec)
+        print(f"and noted in the video record {args.recipe}")
 
 
 def cmd_ledger_formulas(args) -> None:

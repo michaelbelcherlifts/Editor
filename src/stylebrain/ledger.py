@@ -60,12 +60,24 @@ TARGETS = {
     "likes": ("likes", "likes per 1,000 reached"),
     "watch": ("avg_watch", "average watch time as a share of the length (trials only)"),
     "comments": ("comments", "comments per 1,000 reached"),
-    "viral": (None, "every metric together (each ranked against nearby posts, ranks averaged, follows twice)"),
+    "viral": (None, "every metric together (each ranked against nearby posts, ranks averaged by the viral lens)"),
 }
 # "Viral is some combination of followers gained, likes, comments, literally all of them" (Michael,
-# 29 Nov 2026). Each metric's percentile among nearby posts, averaged with these weights. Follows
-# counting double is a proposal, not his words: change the number here.
-VIRAL = {"reach": 1.0, "views": 1.0, "likes": 1.0, "comments": 1.0, "shares": 1.0, "saves": 1.0, "follows": 2.0}
+# 29 Nov 2026). Each metric's percentile among nearby posts, averaged with the weights of the `viral`
+# lens in library/knowledge/intents.json (`outcome`): that file is their one home. Views are left out
+# because they move with reach (0.99 on his 2026 reels) and would count it twice.
+VIRAL = {"reach": 1.0, "likes": 1.0, "comments": 1.0, "shares": 1.0, "saves": 1.0, "follows": 2.0}   # if the file is missing
+
+
+def viral_weights() -> dict[str, float]:
+    try:
+        from . import intent
+        got = {m: float(w) for m, w in (intent.get("viral").get("outcome") or {}).items() if m in TARGETS and w}
+        return got or dict(VIRAL)
+    except Exception:  # the ledger still scores without the knowledge files
+        return dict(VIRAL)
+
+
 GROUPS = ("template", "series", "hook_type", "angle", "goal", "look")   # what a recipe says a post is
 
 
@@ -552,15 +564,16 @@ def standings(led: dict, target: str = "reach", window: int = WINDOW) -> dict[st
         raise LedgerError(f"target is one of {', '.join(TARGETS)}")
     out = {}
     if target == "viral":
-        each = {m: standings(led, m, window) for m in VIRAL}
+        weights = viral_weights()
+        each = {m: standings(led, m, window) for m in weights}
     for kind in ("reel", "trial"):
         posts = [(pid, p) for pid, p in led["posts"].items() if (p.get("type") or "reel") == kind]
         if target == "viral":
             rows = []
             for pid, p in posts:
-                got = {m: each[m][pid]["pct"] for m in VIRAL if pid in each[m]}
+                got = {m: each[m][pid]["pct"] for m in weights if pid in each[m]}
                 if len(got) >= 3:
-                    rows.append((pid, p, round(sum(VIRAL[m] * v for m, v in got.items()) / sum(VIRAL[m] for m in got), 4)))
+                    rows.append((pid, p, round(sum(weights[m] * v for m, v in got.items()) / sum(weights[m] for m in got), 4)))
         else:
             rows = [(pid, p, _value(p, target)) for pid, p in posts]
             rows = [r for r in rows if r[2] is not None]
