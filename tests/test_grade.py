@@ -77,8 +77,9 @@ def test_softened_look_sits_between_neutral_and_full():
 
 def test_finish_is_linear_light_one_factor_for_all_channels_and_grain_on_brightness(tmp_path):
     f = grade.finish(FILM, 0.3, 0.6, tag="f2", size=(108, 192), work=tmp_path)
-    assert f.startswith("format=gbrp16le,lutrgb=") and "pow(val/65535,2.4)" in f
-    assert "blend=all_mode=addition" in f and "blend=all_mode=multiply" in f and "maskedmerge" in f
+    assert f.startswith("format=gbrp16le,") and "pow(val/65535,2.4)" in f
+    assert "blend=all_mode=addition" in f and "blend=all_mode=multiply" in f
+    assert f.count("maskedmerge") == 2 and "skin.cube" in f  # lamps kept; skin takes none of it
     assert f.index("pow(val/65535,1/2.4)") < f.index("format=yuv444p,noise=c0s")  # grain last, on Y
     assert "lut2" not in f and "screen" not in f
     assert (tmp_path / "light_f2_0.300_0.600.png").exists()
@@ -190,3 +191,32 @@ def test_neon_room_goes_cyan_one_side_magenta_the_other_and_he_stays_in_clean_li
     face = (slice(190, 270), slice(145, 175))
     a, b = out[face].reshape(-1, 3).mean(axis=0), plain[face].reshape(-1, 3).mean(axis=0)
     assert np.abs(a / b - 1).max() < 0.05  # his skin: same brightness, same colour
+
+
+def test_skin_matte_takes_light_and_dark_skin_and_leaves_walls_and_kit():
+    skin = [(0.78, 0.56, 0.45), (0.45, 0.28, 0.2), (0.9, 0.7, 0.58), (0.3, 0.18, 0.13)]
+    other = [(0.85, 0.82, 0.76), (0.5, 0.5, 0.5), (0.75, 0.12, 0.12), (0.15, 0.25, 0.6), (0.3, 0.6, 0.3),
+             (0.05, 0.03, 0.02)]
+    assert grade.skin_weight(np.array(skin)).min() > 0.9
+    assert grade.skin_weight(np.array(other)).max() < 0.1
+
+
+@needs_ffmpeg
+def test_coloured_room_light_never_lands_on_skin_wherever_he_stands(tmp_path):
+    # The Mac check of neon round 1: cyan on his frame-left arm, magenta on his face, skin 2 to 11
+    # degrees pinker. The light is aimed at the middle here and he stands at the edges.
+    from stylebrain import media
+    frame = np.zeros((568, 320, 3)) + 0.5
+    frame[100:260, 10:70] = GYM["skin"]
+    frame[300:460, 250:310] = (0.45, 0.28, 0.2)
+    src = tmp_path / "s.png"
+    signature.save_image((frame * 255).round().astype(np.uint8), src)
+    lut = signature.write(tmp_path / "n.cube", signature.get("neon"))
+    shot = lambda name, finish: media.read_frame(str(signature.grade_image(  # noqa: E731
+        src, tmp_path / name, "neon", lut=lut, width=320, at=(0.5, 0.45), finish=finish)), 0).astype(float) / 255
+    plain, out = shot("p.png", False), shot("o.png", True)
+    for box in ((slice(120, 240), slice(25, 55)), (slice(320, 440), slice(265, 295))):
+        a, b = out[box].reshape(-1, 3).mean(axis=0), plain[box].reshape(-1, 3).mean(axis=0)
+        assert np.abs(a / b - 1).max() < 0.05
+    wall_left, wall_right = out[480:540, 10:60].reshape(-1, 3).mean(axis=0), out[40:90, 260:310].reshape(-1, 3).mean(axis=0)
+    assert wall_left[2] > wall_left[0] * 1.3 and wall_right[0] > wall_right[1] * 1.3  # the room still takes it

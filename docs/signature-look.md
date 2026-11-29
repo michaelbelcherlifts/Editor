@@ -72,11 +72,16 @@ last. Never the game's name or logo on screen.
 - Exposure -0.3 stops, contrast 1.3.
 - Stage 6 tint: blacks and dark greys cyan-blue, bright neutrals magenta-pink. Skin (hue 5 to 55
   degrees) and anything already coloured are left out, so no colour is piled onto colour.
-- Stage 7 adds bloom: every channel above 65% spreads wide, slightly pink.
+- Stage 7 adds bloom: every channel above 78% spreads wide, slightly pink.
 - Stage 8: the room falls a full stop and takes cyan light on the left of him and magenta on the
   right (two gelled lamps), starting just outside the flat light he stands in. Only lamps keep
   their own white.
 - Stage 9: red and blue pulled 1.5 thousandths of the width apart, then grain.
+
+Skin takes none of the finish, in `film` too: a skin matte (a LUT, `grade.skin_matte`) puts the graded
+picture back wherever a pixel is skin, so the room light, the darkness and the glow fall around him
+wherever he stands. (Round 1 on his stills put cyan on his arm and magenta on his face, and the film
+relight lowered his face 10 to 17%.) Skin-coloured walls and wood are kept too; that is the cost.
 
 Glitch accents are edit effects, not grade: ask the effects library for them.
 `signature-trace --look neon` will show the relight stage over the source: that colour is the look.

@@ -90,10 +90,10 @@ GRADES: dict[str, Grade] = {g.name: g for g in (
         "cyan-blue and bright neutrals magenta-pink (skin and coloured things are left out of the tint), "
         "the room falling a full stop and taking cyan light on one side and magenta on the other while he "
         "stays in clean light, a wide bloom and tight halation on lamps, a touch of lens fringing, grain.",
-        exposure=-0.3, contrast=1.3, saturation=0.95, density=0.14, red_density=0.06, roll_off=1.0,
+        exposure=-0.15, contrast=1.3, saturation=0.95, density=0.14, red_density=0.06, roll_off=1.0,
         shadow_tint=(-0.05, 0.005, 0.06), highlight_tint=(0.05, -0.035, 0.03), compress=1.0, white=0.975,
         halation=0.6, halation_from=0.6, relight=1.0, vignette=0.3, grain=0.35,
-        bloom=0.6, bloom_tint=(1.0, 0.7, 0.95), room_colour=0.9,
+        bloom=0.5, bloom_tint=(1.0, 0.7, 0.95), room_colour=0.9,
         room_left=(0.25, 0.8, 1.0), room_right=(1.0, 0.3, 0.8), aberration=1.5),
 )}
 
@@ -284,6 +284,30 @@ def light_mask(path: str | Path, width: int, height: int, x: float = 0.5, y: flo
     return path
 
 
+def skin_weight(rgb):
+    """How much a finished (Rec.709 code value) pixel is skin, 0 to 1: hue 5 to 55 degrees, some
+    colour but not a lot, not near black. Light and dark skin both sit in this band."""
+    import numpy as np
+    rgb = np.asarray(rgb, dtype=np.float64)
+    h, s = _hue_sat(rgb)
+    v = rgb.max(axis=1)
+    return (np.clip((25 - np.abs(h - 30)) / 8, 0, 1) * np.clip((s - 0.2) / 0.12, 0, 1)
+            * np.clip((0.8 - s) / 0.1, 0, 1) * np.clip((v - 0.1) / 0.1, 0, 1))
+
+
+def skin_matte(path: str | Path, size: int = 33) -> Path:
+    """A LUT that turns a picture into its skin matte (white where skin), for the finish."""
+    import numpy as np
+    from .look import write_cube3d
+    path = Path(path)
+    if not path.exists():
+        g = np.linspace(0.0, 1.0, size)
+        bb, gg, rr = np.meshgrid(g, g, g, indexing="ij")
+        k = skin_weight(np.stack([rr, gg, bb], axis=-1).reshape(-1, 3))
+        write_cube3d(path, np.stack([k, k, k], axis=1), "skin", size)
+    return path
+
+
 def _movie(path: str | Path) -> str:
     escaped = str(Path(path).resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
     return f"movie='{escaped}'"
@@ -308,21 +332,19 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
     hal = grade.halation > 0 and "halation" in parts
     rel = (grade.relight > 0 or grade.vignette > 0) and bool(size and work) and "relight" in parts
     blo = grade.bloom > 0 and "bloom" in parts
-    chain = []
-    if hal or rel or blo:
-        chain.append("format=gbrp16le," + _rgb("65535*pow(val/65535,2.4)"))
+    chain, fx = [], []
     if hal:
         t = grade.halation_from
         a = 0.6 * grade.halation
-        chain.append(f"split[{tag}a][{tag}b];[{tag}b]lutrgb=r='clip((val-{t:.3f}*65535)/{1 - t:.3f},0,65535)':g=0:b=0,"
+        fx.append(f"split[{tag}a][{tag}b];[{tag}b]lutrgb=r='clip((val-{t:.3f}*65535)/{1 - t:.3f},0,65535)':g=0:b=0,"
                      f"gblur=sigma={max(w * 0.006, 1.5):.1f},"
                      f"colorchannelmixer=rr={a:.3f}:gr={a * 0.33:.3f}:br={a * 0.07:.3f}:gg=0:bb=0[{tag}h];"
                      f"[{tag}a][{tag}h]blend=all_mode=addition")
     if blo:
-        # Every channel above 65% on screen spreads wide, so a lamp blooms in its own colour.
+        # Every channel above 78% on screen spreads wide, so a lamp blooms in its own colour.
         b = 0.5 * grade.bloom
         tr, tg, tb = grade.bloom_tint
-        chain.append(f"split[{tag}n][{tag}o];[{tag}o]" + _rgb("clip((val-0.35*65535)/0.65,0,65535)") +
+        fx.append(f"split[{tag}n][{tag}o];[{tag}o]" + _rgb("clip((val-0.55*65535)/0.45,0,65535)") +
                      f",gblur=sigma={max(w * 0.03, 3):.1f},"
                      f"colorchannelmixer=rr={b * tr:.3f}:gg={b * tg:.3f}:bb={b * tb:.3f}[{tag}p];"
                      f"[{tag}n][{tag}p]blend=all_mode=addition")
@@ -332,14 +354,25 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
         # Lamps, windows and white kit were far brighter than the file can hold: they stay lit.
         # (Under coloured room light only the lamps themselves do, so white walls take the colour.)
         lamp = 0.8 if grade.room_colour > 0 else 0.55
-        chain.append(f"split=3[{tag}c][{tag}d][{tag}e];"
+        fx.append(f"split=3[{tag}c][{tag}d][{tag}e];"
                      f"{_movie(mask)},format=gbrp16le,scale={size[0]}:{size[1]}[{tag}m];"
                      f"[{tag}c][{tag}m]blend=all_mode=multiply[{tag}r];"
                      f"[{tag}e]format=gray16le,lut=y='clip((val-{lamp:.2f}*65535)/{1 - lamp - 0.08:.2f},0,65535)',"
                      f"gblur=sigma={max(w * 0.002, 0.8):.1f},format=gbrp16le[{tag}k];"
                      f"[{tag}r][{tag}d][{tag}k]maskedmerge")
-    if hal or rel or blo:
-        chain.append(_rgb("65535*pow(val/65535,1/2.4)"))
+    if fx:
+        lin, enc = _rgb("65535*pow(val/65535,2.4)"), _rgb("65535*pow(val/65535,1/2.4)")
+        body = ",".join(fx)
+        if work and (rel or blo):
+            # His skin takes none of it: the graded picture is put back wherever the pixel is skin,
+            # so room light, darkness and glow fall around him, not on him.
+            from .look import _lut_filter
+            key = _lut_filter(skin_matte(Path(work) / "skin.cube"))
+            chain.append(f"format=gbrp16le,split[{tag}s0][{tag}s1];[{tag}s1]{key},"
+                         f"gblur=sigma={max(w * 0.008, 1.5):.1f}[{tag}sk];[{tag}s0]{lin},split[{tag}u][{tag}v];"
+                         f"[{tag}u]{body}[{tag}w];[{tag}w][{tag}v][{tag}sk]maskedmerge,{enc}")
+        else:
+            chain.append(f"format=gbrp16le,{lin},{body},{enc}")
     if grade.aberration > 0 and "aberration" in parts:
         px = max(round(w * grade.aberration / 1000), 1)
         chain.append(f"rgbashift=rh=-{px}:bh={px}")
