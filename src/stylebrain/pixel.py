@@ -2285,3 +2285,50 @@ def pixel_thought(line: str = "Just one more set...", at: float = 0.0, x: float 
           "cl.style.visibility=k>=0.4?'visible':'hidden';"
           "cl.textContent=L.slice(0,Math.max(0,Math.min(L.length,Math.floor((k-0.45)/0.035))))||'\\u00a0';};window.seek(0);")
     return _page(f"{dots}<div class='cl'></div>", css, width, height, js), float(max(duration, 0.45 + 0.035 * len(line) + 1.0))
+
+
+TIER_COLOURS = {"S": "#e83828", "A": "#f89030", "B": "#f8d030", "C": "#38a050", "D": "#3870b8", "F": "#8858b8"}
+
+
+def pixel_tiers(picks: list | None = None, title: str = "RANKING SQUAT ACCESSORIES", tiers: str = "SABC",
+                at: float = 0.0, step: float = 0.6, palette: str = "fire", size: int = 48, y: float = 0.16,
+                duration: float | None = None, width: int = 1080, height: int = 1920):
+    """A tier list: `title` over one row per letter in `tiers` (coloured label squares), then each
+    pick ([tier, item], in the order he ranks them) drops into its row every `step` seconds from
+    `at`. For a value reel that ranks things, or a hook ("ranking every ... "). Upper part of the
+    frame, left of the buttons; keep items to a word or two."""
+    picks = picks if picks is not None else [["B", "Lunges"], ["S", "Pause squat"], ["C", "Leg ext"],
+                                             ["A", "Belt squat"]]
+    tiers = tiers.upper()
+    if not picks or not title.strip() or not tiers or any(t not in TIER_COLOURS for t in tiers) or step <= 0:
+        raise EditError(f"the tier list needs picks, a title, tiers from {''.join(TIER_COLOURS)} and step > 0")
+    for pick in picks:
+        if len(pick) != 2 or str(pick[0]).upper() not in tiers or not str(pick[1]).strip():
+            raise EditError(f"each pick is [tier, item] with a tier in {tiers}")
+    end = at + step * len(picks) + 1.5
+    duration = float(duration if duration is not None else end)
+    if not 0 <= at < duration:
+        raise EditError("0 <= at < duration")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.82)
+    rows = "".join(f"<div class='tr'><b class='tl' style='background:{TIER_COLOURS[t]}'>{t}</b>"
+                   f"<div class='ti' data-t='{t}'></div></div>" for t in tiers)
+    css = (_faces() + _box_css(".tw", p, u) +
+           f".tw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{y * 100:.1f}%;padding:{u * 1.4:.0f}px;box-sizing:border-box}}"
+           f".tt{{font-family:{PRESS};font-size:{size * 0.55:.0f}px;margin-bottom:{u * 1.4:.0f}px;color:{p['accent']}}}"
+           f".tr{{display:flex;align-items:stretch;margin-top:{u * 0.8:.0f}px;min-height:{size * 1.6:.0f}px;"
+           f"background:rgba(32,32,40,.08)}}"
+           f".tl{{display:flex;align-items:center;justify-content:center;width:{size * 1.6:.0f}px;font-family:{PRESS};"
+           f"font-size:{size * 0.9:.0f}px;color:#f8f8f8;text-shadow:{u * 0.5:.0f}px {u * 0.5:.0f}px 0 #202028}}"
+           f".ti{{display:flex;flex-wrap:wrap;align-items:center;gap:{u:.0f}px;padding:0 {u:.0f}px}}"
+           f".pk{{font-family:{PIXEL};font-weight:700;font-size:{size}px;background:#f8f8f8;color:#202028;"
+           f"border:{u * 0.5:.0f}px solid #202028;padding:0 {u:.0f}px;visibility:hidden}}")
+    js = (f"const A={at},S={step},P={json.dumps([[str(a).upper(), str(b)] for a, b in picks])};"
+          "const tw=document.querySelector('.tw');const els=P.map(([t,s])=>{const e=document.createElement('span');"
+          "e.className='pk';e.textContent=s;document.querySelector(`.ti[data-t=\"${t}\"]`).appendChild(e);return e;});"
+          "window.seek=t=>{const k=t-A;tw.style.visibility=k>=0?'visible':'hidden';"
+          "els.forEach((e,i)=>{const q=k-(i+1)*S;e.style.visibility=q>=0?'visible':'hidden';"
+          "e.style.transform='translateY('+(q>=0&&q<0.12?-40:0)+'%)';});};window.seek(0);")
+    body = f"<div class='tw'><div class='tt'>{escape(title.upper())}</div>{rows}</div>"
+    return _page(body, css, width, height, js), duration

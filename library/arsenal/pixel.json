@@ -5959,5 +5959,161 @@
     "sfx": [],
     "style": "pixel",
     "about": "The one rep that shows the fix runs at half speed so the cue is visible, with the scan or a label on top. The rep plays whole. Changes his edit: offer it."
+  },
+  {
+    "id": "px-tiers",
+    "kind": "graphic",
+    "name": "Tier list ranking",
+    "template": "pixel_tiers",
+    "params": {
+      "title": "Ranking squat accessories",
+      "picks": [
+        [
+          "B",
+          "Lunges"
+        ],
+        [
+          "S",
+          "Pause squat"
+        ],
+        [
+          "C",
+          "Leg ext"
+        ],
+        [
+          "A",
+          "Belt squat"
+        ]
+      ]
+    },
+    "beats": [
+      "value",
+      "list",
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "A tier list that fills as he ranks: each pick drops into its row on the word. Rankings and comparisons are among the biggest teaching Shorts in his niche. Set step to his pace; a word or two per pick."
+  },
+  {
+    "id": "px-tiers-joke",
+    "kind": "graphic",
+    "name": "Tier list of excuses",
+    "template": "pixel_tiers",
+    "params": {
+      "title": "Ranking excuses to skip legs",
+      "tiers": "SABF",
+      "picks": [
+        [
+          "S",
+          "It's raining"
+        ],
+        [
+          "F",
+          "I'm tired"
+        ],
+        [
+          "A",
+          "Shoes"
+        ]
+      ],
+      "palette": "night"
+    },
+    "beats": [
+      "joke",
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.6
+      }
+    ],
+    "style": "pixel",
+    "about": "The same tier list played for a laugh: his ranking of excuses or gym habits. Put the joke in the order (the worst excuse in S)."
+  },
+  {
+    "id": "px-pair-hook-tiers",
+    "kind": "pairing",
+    "name": "Ranking hook",
+    "how": [
+      "stylebrain effect-place px-cap-hook-drop --at {at} --frame1 (his line: 'Ranking every ... from worst to best')",
+      "stylebrain effect-place px-tiers --at {end} (the list fills as he ranks)"
+    ],
+    "beats": [
+      "hook",
+      "value"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "He says what he is ranking on frame 1, then the empty tier list is up by the end of the line so the viewer stays to see where each one lands."
+  },
+  {
+    "id": "px-pair-value-save",
+    "kind": "pairing",
+    "name": "Ranking, then the save ask",
+    "how": [
+      "stylebrain effect-place px-tiers --at {at}",
+      "stylebrain effect-place px-tx-cta-save --at {end}"
+    ],
+    "beats": [
+      "value",
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A finished tier list is the thing people save; ask for the save once the last pick lands."
+  },
+  {
+    "id": "px-cap-low-box",
+    "kind": "caption",
+    "name": "Low point in a plain box",
+    "template": "pixel_captions",
+    "params": {
+      "text": "I didn't hit a single PR today",
+      "kind": "typed",
+      "box": true,
+      "max_words": 4,
+      "palette": "night"
+    },
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "His low-point line typed slowly in a dark box, four words at a time. No accent colour and no sound."
+  },
+  {
+    "id": "px-cut-low-linger",
+    "kind": "cut",
+    "name": "Let the miss linger",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.75 (the quiet shot after the miss or bad news runs a little slower)"
+    ],
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "After a miss, the shot of him sitting or walking off plays a touch slower so the low point lands before the turn. Never on the rep itself. Changes his edit: offer it."
   }
 ]

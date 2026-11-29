@@ -798,3 +798,16 @@ def test_round38_thought_bubble_and_joke_hook_value_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
+
+
+def test_round39_tier_list_and_value_low_entries():
+    html, d = build("pixel_tiers", {"picks": [["s", "Pause squat"], ["c", "Leg ext"]], "title": "ranking"})
+    assert "RANKING" in html and "Pause squat" in html and d >= 0.6 * 2 + 1.5
+    for bad in ({"picks": []}, {"picks": [["Z", "x"]]}, {"tiers": "SQ"}, {"step": 0}):
+        with pytest.raises(EditError):
+            build("pixel_tiers", bad)
+    for i in ("px-tiers", "px-tiers-joke", "px-pair-hook-tiers", "px-pair-value-save", "px-cap-low-box",
+              "px-cut-low-linger"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
