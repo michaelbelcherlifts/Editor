@@ -125,6 +125,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/ps2.py`, `ps2_engine.js`: true stories retold as PS2-style low-poly cutscenes (`ps2-story`, `ps2-stills`; scenes in `library/ps2/`), made with our own WebGL engine, free and offline; read `docs/ps2-stories.md` (the format, and cutting to real footage at the end)
 - `src/stylebrain/knowledge.py`: the knowledge base (`library/knowledge/directives.json`): his rules as data, the brief for a job (`know`), the word check (`know-check`), the proof that code holds each rule (`know-verify`), and `know-add`
 - `src/stylebrain/intent.py`: intent lenses and tiers (`library/knowledge/intents.json`): the rubric score re-read for reach, follows, consistency, coaching or community, a tier S to D, results weighed by intent, and his verdicts (`intents`, `score --intent`, `verdict`)
+- `src/stylebrain/record.py`: the video record (`library/records/`, not committed): one row per video joining its recipe, intent, measured features, cached judgements, score and tier, his verdict, posts and results at 24h, 72h and 7d (`record-add RECIPE`, `record-post`, `record-result`, `records`, `learn --records`). After every export run `record-add`; when he posts, `record-post`; `records --due` lists the readings owed
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
 ## Development
