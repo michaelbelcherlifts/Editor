@@ -4200,5 +4200,147 @@
     ],
     "style": "pixel",
     "about": "Each point: the number slides in, the frame punches in, one tick. Repeat at the start of every point, switching the zoom back to 1 on alternate points."
+  },
+  {
+    "id": "px-freeze",
+    "kind": "graphic",
+    "name": "Pause screen with his label",
+    "template": "pixel_freeze",
+    "params": {
+      "label": "Yep. That's me.",
+      "word": "PAUSE"
+    },
+    "beats": [
+      "joke",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel border closes in, PAUSE blinks and his label types in low left: the freeze-frame joke (the guy doing the dumb thing is him). Over a held or frozen frame; he picks the line."
+  },
+  {
+    "id": "px-tr-joke-cut",
+    "kind": "transition",
+    "name": "Quick checker cut to the punchline",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "checker",
+      "duration": 0.5
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "joke",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A half-second checkerboard over the cut from the setup to the punchline. Fast enough not to step on the timing; cut on the last word of the setup."
+  },
+  {
+    "id": "px-cap-low",
+    "kind": "caption",
+    "name": "Quiet typed captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "I didn't get it today",
+      "kind": "typed",
+      "max_words": 4,
+      "size": 60
+    },
+    "beats": [
+      "emotion",
+      "low point"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Smaller, plain typed captions with no box or accent for a low line, so the picture carries it."
+  },
+  {
+    "id": "px-cap-payoff-tag",
+    "kind": "caption",
+    "name": "Payoff captions with the number in a badge",
+    "template": "pixel_captions",
+    "params": {
+      "text": "Two hundred kilo squat finally",
+      "kind": "tag",
+      "accent_words": [
+        "two",
+        "hundred",
+        "kilo"
+      ]
+    },
+    "beats": [
+      "payoff",
+      "number"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The payoff line as said, the number and unit sitting in type badges. Set accent_words to his number's words."
+  },
+  {
+    "id": "px-pair-stakes-set",
+    "kind": "pairing",
+    "name": "Set the stakes",
+    "how": [
+      "stylebrain effect-place px-quest-deadline --at {at}",
+      "stylebrain effect-place px-tx-stakes --at {end}"
+    ],
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      },
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The goal card with its deadline and stake, then, on the attempt ({end}), the stakes line blinking in. Same goal both times."
+  },
+  {
+    "id": "px-pair-joke-pause",
+    "kind": "pairing",
+    "name": "Freeze-frame joke",
+    "how": [
+      "stylebrain effect-place px-freeze --at {at}",
+      "stylebrain sfx-place tick --at {at}"
+    ],
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Hold the frame on the dumb moment, the pause screen and his label over it, one tick. Hold 1.5 to 2 s, then cut back in on the next line."
   }
 ]

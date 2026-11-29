@@ -98,6 +98,9 @@ up on frame 1 with `--frame1`) and `px-pair-goal-arc` (the goal card opens, the 
 Round 25: `px-tx-stakes` (LAST ATTEMPT blinks in), `px-tx-value-step` and `px-pair-value-list` (the point
 number slides in and the frame punches in, once per point), `px-tr-walkup` (flash cut into a lift),
 `px-cut-cta-punch` (tightest frame on the ask). The punch-in recipes change his framing: offer, don't apply.
+Round 26: `px-freeze` and `px-pair-joke-pause` (pause screen with his label over a held frame),
+`px-tr-joke-cut` (half-second checker into the punchline), `px-cap-low` (quiet captions for a low line),
+`px-cap-payoff-tag` and `px-pair-stakes-set` (goal card, then the stakes line on the attempt).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
