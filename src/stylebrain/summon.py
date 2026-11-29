@@ -557,7 +557,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
          types: list[str] | None = None, my_height: float = 1.8, height: float | None = None, side: str = "auto",
          lift: float = 0.0, offset: float = 0.0, flip: bool | None = None, grid: int = 8, fallback: bool = True,
          options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15,
-         shape: str | None = None, camera: float = 1.0, name: str | None = None, partner: bool = False):
+         shape: str | None = None, camera: float = 1.0, name: str | None = None, partner: bool = False,
+         feet: tuple[float, bool] | None = None):
     """Choose a pose (one of `sprites`), size and place for the creature, by scoring candidates on a coarse grid
     of the photo. Returns (index of the chosen sprite, Placement). `height` (times his height) overrides the
     real-size scaling; side, flip and mode pin those choices. With options > 1, returns a list of that many
@@ -593,7 +594,20 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
     cut_off = y1 >= H - 3
     if cut_off and (shoulder_y - y0) / 0.24 <= ph * 1.06:
         cut_off = False      # his feet just touch the frame bottom: the floor is in the picture
-    if cut_off:
+    if feet is not None:
+        # where his feet are, read from his body (posematch.floor_line): in the picture or below it
+        fy, seen = feet
+        cut_off = not seen
+        if seen:
+            # the landmarks sit at the ankles and toes; his silhouette's bottom is the sole on the floor
+            ground = int(min(max(fy, y1 if y1 - fy < ph * 0.1 else fy), H))
+    if cut_off and feet is not None:
+        full = max(feet[0] - y0, ph)
+        ground = int(y0 + full)
+        ph_scale = full
+        if mode == "ground":
+            mode = "shoulder" if (height_m or 1.0) <= 0.6 or height is not None and height <= 0.35 else "behind"
+    elif cut_off:
         # cut off by the frame (a close shot): his feet, and so the ground, are below the picture. Head to
         # the shoulder caps is about a quarter of a standing man.
         full = min(max(ph, (shoulder_y - y0) / 0.24), ph * 1.8)
@@ -608,12 +622,15 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         ph_scale = ph * 1.35     # crouched or squatting: size things against him standing
     else:
         ph_scale = ph
+    if feet is not None and feet[1] and pw <= ph * 0.6:
+        ph_scale = ground - y0
     # the horizon is at the camera's height: every figure standing on the floor is cut by it at that height, so a
     # creature of real height R with its feet at y is (y - horizon) * R / camera tall on screen
     horizon = ground - ph_scale * camera / my_height
     real = (height_m if height is None else height * my_height) or rel * my_height
     real = min(real, {"behind": 2.2, "beside": 1.3 * 1.8, "ground": 1.0}.get(mode, real) * my_height / 1.8)
-    perspective = mode in ("behind", "beside", "ground") and not cut_off and ground > horizon + 4
+    perspective = (mode in ("behind", "beside", "ground") and (not cut_off or feet is not None)
+                   and ground > horizon + 4)
     gw, gh = max(8, W // grid), max(8, H // grid)
     person = cv2.resize(mask.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA) > 0.5
     sx, sy = gw / W, gh / H
@@ -636,12 +653,14 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                 depths = {"behind": (0.0, 0.05, 0.1), "sky": (0.3, 0.5, 0.7), "air": (0.35, 0.5, 0.65),
                           "float": (0.08, 0.15)}.get(mode, (0.0,))
                 if cut_off and mode in ("behind", "beside"):
-                    depths = (0.0, 0.05, 0.1, 0.15, 0.2, 0.25)
+                    # his feet are below the picture and so are its: never stood further back on a floor that
+                    # isn't in the picture (Michael: the Lucarios were "just kind of floating")
+                    depths = (0.0, 0.05, 0.1, 0.15)
                 if perspective:
                     if shrink != 1.0:
                         continue     # its size comes from where its feet are, not a free choice
                     # how far back its feet are, as a share of the way from his feet to the horizon
-                    depths = {"behind": (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
+                    depths = {"behind": (0.0, 0.03) if partner else (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
                               "beside": (0.0, 0.04) if partner else (0.0, 0.04, 0.1, 0.17),
                               "ground": (-0.04, 0.0, 0.06)}[mode]
                 for dz in depths:
@@ -649,6 +668,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                     if perspective:
                         base = ground - dz * (ground - horizon)
                         ch = (base - horizon) * real / camera
+                        if cut_off and base < H - 2:
+                            continue     # its feet would show where the floor isn't in the picture
                     if perspective:
                         pass
                     elif mode == "sky":
@@ -663,7 +684,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         # his feet are out of the picture, so are its: it stands cut by the frame bottom with its
                         # head level with or above his shoulders (dz picks how much of it is cut off)
                         # dz past 0.15: further back, its feet on the floor behind him, above the frame bottom
-                        base = H + ch * (0.45 - dz * 3) if dz <= 0.15 else H * (1.0 - (dz - 0.15) * 1.5)
+                        base = H + ch * (0.45 - dz * 3)
                     elif mode in ("air", "float"):
                         # off the floor: its bottom at this share of his height above his feet, beside him
                         base = ground - dz * ph_scale - lift * ph
@@ -694,8 +715,10 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         inside, hidden, head_hidden, straddle, cut_l, cut_r = _fit_terms(alpha, person, (gx, gy))
                         if top + ch * 0.35 > H * 0.9 or (min(base, H) - top) < ch * 0.5:
                             continue     # its head must be in the picture, and at least half of it
-                        if cut_off and mode in ("behind", "beside") and top > shoulder_y:
-                            continue     # in a close shot it is only worth having if it looks him in the eye
+                        if cut_off and mode in ("behind", "beside") and top > shoulder_y + (
+                                0.12 * ph_scale if partner else 0):
+                            continue     # in a close shot it is only worth having if it looks him in the eye (a
+                            # partner its real size may come up to his chest: it stands on his floor, not on a box)
                         # the frame may cut its bottom, and the side away from its head, never its head
                         head_cut = cut_l if lean < -0.15 else cut_r if lean > 0.15 else max(cut_l, cut_r)
                         if mode == "ground" and (base > H + 2 or max(cut_l, cut_r) > 0.05):
@@ -764,7 +787,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         try:
             return plan(mask, sprites, size, mode, height_m, types, my_height, height, side, lift, offset, flip,
                         grid, fallback=fallback, options=options, avoid=avoid, compose=compose, head_limit=0.3,
-                        shape=shape, camera=camera, name=name)
+                        shape=shape, camera=camera, name=name,
+                        partner=partner, feet=feet)
         except EditError:
             pass
     if best is None:
@@ -788,7 +812,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                 try:
                     return plan(mask, sprites, size, other, height_m, types, my_height, height, side, lift,
                                 offset, flip, grid, fallback=False, options=options,
-                                avoid=avoid, compose=compose, head_limit=head_limit, shape=shape, camera=camera, name=name)
+                                avoid=avoid, compose=compose, head_limit=head_limit, shape=shape, camera=camera, name=name,
+                        partner=partner, feet=feet)
                 except EditError:
                     pass
         raise EditError("no room for the creature in this photo; try another --place or a smaller --height")
@@ -1097,7 +1122,8 @@ def summon_group(photo: str, characters: list[str], out: str, stage: str = "pop"
     return results
 
 
-def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, look: str | None = "neon",
+def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, theme: str | None = None,
+                   look: str | None = "neon",
                    stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
                    **kw) -> tuple[object, list[dict]]:
     """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
@@ -1106,7 +1132,7 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     best first. Returns (his pose, the takes' reports)."""
     cv2, np = _np()
     from .compose import creature_mask
-    from .posematch import PARTNERS, read_pose, silhouette_match
+    from .posematch import PARTNERS, THEMES, read_pose, silhouette_match
     from .people import person_matte_raw
     rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
     H, W = rgb.shape[:2]
@@ -1120,7 +1146,9 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     centre = (x0 + x1) / 2
     open_side = "right" if (W - x1) >= x0 else "left"
     tried = []
-    for name, ps, relation in PARTNERS[pose.kind]:
+    if theme and theme not in THEMES:
+        raise EditError(f"theme is one of {', '.join(THEMES)}")
+    for name, ps, relation in (THEMES[theme] if theme else PARTNERS[pose.kind]):
         try:
             pics, names, info = load_poses(f"dex:{name}", ps, cache)
         except EditError:
@@ -1159,13 +1187,19 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         try:
             choice = plan(mask, [spr], (W, H), mode=mode, height_m=real, types=info["types"], height=rel,
                           side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                          fallback=False, partner=True)
+                          fallback=False, partner=True, feet=pose.feet)
         except EditError:
-            try:
-                choice = plan(mask, [spr], (W, H), mode="behind", height_m=real, types=info["types"], side=side,
-                              flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                              fallback=False)
-            except EditError:
+            choice = None
+            # no room for it at his size beside him: further back on the floor, or a size smaller
+            for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65)):
+                try:
+                    choice = plan(mask, [spr], (W, H), mode=m2, height_m=real, types=info["types"], height=r2,
+                                  side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
+                                  fallback=False, feet=pose.feet, partner=True)
+                    break
+                except EditError:
+                    continue
+            if choice is None:
                 continue
         score = match[fl] * 4 + choice[1].score * 0.3
         tried.append((score, name, ps, relation, match[fl], choice, (pics, [ps], info)))
@@ -1196,6 +1230,6 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             grade_image(flat, out, look, width=W - W % 2, at=at, matte=matte)
             flat.unlink(missing_ok=True)
             Path(matte).unlink(missing_ok=True)
-        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look)
+        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look, theme=theme)
         results.append(r)
     return pose, results

@@ -48,3 +48,16 @@ def test_silhouette_match_prefers_the_mirror_image():
     same = his > 0.5
     mirrored = same[:, ::-1]
     assert pm.silhouette_match(mirrored, his, mirror=True) > pm.silhouette_match(same, his, mirror=True)
+
+
+def test_floor_line_says_whether_his_feet_are_in_the_picture():
+    feet = {i: (200, 590) for i in (27, 28, 29, 30, 31, 32)}
+    assert pm.floor_line(body(feet), 640) == (590.0, True)
+    below = {i: (200, 760) for i in (27, 28, 29, 30, 31, 32)}
+    y, seen = pm.floor_line(body(below), 640)
+    assert y == 760.0 and not seen              # a close shot: the floor is below the picture
+
+
+def test_themes_pick_creatures_that_do_the_same():
+    assert {n for n, _, _ in pm.THEMES["tongue"]} <= {"lickitung", "lickilicky"}
+    assert all(len(v) >= 1 for v in pm.THEMES.values())

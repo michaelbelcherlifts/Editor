@@ -37,11 +37,30 @@ PARTNERS = {
     "back": [("machamp", "back", "back"), ("buzzwole", "back", "back"), ("lucario", "back", "back"),
              ("charizard", "back", "back"), ("gengar", "back", "back"), ("snorlax", "back", "back")],
     "side": [("hitmonchan", "art", "echo"), ("hitmonchan", "home", "echo"), ("lucario", "home", "echo"),
-             ("blaziken", "art", "face-him"), ("gallade", "dream", "echo"), ("pangoro", "art", "echo")],
+             ("gallade", "dream", "echo"), ("pangoro", "art", "echo")],
     "arm-out": [("charizard", "dream", "point-to"), ("lucario", "dream", "point-to"), ("garchomp", "dream", "point-to"),
                 ("pikachu", "front", "point-to"), ("blaziken", "dream", "point-to"), ("infernape", "dream", "point-to")],
     "relaxed": [("gengar", "art", "face-him"), ("gengar", "dream", "face-him"), ("snorlax", "art", "face-him"),
                 ("pikachu", "front", "face-him"), ("machamp", "home", "mirror")],
+}
+
+
+# What he's doing in the still -> creatures that do the same thing (Michael: tongue out wants Lickitung,
+# "that's some synergy there", not a creature "just kind of hanging out"). Poses checked by eye.
+THEMES = {
+    "tongue": [("lickitung", "art", "face-him"), ("lickitung", "dream", "echo"), ("lickitung", "home", "face-him"),
+               ("lickilicky", "art", "face-him")],
+    "flex": [("machamp", "art", "mirror"), ("machamp", "home", "mirror"), ("buzzwole", "home", "mirror"),
+             ("primeape", "dream", "mirror"), ("conkeldurr", "art", "mirror")],
+    "punch": [("machamp", "dream", "mirror"), ("hitmonchan", "art", "face-him"), ("hitmonchan", "home", "face-him"),
+              ("pangoro", "art", "mirror")],
+    "kick": [("hitmonlee", "art", "mirror"), ("hitmonlee", "dream", "mirror"), ("blaziken", "dream", "mirror")],
+    "lift": [("gurdurr", "art", "echo"), ("gurdurr", "home", "echo"), ("conkeldurr", "art", "echo"),
+             ("machamp", "art", "echo")],
+    "eat": [("munchlax", "art", "face-him"), ("munchlax", "dream", "face-him"), ("snorlax", "art", "face-him")],
+    "sleep": [("snorlax", "art", "echo"), ("snorlax", "dream", "echo")],
+    "hype": [("annihilape", "art", "mirror"), ("primeape", "dream", "mirror"), ("primeape", "art", "mirror")],
+    "run": [("rapidash", "art", "echo"), ("rapidash", "home", "echo"), ("arcanine", "art", "echo")],
 }
 
 
@@ -52,6 +71,7 @@ class Pose:
     points: str | None = None       # left or right: the side his extended arm points to
     hand: tuple[float, float] | None = None
     head: tuple[float, float] | None = None
+    feet: tuple[float, bool] | None = None    # floor line under his feet, and whether it is in the picture
     reasons: list[str] = field(default_factory=list)
 
     def line(self) -> str:
@@ -156,6 +176,15 @@ def face_share(rgb) -> float | None:
     return float(face / max(face + hair, 1))
 
 
+def floor_line(lm, height: int) -> tuple[float, bool]:
+    """Where his feet meet the floor (the lowest of heels and toes), and whether that is in the picture. Points
+    below the frame are still estimated by the landmarker, so a close shot gives the floor below the picture."""
+    feet = [lm[i] for i in (27, 28, 29, 30, 31, 32)]
+    y = max(p[1] for p in feet)
+    seen = y < height * 0.995 and sum(p[2] for p in feet) / len(feet) > 0.5
+    return float(y), bool(seen)
+
+
 def read_pose(rgb, kind: str | None = None) -> Pose:
     """His pose in the picture; `kind` overrides what it reads (one of KINDS)."""
     if kind and kind not in KINDS:
@@ -164,6 +193,7 @@ def read_pose(rgb, kind: str | None = None) -> Pose:
     if lm is None:
         return Pose(kind or "relaxed", reasons=["no body landmarks found"])
     pose = classify(lm)
+    pose.feet = floor_line(lm, rgb.shape[0])
     share = face_share(rgb) if not kind else None
     if share is not None and share < 0.5 and pose.kind in ("side", "relaxed", "flex-one"):
         pose.kind, pose.facing = "back", "camera"
