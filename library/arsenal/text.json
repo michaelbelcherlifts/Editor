@@ -1020,6 +1020,51 @@
   "about": "A total that climbs as each amount lands (calories, protein, plates, dollars) with a '+650 BREAKFAST' pop and an optional goal bar, in the tracker slot. For eat-like-me challenges and what-I-eat-in-a-day reels: the viewer stays to see the total reach the goal."
  },
  {
+  "id": "ranking-countdown",
+  "kind": "text",
+  "name": "Ranking countdown (wait for #1)",
+  "template": "countdown",
+  "params": {
+   "title": "Ranking Army test events as a powerlifter",
+   "picks": [
+    {
+     "at": 0.5,
+     "label": "Plank"
+    },
+    {
+     "at": 2.0,
+     "label": "2-mile run",
+     "note": "mid (maxed it)"
+    },
+    {
+     "at": 4.0,
+     "label": "Deadlift",
+     "note": "not even close"
+    }
+   ]
+  },
+  "beats": [
+   "hook",
+   "list",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [
+   "Jeff Nippard"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.5
+   },
+   {
+    "tag": "hit",
+    "at": 4.0
+   }
+  ],
+  "about": "A board of slots #1 to #N under the title that fills from the bottom rank up, a big rank number popping with each pick, and #1 left as ??? with a 'wait for #1' tease until the reveal. From 'Ranking Epic U.S. Military Moments (Wait for #1)', 2.1M on YouTube Shorts in Nov 2026, and Jeff Nippard's rankings (4 to 7.6M). Plain type, not the pixel tier list."
+ },
+ {
   "id": "tx-cta-tall",
   "kind": "text",
   "name": "Save ask in tall type",
