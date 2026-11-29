@@ -2048,3 +2048,40 @@ def pixel_scan(readout: str = "FORM CHECK: 3 FIXES", x: float = 0.40, y: float =
             corner('').replace("class='c'", "class='c tr'") + corner('').replace("class='c'", "class='c bl'") +
             corner('').replace("class='c'", "class='c br'") + "<i class='ln'></i><div class='rd'></div></div>")
     return _page(body, css, width, height, js), float(max(duration, at + 0.9 + len(readout) / 30 + 0.8))
+
+
+def pixel_name_entry(word: str = "PROGRAM", prompt: str = "COMMENT", at: float = 0.3, per: float = 0.28,
+                     palette: str = "fire", size: int = 64, y: float | None = None, duration: float | None = None,
+                     width: int = 1080, height: int = 1920):
+    """Arcade name entry for a comment-keyword ask: `prompt` over a row of blank slots, then each letter
+    of `word` rolls through a few letters and locks in, one every `per` seconds from `at`, the cursor
+    blinking under the next slot. The keyword reads as something to type."""
+    w0 = word.strip().upper()
+    if not w0 or len(w0) > 10 or not all(c.isalnum() for c in w0) or per <= 0:
+        raise EditError("the keyword is 1 to 10 letters or digits, and per above 0")
+    p = _pal(palette)
+    u = max(3.0, size / 10)
+    lft, w = _side_box(width, height, 0.84)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    fs = min(size, w / (len(w0) * 1.35 + 0.5))
+    total = float(duration if duration is not None else at + len(w0) * per + 1.4)
+    slots = "".join(f"<span class='sl'><b></b><i></i></span>" for _ in w0)
+    css = (_faces() + _box_css(".ne", p, u) +
+           f".ne{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;text-align:center;font-family:{PRESS};"
+           "animation:na .2s steps(3) both}@keyframes na{from{opacity:0}to{opacity:1}}"
+           f".pr{{font-size:{size * 0.45:.0f}px;color:{p['accent']};margin-bottom:{u * 2:.0f}px}}"
+           f".rw{{display:flex;justify-content:center;gap:{fs * 0.3:.0f}px}}"
+           f".sl{{display:inline-flex;flex-direction:column;align-items:center;width:{fs:.0f}px}}"
+           f".sl b{{font-size:{fs:.0f}px;height:{fs * 1.1:.0f}px;font-weight:400}}"
+           f".sl i{{display:block;width:100%;height:{u:.0f}px;background:{p['text']};margin-top:{u * 0.5:.0f}px}}")
+    js = (f"const A={at},P={per},W={json.dumps(w0)};const sl=[...document.querySelectorAll('.sl')];"
+          "const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';"
+          "window.seek=t=>{const k=(t-A)/P;const n=Math.floor(k);"
+          "sl.forEach((s,i)=>{const b=s.querySelector('b'),ln=s.querySelector('i');"
+          "if(i<n)b.textContent=W[i];else if(i===n&&k>=0){const c=AB.indexOf(W[i]);const r=Math.floor((k-n)*4);"
+          "b.textContent=AB[(c-3+r+AB.length)%AB.length];}else b.textContent='';"
+          "ln.style.visibility=(i===Math.max(n,0)&&n<W.length&&Math.floor(t*4)%2===0)?'hidden':'visible';});};"
+          "window.seek(0);")
+    body = f"<div class='ne'><div class='pr'>{escape(prompt.upper())}</div><div class='rw'>{slots}</div></div>"
+    return _page(body, css, width, height, js), total
