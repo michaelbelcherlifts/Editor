@@ -134,7 +134,7 @@ def place_captions(edit: EditList, words: list[tr.Word], width: int, height: int
 def run(name: str, source: str, transcript: str | None = None, style_name: str | None = None,
         look_name: str | None = None, captions: bool | None = None, retakes: bool | None = None, build: bool = True,
         width: int | None = None, height: int | None = None, connect=None, render=None,
-        preset: str | None = None, font: str | None = None) -> Result:
+        preset: str | None = None, font: str | None = None, intent: str | None = None) -> Result:
     """Anything left as None follows the house rules (`rules.py`), then the defaults.
 
     `preset` names a ready-made style (`presets.py`): its caption treatment is
@@ -143,8 +143,14 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
     from . import presets, rules
     from .media import probe
 
+    lens = None
+    if intent:
+        from . import intent as lenses
+        lens = lenses.get(intent)                              # unknown names stop here, before anything is cut
+        if captions is None and lens["edit"].get("captions") == "on":
+            captions = True
     named = bool(preset)
-    preset = preset or rules.pick(None, "preset") or None   # the house look (pixel) unless he set another
+    preset = preset or rules.pick(None, "preset") or None   # only when he set one: no look is the default for every video
     chosen = presets.get(preset) if preset else None
     font = rules.pick(font, "caption_font") or None
     if font:
@@ -252,6 +258,20 @@ def run(name: str, source: str, transcript: str | None = None, style_name: str |
                                  extra={**(chosen["params"] if chosen else {}), **({"font": font} if font else {})})
             save(new, f"place captions in {len(new.overlays) - len(edit.overlays)} pieces"
                  + (f" ({preset})" if chosen else "") + (f", font {font}" if font else ""))
+
+    if lens:
+        from . import recipes
+        recipes.set_meta(store, intent=lens["id"])
+        seconds = edit.duration / edit.fps
+        low, high = lens["edit"]["seconds"]
+        result.steps.append(f"intent {lens['id']}: " + "; ".join(f"{k} {v}" for k, v in lens["edit"].items()
+                                                                    if k in ("pace", "cta", "hook")))
+        if not low <= seconds <= high:
+            result.notes.append(f"the cut is {seconds:.0f}s; a {lens['name'].lower()} video runs {low} to {high}s. "
+                                + ("Find what to lose." if seconds > high else "It may need more to say."))
+    if not chosen:
+        result.notes.append("no look chosen: pick one for this video from the whole library (`arsenal-looks`, `presets`), "
+                            "starting from the footage's own colours")
 
     if build:
         try:
