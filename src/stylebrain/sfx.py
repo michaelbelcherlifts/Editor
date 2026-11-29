@@ -128,6 +128,17 @@ BASICS = {
     "select": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.04)\\,988\\,1976))*t)):d=0.09", "afade=t=out:st=0.06:d=0.03",
                ["select", "menu", "8bit"]),
     "riser": ("anoisesrc=color=white:duration=1.2", "highpass=f=800,afade=t=in:st=0:d=1.15,afade=t=out:st=1.15:d=0.05,volume=0.7", ["riser", "build"]),
+    # Chip sounds for the house look: square waves like an old handheld, all made here.
+    "coin": ("aevalsrc=0.3*sgn(sin(2*PI*(if(lt(t\\,0.06)\\,988\\,1319))*t)):d=0.3", "afade=t=out:st=0.12:d=0.18",
+             ["coin", "money", "8bit"]),
+    "jump": ("aevalsrc=0.3*sgn(sin(2*PI*(300*t+2000*t*t))):d=0.16", "afade=t=out:st=0.1:d=0.06", ["jump", "rise", "8bit"]),
+    "hit8": ("aevalsrc=0.4*sgn(sin(2*PI*(220*t-250*t*t)))*(1-t/0.22)+0.25*(random(0)-0.5):d=0.22",
+             "acrusher=bits=6:samples=4,afade=t=out:st=0.08:d=0.14", ["hit8", "hit", "8bit"]),
+    "lowhp": ("aevalsrc=0.25*sgn(sin(2*PI*880*t))*lt(mod(t\\,0.24)\\,0.12):d=0.72", "volume=1", ["lowhp", "warning", "8bit"]),
+    "miss": ("aevalsrc=0.3*sgn(sin(2*PI*(800*t-850*t*t))):d=0.45", "afade=t=out:st=0.3:d=0.15", ["miss", "fail", "down", "8bit"]),
+    "fanfare": ("aevalsrc=0.28*sgn(sin(2*PI*(if(lt(t\\,0.1)\\,523\\,if(lt(t\\,0.2)\\,659\\,if(lt(t\\,0.3)\\,784\\,1047))))*t)):d=0.8",
+                "afade=t=out:st=0.55:d=0.25", ["fanfare", "win", "pr", "8bit"]),
+    "tick": ("aevalsrc=0.3*sgn(sin(2*PI*1760*t)):d=0.025", "afade=t=out:st=0.015:d=0.01", ["tick", "count", "rep", "8bit"]),
 }
 
 

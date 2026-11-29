@@ -515,3 +515,13 @@ def test_pixel_shop_and_transform():
     for bad in ({"after": " "}, {"swaps": 1}, {"burst_at": 9}):
         with pytest.raises(EditError):
             build("pixel_transform", bad)
+
+
+def test_house_look_sounds_are_all_made_here():
+    # every sound a house-look entry asks for comes from `stylebrain sfx-basics`, so nothing has to be downloaded
+    from stylebrain.sfx import BASICS
+    made = {t for _src, _chain, tags in BASICS.values() for t in tags} | set(BASICS)
+    wanted = {s["tag"] for e in arsenal.search(style="pixel") for s in e.get("sfx", [])}
+    assert wanted - made == set()
+    for chip in ("coin", "jump", "hit8", "lowhp", "miss", "fanfare", "tick"):
+        assert chip in BASICS

@@ -51,6 +51,8 @@ for a food, supplement or piece of gear with stats and his note typing out (`px-
 `pixel_shop` lists items with prices and buys them in turn while the money ticks down (`px-shop`: what
 powerlifting costs, a food budget). `pixel_transform` swaps before and after labels faster and faster into a
 white burst on the cut (`px-transform`, place with `--hit` on the cut to the after shot).
+Every house-look entry's sounds come from `stylebrain sfx-basics` (chip sounds such as coin, hit8, lowhp,
+miss, fanfare, tick); `px-pair-chip-sounds` lists which goes with which graphic.
 
 ## The arsenal first
 
