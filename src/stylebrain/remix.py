@@ -99,7 +99,8 @@ def openings(m: dict, us: list[dict]) -> list[dict]:
         if s["end"] - s["start"] >= 0.8:
             out.append({"kind": "lift", "in": s["start"], "out": s["end"], "text": "", "type": "result"})
     for i in m.get("insets") or []:
-        if i["end"] - i["start"] >= 0.8:
+        area = (i["box"][2] - i["box"][0]) * (i["box"][3] - i["box"][1])
+        if i["end"] - i["start"] >= 0.8 and area >= 0.35:          # a big picture (a proof photo), not a meme
             out.append({"kind": "inset", "in": i["start"], "out": i["end"], "text": "", "type": "proof", "box": i["box"]})
     if us and not any(o.get("unit") == 0 for o in out):
         out.append({"kind": "line", "unit": 0, "in": us[0]["in"], "out": us[0]["out"], "text": us[0]["text"],
@@ -236,7 +237,12 @@ def punch_ins(m: dict, pieces: list[list[float]], every: float = 4.0) -> list[di
                 f = anchor
                 fx, fy = round((f[0] + f[2]) / 2, 3), (f[1] + f[3]) / 2
                 if title:
-                    z = (1.3, 1.38)[n % 2]
+                    # deep enough that the crop's top sits under the title even at the frame's foot
+                    need = 1.0 / max(0.05, 1.0 - title["box"][3] - 0.015)
+                    z = round(max((1.3, 1.38)[n % 2], need + (0.04 if n % 2 else 0.0)), 3)
+                    if z > 1.6:
+                        x = e
+                        continue
                     cy = title["box"][3] + 0.5 / z + 0.01          # the crop's top sits just under the title
                     out.append({"from": round(t + x - a, 3), "to": round(t + e - a, 3), "zoom": z, "x": fx,
                                 "y": round(min(cy, 1 - 0.5 / z), 3)})
@@ -461,8 +467,8 @@ def gates(m: dict, c: dict, target: tuple[float, float]) -> list[str]:
     lo, hi = target
     if not lo - 3 <= c["length"] <= max(hi, 60):
         fails.append(f"length {c['length']:.1f}s outside {lo}-{hi}s")
-    if not any(g["kind"] == "sign" for g in c.get("graphics", [])):
-        fails.append("the hook found no clear box")
+    if not any(g["kind"] == "sign" and g["at"] <= 0.1 for g in c.get("graphics", [])):
+        fails.append("the hook found no clear box on frame 1")
     if max_gap(c, m) > 8.0:
         fails.append(f"nothing new on screen for {max_gap(c, m):.1f}s")
     return fails
