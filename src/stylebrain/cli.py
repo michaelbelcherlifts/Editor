@@ -1872,6 +1872,117 @@ def cmd_publish(args) -> None:
         sys.exit(1)
 
 
+# ---------------------------------------------------------------- hook ledger
+
+def cmd_ledger_asset(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    a = ledger.add_asset(led, args.kind, args.about, aid=args.id, video=args.video, start=args.start, end=args.end,
+                         text=args.text)
+    if args.post:
+        led["assets"][a["id"]]["post"] = args.post
+        if args.start is not None:
+            ledger.add_use(led, args.post, a["id"], at=args.start, source="typed")
+    ledger.save(led)
+    print(f"asset {a['id']} ({a['kind']}): {a['about']}")
+
+
+def cmd_ledger_use(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    if args.drop:
+        print(f"removed {ledger.drop_use(led, args.post, args.asset)} use(s) of {args.asset} from {args.post}")
+    else:
+        u = ledger.add_use(led, args.post, args.asset, role=args.role, at=args.at)
+        print(f"{args.post}: {args.asset} as {u['role']}" + (f" at {u['at']:g}s" if u.get("at") is not None else ""))
+    ledger.save(led)
+
+
+def cmd_ledger_import(args) -> None:
+    from . import ledger, trials
+    led = ledger.load()
+    if args.export:
+        print(f"results for {len(ledger.import_export(led, args.export))} posts from {args.export}")
+    got = ledger.import_trials(led, trials.all_trials())
+    print(f"{len(got)} trial versions in the ledger")
+    ledger.save(led)
+
+
+def cmd_ledger_print(args) -> None:
+    from . import ledger
+    prints = ledger.load_prints()
+    if args.thumbs:
+        prints.update(dict(np_load(args.thumbs)))
+    for v in args.videos:
+        key = Path(v).stem
+        if key in prints and not args.again:
+            continue
+        prints[key] = ledger.thumbs(v)
+        print(f"  {key}: {len(prints[key]) / ledger.FPS:.1f}s")
+    ledger.save_prints(prints)
+    print(f"{len(prints)} posts fingerprinted")
+
+
+def np_load(path):
+    import numpy as np
+    return np.load(path)
+
+
+def cmd_ledger_find(args) -> None:
+    from . import ledger
+    groups = ledger.find_repeats(ledger.load_prints(), thresh=args.match, min_seconds=args.min_seconds)
+    if args.json:
+        print(json.dumps(groups, indent=2))
+        return
+    if not groups:
+        print("no shot appears in more than one post")
+    for n, g in enumerate(groups[: args.top], 1):
+        print(f"{n}. in {g['posts']} posts ({g['front']} at the front): "
+              + ", ".join(f"{u['post']}@{u['at']:g}s" for u in g["uses"][:12]) + (" ..." if g["posts"] > 12 else ""))
+    print("Look at a group's frames before naming it; then `stylebrain ledger-asset` and `ledger-scan`.")
+
+
+def cmd_ledger_scan(args) -> None:
+    from . import ledger
+    led, prints = ledger.load(), ledger.load_prints()
+    aids = [args.asset] if args.asset else [k for k, a in led["assets"].items() if a.get("end") is not None]
+    for aid in aids:
+        a = led["assets"][aid]
+        hits = ledger.locate(ledger.asset_frames(a, prints), prints, thresh=args.match)
+        for h in hits:
+            ledger.add_use(led, h["post"], aid, at=h["at"], source="scan")
+        print(f"{aid}: in {len(hits)} posts: " + ", ".join(f"{h['post']}@{h['at']:g}s" for h in hits))
+    ledger.save(led)
+
+
+def cmd_ledger_report(args) -> None:
+    from . import ledger
+    r = ledger.report(ledger.load(), args.target, args.min_uses)
+    print(json.dumps(r, indent=2) if args.json else ledger.format_report(r))
+
+
+def cmd_ledger_predict(args) -> None:
+    from . import ledger
+    uses = [(a, "hook") for a in args.hook or []] + [(a, "body") for a in args.body or []]
+    p = ledger.predict(ledger.load(), uses, args.target, source=args.source)
+    print(json.dumps(p, indent=2) if args.json else ledger.format_predict(p))
+
+
+def cmd_ledger_prescribe(args) -> None:
+    from . import ledger
+    p = ledger.prescribe(ledger.load(), args.target, args.role)
+    print(json.dumps(p, indent=2) if args.json else ledger.format_prescribe(p))
+
+
+def cmd_ledger_list(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    for aid, a in sorted(led["assets"].items()):
+        n = sum(any(u["asset"] == aid for u in p["uses"]) for p in led["posts"].values())
+        print(f"  {aid:<30}{a['kind']:<10}{n:>3} posts  {a.get('about', '')[:60]}")
+    print(f"{len(led['assets'])} assets, {len(led['posts'])} posts")
+
+
 # ---------------------------------------------------------------- trial reels
 
 def _spec_arg(text: str) -> dict:
@@ -2611,6 +2722,33 @@ def main(argv: list[str] | None = None) -> None:
         A("reel"), A("folder"))
     add("trial-publish", cmd_trial_publish, "post one version to Instagram as a trial reel (only when he asks)",
         A("reel"), A("version"), A("--dry-run", action="store_true"))
+    add("ledger-asset", cmd_ledger_asset, "name a reusable hook clip, hook line or b-roll with a stable id",
+        A("kind", choices=["hook_clip", "hook_text", "hook_line", "broll", "audio"]), A("about", help="what it is"),
+        A("--id"), A("--video", help="the file it is cut from"), A("--post", help="or the post it is cut from"),
+        A("--start", type=float), A("--end", type=float), A("--text", help="the words, for a hook line"))
+    add("ledger-use", cmd_ledger_use, "record that a post used an asset", A("post", help="shortcode or REEL/vN"),
+        A("asset"), A("--role", choices=["hook", "body"]), A("--at", type=float, help="second it starts"),
+        A("--drop", action="store_true", help="remove the use instead"))
+    add("ledger-import", cmd_ledger_import, "results from an insights export, and every trial version",
+        A("export", nargs="?", help="Instagram insights CSV"))
+    add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
+        A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
+        A("--again", action="store_true"))
+    add("ledger-find", cmd_ledger_find, "shots that recur across posts (reused hooks and b-roll)",
+        A("--match", type=float, default=0.92), A("--min-seconds", type=float, default=1.0),
+        A("--top", type=int, default=20), A("--json", action="store_true"))
+    add("ledger-scan", cmd_ledger_scan, "find where each clip asset appears in the fingerprinted posts",
+        A("--asset"), A("--match", type=float, default=0.88))
+    add("ledger-report", cmd_ledger_report, "each asset's hits against the posts around it",
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--min-uses", type=int, default=1),
+        A("--json", action="store_true"))
+    add("ledger-predict", cmd_ledger_predict, "the chance a remix with these assets is a hit",
+        A("--hook", action="append"), A("--body", action="append"), A("--source", help="post it is remixed from"),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+    add("ledger-prescribe", cmd_ledger_prescribe, "which hooks to reuse, which to test, which are wearing out",
+        A("--role", default="hook", choices=["hook", "body"]),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+    add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
     add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
