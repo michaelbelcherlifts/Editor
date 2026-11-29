@@ -448,5 +448,111 @@
    "field-report"
   ],
   "about": "The picture punches in on the hit and springs back with a small bounce (Edits' bounce). Lockout, plate slam or the bass drop. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-flip",
+  "kind": "cut",
+  "name": "3D turn into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind flip"
+  ],
+  "beats": [
+   "turn",
+   "setup",
+   "list"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "editorial",
+   "clean-teaching",
+   "neon-night"
+  ],
+  "about": "The shot turns away on its vertical axis like a card and the next one turns in from the other side (Edits' 3D rotate). Good between list items or a before and after; --left turns the other way. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-glitch",
+  "kind": "cut",
+  "name": "Glitch out into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind glitch"
+  ],
+  "beats": [
+   "hook",
+   "turn",
+   "escalation"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Colour channels split and slices of the picture jump sideways into the cut (Edits' Glitch Out). For a hard switch, a reveal or a 'system error' joke; one a reel. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-displace",
+  "kind": "cut",
+  "name": "Liquid warp into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind displace"
+  ],
+  "beats": [
+   "vibe",
+   "emotion",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The picture warps in liquid waves through the cut (Edits' Displace). Dreamy: a flashback, a 'years later' or a slow-music montage. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-particles",
+  "kind": "cut",
+  "name": "Break apart into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind particles"
+  ],
+  "beats": [
+   "payoff",
+   "turn",
+   "emotion"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The picture breaks into squares that drift apart and fade, and the next shot gathers out of them (Edits' Particles Out and In). For the moment before a reveal or a goodbye shot. It changes his edit, so offer it."
  }
 ]

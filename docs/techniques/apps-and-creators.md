@@ -59,8 +59,8 @@ Sans, Press Start 2P).
 
 ## Gaps worth building (next arsenal rounds)
 
-1. Done in round 50: spin, zoom ripple, vertical stretch (`transition --kind`). Still to do: 3D rotate and the
-   In & Out set (glitch out, particles in, displace).
+1. Done in round 50: spin, zoom ripple, vertical stretch (`transition --kind`). Done in round 54: 3D rotate
+   and the In & Out set (`--kind flip`, `glitch`, `displace`, `particles`).
 2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Still to do: blackout, light rays.
 3. Done in round 51: lyric captions synced to the song (`lyric_captions`, `pixel_lyrics`, `lyrics-lrc`).
    Done in round 53: bilingual captions (`bilingual_captions`).

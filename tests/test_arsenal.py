@@ -1111,3 +1111,25 @@ def test_round51_lyric_captions_follow_the_song(tmp_path):
     for i in ("cap-lyrics-karaoke", "cap-lyrics-apple", "cap-lyrics-pop", "px-lyrics"):
         e = arsenal.get(i)
         build(e["template"], e["params"])
+
+
+def test_round54_flip_glitch_displace_particles():
+    import numpy as np
+    from stylebrain import transitions
+    yy, xx = np.mgrid[0:96, 0:54]
+    frame = np.stack([(xx * 4) % 256, (yy * 2) % 256, ((xx + yy) * 3) % 256], -1).astype(np.uint8)
+    for kind in ("flip", "glitch", "displace", "particles"):
+        assert kind in transitions.KINDS
+        assert (transitions.blur_frame(frame, 0, kind) == frame).all()
+        for out in (True, False):
+            moved = transitions.blur_frame(frame, 0.8, kind, outgoing=out)
+            assert moved.shape == frame.shape and np.abs(moved.astype(int) - frame).mean() > 5, kind
+    # the flip turns the other way coming in
+    a = transitions.blur_frame(frame, 0.7, "flip", outgoing=True).astype(int)
+    b = transitions.blur_frame(frame, 0.7, "flip", outgoing=False).astype(int)
+    assert np.abs(a - b).mean() > 5
+    # glitch and particles are the same on a re-bake (seeded), so a cached piece matches a fresh one
+    assert (transitions.blur_frame(frame, 0.5, "glitch") == transitions.blur_frame(frame, 0.5, "glitch")).all()
+    for i in ("cut-flip", "cut-glitch", "cut-displace", "cut-particles"):
+        e = arsenal.get(i)
+        assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
