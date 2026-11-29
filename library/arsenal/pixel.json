@@ -6528,5 +6528,37 @@
     ],
     "style": "pixel",
     "about": "The day-counter series line in the house text box, the day rolling up from yesterday's. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
+  },
+  {
+    "id": "px-sign-cover",
+    "kind": "graphic",
+    "name": "Hook sign over an old title",
+    "template": "pixel_sign",
+    "params": {
+      "text": "STEAL MY|BENCH PROGRAM",
+      "rect": [
+        0.1,
+        0.09,
+        0.9,
+        0.265
+      ],
+      "duration": 2.7
+    },
+    "beats": [
+      "hook"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "select",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A pixel sign at the exact box of an old burned-in title (the black pill on a reposted reel), carrying the new hook in his words. Measure the title, set rect to its box with a small margin and duration to how long the title shows; place it again over each later stretch where the title comes back. Never a full-width box held for the whole video.",
+    "looks": [
+      "pixel"
+    ]
   }
 ]

@@ -36,6 +36,7 @@ says plainly when a number comes from a guide or a single video.
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides; round 17, text height against reach in 232 Shorts (`hook_low` slot) |
 | [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
 | [saved-reels-nov-2026.md](saved-reels-nov-2026.md) | band slice, lens blackout and camera-flash transitions, the ghost pose stack, shotbysob's sound pairings, muffle and ear ring, gym montage pacing, serif type, hollow text, its.normss's three hook questions | 23 saved reels, frame sheets and transcripts |
+| [look-per-video.md](look-per-video.md) | one look per video: study the original's colours, title and edits, then pick from the whole library; no single template across videos | 29 Nov 2026, Michael's correction on the trial reposts |
 
 Planned rounds: placement on Instagram Reels; ramp
 lengths measured on Shorts; Resolve techniques

@@ -749,6 +749,68 @@ def test_pages_turn_ligatures_off():
     assert "font-variant-ligatures:none" in _page("<p>fix</p>", "", 1080, 1920)
 
 
+def test_pixel_sign_covers_an_exact_box():
+    html, d = build("pixel_sign", {"text": "405 AT|175 LB", "rect": [0.1, 0.1, 0.9, 0.25], "duration": 2.7})
+    assert d == 2.7 and "405 AT" in html and "175 LB" in html
+    # the box sits at the rect on a 1080x1920 frame, opaque fill, and press for short lines
+    assert "left:108px;top:192px;width:864px;height:288px" in html
+    assert "Press Start 2P','Pixelify" in html
+    long_html, _ = build("pixel_sign", {"text": "MY FOUR DAY BENCH BLOCK"})
+    assert "font-family:'Pixelify Sans'" in long_html
+    for bad in ({"text": ""}, {"rect": [0.9, 0.1, 0.1, 0.2]}, {"rect": [0.1, 0.1]}, {"exit": "fade"},
+                {"at": 5, "duration": 3}, {"text": "A|B|C|D"}, {"family": "comic"}):
+        with pytest.raises(EditError):
+            build("pixel_sign", bad)
+    entry = arsenal.get("px-sign-cover")
+    assert entry["style"] == "pixel" and entry["template"] == "pixel_sign" and "hook" in entry["beats"]
+
+
+def test_pixel_menu_can_use_press_start_for_words_with_c():
+    html, _ = build("pixel_menu", {"options": ["NECK", "FEET", "DRIVE"], "columns": 3, "family": "press"})
+    assert "font-family:'Press Start 2P'" in html
+    plain, _ = build("pixel_menu", {"options": ["NECK"]})
+    assert "font-family:'Pixelify Sans'" in plain
+    with pytest.raises(EditError):
+        build("pixel_menu", {"family": "comic"})
+
+
+def test_pixel_hud_can_use_press_start_so_lv5_reads_as_5():
+    html, _ = build("pixel_hud", {"name": "FATIGUE", "level": 5, "family": "press"})
+    assert "font-family:'Press Start 2P'" in html and "Lv5" in html
+    with pytest.raises(EditError):
+        build("pixel_hud", {"name": "X", "family": "comic"})
+
+
+def test_sign_card_matches_a_videos_own_look():
+    html, d = build("sign_card", {"text": "how i cheat|on bench", "rect": [0.1, 0.1, 0.9, 0.25], "family": "condensed",
+                                  "fill": "#e3203b", "accent": "#ffc2dc", "tilt": -3, "entry": "slam", "duration": 2})
+    assert d == 2 and "HOW I CHEAT" in html and "ON BENCH" in html
+    assert "left:108px;top:192px;width:864px;height:288px" in html and "background:#e3203b" in html
+    assert "'Anton'" in html and ".sg div+div{color:#ffc2dc}" in html
+    striped, _ = build("sign_card", {"text": "I HERNIATED A DISC", "stripe": "#f5c518", "family": "tall"})
+    assert "repeating-linear-gradient(-45deg,#f5c518" in striped and "'Bebas Neue'" in striped
+    for bad in ({"text": ""}, {"rect": [0.5, 0.1, 0.2, 0.3]}, {"entry": "spin"}, {"exit": "fade"}, {"tilt": 40},
+                {"radius": 0.9}, {"family": "comic"}, {"at": 4, "duration": 3}):
+        with pytest.raises(EditError):
+            build("sign_card", bad)
+    assert arsenal.get("tx-sign-card")["template"] == "sign_card"
+
+
+def test_a_number_given_as_on_screen_text_is_drawn_as_text():
+    # effect-place --set text=405 reads 405 as a number
+    html, _ = build("wipe", {"kind": "word", "text": 405, "duration": 0.7})
+    assert "405" in html
+    html, _ = build("text_fx", {"text": 2.5})
+    assert "2.5" in html
+
+
+def test_a_boxed_label_comes_in_whole_so_the_box_is_never_empty():
+    html, _ = build("text_fx", {"text": "MAX PR +20%", "entry": "drop", "look": "box"})
+    assert ".t{display:inline-block" in html and "animation:in" in html.split(".t{", 1)[1].split("}", 1)[0]
+    plain, _ = build("text_fx", {"text": "MAX PR", "entry": "drop", "look": "outline"})
+    assert "class='u'" in plain
+
+
 def test_round35_mail_and_cta_low_stakes_entries():
     html, d = build("pixel_mail", {"line": "Comment PLAN.", "sender": "coach"})
     assert "NEW MESSAGE" in html and "FROM: COACH" in html and "Comment PLAN." in html and d > 0

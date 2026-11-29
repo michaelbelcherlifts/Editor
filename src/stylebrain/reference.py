@@ -51,7 +51,10 @@ def contact_sheet(video: str, start: float, end: float, out: str | Path, count: 
     times = _times(start, end, count)
     rows = math.ceil(count / columns)
     pick = f"fps={count / (end - start):.6f}:round=near,scale={width}:-2"
-    stamp = (f"drawtext=text='%{{pts\\:hms\\:{start:.3f}}}':fontcolor=white:fontsize=16:"
+    # fps hands out frame n with the time n * step, but the picture it holds is the one nearest the
+    # middle of that step, (n + 0.5) * step: stamp that time, not the start of the step.
+    offset = start + (end - start) / count / 2
+    stamp = (f"drawtext=text='%{{pts\\:hms\\:{offset:.3f}}}':fontcolor=white:fontsize=16:"
              "box=1:boxcolor=black@0.6:x=4:y=4,")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     for text in ([stamp, ""] if label else [""]):

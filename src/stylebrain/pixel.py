@@ -173,7 +173,7 @@ def _hp_colour(frac: float) -> str:
 def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 100, max_hp: float = 100,
               side: str = "enemy", exp: float | None = None, drain_at: float = 0.6, drain: float = 0.9,
               duration: float = 3.0, palette: str = "fire", size: int = 56, show_numbers: bool | None = None,
-              width: int = 1080, height: int = 1920):
+              family: str = "pixel", width: int = 1080, height: int = 1920):
     """A battle status box: name, level, an HP bar that drains (or fills) from hp_from to hp_to
     at drain_at over `drain` seconds, colour stepping green, yellow, red. side enemy sits top-left;
     side player sits lower right and shows HP numbers and an EXP bar (exp 0 to 1). Under a fifth
@@ -181,6 +181,9 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
     """
     if side not in ("enemy", "player"):
         raise EditError("side is enemy or player")
+    if family not in ("pixel", "press"):
+        raise EditError("family is pixel or press (Press Start 2P: big Pixelify reads 5 as S)")
+    face = PRESS if family == "press" else PIXEL
     if max_hp <= 0 or not (0 <= hp_from <= max_hp and 0 <= hp_to <= max_hp):
         raise EditError("hp_from and hp_to are between 0 and max_hp")
     p = _pal(palette)
@@ -196,7 +199,7 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
            else f"right:{right:.0f}px;top:{sh * 0.56:.0f}px")
     css = (_faces() + _box_css(".hd", p, u) +
            f".hd{{position:absolute;{pos};width:{w:.0f}px;box-sizing:border-box;padding:{1.8 * u:.0f}px {2.6 * u:.0f}px;"
-           f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:sl .35s steps(6) both}}"
+           f"font-family:{face};font-size:{size if family == 'pixel' else size * 0.7:.0f}px;font-weight:700;animation:sl .35s steps(6) both}}"
            f"@keyframes sl{{from{{transform:translateX({'-' if side == 'enemy' else ''}120%)}}to{{transform:none}}}}"
            ".row{display:flex;justify-content:space-between;align-items:baseline}"
            f".lv{{font-size:{size * 0.85:.0f}px}}"
@@ -257,11 +260,15 @@ def pixel_levelup(line: str = "NEW PR!", stats: list[dict] | None = None, palett
 
 def pixel_menu(options: list[str] | None = None, moves: list[float] | None = None, pick_at: float | None = None,
                palette: str = "fire", size: int = 60, columns: int = 2, x: float = 0.52, y: float | None = None,
-               duration: float = 3.0, prompt: str = "", width: int = 1080, height: int = 1920):
+               duration: float = 3.0, prompt: str = "", family: str = "pixel", width: int = 1080, height: int = 1920):
     """A command menu with the arrow cursor: it moves to the next option at each time in `moves`,
     and the chosen option blinks at pick_at. prompt adds a box on the left ("What will
     MICHAEL do?"). y is the menu's centre, by default the dialogue slot (see pixel_dialogue).
+    family: pixel (Pixelify Sans) or press (Press Start 2P): big Pixelify reads C as O ("NEOK").
     """
+    if family not in ("pixel", "press"):
+        raise EditError("family is pixel or press")
+    face, char_w = (PRESS, 0.95) if family == "press" else (PIXEL, 0.56)
     if y is None:
         y = dialogue_y(width, height)
     options = options or ["LIFT", "EAT", "SLEEP", "RUN"]
@@ -278,13 +285,13 @@ def pixel_menu(options: list[str] | None = None, moves: list[float] | None = Non
     psize = size
     longest = max(len(o) for o in options) + 1.6
     room = sw * (1 - x) - right_gap - 4 * u - (columns - 1) * 2 * u
-    if columns * longest * 0.56 * size > room:
-        size = int(room / (columns * longest * 0.56))
+    if columns * longest * char_w * size > room:
+        size = int(room / (columns * longest * char_w))
         u = max(3.0, size / 8)
     css = (_faces() + _box_css(".mn", p, u) + _box_css(".pr", p, u) +
            f".mn{{position:absolute;left:{x * sw:.0f}px;right:{right_gap:.0f}px;top:{y * 100:.1f}%;transform:translateY(-50%);"
            f"box-sizing:border-box;padding:{2 * u:.0f}px {2 * u:.0f}px;display:grid;grid-template-columns:repeat({columns},1fr);"
-           f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
+           f"gap:{u:.0f}px {2 * u:.0f}px;font-family:{face};font-size:{size}px;font-weight:700;animation:bi .12s steps(2) both}}"
            f".pr{{position:absolute;left:{sw * 0.04:.0f}px;width:{left_w - sw * 0.04 - 2 * u:.0f}px;top:{y * 100:.1f}%;"
            f"transform:translateY(-50%);box-sizing:border-box;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};"
            f"font-size:{psize * 0.9:.0f}px;font-weight:600;line-height:1.3}}"
@@ -2141,6 +2148,56 @@ def pixel_warning(line: str = "This will fix your deadlift.", word: str = "WARNI
           "ln.style.visibility=k>=0.15?'visible':'hidden';};window.seek(0);")
     body = (f"<div class='wb'><div class='bd'><span class='wd'>{escape(word.upper())}</span></div>"
             f"<div class='ln'>{escape(line)}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_sign(text: str = "STEAL MY|BENCH PROGRAM", rect: list | None = None, palette: str = "fire",
+               size: int | None = None, at: float = 0.0, duration: float = 3.0, exit: str = "cut",
+               family: str = "auto", width: int = 1080, height: int = 1920):
+    """A pixel sign drawn at an exact box: the hook on frame 1 that also covers an old burned-in
+    title (a reel's black pill) only while that title shows. `rect` is [left, top, right, bottom]
+    as shares of the frame; measure the title and give its box with a small margin. `text` is one
+    or two short lines split by "|". The fill is opaque, so nothing under the box shows through.
+    The sign is up at `at` (0 = on frame 1, no entrance) and leaves at the end of `duration`:
+    exit "cut" (gone on the cut, for a cover) or "step" (shrinks out in steps over 0.2 s).
+    `size` is the font size in design pixels; left out, the text is fitted to the box.
+    family: pixel (Pixelify Sans), press (Press Start 2P) or auto, which takes press for lines of up
+    to 16 letters (big Pixelify reads 5 as S and C as O at a glance) and pixel for longer ones."""
+    rect = list(rect) if rect is not None else [0.10, 0.09, 0.90, 0.265]
+    if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1):
+        raise EditError("rect is [left, top, right, bottom] as shares of the frame, such as [0.1, 0.09, 0.9, 0.27]")
+    lines = [ln.strip() for ln in text.split("|") if ln.strip()]
+    if not lines or len(lines) > 3:
+        raise EditError("the sign needs one to three lines of text, split by |")
+    if exit not in ("cut", "step"):
+        raise EditError("exit is cut or step")
+    if family not in ("auto", "pixel", "press"):
+        raise EditError("family is auto, pixel or press")
+    if not 0 <= at < duration:
+        raise EditError("the sign needs 0 <= at < duration")
+    if family == "auto":
+        family = "press" if max(len(ln) for ln in lines) <= 16 else "pixel"
+    face, char_w = (PRESS, 1.0) if family == "press" else (PIXEL, 0.62)
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    left, top = sw * rect[0], sh * rect[1]
+    w, h = sw * (rect[2] - rect[0]), sh * (rect[3] - rect[1])
+    u = max(4.0, min(w, h) / 40)
+    inner_w, inner_h = w - 8 * u, h - 6 * u
+    longest = max(len(ln) for ln in lines)
+    fit = min(inner_h / (len(lines) * 1.3), inner_w / (max(longest, 1) * char_w))
+    font = float(size) if size else max(18.0, fit)
+    out = max(duration - 0.2, at)
+    css = (_faces() + _box_css(".sg", p, u) +
+           f".sg{{position:absolute;left:{left:.0f}px;top:{top:.0f}px;width:{w:.0f}px;height:{h:.0f}px;"
+           f"box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;"
+           f"font-family:{face};font-weight:700;font-size:{font:.0f}px;line-height:1.25;text-align:center;"
+           f"transform-origin:50% 50%}}.sg div{{white-space:nowrap}}")
+    js = (f"const A={at},O={out:.3f},X={json.dumps(exit)};const s=document.querySelector('.sg');"
+          "window.seek=t=>{s.style.visibility=t>=A?'visible':'hidden';"
+          "if(X==='step'&&t>O){const k=Math.min(4,Math.floor((t-O)/0.05)+1);s.style.transform='scale('+(1-k*0.25)+')';}"
+          "else{s.style.transform='none';}};window.seek(0);")
+    body = "<div class='sg'>" + "".join(f"<div>{escape(ln)}</div>" for ln in lines) + "</div>"
     return _page(body, css, width, height, js), float(duration)
 
 
