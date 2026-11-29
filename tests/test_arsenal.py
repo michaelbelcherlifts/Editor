@@ -1084,6 +1084,18 @@ def test_text_always_holds_whole_and_still_long_enough_to_read():
     _, total = textfx.text_fx("PR", entry="pop", duration=2.0)
     assert total == 2.0
 
+
+def test_long_text_holds_long_enough_to_read_at_17_characters_a_second():
+    import re
+    from stylebrain import textfx
+    line = "three plates on the bar and I still have two reps left in me"   # 60 characters
+    assert abs(textfx.read_hold(line) - 60 / 17) < 1e-9
+    assert textfx.read_hold("PR") == textfx.MIN_STABLE
+    html, total = textfx.text_fx(line, entry="pop", exit="fade", duration=2.0)
+    out_at = float(re.search(r"animation:out [\d.]+s ease-in ([\d.]+)s", html).group(1))
+    assert out_at - textfx.assembled_at(line, "pop") >= 60 / 17 - 1e-3
+    assert total >= out_at + 0.3 - 1e-3
+
 def test_round51_lyric_captions_follow_the_song(tmp_path):
     from stylebrain import lyrics
     from stylebrain.transcript import Word

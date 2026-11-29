@@ -46,6 +46,16 @@ FAMILIES = {
 }
 
 MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
+READ_CPS = 17        # characters a second a viewer reads (Netflix adult subtitles); longer text holds longer
+
+
+def read_hold(text: str) -> float:
+    """How long `text` must sit whole and still to be read once: 5/6 s, or longer at 17 characters a second.
+
+    Measured in round 20 (docs/techniques/text-hold.md): statement text on reference Shorts holds 1.3 to 5.4 s
+    whole, longer for longer lines; only word-by-word speech captions change faster.
+    """
+    return max(MIN_STABLE, len(" ".join(text.split())) / READ_CPS)
 
 
 def assembled_at(text: str, entry: str = "pop", at: float = 0.1, stagger: float | None = None) -> float:
@@ -237,8 +247,9 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
         last_in += 0.35
     out_len = 0.3
     # The text must sit still and whole long enough to be read once (docs/techniques/text-animation.md):
-    # never less than Netflix's shortest subtitle event, 5/6 s, after the last unit lands.
-    out_at = max(duration - out_len, last_in + (MIN_STABLE if exit != "none" else 0))
+    # never less than Netflix's shortest subtitle event, 5/6 s, after the last unit lands, and longer for
+    # long text at 17 characters a second (read_hold).
+    out_at = max(duration - out_len, last_in + (read_hold(text) if exit != "none" else 0))
     duration = max(duration, out_at + out_len if exit != "none" else last_in + 0.05)
     line_anim = f"animation:in {length:.3f}s {ease} {at:.3f}s both" if unit == "line" else ""
     exit_anim = (f"animation:out {out_len}s ease-in {out_at:.3f}s forwards" if EXITS[exit] else "")

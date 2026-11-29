@@ -67,3 +67,5 @@ the phone range.
   on-screen text, and how long it holds whole.
 - Words per stable second for hook text against reach in the creator study
   (`text_changes`, `text_share`).
+
+Round 20 measured holds on Shorts and added a reading-time floor for long text: see [text-hold.md](text-hold.md).
