@@ -23,6 +23,18 @@ the sound-effects skill: recorded, never refused; ask for his guidance on paid a
 - It reports the tempo and whether the pulse is clear. If it says there is no
   clear pulse, say so: beat times on that track are a rough guide only.
 
+## The song library
+
+Songs are kept as a list of links, not files (his call, 29 Nov 2026): YouTube, SoundCloud, or an
+Instagram reel whose sound he wants. Nothing is downloaded until an edit uses the song.
+
+- `uv run stylebrain song-add URL --tags rap hype --energy 5 --looks neon-night` adds a link
+  (`--playlist` adds every song of a playlist; `--start` or `song-set ID --mark drop=31.4` names where edits begin).
+- `uv run stylebrain song-list --energy 3-5 --look pixel` lists what fits, least used first, so the
+  versions of one reel get different songs.
+- `uv run stylebrain music-add s-SONG-ID` downloads it if needed, puts it under the edit and counts the use.
+- `--use in_app` marks a song he will add in the app when posting instead of mixing it into the file.
+
 `music-remove` takes it off. Running `music-add` again replaces it.
 
 ## Cutting on the beat
