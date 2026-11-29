@@ -118,7 +118,7 @@ The footage index is the other new piece. When a shoot is pulled in, a script ru
 
 ## Song library
 
-The song library is a list of links, as you described. No audio is stored until a recipe asks for a song; then a script downloads it once and keeps it in a local cache.
+The song library is a list of links, as you described: YouTube, SoundCloud, or an Instagram reel whose sound you want. It is built: `src/stylebrain/songs.py`. No audio is stored until a recipe asks for a song; then a script downloads it once and keeps it in a local cache.
 
 ```json
 {
@@ -131,9 +131,10 @@ The song library is a list of links, as you described. No audio is stored until 
 ```
 
 - `song-add URL --tags ...` adds a link. A whole YouTube playlist can be added in one go.
-- `song-get ID` downloads the sound only, with the downloader the editor already uses for reference videos, into `library/songs/cache/` (not committed). On first download it measures tempo, beats, loudness and the likely drop, and saves them on the entry.
-- `song-pick --energy 4 --look pixel` lists songs that fit a blank, least recently used first, so each trial version can get a different free chiptune.
-- The list itself is small text and can live in the repo. The audio never does.
+- `song-get ID` downloads the sound only, with the downloader the editor already uses for reference videos, into `library/songs/cache/` (not committed). On first download it measures the tempo and saves it on the entry. Start points such as the drop are named by hand with `song-set --mark drop=31.4`.
+- `song-list --energy 4 --look pixel` lists songs that fit a blank, least recently used first, so each trial version can get a different free chiptune.
+- `music-add SONG_ID` puts a library song under an edit, downloading it if needed, and counts the use.
+- The list and the audio are both private (`library/songs/`, not committed).
 
 Three things to know:
 
@@ -155,7 +156,7 @@ The proof rule, all five parts:
 1. **Enough reels.** At least 6 reels built from the formula and posted as trials.
 2. **Enough hits.** 4 hits out of 6, or 5 out of 12. That is where the ledger's cautious estimate says the true hit chance is very likely above the 20% you would get by luck. One viral reel proves nothing: a few outliers carry most of a year's reach.
 3. **Spread.** At least 3 different topics or shoot days, over at least 2 weeks. A piece that wins several times in one fortnight on one kind of joke is still "test", not "proven".
-4. **On its goal.** A formula is proven for reach or for follows, not both. Reach formulas are judged on skip rate, watch time and shares per 1,000; follow formulas on follows and saves per 1,000. Your data says these are different reels.
+4. **On the combined score.** A hit is judged on one virality score that combines every metric: views, reach, follows, likes, comments, shares, saves, watch time and skip rate. Each is ranked against the 40 posts around it and the ranks are averaged, with follows counted double because 300K followers is the goal. The parts stay visible, so you can still see whether a template wins on reach or on follows.
 5. **Built by script.** At least 3 of those reels came out of `template-run` with nothing changed by hand after the blanks were filled. This proves the template, not just the idea.
 
 After that the status moves on its own:
@@ -245,7 +246,7 @@ Most of the hard parts are built. What is missing is the layer that ties them to
 | **Recipe file saved with every video** | Started | Repost thread is writing them on the Mac; needs to be a command (`recipe-save`) every build calls |
 | **Template files, `template-fill`, `template-run`** | Missing | The core of this plan |
 | **Batch runner and contact sheet** | Missing | Trial sets have a first-frames sheet to build on |
-| **Song library and `song-get`** | Missing | Downloader is already installed |
+| Song library (`song-add`, `song-list`, `song-get`, `song-set`) | Exists | Links from YouTube, SoundCloud and Instagram, downloaded on first use |
 | **Footage index by clip** | Missing | Readers exist; nothing saves their answers per clip |
 | **One index across libraries (`library`)** | Missing |  |
 | **Ledger for every recipe variable** | Missing | Extends the 5 asset kinds |
@@ -265,7 +266,7 @@ Each diamond is the gate to the next phase. Phases 0 and 1 overlap: recording st
 **Phase 0, record (start now).** Small, separate changes to the editor:
 
 - `recipe-save`: every build and export writes a recipe beside the file, in the format the repost reels now use. `recipe-run` replays one.
-- Song library: `song-add`, `song-get`, `song-pick`.
+- Song library: built (`song-add`, `song-list`, `song-get`, `song-set`).
 - Results pulled automatically at 24 hours, 72 hours and 7 days, if you agree to connect insights (see open questions).
 - Footage index: readers run on every pulled clip.
 - Ledger takes a whole recipe and logs every variable as a use.
@@ -291,9 +292,9 @@ Gate: level 2 in the table above.
 None of these block Phase 0. Each has a default I will work to until you say otherwise.
 
 - [ ] **Trial budget.** 10 reels a week times 5 versions is 50 trials, over the roughly 35 a week that creators report as safe. Decided 28 Nov: keep 5 versions per reel; you pick which get uploaded from their projections.
-- [ ] **Which goal counts as "viral".** Your data says reach and follows come from different reels. Default: each template is proven for one goal, and the weekly mix is yours to set (today's plan leans on follows and saves from teaching reels, with jokes for reach).
-- [ ] **Songs: baked in or added in the app.** Default: free chiptunes are baked in; chart songs are marked `in_app` and named on the posting sheet.
-- [ ] **Reading insights automatically.** This means using the Instagram connection the poster already needs, to read your own posts' numbers. It is free and official, but it is a sign-in. Default: not connected until you say yes; results keep coming from exports and typed-in trial numbers.
+- [ ] **Which goal counts as "viral".** Your data says reach and follows come from different reels. Decided 29 Nov: viral is one combined score of every metric, described in the proof rule above.
+- [ ] **Songs: baked in or added in the app.** Decided 29 Nov: songs come from YouTube, SoundCloud or Instagram and are baked in; a song can still be marked `in_app` and named on the posting sheet.
+- [ ] **Reading insights automatically.** This means using the Instagram connection the poster already needs, to read your own posts' numbers. It is free and official, but it is a sign-in. Decided 29 Nov: you will connect it. Until the pull is built, results keep coming from exports and typed-in trial numbers.
 - [ ] **First two formulas to dial in.** Default: the Monday one-cue teaching reel (your most predictable format for saves and follows) and a lift reel with the hook clip in front (your strongest reach signal, still unproven).
 - [ ] **Gut calls.** Logging your one-tap prediction per video is what lets the model prove it beats us. Default: asked on the approval sheet, skippable.
 

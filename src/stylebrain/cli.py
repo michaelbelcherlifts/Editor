@@ -741,12 +741,77 @@ def cmd_music_add(args) -> None:
     from . import music
     from .edl import Music
     store = _store(args); edit = store.load()
-    path = Path(args.file).resolve()
+    song = None
+    if re.fullmatch(r"s-[a-z0-9-]+", args.file) and not Path(args.file).exists():   # a song from the library
+        from . import songs
+        song = songs.get_song(args.file)
+        path = songs.get(args.file).resolve()
+        if args.start == 0.0 and song["starts"].get("start"):
+            args.start = song["starts"]["start"]
+    else:
+        path = Path(args.file).resolve()
     info = music.analyse(path)
     new = edit.set_music(Music(str(path), args.start, args.gain, not args.no_duck))
+    if song:
+        songs.used(song["id"])
+        if song["use"] == "in_app":
+            print(f"  note: {song['id']} is marked to be added in the app when posting, not mixed into the file")
     _save(store, edit, new, f"music: {path.name} from {args.start:g}s at {args.gain:g} dB")
     pulse = "a clear pulse" if info["clear"] >= 0.5 else "no clear pulse, so beat times are a rough guide"
     print(f"  {info['bpm']:g} beats a minute, {pulse}; {len(music.timeline_beats(new, info['beats']))} beats fall in the edit")
+
+
+def _span(text, kind=float):
+    lo, _, hi = text.partition("-")
+    return kind(lo), kind(hi or lo)
+
+
+def _song_fields(args) -> dict:
+    return {"artist": args.artist or "", "tags": args.tags or [], "looks": args.looks or [], "energy": args.energy,
+            "use": args.use, "licence": args.licence, "brand_safe": args.brand_safe, "found": args.found or ""}
+
+
+def cmd_song_add(args) -> None:
+    from . import songs
+    if args.playlist:
+        added, skipped = songs.add_playlist(args.url, **_song_fields(args))
+        print(f"added {len(added)} songs from the playlist" + (f"; {len(skipped)} were already in the library" if skipped else ""))
+        for s in added:
+            print("  " + songs.line(s))
+        return
+    s = songs.add(args.url, args.title, start=args.start, song_id=args.id, **_song_fields(args))
+    print(f"added {songs.line(s)}\n  nothing is downloaded until an edit uses it (music-add {s['id']}) or `song-get {s['id']}`")
+
+
+def cmd_song_list(args) -> None:
+    from . import songs
+    items = songs.pick(tag=args.tag, look=args.look, energy=_span(args.energy, int) if args.energy else None,
+                       tempo=_span(args.tempo) if args.tempo else None, source=args.source, use=args.use,
+                       brand_safe=args.brand_safe)
+    if not items:
+        print("no songs fit" if songs.load() else "the song library is empty; add a link with `stylebrain song-add URL`")
+        return
+    print(f"{len(items)} songs, least used first:")
+    for s in items:
+        print("  " + songs.line(s))
+
+
+def cmd_song_get(args) -> None:
+    from . import songs
+    for sid in args.ids:
+        path = songs.get(sid)
+        s = songs.get_song(sid)
+        tempo = f"{s['tempo']:g} beats a minute" if s.get("tempo") else "tempo not measured"
+        print(f"{sid}: {path} ({tempo})")
+
+
+def cmd_song_set(args) -> None:
+    from . import songs
+    starts = dict(pair.split("=", 1) for pair in args.mark or [])
+    s = songs.set_fields(args.id, tags=args.tags, looks=args.looks, energy=args.energy, use=args.use,
+                         licence=args.licence, brand_safe=True if args.brand_safe else None, title=args.title,
+                         artist=args.artist, starts=starts or None)
+    print(songs.line(s) + (f"\n  start points: {s['starts']}" if s["starts"] else ""))
 
 
 def cmd_music_remove(args) -> None:
@@ -3111,11 +3176,33 @@ def main(argv: list[str] | None = None) -> None:
         A("--all", action="store_true", help="include review markers written by this tool"),
         A("--clear", action="store_true", help="remove the review markers this tool wrote"),
         A("--json", action="store_true"))
-    add("music-add", cmd_music_add, "put a music track under the edit", A("file"),
+    add("music-add", cmd_music_add, "put a music track under the edit: a file, or a song id from the library", A("file"),
         A("--start", type=float, default=0.0, help="seconds into the song where the edit begins"),
         A("--gain", type=float, default=-21.0, help="level in dB (default -21: clearly under his voice)"),
         A("--no-duck", action="store_true", help="do not lower it under speech"))
     add("music-remove", cmd_music_remove, "take the music off")
+    song = [A("--artist"), A("--tags", nargs="*", help="words to find it by, such as rap, chiptune, hype, calm"),
+            A("--looks", nargs="*", help="named looks it suits, such as pixel or neon-night"),
+            A("--energy", type=int, help="1 (calm) to 5 (all out)"),
+            A("--use", choices=["baked", "in_app"], default="baked",
+              help="baked: mixed into the export; in_app: added in the app when posting"),
+            A("--licence", default="unknown", help="what is known about its licence (recorded, never blocks)"),
+            A("--brand-safe", action="store_true", help="cleared for paid work"),
+            A("--found", help="where it came from, such as a trend report")]
+    add("song-add", cmd_song_add, "add a song to the library by its link (YouTube, SoundCloud, an Instagram reel) or file",
+        A("url"), A("--title"), A("--id", help="its id (default: s- and the title)"),
+        A("--start", type=float, help="seconds in where edits should begin"),
+        A("--playlist", action="store_true", help="the link is a playlist: add every song in it"), *song)
+    add("song-list", cmd_song_list, "songs that fit, least used first", A("--tag"), A("--look"),
+        A("--energy", help="such as 3-5"), A("--tempo", help="beats a minute, such as 90-130"),
+        A("--source", choices=["youtube", "soundcloud", "instagram", "file", "link"]),
+        A("--use", choices=["baked", "in_app"]), A("--brand-safe", action="store_true"))
+    add("song-get", cmd_song_get, "download songs now and measure their tempo (music-add does this by itself)",
+        A("ids", nargs="+"))
+    add("song-set", cmd_song_set, "change a song's tags, looks, energy or start points", A("id"), A("--title"),
+        A("--artist"), A("--tags", nargs="*"), A("--looks", nargs="*"), A("--energy", type=int),
+        A("--use", choices=["baked", "in_app"]), A("--licence"), A("--brand-safe", action="store_true"),
+        A("--mark", nargs="*", help="named start points in seconds, such as drop=31.4"))
     add("music-beats", cmd_music_beats, "show the tempo, the beats and how far each cut is from one")
     add("music-snap", cmd_music_snap, "move cuts back onto the beat by trimming the clip before each",
         A("--max-trim", type=float, default=0.3, help="most seconds a cut may move"),
