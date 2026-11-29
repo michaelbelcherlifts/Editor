@@ -475,7 +475,8 @@ def read_lift(track: B.Track, lift: str | None = None, between: tuple[float, flo
     result = {
         "lift": name,
         "told_from": told,
-        "reps": [asdict(r) for r in found],
+        # Depth is measured in torso lengths; it is reported as a share of the frame height like the bar method.
+        "reps": [asdict(r) | {"depth": round(r.depth * torso, 4)} for r in found],
         "phases": [[asdict(p) for p in phases(r, name, t, y, torso)] for r in found],
         "idle": [asdict(x) | {"seconds": x.seconds} for x in idle_time(found, name, ln, tk, seen[keep])],
         "trim": trim(found, tk),

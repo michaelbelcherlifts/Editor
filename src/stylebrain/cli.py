@@ -514,10 +514,19 @@ def cmd_reps(args) -> None:
     if method == "pose":
         from . import lifts
         result = lifts.measure(args.video, between, args.lift)
-        if not result["reps"] and args.method == "auto":
-            print("The body method found no rep; trying the bar's movement instead.")
-            method = "flow"
-    if method == "flow":
+        # Tested on public clips (data/pose-research/RESULTS.md) the body reads which lift it is better than
+        # it counts reps; the bar's movement was right on his side-on bench sets. In auto, when the body is
+        # unsure or the lift is a bench, the bar's movement is read too and its reps are used if it is sure.
+        if args.method == "auto" and (result["unsure"] or not result["reps"] or result.get("lift") == "bench"):
+            flow = reps.measure(args.video, between, box)
+            if flow["reps"] and not flow["unsure"]:
+                print(f"Reps from the bar's movement; the lift ({result.get('lift') or 'unknown'}) from the body.")
+                flow.update({k: result[k] for k in ("lift", "told_from") if k in result})
+                result, method = flow, "flow"
+            elif not result["reps"]:
+                print("The body method found no rep; trying the bar's movement instead.")
+                result, method = flow, "flow"
+    else:
         result = reps.measure(args.video, between, box)
     saved = reps.save(result)
     if args.json:
