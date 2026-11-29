@@ -39,6 +39,33 @@ Honest limits of the engine: the characters are simple (boxes, six expressions,
 18 actions), crowds and complex props take hand-placed boxes, and there is no lip
 sync beyond a flapping mouth. It reads as a stylised game cutscene, not a Pixar film.
 
+## The low-poly rules (Michael's six, 29 Nov 2026)
+
+1. Few triangles, flat shading: boxes with one normal per face (about 200 to 300 triangles a person).
+2. 64 px textures: the whole face is one 64x64 picture (lids, catch-lights, nostrils, lips; 6 expressions, mouth open and shut).
+3. Draw it tiny, don't smooth it: 320x240 by default, scaled up with nearest filtering.
+4. Snap every corner: each vertex snaps to a half-resolution grid (`wobble`, 0 turns it off), which gives the wobble.
+5. Slice it open when explaining a thing (a cutaway). Not built yet; worth doing for explainers, not for stories.
+6. A new pose on every sentence: a character who speaks a line without a set action takes the next gesture (talk, point, shrug, hand out, arms crossed, facepalm); `pose` on a line picks one.
+
+## From "How to make viral animated shorts using Claude" (Mr omi, 1.47M views)
+
+That short is 2D characters in a 3D three.js world, the same build-it-in-code route as ours. What made it look premium after the first cheap version:
+- Script: a paradox in the first sentence, escalate, flip with "You see,", payoff in one last line; about 4 words a second, no dead air.
+- Black ink outlines on most edges (ours: back faces pushed out, `outline`, 0 turns it off).
+- No pure black: shadows lifted to a cool blue or purple (`shadowLift`), warm highlights; light follows the story (warm setup, night blue at the explanation).
+- The camera glides into the next moment (about 23 frames, slow in and out) instead of hard cutting; most frames push in slowly (`glide` on a shot).
+- Check stills before rendering (`ps2-stills`): their first pass had cameras inside houses.
+- Measure the reference, don't describe it.
+
+## Voices
+
+`stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.
+- Other characters: Kokoro-82M (Apache-2.0), stock voices such as `am_onyx` (deep) or `am_michael`.
+- Michael (narrator by default, and any line `who: "me"`): Chatterbox (MIT) cloning his voice from a clean 10 to 15 s clip of him talking (`voices.me.ref`). Keep the clip and model out of the public repo.
+- `say` changes the spoken words; `bleep: true` ends the line on a bleep (the box can still show "b*tch").
+- Both download models from Hugging Face once, so they run on his Mac (the cloud box can't reach it). Instagram asks for the AI label on realistic AI voices.
+
 ## How to make one
 
 1. Write the story as 5 to 8 beats: premise and stakes in the first 2 s (numbers on

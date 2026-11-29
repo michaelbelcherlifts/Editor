@@ -2,8 +2,8 @@
  "title": "West Point chemistry teacher",
  "duration": 19.2,
  "internal": [
-  400,
-  300
+  320,
+  240
  ],
  "headline": "My West Point chemistry teacher was a <b>240 lb</b> Army Ranger",
  "headlineUntil": 4.4,
@@ -460,7 +460,8 @@
     1.82,
     1.75
    ],
-   "fov": 44
+   "fov": 44,
+   "glide": true
   },
   {
    "t": 10.6,
@@ -518,7 +519,8 @@
     0.8,
     -0.6
    ],
-   "fov": 46
+   "fov": 46,
+   "glide": 0.6
   },
   {
    "t": 16.8,
@@ -551,7 +553,9 @@
    "t": 4.6,
    "dur": 2.8,
    "who": "teacher",
-   "text": "You're a skinny b*tch."
+   "text": "You're a skinny b*tch.",
+   "say": "You're a skinny",
+   "bleep": true
   },
   {
    "t": 7.5,
@@ -602,5 +606,17 @@
    "text": "ALL-AMERICAN",
    "color": "#ffd23f"
   }
- ]
+ ],
+ "voices": {
+  "teacher": {
+   "engine": "kokoro",
+   "voice": "am_onyx",
+   "speed": 0.9
+  },
+  "me": {
+   "engine": "clone",
+   "ref": "voice/michael-ref.wav"
+  }
+ },
+ "narrator": "me"
 }

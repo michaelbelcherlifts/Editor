@@ -382,6 +382,14 @@ def cmd_ps2_story(args) -> None:
     print(f"rendered {out}: {float(scene['duration']):.1f}s, 1080x1920, PS2 cutscene look with its sound bed")
 
 
+def cmd_ps2_voices(args) -> None:
+    from . import ps2
+    scene = ps2.speak_lines(ps2.load_scene(args.scene), args.out)
+    path = Path(args.out) / (Path(args.scene).stem + ".voiced.json")
+    path.write_text(json.dumps(scene, indent=1))
+    print(f"{len(scene['voice_files'])} lines spoken; render {path} with ps2-story")
+
+
 def cmd_ps2_stills(args) -> None:
     from . import ps2
     scene = ps2.load_scene(args.scene)
@@ -2556,6 +2564,8 @@ def main(argv: list[str] | None = None) -> None:
     add("effect-list", cmd_effect_list, "list saved effects")
     add("ps2-story", cmd_ps2_story, "render a true story as a PS2-style low-poly cutscene (scene JSON in library/ps2/)",
         A("scene"), A("--out", required=True), A("--fps", type=float, default=30.0))
+    add("ps2-voices", cmd_ps2_voices, "speak a PS2 story's lines (Kokoro stock voices, Chatterbox clone of his voice)",
+        A("scene"), A("--out", required=True))
     add("ps2-stills", cmd_ps2_stills, "PNG frames of a PS2 story scene at given times, to check shots",
         A("scene"), A("--at", required=True, help="comma-separated seconds"), A("--out", default="ps2-stills"))
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
