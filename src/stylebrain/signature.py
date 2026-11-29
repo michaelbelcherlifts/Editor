@@ -362,12 +362,19 @@ def matte_of(lut: str | Path) -> tuple[str | None, float]:
     return None, 0.0
 
 
+_NO_MATTE_SAID = False
+
+
 def still_matte(pixels, out: str | Path) -> Path | None:
-    """The person matte of one picture as a grey image, or None without MediaPipe."""
+    """The person matte of one picture as a grey image, or None without MediaPipe (said once)."""
+    global _NO_MATTE_SAID
     try:
         from .people import person_matte_image
         return save_gray(person_matte_image(pixels), out)
-    except EditError:
+    except EditError as e:
+        if not _NO_MATTE_SAID:
+            print(f"no person mask, skin only: {e}")
+            _NO_MATTE_SAID = True
         return None
 
 

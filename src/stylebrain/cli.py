@@ -958,7 +958,8 @@ def cmd_signature_sheet(args) -> None:
     for n in names:
         signature.get(n)
     out = signature.sheet(args.stills, names, args.out, args.width, even_out=not args.plain)
-    print(f"before / after sheet: {out} (columns: original, {', '.join(names)})")
+    depth = "skin only" if signature._NO_MATTE_SAID else "person mask"
+    print(f"before / after sheet: {out} (columns: original, {', '.join(names)}; depth from: {depth})")
 
 
 def cmd_signature_use(args) -> None:
