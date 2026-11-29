@@ -690,6 +690,41 @@ def render(c: dict, source: str, out: str, project: str, map_path: str | None, w
     return c
 
 
+def _toks(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 2 or w.isdigit()}
+
+
+def affinity(hook: dict, c: dict, m: dict) -> float:
+    """How well a hook line fits a bundle's opening: shared words with the opening line, a number on a
+    lift or a proof picture, and a matching hook type."""
+    a, b = c["opening"]["in"], c["opening"]["out"]
+    said = " ".join(ln["text"] for ln in m.get("lines") or [] if ln["start"] < b and a < ln["end"])
+    score = len(_toks(hook["line"]) & _toks(said))
+    kind = c["opening"].get("kind")
+    if kind in ("lift", "inset") and re.search(r"\d", hook["line"]):
+        score += 2
+    if hook.get("type") and hook.get("type") == c["hook"].get("type"):
+        score += 1
+    return score
+
+
+def pair_hooks(bundles: list[dict], hooks: list[dict], m: dict) -> list[dict]:
+    """Give each bundle the free hook line that fits its opening best (then the next unused one)."""
+    from itertools import permutations
+    k = min(len(bundles), len(hooks))
+    if k == 0:
+        return []
+    best, best_score = None, -1.0
+    for perm in permutations(range(len(hooks)), k):          # at most a few hundred: try them all
+        sc = sum(affinity(hooks[j], bundles[i], m) for i, j in enumerate(perm))
+        if sc > best_score:
+            best, best_score = perm, sc
+    out = [hooks[j] for j in best]
+    for i in range(k, len(bundles)):                          # more bundles than lines: reuse the best fits
+        out.append(max(hooks, key=lambda h: affinity(h, bundles[i], m)))
+    return out
+
+
 def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_path: str | None = None,
         intent: str = "viral", songs: list[str] | None = None, hooks: list[dict] | None = None, n: int = 5,
         plan_only: bool = False, base: str | Path = ".", log=print, footage_index: str | None = None) -> dict:
@@ -704,8 +739,8 @@ def run(video: str, words_json: str, out_dir: str, name: str | None = None, map_
         map_path = str(videomap.save(m, map_path or Path(base) / ".stylebrain" / "maps" / f"{name}.json"))
     cands = plan_set(m, words_json, intent, songs)
     if hooks:
-        for k, c in enumerate([c for c in cands if c["kind"] == "bundle"]):
-            h = hooks[k % len(hooks)]
+        bundles = [c for c in cands if c["kind"] == "bundle"]
+        for c, h in zip(bundles, pair_hooks(bundles, hooks, m)):
             c["hook"].update(line=h["line"], type=h.get("type") or c["hook"]["type"], draft=bool(h.get("draft")))
             place_graphics(m, c)
             from . import intent as it
