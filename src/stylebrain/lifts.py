@@ -281,48 +281,135 @@ def trim(reps: list[Rep], times, lead: float = LEAD) -> tuple[float, float] | No
     return round(max(float(times[0]), reps[0].start - lead), 2), round(min(float(times[-1]), reps[-1].end + lead), 2)
 
 
+def shot_cuts(ln: dict, seen, per_second: float):
+    """Frames where the picture jumps: the body leaps across the frame or changes size from one frame to
+    the next (an edit's cut, or another lifter taking over). A rep never spans one."""
+    import numpy as np
+    torso = ln["torso"]
+    cx, cy = (ln["shoulder_x"] + ln["hip_x"]) / 2, (ln["shoulder_y"] + ln["hip_y"]) / 2
+    cut = np.zeros(len(torso), bool)
+    for i in range(1, len(torso)):
+        if not (seen[i] and seen[i - 1]):
+            continue
+        size = max(torso[i], torso[i - 1], 1e-6)
+        jump = float(np.hypot(cx[i] - cx[i - 1], cy[i] - cy[i - 1])) / size
+        grow = abs(torso[i] - torso[i - 1]) / size
+        if jump > 0.6 or grow > 0.3:
+            cut[i] = True
+    return cut
+
+
+FAMILIES = {"bench": "bench", "squat": "squat", "pull": "deadlift"}
+MIN_TRAVEL = {"bench": 0.25, "squat": 0.3, "deadlift": 0.45}   # torso lengths the bar must travel in a rep
+
+
+def _posture_ok(lift: str, ln: dict, k) -> float:
+    """The share of a rep's frames where the body is held the way this lift holds it."""
+    import numpy as np
+    torso = np.maximum(ln["torso"][k], 1e-6)
+    tilt, hands = ln["tilt"][k], ln["hands"][k] / torso
+    if lift == "bench":
+        ok = tilt > LYING
+    elif lift == "squat":
+        ok = (tilt <= LYING) & (hands < HANDS_HIGH)
+    else:                                       # a pull: standing or bent over, the hands hanging below the chest
+        ok = (tilt <= 75) & (hands > HANDS_HIGH)
+    known = ~np.isnan(tilt) & ~np.isnan(hands)
+    return float(ok[known].mean()) if known.any() else 0.0
+
+
+def check_reps(found: list[Rep], lift: str, ln: dict, t, seen, cuts) -> tuple[list[Rep], list[str]]:
+    """Keep only the reps that look like this lift: the lifter seen and held in the lift's position, the
+    bar travelling far enough against the body's size, no walking, and no cut in the picture inside.
+    Returns the kept reps and why each other one was dropped."""
+    import numpy as np
+    kept, why = [], []
+    for r in found:
+        k = (t >= r.start) & (t <= r.end)
+        if not k.any():
+            continue
+        torso = float(np.nanmedian(ln["torso"][k & seen])) if (k & seen).any() else 0.0
+        y = bar_line(lift, ln)[k]
+        travel = (float(np.nanmax(y) - np.nanmin(y)) / torso) if torso else 0.0
+        drift = (float(np.nanmax(ln["hip_x"][k]) - np.nanmin(ln["hip_x"][k])) / torso) if torso else 9.0
+        reason = ""
+        if seen[k].mean() < 0.8:
+            reason = "lifter not seen"
+        elif cuts[k][1:].any():
+            reason = "a cut in the picture"
+        elif travel < MIN_TRAVEL[lift]:
+            reason = f"too small ({travel:.2f} torso lengths)"
+        elif lift != "bench" and drift > 0.6:
+            reason = "walking"
+        elif _posture_ok(lift, ln, k) < 0.7:
+            reason = "body not held like a " + lift
+        if reason:
+            why.append(f"{r.start:.2f}-{r.end:.2f}s: {reason}")
+        else:
+            kept.append(r)
+    return kept, why
+
+
 def read_lift(track: B.Track, lift: str | None = None, between: tuple[float, float] | None = None) -> dict:
     """Everything about the lift in a clip from its joints: the lift, the reps and their phases, the idle
-    time and a suggested trim. `lift` skips telling which lift it is."""
+    time and a suggested trim. `lift` skips telling which lift it is.
+
+    Every lift is tried: its bar line is read for reps, and the reps are kept only where the body is held
+    like that lift (`check_reps`). The lift with the most kept reps wins; a deadlift is then told sumo or
+    conventional from the stance and grip in its reps."""
     import numpy as np
 
     ln = lines(track)
     t = np.asarray(track.times, float)
-    if between:
-        keep = (t >= between[0] - 0.5) & (t <= between[1] + 0.5)
-    else:
-        keep = np.ones(len(t), bool)
-    seen = np.array([p is not None for p in track.image]) & ~np.isnan(ln["shoulder_y"])
-    told = None
-    if not lift:
-        lift, told = which_lift(track, ln, np.flatnonzero(keep & seen))
-    if not lift:
+    keep = ((t >= between[0] - 0.5) & (t <= between[1] + 0.5)) if between else np.ones(len(t), bool)
+    seen = np.array([p is not None for p in track.image]) & ~np.isnan(ln["shoulder_y"]) & ~np.isnan(ln["torso"])
+    if not (seen & keep).any():
         return {"lift": "", "reps": [], "phases": [], "idle": [], "trim": None,
                 "note": "No lifter was seen clearly enough to read the lift."}
     sp = track.per_second
-    y = bar_line(lift, ln)
-    found = find_reps(t[keep], _speed(y[keep], sp), sp)
-    # Read the lift again from the reps only: the walk up and the rack can look like another lift.
-    if told is not None and found:
-        in_reps = np.flatnonzero(np.any([(t >= r.start) & (t <= r.end) for r in found], axis=0) & seen)
-        again, told2 = which_lift(track, ln, in_reps)
-        if again and again != lift:
-            lift, told = again, told2
-            y = bar_line(lift, ln)
-            found = find_reps(t[keep], _speed(y[keep], sp), sp)
-    torso = float(np.nanmedian(ln["torso"][seen])) if seen.any() else 0.0
+    cuts = shot_cuts(ln, seen, sp)
+    tk = t[keep]
+    tries = {}
+    wanted = [lift if lift in ("bench", "squat") else "deadlift"] if lift else ["bench", "squat", "deadlift"]
+    for name in wanted:
+        v = _speed(bar_line(name, ln)[keep], sp)
+        v[cuts[keep]] = 0.0
+        found = find_reps(tk, v, sp)
+        kept, dropped = check_reps(found, name, ln, t, seen, cuts)
+        tries[name] = (kept, dropped, found)
+    best = max(tries, key=lambda n: (len(tries[n][0]), sum(r.depth for r in tries[n][0])))
+    found, dropped, raw = tries[best]
+    told = {"why": "given"} if lift else {"why": f"most reps held like a {best}",
+                                           "tried": {n: len(v[0]) for n, v in tries.items()}}
+    name = best
+    if best == "deadlift":
+        if lift in ("deadlift", "sumo"):
+            name = lift
+        elif found:
+            in_reps = np.flatnonzero(np.any([(t >= r.start) & (t <= r.end) for r in found], axis=0) & seen)
+            kind, why = which_lift(track, ln, in_reps)
+            name = "sumo" if kind == "sumo" else "deadlift"
+            told |= {k: v for k, v in why.items() if k != "why"}
+    if not found and not lift:
+        name = ""
+    y = bar_line(best, ln)
+    torso = float(np.nanmedian(ln["torso"][seen]))
     result = {
-        "lift": lift,
-        "told_from": told or {"why": "given"},
+        "lift": name,
+        "told_from": told,
         "reps": [asdict(r) for r in found],
-        "phases": [[asdict(p) for p in phases(r, lift, t, y, torso)] for r in found],
-        "idle": [asdict(x) | {"seconds": x.seconds} for x in idle_time(found, lift, ln, t[keep], seen[keep])],
-        "trim": trim(found, t[keep]),
-        "seen": round(float(seen[keep].mean()), 2) if keep.any() else 0.0,
+        "phases": [[asdict(p) for p in phases(r, name, t, y, torso)] for r in found],
+        "idle": [asdict(x) | {"seconds": x.seconds} for x in idle_time(found, name, ln, tk, seen[keep])],
+        "trim": trim(found, tk),
+        "seen": round(float(seen[keep].mean()), 2),
+        "dropped": dropped,
+        "cuts": int(cuts[keep].sum()),
     }
     notes = []
     if result["seen"] < 0.6:
         notes.append(f"UNSURE: the lifter was seen in only {round(result['seen'] * 100)}% of the frames.")
+    if result["cuts"] >= 3:
+        notes.append(f"UNSURE: the picture cuts {result['cuts']} times; this looks like an edited video, not one set.")
     if not found:
         notes.append("No rep was found from the body. Try --method flow, or --between around the set.")
     elif len(found) == 1 and not between:
