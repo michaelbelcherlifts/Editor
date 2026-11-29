@@ -40,6 +40,7 @@ from .edl import EditError
 SPRITES_RAW = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
 DEX_INDEX = "https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon/index.json"
 DEX_INFO = "https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon/{n}/index.json"
+DEX_SPECIES = "https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon-species/{n}/index.json"
 # Poses: each source draws the creature in a different stance (the artwork, the 3D render, the game sprites
 # of different eras, and the sprite seen from behind). The last number is the highest creature that has one.
 DEX_STYLES = {"art": ("other/official-artwork/{n}.png", 99999), "home": ("other/home/{n}.png", 99999),
@@ -50,6 +51,9 @@ DEX_STYLES = {"art": ("other/official-artwork/{n}.png", 99999), "home": ("other/
               "showdown": ("other/showdown/{n}.gif", 99999), "showdown-back": ("other/showdown/back/{n}.gif", 99999),
               "shiny": ("other/official-artwork/shiny/{n}.png", 99999)}
 AUTO_POSES = ("art", "home")     # tried in turn when the pose is left to the editor
+# a small creature on the floor or a shoulder: the game's idle sprite stands square on its feet, where the
+# artwork often leaps or waves (Michael: a Pikachu "flying" on his arm made no sense)
+RESTING_POSES = ("front", "home")
 CACHE = Path("library") / "creatures"
 SCENES = ("route", "night-city", "cave", "sunset")
 BACKGROUNDS = ("keep", "pixel") + SCENES
@@ -107,7 +111,17 @@ def dex_info(n: int, cache: Path = CACHE) -> dict:
         d = json.loads(_download(DEX_INFO.format(n=n), cache / "info" / f"{n}.json").read_text(encoding="utf-8"))
     except (EditError, ValueError):
         return {"height_m": None, "types": []}
-    return {"height_m": d.get("height", 0) / 10 or None, "types": [t["type"]["name"] for t in d.get("types", [])]}
+    info = {"height_m": d.get("height", 0) / 10 or None, "types": [t["type"]["name"] for t in d.get("types", [])],
+            "shape": None, "habitat": None, "name": d.get("name")}
+    try:
+        sp_url = (d.get("species") or {}).get("url", "")
+        sn = int(sp_url.rstrip("/").split("/")[-1]) if sp_url else n
+        sp = json.loads(_download(DEX_SPECIES.format(n=sn), cache / "species" / f"{sn}.json").read_text(encoding="utf-8"))
+        info["shape"] = (sp.get("shape") or {}).get("name")
+        info["habitat"] = (sp.get("habitat") or {}).get("name")
+    except (EditError, ValueError):
+        pass
+    return info
 
 
 def fetch_character(spec: str, cache: Path = CACHE) -> Path:
@@ -377,7 +391,7 @@ def pixelate(rgb, block: int = 8, colours: int = 32):
 # - Facing: it leans or looks toward him or the camera, not out of the frame.
 # - Room: it goes where the frame is open, inside the frame, with head room above it.
 
-MODES = ("auto", "behind", "beside", "sky", "shoulder", "ground")
+MODES = ("auto", "behind", "beside", "sky", "air", "float", "shoulder", "ground")
 FRONT_MODES = ("shoulder", "ground")
 
 
@@ -424,19 +438,49 @@ def shoulder_line(mask, box) -> tuple[float, tuple[float, float]]:
     return y0 + (y1 - y0) * 0.2, (float(x0), float(x1))
 
 
-def pick_mode(height_m: float | None, types: list[str], my_height: float = 1.8) -> str:
-    """Where a creature of this real size and kind goes when nobody says."""
+# Body shapes in the open data: what kind of mover each is.
+FLIER_SHAPES = ("wings", "bug-wings")
+FLOATER_SHAPES = ("ball", "heads", "tentacles")
+# known to hover though their body shape says otherwise
+LEVITATES = {"mew", "celebi", "jirachi", "latias", "latios", "darkrai", "cresselia", "uxie", "mesprit", "azelf",
+             "giratina-origin", "deoxys-normal", "hoopa", "mimikyu-disguised", "gardevoir"}
+
+
+def behaviour(types: list[str], shape: str | None, name: str | None = None) -> str:
+    """How the creature moves, from its body shape and kind: `flies` (wings, or a flying serpent), `floats`
+    (a ghost or psychic ball, heads or tentacles: hovers just off the floor), else `walks` (stands on the floor;
+    a fish or serpent rests on it)."""
+    types = types or []
+    if name in LEVITATES:
+        return "floats"
+    if shape in FLIER_SHAPES or ("flying" in types and shape == "squiggle"):
+        return "flies"
+    if shape in FLOATER_SHAPES and ("ghost" in types or "psychic" in types or "flying" in types):
+        return "floats"
+    if "flying" in types and shape not in ("quadruped", "upright", "legs", "humanoid", "armor", "fish"):
+        return "flies"
+    return "walks"
+
+
+def pick_mode(height_m: float | None, types: list[str], my_height: float = 1.8, shape: str | None = None,
+              name: str | None = None) -> str:
+    """Where a creature of this real size and kind goes when nobody says. Fliers are in the air (big ones in
+    the sky), never standing; walkers stand on the floor (small ones at his feet like a pet), never flying;
+    floaters hover just off the floor."""
+    how = behaviour(types, shape, name)
     if not height_m:
-        return "behind"
-    if height_m <= 0.55:
-        return "shoulder"
-    if "flying" in types and height_m >= 3:
-        return "sky"
+        return {"flies": "air", "floats": "float"}.get(how, "behind")
+    if how == "flies":
+        if height_m <= 0.55:
+            return "shoulder"       # a small bird perches on a shoulder or a raised arm
+        return "sky" if height_m >= 3 else "air"
+    if how == "floats":
+        return "shoulder" if height_m <= 0.55 else "float"     # a small floater hovers at his shoulder
     if height_m <= 1.0:
         return "ground"
     if height_m <= 1.5:
         return "beside"
-    return "behind"     # bigger than him: it towers behind him, like the edits that go round
+    return "behind"     # bigger than him: it stands further back on the same floor
 
 
 def _fit_terms(alpha, person, box, head_rows: float = 0.4):
@@ -501,13 +545,15 @@ def _facing(alpha) -> float:
 def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_m: float | None = None,
          types: list[str] | None = None, my_height: float = 1.8, height: float | None = None, side: str = "auto",
          lift: float = 0.0, offset: float = 0.0, flip: bool | None = None, grid: int = 8, fallback: bool = True,
-         options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15):
+         options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15,
+         shape: str | None = None, camera: float = 1.0, name: str | None = None):
     """Choose a pose (one of `sprites`), size and place for the creature, by scoring candidates on a coarse grid
     of the photo. Returns (index of the chosen sprite, Placement). `height` (times his height) overrides the
     real-size scaling; side, flip and mode pin those choices. With options > 1, returns a list of that many
     different choices (by pose, side and mirror), best first. `avoid` is the silhouette of a creature already in
     the photo: this one keeps clear of it. `compose` weighs the composition score (balance, heads on a diagonal,
-    thirds; compose.composition)."""
+    thirds; compose.composition). `camera` is the camera's height in metres: the horizon at that height on
+    him decides how big a creature standing further back on the same floor is (perspective)."""
     from .compose import composition
     cv2, np = _np()
     W, H = size
@@ -515,11 +561,11 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
     ph, pw = y1 - y0, x1 - x0
     ground = H if y1 >= H - 3 else y1
     if mode == "auto":
-        mode = pick_mode(height_m, types or [], my_height)
+        mode = pick_mode(height_m, types or [], my_height, shape, name)
     if mode not in MODES:
         raise EditError(f"place is one of {', '.join(MODES)}")
     if mode == "sky" and y0 < H * 0.22 and height is None:
-        mode = "behind"      # no open sky above him in this framing: a giant towers behind him instead
+        mode = "air"         # no open sky above him in this framing: it flies beside him instead
     if side not in ("auto", "left", "right", "centre"):
         raise EditError("side is auto, left, right or centre")
     if height is not None:
@@ -530,21 +576,33 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         rel = 1.6
     rel = {"shoulder": min(max(rel, 0.3), 0.4), "ground": min(max(rel, 0.3), 0.55),
            "beside": min(max(rel, 0.85), 1.3), "behind": min(max(rel, 1.3), 2.2),
-           "sky": min(max(rel, 0.8), 1.6)}[mode] if height is None else rel
+           "sky": min(max(rel, 0.8), 1.6), "air": min(max(rel, 0.4), 0.9),
+           "float": min(max(rel, 0.3), 0.8)}[mode] if height is None else rel
     shoulder_y, shoulders = shoulder_line(mask, (x0, y0, x1, y1))
     cut_off = y1 >= H - 3
+    if cut_off and (shoulder_y - y0) / 0.24 <= ph * 1.06:
+        cut_off = False      # his feet just touch the frame bottom: the floor is in the picture
     if cut_off:
         # cut off by the frame (a close shot): his feet, and so the ground, are below the picture. Head to
         # the shoulder caps is about a quarter of a standing man.
         full = min(max(ph, (shoulder_y - y0) / 0.24), ph * 1.8)
         ground = int(y0 + full)
         ph_scale = full
-        if mode in ("sky", "ground") and full > H * 1.15:
-            mode = "behind"      # no sky above a close shot, no floor in it
+        if mode == "ground" and full > H * 1.05:
+            # no floor in a close shot: a small one sits on his shoulder instead, a bigger one stands behind
+            mode = "shoulder" if (height_m or 1.0) <= 0.6 or height is not None and height <= 0.35 else "behind"
+        if mode == "sky" and full > H * 1.15:
+            mode = "air"
     elif pw > ph * 0.6:
         ph_scale = ph * 1.35     # crouched or squatting: size things against him standing
     else:
         ph_scale = ph
+    # the horizon is at the camera's height: every figure standing on the floor is cut by it at that height, so a
+    # creature of real height R with its feet at y is (y - horizon) * R / camera tall on screen
+    horizon = ground - ph_scale * camera / my_height
+    real = (height_m if height is None else height * my_height) or rel * my_height
+    real = min(real, {"behind": 2.2, "beside": 1.3 * 1.8, "ground": 1.0}.get(mode, real) * my_height / 1.8)
+    perspective = mode in ("behind", "beside", "ground") and not cut_off and ground > horizon + 4
     gw, gh = max(8, W // grid), max(8, H // grid)
     person = cv2.resize(mask.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA) > 0.5
     sx, sy = gw / W, gh / H
@@ -564,12 +622,24 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                 alpha_full = alpha_full[:, ::-1]
             lean = _facing(alpha_full)
             for shrink in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4):
-                depths = {"behind": (0.0, 0.05, 0.1), "sky": (0.3, 0.5, 0.7)}.get(mode, (0.0,))
+                depths = {"behind": (0.0, 0.05, 0.1), "sky": (0.3, 0.5, 0.7), "air": (0.35, 0.5, 0.65),
+                          "float": (0.08, 0.15)}.get(mode, (0.0,))
                 if cut_off and mode in ("behind", "beside"):
                     depths = (0.0, 0.05, 0.1, 0.15, 0.2, 0.25)
+                if perspective:
+                    if shrink != 1.0:
+                        continue     # its size comes from where its feet are, not a free choice
+                    # how far back its feet are, as a share of the way from his feet to the horizon
+                    depths = {"behind": (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
+                              "beside": (0.0, 0.04, 0.1, 0.17), "ground": (-0.04, 0.0, 0.06)}[mode]
                 for dz in depths:
                     ch = ph_scale * rel * shrink
-                    if mode == "sky":
+                    if perspective:
+                        base = ground - dz * (ground - horizon)
+                        ch = (base - horizon) * real / camera
+                    if perspective:
+                        pass
+                    elif mode == "sky":
                         # flying above and behind him: as big as the open sky allows
                         base = y0 + ph * dz - lift * ph
                         ch = min(ch, (base - H * 0.03)) * (shrink + 0.4) / 1.4
@@ -582,9 +652,12 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         # head level with or above his shoulders (dz picks how much of it is cut off)
                         # dz past 0.15: further back, its feet on the floor behind him, above the frame bottom
                         base = H + ch * (0.45 - dz * 3) if dz <= 0.15 else H * (1.0 - (dz - 0.15) * 1.5)
+                    elif mode in ("air", "float"):
+                        # off the floor: its bottom at this share of his height above his feet, beside him
+                        base = ground - dz * ph_scale - lift * ph
                     else:
                         base = ground - dz * ph - lift * ph
-                    if mode == "ground":
+                    if mode == "ground" and not perspective:
                         base = ground + ph * 0.01
                     top = base - ch
                     if top < H * 0.02 and mode not in FRONT_MODES:
@@ -613,7 +686,9 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                             continue     # in a close shot it is only worth having if it looks him in the eye
                         # the frame may cut its bottom, and the side away from its head, never its head
                         head_cut = cut_l if lean < -0.15 else cut_r if lean > 0.15 else max(cut_l, cut_r)
-                        if head_cut > 0.03 or max(cut_l, cut_r) > 0.35 or inside < 0.6:
+                        if mode == "ground" and (base > H + 2 or max(cut_l, cut_r) > 0.05):
+                            continue     # a pet at his feet is seen whole, standing on a floor that is in the picture
+                        if head_cut > 0.03 or max(cut_l, cut_r) > 0.35 or inside < (0.85 if mode == "ground" else 0.6):
                             continue
                         if mode not in FRONT_MODES and (hidden > 0.45 or head_hidden > head_limit
                                                         or straddle > 0.15):
@@ -649,10 +724,12 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                                 score -= hidden * 3
                         else:
                             score -= head_hidden * 25 + straddle * 60
-                            target = {"behind": 0.12, "beside": 0.0, "sky": 0.05}[mode]
+                            target = {"behind": 0.12, "beside": 0.0, "sky": 0.05, "air": 0.0, "float": 0.0}[mode]
                             score -= abs(hidden - target) * 6
-                            if mode == "behind" and hidden < 0.03:
+                            if mode == "behind" and hidden < 0.03 and not perspective:
                                 score -= 1.5      # not behind him at all: then it is just beside
+                        if perspective:
+                            score -= dz * 2       # as near as fits: further back it shrinks
                         # lean toward him (or straight on)
                         toward = -1 if on_right else 1
                         score += 0.4 * lean * toward
@@ -665,7 +742,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                             score -= (a2 & taken).sum() / max(a2.sum(), 1) * 20
                         if compose:
                             score += compose * composition((x0, y0, x1, y1), (cx, top, cw, ch), (W, H), mode)
-                        cand = (score, si, Placement(int(cx), int(top), int(cw), int(ch), int(ground), sd,
+                        cand = (score, si, Placement(int(cx), round(top), int(cw), round(top + ch) - round(top), int(ground), sd,
                                                      (x0, y0, x1, y1), mode, fl, score, int(base)))
                         found.append(cand)
                         if best is None or score > best[0]:
@@ -674,7 +751,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         # nothing with its face fully clear: allow a little more of its head behind him before moving it
         try:
             return plan(mask, sprites, size, mode, height_m, types, my_height, height, side, lift, offset, flip,
-                        grid, fallback=fallback, options=options, avoid=avoid, compose=compose, head_limit=0.3)
+                        grid, fallback=fallback, options=options, avoid=avoid, compose=compose, head_limit=0.3,
+                        shape=shape, camera=camera, name=name)
         except EditError:
             pass
     if best is None:
@@ -682,13 +760,23 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         # a small creature is never blown up to stand behind him: it goes on the floor or his shoulder or nowhere
         big = (height_m or 1.5) > 1.0 and height is None
         # and a big one is never shrunk to stand in front of him at his feet: it would cover him and lose its size
-        for other in (("ground", "shoulder") if small else ("behind", "beside", "sky") if big
-                      else ("behind", "beside", "sky", "ground")):
+        how = behaviour(types or [], shape, name)
+        if how == "flies":
+            others = ("air", "sky", "shoulder") if small else ("air", "sky")
+        elif how == "floats":
+            others = ("float", "air")
+        else:
+            perch = ("shoulder",) if (height_m or 1.0) <= 0.6 or height is not None else ()
+            others = (("ground",) + perch if small else ("behind", "beside") if big
+                      else ("behind", "beside", "ground"))
+            if "flying" in (types or []):
+                others += ("air",)     # a winged walker (a dragon) can take off when there is no floor room
+        for other in others:
             if fallback and other != mode:
                 try:
                     return plan(mask, sprites, size, other, height_m, types, my_height, height, side, lift,
                                 offset, flip, grid, fallback=False, options=options,
-                                avoid=avoid, compose=compose, head_limit=head_limit)
+                                avoid=avoid, compose=compose, head_limit=head_limit, shape=shape, camera=camera, name=name)
                 except EditError:
                     pass
         raise EditError("no room for the creature in this photo; try another --place or a smaller --height")
@@ -738,12 +826,14 @@ def _screen(base, colour, amount):
 def load_poses(character: str, pose: str | None = None, cache: Path = CACHE) -> tuple[list, list[str], dict]:
     """The character's pictures to choose from: for dex:NAME with no pose, several official poses; otherwise
     the one asked for. Returns (RGBA pictures, their pose names, real-size info)."""
-    info = {"height_m": None, "types": []}
+    info = {"height_m": None, "types": [], "shape": None}
     if character.startswith("dex:"):
         parts = character[4:].split(":")
         n, nm = dex_number(parts[0], cache=cache)
         info = dex_info(n, cache)
-        poses = [pose or parts[1]] if (pose or len(parts) > 1) else list(AUTO_POSES)
+        resting = (info.get("height_m") or 9) <= 0.9 and behaviour(info.get("types", []), info.get("shape"),
+                                                                   info.get("name")) == "walks"
+        poses = [pose or parts[1]] if (pose or len(parts) > 1) else list(RESTING_POSES if resting else AUTO_POSES)
         pics, names = [], []
         for ps in poses:
             try:
@@ -765,7 +855,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
            block: int | None = None, sparks: int = 22, flip: bool | None = None, seed: int = 5,
            mode: str = "auto", pose: str | None = None, my_height: float = 1.8, cache: Path = CACHE,
            choice: tuple | None = None, prepared: tuple | None = None, stage: str = "none", avoid=None,
-           compose: float = 1.0, person_rgb=None) -> dict:
+           compose: float = 1.0, person_rgb=None, camera: float = 1.0, rim: float = 0.0) -> dict:
     """Make the picture; returns what was done (for the report and tests). `stage` calms the room so he and the
     creature lead (compose.STAGES). `avoid` is a creature already in the photo to keep clear of; `person_rgb` is
     the untouched photo to put him back from (when this photo already has a creature in it)."""
@@ -794,7 +884,8 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     if choice is None:
         pick, p = plan(mask, shapes, (W, H), mode=mode, height_m=info["height_m"], types=info["types"],
                        my_height=my_height, height=height, side=side, lift=lift, offset=offset, flip=flip,
-                       avoid=avoid, compose=compose)
+                       avoid=avoid, compose=compose, shape=info.get("shape"), camera=camera,
+                       name=info.get("name"))
     else:
         pick, p = choice
     # the same size of pixel on screen whatever the creature's size, so every edit has one pixel grid
@@ -848,10 +939,14 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     g = glow_amount * min(1.0, 0.35 + p.h / (H * 0.6))     # a small creature lights less of the room
 
+    # he stays clean: none of its glow, haze or sparks lands on him or just round his outline (Michael: the
+    # blue blur "bleeding into" him took away from him)
+    clear = cv2.GaussianBlur(cv2.dilate((mask > 0.3).astype(np.float32), np.ones((max(3, W // 60),) * 2, np.uint8)),
+                             (0, 0), max(W / 150, 2))[..., None]
     # 1. coloured light from the creature on the room, falling off with distance
     d = np.sqrt(((xx - cx) / (p.w * 0.9)) ** 2 + ((yy - cy) / (p.h * 0.8)) ** 2)
     # a giant would wash the whole room in its colour: keep the spill a light touch (no saturation boost)
-    spill = (np.exp(-d * d * 1.1) * 0.24 * g)[..., None]
+    spill = (np.exp(-d * d * 1.1) * 0.24 * g)[..., None] * (1 - clear)
     scene_lit = _screen(bg, gcol, spill)
     # 2. a pool of its light on the ground, and a soft contact shadow right under it
     gd = np.sqrt(((xx - cx) / (p.w * 0.5)) ** 2 + ((yy - p.base) / (p.h * 0.05 + 4)) ** 2)
@@ -863,7 +958,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     # 3. aura: the creature's shape grown and blurred, in its colour
     k = max(3, int(p.h * 0.03)) | 1
     halo = cv2.GaussianBlur(cv2.dilate(a[..., 0], np.ones((k, k), np.uint8)), (0, 0), p.h * 0.035)
-    scene_lit = _screen(scene_lit, gcol, (np.clip(halo * 1.1, 0, 1) * 0.45 * g)[..., None])
+    scene_lit = _screen(scene_lit, gcol, (np.clip(halo * 1.1, 0, 1) * 0.45 * g)[..., None] * (1 - clear))
     # 4. the creature itself, brought to the room's exposure and colour
     crgb = layer[..., :3]
     room = bg.reshape(-1, 3).mean(0)
@@ -882,7 +977,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
         sy = int(cy + math.sin(ang) * p.h * r * 0.75)
         s = sz * int(rng.integers(1, 3))
         col = (255, 255, 255) if i % 3 == 0 else gcol
-        if 0 <= sx < W - s and 0 <= sy < H - s:
+        if 0 <= sx < W - s and 0 <= sy < H - s and clear[sy, sx, 0] < 0.2:
             out[sy:sy + s, sx:sx + s] = _screen(out[sy:sy + s, sx:sx + s], col, np.full((s, s, 1), 0.9, np.float32))
             if s >= sz * 2:
                 half = s // 2
@@ -897,10 +992,11 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     edge = np.clip(mask - cv2.erode(mask, np.ones((max(3, W // 120),) * 2, np.uint8)), 0, 1)
     edge = cv2.GaussianBlur(edge, (0, 0), max(W / 500, 1))
     toward = np.clip(1 - np.abs(xx - cx) / (W * 0.75), 0, 1)
-    rim = (edge * toward * 0.85 * g)[..., None]
-    near = (np.exp(-d * d * 0.8) * 0.16 * g)[..., None]
-    person = _screen(_screen(person, gcol, near), gcol, rim)
-    m3 = mask[..., None]
+    if rim > 0:
+        # only when asked: a thin edge of its light on his side facing it
+        person = _screen(person, gcol, (edge * toward * 0.85 * g * rim)[..., None])
+    # a firm edge, so the room behind him (and its glow) doesn't show through a soft halo round him
+    m3 = np.clip((mask - 0.15) / 0.6, 0, 1)[..., None]
     out = out * (1 - m3) + person * m3
     if front:
         # on his shoulder or at his feet: drawn over him, with a soft shadow where it touches him
@@ -935,7 +1031,8 @@ def summon_options(photo: str, character: str, out_dir: str, count: int = 3, **k
     info = poses[2]
     takes = plan(mask, shapes, (W, H), mode=kw.get("mode", "auto"), height_m=info["height_m"], types=info["types"],
                  my_height=kw.get("my_height", 1.8), height=kw.get("height"), side=kw.get("side", "auto"),
-                 lift=kw.get("lift", 0.0), offset=kw.get("offset", 0.0), flip=kw.get("flip"), options=count)
+                 lift=kw.get("lift", 0.0), offset=kw.get("offset", 0.0), flip=kw.get("flip"), options=count,
+                 shape=info.get("shape"), camera=kw.get("camera", 1.0), name=info.get("name"))
     name = character.split("/")[-1].replace("dex:", "").replace(":", "-").rsplit(".", 1)[0]
     results = []
     for i, take in enumerate(takes, 1):

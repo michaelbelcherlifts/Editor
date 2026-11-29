@@ -863,7 +863,7 @@ def cmd_summon(args) -> None:
               detail=args.detail, pixel=args.pixel, colours=args.colours, raw=args.raw, glow=args.glow,
               glow_amount=args.glow_amount, background=args.background, block=args.block, sparks=args.sparks,
               flip=True if args.flip else None, seed=args.seed, mode=args.place, pose=args.pose,
-              my_height=args.my_height, stage=args.stage)
+              my_height=args.my_height, stage=args.stage, camera=args.camera, rim=args.rim)
     if args.together:
         if len(chars) < 2:
             raise EditError("--together needs two or more characters")
@@ -2862,7 +2862,7 @@ def main(argv: list[str] | None = None) -> None:
                       help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),
         A("--out", required=True, help="the picture; a folder when you give several characters"),
         A("--mask", help="a person mask (white = you) instead of finding you with MediaPipe"),
-        A("--place", default="auto", choices=["auto", "behind", "beside", "sky", "shoulder", "ground"],
+        A("--place", default="auto", choices=["auto", "behind", "beside", "sky", "air", "float", "shoulder", "ground"],
           help="where it goes; auto picks from its real size and kind"),
         A("--pose", help="art, home, front, back, gba, dp, bw, showdown, showdown-back, shiny (default: the best fit of several)"),
         A("--my-height", type=float, default=1.8, help="your height in metres, to scale creatures to their real size"),
@@ -2883,7 +2883,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--seed", type=int, default=5),
         A("--stage", default="none", choices=["none", "pop", "dusk", "tint"],
           help="calm the room so you and it lead: pop (darker edges, less colour), dusk (darker), tint (toward its opposite colour)"),
-        A("--together", action="store_true", help="all the characters in one picture, composed as a group"))
+        A("--together", action="store_true", help="all the characters in one picture, composed as a group"),
+        A("--camera", type=float, default=1.0,
+          help="camera height in metres (about waist height for full-body shots): sets the horizon for perspective"),
+        A("--rim", type=float, default=0.0, help="a thin edge of its light on you, 0 (off, the default) to 1"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",

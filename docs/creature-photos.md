@@ -83,3 +83,39 @@ and photos where he fills the frame (arms out wide in a tight crop) still leave 
 - Compositing: horizon and scale (creativelive.com, Jesus Ramirez, matching perspective); contact shadows and
   ground contact (dreamina.capcut.com, product scene scale and contact shadows).
 - Colour: petapixel.com (complementary colours in photography); phlearn.com (guide to complementary colours).
+
+## Camera, behaviour and keeping him clean (round 4)
+
+Michael's notes (28 Nov 2026) on round 3: only the Lapras was close. "Consider the location of the camera"
+and "what type of [creature] they are, because it doesn't make sense for Pikachu to be flying and Articuno to
+be on the ground"; and the blue glow "bleeding into" him took away from him. So:
+
+16. **Behaviour from body shape and kind.** The open data gives each creature a body shape (wings, bug-wings,
+    squiggle, fish, quadruped, upright, humanoid, ball, heads, tentacles...). `summon.behaviour` reads it:
+    - **flies**: wings or bug-wings, or a flying serpent (Rayquaza, Gyarados). Never stands: in the air
+      beside him (`air`), big ones in the sky; small birds perch on a shoulder or raised arm.
+    - **floats**: a ghost or psychic ball, heads or tentacles (Gastly), plus known hoverers (Mew, Darkrai):
+      just off the floor (`float`).
+    - **walks**: everything else stands on the floor, never flies; fish shapes (Lapras) rest on it. Small
+      walkers sit at his feet like a pet (or on his shoulder when the floor is out of the picture, up to
+      0.6 m); a winged walker (Charizard) may take off only when there is no floor room.
+17. **Resting poses for small ones.** On the floor or a shoulder a small creature uses the game's idle
+    sprite, which stands square on its feet; the official artwork often leaps or waves and read as flying.
+18. **Camera height and perspective.** The horizon is at the camera's height (about waist height, 1 m, for
+    full-body shots; `--camera` to change it), and every figure standing on the same floor is cut by the
+    horizon at that real height. So a creature of real height R with its feet at y is (y − horizon) × R ÷
+    camera tall: further back means its feet higher in the frame and smaller, by the same rule as him.
+    A pet at his feet must be seen whole, on a floor that is in the picture.
+19. **He stays clean.** None of the creature's glow, haze or sparks lands on him or just round his outline,
+    no coloured light on his skin (`--rim` adds a thin edge only when asked), and his edge is firm so the lit
+    room doesn't show through a soft halo.
+
+What this can't know yet: how deep the room is. In his gym shots the wall is close behind him, so a big
+creature placed far back by perspective can look like it is inside the wall; `--place beside` or a photo with
+open floor fixes that.
+
+More sources: Detective Pikachu's VFX (creatures blocked with stand-ins at their real height, kept as
+ordinary members of the scene; beforesandafters.com, awn.com); horizon at camera height, about waist height
+for full-body shots (uniquephoto.com Q&A; creativelive.com, Jesus Ramirez, examples of perspective in
+compositing); Chace Mao's real-life Pokemon photos (Lapras by a pool, Machamp beside a man lifting, Pikachu
+on a shoulder; boredpanda.com).
