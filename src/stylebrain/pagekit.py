@@ -30,15 +30,22 @@ EMBEDDED = {"montserrat": ("Montserrat", "Montserrat.ttf"), "anton": ("Anton", "
             "poppins": ("Poppins", "Poppins.ttf"), "archivo": ("Archivo Black", "ArchivoBlack.ttf"),
             "caveat": ("Caveat", "Caveat.ttf"), "kalam": ("Kalam", "Kalam.ttf"),
             "oswald": ("Oswald", "Oswald.ttf"), "barlow": ("Barlow Condensed", "BarlowCondensed.ttf"),
-            "dmserif": ("DM Serif Display", "DMSerifDisplay.ttf"), "spacemono": ("Space Mono", "SpaceMono.ttf")}
+            "dmserif": ("DM Serif Display", "DMSerifDisplay.ttf"), "spacemono": ("Space Mono", "SpaceMono.ttf"),
+            # round 65: free look-alikes of the "top 5 cinematic fonts" Michael sent (DM reel #12): Times New
+            # Roman, Sharpe, Vintage King, Brush Script; Milk And Honey's soft serif is closest to dmserif
+            "instrument": ("Instrument Serif", "InstrumentSerif.ttf"),
+            "instrumentitalic": ("Instrument Serif Italic", "InstrumentSerifItalic.ttf"),
+            "playfair": ("Playfair Display Black", "PlayfairDisplayBlack.ttf"),
+            "shrikhand": ("Shrikhand", "Shrikhand.ttf"), "greatvibes": ("Great Vibes", "GreatVibes.ttf")}
 
 # The embedded fonts by kind, for picking one that suits a video (`stylebrain fonts`).
 FONT_GROUPS = {
     "simple": ("inter", "poppins", "montserrat"),
     "bold": ("archivo", "montserrat", "anton"),
-    "handwritten": ("caveat", "kalam"),
+    "handwritten": ("caveat", "kalam", "greatvibes"),
     "condensed": ("oswald", "barlow", "bebas", "anton"),
-    "serif": ("dmserif",),
+    "serif": ("dmserif", "instrument", "instrumentitalic", "playfair"),
+    "retro": ("shrikhand",),
     "mono": ("spacemono",),
     "pixel": ("pixel", "pressstart"),
 }
