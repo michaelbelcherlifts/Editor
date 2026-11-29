@@ -163,3 +163,22 @@ Lucarios are … not standing on the ground. They're just kind of floating."
     mid-air above the frame bottom.
 27. **Its real height, even when that is short.** In a close shot a partner smaller than him reaches his chest,
     not his eyes: it is not raised to look tall.
+
+## Pixel quality and room for a partner his size (round 7)
+
+Michael on round 6: "Why do these look so low res? Like the licky tongue. Looks like it was just stretched to be
+that size. The pixel quality should match." And: on a front double biceps, "you can have Machamp to the side of
+me doing a front double bi as well."
+
+28. **A fine pixel grid.** About 200 creature pixels across the short side of the photo (6 to 8 screen pixels
+    each on a phone photo), the same for every creature, so a big one is not a few blown-up blocks.
+29. **Crisp to the last step.** The composite stays lossless (PNG) until the grade, and every JPEG keeps full
+    colour resolution (4:4:4, quality 95). Ordinary 4:2:0 JPEGs halve the colour detail, which smears red and
+    pink pixel edges like the Lickitung's tongue.
+30. **Flat drawn art before 3D renders.** The `dream` and `art` poses pixelate crisply; `home` poses are soft 3D
+    renders and look blurry once pixelated, so use them only when no drawn pose answers his.
+31. **Carry the room on.** When he fills the frame and no partner his size fits, `summon-pose` continues the
+    wall and floor beside him (`summon.widen_room`): the strip between him and the plainest edge (one with no
+    sign or logo, found by its horizontal strokes) is reflected outward and falls off slightly in brightness,
+    and the picture comes out wider, up to square, which Instagram carousels accept. `--room 0.5` asks for it
+    on purpose; `--room none` turns it off.

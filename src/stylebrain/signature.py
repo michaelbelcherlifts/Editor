@@ -558,8 +558,9 @@ def grade_image(src: str | Path, out: str | Path, name: str | None, finish: bool
             size = (width, round(i.height * width / i.width / 2) * 2)
             chain[0] = f"scale={size[0]}:{size[1]}"
             chain.append(finish_filter(name, *at, size=size, work=tempfile.mkdtemp(), matte=matte))
-    run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-vf", ",".join(chain),
-         "-q:v", "3", str(out)])
+    jpeg = str(out).lower().endswith((".jpg", ".jpeg"))
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-vf", ",".join(chain)]
+        + (["-pix_fmt", "yuvj444p", "-q:v", "2"] if jpeg else []) + [str(out)])
     return Path(out)
 
 

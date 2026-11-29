@@ -208,6 +208,17 @@ def trim(rgba, pad: int = 0):
     return rgba[y0:y1, x0:x1]
 
 
+def jpeg_params():
+    """JPEG settings that keep pixel art crisp: high quality and full colour resolution (4:4:4). The usual 4:2:0
+    halves the colour detail, which smears red and pink pixel edges (Michael: the Lickitung's tongue looked
+    "just stretched")."""
+    cv2, _ = _np()
+    params = [cv2.IMWRITE_JPEG_QUALITY, 95]
+    if hasattr(cv2, "IMWRITE_JPEG_SAMPLING_FACTOR"):
+        params += [cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
+    return params
+
+
 # ---- pixel art ---------------------------------------------------------------------------------
 
 def pixelize(rgba, detail: int = 84, colours: int = 18, outline: str | None = "auto"):
@@ -926,7 +937,9 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     else:
         pick, p = choice
     # the same size of pixel on screen whatever the creature's size, so every edit has one pixel grid
-    px = pixel or max(3, round(W / 120))
+    # fine enough to sit with a sharp phone photo: about 200 pixels across the short side (Michael: the pixel quality
+    # should match the photo, not look blown up)
+    px = pixel or max(3, round(min(W, H) / 200))     # by the short side: a widened room keeps the grid
     rows = detail or max(12, round(p.h / px))
     sprite = shapes[pick] if raw else pixelize(pics[pick], rows, colours)
     sprite = sprite[:, ::-1] if p.flip else sprite
@@ -1043,7 +1056,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
         out = out * (1 - a) + crgb * a
     result = cv2.cvtColor(out.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(dest), result, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(str(dest), result, jpeg_params())
     return {"out": str(dest), "side": p.side, "mode": p.mode, "pose": names[pick], "flip": p.flip,
             "height_m": info["height_m"], "box": [p.x, p.y, p.w, p.h], "ground": p.ground,
             "glow": "#%02x%02x%02x" % gcol, "pixel": unit, "sprite": [int(sprite.shape[1]), int(sprite.shape[0])],
@@ -1122,15 +1135,56 @@ def summon_group(photo: str, characters: list[str], out: str, stage: str = "pop"
     return results
 
 
+def widen_room(rgb, mask, add: int, side: str | None = None):
+    """More of the room beside him, for a partner his size where the photo is framed tight on him. The wall and
+    floor are carried on from the strip of the photo between him and that edge, reflected back and forth (a
+    reflection keeps the stripes, floor line and light continuous at the seam), and fall off a little in
+    brightness outward like the room's own light. `side` left or right; by default the edge whose strip is
+    plainest (fewest hard edges: a logo or a doorway repeated would give it away). Returns (wider picture, its
+    person mask, the side)."""
+    cv2, np = _np()
+    H, W = rgb.shape[:2]
+    x0, _, x1, _ = person_box(mask)
+    # the strip used: clear of his arm's edge and of the frame's own last pixels (lens shading, a bright line)
+    trim_edge = max(4, W // 200)
+    gap = {"left": max(int(x0 - W * 0.03), 8 + trim_edge), "right": max(int(W - x1 - W * 0.03), 8 + trim_edge)}
+    if side is None:
+        # a logo or sign has horizontal strokes; a striped wall, a plain wall or a door edge mostly doesn't
+        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        flat = np.abs(cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)) > 40
+        busy = {"left": flat[:, :gap["left"]].mean(), "right": flat[:, W - gap["right"]:].mean()}
+        side = min(busy, key=lambda k: busy[k])
+    band = (rgb[:, trim_edge:gap["left"]] if side == "left"
+            else rgb[:, W - gap["right"]:W - trim_edge][:, ::-1])
+    # outward from the seam: the strip mirrored, then as it is, then mirrored...
+    cols, flip = [], True
+    while sum(c.shape[1] for c in cols) < add:
+        cols.append(band[:, ::-1] if flip else band)
+        flip = not flip
+    ext = np.concatenate(cols, axis=1)[:, :add].astype(np.float32)   # ext[:, 0] sits next to the seam
+    fall = np.linspace(1.0, 0.82, add, dtype=np.float32)[None, :, None]
+    ext = (ext * fall).clip(0, 255).astype(np.uint8)
+    if side == "left":
+        wide = np.concatenate([ext[:, ::-1], rgb], axis=1)
+        wmask = np.concatenate([np.zeros((H, add), mask.dtype), mask], axis=1)
+    else:
+        wide = np.concatenate([rgb, ext], axis=1)
+        wmask = np.concatenate([mask, np.zeros((H, add), mask.dtype)], axis=1)
+    return np.ascontiguousarray(wide), wmask, side
+
+
 def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, theme: str | None = None,
                    look: str | None = "neon",
                    stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
-                   **kw) -> tuple[object, list[dict]]:
+                   room: str | float = "auto", **kw) -> tuple[object, list[dict]]:
     """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
     places it as his posing partner (mirrored, echoing, facing him, or where he points), and finishes the whole
     picture in his look with the depth matte (him and the creature lead, the room calms). Writes `count` takes,
-    best first. Returns (his pose, the takes' reports)."""
+    best first. `room`: when he fills the frame and no partner his size fits ("auto"), or always (a share of the
+    width, such as 0.4), the room is carried on beside him (`widen_room`) and the picture comes out wider, up to
+    square. Returns (his pose, the takes' reports)."""
     cv2, np = _np()
+    widened = kw.pop("_widened", False)
     from .compose import creature_mask
     from .posematch import PARTNERS, THEMES, read_pose, silhouette_match
     from .people import person_matte_raw
@@ -1211,14 +1265,33 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             picked.append(t)
         if len(picked) == count:
             break
-    if not picked:
-        raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+    if not picked or (room not in ("auto", None, 0) and not widened):
+        if room in (None, 0) or widened:
+            raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+        share = 0.0 if room == "auto" else float(room)
+        add = int(W * share) if share else max(H - W, int(W * 0.35))
+        wide, wmask, wside = widen_room(rgb, np.clip((raw - 0.35) / 0.3, 0, 1), add)
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        wide_path = out_dir / f"{Path(photo).stem}.room.png"
+        cv2.imwrite(str(wide_path), cv2.cvtColor(wide, cv2.COLOR_RGB2BGR))
+        wmask_path = out_dir / f"{Path(photo).stem}.room-mask.png"
+        cv2.imwrite(str(wmask_path), (wmask * 255).astype(np.uint8))
+        try:
+            pose2, results = summon_partner(str(wide_path), str(out_dir), count, kind, theme, look, stage, camera,
+                                            cache, str(wmask_path), room=None, _widened=True, **kw)
+        finally:
+            wide_path.unlink(missing_ok=True)
+            wmask_path.unlink(missing_ok=True)
+        for r in results:
+            r["room"] = f"room carried on {add}px to the {wside}"
+        return pose2, results
     results = []
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for i, (score, name, ps, relation, match, choice, poses) in enumerate(picked, 1):
-        out = out_dir / f"{Path(photo).stem}-{name}-{ps}.jpg"
-        flat = out.with_suffix(".flat.jpg") if look else out
+        out = out_dir / f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}.jpg"
+        flat = out.with_suffix(".flat.png") if look else out     # lossless until the last step: hard pixel edges
         r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage,
                    camera=camera, cache=cache, **kw)
         if look:

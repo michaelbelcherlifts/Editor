@@ -29,8 +29,8 @@ KINDS = ("double-biceps", "flex-one", "back", "side", "arm-out", "relaxed")
 # mirror (same pose, other side of him, mirrored), echo (same pose, same facing), face-him, point-to (on the side
 # he points to, facing that way), back (its back to the camera too). Poses checked by eye on the official art.
 PARTNERS = {
-    "double-biceps": [("machamp", "art", "mirror"), ("machamp", "home", "mirror"), ("machamp", "dream", "mirror"),
-                      ("buzzwole", "home", "mirror"), ("primeape", "dream", "mirror"),
+    "double-biceps": [("machamp", "home", "mirror"), ("machamp", "art", "mirror"), ("machamp", "dream", "mirror"),
+                      ("buzzwole", "home", "mirror"),
                       ("bewear", "art", "mirror"), ("conkeldurr", "art", "mirror")],
     "flex-one": [("machamp", "dream", "mirror"), ("primeape", "art", "mirror"), ("buzzwole", "art", "mirror"),
                  ("infernape", "art", "mirror"), ("hitmonchan", "dream", "face-him")],
