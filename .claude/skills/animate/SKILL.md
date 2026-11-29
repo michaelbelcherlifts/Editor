@@ -104,6 +104,9 @@ Round 26: `px-freeze` and `px-pair-joke-pause` (pause screen with his label over
 Round 27: `px-trade-share` and `px-pair-share-cta` (a trade screen for the share ask), `px-tx-part2` (only
 when a part 2 is planned), `px-cap-loop-line` and `px-pair-deadpan-loop` (end on a 2 s deadpan that loops;
 check the join with `stylebrain loop-check`). One ask per reel: share, save or follow.
+Round 28: `px-stamp` (CLEARED slams on the payoff, `--hit`) and `px-stamp-missed` (grey NOT YET on a miss),
+together `px-pair-goal-fail-win` over the goal card; `px-tr-reveal-grid` (grid reveal of a result),
+`px-pair-bad-day` (status, rain, quiet captions), `px-cut-hook-midline` (trim the run-up; his yes first).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

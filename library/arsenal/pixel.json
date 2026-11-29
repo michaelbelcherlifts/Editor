@@ -4461,5 +4461,147 @@
     ],
     "style": "pixel",
     "about": "The trade screen while he says the share ask in the tightest frame of the video. One ask per reel: share, save or follow, not all three."
+  },
+  {
+    "id": "px-stamp",
+    "kind": "graphic",
+    "name": "CLEARED stamp",
+    "template": "pixel_stamp",
+    "params": {
+      "word": "CLEARED",
+      "at": 0.3
+    },
+    "cut_at": 0.2,
+    "beats": [
+      "payoff"
+    ],
+    "energy": 5,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "A tilted pixel stamp slams down in three hard steps with a one-frame shake. Over the goal card when it's met, or the last frame of a PR. Place with --hit on the moment; his word (CLEARED, DONE, PR)."
+  },
+  {
+    "id": "px-stamp-missed",
+    "kind": "graphic",
+    "name": "NOT YET stamp",
+    "template": "pixel_stamp",
+    "params": {
+      "word": "NOT YET",
+      "at": 0.3,
+      "colour": "#7880a0",
+      "tilt": 6
+    },
+    "cut_at": 0.2,
+    "beats": [
+      "emotion",
+      "low point"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "miss",
+        "at": 0.3
+      }
+    ],
+    "style": "pixel",
+    "about": "The same stamp in grey for a miss: the goal isn't met yet. Over the goal card at the low point, so the payoff later lands harder."
+  },
+  {
+    "id": "px-tr-reveal-grid",
+    "kind": "transition",
+    "name": "Grid reveal of the result",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "grid",
+      "duration": 0.8
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Squares fill in over the last frame before the result and clear off it: the reveal of a number, a before-and-after or the judges' lights. Cut on the music hit."
+  },
+  {
+    "id": "px-cut-hook-midline",
+    "kind": "cut",
+    "name": "Start mid-sentence",
+    "how": [
+      "stylebrain cut 0 {at} (trim the run-up so frame 1 is already the claim, not 'so' or 'hey guys')"
+    ],
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The first spoken words are the claim itself; the breath, 'so' and 'today' before it go. Pair with a frame-1 graphic. Changes his edit: offer it."
+  },
+  {
+    "id": "px-pair-goal-fail-win",
+    "kind": "pairing",
+    "name": "Not yet, then cleared",
+    "how": [
+      "stylebrain effect-place px-stamp-missed --at {at} --hit",
+      "stylebrain effect-place px-stamp --at {end} --hit"
+    ],
+    "beats": [
+      "low point",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "miss",
+        "at": 0.0
+      },
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The grey NOT YET stamp on the miss ({at}) and the red CLEARED stamp on the make ({end}), both over the same goal card (px-quest). The comeback arc in two frames."
+  },
+  {
+    "id": "px-pair-bad-day",
+    "kind": "pairing",
+    "name": "A bad day",
+    "how": [
+      "stylebrain effect-place px-status --at {at}",
+      "stylebrain effect-place px-rain --at {at}",
+      "stylebrain effect-place px-cap-low --at {at}"
+    ],
+    "beats": [
+      "low point",
+      "emotion"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "His status tag (TIRED, SORE), rain over the shot and quiet captions while he says it. Hold it 3 to 5 s and don't add music hits; the turn comes after."
   }
 ]

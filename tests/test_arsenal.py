@@ -654,3 +654,16 @@ def test_round27_trade_screen_and_loop_cta_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
     assert rows["cta"] >= 22 and rows["next loop"] >= 22
+
+
+def test_round28_stamp_and_payoff_low_point_entries():
+    html, d = build("pixel_stamp", {"word": "cleared", "at": 0.3, "tilt": -8})
+    assert "CLEARED" in html and "R=-8" in html and d > 0.3
+    for bad in ({"word": ""}, {"tilt": 45}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_stamp", bad)
+    for i in ("px-stamp", "px-stamp-missed", "px-tr-reveal-grid", "px-cut-hook-midline",
+              "px-pair-goal-fail-win", "px-pair-bad-day"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["low point"] >= 24 and rows["payoff"] >= 25
