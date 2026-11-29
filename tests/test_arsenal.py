@@ -1320,3 +1320,21 @@ def test_round66_screen_overlay(tmp_path):
         bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), mode="add")
     with pytest.raises(EditError):
         bake.screen_overlay(str(base), str(rec), str(tmp_path / "x.mp4"), crop=[0.5, 0, 0.8, 1])
+
+
+def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
+    html, d = build("pixel_skills", {"day": 3, "skills": [
+        {"label": "Lifting", "level": "max", "value": 800, "target": 900, "unit": "kg", "gain": "2.5 KG"},
+        {"label": "Running", "value": 805, "target": 720, "text": "13:25 2-mile"},
+        {"label": "FPV", "locked": True}]})
+    assert "LIFTING" in html and "800 / 900 KG" in html and "+2.5 KG" in html and "13:25 2-MILE" in html
+    assert "DAY 3" in html and html.count("class='sk") == 3 and "sk lk" in html and "LOCKED" in html
+    assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
+    assert d >= 4.5
+    html, _ = build("pixel_skills", {})
+    assert "800 / 900 KG" in html and "13:25 2-MILE" in html
+    for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
+                {"skills": [{"label": str(i)} for i in range(8)]}, {"cells": 2}):
+        with pytest.raises(EditError):
+            build("pixel_skills", bad)
+    assert any(e["id"] == "px-skill-sheet" for e in json.load(open("library/arsenal/pixel.json")))
