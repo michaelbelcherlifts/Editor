@@ -2260,3 +2260,28 @@ def pixel_chest(item: str = "600 lb squat", title: str = "YOU GOT", at: float = 
             f"<div class='nm'>{escape(item.upper())}</div></div>"
             f"<div class='ch'>{spr}{_grid_svg(_CHEST_SHUT, u * 2.6, 'shut')}{_grid_svg(_CHEST_OPEN, u * 2.6, 'open')}</div></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_thought(line: str = "Just one more set...", at: float = 0.0, x: float = 0.30, y: float = 0.30,
+                  palette: str = "classic", size: int = 60, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A thought bubble: three pixel dots step up from his head at (x, y) one by one from `at`, then a
+    cloud box opens above them and his line types in. For a joke (what he is really thinking) or the
+    turn. Set x, y near his head; the box keeps left of the buttons."""
+    if not line.strip() or not 0 <= at < duration - 0.5 or not 0 < x < 1 or not 0 < y < 1:
+        raise EditError("the thought needs a line, 0 <= at < duration - 0.5 and x, y inside the frame")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(4.0, size / 8)
+    lft, w = _side_box(width, height, 0.70)
+    dots = "".join(f"<i class='dt' style='left:{x * 100 + i * 4:.1f}%;top:{y * 100 - i * 2.6:.1f}%;"
+                   f"width:{u * (2.6 + 1.6 * i):.0f}px;height:{u * (2.6 + 1.6 * i):.0f}px'></i>" for i in range(3))
+    css = (_faces() + _box_css(".cl", p, u) +
+           f".dt{{position:absolute;background:{p['fill']};border:{u * 0.6:.0f}px solid {p['frame']};border-radius:{u * 0.6:.0f}px;visibility:hidden}}"
+           f".cl{{position:absolute;left:{lft:.0f}px;max-width:{w:.0f}px;bottom:{(1 - y + 0.085) * 100:.1f}%;"
+           f"padding:{1.6 * u:.0f}px {2.4 * u:.0f}px;border-radius:{u * 4:.0f}px;box-sizing:border-box;visibility:hidden;"
+           f"font-family:{PIXEL};font-weight:700;font-size:{size}px;min-height:1.2em}}")
+    js = (f"const A={at},L={json.dumps(line)};const dt=[...document.querySelectorAll('.dt')],cl=document.querySelector('.cl');"
+          "window.seek=t=>{const k=t-A;dt.forEach((d,i)=>d.style.visibility=k>=i*0.12?'visible':'hidden');"
+          "cl.style.visibility=k>=0.4?'visible':'hidden';"
+          "cl.textContent=L.slice(0,Math.max(0,Math.min(L.length,Math.floor((k-0.45)/0.035))))||'\\u00a0';};window.seek(0);")
+    return _page(f"{dots}<div class='cl'></div>", css, width, height, js), float(max(duration, 0.45 + 0.035 * len(line) + 1.0))

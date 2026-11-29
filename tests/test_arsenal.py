@@ -785,3 +785,16 @@ def test_round37_chest_and_payoff_cta_low_entries():
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
     assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32
+
+
+def test_round38_thought_bubble_and_joke_hook_value_entries():
+    html, d = build("pixel_thought", {"line": "One more set."})
+    assert "One more set." in html and html.count("class='dt'") == 3 and d > 0
+    for bad in ({"line": ""}, {"at": 9}, {"x": 1.2}):
+        with pytest.raises(EditError):
+            build("pixel_thought", bad)
+    for i in ("px-thought", "px-tx-joke-shake", "px-tx-joke-blink", "px-tr-joke-flash", "px-tr-hook-bars",
+              "px-cut-value-slow"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3

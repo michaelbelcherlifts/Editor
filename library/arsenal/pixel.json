@@ -5819,5 +5819,145 @@
     "sfx": [],
     "style": "pixel",
     "about": "A one-second stepped fade to dark into the bad day or the miss, so the mood drops with the picture. No sound."
+  },
+  {
+    "id": "px-thought",
+    "kind": "graphic",
+    "name": "Thought bubble (what he's really thinking)",
+    "template": "pixel_thought",
+    "params": {
+      "line": "Just one more set..."
+    },
+    "beats": [
+      "joke",
+      "turn"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Three dots step up from his head and a rounded box types what he is really thinking, against what he says or does. Set x, y near his head. His own line."
+  },
+  {
+    "id": "px-tx-joke-shake",
+    "kind": "text",
+    "name": "Deadpan word shakes in",
+    "template": "text_fx",
+    "params": {
+      "text": "BRO.",
+      "entry": "shake",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 110,
+      "y": 0.24,
+      "duration": 1.2
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "thud",
+        "at": 0.05
+      }
+    ],
+    "style": "pixel",
+    "about": "One deadpan word (BRO., WHY., NOPE.) shakes in on the reaction shot and is gone in a second. Use his word for the moment, once per reel."
+  },
+  {
+    "id": "px-tx-joke-blink",
+    "kind": "text",
+    "name": "Punchline label blinks in",
+    "template": "text_fx",
+    "params": {
+      "text": "(he did not)",
+      "entry": "blink_in",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "press",
+      "size": 64,
+      "y": 0.7,
+      "duration": 1.6
+    },
+    "beats": [
+      "joke"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A quiet narrator-style aside in brackets that blinks in after the setup line, like a game's small print. No sound; the silence is the joke."
+  },
+  {
+    "id": "px-tr-joke-flash",
+    "kind": "transition",
+    "name": "Quick flash to the punchline",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "flashes",
+      "duration": 0.5
+    },
+    "cut_at": 0.25,
+    "beats": [
+      "joke"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.25
+      }
+    ],
+    "style": "pixel",
+    "about": "A half-second triple flash that cuts from the setup to the reveal. Shorter than the encounter flash so it reads as a beat, not a scene."
+  },
+  {
+    "id": "px-tr-hook-bars",
+    "kind": "transition",
+    "name": "Bars from the cold open into the story",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "bars",
+      "duration": 0.6
+    },
+    "cut_at": 0.3,
+    "beats": [
+      "hook"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "After a cold-open payoff shot, fast bars close and open on the start of the story. Place with --hit on the cut, within the first 2 s."
+  },
+  {
+    "id": "px-cut-value-slow",
+    "kind": "cut",
+    "name": "Slow the rep that shows the cue",
+    "how": [
+      "stylebrain speed --from {at} --to {end} --speed 0.5 (the rep that shows the cue plays at half speed, whole)"
+    ],
+    "beats": [
+      "value"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The one rep that shows the fix runs at half speed so the cue is visible, with the scan or a label on top. The rep plays whole. Changes his edit: offer it."
   }
 ]
