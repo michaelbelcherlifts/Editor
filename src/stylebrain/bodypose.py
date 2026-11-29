@@ -208,3 +208,14 @@ def fill(x, longest: int = 5):
                 x[run_start:k] = filled[run_start:k]
             run_start = None
     return x
+
+
+def from_npz(path: str | Path, video: str = "") -> Track:
+    """A reading saved by data/pose-research/export_tracks.py (numbers only)."""
+    import numpy as np
+    d = np.load(path)
+    img, wor = d["image"].astype(np.float32), d["world"].astype(np.float32)
+    seen = ~np.isnan(img[:, 0, 0])
+    w, h = (int(x) for x in d["size"])
+    return Track(video or str(path), [float(t) for t in d["times"]], [img[i] if seen[i] else None for i in range(len(img))],
+                 [wor[i] if seen[i] else None for i in range(len(wor))], w, h, float(d["per_second"]))
