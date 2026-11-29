@@ -25,6 +25,10 @@ your judgement of story, promise and payoff, decides the order.
    - `cold_open`: `[start, end]` source seconds of the strongest line (12 s or less), when opening on it beats the
      natural start. It plays first and is taken out of the body.
    - `start` / `end`: move the edges to a whole sentence, or to end on the payoff.
+   - `spans`: `[[start, end], ...]` beats from anywhere in the recording, played in order, to retell
+     the whole story in under a minute (premise, stakes, a beat or two, the result). Add it under a
+     new id (`n01`) when no candidate holds the arc.
+   - `layout`: `crop` or `clipper` (see the framework below).
    - `hook_text`: 8 words or less, saying what the viewer will get, not a summary.
    - `skip`: a reason, for a candidate that does not stand alone.
    Save `judgements.json` in the same folder: `{"c01": {...}, "c02": {...}}`.
@@ -40,6 +44,31 @@ your judgement of story, promise and payoff, decides the order.
 4. **Report.** Lead with the top clips: score, length, the hook and the one fix.
    Attach or link `review.html`. Say plainly which parts were judged by you and
    that the score ranks clips against each other; it does not predict views.
+
+## What works: the clip-channel framework
+
+Studied 28 Nov 2026 on the TOGI fan channels (Togi Clips @togii_social 52K, Togi Ranked 90K,
+TOGI Vlogs 78K, Togi Forever 66K, @togigeneral 47K). Their biggest real-footage hits came from
+the same 66-minute steroid video used for practice here.
+
+1. **The whole video in under a minute** (9.1M, 61 s): result first (the three finished
+   physiques on frame 1), then premise, tests, verdict. Beats are taken from across the whole
+   recording, not one stretch. Use `spans`.
+2. **The single strangest bit** (6.0M, 29 s, plus two follow-ups at 60K and 131K): the ant
+   steroid side-experiment. The headline says the premise plainly ("giving roids to bugs").
+   Do not skip the oddest moment as banter; weird beats informative for reach.
+3. **A money or drama nugget** (1.2M to 5.0M, 24 to 53 s): title = name + what happened + the
+   number ("Togi would've made him millions", "Is Togi the best trader of all time?").
+   Vague meme titles ("Bro literally said :)") stay in the thousands.
+4. **AI retellings**: a real anecdote (or an invented premise built on the persona) remade
+   as a cartoon 3D animation, full-frame vertical, $ amount in the title (1M to 11M). Not built
+   here: free local tools cannot make it yet.
+5. **Ranked compilations** of the above ("Top 3 Togi animation clips", 111 s, up to 5.8M):
+   a numbered list in the top band filling in 3, 2, 1.
+
+Layout for 1 to 3 is `--layout clipper` (or `"layout": "clipper"` per clip): the whole
+landscape picture between black bands, the hook as a headline in the top band, word
+captions. Crop (the default) is for footage where one person fills the frame.
 
 ## Rules
 
