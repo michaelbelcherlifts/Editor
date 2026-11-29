@@ -2070,7 +2070,12 @@ def cmd_clip_cut(args) -> None:
         if j.get("skip") or j.get("drop"):
             print(f"skipping {c.id}: {j.get('skip') or j.get('drop')}")
         else:
-            print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
+            beats = j.get("spans")
+            if beats:
+                played = sum(float(b) - float(a) for a, b in beats)
+                print(f"cutting {c.id} (about {played:.0f}s from {len(beats)} beats)...", flush=True)
+            else:
+                print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
         try:
             made.append(ac.make(c, source, words, out, judgements.get(c.id), w, h, render=not args.no_render,
                                 captions=not args.no_captions, reframe=not args.no_reframe,

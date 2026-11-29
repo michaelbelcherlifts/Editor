@@ -284,3 +284,25 @@ def test_clipper_layout_fits_the_picture_and_uses_the_hook_as_headline(tmp_path)
 def test_hook_type_ignores_fragments():
     assert ac.hook_type("older I don't think back and like oh I could have been one of the best") is None
     assert ac.hook_type("And that's why it failed.") is None
+
+
+def test_padding_stops_at_the_neighbouring_words():
+    # "drugs." ends 0.05 s before the beat and "Also," starts 0.1 s after it: neither may leak in.
+    mid = [Word(t, 10.0 + 0.4 * k, 10.35 + 0.4 * k) for k, t in enumerate(["all", "of", "the", "gear", "ants", "were", "dead"])]
+    mid[-1] = Word("dead.", mid[-1].start, 13.0)
+    words = [Word("drugs.", 9.0, 9.95), *mid, Word("Also,", 13.1, 13.4)]
+    c = ac.Candidate("n01", 10.0, 13.0, 0, [], [])
+    spans, log = ac.plan_cut(c, words, {"spans": [[10.0, 13.0]]})
+    assert spans[0][0] >= 9.95 and spans[-1][1] <= 13.1
+    assert "drugs" not in log[0] and "Also" not in log[0]
+    spans, _ = ac.plan_cut(c, mid, {})
+    assert spans[0][0] == pytest.approx(9.9) and spans[-1][1] == pytest.approx(13.25)
+
+
+def test_value_fix_names_an_editable_part_when_close():
+    def made(parts):
+        m = ac.Made(ac.Candidate("c01", 0, 20, 0, [], [{"start": 0, "end": 20, "text": "x"}]), {})
+        m.score = {"parts": [{"name": n, "points": p, "out_of": o} for n, p, o in parts], "penalties": []}
+        return m
+    assert ac.fix_for(made([("Value/emotion", 6, 15), ("Hook", 10, 20), ("Payoff", 14, 15)])).startswith("Hook")
+    assert ac.fix_for(made([("Value/emotion", 3, 15), ("Hook", 18, 20)])).startswith("Value/emotion")
