@@ -25,7 +25,7 @@ are rejected.
 | # | Stage | Space | What it does | Value |
 |---|---|---|---|---|
 | 1 | Input | camera to scene-linear DaVinci Wide Gamut | Rec.709, Sony S-Log3 or iPhone HLG all land in one working space | |
-| 2 | Exposure, balance | linear gain | per-clip evening-out, then the look's exposure | -0.15 stops |
+| 2 | Exposure, balance | linear gain | per-clip evening-out, then the look's exposure | -0.08 stops |
 | 3 | Contrast | luminance only, ratios kept | deeper tone with no added colour | 1.2 around 18% grey |
 | 4 | Saturation | around luminance | a little under the source | 0.95 |
 | 5 | Density | | saturated colours get darker, reds a little more (no boost) | 0.12, reds +0.08 |
@@ -59,34 +59,42 @@ Timeline colour space DaVinci Wide Gamut / Intermediate, output Rec.709 Gamma 2.
 
 Builds put each clip's LUT on node 1, which covers 1 to 4, 6 and 8 for Rec.709 clips.
 
-### `neon`: a night-city look in the same stages (29 Nov 2026)
+### Depth: him and the room graded apart (29 Nov 2026)
 
-Michael: "Can you research how to make it Cyberpunk 2077-esque?" Research (grading guides for the
-neon cyberpunk look; the game's own art notes give no grading numbers): shadows cyan-blue, mid tones
-cool and quiet, highlights magenta-pink, amber only as an accent, skin pulled back to natural on its
-own node, glow on lights with a low threshold and wide radius, light chromatic aberration and grain
-last. Never the game's name or logo on screen.
+Michael: "bring myself and whatever object I'm interacting with forward ... edit myself separately so
+I don't have this crazy redness or unnatural look ... the background and everything else has this
+fake halation." In Resolve that is Magic Mask (Person) with the look on the outside node. Here:
 
-`neon` uses the `film` stages with these changes:
+- `signature-use` makes a person matte video for each clip (`people.person_matte_video`, the
+  MediaPipe segmenter that `behind` uses; `uv sync --extra people`), saved beside the clip's LUT as
+  `<lut>.matte.mp4`. The matte is grown 3% of the width, so a bar or handle in his hands comes with
+  him, and feathered. A loaded bar's far plates and a bench are not part of it: only a depth map would
+  find those (not built).
+- On export the finish (room light, darkness, halation, bloom) goes on the room only. Wherever the
+  matte or the skin matte says "him", the clean graded picture is put back and raised a little
+  (`subject_lift`: film 0.1 stops, neon 0.12), so he sits in front of the look.
+- Without MediaPipe the skin matte alone is used and `signature-use` says so on the clip's line.
+- In Resolve by hand: Magic Mask 2 (Person) on him, Add Outside Node, put the room's Gain, the
+  halation and the glow on the outside node; Depth Map can stand in for the mask on wide shots.
 
-- Exposure -0.3 stops, contrast 1.3.
-- Stage 6 tint: blacks and dark greys cyan-blue, bright neutrals magenta-pink. Skin (hue 5 to 55
-  degrees) and anything already coloured are left out, so no colour is piled onto colour.
-- Stage 7 adds bloom: every channel above 78% spreads wide, slightly pink.
-- Stage 8: the room falls a full stop and takes cyan light on the left of him and magenta on the
-  right (two gelled lamps), starting just outside the flat light he stands in. Only lamps keep
-  their own white.
-- Stage 9: red and blue pulled 1.5 thousandths of the width apart, then grain.
+### `neon`: a calm night-city look in the same stages (29 Nov 2026)
 
-Skin takes none of the finish, in `film` too: a skin matte (a LUT, `grade.skin_matte`) puts the graded
-picture back wherever a pixel is skin, so the room light, the darkness and the glow fall around him
-wherever he stands. (Round 1 on his stills put cyan on his arm and magenta on his face, and the film
-relight lowered his face 10 to 17%.) Skin-coloured walls and wood are kept too; that is the cost.
+Michael: "Can you research how to make it Cyberpunk 2077-esque?", then: "a little bit more subtle ...
+We don't want to make things unnaturally colored. It should be like a LUT that you just slap on, and
+it's calm and makes items pop in the foreground and not distract but complement the video."
+Research (grading guides for the neon look; the game's own art notes give no grading numbers): shadows
+cyan-blue, mid tones cool and quiet, highlights magenta-pink, amber only as an accent, skin pulled back
+to natural on its own node, glow on lights, light chromatic aberration and grain last. Never the
+game's name or logo on screen.
+
+`neon` is `film` with: blacks and dark greys leaning cyan-blue and bright neutrals leaning magenta
+(about 2 points on screen; skin and coloured things left out); the room falling 0.85 stops and taking
+a little cyan light left of him and magenta right of him (half strength); a soft bloom from lamps and
+windows only (above 91% on screen); fringing of one thousandth of the width; his lift 0.12 stops.
+The first version was loud (full-strength room colour, bloom from 65%): it put colour on his skin and
+blew daylight stills out pink. Keep it calm.
 
 Glitch accents are edit effects, not grade: ask the effects library for them.
-`signature-trace --look neon` will show the relight stage over the source: that colour is the look.
-What the tests hold instead: skin hue within 5 degrees and no stronger, his face unchanged by the
-finish, no gym colour stronger than its source in the LUT.
 
 ### Not done yet
 

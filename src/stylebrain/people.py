@@ -208,3 +208,76 @@ def behind(base: str, text: str, out: str, fps: float = 30.0, feather: float = 7
     if enc.wait() != 0:
         raise EditError(f"ffmpeg could not write {out}")
     return Path(out)
+
+
+# ---- a person matte, for grading him and the room separately ----------------
+
+def shape_matte(mask, grow: float = 0.03, feather: float = 0.012):
+    """A raw person mask (0..1, 1 = person) made ready for grading: firmed up, grown by `grow` of
+    the width so the bar or handle in his hands comes with him, and feathered so no edge shows."""
+    import cv2
+    import numpy as np
+    m = np.clip((np.asarray(mask, dtype=np.float32) - 0.35) / 0.3, 0, 1)
+    w = m.shape[1]
+    k = max(int(round(w * grow)), 1) * 2 + 1
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    return cv2.GaussianBlur(m, (0, 0), max(w * feather, 1.0))
+
+
+def _segmenter(video: bool):
+    try:
+        import mediapipe as mp
+        from mediapipe.tasks.python import BaseOptions, vision
+    except ImportError:
+        raise EditError("a person mask needs MediaPipe; run `uv sync --extra people`") from None
+    seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=str(_model())), output_confidence_masks=True,
+        running_mode=vision.RunningMode.VIDEO if video else vision.RunningMode.IMAGE))
+    return mp, seg
+
+
+def person_matte_image(rgb):
+    """The person matte of one picture (height x width x 3 uint8): floats 0..1, same size."""
+    import cv2
+    import numpy as np
+    mp, seg = _segmenter(False)
+    r = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
+    m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
+    return shape_matte(cv2.resize(m, (rgb.shape[1], rgb.shape[0])))
+
+
+def person_matte_video(src: str, out: str | Path, start: float, end: float, fps: float, width: int = 360) -> Path:
+    """A grey video of the person matte for `src` between start and end seconds, one frame per
+    edit frame (white = him and what he holds). Smoothed over time so the edge does not flicker."""
+    import cv2
+    import numpy as np
+    from .media import info
+    mp, seg = _segmenter(True)
+    i = info(src)
+    h = round(i.height * width / i.width / 2) * 2
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{start:.4f}", "-t", f"{max(end - start, 0.05):.4f}",
+                            "-i", src, "-vf", f"fps={fps:g},scale={width}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                            "-"], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{width}x{h}",
+                            "-r", f"{fps:g}", "-i", "-", "-c:v", "libx264", "-crf", "14", "-preset", "veryfast",
+                            "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
+    prev, n, size = None, 0, width * h * 3
+    while True:
+        b = dec.stdout.read(size)
+        if len(b) < size:
+            break
+        frame = np.frombuffer(b, np.uint8).reshape(h, width, 3)
+        r = seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(frame)),
+                                  int(n * 1000 / fps))
+        m = cv2.resize(1 - np.squeeze(r.confidence_masks[0].numpy_view()), (width, h))
+        m = m if prev is None else 0.6 * m + 0.4 * prev
+        prev = m
+        enc.stdin.write((shape_matte(m) * 255 + 0.5).astype(np.uint8).tobytes())
+        n += 1
+    enc.stdin.close()
+    dec.wait()
+    if enc.wait() != 0 or n == 0:
+        raise EditError(f"could not make a person matte for {src}")
+    return out

@@ -147,8 +147,8 @@ NEON = grade.get("neon")
 
 def test_neon_tints_blacks_cyan_blue_and_bright_greys_magenta_but_never_skin():
     dark, light = grade.render(np.array([[0.2] * 3, [0.75] * 3]), NEON)
-    assert dark[2] > dark[0] + 0.03 and dark[1] >= dark[0]          # cyan-blue in the shadows
-    assert light[0] > light[1] + 0.03 and light[2] > light[1]       # magenta-pink up top
+    assert dark[2] > dark[0] + 0.012 and dark[1] >= dark[0]          # cyan-blue in the shadows
+    assert light[0] > light[1] + 0.008 and light[2] > light[1]       # magenta-pink up top
     skin_in = np.array([GYM["skin"], (0.55, 0.36, 0.28), (0.9, 0.72, 0.62)])
     skin = grade.render(skin_in, NEON)
     h = signature._hsv
@@ -219,4 +219,90 @@ def test_coloured_room_light_never_lands_on_skin_wherever_he_stands(tmp_path):
         a, b = out[box].reshape(-1, 3).mean(axis=0), plain[box].reshape(-1, 3).mean(axis=0)
         assert np.abs(a / b - 1).max() < 0.05
     wall_left, wall_right = out[480:540, 10:60].reshape(-1, 3).mean(axis=0), out[40:90, 260:310].reshape(-1, 3).mean(axis=0)
-    assert wall_left[2] > wall_left[0] * 1.3 and wall_right[0] > wall_right[1] * 1.3  # the room still takes it
+    assert wall_left[2] > wall_left[0] * 1.08 and wall_right[0] > wall_right[1] * 1.08  # the room still takes it
+
+
+# ---- depth: him and the room graded apart ------------------------------------
+
+def _gym(tmp_path):
+    """A grey room, a strip light, and a man in a grey shirt (so only a person matte can find him)."""
+    frame = np.zeros((568, 320, 3)) + 0.45
+    frame[20:40, 10:60] = 1.0
+    frame[150:260, 130:190] = GYM["skin"]
+    frame[260:480, 110:210] = (0.5, 0.5, 0.52)
+    src = tmp_path / "s.png"
+    signature.save_image((frame * 255).round().astype(np.uint8), src)
+    m = np.zeros((568, 320))
+    m[150:480, 110:210] = 1.0
+    from stylebrain.people import shape_matte
+    matte = signature.save_gray(shape_matte(m), tmp_path / "matte.png")
+    return src, matte
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("name", ["film", "neon"])
+def test_with_a_person_matte_he_comes_forward_and_the_look_stays_behind_him(tmp_path, name):
+    # Michael: "bring myself and whatever object I'm interacting with forward ... edit myself
+    # separately ... the background and everything else has this fake halation".
+    pytest.importorskip("cv2")
+    from stylebrain import media
+    src, matte = _gym(tmp_path)
+    lut = signature.write(tmp_path / "l.cube", signature.get(name))
+    shot = lambda out, **kw: media.read_frame(str(signature.grade_image(  # noqa: E731
+        src, tmp_path / out, name, lut=lut, width=320, at=(0.2, 0.2), **kw)), 0).astype(float) / 255
+    plain, flat, deep = shot("p.png", finish=False), shot("f.png"), shot("d.png", matte=matte)
+    shirt, face, room = (slice(300, 440), slice(135, 185)), (slice(170, 240), slice(145, 175)), (slice(500, 560), slice(230, 310))
+    mean = lambda a, box: a[box].reshape(-1, 3).mean(axis=0)  # noqa: E731
+    lift = 2 ** (grade.get(name).subject_lift / 2.4)
+    for box in (shirt, face):   # him: the clean grade, a touch brighter, no colour added
+        assert np.abs(mean(deep, box) / (mean(plain, box) * lift) - 1).max() < 0.04
+    assert mean(flat, shirt).mean() < mean(plain, shirt).mean() * 0.97   # without the matte the room light lands on him
+    assert mean(deep, room).mean() < mean(plain, room).mean() * 0.9      # the room still falls
+    assert mean(deep, shirt).mean() > mean(deep, room).mean() * 1.2      # so he stands out from it
+
+
+@needs_ffmpeg
+def test_export_lines_the_clip_matte_up_with_each_piece(tmp_path):
+    from stylebrain import export, media
+    from stylebrain.edl import EditList
+    clip, lut = tmp_path / "c.mp4", tmp_path / "a.cube"
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=180x320:r=10:d=2", "-pix_fmt", "yuv420p",
+               str(clip)])
+    signature.write(lut, signature.get("neon"))
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=white:s=90x160:r=10:d=1", "-pix_fmt", "yuv420p",
+               str(lut) + ".matte.mp4"])
+    (tmp_path / "a.cube.json").write_text('{"x": 0.5, "y": 0.5, "matte": true, "matte_start": 0.5}')
+    e = EditList.from_clip(str(clip), 20, 10.0).set_signature({str(clip): str(lut)}, "neon")
+    f = export._finish(e, str(clip), 0, (90, 160), tmp_path, src_in=12, framing="scale=90:160")
+    assert "a.cube.matte.mp4" in f and "seek_point=0.7000" in f and "fps=10,setpts=PTS-STARTPTS,scale=90:160" in f
+    out = tmp_path / "o.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", str(clip), "-filter_complex",
+               f"[0:v]fps=10,trim=end_frame=5,setpts=PTS-STARTPTS,scale=90:160{export._look(e, str(clip))}{f},"
+               f"format=yuv420p[v]", "-map", "[v]", str(out)])
+    assert media.info(str(out)).duration == pytest.approx(0.5, abs=0.11)
+    assert signature.matte_of(tmp_path / "none.cube") == (None, 0.0)
+
+
+@needs_ffmpeg
+def test_sign_edit_without_mediapipe_says_so_and_still_grades(tmp_path, monkeypatch):
+    from stylebrain import media, people
+    from stylebrain.edl import EditError, EditList
+
+    def no_mask(*a, **k):
+        raise EditError("a person mask needs MediaPipe; run `uv sync --extra people`")
+    monkeypatch.setattr(people, "person_matte_video", no_mask)
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=180x320:r=10:d=1", "-pix_fmt", "yuv420p",
+               str(clip)])
+    looks, found = signature.sign_edit(EditList.from_clip(str(clip), 10, 10.0), "film", tmp_path / "looks")
+    assert "no person mask, skin only" in found[0].line() and signature.matte_of(looks[str(clip)]) == (None, 0.0)
+
+
+def test_matte_grows_to_take_in_what_he_holds_and_has_no_edge():
+    pytest.importorskip("cv2")
+    from stylebrain.people import shape_matte
+    m = np.zeros((200, 100))
+    m[60:140, 40:60] = 1.0
+    out = shape_matte(m)
+    assert out[100, 50] > 0.99 and out[100, 37] > 0.6 and out[100, 20] < 0.02  # a bar 3 px beside his hand comes too
+    assert np.abs(np.diff(out, axis=1)).max() < 0.35
