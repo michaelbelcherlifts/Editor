@@ -226,3 +226,10 @@ def test_gradient_sky_and_scene_actions_render():
     img = np.asarray(Image.open(path).convert("RGB")).astype(float)
     top, low = img[40:80].mean(axis=(0, 1)), img[700:740].mean(axis=(0, 1))
     assert top[2] > top[0] + 60 and low[0] > top[0] + 40       # deep blue above, pale toward the horizon
+
+
+def test_every_library_scene_passes_the_check():
+    for path in sorted(SCENE.parent.glob("*.json")):
+        scene = ps2.load_scene(path)
+        assert ps2.check_scene(scene) == [], path.name
+        assert "window.seek" in ps2.scene_html(scene)

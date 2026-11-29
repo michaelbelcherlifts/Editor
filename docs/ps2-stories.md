@@ -118,6 +118,9 @@ Michael on v5: "so many glitches and stutters ... the pacing is off". Measured f
    and pops. Sets: `westpoint` (the Plain, granite barracks, clock tower, flag, Hudson, hills), `classroom` (sunny, wood benches), `gym` (Army weight room), `street` (night walk); more are boxes in `props`.
    Dress people with `uniform` (`cadet`, `camo` with the patrol cap, `pt`, `gym`) and fill every frame with `crowd`
    extras (`at`, `face`, `do`, `uniform`, `acts` for reactions), which get varied skin and hair.
+   The dense full-frame version (9:16, subtitles, 438 props, 42 people each with an action) is
+   `library/ps2/west-point-chem-teacher-v8.json`; `library/ps2/generators/west_point_v8.py` writes it from the
+   voice line lengths, so the timing follows the voices. Start from the generator for a busy scene.
 3. Check shots: `stylebrain ps2-stills SCENE --at 1,3,6 --out stills/`.
 4. Render: `stylebrain ps2-story SCENE --out story.mp4` (picture plus a sound bed:
    text blips, whooshes on cuts, hits under the big words).
