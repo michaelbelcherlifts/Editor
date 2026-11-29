@@ -143,3 +143,23 @@ with the background and the whole photo edited too (the neon look and depth mask
 
 Not solved yet: a photo where he fills the frame (back pose with arms wide) leaves no room for a partner his
 size; the partner then stands further back and smaller, or there is no take.
+
+## Synergy and positional awareness (round 6)
+
+Michael on round 5: the punching Machamp was right ("a C rating"); for the tongue-out photo "I would edit a
+lickitung … that's some synergy there. Instead of just the Gengar who's just kind of hanging out"; and "the
+Lucarios are … not standing on the ground. They're just kind of floating."
+
+25. **Match what he is doing, not only how he stands.** `summon-pose --theme` picks creatures known for the
+    same thing: `tongue` (Lickitung, Lickilicky), `flex`, `punch` (Machamp, Hitmonchan, Pangoro), `kick`
+    (Hitmonlee), `lift` (Gurdurr, Conkeldurr), `eat`, `sleep`, `hype`, `run` (`posematch.THEMES`). A
+    creature that does the same thing he does reads as a joke between them; one that only stands there reads
+    as a sticker. The theme is chosen by hand: a tongue or a punch can't be read reliably from a still.
+26. **Same floor as him.** His feet are read from the body landmarks (`posematch.floor_line`: the lowest heel
+    or toe, and whether it is inside the picture). When they are in the picture the creature's feet go on
+    his floor line, at his soles (the bottom of his silhouette, as the ankle landmarks sit higher), no more
+    than a step behind him. When his feet are below the frame, the landmarker still estimates them there, so
+    the creature's feet are below the frame too and the frame cuts it, never a creature whose feet stop in
+    mid-air above the frame bottom.
+27. **Its real height, even when that is short.** In a close shot a partner smaller than him reaches his chest,
+    not his eyes: it is not raised to look tall.

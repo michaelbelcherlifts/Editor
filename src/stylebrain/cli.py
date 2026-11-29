@@ -903,7 +903,7 @@ def cmd_summon_pick(args) -> None:
 
 def cmd_summon_pose(args) -> None:
     from . import summon
-    pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose,
+    pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
                                      camera=args.camera, mask_path=args.mask)
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
@@ -2982,6 +2982,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--count", type=int, default=3, help="how many different creatures to try"),
         A("--his-pose", choices=["double-biceps", "flex-one", "back", "side", "arm-out", "relaxed"],
           help="your pose, when the reading is wrong"),
+        A("--theme", choices=["tongue", "flex", "punch", "kick", "lift", "eat", "sleep", "hype", "run"],
+          help="what you're doing in the photo: picks creatures that do the same (tongue: Lickitung)"),
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
         A("--camera", type=float, default=1.0), A("--mask"))

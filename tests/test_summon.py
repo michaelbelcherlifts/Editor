@@ -221,3 +221,19 @@ def test_cli_summon_several_characters(tmp_path, monkeypatch, capsys):
     printed = capsys.readouterr().out
     assert (tmp_path / "set" / "photo-a.jpg").exists() and (tmp_path / "set" / "overview.jpg").exists()
     assert "Personal posts only" in printed
+
+
+def test_partner_stands_on_his_floor_line():
+    """Michael: 'not standing on the ground, just kind of floating'. A partner's feet are on his floor."""
+    mask = np.zeros((640, 360), np.float32)
+    mask[200:600, 60:121] = 1
+    _, p = sm.plan(mask, [wide()], (360, 640), mode="beside", height=0.9, partner=True, feet=(592.0, True))
+    assert p.ground >= 598                       # his soles, not the ankle landmarks
+    assert p.base >= 590
+
+
+def test_partner_in_a_close_shot_is_cut_by_the_frame_not_floating():
+    mask = np.zeros((640, 360), np.float32)
+    mask[100:640, 60:141] = 1
+    _, p = sm.plan(mask, [wide(120, 30)], (360, 640), mode="beside", height=0.9, partner=True, feet=(820.0, False))
+    assert p.base >= 638                         # its feet are below the picture, like his
