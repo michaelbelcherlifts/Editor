@@ -1,8 +1,74 @@
-# Michael's signature look (blaze)
+# Michael's signature look (film)
 
-Goal (Michael, 28 Nov 2026): one grade that is recognisably his on every reel, like Dylan
-Turner's, used wherever the light allows and softened or skipped where it does not. Started
-from Blaze Kennedy, then Dylan Turner.
+Goal (Michael, 28 Nov 2026): one grade that is recognisably his on every reel, used wherever the
+light allows and softened or skipped where it does not.
+
+## Where it stands (29 Nov 2026)
+
+Michael rejected `blaze` v3: "there's crazy oversaturation ... I think you're just doing it without
+structure. Don't try and copy Blaze if it's not possible." So the look was rebuilt from research on
+how colourists structure a grade (`docs/grading-pipeline.md`, with sources) as `film`, in
+`src/stylebrain/grade.py`. `blaze`, `iron-gold`, `night-ops` and `chalk-steel` stay in the code but
+are rejected.
+
+### What was wrong before
+
+- Everything was done on finished Rec.709 values, with hue-band boosts (reds +40%).
+- Halation started at half brightness, so skin and plates fed their own orange glow.
+- The split tone coloured grey walls and floors, most of a gym frame.
+- The relight spared highlights per channel, which raises saturation in the darkened room.
+- Grain went onto the green channel only (coloured noise).
+- Nothing faded colour toward white, so bright colours read as neon.
+
+### The stages of `film` (the same order as a Resolve node tree)
+
+| # | Stage | Space | What it does | Value |
+|---|---|---|---|---|
+| 1 | Input | camera to scene-linear DaVinci Wide Gamut | Rec.709, Sony S-Log3 or iPhone HLG all land in one working space | |
+| 2 | Exposure, balance | linear gain | per-clip evening-out, then the look's exposure | -0.15 stops |
+| 3 | Contrast | luminance only, ratios kept | deeper tone with no added colour | 1.2 around 18% grey |
+| 4 | Saturation | around luminance | a little under the source | 0.95 |
+| 5 | Density | | saturated colours get darker, reds a little more (no boost) | 0.12, reds +0.08 |
+| 6 | Display | tone curve, Rec.709 gamma 2.4 | highlights roll off, colour fades toward white and black, a faint cool/warm split on greys only, strongest colours compressed, white at 97.5% | |
+| 7 | Halation | linear light | a tight red-orange glow from the brightest 20% only (lamps, windows) | 0.5 |
+| 8 | Relight | linear light | the room falls up to 0.65 stops around him, same on all channels; lamps keep their light | 0.65 + 0.2 corners |
+| 9 | Grain | brightness only, last | fine | 0.3 |
+
+Stages 1 to 6 are the LUT (`library/looks/sig-film.cube`; `sig-film-slog3.cube` and
+`sig-film-hlg.cube` take camera log values). Stages 7 to 9 are baked on export.
+
+### The colour budget
+
+`uv run stylebrain signature-trace STILL.png` prints brightness and colourfulness after every
+stage against the source, and flags any stage over 1.1x. The tests hold every gym colour (skin, red
+plate, blue shirt, green, yellow) at or under its source strength at every stage.
+
+### In Resolve, by hand (Studio 21)
+
+Timeline colour space DaVinci Wide Gamut / Intermediate, output Rec.709 Gamma 2.4.
+
+1. CST per camera into DWG / DaVinci Intermediate, tone mapping None.
+2. Exposure and balance: node gamma Linear, Gain only.
+3. Contrast 1.2, pivot 0.336, node Composite Mode Luminosity.
+4. Saturation in an HSV node (channel 2 only), gain about 0.95. Color Slice: red Density up, no saturation.
+5. Magic Mask on him; outside node Gain down 0.65 stops in linear.
+6. Timeline: Lum vs Sat rolled off at both ends, Film Look Creator at partial blend.
+7. Halation ResolveFX, high threshold, half strength.
+8. CST to Rec.709 Gamma 2.4, DaVinci tone mapping, Saturation Compression.
+9. Film Grain last, 35mm, about a third.
+
+Builds put each clip's LUT on node 1, which covers 1 to 4, 6 and 8 for Rec.709 clips.
+
+### Not done yet
+
+- iPhone HLG clips in `export` and `build` are still skipped until converted; the HLG LUT exists for
+  use by hand in Resolve. The HLG and S-Log3 decodes are checked on grey only, not against Resolve's
+  CST on a chart.
+- Values are starting points from the research and have been judged only on stand-in stills.
+
+---
+
+# History: the Blaze study and the rejected looks
 
 ## What the references do (measured)
 
@@ -90,7 +156,8 @@ vignette light. Grab the still as a PowerGrade so every reel gets the same finis
 Commands:
 
     uv run stylebrain signature-sheet STILL.png ... --out sheet.jpg     # before / after grid
-    uv run stylebrain signature-use night-ops                           # on the current edit
+    uv run stylebrain signature-use film                                # on the current edit
+    uv run stylebrain signature-trace STILL.png                         # colour after each stage
     uv run stylebrain signature-use none
     uv run stylebrain signature-make all                                # plain LUTs in library/looks/sig-*.cube
 

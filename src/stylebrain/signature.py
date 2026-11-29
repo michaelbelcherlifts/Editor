@@ -59,12 +59,21 @@ class Signature:
     vignette: float = 0.0          # 0..1
     relight: float = 0.0           # 0..1: darken around the subject, like arena spot light (finish)
     halation: float = 0.0          # 0..1: warm glow bleeding from bright highlights (finish)
+    # A look built by the staged pipeline in grade.py (its recipe is the `Grade` of this name); the
+    # fields above other than target_mid are then unused.
+    grade: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
 SIGNATURES: dict[str, Signature] = {s.name: s for s in (
+    Signature(
+        "film",
+        "Michael's signature grade, built stage by stage like a colourist's node tree (grade.py): deeper "
+        "contrast with colour held at or under the original, dense reds, highlights rolling off toward "
+        "white, clean blacks, the room falling around him, a tight glow on lights, fine grain.",
+        target_mid=0.38, relight=1.0, grade="film"),
     Signature(
         "blaze",
         "Blaze Kennedy's arena look, from frame study of his gymnastics, cheer and military films: deep "
@@ -139,7 +148,8 @@ def _band(h, centre, width):
     return np.where(dist < width, 0.5 + 0.5 * np.cos(np.pi * dist / width), 0.0)
 
 
-def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, strength: float = 1.0):
+def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, strength: float = 1.0,
+              source: str = "rec709"):
     """The signature applied to display-referred Rec.709 values (n x 3, 0..1).
 
     gains and stops even a clip out first (white balance and exposure, in linear light);
@@ -147,6 +157,9 @@ def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, st
     """
     import numpy as np
 
+    if sig.grade:
+        from . import grade
+        return grade.render(rgb, grade.get(sig.grade), source, gains, stops, strength)
     if not 0 <= strength <= 1:
         raise EditError("strength is between 0 and 1")
     src = np.asarray(rgb, dtype=np.float64)
@@ -206,18 +219,19 @@ def transform(rgb, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, st
     return src + (x - src) * strength
 
 
-def table(sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, strength: float = 1.0, size: int = SIZE):
+def table(sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, strength: float = 1.0, size: int = SIZE,
+          source: str = "rec709"):
     import numpy as np
     g = np.linspace(0.0, 1.0, size)
     bb, gg, rr = np.meshgrid(g, g, g, indexing="ij")
     rgb = np.stack([rr, gg, bb], axis=-1).reshape(-1, 3)  # red changes fastest
-    return transform(rgb, sig, gains, stops, strength)
+    return transform(rgb, sig, gains, stops, strength, source)
 
 
 def write(path: str | Path, sig: Signature, gains=(1.0, 1.0, 1.0), stops: float = 0.0, strength: float = 1.0,
-          size: int = SIZE) -> Path:
+          size: int = SIZE, source: str = "rec709") -> Path:
     from .look import write_cube3d
-    return write_cube3d(path, table(sig, gains, stops, strength, size), sig.name, size)
+    return write_cube3d(path, table(sig, gains, stops, strength, size, source), sig.name, size)
 
 
 def lut_path(name: str, base: str | Path = ".") -> Path:
@@ -225,9 +239,18 @@ def lut_path(name: str, base: str | Path = ".") -> Path:
     return root(base) / f"sig-{name}.cube"
 
 
-def make(name: str, strength: float = 1.0, base: str | Path = ".") -> Path:
-    """The plain recipe as a LUT (no evening-out), for any clip or by hand in Resolve."""
-    return write(lut_path(name, base), get(name), strength=strength)
+def make(name: str, strength: float = 1.0, base: str | Path = ".", source: str = "rec709") -> Path:
+    """The plain recipe as a LUT (no evening-out), for any clip or by hand in Resolve.
+
+    A staged look can also be made for camera log files (`source` "slog3" or "hlg"): the LUT then
+    takes the camera's own values and gives the finished Rec.709 picture."""
+    sig = get(name)
+    if source != "rec709":
+        if not sig.grade:
+            raise EditError(f"{name} is made for Rec.709 pictures only")
+        path = lut_path(name, base)
+        return write(path.with_name(f"{path.stem}-{source}.cube"), sig, strength=strength, source=source)
+    return write(lut_path(name, base), sig, strength=strength)
 
 
 # ---- finish: grain and vignette (ffmpeg) -----------------------------------
@@ -288,6 +311,9 @@ def finish_filter(name: str, x: float = 0.5, y: float = 0.45, tag: str = "f",
     `tag` keeps labels unique in a graph.
     """
     sig = get(name)
+    if sig.grade:
+        from . import grade
+        return grade.finish(grade.get(sig.grade), x, y, tag, size, work)
     parts = []
     w = size[0] if size else 1080
     if sig.halation > 0:
@@ -544,3 +570,58 @@ def sheet(stills: list[str], names: list[str], out: str | Path, width: int = 360
         rows.append(np.concatenate([c[:h] for c in cells], axis=1))
     head = np.concatenate([_label(t, width) for t in ["original"] + names], axis=1)
     return save_image(np.concatenate([head] + rows, axis=0), out)
+
+
+def trace(still: str | Path, name: str = "film", width: int = 360) -> list[dict]:
+    """The colour budget of a staged look on one still: how bright and how colourful the picture is
+    after each stage, against the neutral rendering. The check that no stage piles colour on."""
+    import tempfile
+
+    import numpy as np
+    from . import grade as G
+    from .look import _lut_filter
+    from .media import info as _info, read_frame
+
+    sig = get(name)
+    if not sig.grade:
+        raise EditError(f"{name} is not a staged look (try: {', '.join(n for n, s in SIGNATURES.items() if s.grade)})")
+    g = G.get(sig.grade)
+    work = Path(tempfile.mkdtemp())
+    orig = read_frame(str(grade_image(still, work / "orig.png", None, width=width)), 0)
+    shape = orig.shape
+    px = orig.reshape(-1, 3) / 255.0
+    a = assess_pixels(orig, sig, str(still))
+    base = G.colourfulness(px)
+    rows = []
+
+    def row(stage, out):
+        out = np.asarray(out, dtype=np.float64).reshape(-1, 3)
+        luma = out @ np.array(LUMA)
+        rows.append({"stage": stage, "median": round(float(np.median(luma)), 3),
+                     "white": round(float(np.percentile(out.max(axis=1), 99)), 3),
+                     "colour": round(G.colourfulness(out), 3),
+                     "ratio": round(G.colourfulness(out) / max(base, 1e-9), 2)})
+
+    row("source", px)
+    for i, (label, step) in enumerate(G.staged(g)):
+        if i == 0:
+            row("even-out (balance, exposure)", G.render(px, step, "rec709", a.gains, a.stops))
+        else:
+            row(label, G.render(px, step, "rec709", a.gains, a.stops))
+    if a.strength < 1:
+        row(f"softened to {a.strength:.0%}", G.render(px, g, "rec709", a.gains, a.stops, a.strength))
+    lut = write(work / "look.cube", sig, a.gains, a.stops, a.strength)
+    i = _info(str(still))
+    size = (width, round(i.height * width / i.width / 2) * 2)
+    at = _still_subject(orig)
+    parts: tuple[str, ...] = ()
+    for part in ("halation", "relight", "grain"):
+        parts += (part,)
+        f = G.finish(g, *at, size=size, work=work, parts=parts)
+        if not f:
+            continue
+        out = work / f"{part}.png"
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(still), "-frames:v", "1", "-vf",
+             f"scale={size[0]}:{size[1]},{_lut_filter(lut)},{f}", str(out)])
+        row(part, read_frame(str(out), 0)[:shape[0]] / 255.0)
+    return rows
