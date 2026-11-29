@@ -151,6 +151,8 @@ Round 54 (the rest of Edits' In & Out set): `stylebrain transition --kind flip|g
 
 Round 55: `stylebrain blackout CLIP --out O --at T [--hold 0.4 --blinks 2]` flickers the picture to black and holds it until the drop; `stylebrain light-rays CLIP --out O --start S --end E --x X --y Y` streams soft rays from a light in the shot (best on a dark room with one bright light). Entries `cut-blackout`, `cut-light-rays` (both change his edit: offer them).
 
+Round 56 (Ali Abdaal's text): `text_fx` look `paper` (ink on a torn paper scrap, ragged edges) with entry `tear_in` (slapped down crooked) and exit `tear_out`; letter entrances `spin_letters` (each letter twirls in) and `flip_letters` (each letter turns in like a card). Entries `tx-paper-tip`, `tx-paper-note`, `tx-spin-letters`, `tx-flip-letters`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

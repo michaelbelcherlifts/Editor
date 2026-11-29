@@ -94,6 +94,13 @@ ENTRIES = {
     "step_grow": ("letter", "0%{opacity:0}1%{opacity:1;transform:scale(0)}to{opacity:1;transform:none}", .12, "steps(3)"),
     "blink_in": ("line", "0%{opacity:0}20%{opacity:1}40%{opacity:0}60%{opacity:1}80%{opacity:0}to{opacity:1}", .4, "steps(1)"),
     "dither_in": ("line", "from{opacity:0}to{opacity:1}", .3, "steps(4)"),
+    # Ali Abdaal's paper scraps and spinning letters
+    "tear_in": ("line", "from{opacity:0;transform:scale(1.3) rotate(-10deg)}55%{opacity:1;transform:scale(.97) rotate(-1deg)}"
+                "to{opacity:1;transform:rotate(-2deg)}", .3, "cubic-bezier(.2,.9,.3,1)"),
+    "spin_letters": ("letter", "from{opacity:0;transform:rotate(-240deg) scale(.1)}to{opacity:1;transform:none}", .35,
+                     "cubic-bezier(.2,1.1,.4,1)"),
+    "flip_letters": ("letter", "from{opacity:0;transform:perspective(400px) rotateY(-100deg)}to{opacity:1;transform:none}", .35,
+                     "cubic-bezier(.2,.9,.3,1)"),
 }
 EXITS = {
     "none": None,
@@ -107,8 +114,18 @@ EXITS = {
     "step_out": "from{animation-timing-function:steps(3)}to{opacity:1;transform:scale(0)}",
     "blink_out": "from{animation-timing-function:steps(1)}20%{opacity:0;animation-timing-function:steps(1)}40%{opacity:1;animation-timing-function:steps(1)}60%{opacity:0;animation-timing-function:steps(1)}80%{opacity:1;animation-timing-function:steps(1)}to{opacity:0}",
     "step_slide_out": "from{animation-timing-function:steps(6)}to{transform:translateX(120%)}",
+    "tear_out": "30%{transform:rotate(-5deg)}to{opacity:0;transform:translate(.4em,1em) rotate(14deg)}",
     "glitch_out": "20%{transform:translateX(8px);text-shadow:6px 0 #ff2a6d,-6px 0 #05d9e8}60%{clip-path:inset(40% 0 30% 0)}to{opacity:0}",
 }
+def _torn(n: int = 26, depth: float = 9.0, seed: int = 5) -> str:
+    """A clip-path polygon with ragged top and bottom edges, like a strip torn from a page."""
+    import random
+    r = random.Random(seed)
+    top = [f"{100 * i / n:.1f}% {r.uniform(0, depth):.1f}%" for i in range(n + 1)]
+    bot = [f"{100 * i / n:.1f}% {100 - r.uniform(0, depth):.1f}%" for i in range(n, -1, -1)]
+    return "polygon(" + ",".join(top + bot) + ")"
+
+
 LOOKS = {
     "shadow": "text-shadow:0 6px 24px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.4)",
     "outline": "-webkit-text-stroke:var(--sw) #000;paint-order:stroke fill;text-shadow:0 6px 16px rgba(0,0,0,.45)",
@@ -120,6 +137,8 @@ LOOKS = {
     "gradient": "background:linear-gradient(180deg,#fff 20%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))",
     "plain": "",
     "pixel": "text-shadow:calc(var(--sw)*.6) calc(var(--sw)*.6) 0 #000,calc(var(--sw)*.6) 0 0 #000,0 calc(var(--sw)*.6) 0 #000",
+    "paper": ("background:linear-gradient(176deg,#f7f3ea,#ebe4d3);padding:.28em .55em .34em;"
+              f"clip-path:{_torn()}"),
     "pixelbox": "background:#f8f8f8;color:#404048!important;padding:.25em .5em .3em;border:calc(var(--sw)*.5) solid #f8b070;"
                 "box-shadow:0 0 0 calc(var(--sw)*.5) #d84838,0 calc(var(--sw)*.9) 0 calc(var(--sw)*.5) rgba(0,0,0,.3);"
                 "text-shadow:calc(var(--sw)*.35) calc(var(--sw)*.35) 0 #d0d0c8;box-decoration-break:clone;-webkit-box-decoration-break:clone",
@@ -151,11 +170,12 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     entry: pop, slam, snap, fade, rise, drop, slide_left, slide_right, mask_rise, blur_in,
     zoom_through, shrink_in, stamp, flip, spin, bounce, letters, wave, typewriter, decode,
     wipe, split, glitch, flicker, shake, marker, underline, outline_fill; stepped for the house look:
-    step_pop, step_drop, step_slide, step_grow, blink_in, dither_in.
-    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out, and
+    step_pop, step_drop, step_slide, step_grow, blink_in, dither_in; Abdaal's tear_in (a paper scrap slapped
+    down), spin_letters, flip_letters.
+    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out, tear_out, and
     stepped step_out, blink_out, step_slide_out.
     look: shadow, outline, native, box, pill, neon, 3d, gradient, plain, pixel (hard stepped shadow),
-    pixelbox (the RPG text box).
+    pixelbox (the RPG text box), paper (a torn paper scrap, dark ink).
     x, y: the centre of the text (frame fractions); with align left or right, x is that edge.
     family: heavy, condensed, tall, clean, mono, serif, pixel, press (the type family; `font` still overrides).
     """
@@ -166,6 +186,8 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
             raise EditError(f"{what} {value!r} is not known; there are: {', '.join(known)}")
     if look == "pixelbox" and color.lower() in ("#fff", "#ffffff"):
         color = "#404048"   # the RPG box is light: dark text, as in the games
+    if look == "paper" and color.lower() in ("#fff", "#ffffff"):
+        color = "#18181b"   # ink on paper
     unit, frames, length, ease = ENTRIES[entry]
     fam, weight, embed = _family(family)
     hot = {_key(w) for w in (accent_words or [])}
@@ -237,6 +259,8 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
            ".w{display:inline-block;white-space:nowrap}.m{overflow:hidden;vertical-align:bottom;padding:0 .02em}"
            f"{unit_css}@keyframes in{{{frames}}}"
            + (f"@keyframes out{{{EXITS[exit]}}}" if EXITS[exit] else "") + extra)
+    if look == "paper":   # one scrap of paper around the whole text, so the torn edge stays whole
+        css += ".t{display:inline-block;line-height:1.2}"
     if look in ("box", "pill", "pixelbox"):
         # A line entrance moves the whole line, which needs an inline block; word and letter
         # entrances keep the box flowing line by line.

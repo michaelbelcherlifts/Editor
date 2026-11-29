@@ -1955,5 +1955,132 @@
    "clean-teaching"
   ],
   "about": "A tip on a soft pill in Poppins: friendly and clear, for teaching reels."
+ },
+ {
+  "id": "tx-paper-tip",
+  "kind": "text",
+  "name": "Tip on a torn paper scrap",
+  "template": "text_fx",
+  "params": {
+   "text": "Brace before you unrack",
+   "entry": "tear_in",
+   "exit": "tear_out",
+   "look": "paper",
+   "family": "black",
+   "size": 60,
+   "uppercase": false,
+   "y": 0.26,
+   "duration": 2.4,
+   "tilt": -2
+  },
+  "beats": [
+   "value",
+   "list",
+   "setup"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "paper",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "Ali Abdaal's paper scraps: the tip in ink on a strip torn from a page, slapped down slightly crooked and ripped away. Calm and bright teaching reels; one per tip."
+ },
+ {
+  "id": "tx-paper-note",
+  "kind": "text",
+  "name": "Handwritten note on paper",
+  "template": "text_fx",
+  "params": {
+   "text": "note to self: eat more",
+   "entry": "tear_in",
+   "exit": "tear_out",
+   "look": "paper",
+   "family": "hand",
+   "size": 76,
+   "uppercase": false,
+   "y": 0.3,
+   "duration": 2.4,
+   "tilt": 3
+  },
+  "beats": [
+   "joke",
+   "value",
+   "emotion"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "A handwritten line on a torn paper scrap, like a note stuck on the screen. For an aside, a reminder or a self-own."
+ },
+ {
+  "id": "tx-spin-letters",
+  "kind": "text",
+  "name": "Letters spin in one by one",
+  "template": "text_fx",
+  "params": {
+   "text": "Day 53",
+   "entry": "spin_letters",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "black",
+   "size": 130,
+   "y": 0.3,
+   "duration": 2.0
+  },
+  "beats": [
+   "hook",
+   "setup",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ],
+  "about": "Abdaal's letter-by-letter spin-in: each letter twirls in from nothing. A chapter title, a day count or a short hook; keep it under 12 letters."
+ },
+ {
+  "id": "tx-flip-letters",
+  "kind": "text",
+  "name": "Letters flip in like cards",
+  "template": "text_fx",
+  "params": {
+   "text": "Part two",
+   "entry": "flip_letters",
+   "exit": "blur_out",
+   "look": "outline",
+   "family": "oswald",
+   "size": 120,
+   "y": 0.3,
+   "duration": 2.0
+  },
+  "beats": [
+   "setup",
+   "turn",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "field-report",
+   "cinematic"
+  ],
+  "about": "Each letter turns in on its own vertical axis, like a row of cards flipping over. A section change or a title card."
  }
 ]
