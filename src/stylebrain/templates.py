@@ -246,9 +246,9 @@ TEMPLATES.update({
 })
 
 
-from .textfx import caption_style, text_fx, wipe  # noqa: E402
+from .textfx import caption_style, sign_card, text_fx, wipe  # noqa: E402
 
-TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
+TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe, "sign_card": sign_card})
 
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,

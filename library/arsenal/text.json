@@ -944,5 +944,38 @@
   ],
   "sfx": [],
   "about": "Each line someone says, in quotes, as it is said, one at a time, in the pop-up slot. For real moments with strangers or teammates where the talk is the story."
+ },
+ {
+  "id": "tx-sign-card",
+  "kind": "text",
+  "name": "Sign in the video's own look",
+  "template": "sign_card",
+  "params": {
+   "text": "STEAL MY|BENCH PROGRAM",
+   "rect": [
+    0.1,
+    0.09,
+    0.9,
+    0.24
+   ],
+   "family": "heavy",
+   "fill": "#111111",
+   "color": "#ffffff",
+   "duration": 3.0
+  },
+  "beats": [
+   "hook",
+   "chapter",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.0
+   }
+  ],
+  "about": "A sign at an exact box, styled from the video it sits on: fill, type colours and family (Montserrat, Anton, Bebas, Inter, pixel) taken from the setting and the original's own title, with tilt, stripe or rounding to echo it. A frame-1 hook (entry cut), a tracker, or a cover sized to an old burned-in title while it shows. Pick its colours with ref-palette; no single template across videos."
  }
 ]

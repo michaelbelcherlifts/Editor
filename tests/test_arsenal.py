@@ -778,3 +778,18 @@ def test_pixel_hud_can_use_press_start_so_lv5_reads_as_5():
     assert "font-family:'Press Start 2P'" in html and "Lv5" in html
     with pytest.raises(EditError):
         build("pixel_hud", {"name": "X", "family": "comic"})
+
+
+def test_sign_card_matches_a_videos_own_look():
+    html, d = build("sign_card", {"text": "how i cheat|on bench", "rect": [0.1, 0.1, 0.9, 0.25], "family": "condensed",
+                                  "fill": "#e3203b", "accent": "#ffc2dc", "tilt": -3, "entry": "slam", "duration": 2})
+    assert d == 2 and "HOW I CHEAT" in html and "ON BENCH" in html
+    assert "left:108px;top:192px;width:864px;height:288px" in html and "background:#e3203b" in html
+    assert "'Anton'" in html and ".sg div+div{color:#ffc2dc}" in html
+    striped, _ = build("sign_card", {"text": "I HERNIATED A DISC", "stripe": "#f5c518", "family": "tall"})
+    assert "repeating-linear-gradient(-45deg,#f5c518" in striped and "'Bebas Neue'" in striped
+    for bad in ({"text": ""}, {"rect": [0.5, 0.1, 0.2, 0.3]}, {"entry": "spin"}, {"exit": "fade"}, {"tilt": 40},
+                {"radius": 0.9}, {"family": "comic"}, {"at": 4, "duration": 3}):
+        with pytest.raises(EditError):
+            build("sign_card", bad)
+    assert arsenal.get("tx-sign-card")["template"] == "sign_card"
