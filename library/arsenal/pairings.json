@@ -232,5 +232,28 @@
    "field-report"
   ],
   "about": "The structure of the iPhone edit he sent: a calm shot, the volume rising with the build, then the action lands on the drop."
+ },
+ {
+  "id": "pair-phone-swipe-drop",
+  "kind": "pairing",
+  "name": "Swipe down, turn it up, cut on the drop",
+  "how": [
+   "control_center (gx-control-center or -focus) from the song's first beat, with --set audio=SONG --set audio_start=S.",
+   "As it closes, volume_slider (gx-volume-build) on the same song from where the panel left off.",
+   "Offer Michael a hard cut to the action on the drop (it changes his edit, so it is his call)."
+  ],
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "The whole iPhone edit he sent: the swipe-down panel shows the song that's playing, the volume rises with the build, and the video cuts in on the drop."
  }
 ]

@@ -135,6 +135,8 @@ Round 46: the phone volume slider that moves with the song (from the iPhone edit
 
 Round 47: every named look now has a transition for every story beat (`tr-cine-burn-hook`, `tr-cine-letterbox-lift`, `tr-cine-smash-black`, `tr-teach-diagonal`, `tr-teach-word-result`, `tr-teach-radial`, `tr-neon-chase`, `tr-neon-flash-magenta`, `tr-ed-blinds`, `tr-ed-iris-out`, `tr-field-bars`, `tr-field-dip-sand`, `tr-field-word-next`). The wipe's cover colour for dip, shutter, split, iris, blinds, bars, pixels, diagonal, radial and glitch is `color2`, not `color`; `tr-cine-dip` and `tr-field-shutter` had it wrong, and a test now checks that every colour an entry sets shows on screen.
 
+Round 48: the whole iPhone swipe-down, not just the volume (Michael: "It's the Apple swipe down menu that made it so cool"). `control_center`: glass tiles drop in, the now-playing tile shows the song's cover, title and artist (read from the song's tags with `--set audio=SONG`, or `title`/`artist`/`art`), the volume bar follows the song, `focus_at` switches Do Not Disturb on with a flash of light, `tilt` turns it onto a wall. `brightness_slider` dims the picture as it drops; `stylebrain brightness CLIP --out O --levels ...` bakes the same levels into the clip so it brightens for real. Entries `gx-control-center`, `-focus`, `-wall`, `gx-brightness-dim`, `gx-brightness-up`, and `pair-phone-swipe-drop` (panel, then the volume bar, then offer a cut on the drop).
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

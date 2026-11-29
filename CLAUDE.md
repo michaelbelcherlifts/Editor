@@ -55,7 +55,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`)
 - `src/stylebrain/effects.py`: the saved effect library (`library/effects/`)
 - `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand
-- `src/stylebrain/volume.py`: the phone volume slider whose fill moves with the song (`volume_slider`; levels from `music.slider_levels`: given, followed from a song, or a steady beat)
+- `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
@@ -92,7 +92,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/lifts.py`: a lift read from the body: squat, bench, conventional or sumo deadlift, each rep's phases, and the idle time (walkout, setup, rests) to trim (`reps --method pose`; results in `data/pose-research/RESULTS.md`)
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; trust only `sure` poses until it is retrained
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
-- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, and the cuts made on a still moment (`cut-motion`)
+- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
 - `src/stylebrain/bake.py`: ffmpeg zooms and speed changes
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: whip and zoom blur transitions over a cut (`transition`), baked as new clips

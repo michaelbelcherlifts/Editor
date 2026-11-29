@@ -980,3 +980,34 @@ def test_round47_every_look_has_a_transition_for_every_beat():
         for key in ("color", "color2"):
             if key in e["params"]:
                 assert e["params"][key] in html, (e["id"], key)
+
+
+def test_round48_control_center_and_brightness(tmp_path):
+    from stylebrain import bake, media
+    song = tmp_path / "song.m4a"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "aevalsrc='sin(2*PI*80*t)*exp(-12*mod(t,0.5))':d=4",
+               "-metadata", "title=Test Song", "-metadata", "artist=Test Artist", str(song)])
+    html, d = build("control_center", {"audio": str(song), "focus_at": 1.0, "duration": 4})
+    assert "Test Song" in html and "Test Artist" in html and "Do Not Disturb" in html and d == 4
+    assert "Lock In" in build("control_center", {"title": "x", "focus": "Lock In", "focus_at": 1.0})[0]
+    for bad in ({"at": 3.5}, {"tilt": 60}, {"close": 0.2}, {"focus_at": 3.5}, {"art": str(tmp_path / "none.jpg")}):
+        with pytest.raises(EditError):
+            build("control_center", bad)
+    html, _ = build("brightness_slider", {"levels": [[0, 0.6], [1, 0.1]]})
+    assert "class='dm'" in html and "B0=0.6" in html and "<circle" in html
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=64x112:r=10:d=2", str(clip)])
+    out = bake.brightness(str(clip), str(tmp_path / "b.mp4"), [[0, 0.5], [1, 0.0], [1.5, 1.0]])
+
+    def luma(t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", out, "-frames:v", "1", "-vf", "scale=1:1",
+                       "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+        return r.stdout[0]
+    assert luma(0.95) < luma(0.05) - 15 and luma(1.8) > luma(0.05) + 15
+    with pytest.raises(EditError):
+        bake.brightness(str(clip), str(tmp_path / "x.mp4"), [[0, 0.5]])
+    for i in ("gx-control-center", "gx-control-center-focus", "gx-control-center-wall", "gx-brightness-dim",
+              "gx-brightness-up"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    assert arsenal.get("pair-phone-swipe-drop")["kind"] == "pairing"
