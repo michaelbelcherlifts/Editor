@@ -101,6 +101,9 @@ number slides in and the frame punches in, once per point), `px-tr-walkup` (flas
 Round 26: `px-freeze` and `px-pair-joke-pause` (pause screen with his label over a held frame),
 `px-tr-joke-cut` (half-second checker into the punchline), `px-cap-low` (quiet captions for a low line),
 `px-cap-payoff-tag` and `px-pair-stakes-set` (goal card, then the stakes line on the attempt).
+Round 27: `px-trade-share` and `px-pair-share-cta` (a trade screen for the share ask), `px-tx-part2` (only
+when a part 2 is planned), `px-cap-loop-line` and `px-pair-deadpan-loop` (end on a 2 s deadpan that loops;
+check the join with `stylebrain loop-check`). One ask per reel: share, save or follow.
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,

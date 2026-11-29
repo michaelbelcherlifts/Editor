@@ -1858,3 +1858,39 @@ def pixel_freeze(label: str = "Yep. That's me.", at: float = 0.0, word: str = "P
     body = (f"<div class='fr'></div><div class='pz'>&#10074;&#10074; {escape(word.upper())}</div>"
             f"<div class='lb'><span id='lt'></span></div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_trade(line: str = "Send this to your lifting partner.", give: str = "YOU", get: str = "PARTNER",
+                sprite: str = "dumbbell", at: float = 0.4, travel: float = 0.8, palette: str = "fire",
+                size: int = 50, y: float | None = None, duration: float = 3.2,
+                width: int = 1080, height: int = 1920):
+    """A trade screen as a share ask: two name boxes, and one of our sprites hops from the first to the
+    second in steps from `at` over `travel` seconds, then his line types in under them. For the
+    call-to-action beat when the ask is to send the reel to someone."""
+    if not line.strip() or not give.strip() or not get.strip() or travel <= 0 or not 0 <= at < duration:
+        raise EditError("the trade screen needs a line, two names, travel above 0 and 0 <= at < duration")
+    if sprite not in SPRITES:
+        raise EditError(f"sprite is one of {', '.join(SPRITES)}")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    spr = sprite_svg(sprite, u * 1.6)
+    css = (_faces() + _box_css(".nb", p, u) + _box_css(".ln", p, u) +
+           f".tw{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%)}}"
+           f".rw{{position:relative;display:flex;justify-content:space-between;align-items:center;height:{size * 2.6:.0f}px}}"
+           f".nb{{padding:{1.4 * u:.0f}px {2 * u:.0f}px;font-family:{PRESS};font-size:{size * 0.5:.0f}px;"
+           "animation:ta .2s steps(3) both}@keyframes ta{from{opacity:0}to{opacity:1}}"
+           ".sp{position:absolute;top:50%;z-index:2;transform:translate(-50%,-50%)}"
+           f".ln{{margin-top:{u * 2:.0f}px;padding:{2 * u:.0f}px {2.4 * u:.0f}px;font-family:{PIXEL};font-weight:700;"
+           f"font-size:{size}px;min-height:{size * 1.3:.0f}px;visibility:hidden}}")
+    js = (f"const A={at},T={travel},R={size * 1.4:.0f},L={json.dumps(line)};const sp=document.querySelector('.sp'),ln=document.querySelector('.ln'),"
+          "tx=document.getElementById('tt');"
+          "window.seek=t=>{const k=Math.min(Math.max((t-A)/T,0),1);const s=Math.round(k*8)/8;"
+          "sp.style.left=(12+76*s)+'%';sp.style.marginTop=(-Math.sin(s*Math.PI)*60-(s>=1?R:0))+'px';"
+          "sp.style.visibility=t>=A&&k<1?'visible':(k>=1?'visible':'hidden');"
+          "const r=t-A-T-0.1;ln.style.visibility=r>=0?'visible':'hidden';tx.textContent=L.slice(0,Math.max(0,Math.floor(r*30)));};"
+          "window.seek(0);")
+    body = (f"<div class='tw'><div class='rw'><div class='nb'>{escape(give.upper())}</div><div class='sp'>{spr}</div>"
+            f"<div class='nb'>{escape(get.upper())}</div></div><div class='ln'><span id='tt'></span></div></div>")
+    return _page(body, css, width, height, js), float(max(duration, at + travel + 0.2 + len(line) / 30 + 0.8))

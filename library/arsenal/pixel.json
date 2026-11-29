@@ -4342,5 +4342,124 @@
     ],
     "style": "pixel",
     "about": "Hold the frame on the dumb moment, the pause screen and his label over it, one tick. Hold 1.5 to 2 s, then cut back in on the next line."
+  },
+  {
+    "id": "px-trade-share",
+    "kind": "graphic",
+    "name": "Trade screen: send it to a friend",
+    "template": "pixel_trade",
+    "params": {
+      "line": "Send this to your lifting partner.",
+      "give": "YOU",
+      "get": "PARTNER",
+      "sprite": "dumbbell"
+    },
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.4
+      },
+      {
+        "tag": "coin",
+        "at": 1.2
+      }
+    ],
+    "style": "pixel",
+    "about": "Two name boxes; a dumbbell hops across from YOU to PARTNER, then his share ask types in. Shares are what spread a reel to new people; use when the reel is about a training partner, a gym habit or a joke someone would tag a friend in."
+  },
+  {
+    "id": "px-tx-part2",
+    "kind": "text",
+    "name": "PART 2 sliding in",
+    "template": "text_fx",
+    "params": {
+      "text": "PART 2 ▶",
+      "entry": "step_slide",
+      "exit": "blink_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 100,
+      "y": 0.22,
+      "duration": 1.8
+    },
+    "beats": [
+      "loop",
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "PART 2 with an arrow slides in on the last line and blinks out. Only when a part 2 is filmed or planned for the calendar; it promises one."
+  },
+  {
+    "id": "px-cap-loop-line",
+    "kind": "caption",
+    "name": "Loop line captions",
+    "template": "pixel_captions",
+    "params": {
+      "text": "And that's why I start every session like this",
+      "kind": "cursor",
+      "max_words": 3
+    },
+    "beats": [
+      "loop",
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The last line, written to run straight into the first one, with the menu cursor on the word being said. Check the join with `stylebrain loop-check`."
+  },
+  {
+    "id": "px-pair-deadpan-loop",
+    "kind": "pairing",
+    "name": "Deadpan end that loops",
+    "how": [
+      "stylebrain effect-place px-dots-only --at {at}",
+      "stylebrain effect-place px-tr-loop --at {end} --hit"
+    ],
+    "beats": [
+      "loop",
+      "joke"
+    ],
+    "energy": 1,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "End on a 2 s deadpan look at the camera with only the dots, covered on the last frame so the replay starts clean. Short teaching creators (TylerPath) end this way; check the join with `stylebrain loop-check`."
+  },
+  {
+    "id": "px-pair-share-cta",
+    "kind": "pairing",
+    "name": "Share ask",
+    "how": [
+      "stylebrain effect-place px-trade-share --at {at}",
+      "stylebrain reframe --from {at} --to {end} --zoom 1.25"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "jump",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The trade screen while he says the share ask in the tightest frame of the video. One ask per reel: share, save or follow, not all three."
   }
 ]
