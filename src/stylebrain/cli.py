@@ -2189,12 +2189,16 @@ def cmd_clip_cut(args) -> None:
     for c in cands:
         if only and c.id not in only:
             continue
-        print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
+        j = judgements.get(c.id) or {}
+        if j.get("skip") or j.get("drop"):
+            print(f"skipping {c.id}: {j.get('skip') or j.get('drop')}")
+        else:
+            print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
         try:
             made.append(ac.make(c, source, words, out, judgements.get(c.id), w, h, render=not args.no_render,
                                 captions=not args.no_captions, reframe=not args.no_reframe,
                                 hook_seconds=args.hook_seconds, fps=fps, total_frames=frames,
-                                punch=args.punch_ins))
+                                punch=args.punch_ins, layout=args.layout))
         except EditError as e:
             m = ac.Made(c, judgements.get(c.id) or {})
             m.skipped = f"could not cut: {e}"
@@ -2913,7 +2917,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--hook-seconds", type=float, help="how long the text hook stays (default: the whole clip)"),
         A("--title"), A("--no-render", action="store_true", help="plan and score only, no video"),
         A("--no-captions", action="store_true"), A("--no-reframe", action="store_true"),
-        A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"))
+        A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"),
+        A("--layout", default="crop", choices=["crop", "clipper"],
+          help="crop follows the subject in 9:16; clipper fits the whole picture between bands with the hook as headline"))
     add("footage-setup", cmd_footage_setup, "find Google Drive and set the inbox, finals and footage library folders",
         A("--inbox", help="default: My Drive/Style Brain/Inbox"), A("--finals", help="default: My Drive/Style Brain/Finals"),
         A("--library", help="where footage is kept, such as the SSD (default: Videos/Style Brain Footage)"))
