@@ -16,7 +16,9 @@ report says which kind is on which track.
 `library/sfx/` on this computer (not committed). Each sound has tags, a
 licence and where it came from. `uv run stylebrain sfx-list` shows it.
 
-- Starter set, made here: `uv run stylebrain sfx-basics` (pop, click, whoosh, thud, riser).
+- Starter set, made here: `uv run stylebrain sfx-basics` (pop, click, whoosh, thud, riser, and the chip
+  sounds for the house look: blip, select, chime, coin, jump, hit8, lowhp, miss, fanfare, tick). Run it again
+  after an update to get new ones. `px-pair-chip-sounds` in the arsenal says which goes with which graphic.
 - His own recordings are the best ones (plates, chalk, bar drops):
   `uv run stylebrain sfx-add FILE --tags hit,plates --licence own`.
 - From Openverse: `uv run stylebrain sfx-fetch "whoosh" --tags whoosh --count 5`.

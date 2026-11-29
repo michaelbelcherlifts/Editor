@@ -2359,11 +2359,11 @@
     "creators": [],
     "sfx": [
       {
-        "tag": "blip",
+        "tag": "lowhp",
         "at": 1.2
       },
       {
-        "tag": "blip",
+        "tag": "lowhp",
         "at": 1.7
       }
     ],
@@ -2396,7 +2396,7 @@
         "at": 0.1
       },
       {
-        "tag": "blip",
+        "tag": "hit8",
         "at": 0.45
       }
     ],
@@ -2427,7 +2427,7 @@
     "creators": [],
     "sfx": [
       {
-        "tag": "blip",
+        "tag": "tick",
         "at": 0.1
       }
     ],
@@ -2481,7 +2481,7 @@
     "creators": [],
     "sfx": [
       {
-        "tag": "thud",
+        "tag": "miss",
         "at": 0.0
       }
     ],
@@ -2506,13 +2506,18 @@
       {
         "tag": "chime",
         "at": 0.1
+      },
+      {
+        "tag": "fanfare",
+        "at": 0.6
       }
     ],
     "how": [
       "uv run stylebrain effect-place px-hit-flash --at {at} --hit",
       "uv run stylebrain effect-place px-damage-number --at {at} --hit",
       "uv run stylebrain effect-place px-sparkle-burst --at {at} --hit",
-      "uv run stylebrain sfx-place thud --at {at}"
+      "uv run stylebrain sfx-place thud --at {at}",
+      "stylebrain sfx-place fanfare --at {end} (the PR jingle once the number lands)"
     ],
     "about": "Lockout of a PR: two white flash frames, his number pops off the bar, stars burst, one thud on the frame. The single biggest moment in a reel; use once."
   },
@@ -3004,7 +3009,7 @@
       "stylebrain effect-place px-hit-flash-red --at {at} --hit",
       "stylebrain effect-place px-hud-low --at {at}",
       "stylebrain effect-place px-rain --at {end}",
-      "stylebrain sfx-place thud --at {at}"
+      "stylebrain sfx-place miss --at {at}"
     ],
     "beats": [
       "low point",
@@ -3014,7 +3019,7 @@
     "creators": [],
     "sfx": [
       {
-        "tag": "thud",
+        "tag": "miss",
         "at": 0.0
       }
     ],
@@ -3027,7 +3032,7 @@
     "name": "Counting reps",
     "how": [
       "stylebrain effect-place px-damage-stack --at {at} --hit --set text=x1 (once per rep at lockout: x1, x2, x3)",
-      "stylebrain sfx-place blip --at {at}"
+      "stylebrain sfx-place tick --at {at}"
     ],
     "beats": [
       "lift",
@@ -3037,7 +3042,7 @@
     "creators": [],
     "sfx": [
       {
-        "tag": "blip",
+        "tag": "tick",
         "at": 0.0
       }
     ],
@@ -3267,15 +3272,15 @@
         "at": 1.6
       },
       {
-        "tag": "blip",
+        "tag": "coin",
         "at": 2.05
       },
       {
-        "tag": "blip",
+        "tag": "coin",
         "at": 2.5
       },
       {
-        "tag": "blip",
+        "tag": "coin",
         "at": 2.95
       }
     ],
@@ -3312,5 +3317,26 @@
     ],
     "style": "pixel",
     "about": "Before and after labels swap faster and faster with the frame flashing, then a white burst on the cut to the after shot and sparkles. Physique or strength transformations; place with --hit on the cut."
+  },
+  {
+    "id": "px-pair-chip-sounds",
+    "kind": "pairing",
+    "name": "Chip sound for each house-look moment",
+    "beats": [
+      "payoff",
+      "value",
+      "joke",
+      "lift"
+    ],
+    "energy": 3,
+    "creators": [],
+    "style": "pixel",
+    "sfx": [],
+    "how": [
+      "stylebrain sfx-basics (once, makes every sound below)",
+      "text typing: blip per few letters; menu cursor: select; money: coin; a hit: hit8 or thud; low HP: lowhp",
+      "a miss: miss; a rep at lockout: tick; a PR: fanfare; a jump cut up: jump; a level-up: chime"
+    ],
+    "about": "Which made-here chip sound goes with which pixel graphic, so the sound and the picture come from the same old handheld. All square waves made with ffmpeg, no licences."
   }
 ]
