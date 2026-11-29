@@ -557,5 +557,29 @@
    "neon-night"
   ],
   "about": "RGB blocks tear the frame for a third of a second on the cut to the attempt. Night and neon edits; once per reel."
+ },
+ {
+  "id": "tr-field-shutter",
+  "kind": "transition",
+  "name": "Olive shutter between days",
+  "template": "wipe",
+  "params": {
+   "kind": "shutter",
+   "duration": 0.5,
+   "color": "#1b1f14"
+  },
+  "cut_at": 0.5,
+  "beats": [
+   "setup",
+   "chapter",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "Top and bottom close in dark olive and open on the next day or the next phase. Place with --hit."
  }
 ]

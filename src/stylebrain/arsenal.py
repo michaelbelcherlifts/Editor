@@ -41,6 +41,9 @@ LOOKS = {
                    "fonts": ["condensed", "tall"], "accents": ["#36c5d8", "#ff4fd8", "#b4ff5a"]},
     "editorial": {"about": "magazine minimal: spaced Bebas titles, black and white with one accent, hard cuts",
                   "fonts": ["tall", "condensed", "mono"], "accents": ["#ffffff", "#ff4d4d", "#ffd400"]},
+    "field-report": {"about": "documentary/military: Anton and typed mono labels, olive and sand, day and time stamps, "
+                              "objective/complete cards, shutter cuts (never real unit insignia or uniforms as graphics)",
+                     "fonts": ["condensed", "mono"], "accents": ["#6f7d4a", "#d8c9a3", "#c9b37e"]},
 }
 
 
