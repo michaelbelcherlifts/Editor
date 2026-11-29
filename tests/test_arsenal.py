@@ -1377,3 +1377,16 @@ def test_round68_rolling_shutter(tmp_path):
         bake.rolling_shutter(str(clip), str(tmp_path / "x.mp4"), amount=0.5)
     e = arsenal.get("cut-rolling-shutter")
     assert e["kind"] == "cut" and "offer it" in e["about"]
+
+
+def test_pixel_ladder_marks_his_level_and_locks_the_ones_above():
+    html, d = build("pixel_ladder", {"title": "Levels of the 2-mile", "you": 2,
+                                     "levels": ["20:00", {"label": "13:25", "note": "me"}, {"label": "12:00", "locked": True}]})
+    assert "LEVELS OF THE 2-MILE" in html and html.count("class='rg") == 3 and "rg me" in html and "rg lk" in html
+    assert html.index("12:00") < html.index("13:25") < html.index("20:00") and "YOU" in html and d >= 4.0
+    html, _ = build("pixel_ladder", {})
+    assert "900 KG TOTAL" in html and "LV 9" in html
+    for bad in ({"levels": ["a"]}, {"you": 12}, {"levels": [{"note": "x"}, "b"]}):
+        with pytest.raises(EditError):
+            build("pixel_ladder", bad)
+    assert any(e["id"] == "px-level-ladder" for e in json.load(open("library/arsenal/pixel.json")))
