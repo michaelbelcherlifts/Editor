@@ -262,7 +262,9 @@ def loop_check(words: list[Word], duration: float, frame_gap: float | None = Non
                                "new last line; it cannot be cut in.", serious=False))
     if frame_gap is not None and not end_dark and frame_gap > 0.25:
         out.append(Finding(duration, "picture", "The last frame looks nothing like the first, so the replay shows as a "
-                           "cut. Ending in the opening shot (same framing, same place) hides it.", serious=False))
+                           "cut. Ending in the opening shot (same framing, same place) hides it. Only worth it when the words "
+                           "loop too: 88% of reference Shorts end on a different picture, and a matching one showed no "
+                           "link with reach (docs/techniques/loops.md).", serious=False))
     return sorted(out, key=lambda f: (not f.serious, f.at or 0.0))
 
 
