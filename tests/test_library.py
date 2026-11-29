@@ -29,6 +29,7 @@ NEW = {
     "meet_lights": {"lights": ["white", "red", "white"], "label": "GOOD LIFT"},
     "weight_tag": {"kg": 166},
     "dialogue": {"lines": [{"text": "What are you going for?", "at": 0.5}, {"text": "Single.", "at": 1.8}]},
+    "countdown": {"picks": [{"at": 0.5, "label": "Plank"}, {"at": 2, "label": "Deadlift", "note": "not close"}], "title": "Ranking"},
     "tally": {"adds": [{"at": 0.5, "amount": 650, "note": "breakfast"}, {"at": 2, "amount": 1200}], "goal": 6000, "unit": "kcal"},
 }
 
@@ -52,6 +53,9 @@ def test_new_templates_build(name):
     ("tally", {"adds": []}), ("tally", {"adds": [{"at": 2, "amount": 5}, {"at": 1, "amount": 5}]}),
     ("tally", {"adds": [{"at": 1, "amount": 0}]}), ("tally", {"adds": [{"at": 1}]}),
     ("tally", {"adds": [{"at": 1, "amount": 5}], "goal": 0}),
+    ("countdown", {"picks": []}), ("countdown", {"picks": [{"at": 1}]}),
+    ("countdown", {"picks": [{"at": 2, "label": "a"}, {"at": 1, "label": "b"}]}),
+    ("countdown", {"picks": [{"at": i, "label": "x"} for i in range(11)]}),
     ("tempo_counter", {"tempo": "3-1-1"}), ("compare_chart", {"bars": [{"label": "a", "value": 0}]}),
 ])
 def test_new_templates_reject_bad_input(name, params):
@@ -191,3 +195,15 @@ def test_tally_climbs_to_the_total_with_a_pop_per_add_and_a_goal_bar():
     assert d == pytest.approx(2.0 + 1.1 + 0.6)
     html, _ = build("tally", {"adds": [{"at": 0, "amount": 22.5}, {"at": 1, "amount": -2.5}], "label": "protein"})
     assert "id='f'" not in html and "&minus;2.5" in html and "PROTEIN" in html
+
+
+def test_countdown_fills_the_board_last_rank_first_and_hides_number_one():
+    html, d = build("countdown", {"picks": [{"at": 0.5, "label": "Plank"}, {"at": 1.0, "label": "2-mile <run>", "note": "mid"},
+                                            {"at": 3.0, "label": "Deadlift"}], "title": "Ranking events"})
+    assert html.index("#1</span>") < html.index("#2</span>") < html.index("#3</span>")  # board reads #1 at the top
+    assert "PLANK" in html and "2-MILE &lt;RUN&gt;" in html and html.count("???") == 3
+    assert "in .35s ease-out 0.500s" in html and "WAIT FOR #1" in html and "out .2s linear 3.000s" in html
+    assert "pop 0.50s ease-out 0.500s" in html  # the #3 pop ends when #2 comes
+    assert "RANKING EVENTS" in html and d == pytest.approx(3.0 + 1.4 + 0.8)
+    html, _ = build("countdown", {"picks": [{"at": 0, "label": "a"}], "tease": " "})
+    assert "WAIT FOR" not in html and "class='h'" not in html

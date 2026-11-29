@@ -211,3 +211,89 @@ def bed(edit: EditList, out: str | Path, voice: str | Path | None = None, fade: 
                   f"[bed][key]sidechaincompress={DUCK},apad=whole_dur={total:.4f}")
     run(cmd + ["-filter_complex", chain + "[o]", "-map", "[o]", "-t", f"{total:.4f}", "-ar", "48000", str(out)])
     return out
+
+
+def loudness(file: str | Path, start: float = 0.0, duration: float | None = None, fps: float = 30.0) -> list[float]:
+    """How loud a track is, one value 0 to 1 a frame from `start` for `duration` seconds (RMS, scaled so the
+    loudest moments of that stretch reach 1). Drives the volume slider. Needs numpy."""
+    import numpy as np
+
+    rate = 8000
+    cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, start)}"] + (["-t", f"{duration}"] if duration else [])
+    raw = run(cmd + ["-i", str(file), "-vn", "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"]).stdout
+    x = np.frombuffer(raw, np.float32)
+    hop = max(1, int(round(rate / fps)))
+    n = len(x) // hop
+    if n < 2:
+        raise EditError(f"{Path(file).name} has no sound at {start:.2f}s to follow")
+    rms = np.sqrt((x[: n * hop].reshape(n, hop).astype(np.float64) ** 2).mean(axis=1))
+    peak = float(np.percentile(rms, 98)) or 1.0
+    return [float(v) for v in np.clip(rms / peak, 0, 1)]
+
+
+LEVEL_MODES = ("build", "follow")
+
+
+def level_track(values: list[float], fps: float = 30.0, mode: str = "build", low: float = 0.12, high: float = 1.0,
+                react: float = 0.3) -> list[list[float]]:
+    """Per-frame loudness made into slider levels [[t, level]]. The level jumps up at once on a hit and falls
+    back slowly, like a phone's volume meter. "follow": the level is the loudness, between low and high.
+    "build": the level climbs from low to high over the stretch and dips by up to `react` between hits, so
+    it rises with the song's build and pulses on the beat (the iPhone volume edit)."""
+    if mode not in LEVEL_MODES:
+        raise EditError(f"the level mode is one of {', '.join(LEVEL_MODES)}")
+    if not values or not 0 <= low < high <= 1 or not 0 <= react <= 1 or fps <= 0:
+        raise EditError("levels need sound, 0 <= low < high <= 1 and react 0 to 1")
+    out, s, n = [], 0.0, len(values)
+    for i, x in enumerate(values):
+        x = min(1.0, max(0.0, float(x)))
+        s = x if x > s else s + (x - s) * 0.12
+        if mode == "follow":
+            v = low + (high - low) * s
+        else:
+            base = low + (high - low) * (i / (n - 1) if n > 1 else 1.0)
+            v = base * (1 - react * (1 - s))
+        out.append([round(i / fps, 3), round(min(1.0, max(0.0, v)), 3)])
+    return out
+
+
+def volume_levels(file: str | Path, start: float = 0.0, duration: float = 4.0, fps: float = 30.0,
+                  mode: str = "build", low: float = 0.12, high: float = 1.0, react: float = 0.3) -> list[list[float]]:
+    """Slider levels [[t, level]] that follow a song from `start` for `duration` seconds."""
+    return level_track(loudness(file, start, duration, fps), fps, mode, low, high, react)
+
+
+def beat_levels(duration: float, bpm: float = 120.0, fps: float = 30.0, mode: str = "build", low: float = 0.12,
+                high: float = 1.0, react: float = 0.3) -> list[list[float]]:
+    """Levels for a steady beat at `bpm` with no song given: a preview, or a stand-in until the song is set."""
+    if duration <= 0 or bpm <= 0:
+        raise EditError("beat levels need a length and a tempo above zero")
+    n = max(2, int(round(duration * fps)))
+    beat = 60.0 / bpm
+    values = [max(0.0, 1 - ((i / fps) % beat) / (beat * 0.45)) for i in range(n)]
+    return level_track(values, fps, mode, low, high, react)
+
+
+def slider_levels(duration: float, levels: list | None = None, audio: str | None = None, audio_start: float = 0.0,
+                  bpm: float = 120.0, mode: str = "build", low: float = 0.12, high: float = 1.0,
+                  react: float = 0.3) -> list[list[float]]:
+    """The levels a volume slider shows: given outright (`levels` as [[t, level]] or plain numbers spread over
+    the length), followed from a song (`audio` from `audio_start`, the moment the song is at when the
+    slider appears), or a steady `bpm` stand-in."""
+    if levels is not None:
+        if not isinstance(levels, list) or len(levels) < 2:
+            raise EditError("levels needs two or more points: [[t, level], ...] or [level, ...]")
+        if all(isinstance(v, (int, float)) for v in levels):
+            levels = [[duration * i / (len(levels) - 1), v] for i, v in enumerate(levels)]
+        try:
+            pts = sorted([float(t), float(v)] for t, v in levels)
+        except (TypeError, ValueError):
+            raise EditError("levels needs [[t, level], ...] or [level, ...]") from None
+        if any(not 0 <= v <= 1 for _, v in pts):
+            raise EditError("each level is 0 to 1")
+        return [[round(t, 3), round(v, 3)] for t, v in pts]
+    if audio:
+        if not Path(audio).exists():
+            raise EditError(f"no song at {audio}")
+        return volume_levels(audio, audio_start, duration, mode=mode, low=low, high=high, react=react)
+    return beat_levels(duration, bpm, mode=mode, low=low, high=high, react=react)

@@ -29,7 +29,9 @@ your judgement of story, promise and payoff, decides the order.
      the whole story in under a minute (premise, stakes, a beat or two, the result). Add it under a
      new id (`n01`) when no candidate holds the arc.
    - `layout`: `crop` or `clipper` (see the framework below).
-   - `hook_text`: 8 words or less, saying what the viewer will get, not a summary.
+   - `hook_text`: 8 words or less, saying what the viewer will get, not a summary. Name + what
+     happened + the number; `clip-cut` prints a `headline:` note for vague meme wording, no number
+     or a tease.
    - `skip`: a reason, for a candidate that does not stand alone.
    Save `judgements.json` in the same folder: `{"c01": {...}, "c02": {...}}`.
    With many candidates, one agent per clip (or per batch) can judge in parallel; give each the brief
@@ -41,7 +43,11 @@ your judgement of story, promise and payoff, decides the order.
    measured and scored on the full rubric. Then ranked, repeats marked, and
    `review.html` written (video, score by part, the one fix, every cut, framing).
    `--no-render` plans and scores without video; `--only c01,c03` redoes some.
-4. **Report.** Lead with the top clips: score, length, the hook and the one fix.
+4. **Compile (optional).** `uv run stylebrain clip-compile exports/clips/NAME --title "Top 3 Togi moments"`
+   joins the top 3 ranked clips (or `--ids n03,n02,n01`, best first) into one count-down with
+   number 1 last: clipper layout, the title in the top band, "#3 hook" in the bottom band.
+   Over 3 minutes is too long for Reels and Shorts; it says so.
+5. **Report.** Lead with the top clips: score, length, the hook and the one fix.
    Attach or link `review.html`. Say plainly which parts were judged by you and
    that the score ranks clips against each other; it does not predict views.
 
@@ -64,11 +70,19 @@ the same 66-minute steroid video used for practice here.
    as a cartoon 3D animation, full-frame vertical, $ amount in the title (1M to 11M). Not built
    here: free local tools cannot make it yet.
 5. **Ranked compilations** of the above ("Top 3 Togi animation clips", 111 s, up to 5.8M):
-   a numbered list in the top band filling in 3, 2, 1.
+   a count-down, number 1 last. Use `clip-compile`.
 
 Layout for 1 to 3 is `--layout clipper` (or `"layout": "clipper"` per clip): the whole
 landscape picture between black bands, the hook as a headline in the top band, word
 captions. Crop (the default) is for footage where one person fills the frame.
+
+## Recipes
+
+Every cut clip writes `cXX.recipe.json` beside it, and a compilation writes `compilation.recipe.json`
+(the format in `docs/template-plan.md`: template `auto-clip/crop`, `auto-clip/clipper` or
+`auto-clip/count-down`, the source and every span played, hook line and type, opening, beats, look,
+captions, length, cuts per 10 s, the judgement and the score). When a clip is posted and its
+results come back, these are what a winning formula is pulled from.
 
 ## Rules
 

@@ -118,6 +118,33 @@ def test_react_clip_renders_a_vertical_file(tmp_path):
         people.react_clip(str(clip), str(face), str(out), sound="loud")
 
 
+def test_split_filter_places_each_half_with_a_divider():
+    f = people.split_filter("stack", gap=8)
+    assert "scale=1080:956" in f and "overlay=0:964" in f and "color=c=white:s=1080x1920" in f
+    s = people.split_filter("side", gap=10, a_x=0)
+    assert "scale=534:1920" in s and "overlay=546:0" in s and "crop=534:1920:(iw-534)*0:" in s
+    for bad in ({"layout": "grid"}, {"gap": 99}, {"a_x": 2}):
+        with pytest.raises(EditError):
+            people.split_filter(**bad)
+
+
+def test_split_clip_renders_a_vertical_file(tmp_path):
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    a, b, out = tmp_path / "a.mp4", tmp_path / "b.mp4", tmp_path / "split.mp4"
+    for path, colour in ((a, "blue"), (b, "red")):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color={colour}:s=1280x720:d=1.5",
+                        "-f", "lavfi", "-i", "sine=d=1.5", "-shortest", str(path)], check=True)
+    people.split_clip(str(a), str(b), str(out), sound="both", duration=1.0)
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
+                            "-of", "csv=p=0", str(out)], capture_output=True, text=True, check=True).stdout
+    assert "video,1080,1920" in probe and "audio" in probe
+    with pytest.raises(EditError):
+        people.split_clip(str(a), str(b), str(out), sound="loud")
+
+
 def test_caption_windows_close_short_blanks_and_keep_word_starts():
     g = lambda s, e: [{"word": "x", "start": s, "end": e}]  # noqa: E731
     groups = [g(0.0, 0.4), g(1.1, 1.3), g(3.0, 3.2), g(3.25, 3.3)]

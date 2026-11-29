@@ -11,6 +11,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
 `docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
+`docs/template-plan.md` is the plan for templates (a proven formula saved with blanks), recipes (one video's filled-in variables, saved beside every output), the proof rule and the virality projection. Read it before building anything that mass-produces videos.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
@@ -50,10 +51,16 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/render.py`: HTML animation to transparent video
 - `src/stylebrain/templates.py`, `anatomy.py`: animation templates and the body figure
 - `src/stylebrain/kinetic.py`, `explainers.py`, `pagekit.py`: type templates (kinetic type, mid captions, counters, end cards, clipper), lift explainers (lift presets, form cues, tempo, charts), and the shared stage and caption safe zone
-- `src/stylebrain/looks.py`: the house look templates (house captions, frame-1 hook, big title for behind the person, floating notification banner), fonts in `src/stylebrain/fonts/` (OFL)
-- `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`)
+- `src/stylebrain/looks.py`: the house look templates (house captions, frame-1 hook, big title for behind the person, floating notification banner), fonts in `src/stylebrain/fonts/` (OFL; `stylebrain fonts` lists them, any template takes `--set font=`)
+- `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`), a face-cam reaction layout (`react`) and two clips at once, stacked or side by side (`split`)
 - `src/stylebrain/effects.py`: the saved effect library (`library/effects/`)
 - `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand
+- `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
+- `src/stylebrain/lyrics.py`: lyric captions in time with the song (`lyric_captions`; .lrc files, `lyrics-lrc` drafts timings from the song)
+- `src/stylebrain/follow.py`: a label that follows him around the frame (`follow_label`, `follow-label`: body tracking from `bodypose`, tag, bubble or pixel name plate)
+- `src/stylebrain/bilingual.py`: captions in two languages (`bilingual_captions`: his words word by word, a translation under them from lines or an .srt)
+- `src/stylebrain/maproute.py`: a route drawn across a map, stop by stop (`map_route`: drawn town or a map screenshot, atlas or night)
+- `src/stylebrain/series.py`: the day-counter series header (`series_header`: "day {n} of ... until ...", the day rolling up)
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
@@ -74,7 +81,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
 - `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)
 - `src/stylebrain/summon.py`: a real creature (downloaded by name, several official poses) or any character image with him in a photo, pixelated in the house look: placed by its real size and how it moves (flies, floats or walks, from its body shape) with camera-height perspective (shoulder, at his feet, beside, behind, air, sky), never through his body (`docs/creature-photos.md`), with shared glow, shadow and rim light, and drawn pixel backgrounds (`summon`, `--options` for takes to pick from)
-- `src/stylebrain/posematch.py`: his pose read from a still (MediaPipe pose landmarks) and real creatures in official poses that answer it (`summon-pose`: mirrored flex, backs, side stances, where he points; outline match; finished in his look with the depth matte)
+- `src/stylebrain/posematch.py`: his pose read from a still (MediaPipe pose landmarks) and real creatures in official poses that answer it (`summon-pose`: mirrored flex, backs, side stances, where he points; `--theme` for what he is doing, such as tongue or punch; feet on his floor line; the room carried on beside him when he fills the frame (`--room`); outline match; finished in his look with the depth matte)
 - `src/stylebrain/compose.py`: composition for creature photos: the creature's body colour, picking creatures whose colour suits the photo (`summon-pick`, `summon PHOTO auto`), the composition score (balance, heads on a diagonal, thirds), room staging (`--stage pop|dusk|tint`) and groups (`--together`)
 - `src/stylebrain/social.py`: stills for Instagram and YouTube: photo edits, carousels, covers, story suggestions, and the package a reel becomes
 - `src/stylebrain/content.py`: the content plan: idea backlog, series, calendar, weekly plans, shoot lists, calls to action (`library/content/`, not committed; never posts)
@@ -90,10 +97,12 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/lifts.py`: a lift read from the body: squat, bench, conventional or sumo deadlift, each rep's phases, and the idle time (walkout, setup, rests) to trim (`reps --method pose`; results in `data/pose-research/RESULTS.md`)
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; trust only `sure` poses until it is retrained
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
-- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, and the cuts made on a still moment (`cut-motion`)
-- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes
+- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
+- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes and the ghost pose stack (`ghost-stack`)
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
-- `src/stylebrain/transitions.py`: whip and zoom blur transitions over a cut (`transition`), baked as new clips
+- `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
+- `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
+- `src/stylebrain/ps2.py`, `ps2_engine.js`: true stories retold as PS2-style low-poly cutscenes (`ps2-story`, `ps2-stills`; scenes in `library/ps2/`), made with our own WebGL engine, free and offline; read `docs/ps2-stories.md` (the format, and cutting to real footage at the end)
 - `src/stylebrain/cli.py`: the `stylebrain` command
 
 ## Development

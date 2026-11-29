@@ -231,14 +231,15 @@ TEMPLATES = {
 }
 
 from .kinetic import (burst, clipper, counter, end_card, hud_card, kinetic_scatter, kinetic_type,  # noqa: E402
-                      mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue, tally)
+                      mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue, tally,
+                      countdown)
 from .explainers import checklist, compare_chart, form_cue, lift_diagram, meet_lights, tempo_counter  # noqa: E402
 from .looks import big_title, house_captions, house_hook, notification  # noqa: E402
 
 TEMPLATES.update({
     "kinetic_type": kinetic_type, "kinetic_scatter": kinetic_scatter, "mid_captions": mid_captions, "title_bar": title_bar,
     "end_card": end_card, "counter": counter, "clipper": clipper, "hud_card": hud_card,
-    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally,
+    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally, "countdown": countdown,
     "lift_diagram": lift_diagram, "form_cue": form_cue, "tempo_counter": tempo_counter,
     "compare_chart": compare_chart, "checklist": checklist, "meet_lights": meet_lights,
     "spaced_title": spaced_title, "plain_captions": plain_captions, "burst": burst,
@@ -250,11 +251,31 @@ from .textfx import caption_style, text_fx, wipe  # noqa: E402
 
 TEMPLATES.update({"text_fx": text_fx, "caption_style": caption_style, "wipe": wipe})
 
+from .volume import brightness_slider, control_center, volume_slider  # noqa: E402
+
+from .lyrics import lyric_captions  # noqa: E402
+
+TEMPLATES.update({"lyric_captions": lyric_captions})
+from .follow import follow_label  # noqa: E402
+
+TEMPLATES.update({"follow_label": follow_label})
+from .bilingual import bilingual_captions  # noqa: E402
+
+TEMPLATES.update({"bilingual_captions": bilingual_captions})
+from .maproute import map_route  # noqa: E402
+
+TEMPLATES.update({"map_route": map_route})
+from .series import series_header  # noqa: E402
+
+TEMPLATES.update({"series_header": series_header})
+TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
+                  "control_center": control_center})
+
 from .pixel import (pixel_badge, pixel_bag, pixel_banner, pixel_checklist, pixel_counter,  # noqa: E402
                     pixel_dialogue, pixel_emote, pixel_hud, pixel_levelup, pixel_menu, pixel_movecard,
                     pixel_clock, pixel_compare, pixel_episode, pixel_next, pixel_weather, pixel_map, pixel_nametag, pixel_progress, pixel_sprite, pixel_timer, pixel_talk, pixel_trainer_card,
                     pixel_transition, pixel_damage, pixel_flash, pixel_sparkle, pixel_captions, pixel_party, pixel_quiz, pixel_guide, pixel_shop, pixel_transform, pixel_save, pixel_continue, pixel_charge,
-                    pixel_status, pixel_dots, pixel_timing, pixel_plates, pixel_rewind, pixel_record, pixel_quest, pixel_freeze, pixel_trade, pixel_stamp, pixel_attempt, pixel_interrupt, pixel_toast, pixel_scan, pixel_name_entry, pixel_warning, pixel_mail, pixel_loading, pixel_chest, pixel_thought, pixel_tiers, pixel_lights, pixel_odds)
+                    pixel_status, pixel_dots, pixel_timing, pixel_plates, pixel_rewind, pixel_record, pixel_quest, pixel_freeze, pixel_trade, pixel_stamp, pixel_attempt, pixel_interrupt, pixel_toast, pixel_scan, pixel_name_entry, pixel_warning, pixel_mail, pixel_loading, pixel_chest, pixel_thought, pixel_tiers, pixel_lights, pixel_odds, pixel_volume, pixel_lyrics)
 
 TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pixel_levelup": pixel_levelup,
                   "pixel_menu": pixel_menu, "pixel_banner": pixel_banner, "pixel_sprite": pixel_sprite,
@@ -272,7 +293,7 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_shop": pixel_shop, "pixel_transform": pixel_transform,
                   "pixel_save": pixel_save, "pixel_continue": pixel_continue, "pixel_charge": pixel_charge,
                   "pixel_status": pixel_status, "pixel_dots": pixel_dots, "pixel_timing": pixel_timing,
-                  "pixel_plates": pixel_plates, "pixel_rewind": pixel_rewind, "pixel_record": pixel_record, "pixel_quest": pixel_quest, "pixel_freeze": pixel_freeze, "pixel_trade": pixel_trade, "pixel_stamp": pixel_stamp, "pixel_attempt": pixel_attempt, "pixel_interrupt": pixel_interrupt, "pixel_toast": pixel_toast, "pixel_scan": pixel_scan, "pixel_name_entry": pixel_name_entry, "pixel_warning": pixel_warning, "pixel_mail": pixel_mail, "pixel_loading": pixel_loading, "pixel_chest": pixel_chest, "pixel_thought": pixel_thought, "pixel_tiers": pixel_tiers, "pixel_lights": pixel_lights, "pixel_odds": pixel_odds})
+                  "pixel_plates": pixel_plates, "pixel_rewind": pixel_rewind, "pixel_record": pixel_record, "pixel_quest": pixel_quest, "pixel_freeze": pixel_freeze, "pixel_trade": pixel_trade, "pixel_stamp": pixel_stamp, "pixel_attempt": pixel_attempt, "pixel_interrupt": pixel_interrupt, "pixel_toast": pixel_toast, "pixel_scan": pixel_scan, "pixel_name_entry": pixel_name_entry, "pixel_warning": pixel_warning, "pixel_mail": pixel_mail, "pixel_loading": pixel_loading, "pixel_chest": pixel_chest, "pixel_thought": pixel_thought, "pixel_tiers": pixel_tiers, "pixel_lights": pixel_lights, "pixel_odds": pixel_odds, "pixel_volume": pixel_volume, "pixel_lyrics": pixel_lyrics})
 
 
 def build(name: str, params: dict) -> tuple[str, float]:

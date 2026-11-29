@@ -209,5 +209,70 @@
    }
   ],
   "about": "Real gym sound as the payoff beat."
+ },
+ {
+  "id": "pair-volume-drop",
+  "kind": "pairing",
+  "name": "Turn it up, then cut on the drop",
+  "how": [
+   "Find the drop: music analyse SONG (beats), or by ear.",
+   "Place gx-volume-build or px-volume over the 2 to 4 s before the drop with --set audio=SONG --set audio_start=<song time where it starts>.",
+   "Offer Michael a hard cut to the action on the drop (it changes his edit, so it is his call)."
+  ],
+  "beats": [
+   "hook",
+   "lift"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night",
+   "field-report"
+  ],
+  "about": "The structure of the iPhone edit he sent: a calm shot, the volume rising with the build, then the action lands on the drop."
+ },
+ {
+  "id": "pair-phone-swipe-drop",
+  "kind": "pairing",
+  "name": "Swipe down, turn it up, cut on the drop",
+  "how": [
+   "control_center (gx-control-center or -focus) from the song's first beat, with --set audio=SONG --set audio_start=S.",
+   "As it closes, volume_slider (gx-volume-build) on the same song from where the panel left off.",
+   "Offer Michael a hard cut to the action on the drop (it changes his edit, so it is his call)."
+  ],
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "The whole iPhone edit he sent: the swipe-down panel shows the song that's playing, the volume rises with the build, and the video cuts in on the drop."
+ },
+ {
+  "id": "pair-muffle-pov",
+  "kind": "pairing",
+  "name": "Lockout + muffled room",
+  "how": [
+   "Cut to the lockout; stylebrain muffle from the lockout frame for 2 to 4 seconds with --ring 0.4; hook text 'how the gym sounds after ...' from frame 1."
+  ],
+  "beats": [
+   "payoff",
+   "joke",
+   "lift"
+  ],
+  "energy": 2,
+  "creators": [
+   "adamkyu"
+  ],
+  "sfx": [],
+  "about": "The sound gag needs no setup: the lift lands, the world goes underwater with a ring, then snaps back on the next cut (a hit or the music returning on the beat)."
  }
 ]

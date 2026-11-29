@@ -68,7 +68,8 @@ FIXES = {
     "Hook": "Open on the strongest line (cold open) and put a sharper text hook on the first frame.",
     "Pacing": "Tighten what is left: shorter pauses, and a punch-in or cut every 2 to 4 seconds.",
     "Payoff": "End on the answer: cut whatever comes after it, or move the payoff line to the end.",
-    "Value/emotion": "Keep the line where the lesson or the feeling lands and cut set-up before it.",
+    "Value/emotion": ("The viewer leaves with nothing to use or feel. End on the result or the number, "
+                      "and say what it means for them in the headline; if the moment has neither, skip it."),
     "Shareability": "Lead with the most arguable or surprising claim in the clip.",
     "Trend fit": "Pair it with a format or sound that is rising now.",
     "Craft": "Check the captions, the 9:16 frame and the loudness.",
@@ -335,7 +336,7 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
             s0, s1 = float(sp[0]), float(sp[1])
             if s1 - s0 < 0.5:
                 raise EditError(f"{cand.id}: story beat {k} is under half a second")
-            s0, s1 = max(0.0, s0 - lead), s1 + tail
+            s0, s1 = _padded(words, s0, s1, lead, tail)
             body.append((s0, s1))
             log.append(f"story beat {k}: source {s0:.2f}s to {s1:.2f}s: \"{_said(words, s0, s1)}\"")
         if sum(b - a for a, b in body) < 3:
@@ -345,7 +346,7 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
         b = float(judge.get("end", cand.end))
         if b - a < 3:
             raise EditError(f"{cand.id}: start and end leave under 3 seconds")
-        a, b = max(0.0, a - lead), b + tail
+        a, b = _padded(words, a, b, lead, tail)
         log.append(f"kept source {a:.2f}s to {b:.2f}s of the recording")
         body = [(a, b)]
     inside = [w for w in words if any(s0 <= w.start < s1 for s0, s1 in body)]
@@ -377,6 +378,16 @@ def plan_cut(cand: Candidate, words: list[Word], judge: dict | None = None, min_
     if not spans:
         raise EditError(f"{cand.id}: nothing left to play")
     return spans, log
+
+
+def _padded(words: list[Word], a: float, b: float, lead: float, tail: float) -> tuple[float, float]:
+    """Breathing room either side of a span that never reaches into a neighbouring word, so a beat
+    does not open on the last word of the sentence before it or end on the first word of the next."""
+    before = [w.end for w in words if w.end <= a + 0.02 and w.start < a]
+    after = [w.start for w in words if w.start >= b - 0.02]
+    a2 = max(0.0, a - lead, max(before, default=0.0))
+    b2 = min(b + tail, min(after, default=b + tail))
+    return round(min(a2, a), 3), round(max(b2, b), 3)
 
 
 def build_edit(source: str, fps: float, spans: list[tuple[float, float]], total_frames: int | None = None) -> EditList:
@@ -414,6 +425,7 @@ class Made:
     cuts: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     skipped: str = ""
+    spans: list = field(default_factory=list)      # source seconds played, in order
 
     @property
     def total(self) -> int:
@@ -455,6 +467,7 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         from .media import probe
         fps, total_frames = probe(source)
     spans, made.cuts = plan_cut(cand, words, judge)
+    made.spans = [[round(a, 3), round(b, 3)] for a, b in spans]
     edit = build_edit(str(source), fps, spans, total_frames)
     heard = timeline_words(edit, words)
     made.seconds = round(edit.duration / fps, 2)
@@ -521,16 +534,53 @@ def make(cand: Candidate, source: str, words: list[Word], out_dir: str | Path, j
         cuts = [b for b in _joins(edit)]       # where the picture jumps: every cut in the edit
         frame = {"width": width, "height": height} if (reframe or clipper) else None
     rubric = {k: v for k, v in judge.items() if k in SCORE_KEYS}
-    if "mid_sentence" not in rubric:
-        punctuated = any(ln["text"].rstrip().endswith((".", "!", "?")) for ln in cand.lines)
-        ends = not punctuated or cand.lines[-1]["text"].rstrip().endswith((".", "!", "?"))
-        rubric["mid_sentence"] = not ends
+    if "mid_sentence" not in rubric and heard:
+        # Only a punctuated transcript can say where a sentence ends (YouTube auto captions are not).
+        stops = sum(w.text.rstrip().endswith((".", "!", "?")) for w in heard)
+        punctuated = stops >= max(1, 0.02 * len(heard)) and stops > 1
+        rubric["mid_sentence"] = punctuated and not heard[-1].text.rstrip().endswith((".", "!", "?"))
     rubric["captions"] = bool(captions and heard)
     rubric["text_on_frame_1"] = bool(hook)
     result = sc.score(heard, made.seconds, cuts, frame, audio, rubric)
     made.score = result.to_dict()
     made.score["text"] = "\n".join(line for line in result.text().splitlines() if "Give --video" not in line)
+    rec = recipe(made, str(source), layout, captions=bool(captions and heard), punch=punch, cut_times=cuts)
+    (out_dir / f"{cand.id}.recipe.json").write_text(json.dumps(rec, indent=2) + "\n")
     return made
+
+
+RECIPE_VERSION = 1
+
+
+def recipe(made: Made, source: str, layout: str, captions: bool, punch: bool, cut_times=()) -> dict:
+    """The clip's recipe (docs/template-plan.md): every blank the auto-clip formula filled, saved
+    beside the file, so a winner can be rebuilt, remixed or turned into a template later."""
+    from datetime import datetime
+    j, c = made.judge, made.candidate
+    beats = j.get("spans") or [[j.get("start", c.start), j.get("end", c.end)]]
+    secs = made.seconds or 0.0
+    return {
+        "recipe": RECIPE_VERSION, "template": f"auto-clip/{layout}", "template_version": 1,
+        "made": datetime.now().astimezone().date().isoformat(), "id": c.id, "file": made.file,
+        "variables": {
+            "footage": {"source": source, "played": made.spans},
+            "hook": {"line": j.get("hook_text") or "", "clip": None,
+                     "type": (hook_type(j.get("hook_text") or "") or {}).get("type")},
+            "opening": {"cold_open": j.get("cold_open"),
+                        "line": _said_lines(c, j["cold_open"]) if j.get("cold_open") else
+                        (c.lines[0]["text"] if c.lines else "")},
+            "structure": [{"beat": k, "source": [float(a), float(b)], "said": _said_lines(c, (a, b))}
+                          for k, (a, b) in enumerate(beats, 1)],
+            "look": layout, "grade": None, "captions": "captions" if captions else None,
+            "effects": ["punch-ins"] if punch else [], "song": None, "sounds": None,
+            "length": round(secs, 2),
+            "pace": round(10 * len(list(cut_times)) / secs, 2) if secs else None,
+            "format": "reel",
+        },
+        "judge": j, "score": made.score["total"] if made.score else None,
+        "weakest_fix": fix_for(made) if made.score else "",
+        "parent": None, "changed": [],
+    }
 
 
 def punch_ins(edit: EditList, heard: list[Word], zoom: float = 1.15, every: float = 2.5) -> tuple[EditList, list[str]]:
@@ -595,7 +645,15 @@ def fix_for(made: Made) -> str:
     if not made.score:
         return ""
     parts = made.score["parts"]
-    w = min(parts, key=lambda p: p["points"] / p["out_of"])
+    ratio = {p["name"]: p["points"] / p["out_of"] for p in parts}
+    w = min(parts, key=lambda p: ratio[p["name"]])
+    # Value is the judge's read of the moment itself; when a part the edit can change is nearly as
+    # weak, name that one, since it is the fix that can actually be made.
+    editable = [p for p in parts if p["name"] in ("Hook", "Pacing", "Payoff", "Craft")]
+    if w["name"] in ("Value/emotion", "Trend fit") and editable:
+        e = min(editable, key=lambda p: ratio[p["name"]])
+        if ratio[e["name"]] - ratio[w["name"]] <= 0.15:
+            w = e
     if made.score.get("cap"):
         return "The story is too thin to carry it: find a version with a clearer question and answer, or skip it."
     pen = [p["why"] for p in made.score.get("penalties", [])]
@@ -635,6 +693,8 @@ def sheet(made: list[Made], out: str | Path, source: str, title: str = "") -> Pa
         cuts = "".join(f"<li>{html.escape(x)}</li>" for x in m.cuts)
         notes = "".join(f"<li>{html.escape(x)}</li>" for x in m.notes)
         rep = f"<p class='rep'>{html.escape(m.skipped)}</p>" if m.skipped else ""
+        if m.judge.get("hook_text"):
+            rep += "".join(f"<p class='src'>headline: {html.escape(x)}</p>" for x in headline_notes(m.judge["hook_text"]))
         cards.append(
             f"<section class='card{' dim' if m.skipped else ''}'>{video}<div class='body'>"
             f"<h2><span class='rank'>#{n}</span> {head}</h2>"
@@ -761,3 +821,105 @@ def judging_brief(cands: list[Candidate]) -> str:
             lines.append(f"  [{ln['start']:.2f}-{ln['end']:.2f}] {ln['text']}")
         lines.append("")
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ headlines and compilations
+
+VAGUE = re.compile(r"\b(bro|bruh|literally|wait for it|no way|insane|crazy|wild|lol|lmao|fr)\b|:\)|😂|💀", re.IGNORECASE)
+
+
+def headline_notes(text: str) -> list[str]:
+    """What the clip-channel study says about a headline (docs in the auto-clip skill).
+
+    Their 1M+ nuggets named the person, what happened and the number ("Togi would've made him
+    millions"); vague meme titles ("Bro literally said :)") stayed in the thousands.
+    """
+    text = (text or "").strip()
+    if not text:
+        return ["no headline: the clipper layout and the first frame need one"]
+    notes = []
+    n = len(text.split())
+    if n > 8:
+        notes.append(f"{n} words: keep it to 8 or fewer so it reads in one glance")
+    if VAGUE.search(text) and not re.search(r"\d|\$", text):
+        notes.append("reads as a meme caption: say who, what happened and the number instead")
+    if not re.search(r"\d|\$|\b(million|thousand|hundred|twice|double|half)\b", text, re.IGNORECASE):
+        notes.append("no number: the million-view nugget titles all carry one ($, kg, days, reps), when the clip has it")
+    if text.endswith("...") or text.lower().startswith(("watch ", "wait ")):
+        notes.append("teases instead of saying the premise: say it plainly (\"giving roids to bugs\")")
+    return notes
+
+
+def compile_ranked(out_dir: str | Path, picks: list[str], title: str, words: list[Word], judgements: dict,
+                   width: int = 1080, height: int = 1920, render: bool = True, captions: bool = True,
+                   steps=None) -> tuple[Path, list[str]]:
+    """A ranked compilation ("Top 3 ..."): the picked clips, best first in `picks`, played as a
+    count-down so number 1 comes last, in the clipper layout with the title in the top band and
+    the place and the clip's own hook in the bottom band.
+
+    Uses each clip's saved `cXX.edit.json` from clip-cut, so the cuts are the ones reviewed.
+    """
+    from dataclasses import replace as _replace
+
+    steps = steps or {}
+    out_dir = Path(out_dir)
+    if not title.strip():
+        raise EditError("a compilation needs a title, such as \"Top 3 Togi moments\"")
+    if len(picks) < 2:
+        raise EditError("a compilation needs at least two clips")
+    order = list(reversed(picks))                 # count down: the best plays last
+    segs, sections, fps, log = [], [], None, []
+    for place, cid in zip(range(len(order), 0, -1), order, strict=True):
+        path = out_dir / f"{cid}.edit.json"
+        if not path.exists():
+            raise EditError(f"{cid} has no edit in {out_dir}: run clip-cut for it first")
+        e = EditList.from_dict(json.loads(path.read_text()))
+        if fps is None:
+            fps = e.fps
+        elif abs(e.fps - fps) > 0.01:
+            raise EditError(f"{cid} is at {e.fps:g} fps and the others at {fps:g}: cut them from one recording")
+        start = sum(s.duration for s in segs)
+        segs += [_replace(s, x=0.5, y=0.5, zoom=1.0) for s in e.segments]
+        hook = ((judgements.get(cid) or {}).get("hook_text") or "").strip()
+        sections.append((place, cid, start, e.duration, hook))
+        log.append(f"#{place} {cid}: {e.duration / e.fps:.1f}s from {_clock(e.segments[0].src_in / e.fps)}"
+                   + (f": \"{hook}\"" if hook else ""))
+    edit = EditList(fps=fps, segments=tuple(segs), fill=False)
+    heard = timeline_words(edit, words)
+    if captions and heard:
+        breaks = sorted(set(_joins(edit, jumps_only=True)) | {round(s / fps, 3) for _, _, s, _, _ in sections[1:]})
+        if "captions" in steps:
+            edit = steps["captions"](edit, heard, width, height)
+        else:
+            from .autopilot import place_captions
+            edit = place_captions(edit, heard, width, height, breaks=breaks)
+    for place, cid, start, frames, hook in sections:
+        sub = f"#{place}" + (f"  {hook}" if hook else "")
+        if "band" in steps:
+            path = steps["band"](title, sub, frames / fps)
+        else:
+            from .effects import render_template
+            path = render_template("clipper", {"headline": title, "sub": sub, "duration": frames / fps}, None,
+                                   fps, width, height, f"rank-{cid}").path
+        edit = edit.add_overlay(Overlay(f"#{place} band", str(Path(path).resolve()), start, frames, 3))
+    seconds = edit.duration / fps
+    log.append(f"total {seconds:.0f}s" + ("; over 3 minutes, too long for Reels and Shorts" if seconds > 180 else ""))
+    (out_dir / "compilation.edit.json").write_text(json.dumps(edit.to_dict(), indent=2) + "\n")
+    target = out_dir / "compilation.mp4"
+    from datetime import datetime
+    (out_dir / "compilation.recipe.json").write_text(json.dumps({
+        "recipe": RECIPE_VERSION, "template": "auto-clip/count-down", "template_version": 1,
+        "made": datetime.now().astimezone().date().isoformat(), "file": target.name if render else "",
+        "variables": {"title": title, "structure": [{"place": p, "clip": cid, "hook": h, "seconds": round(f / fps, 2)}
+                                                   for p, cid, _, f, h in sections],
+                      "look": "clipper", "captions": "captions" if captions else None,
+                      "length": round(seconds, 2), "format": "reel"},
+        "parent": list(picks), "changed": [],
+    }, indent=2) + "\n")
+    if render:
+        if "export" in steps:
+            steps["export"](edit, target, width, height)
+        else:
+            from .export import render as export_render
+            export_render(edit, target, width, height, "fit")
+    return target, log

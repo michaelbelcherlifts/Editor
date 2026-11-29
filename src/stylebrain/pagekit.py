@@ -24,11 +24,35 @@ FONTS = {
 # Arial Black, which is much of what made captions look auto-generated.
 EMBEDDED = {"montserrat": ("Montserrat", "Montserrat.ttf"), "anton": ("Anton", "Anton.ttf"), "inter": ("Inter", "Inter.ttf"),
             "bebas": ("Bebas Neue", "BebasNeue.ttf"), "pixel": ("Pixelify Sans", "PixelifySans.ttf"),
-            "pressstart": ("Press Start 2P", "PressStart2P.ttf")}
+            "pressstart": ("Press Start 2P", "PressStart2P.ttf"),
+            # round 49 (Michael: "make some of the fonts interchangeable"), in Instagram Edits' three families
+            # (simple, bold, handwritten) plus condensed, serif and mono
+            "poppins": ("Poppins", "Poppins.ttf"), "archivo": ("Archivo Black", "ArchivoBlack.ttf"),
+            "caveat": ("Caveat", "Caveat.ttf"), "kalam": ("Kalam", "Kalam.ttf"),
+            "oswald": ("Oswald", "Oswald.ttf"), "barlow": ("Barlow Condensed", "BarlowCondensed.ttf"),
+            "dmserif": ("DM Serif Display", "DMSerifDisplay.ttf"), "spacemono": ("Space Mono", "SpaceMono.ttf"),
+            # round 65: free look-alikes of the "top 5 cinematic fonts" Michael sent (DM reel #12): Times New
+            # Roman, Sharpe, Vintage King, Brush Script; Milk And Honey's soft serif is closest to dmserif
+            "instrument": ("Instrument Serif", "InstrumentSerif.ttf"),
+            "instrumentitalic": ("Instrument Serif Italic", "InstrumentSerifItalic.ttf"),
+            "playfair": ("Playfair Display Black", "PlayfairDisplayBlack.ttf"),
+            "shrikhand": ("Shrikhand", "Shrikhand.ttf"), "greatvibes": ("Great Vibes", "GreatVibes.ttf")}
+
+# The embedded fonts by kind, for picking one that suits a video (`stylebrain fonts`).
+FONT_GROUPS = {
+    "simple": ("inter", "poppins", "montserrat"),
+    "bold": ("archivo", "montserrat", "anton"),
+    "handwritten": ("caveat", "kalam", "greatvibes"),
+    "condensed": ("oswald", "barlow", "bebas", "anton"),
+    "serif": ("dmserif", "instrument", "instrumentitalic", "playfair"),
+    "retro": ("shrikhand",),
+    "mono": ("spacemono",),
+    "pixel": ("pixel", "pressstart"),
+}
 
 
 def font_faces(*names: str) -> str:
-    """@font-face rules (the font file inlined) for embedded fonts, by key: montserrat, anton, inter, bebas, pixel, pressstart."""
+    """@font-face rules (the font file inlined) for embedded fonts, by key (see EMBEDDED)."""
     import base64
     from pathlib import Path
     out = []
@@ -111,3 +135,36 @@ def keep_clear_box(height_px: float, want: float, keep_clear, margin: float = 0.
         space_top, space = (keep_clear[1] + 0.02) * height_px, bottom_room * height_px
     h = min(want, space)
     return space_top + (space - h) / 2, h
+
+
+def fonts_text() -> str:
+    """The embedded fonts by kind, with the --set font= name for each."""
+    lines = ["Every template takes --set font=NAME (an embedded font below, a named system choice, or any",
+             "installed font's exact name). text_fx and caption_style also take --set family=...", ""]
+    for group, keys in FONT_GROUPS.items():
+        lines.append(f"{group:12} " + ", ".join(f"{k} ({EMBEDDED[k][0]})" for k in keys))
+    lines.append(f"{'system':12} " + ", ".join(FONTS))
+    return "\n".join(lines)
+
+
+def font_sheet_page(text: str = "Squat 600 lbs", width: int = 1080) -> tuple[str, int]:
+    """A page with `text` set in every embedded font, grouped by kind. Returns the page and its height."""
+    from html import escape
+    rows, css, y = [], [], 40
+    keys = [k for g in FONT_GROUPS.values() for k in g]
+    seen = []
+    for k in keys:
+        if k not in seen:
+            seen.append(k)
+    for k in seen:
+        group = next(g for g, ks in FONT_GROUPS.items() if k in ks)
+        rows.append(f"<div class='r' style='top:{y}px'><span class='l'>{escape(group)} &middot; {k}</span>"
+                    f"<span class='s' style=\"font-family:'{EMBEDDED[k][0]}'\">{escape(text)}</span></div>")
+        y += 150
+    css = (font_faces(*seen) + ".r{position:absolute;left:40px;right:40px;height:140px;border-bottom:1px solid #333}"
+           ".l{display:block;font:600 22px/1.2 Arial,sans-serif;color:#9a9aa6}.s{display:block;font-size:76px;font-weight:700;"
+           "line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden}")
+    page = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>html,body{{margin:0;background:#111}}"
+            f"body{{width:{width}px;height:{y + 20}px;position:relative;font-variant-ligatures:none}}{css}</style></head>"
+            f"<body>{''.join(rows)}</body></html>")
+    return page, y + 20

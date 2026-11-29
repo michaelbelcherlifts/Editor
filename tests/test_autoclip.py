@@ -284,3 +284,74 @@ def test_clipper_layout_fits_the_picture_and_uses_the_hook_as_headline(tmp_path)
 def test_hook_type_ignores_fragments():
     assert ac.hook_type("older I don't think back and like oh I could have been one of the best") is None
     assert ac.hook_type("And that's why it failed.") is None
+
+
+def test_padding_stops_at_the_neighbouring_words():
+    # "drugs." ends 0.05 s before the beat and "Also," starts 0.1 s after it: neither may leak in.
+    mid = [Word(t, 10.0 + 0.4 * k, 10.35 + 0.4 * k) for k, t in enumerate(["all", "of", "the", "gear", "ants", "were", "dead"])]
+    mid[-1] = Word("dead.", mid[-1].start, 13.0)
+    words = [Word("drugs.", 9.0, 9.95), *mid, Word("Also,", 13.1, 13.4)]
+    c = ac.Candidate("n01", 10.0, 13.0, 0, [], [])
+    spans, log = ac.plan_cut(c, words, {"spans": [[10.0, 13.0]]})
+    assert spans[0][0] >= 9.95 and spans[-1][1] <= 13.1
+    assert "drugs" not in log[0] and "Also" not in log[0]
+    spans, _ = ac.plan_cut(c, mid, {})
+    assert spans[0][0] == pytest.approx(9.9) and spans[-1][1] == pytest.approx(13.25)
+
+
+def test_value_fix_names_an_editable_part_when_close():
+    def made(parts):
+        m = ac.Made(ac.Candidate("c01", 0, 20, 0, [], [{"start": 0, "end": 20, "text": "x"}]), {})
+        m.score = {"parts": [{"name": n, "points": p, "out_of": o} for n, p, o in parts], "penalties": []}
+        return m
+    assert ac.fix_for(made([("Value/emotion", 6, 15), ("Hook", 10, 20), ("Payoff", 14, 15)])).startswith("Hook")
+    assert ac.fix_for(made([("Value/emotion", 3, 15), ("Hook", 18, 20)])).startswith("Value/emotion")
+
+
+def test_headline_notes_follow_the_clip_channel_study():
+    assert ac.headline_notes("Togi would've made him $4 million") == []
+    vague = ac.headline_notes("Bro literally said :)")
+    assert any("meme" in n for n in vague) and any("number" in n for n in vague)
+    assert any("8 or fewer" in n for n in ac.headline_notes("one two three four five six seven eight nine 9"))
+    assert ac.headline_notes("") and ac.headline_notes("Wait for it...")
+
+
+def test_ranked_compilation_counts_down_to_number_one(tmp_path):
+    words = _talk(STRONG) + _talk(STRONG, start=200)
+    seg = {"fps": 30.0, "overlays": [], "fill": True}
+    for cid, a in (("c01", 0), ("c02", 200), ("c03", 400)):
+        e = {**seg, "segments": [{"source": "src.mp4", "src_in": a * 30, "src_out": a * 30 + 300, "x": 0.3, "zoom": 1.2}]}
+        (tmp_path / f"{cid}.edit.json").write_text(json.dumps(e))
+    bands = []
+    steps = {"captions": lambda e, *_: e, "band": lambda t, sub, secs: bands.append((t, sub)) or "band.mov"}
+    _target, log = ac.compile_ranked(tmp_path, ["c02", "c01", "c03"], "Top 3 moments", words,
+                                    {"c02": {"hook_text": "The best one"}}, render=False, steps=steps)
+    edit = json.loads((tmp_path / "compilation.edit.json").read_text())
+    assert [s["src_in"] for s in edit["segments"]] == [12000, 0, 6000]       # #3, #2, then #1 last
+    assert edit["fill"] is False and all(s["zoom"] == 1.0 and s["x"] == 0.5 for s in edit["segments"])
+    assert bands[-1] == ("Top 3 moments", "#1  The best one") and [o["at"] for o in edit["overlays"]] == [0, 300, 600]
+    assert log[0].startswith("#3 c03") and log[-1] == "total 30s"
+    with pytest.raises(EditError):
+        ac.compile_ranked(tmp_path, ["c01"], "x", words, {}, render=False, steps=steps)
+    with pytest.raises(EditError):
+        ac.compile_ranked(tmp_path, ["c01", "c09"], "x", words, {}, render=False, steps=steps)
+
+
+def test_every_clip_and_compilation_saves_its_recipe(tmp_path):
+    words = _talk(STRONG)
+    c = ac.find(words, count=1, min_seconds=5, max_seconds=40)[0]
+    m = ac.make(c, "src.mp4", words, tmp_path, {"story": 4, "hook_text": "Giving roids to bugs", "layout": "clipper"},
+                render=False, fps=30.0, total_frames=10 ** 6, steps=_fake_steps([]))
+    rec = json.loads((tmp_path / "c01.recipe.json").read_text())
+    assert rec["template"] == "auto-clip/clipper" and rec["score"] == m.total
+    v = rec["variables"]
+    assert v["hook"]["line"] == "Giving roids to bugs" and v["footage"]["played"] == m.spans and v["length"] == m.seconds
+    assert v["structure"][0]["said"] and v["format"] == "reel" and rec["parent"] is None
+    seg = {"fps": 30.0, "overlays": [], "fill": True}
+    for cid, a in (("c02", 0), ("c03", 100)):
+        (tmp_path / f"{cid}.edit.json").write_text(json.dumps({**seg, "segments": [
+            {"source": "src.mp4", "src_in": a, "src_out": a + 90}]}))
+    ac.compile_ranked(tmp_path, ["c02", "c03"], "Top 2", words, {}, render=False,
+                      steps={"captions": lambda e, *_: e, "band": lambda *_: "band.mov"})
+    comp = json.loads((tmp_path / "compilation.recipe.json").read_text())
+    assert comp["parent"] == ["c02", "c03"] and [s["place"] for s in comp["variables"]["structure"]] == [2, 1]

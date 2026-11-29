@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgles2
       - run: uv sync --all-extras
       - run: uv run playwright install --with-deps chromium
       - run: uv run pytest -q

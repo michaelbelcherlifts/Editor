@@ -1,0 +1,116 @@
+# Match cuts and screen direction
+
+Round 12. Sources are editing references and one research paper, not
+measurements of the reference creators' Shorts. Those come later (see "Next
+to measure").
+
+## What it is
+
+- **Match on action:** you cut to another view of the same movement, and the
+  movement carries the eye across the cut. Wikipedia's article on cutting on
+  action says this makes "a visual bridge" that hides the cut. Round 6
+  measured that reference Shorts almost never cut on a still moment
+  ([cut-on-action.md](cut-on-action.md)).
+- **Motion match cut:** two different shots joined because their movement goes
+  the same way, such as a bar going up into a rocket going up. This is one of
+  the two kinds of match cut in Netflix's match-cutting paper (arXiv
+  2210.05766).
+- **Frame match cut:** the subject sits in the same place and size in both
+  shots, so only the world changes around him. Pose and outfit
+  transformation reels use this.
+- **Screen direction:** if he walks out of frame right, he should walk in from
+  frame left. A movement that flips from left-to-right to right-to-left reads
+  as a jump or a turn-around. Wikipedia says an entrance "must match the
+  screen direction and motive rhythm" of the exit. The 180-degree rule is the
+  same idea for people facing each other (Frame.io).
+
+## The numbers
+
+- Netflix found good match cuts are rare. Among candidate shot pairs, 8.7%
+  were good frame matches and 9.9% were good motion matches. Annotators
+  agreed fully on only 75% of motion pairs, so a matched motion is a
+  judgement call. They compared optical flow averaged over each shot with
+  cosine similarity, sampling every 4th frame.
+- Breaking the direction rule is "a choice that can impact the story", not
+  an error (Frame.io). It is used on purpose for confusion or a change of
+  tone. A cutaway between the two shots covers a flip.
+- None of the guides give frame counts for where to cut inside a movement. The
+  round 6 numbers stand: cut into motion, or out of it after the peak.
+
+## How to do it here
+
+`uv run stylebrain cut-motion` now also reads which way the picture travels on
+each side of every cut. It uses phase correlation between the first and last
+of the 3-4 frames read, at 64 pixels wide. Each side needs at least 1 pixel
+of travel.
+
+- **"the movement carries on the same way":** the cosine between the two
+  sides is 0.7 or more. This is a motion match, and the cut is hidden.
+- **"the movement flips direction":** the cosine is -0.7 or less. The report
+  lists these cuts and suggests options: a cutaway between, or a mirrored
+  clip. It never changes the cut itself, because the choice is Michael's.
+
+The phase correlation measures how the whole picture shifts. That works for a
+pan or a tracking shot. On a locked-off tripod shot where only he moves, the
+shift is small and usually reads as no direction.
+
+## When to use it in his reels
+
+- **Lift montages:** cut from the bar rising in one clip to the bar rising in
+  the next, so the second clip picks up the same upward drive. Keep reps whole
+  (house rule), so pick the cut points at rep boundaries where the next clip
+  starts with the same movement.
+- **Gym walk-ins and "cool guy" b-roll:** keep his walking direction the same
+  across cuts, and flip it only to mark a turn in the story.
+- **Transformation reels:** for a frame match, use the same framing in both
+  shots (`reframe` x, y and zoom set to match).
+
+## The house look
+
+A flip is a natural place for a battle transition. The pixel wipe covers the
+reversal the way a cutaway would, so the flip reads as a scene change. When
+the movement carries on, keep the cut clean: a transition there throws away
+the match. The arsenal's `px-*` wipes fit flips; offer one, don't add it.
+
+## Measured on reference Shorts (round 14)
+
+`data/technique-research/direction.js` measures the same thing in the
+browser pane on YouTube Shorts. It keeps each frame's column and row
+brightness at 72x128, finds the cuts, and reads the shift over 3 frames on
+each side. A side needs at least 1 px of travel, and the best profile match
+must have a correlation of 0.9 or more. It was checked first on test pans
+(right, right, left), where it read "carries" and then "flips".
+
+| Short | cuts | frames that travel, between cuts | cuts with travel on both sides | carries | flips |
+|---|---|---|---|---|---|
+| Vince Wilkinson lift montage (V44tXkMi3-Y) | 12 | not taken; 5 of the 24 cut sides moved, by 1 to 2 px | 0 | 0 | 0 |
+| Noah Anderson 5,000 calories (kbPSLwYUln8) | 21 | 12% | 0 | 0 | 0 |
+| Jeff Nippard shoulders (ShLYJkzxP3A) | 22 | 1% | 0 | 0 | 0 |
+| Tren Twins skit (rTq4jw24fHo) | 17 | 51% | 5 | 0 | 3 |
+
+What it shows, from 72 cuts in 4 Shorts:
+
+- **The teaching and lift creators barely move the camera.** Vince, Noah and
+  Nippard shoot steady or locked-off: the whole picture travels in 1 to 12%
+  of moments (Vince's montage was not sampled between cuts, and its cut sides barely moved). So camera direction almost never meets across their cuts. The
+  movement that carries a cut is his body and the bar, not the camera.
+  Round 6 found the same thing for cuts on action.
+- **Noah's shots end moving more often than they start** (6 of 21 cuts move
+  before, 2 after). He cuts out of a camera move into a steady shot.
+- **The handheld skit flips direction and nobody minds.** In the Tren Twins
+  skit, 3 of the 5 cuts with travel on both sides reversed and none carried
+  on. In comedy, a reversal reads as a reaction. `cut-motion` now says flips
+  are normal in a handheld skit and matter in a lift montage or a walk.
+- No motion match cuts showed up. They are rare in Shorts, as Netflix found
+  in films (about 1 in 10 candidate pairs).
+
+So for his reels: steady shots for lifts and teaching, as his reference
+creators do; save direction matching for walk-ins and b-roll moves; don't
+"fix" flips in skits.
+
+## Next to measure
+
+- Handheld b-roll and walk-in Shorts (Luc Bongiovanni, "cool guy" edits),
+  where the camera moves the most.
+- Subject-only direction for tripod shots, using the person matte from
+  `people.py` so the measurement follows him instead of the whole picture.

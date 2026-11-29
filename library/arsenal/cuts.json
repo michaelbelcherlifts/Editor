@@ -321,5 +321,437 @@
   "creators": [],
   "sfx": [],
   "about": "Black bars slide in to make a moment feel like film."
+ },
+ {
+  "id": "cut-spin",
+  "kind": "cut",
+  "name": "Spin into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind spin"
+  ],
+  "beats": [
+   "turn",
+   "hook",
+   "beat"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The picture turns a quarter and smears round its centre across the cut (Instagram Edits and CapCut's spin). One a reel at most; it's loud. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-stretch",
+  "kind": "cut",
+  "name": "Vertical stretch",
+  "how": [
+   "stylebrain transition --at {at} --kind stretch"
+  ],
+  "beats": [
+   "lift",
+   "beat",
+   "escalation"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "The shot stretches tall and smears up into the next one (Edits' Vertical Stretch). Suits a cut into the lift or up a staircase. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-ripple",
+  "kind": "cut",
+  "name": "Zoom ripple",
+  "how": [
+   "stylebrain transition --at {at} --kind ripple"
+  ],
+  "beats": [
+   "payoff",
+   "emotion",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -0.4
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Rings ripple out while it pushes in (Edits' Zoom Ripple): a dreamy cut into a memory, the reveal or a slow moment. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-fisheye",
+  "kind": "cut",
+  "name": "Fisheye stretch of a clip",
+  "how": [
+   "stylebrain fisheye CLIP --out OUT --start S --end E --strength 0.5",
+   "stylebrain replace (or broll) with the new file"
+  ],
+  "beats": [
+   "joke",
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "neon-night"
+  ],
+  "about": "An action-cam bulge on a stretch of a clip (Edits and CapCut's fisheye): a face right in the lens for a joke, a skate-video feel. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-bounce",
+  "kind": "cut",
+  "name": "Bounce on the hit",
+  "how": [
+   "stylebrain bounce CLIP --out OUT --at T",
+   "stylebrain replace (or broll) with the new file"
+  ],
+  "beats": [
+   "lift",
+   "payoff",
+   "beat"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial",
+   "field-report"
+  ],
+  "about": "The picture punches in on the hit and springs back with a small bounce (Edits' bounce). Lockout, plate slam or the bass drop. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-flip",
+  "kind": "cut",
+  "name": "3D turn into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind flip"
+  ],
+  "beats": [
+   "turn",
+   "setup",
+   "list"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "editorial",
+   "clean-teaching",
+   "neon-night"
+  ],
+  "about": "The shot turns away on its vertical axis like a card and the next one turns in from the other side (Edits' 3D rotate). Good between list items or a before and after; --left turns the other way. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-glitch",
+  "kind": "cut",
+  "name": "Glitch out into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind glitch"
+  ],
+  "beats": [
+   "hook",
+   "turn",
+   "escalation"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Colour channels split and slices of the picture jump sideways into the cut (Edits' Glitch Out). For a hard switch, a reveal or a 'system error' joke; one a reel. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-displace",
+  "kind": "cut",
+  "name": "Liquid warp into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind displace"
+  ],
+  "beats": [
+   "vibe",
+   "emotion",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The picture warps in liquid waves through the cut (Edits' Displace). Dreamy: a flashback, a 'years later' or a slow-music montage. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-particles",
+  "kind": "cut",
+  "name": "Break apart into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind particles"
+  ],
+  "beats": [
+   "payoff",
+   "turn",
+   "emotion"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The picture breaks into squares that drift apart and fade, and the next shot gathers out of them (Edits' Particles Out and In). For the moment before a reveal or a goodbye shot. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-blackout",
+  "kind": "cut",
+  "name": "Blackout before the drop",
+  "how": [
+   "stylebrain blackout CLIP --out OUT --at {at} --hold 0.4"
+  ],
+  "beats": [
+   "stakes",
+   "escalation",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "bass",
+    "at": 0.4
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "The picture flickers to black twice and holds black, then slams back on the drop (Edits' blackout, Jan 2026). Set --hold so the picture returns exactly on the beat; silence or a riser under the black. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-light-rays",
+  "kind": "cut",
+  "name": "Light rays on the payoff",
+  "how": [
+   "stylebrain light-rays CLIP --out OUT --start {at} --end {end} --x 0.5 --y 0.1"
+  ],
+  "beats": [
+   "payoff",
+   "emotion",
+   "vibe"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Soft god rays stream out of a light in the shot (the gym's ceiling light, a window, the sun) and ease in and out (CapCut's light rays). Best on a dark room with one bright light; on a white wall it barely shows. One a video, on the payoff or a walk-in. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-maskflash",
+  "kind": "cut",
+  "name": "Mask flash into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind maskflash"
+  ],
+  "beats": [
+   "payoff",
+   "hook",
+   "turn"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The room flashes white into the cut while he stays in it, then the next shot's room fades back in around him (the Resolve mask flash tutorial Michael sent). His matte comes from MediaPipe; with no person in the frame it falls back to a plain flash. On a hit or the drop. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-dream",
+  "kind": "cut",
+  "name": "Dream look on a memory",
+  "how": [
+   "stylebrain dream CLIP --out OUT --start {at} --end {end} --strength 0.6"
+  ],
+  "beats": [
+   "emotion",
+   "vibe",
+   "setup"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "neon-night"
+  ],
+  "about": "The dream effect (the tutorial Michael sent): a soft glow over the whole picture, lifted shadows and a little warmth, easing in and out. For a flashback, a 'when I started' clip or the calm after a PR; pair with slow motion. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-muffle",
+  "kind": "cut",
+  "name": "Muffled sound after the hit",
+  "how": [
+   "stylebrain muffle CLIP --out OUT --start {at} --end {end} --cutoff 500 --ring 0.4"
+  ],
+  "beats": [
+   "payoff",
+   "joke",
+   "emotion",
+   "lift"
+  ],
+  "energy": 2,
+  "creators": [
+   "adamkyu"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "meme",
+   "editorial"
+  ],
+  "about": "The 'how life sounds after X hits' POV (adamkyu, 141K likes, burner trend report 29 Nov): the room's sound goes muffled as if underwater, a dark vignette closes in, and a faint ring in the ears; it eases back out. After a heavy pull ('how the gym sounds after you pull 600'), a hard hit or bad news. Text on screen names the X. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-horror",
+  "kind": "cut",
+  "name": "Horror-film look on the joke",
+  "how": [
+   "stylebrain horror CLIP --out OUT --start {at} --end {end} --strength 0.8 --flicker 0.5"
+  ],
+  "beats": [
+   "joke",
+   "turn",
+   "low point"
+  ],
+  "energy": 3,
+  "creators": [
+   "strengthblox"
+  ],
+  "sfx": [],
+  "looks": [
+   "meme",
+   "cinematic"
+  ],
+  "about": "The 'some things are just plain horror' tribe joke (strengthblox, 41.7K likes; burner trend report 29 Nov, idea 'powerlifter meets a set of 15'): the picture drains to a sick green-grey with heavy grain, a dark vignette and a flickering light, easing back to normal on the punchline. Pair with slow motion and a horror sting or drone. A gag, not his grade. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-shutter",
+  "kind": "cut",
+  "name": "Cinematic shutter (motion blur at 24 fps)",
+  "how": [
+   "stylebrain shutter CLIP --out OUT --fps 24 --angle 180",
+   "from 30 fps footage add --smooth"
+  ],
+  "beats": [
+   "lift",
+   "setup",
+   "emotion"
+  ],
+  "energy": 2,
+  "creators": [
+   "bennettlooper"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "DM reel #01 (bennettlooper, 21.8K likes: 'not 4K60, shutter 1/50'): phone footage at a fast shutter looks stuttery and sharp in motion. This blends the frames a 180 degree shutter would catch into each 24 fps frame, so a swinging bar, a chalk clap or a fast turn gets film-like motion blur. Best from 60 or 120 fps; leave slow-motion stretches at their full rate. Filming at 1/50 in the first place beats fixing it later. It changes the look of his clip, so offer it."
+ },
+ {
+  "id": "cut-mask-glitch",
+  "kind": "cut",
+  "name": "Mask glitch into the next shot",
+  "how": [
+   "stylebrain mask-glitch --at {cut} --frames 4",
+   "--method centre for a building, a bar or a plate stack; --mask PNG to give the shape"
+  ],
+  "beats": [
+   "turn",
+   "payoff",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "meme"
+  ],
+  "about": "DM reel #11 (anderson.taii, 92.1K likes, transition 2): over the last 4 frames before the cut, the next shot's subject, cut out, blinks over the outgoing shot: its white silhouette, the shot, the subject in colour, the shot, then the cut to it. Teases what is coming (the bar he is about to pull, the meet venue). The subject comes from a person matte or GrabCut on the middle of the frame. It changes his edit, so offer it."
  }
 ]

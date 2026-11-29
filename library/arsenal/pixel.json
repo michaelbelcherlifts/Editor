@@ -6398,5 +6398,135 @@
     ],
     "style": "pixel",
     "about": "Squares fill in a spiral from the last story shot and clear on him asking. Place with --hit; one transition into the ask at most."
+  },
+  {
+    "id": "px-volume",
+    "kind": "graphic",
+    "name": "Pixel volume meter that builds with the song",
+    "template": "pixel_volume",
+    "params": {
+      "mode": "build",
+      "duration": 3.5
+    },
+    "beats": [
+      "hook",
+      "stakes",
+      "lift"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The volume edit in pixels: a pixel box of blocks lighting green, yellow, then red as the song builds, a pixel speaker whose waves grow above it. Hold over the build, cut on the drop. Any palette, e.g. --set palette=#rrggbb/dark. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+  },
+  {
+    "id": "px-volume-follow",
+    "kind": "graphic",
+    "name": "Pixel VU meter on the beat",
+    "template": "pixel_volume",
+    "params": {
+      "mode": "follow",
+      "react": 0.0,
+      "low": 0.15,
+      "segments": 8,
+      "label": "VOL",
+      "duration": 3.0
+    },
+    "beats": [
+      "lift",
+      "payoff"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Eight blocks bouncing with the song's loudness under VOL, like an old stereo meter in pixels. Under a lift or a payoff set to music. Set the song with --set audio=SONG --set audio_start=S, where S is where the song is when the slider appears; without it the slider pulses at --set bpm=N."
+  },
+  {
+    "id": "px-lyrics",
+    "kind": "caption",
+    "name": "Pixel karaoke box",
+    "template": "pixel_lyrics",
+    "params": {
+      "lines": [
+        [
+          10.0,
+          "lights down, bar loaded"
+        ],
+        [
+          11.6,
+          "one more rep, one more"
+        ],
+        [
+          13.2,
+          "nobody sees the early hours"
+        ],
+        [
+          14.8,
+          "but the plates remember"
+        ]
+      ],
+      "start": 10.0,
+      "duration": 6.0
+    },
+    "beats": [
+      "lift",
+      "emotion",
+      "vibe"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The song's line in a pixel text box with a bobbing note, letters lighting up as they're sung like an old game's karaoke. Any palette. Give the song's words: --set lrc=song.lrc (from a lyrics site, or a draft from `stylebrain lyrics-lrc SONG`) and --set start=S, the song time at the clip's first frame. The demo lines are placeholders."
+  },
+  {
+    "id": "px-follow-tag",
+    "kind": "graphic",
+    "name": "Pixel name plate that follows him",
+    "template": "follow_label",
+    "params": {
+      "text": "MICHAEL",
+      "sub": "LV 516",
+      "style": "pixel",
+      "accent": "#f8c838",
+      "duration": 4.0
+    },
+    "beats": [
+      "hook",
+      "setup"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "A pixel name plate on a dotted line pinned above his head, like the name over a character walking around the map. Introduce him or whoever he's training with. Made for his clip: `stylebrain follow-label CLIP --text ... --out label.mov` reads his body (MediaPipe, local) and renders the label on his path; `--path-out p.json` keeps the path for --set path=p.json. The demo path drifts left to right."
+  },
+  {
+    "id": "px-series-day",
+    "kind": "graphic",
+    "name": "Pixel day-counter series header",
+    "template": "series_header",
+    "params": {
+      "day": 53,
+      "text": "DAY {n} OF BENCHING UNTIL 405",
+      "style": "pixel",
+      "accent": "#f8c838",
+      "duration": 3.0
+    },
+    "beats": [
+      "hook",
+      "setup"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "blip",
+        "at": 0.4
+      }
+    ],
+    "style": "pixel",
+    "about": "The day-counter series line in the house text box, the day rolling up from yesterday's. Set --set day=N (the calendar's day count) and --set text=\"day {n} of ... until ...\"; the number rolls up from yesterday's."
   }
 ]

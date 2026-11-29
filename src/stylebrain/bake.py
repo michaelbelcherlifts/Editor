@@ -8,6 +8,12 @@ from pathlib import Path
 from .edl import EditError
 from .media import has_audio, info, run
 
+def _window(start: float, stop: float) -> str:
+    """ffmpeg timeline option: the filter works only from start to stop and passes frames through elsewhere,
+    so an effect on two seconds of a long clip costs two seconds of filtering."""
+    return f":enable='between(t,{start:.3f},{stop:.3f})'"
+
+
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
 
@@ -102,4 +108,348 @@ def shake(src: str, out: str, at: float, duration: float = 0.3, amount: float = 
     if has_audio(src):
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def brightness(src: str, out: str, levels: list, at: float = 0.0, base: float | None = None,
+               strength: float = 0.5) -> str:
+    """Brighten and darken the clip itself along phone brightness levels ([[t, 0-1], ...] counted from `at`
+    in the clip), so the picture follows a `brightness_slider` placed with the same levels. `base` is the
+    level where the picture stays as filmed (default the first level); above it the mid-tones lift (a
+    level of 1 over a base of 0.5 at strength 0.5 is gamma 1.4), below it they sink the same way."""
+    from .music import slider_levels
+
+    pts = slider_levels(1.0, levels) if levels else []
+    if len(pts) < 2 or not 0 < strength <= 1.5:
+        raise EditError("brightness needs two or more levels and a strength above 0 up to 1.5")
+    b0 = pts[0][1] if base is None else float(base)
+    expr = f"{pts[-1][1]}"
+    for (t1, v1), (t2, v2) in reversed(list(zip(pts, pts[1:]))):
+        expr = f"if(lt(t,{at + t2}),{v1}+({v2}-{v1})*(t-{at + t1})/{max(t2 - t1, 1e-3)},{expr})"
+    expr = f"if(lt(t,{at + pts[0][0]}),{pts[0][1]},{expr})"
+    d = f"(({expr})-{b0})"
+    vf = f"eq=eval=frame:gamma='pow(2,{d}*{2 * strength})':brightness='{d}*{0.12 * strength}'"
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def fisheye(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.5,
+            ease: float = 0.15) -> str:
+    """A fisheye bulge on the picture from `start` to `end` seconds (Instagram Edits and CapCut's fisheye):
+    the middle swells toward the lens like a skate or action cam, easing in and out over `ease` seconds.
+    strength 0.1 (a hint) to 1 (a full GoPro bulge); the frame is zoomed so the edges stay filled."""
+    if not 0.05 <= strength <= 1.0 or ease < 0:
+        raise EditError("fisheye strength is 0.05 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("fisheye needs end after start")
+    k = f"min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1))"
+    on = _window(start, stop)
+    vf = (f"format=yuv444p,split[a][b];[b]lenscorrection=k1={-0.45 * strength:.3f}:k2={-0.12 * strength:.3f}{on},"
+          f"scale={int(w * (1 + 0.35 * strength)) // 2 * 2}:{int(h * (1 + 0.35 * strength)) // 2 * 2},crop={w}:{h}[f];"
+          f"[a][f]blend=all_expr='A*(1-{k})+B*{k}'{on},format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def bounce(src: str, out: str, at: float, amount: float = 0.08, duration: float = 0.5) -> str:
+    """The picture punches in on a hit at `at` and springs back with a small bounce (Edits' bounce effect):
+    up to `amount` larger, settling over `duration` seconds. Pair it with a hit or a bass drop."""
+    if not 0.01 <= amount <= 0.3 or duration <= 0:
+        raise EditError("bounce needs an amount 0.01 to 0.3 and a duration above 0")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    u = f"((t-{at})/{duration})"
+    z = f"(1+{amount}*between(t,{at},{at + duration})*exp(-4*{u})*abs(cos(3*PI*{u})))"
+    vf = (f"scale=w='2*trunc({w}*{z}/2)':h='2*trunc({h}*{z}/2)':eval=frame,"
+          f"crop={w}:{h}:'(in_w-{w})/2':'(in_h-{h})/2'")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def blackout(src: str, out: str, at: float, hold: float = 0.4, blinks: int = 2) -> str:
+    """The picture drops to black on a hit (Instagram Edits' blackout): `blinks` quick black flickers from
+    `at`, then black held for the rest of `hold` seconds, then a hard cut back. Put `at` on the beat before
+    the drop, so the picture slams back in on it."""
+    if not 0.05 <= hold <= 3 or not 0 <= blinks <= 4:
+        raise EditError("blackout needs hold 0.05 to 3 seconds and 0 to 4 blinks")
+    i = info(src)
+    if not 0 <= at < i.duration:
+        raise EditError(f"blackout time is inside the clip (0 to {i.duration:.2f} s)")
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    fr = 1 / (i.fps or 30)
+    spans, t = [], at
+    for _ in range(blinks):                       # black for two frames, picture for two
+        spans.append((t, t + 2 * fr))
+        t += 4 * fr
+    spans.append((t, at + max(hold, t - at + 2 * fr)))
+    enable = "+".join(f"between(t,{a:.4f},{b - fr / 2:.4f})" for a, b in spans)
+    vf = (f"[0:v]crop={w}:{h}[v];color=black:s={w}x{h}:r={i.fps or 30}[k];"
+          f"[v][k]overlay=shortest=1:enable='{enable}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-map", "0:a", "-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def ray_frame(frame, amount: float, x: float = 0.5, y: float = 0.15, threshold: float = 0.72,
+              length: float = 0.35, color=(255, 236, 200), samples: int = 36):
+    """Light rays streaming out of the bright parts of one frame (an H x W x 3 uint8 array) away from the
+    light at (x, y), as shares of the frame: the bright areas are smeared outward from the light and
+    screened back over the picture. amount 0 to 1."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    s = max(1, min(w, h) // 270)                    # rays are soft: work at about 270 pixels across
+    small = frame[::s, ::s].astype(np.float32) / 255
+    sh, sw = small.shape[:2]
+    lum = small @ np.array([0.299, 0.587, 0.114], np.float32)
+    bright = np.clip((lum - threshold) / max(1e-3, 1 - threshold), 0, 1)[..., None] * small
+    cy, cx = y * sh, x * sw
+    ys, xs = np.mgrid[0:sh, 0:sw].astype(np.float32)
+    acc = np.zeros_like(small)
+    for k in range(samples):
+        f = 1 - length * k / samples                  # sample toward the light: rays point away from it
+        yi = np.clip((cy + (ys - cy) * f).astype(np.int32), 0, sh - 1)
+        xi = np.clip((cx + (xs - cx) * f).astype(np.int32), 0, sw - 1)
+        acc += bright[yi, xi] * (1 - k / samples)
+    acc = acc / samples * 2.2 * amount
+    tint = np.array(color, np.float32) / 255
+    rays = np.clip(acc.mean(axis=2, keepdims=True) * tint, 0, 1)
+    if s > 1:                                       # back up to full size, smoothly
+        yy = np.minimum((np.arange(h) + 0.5) / s - 0.5, sh - 1).clip(0)
+        xx = np.minimum((np.arange(w) + 0.5) / s - 0.5, sw - 1).clip(0)
+        y0, x0 = yy.astype(int), xx.astype(int)
+        y1, x1 = np.minimum(y0 + 1, sh - 1), np.minimum(x0 + 1, sw - 1)
+        fy, fx = (yy - y0)[:, None, None], (xx - x0)[None, :, None]
+        rays = ((rays[y0][:, x0] * (1 - fx) + rays[y0][:, x1] * fx) * (1 - fy)
+                + (rays[y1][:, x0] * (1 - fx) + rays[y1][:, x1] * fx) * fy)
+    out = 1 - (1 - frame.astype(np.float32) / 255) * (1 - rays)      # screen
+    return (out * 255).astype(np.uint8)
+
+
+def light_rays(src: str, out: str, start: float = 0.0, end: float | None = None, x: float = 0.5, y: float = 0.15,
+               strength: float = 0.7, threshold: float = 0.72, ease: float = 0.3, max_width: int = 1080) -> str:
+    """God rays from a light in the shot (CapCut's light rays): bright parts of the picture stream outward
+    from (x, y) (shares of the frame, such as the gym's ceiling light or a window) from `start` to `end`,
+    easing in and out. For the payoff or a walk-in; one a video."""
+    import subprocess
+
+    import numpy as np
+    if not 0.05 <= strength <= 1 or not 0 <= x <= 1 or not 0 <= y <= 1 or not 0.3 <= threshold < 1:
+        raise EditError("light rays need strength 0.05 to 1, x and y as shares of the frame, threshold 0.3 to 0.99")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("light rays need end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (w * h * 3)
+    pics = np.frombuffer(raw[:n * w * h * 3], np.uint8).reshape(n, h, w, 3)
+    frames = []
+    for k, p in enumerate(pics):
+        t = k / fps
+        a = min(max(0.0, (t - start) / max(ease, 1e-3)), max(0.0, (stop - t) / max(ease, 1e-3)), 1.0)
+        frames.append(ray_frame(p, a * strength, x, y, threshold) if a > 0 else p)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    subprocess.run(cmd + _VIDEO_OUT + [out], input=b"".join(f.tobytes() for f in frames), capture_output=True, check=True)
+    return out
+
+
+def dream(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.6,
+          ease: float = 0.4, warm: float = 0.3) -> str:
+    """The dream look (a soft glow over the whole picture, lifted shadows, a little warmth) from `start` to
+    `end` seconds, easing in and out: a blurred copy screened over the picture. strength 0.1 to 1. For a
+    flashback, a 'when I started' memory or the calm after a PR."""
+    if not 0.1 <= strength <= 1 or not 0 <= warm <= 1 or ease < 0:
+        raise EditError("dream needs strength 0.1 to 1 and warm 0 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("dream needs end after start")
+    k = f"({strength}*min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1)))"
+    sigma = max(8, round(min(w, h) * 0.03))
+    on = _window(start, stop)
+    vf = (f"crop={w}:{h},format=gbrp,split[a][b];[b]gblur=sigma={sigma}{on},"
+          f"colorchannelmixer=rr={1 + 0.08 * warm:.3f}:bb={1 - 0.1 * warm:.3f}{on},eq=brightness=0.06:contrast=0.85{on}[g];"
+          f"[a][g]blend=all_expr='(A*(1-{k})+(255-(255-A)*(255-B)/255)*{k})*(1-0.4*{k})+B*0.4*{k}'{on},format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def muffle(src: str, out: str, start: float = 0.0, end: float | None = None, cutoff: float = 500.0,
+           ring: float = 0.0, ease: float = 0.3, vignette: float = 0.5) -> str:
+    """The "how life sounds after X hits" effect: from `start` to `end` seconds the clip's sound goes muffled
+    (as if through a wall or underwater) and a dark vignette closes in, easing in and out. `cutoff` is the
+    low-pass in Hz (200 to 2000, lower is more muffled); `ring` 0 to 1 adds a quiet high ringing in the ears
+    (after a heavy pull or a loud hit); `vignette` 0 to 1 (0 leaves the picture alone)."""
+    if not 200 <= cutoff <= 2000 or not 0 <= ring <= 1 or not 0 <= vignette <= 1 or ease < 0:
+        raise EditError("muffle needs cutoff 200 to 2000 Hz, ring 0 to 1 and vignette 0 to 1")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("muffle needs end after start")
+    e = max(ease, 1e-3)
+    k = f"min(clip((t-{start})/{e},0,1),clip(({stop}-t)/{e},0,1))"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src]
+    parts = []
+    vmap = "0:v"
+    if vignette > 0:
+        # angle 0 is no vignette; PI/2 is the strongest; saturation drops a little with it
+        parts.append(f"[0:v]vignette=angle='{vignette * 1.2:.3f}*{k}':eval=frame,"
+                     f"eq=saturation='1-{0.35 * vignette:.3f}*{k}':eval=frame[v]")
+        vmap = "[v]"
+    amap = None
+    if has_audio(src):
+        a = (f"[0:a]asplit=2[dry][wet];[dry]volume='1-{k}':eval=frame[d];"
+             f"[wet]lowpass=f={cutoff:.0f},lowpass=f={cutoff:.0f},volume='1.4*{k}':eval=frame[w];")
+        if ring > 0:
+            cmd += ["-f", "lavfi", "-t", f"{i.duration:.3f}", "-i", "sine=frequency=3900:sample_rate=48000"]
+            a += (f"[1:a]volume='{0.06 * ring:.4f}*{k}':eval=frame,aformat=channel_layouts=stereo[r];"
+                  "[d][w][r]amix=inputs=3:normalize=0:duration=first[a]")
+        else:
+            a += "[d][w]amix=inputs=2:normalize=0:duration=first[a]"
+        parts.append(a)
+        amap = "[a]"
+    if parts:
+        cmd += ["-filter_complex", ";".join(parts)]
+    cmd += ["-map", vmap]
+    if amap:
+        cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def horror(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.8,
+           flicker: float = 0.5, ease: float = 0.3) -> str:
+    """The horror-film look on a stretch of a clip, for a joke ("my coach wrote sets of 15"): colour drained
+    to a sick green-grey, crushed contrast, heavy grain, a dark vignette and a light that flickers, easing in
+    and out of the normal picture. strength 0.1 to 1; flicker 0 to 1 (0 is a steady light). Pair it with a
+    horror sting or drone and slow motion. Not a grade: it is a gag, so keep it to the joke."""
+    if not 0.1 <= strength <= 1 or not 0 <= flicker <= 1 or ease < 0:
+        raise EditError("horror needs strength 0.1 to 1 and flicker 0 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("horror needs end after start")
+    e = max(ease, 1e-3)
+    k = f"({strength}*min(clip((T-{start})/{e},0,1),clip(({stop}-T)/{e},0,1)))"
+    # the light dips on an irregular beat: two sines out of step, only their joint peaks drop it
+    dip = f"{0.22 * flicker:.3f}*gt(sin(t*23.0)*sin(t*7.3+1.0),0.55)"
+    on = _window(start, stop)
+    vf = (f"crop={w}:{h},split[a][b];[b]eq=saturation=0.22:contrast=1.35:brightness='-0.05-{dip}':eval=frame{on},"
+          f"colorchannelmixer=rr=0.92:gg=1.04:bb=0.95{on},noise=alls=22:allf=t{on},vignette=angle=PI/3.2{on},format=gbrp[h];"
+          f"[a]format=gbrp[o];[o][h]blend=all_expr='A*(1-{k})+B*{k}'{on},format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def shutter(src: str, out: str, fps: float = 24.0, angle: float = 180.0, smooth: bool = False) -> str:
+    """The cinematic shutter (DM reel #01, bennettlooper: "not 4K60; 1/50 shutter"): phones film at a fast
+    shutter, so motion looks stuttery and sharp. This blends the frames that a 1/(2*fps) shutter (the 180
+    degree rule) would have caught into each output frame and plays it at `fps` (24 or 30), so a swinging
+    bar or a fast turn gets real-looking motion blur. Best from 60 or 120 fps footage; `smooth` first
+    makes in-between frames (slower) so 30 fps footage blurs without ghost copies. angle 45 to 360."""
+    if not 12 <= fps <= 60 or not 45 <= angle <= 360:
+        raise EditError("shutter needs fps 12 to 60 and an angle of 45 to 360 degrees")
+    i = info(src)
+    rate = i.fps * (4 if smooth else 1)
+    if rate < fps:
+        raise EditError(f"the clip is {i.fps:g} fps; the shutter look needs footage at {fps:g} fps or more")
+    n = max(1, round(angle / 360 / fps * rate))
+    chain = ([f"minterpolate=fps={rate:g}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"] if smooth else []) + \
+        ([f"tmix=frames={n}"] if n > 1 else []) + [f"fps={fps:g}"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", ",".join(chain)]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
+                 opacity: float = 0.85, colour: bool = False) -> str:
+    """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
+    across the top and bottom (`band` of the height each), grey and see-through, fading in over `fade`
+    seconds. colour=True gives the payoff panel instead: three stacked colour bands, no fade."""
+    if not 0.1 <= band <= 0.45:
+        raise EditError("band is a share of the height from 0.1 to 0.45")
+    bh = int(round(height * band / 2) * 2)
+    cover = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1"
+    parts = [f"[0:v]{cover},format=yuv420p[c]"]
+    for i in (1, 2):
+        g = f"[{i}:v]{cover},crop={width}:{bh}:0:(ih-{bh})/2"
+        if colour:
+            g += ",format=yuva420p"
+        else:
+            # grey, a touch softer in contrast, never more colour: the look stays calm
+            g += (f",hue=s=0,eq=contrast=0.92,format=yuva420p,colorchannelmixer=aa={opacity:g}"
+                  f",fade=t=in:st=0:d={fade:g}:alpha=1")
+        parts.append(f"{g}[g{i}]")
+    parts.append(f"[c][g1]overlay=0:0:eof_action=pass[t]")
+    parts.append(f"[t][g2]overlay=0:{height - bh}:eof_action=pass,format=yuv420p[v]")
+    return ";".join(parts)
+
+
+def ghost_stack(src: str, out: str, start: float, end: float, others: list[str] | None = None,
+                offset: float = 0.6, band: float = 0.3, fade: float = 0.8, colour: bool = False,
+                width: int = 1080, height: int = 1920) -> str:
+    """The ghost pose stack (ishaanthakurr's physique reel, Nov 2026): the pose plays in colour while
+    grey ghosts of other poses fade in above and below him. `others` are up to two clips for the top and
+    bottom bands (their start is used); without them the same clip is used `offset` seconds ahead and
+    behind, so the ghosts are his own next and last moves. colour=True is the three-up colour panel the
+    reel cuts to after it."""
+    if end <= start:
+        raise EditError("end must be after start")
+    dur = end - start
+    others = list(others or [])
+    if len(others) > 2:
+        raise EditError("give at most two other clips (top and bottom)")
+    srcs = [(src, start)]
+    for i, sign in enumerate((1, -1)):
+        srcs.append((others[i], 0.0) if i < len(others) else (src, max(0.0, start + sign * offset)))
+    cmd = ["ffmpeg", "-v", "error", "-y"]
+    for path, at in srcs:
+        cmd += ["-ss", f"{at:.3f}", "-t", f"{dur:.3f}", "-i", path]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd += ["-filter_complex", stack_filter(width, height, band, fade, colour=colour), "-map", "[v]", "-an",
+            *_VIDEO_OUT, out]
+    run(cmd)
     return out

@@ -221,3 +221,40 @@ def test_cli_summon_several_characters(tmp_path, monkeypatch, capsys):
     printed = capsys.readouterr().out
     assert (tmp_path / "set" / "photo-a.jpg").exists() and (tmp_path / "set" / "overview.jpg").exists()
     assert "Personal posts only" in printed
+
+
+def test_partner_stands_on_his_floor_line():
+    """Michael: 'not standing on the ground, just kind of floating'. A partner's feet are on his floor."""
+    mask = np.zeros((640, 360), np.float32)
+    mask[200:600, 60:121] = 1
+    _, p = sm.plan(mask, [wide()], (360, 640), mode="beside", height=0.9, partner=True, feet=(592.0, True))
+    assert p.ground >= 598                       # his soles, not the ankle landmarks
+    assert p.base >= 590
+
+
+def test_partner_in_a_close_shot_is_cut_by_the_frame_not_floating():
+    mask = np.zeros((640, 360), np.float32)
+    mask[100:640, 60:141] = 1
+    _, p = sm.plan(mask, [wide(120, 30)], (360, 640), mode="beside", height=0.9, partner=True, feet=(820.0, False))
+    assert p.base >= 638                         # its feet are below the picture, like his
+
+
+def test_widen_room_carries_the_wall_on_the_plain_side():
+    """A tight frame gets more of its own room beside him; the side with a sign is left alone."""
+    rgb = np.full((200, 160, 3), 60, np.uint8)
+    rgb[:, ::6] = 90                                  # a striped wall
+    rgb[20:40, 120:158] = 255                         # a sign at the right, with horizontal strokes
+    rgb[30:34, 120:158] = 0
+    mask = np.zeros((200, 160), np.float32)
+    mask[30:200, 50:110] = 1
+    wide, wmask, side = sm.widen_room(rgb, mask, 80)
+    assert side == "left"
+    assert wide.shape == (200, 240, 3) and wmask.shape == (200, 240)
+    assert wmask[:, :80].max() == 0 and (wmask[:, 80:] == mask).all()
+    assert (wide[:, 80:] == rgb).all()                # the photo itself is untouched
+    assert wide[:, :80].max() < 255                   # no copy of the sign
+
+
+def test_jpeg_keeps_full_colour_resolution():
+    params = sm.jpeg_params()
+    assert params[:2] == [cv2.IMWRITE_JPEG_QUALITY, 95]

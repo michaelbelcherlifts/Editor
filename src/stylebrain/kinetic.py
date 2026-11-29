@@ -17,6 +17,8 @@
   in quotes as it is said.
 - tally: a running total that climbs as amounts are added (calories, protein, plates, dollars),
   with a "+650 BREAKFAST" pop on each add and an optional goal bar ("2,450 / 6,000 KCAL").
+- countdown: a "ranking X (wait for #1)" countdown: the board of slots #1 to #N fills from the
+  bottom rank up, a big "#4" pops with each pick, and #1 stays "???" until its reveal.
 
 All draw on a transparent page and are stepped by the renderer. Counting numbers
 use `window.seek`, so they land on exact values on every frame.
@@ -620,3 +622,66 @@ def tally(adds: list, label: str = "CALORIES", unit: str = "", goal: float | Non
     body = f"<div class='t'><div class='lb'>{escape(label.upper())}</div><div><span class='n' id='n'>0</span>{of}</div>{bar}{pops}</div>"
     end = rows[-1]["at"] + max(count, 1.1) + 0.6
     return _page(body, css, width, height, js), float(duration if duration is not None else end)
+
+
+def countdown(picks: list, title: str = "", tease: str = "WAIT FOR #1", duration: float | None = None,
+              y: float = 0.10, size: int = 60, colour: str = "#ffd400", hold: float = 1.4,
+              width: int = 1080, height: int = 1920):
+    """A ranking countdown ("Ranking every Army test event, wait for #1"). picks: [{at, label, note?}]
+    in the order he reveals them, last rank first: with five picks the first is #5 and the last #1.
+    Each pick fills its slot on the board under the title on the word, with a big rank number and its
+    note popping for `hold` seconds (cut short when the next pick comes); #1 shows "???" and the tease until its reveal. Sits at the top."""
+    if not picks:
+        raise EditError('countdown needs picks such as [{"at": 0.5, "label": "Sprint drag carry"}]')
+    if len(picks) > 10:
+        raise EditError("countdown takes at most 10 picks")
+    rows, last = [], -1.0
+    for p in picks:
+        if not isinstance(p, dict) or "at" not in p or not str(p.get("label", "")).strip():
+            raise EditError("each countdown pick needs at and label")
+        at = float(p["at"])
+        if at < 0 or at <= last:
+            raise EditError("countdown picks need rising times from zero")
+        last = at
+        rows.append({"at": at, "label": str(p["label"]).strip(), "note": str(p.get("note", "")).strip()})
+    n = len(rows)
+    for i, r in enumerate(rows):
+        r["rank"] = n - i
+    top = min(y, CAPTION_BAND[0] - 0.08 - n * 0.032)
+    slots = "".join(
+        f"<div class='s'><span class='k'>#{r['rank']}</span>"
+        f"<span class='q' style='animation:out .2s linear {r['at']:.3f}s forwards'>???</span>"
+        f"<span class='v' style='animation:in .35s ease-out {r['at']:.3f}s forwards'>{escape(r['label'].upper())}</span></div>"
+        for r in sorted(rows, key=lambda r: r["rank"]))
+    for r, nxt in zip(rows, rows[1:] + [None]):
+        r["hold"] = hold if nxt is None else max(0.3, min(hold, nxt["at"] - r["at"]))
+    pops = "".join(
+        f"<div class='p' style='animation:pop {r['hold']:.2f}s ease-out {r['at']:.3f}s forwards'>"
+        f"<div class='big'>#{r['rank']}</div>{('<div class=nt>' + escape(r['note'].upper()) + '</div>') if r['note'] else ''}</div>"
+        for r in rows)
+    one = rows[-1]["at"]
+    teaser = (f"<div class='tz' style='animation:out .2s linear {one:.3f}s forwards'>{escape(tease.upper())}</div>"
+              if tease.strip() else "")
+    head = f"<div class='h'>{escape(title.upper())}</div>" if title.strip() else ""
+    css = (f".b{{position:absolute;left:7%;right:7%;top:{top * 100:.1f}%;font-family:{HEAVY};color:#fff;"
+           "text-shadow:0 5px 16px rgba(0,0,0,.6)}"
+           f".h{{font-size:{int(size * 0.8)}px;font-weight:900;text-align:center;line-height:1.05;margin-bottom:14px;"
+           f"-webkit-text-stroke:{max(2, size // 24)}px #000;paint-order:stroke fill}}"
+           f".s{{position:relative;display:flex;align-items:center;gap:18px;font-size:{size}px;font-weight:900;"
+           "line-height:1.25;padding:2px 14px;background:rgba(0,0,0,.42);border-radius:10px;margin:6px 0}"
+           f".k{{color:{colour};min-width:2.1em;font-variant-numeric:tabular-nums}}"
+           ".q{opacity:.55}.v{position:absolute;left:calc(14px + 2.1em + 18px);right:14px;opacity:0;white-space:nowrap;"
+           "overflow:hidden;text-overflow:ellipsis}"
+           f".tz{{text-align:center;margin-top:10px;font-size:{int(size * 0.62)}px;font-weight:900;color:{colour};"
+           "letter-spacing:.08em;animation-iteration-count:1}"
+           ".p{position:absolute;left:0;right:0;top:100%;margin-top:18px;text-align:center;opacity:0}"
+           f".big{{font-size:{size * 3}px;font-weight:900;line-height:1;color:{colour};"
+           f"-webkit-text-stroke:{max(4, size // 10)}px #000;paint-order:stroke fill}}"
+           f".nt{{font-size:{int(size * 0.7)}px;font-weight:900;-webkit-text-stroke:{max(2, size // 24)}px #000;paint-order:stroke fill}}"
+           "@keyframes in{0%{opacity:0;transform:translateX(-24px)}100%{opacity:1;transform:none}}"
+           "@keyframes out{to{opacity:0}}"
+           "@keyframes pop{0%{opacity:0;transform:scale(1.6)}14%{opacity:1;transform:scale(1)}"
+           "80%{opacity:1}100%{opacity:0}}")
+    body = f"<div class='b'>{head}{slots}{teaser}{pops}</div>"
+    end = one + hold + 0.8
+    return _page(body, css, width, height), float(duration if duration is not None else end)

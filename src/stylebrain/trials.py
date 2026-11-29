@@ -407,7 +407,7 @@ def first_frames(files: list[Path], labels: list[str], out: Path) -> Path:
     for n, lab in enumerate(labels):
         text = lab.replace("\\", "").replace(":", r"\:").replace("'", "")
         chains.append(f"[{n}:v]scale=270:480:force_original_aspect_ratio=decrease,pad=270:480:(ow-iw)/2:(oh-ih)/2,"
-                      f"drawtext=fontfile='{font.as_posix()}':text='{text}':x=8:y=h-30:fontsize=18:"
+                      f"drawtext=fontfile='{font.as_posix().replace(':', chr(92) + ':')}':text='{text}':x=8:y=h-30:fontsize=18:"
                       f"fontcolor=white:box=1:boxcolor=black@0.7:boxborderw=5[f{n}]")
     stack = "".join(f"[f{n}]" for n in range(len(files)))
     graph = ";".join(chains) + (f";{stack}hstack=inputs={len(files)}[o]" if len(files) > 1 else f";[f0]null[o]")

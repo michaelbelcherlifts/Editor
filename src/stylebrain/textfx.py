@@ -27,11 +27,47 @@ FAMILIES = {
     "condensed": ("'Anton','Bebas Neue',Impact,sans-serif", 400, "anton"),
     "tall": ("'Bebas Neue','Anton',Impact,sans-serif", 400, "bebas"),
     "clean": ("'Inter',Arial,sans-serif", 800, "inter"),
-    "mono": ("'JetBrains Mono','Courier New',monospace", 800, None),
+    "mono": ("'Space Mono','JetBrains Mono','Courier New',monospace", 700, "spacemono"),
     "pixel": ("'Pixelify Sans','Press Start 2P',monospace", 700, "pixel"),
     "press": ("'Press Start 2P','Pixelify Sans',monospace", 400, "pressstart"),
-    "serif": ("Georgia,'Times New Roman',serif", 700, None),
+    "serif": ("'DM Serif Display',Georgia,'Times New Roman',serif", 400, "dmserif"),
+    "hand": ("'Caveat','Kalam',cursive", 700, "caveat"),
+    "marker": ("'Kalam','Caveat',cursive", 700, "kalam"),
+    "black": ("'Archivo Black','Montserrat',Arial,sans-serif", 400, "archivo"),
+    "narrow": ("'Barlow Condensed','Oswald',sans-serif", 800, "barlow"),
+    "oswald": ("'Oswald','Anton',sans-serif", 700, "oswald"),
+    "round": ("'Poppins','Inter',Arial,sans-serif", 600, "poppins"),
+    # round 65, the cinematic fonts reel (DM #12): Times-like, Sharpe-like, Vintage King-like, Brush Script-like
+    "classic": ("'Instrument Serif','Times New Roman',Georgia,serif", 400, "instrument"),
+    "classicitalic": ("'Instrument Serif Italic','Instrument Serif',Georgia,serif", 400, "instrumentitalic"),
+    "didone": ("'Playfair Display Black','DM Serif Display',Georgia,serif", 900, "playfair"),
+    "retro": ("'Shrikhand','Archivo Black',serif", 400, "shrikhand"),
+    "script": ("'Great Vibes','Caveat',cursive", 400, "greatvibes"),
 }
+
+MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
+READ_CPS = 17        # characters a second a viewer reads (Netflix adult subtitles); longer text holds longer
+
+
+def read_hold(text: str) -> float:
+    """How long `text` must sit whole and still to be read once: 5/6 s, or longer at 17 characters a second.
+
+    Measured in round 20 (docs/techniques/text-hold.md): statement text on reference Shorts holds 1.3 to 5.4 s
+    whole, longer for longer lines; only word-by-word speech captions change faster.
+    """
+    return max(MIN_STABLE, len(" ".join(text.split())) / READ_CPS)
+
+
+def assembled_at(text: str, entry: str = "pop", at: float = 0.1, stagger: float | None = None) -> float:
+    """When the last letter, word or line of `text` has finished its entrance (seconds)."""
+    unit, _, length, _ = ENTRIES[entry]
+    step = stagger if stagger is not None else {"letter": 0.035, "word": 0.09, "line": 0.0}[unit]
+    if entry == "typewriter" and stagger is None:
+        step = 0.05
+    words = text.split()
+    n = sum(len(w) + 1 for w in words) if unit == "letter" else len(words)
+    return at + n * step + length + (0.35 if entry == "decode" else 0)
+
 
 # Entry animations. Each: (unit: "letter" | "word" | "line", keyframes body, length s, easing)
 ENTRIES = {
@@ -74,6 +110,13 @@ ENTRIES = {
     "step_grow": ("letter", "0%{opacity:0}1%{opacity:1;transform:scale(0)}to{opacity:1;transform:none}", .12, "steps(3)"),
     "blink_in": ("line", "0%{opacity:0}20%{opacity:1}40%{opacity:0}60%{opacity:1}80%{opacity:0}to{opacity:1}", .4, "steps(1)"),
     "dither_in": ("line", "from{opacity:0}to{opacity:1}", .3, "steps(4)"),
+    # Ali Abdaal's paper scraps and spinning letters
+    "tear_in": ("line", "from{opacity:0;transform:scale(1.3) rotate(-10deg)}55%{opacity:1;transform:scale(.97) rotate(-1deg)}"
+                "to{opacity:1;transform:rotate(-2deg)}", .3, "cubic-bezier(.2,.9,.3,1)"),
+    "spin_letters": ("letter", "from{opacity:0;transform:rotate(-240deg) scale(.1)}to{opacity:1;transform:none}", .35,
+                     "cubic-bezier(.2,1.1,.4,1)"),
+    "flip_letters": ("letter", "from{opacity:0;transform:perspective(400px) rotateY(-100deg)}to{opacity:1;transform:none}", .35,
+                     "cubic-bezier(.2,.9,.3,1)"),
 }
 EXITS = {
     "none": None,
@@ -87,8 +130,18 @@ EXITS = {
     "step_out": "from{animation-timing-function:steps(3)}to{opacity:1;transform:scale(0)}",
     "blink_out": "from{animation-timing-function:steps(1)}20%{opacity:0;animation-timing-function:steps(1)}40%{opacity:1;animation-timing-function:steps(1)}60%{opacity:0;animation-timing-function:steps(1)}80%{opacity:1;animation-timing-function:steps(1)}to{opacity:0}",
     "step_slide_out": "from{animation-timing-function:steps(6)}to{transform:translateX(120%)}",
+    "tear_out": "30%{transform:rotate(-5deg)}to{opacity:0;transform:translate(.4em,1em) rotate(14deg)}",
     "glitch_out": "20%{transform:translateX(8px);text-shadow:6px 0 #ff2a6d,-6px 0 #05d9e8}60%{clip-path:inset(40% 0 30% 0)}to{opacity:0}",
 }
+def _torn(n: int = 26, depth: float = 9.0, seed: int = 5) -> str:
+    """A clip-path polygon with ragged top and bottom edges, like a strip torn from a page."""
+    import random
+    r = random.Random(seed)
+    top = [f"{100 * i / n:.1f}% {r.uniform(0, depth):.1f}%" for i in range(n + 1)]
+    bot = [f"{100 * i / n:.1f}% {100 - r.uniform(0, depth):.1f}%" for i in range(n, -1, -1)]
+    return "polygon(" + ",".join(top + bot) + ")"
+
+
 LOOKS = {
     "shadow": "text-shadow:0 6px 24px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.4)",
     "outline": "-webkit-text-stroke:var(--sw) #000;paint-order:stroke fill;text-shadow:0 6px 16px rgba(0,0,0,.45)",
@@ -100,6 +153,8 @@ LOOKS = {
     "gradient": "background:linear-gradient(180deg,#fff 20%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))",
     "plain": "",
     "pixel": "text-shadow:calc(var(--sw)*.6) calc(var(--sw)*.6) 0 #000,calc(var(--sw)*.6) 0 0 #000,0 calc(var(--sw)*.6) 0 #000",
+    "paper": ("background:linear-gradient(176deg,#f7f3ea,#ebe4d3);padding:.28em .55em .34em;"
+              f"clip-path:{_torn()}"),
     "pixelbox": "background:#f8f8f8;color:#404048!important;padding:.25em .5em .3em;border:calc(var(--sw)*.5) solid #f8b070;"
                 "box-shadow:0 0 0 calc(var(--sw)*.5) #d84838,0 calc(var(--sw)*.9) 0 calc(var(--sw)*.5) rgba(0,0,0,.3);"
                 "text-shadow:calc(var(--sw)*.35) calc(var(--sw)*.35) 0 #d0d0c8;box-decoration-break:clone;-webkit-box-decoration-break:clone",
@@ -125,27 +180,37 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
             at: float = 0.1, stagger: float | None = None, size: int = 110, family: str = "heavy",
             color: str = "#ffffff", accent: str = "#ffe14a", accent_words: list[str] | None = None,
             box: str = "rgba(0,0,0,.82)", uppercase: bool = True, x: float = 0.5, y: float = 0.5,
-            tilt: float = 0.0, align: str = "center", width: int = 1920, height: int = 1080):
+            tilt: float = 0.0, align: str = "center", width: int = 1920, height: int = 1080,
+            accent_style: str = "color"):
     """Any short text with a named entry, exit and look: the arsenal's text building block.
+
+    accent_style: how accent_words stand out: "color" (the accent colour), "italic" (same colour, set
+    in italic: the serif-with-italic mix of cinematic teaching reels, e.g. "Why your Claude edits *feel AI*"),
+    or "both".
 
     entry: pop, slam, snap, fade, rise, drop, slide_left, slide_right, mask_rise, blur_in,
     zoom_through, shrink_in, stamp, flip, spin, bounce, letters, wave, typewriter, decode,
     wipe, split, glitch, flicker, shake, marker, underline, outline_fill; stepped for the house look:
-    step_pop, step_drop, step_slide, step_grow, blink_in, dither_in.
-    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out, and
+    step_pop, step_drop, step_slide, step_grow, blink_in, dither_in; Abdaal's tear_in (a paper scrap slapped
+    down), spin_letters, flip_letters.
+    exit: none, fade, pop_out, drop_out, rise_out, blur_out, wipe_out, zoom_out, glitch_out, tear_out, and
     stepped step_out, blink_out, step_slide_out.
     look: shadow, outline, native, box, pill, neon, 3d, gradient, plain, pixel (hard stepped shadow),
-    pixelbox (the RPG text box).
+    pixelbox (the RPG text box), paper (a torn paper scrap, dark ink).
     x, y: the centre of the text (frame fractions); with align left or right, x is that edge.
     family: heavy, condensed, tall, clean, mono, serif, pixel, press (the type family; `font` still overrides).
     """
     if not text.strip():
         raise EditError("text_fx needs text")
+    if accent_style not in ("color", "italic", "both"):
+        raise EditError("accent_style is color, italic or both")
     for what, value, known in (("entry", entry, ENTRIES), ("exit", exit, EXITS), ("look", look, LOOKS)):
         if value not in known:
             raise EditError(f"{what} {value!r} is not known; there are: {', '.join(known)}")
     if look == "pixelbox" and color.lower() in ("#fff", "#ffffff"):
         color = "#404048"   # the RPG box is light: dark text, as in the games
+    if look == "paper" and color.lower() in ("#fff", "#ffffff"):
+        color = "#18181b"   # ink on paper
     unit, frames, length, ease = ENTRIES[entry]
     fam, weight, embed = _family(family)
     hot = {_key(w) for w in (accent_words or [])}
@@ -155,7 +220,10 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     words = (text.upper() if uppercase else text).split()
     parts, i = [], 0
     for wi, w in enumerate(words):
-        colour = accent if _key(text.split()[wi]) in hot else color
+        is_hot = _key(text.split()[wi]) in hot
+        colour = accent if is_hot and accent_style != "italic" else color
+        if is_hot and accent_style != "color":
+            colour += ";font-style:italic;font-weight:400"
         if unit == "letter":
             letters = []
             for ch in w:
@@ -178,8 +246,11 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     if entry == "decode":
         last_in += 0.35
     out_len = 0.3
-    out_at = max(duration - out_len, last_in)
-    duration = max(duration, last_in + (out_len if exit != "none" else 0.05))
+    # The text must sit still and whole long enough to be read once (docs/techniques/text-animation.md):
+    # never less than Netflix's shortest subtitle event, 5/6 s, after the last unit lands, and longer for
+    # long text at 17 characters a second (read_hold).
+    out_at = max(duration - out_len, last_in + (read_hold(text) if exit != "none" else 0))
+    duration = max(duration, out_at + out_len if exit != "none" else last_in + 0.05)
     line_anim = f"animation:in {length:.3f}s {ease} {at:.3f}s both" if unit == "line" else ""
     exit_anim = (f"animation:out {out_len}s ease-in {out_at:.3f}s forwards" if EXITS[exit] else "")
     unit_css = (f".u{{display:inline-block;opacity:0;animation:in {length:.3f}s {ease} both}}"
@@ -215,6 +286,8 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
            ".w{display:inline-block;white-space:nowrap}.m{overflow:hidden;vertical-align:bottom;padding:0 .02em}"
            f"{unit_css}@keyframes in{{{frames}}}"
            + (f"@keyframes out{{{EXITS[exit]}}}" if EXITS[exit] else "") + extra)
+    if look == "paper":   # one scrap of paper around the whole text, so the torn edge stays whole
+        css += ".t{display:inline-block;line-height:1.2}"
     if look in ("box", "pill", "pixelbox"):
         # A line entrance moves the whole line, which needs an inline block; word and letter
         # entrances keep the box flowing line by line.

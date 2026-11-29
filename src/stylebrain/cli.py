@@ -349,6 +349,15 @@ def cmd_arsenal_tint(args) -> None:
     print(f"accent {arsenal.pick_accent(colours)}\nstylebrain effect-place {args.name} --at T {flags}")
 
 
+def cmd_fonts(args) -> None:
+    from .pagekit import font_sheet_page, fonts_text
+    print(fonts_text())
+    if args.sheet:
+        from .render import render_still
+        page, h = font_sheet_page(args.text)
+        print(f"wrote {render_still(page, args.sheet, 1080, h)}")
+
+
 def cmd_arsenal_looks(args) -> None:
     from . import arsenal
     print(arsenal.looks_text())
@@ -364,6 +373,28 @@ def cmd_effect_render(args) -> None:
     from .effects import render_effect
     r = render_effect(args.name, _values(args.set), args.out, args.fps, *_anim_size(args))
     print(f"rendered {r.path}: {r.frames} frames at {r.fps:g} fps")
+
+
+def cmd_ps2_story(args) -> None:
+    from . import ps2
+    scene = ps2.load_scene(args.scene)
+    out = ps2.render_story(scene, args.out, args.fps)
+    print(f"rendered {out}: {float(scene['duration']):.1f}s, 1080x1920, PS2 cutscene look with its sound bed")
+
+
+def cmd_ps2_voices(args) -> None:
+    from . import ps2
+    scene = ps2.speak_lines(ps2.load_scene(args.scene), args.out)
+    path = Path(args.out) / (Path(args.scene).stem + ".voiced.json")
+    path.write_text(json.dumps(scene, indent=1))
+    print(f"{len(scene['voice_files'])} lines spoken; render {path} with ps2-story")
+
+
+def cmd_ps2_stills(args) -> None:
+    from . import ps2
+    scene = ps2.load_scene(args.scene)
+    for path in ps2.stills(scene, [float(x) for x in args.at.split(",")], args.out):
+        print(path)
 
 
 def cmd_effect_place(args) -> None:
@@ -848,6 +879,73 @@ def cmd_shake(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a thud on the same frame)")
 
 
+def cmd_brightness(args) -> None:
+    from .bake import brightness
+    levels = json.loads(args.levels)
+    out = brightness(args.clip, args.out, levels, _secs(args.at), args.base, args.strength)
+    print(f"wrote {out}; put it in with `broll` or `replace`, and place `brightness_slider` with the same "
+          f"--set levels at the same moment so the slider and the picture move together")
+
+
+def cmd_fisheye(args) -> None:
+    from .bake import fisheye
+    out = fisheye(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_blackout(args) -> None:
+    from .bake import blackout
+    out = blackout(args.clip, args.out, _secs(args.at), args.hold, args.blinks)
+    print(f"wrote {out}; put it in with `broll` or `replace` (put a hit or the drop where the picture comes back)")
+
+
+def cmd_light_rays(args) -> None:
+    from .bake import light_rays
+    out = light_rays(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.x, args.y,
+                     args.strength, args.threshold)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_dream(args) -> None:
+    from .bake import dream
+    out = dream(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength,
+                warm=args.warm)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_muffle(args) -> None:
+    from .bake import muffle
+    out = muffle(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.cutoff,
+                 args.ring, vignette=args.vignette)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_horror(args) -> None:
+    from .bake import horror
+    out = horror(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength,
+                 args.flicker)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a horror sting)")
+
+
+def cmd_shutter(args) -> None:
+    from .bake import shutter
+    out = shutter(args.clip, args.out, args.fps, args.angle, args.smooth)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_ghost_stack(args) -> None:
+    from .bake import ghost_stack
+    out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
+                      band=args.band, fade=args.fade, colour=args.colour)
+    print(f"wrote {out}; put it in with `broll` or `replace` (a riser under the fade-in, a hit on the cut out)")
+
+
+def cmd_bounce(args) -> None:
+    from .bake import bounce
+    out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a hit on the same frame)")
+
+
 def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
@@ -856,6 +954,27 @@ def cmd_transition(args) -> None:
                                    direction=-1 if args.left else 1)
     _save(store, edit, new, f"{args.kind} transition at {format_time(at, edit.fps)}")
     print("\n".join(lines))
+
+
+def cmd_mask_glitch(args) -> None:
+    from . import maskglitch
+    store = _store(args); edit = store.load()
+    at = parse_time(args.at, edit.fps)
+    new, lines = maskglitch.apply(edit, at, store.dir / "transitions", frames=args.frames, mask=args.mask,
+                                  method=args.method)
+    _save(store, edit, new, f"mask glitch at {format_time(at, edit.fps)}")
+    print("\n".join(lines))
+
+
+def cmd_cover_find(args) -> None:
+    from . import transitions
+    runs = transitions.cover_points(args.clip, threshold=args.threshold)
+    if not runs:
+        print("no blackout moment in this clip (nothing goes nearly black for two frames or more)")
+        return
+    for a, b in runs:
+        print(f"  {a:6.2f}s to {b:6.2f}s  dark for {b - a:.2f}s: cut at {(a + b) / 2:.2f}s")
+    print("A blackout cut: end the outgoing piece and start the next one on these dark frames (hand over the lens).")
 
 
 def cmd_wide_clip(args) -> None:
@@ -868,7 +987,7 @@ def cmd_wide_clip(args) -> None:
 
 def cmd_behind(args) -> None:
     from . import people
-    out = people.behind(args.base, args.text, args.out, fps=args.fps)
+    out = people.behind(args.base, args.text, args.out, fps=args.fps, hollow=args.hollow)
     print(f"wrote {out}: the text layer sits behind the person. Lay it over the main track with `broll`.")
 
 
@@ -895,14 +1014,16 @@ def cmd_summon_pick(args) -> None:
 
 def cmd_summon_pose(args) -> None:
     from . import summon
-    pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose,
+    pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
-                                     camera=args.camera, mask_path=args.mask)
+                                     camera=args.camera, mask_path=args.mask,
+                                     room=None if args.room == "none" else args.room if args.room == "auto"
+                                     else float(args.room))
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
     for r in rs:
         print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
               f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
-              f"{r['look'] or 'no'} look.")
+              f"{r['look'] or 'no'} look." + (f" {r['room']}." if r.get("room") else ""))
     if len(rs) > 1:
         from .social import contact
         print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
@@ -968,6 +1089,16 @@ def cmd_react(args) -> None:
                             sound=args.sound, fps=args.fps)
     print(f"wrote {out}: the clip full frame with your face-cam {args.corner}, {args.sound} sound. "
           f"Add it with `add-source {out}` or lay it over the main track with `broll`.")
+
+
+def cmd_split(args) -> None:
+    from . import people
+    out = people.split_clip(args.a, args.b, args.out, layout=args.layout, gap=args.gap, colour=args.colour,
+                            a_start=args.a_start, b_start=args.b_start, duration=args.duration, sound=args.sound,
+                            fps=args.fps, a_x=args.a_x, b_x=args.b_x)
+    where = "top and bottom" if args.layout == "stack" else "side by side"
+    print(f"wrote {out}: both clips {where}, {args.sound} sound. "
+          f"Add it with `add-source {out}`; labels go on with a text template.")
 
 
 def cmd_speech_only(args) -> None:
@@ -1129,6 +1260,34 @@ def cmd_signature_use(args) -> None:
         print(f"  {a.line()}")
     if not args.no_finish:
         print(f"  finish (halation, relight, grain) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
+
+
+def cmd_lyrics_lrc(args) -> None:
+    from .lyrics import lrc_from_words
+    from .transcribe import transcribe
+    _, words = transcribe(args.song, None, args.engine, args.model)
+    text = lrc_from_words(words, args.gap, args.max_words)
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(f"wrote {args.out}: {text.count(chr(10))} lines from {len(words)} words. Singing transcribes worse than "
+          "talking: check it by ear and fix the words before using it (times are where each line starts in the song).")
+
+
+def cmd_follow_label(args) -> None:
+    from . import bodypose
+    from .follow import anchor_path, follow_label
+    from .render import render_html
+    track = bodypose.load(args.clip)
+    path = anchor_path(track, args.point, args.smooth, _secs(args.start) if args.start else 0.0,
+                       _secs(args.end) if args.end else None)
+    if args.path_out:
+        Path(args.path_out).write_text(json.dumps(path))
+    duration = path[-1][0] + 0.05
+    w, h = (track.width, track.height) if track.width and track.height else (1080, 1920)
+    html, dur = follow_label(path, args.text, args.sub, args.style, args.accent, family=args.font, size=args.size,
+                             lift=args.lift, duration=duration, width=w, height=h)
+    render_html(html, args.out, dur, width=w, height=h)
+    print(f"wrote {args.out} ({dur:.1f} s, {w}x{h}): '{args.text}' follows his {args.point} ({track.found():.0%} of frames "
+          f"found him). Lay it over the clip from the same start; it holds where he was last seen when he leaves the frame.")
 
 
 def cmd_transcribe(args) -> None:
@@ -1420,6 +1579,11 @@ def cmd_hooks(args) -> None:
     print(f"layers: {lay['layers']} of {len(story.HOOK_LAYERS)} (" + (", ".join(lay["have"]) or "none") + ")")
     for a in lay["add"]:
         print(f"  could add {a}")
+    tq = story.three_questions(args.spoken)
+    print(f"three questions (its.normss): {tq['count']} of 3 answered ("
+          + (", ".join(story.THREE_QUESTIONS[k][0] for k, ok in tq["answered"].items() if ok) or "none") + ")")
+    for a in tq["add"]:
+        print(f"  answer {a}")
     problems = story.check_hook_option(args.spoken, args.text or "")
     print("hook ok" if not problems else "\n".join(f"  {p}" for p in problems))
 
@@ -2259,7 +2423,12 @@ def cmd_clip_cut(args) -> None:
         if j.get("skip") or j.get("drop"):
             print(f"skipping {c.id}: {j.get('skip') or j.get('drop')}")
         else:
-            print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
+            beats = j.get("spans")
+            if beats:
+                played = sum(float(b) - float(a) for a, b in beats)
+                print(f"cutting {c.id} (about {played:.0f}s from {len(beats)} beats)...", flush=True)
+            else:
+                print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
         try:
             made.append(ac.make(c, source, words, out, judgements.get(c.id), w, h, render=not args.no_render,
                                 captions=not args.no_captions, reframe=not args.no_reframe,
@@ -2280,8 +2449,34 @@ def cmd_clip_cut(args) -> None:
         tag = f"  ({m.skipped})" if m.skipped else ""
         print(f"  #{n} {m.candidate.id}  {m.total}/100  {m.seconds:.0f}s  {m.score['verdict']}{tag}")
         print(f"      fix: {ac.fix_for(m)}")
+        for note in ac.headline_notes(m.judge["hook_text"]) if m.judge.get("hook_text") else []:
+            print(f"      headline: {note}")
         for line in m.cuts:
             print(f"      cut: {line}")
+
+
+def cmd_clip_compile(args) -> None:
+    from . import autoclip as ac
+    out = Path(args.dir)
+    data, _ = ac.load_candidates(out)
+    review = out / "review.json"
+    judge_path = out / "judgements.json"
+    judgements = json.loads(judge_path.read_text()) if judge_path.exists() else {}
+    if args.ids:
+        picks = [x.strip() for x in args.ids.split(",") if x.strip()]
+    else:
+        if not review.exists():
+            raise EditError(f"no review.json in {out}: run clip-cut first, or name the clips with --ids")
+        ranked = [r for r in json.loads(review.read_text()) if r.get("score") and not r.get("skipped")]
+        picks = [r["id"] for r in ranked[:args.top]]
+    words = tr.drop_phantom_speech(tr.load_words(data["transcript"]))
+    w, h = _wh(args.size)
+    target, log = ac.compile_ranked(out, picks, args.title, words, judgements, w, h,
+                                    render=not args.no_render, captions=not args.no_captions)
+    print(f"ranked compilation, counting down to #1 ({', '.join(picks)} best first):")
+    for line in log:
+        print(f"  {line}")
+    print(f"{'rendered' if not args.no_render else 'planned'}: {target}  (nothing has been posted)")
 
 
 def cmd_format(args) -> None:
@@ -2499,6 +2694,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--template", required=True), A("--params", help="JSON object, or @file.json"),
         A("--about"), A("--reference", help="where the effect was copied from"))
     add("effect-list", cmd_effect_list, "list saved effects")
+    add("ps2-story", cmd_ps2_story, "render a true story as a PS2-style low-poly cutscene (scene JSON in library/ps2/)",
+        A("scene"), A("--out", required=True), A("--fps", type=float, default=30.0))
+    add("ps2-voices", cmd_ps2_voices, "speak a PS2 story's lines (Kokoro stock voices, Chatterbox clone of his voice)",
+        A("scene"), A("--out", required=True))
+    add("ps2-stills", cmd_ps2_stills, "PNG frames of a PS2 story scene at given times, to check shots",
+        A("scene"), A("--at", required=True, help="comma-separated seconds"), A("--out", default="ps2-stills"))
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
     add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
@@ -2520,6 +2721,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--style", default="any", help="any (default: options alternate between looks), pixel or general"),
         A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"),
         A("--look", help="keep to one named look (see arsenal-looks) so the video holds together"))
+    add("fonts", cmd_fonts, "the fonts every template can take (--set font=NAME), by kind; --sheet draws them all",
+        A("--sheet", help="write a picture of every embedded font to this file (.jpg or .png)"),
+        A("--text", default="Squat 600 lbs", help="the words to show in each font"))
     add("arsenal-looks", cmd_arsenal_looks, "the named looks a video can pick (fonts, accents, how many entries)")
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
@@ -2579,6 +2783,19 @@ def main(argv: list[str] | None = None) -> None:
         A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
     add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
         A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
+    add("lyrics-lrc", cmd_lyrics_lrc, "a draft .lrc lyrics file for a song (timed lines) from the local speech-to-text tool",
+        A("song"), A("--out", required=True), A("--engine"), A("--model"),
+        A("--gap", type=float, default=0.6, help="a pause this long starts a new line"),
+        A("--max-words", type=int, default=7))
+    add("follow-label", cmd_follow_label, "a label pinned to him that moves with him through a clip (body tracking), as a transparent video",
+        A("clip"), A("--text", required=True), A("--sub", default=""), A("--out", required=True),
+        A("--point", default="head", help="head, chest, hips, left_hand, right_hand or feet"),
+        A("--style", default="tag", help="tag, bubble or pixel"), A("--accent", default="#ffd400"),
+        A("--font", default="montserrat"), A("--size", type=int, default=54),
+        A("--lift", type=float, default=0.09, help="how far above the point, as a share of the frame height"),
+        A("--smooth", type=float, default=0.35, help="0 sticks hard, 0.9 floats"),
+        A("--start", help="clip time to start (seconds or m:ss)"), A("--end"),
+        A("--path-out", help="also save the path as .json (for --set path=FILE on the template)"))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))
@@ -2629,7 +2846,7 @@ def main(argv: list[str] | None = None) -> None:
         A("video"), A("--sheet", help="save the frame at each pose hit, labelled, to this image"),
         A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
         A("--json", action="store_true"))
-    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment")
+    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment and cuts where the movement flips direction")
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
         A("--piece", type=int, help="only this piece (number from rep-check)"),
@@ -2918,11 +3135,64 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--duration", type=float, default=0.3), A("--amount", type=float, default=0.025,
         help="largest jolt as a share of the frame"))
-    add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
+    add("brightness", cmd_brightness, "a copy of a clip brightening and dimming along phone brightness levels (goes with brightness_slider)",
+        A("clip"), A("--out", required=True), A("--levels", required=True, help='[[t, 0-1], ...] from --at, e.g. "[[0,0.6],[1,0.1],[2,1]]"'),
+        A("--at", default="0", help="where the levels start, as a time in the clip"),
+        A("--base", type=float, help="the level where the picture stays as filmed (default: the first level)"),
+        A("--strength", type=float, default=0.5, help="how far the picture moves (up to 1.5)"))
+    add("fisheye", cmd_fisheye, "a copy of a clip with a fisheye bulge for a stretch of it (action-cam look)",
+        A("clip"), A("--out", required=True), A("--start", default="0", help="from this time in the clip"),
+        A("--end", help="to this time (default: the end)"), A("--strength", type=float, default=0.5, help="0.05 to 1"))
+    add("blackout", cmd_blackout, "a copy of a clip that flickers to black on a hit and holds it, then slams back",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="when it goes black, as a time in the clip"),
+        A("--hold", type=float, default=0.4, help="seconds until the picture comes back"),
+        A("--blinks", type=int, default=2, help="quick black flickers before the hold (0 to 4)"))
+    add("light-rays", cmd_light_rays, "a copy of a clip with light rays streaming from a light in the shot",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--x", type=float, default=0.5, help="the light, as a share of the width"),
+        A("--y", type=float, default=0.15, help="the light, as a share of the height"),
+        A("--strength", type=float, default=0.7), A("--threshold", type=float, default=0.72,
+                                                     help="how bright a spot must be to throw rays (0.3 to 0.99)"))
+    add("dream", cmd_dream, "a copy of a clip with the dream look (soft glow, lifted shadows, a little warmth) for a stretch of it",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--strength", type=float, default=0.6, help="0.1 to 1"), A("--warm", type=float, default=0.3, help="0 to 1"))
+    add("muffle", cmd_muffle, "a copy of a clip whose sound goes muffled (and a vignette closes in) for a stretch: the 'how life sounds after X' gag",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--cutoff", type=float, default=500, help="low-pass in Hz, 200 to 2000 (lower is more muffled)"),
+        A("--ring", type=float, default=0.0, help="ringing in the ears, 0 to 1"),
+        A("--vignette", type=float, default=0.5, help="0 to 1; 0 leaves the picture alone"))
+    add("horror", cmd_horror, "a copy of a clip in the horror-film look (drained sick colour, grain, flickering light) for a stretch of it, for a joke",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--strength", type=float, default=0.8, help="0.1 to 1"),
+        A("--flicker", type=float, default=0.5, help="0 to 1; 0 is a steady light"))
+    add("shutter", cmd_shutter, "a copy of a clip with cinematic motion blur at 24 or 30 fps (the 180 degree shutter), from 60 or 120 fps phone footage",
+        A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
+        A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
+        A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
+    add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
+        A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
+        A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
+        A("--offset", type=float, default=0.6, help="without --other: how far ahead and behind the ghosts play, seconds"),
+        A("--band", type=float, default=0.3, help="each ghost band's share of the height"),
+        A("--fade", type=float, default=0.8, help="seconds the ghosts take to fade in"),
+        A("--colour", action="store_true", help="the three-up colour panel instead (no grey, no fade)"))
+    add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
+        A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
+        A("--duration", type=float, default=0.5))
+    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles, pixel dissolve or band slice (slice) over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
+    add("mask-glitch", cmd_mask_glitch, "the next shot's subject, cut out, blinks over the last frames before a cut (white shape, colour), then the cut",
+        A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
+        A("--frames", type=int, default=4, help="frames before the cut, 2 to 12"),
+        A("--mask", help="a picture of the subject's mask (white = subject); else it is found"),
+        A("--method", default="auto", choices=["auto", "person", "centre"],
+          help="how to find the subject: a person, or the main object in the middle of the frame"))
+    add("cover-find", cmd_cover_find, "where a clip goes nearly black (a hand over the lens): the place for a blackout cut",
+        A("clip"), A("--threshold", type=float, default=0.08, help="mean level 0 to 1 counted as black"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",
         A("source"), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--out", required=True), A("--x", type=float, default=0.5, help="centre of the kept part, 0 left to 1 right"),
@@ -2933,7 +3203,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--fps", type=float))
     add("behind", cmd_behind, "put a text layer (e.g. a rendered big_title) behind the person in a vertical clip",
         A("base", help="the 1080x1920 clip"), A("text", help="transparent .mov, same start"), A("--out", required=True),
-        A("--fps", type=float, default=30.0))
+        A("--fps", type=float, default=30.0),
+        A("--hollow", type=int, default=0, help="hollow text: keep the letters' outline this many pixels wide across him (6 suits a 400 px title)"))
     add("summon", cmd_summon, "a creature or character standing behind you in a photo, in the pixel look",
         A("photo"), A("character", nargs="+",
                       help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),
@@ -2969,9 +3240,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--count", type=int, default=3, help="how many different creatures to try"),
         A("--his-pose", choices=["double-biceps", "flex-one", "back", "side", "arm-out", "relaxed"],
           help="your pose, when the reading is wrong"),
+        A("--theme", choices=["tongue", "flex", "punch", "kick", "lift", "eat", "sleep", "hype", "run"],
+          help="what you're doing in the photo: picks creatures that do the same (tongue: Lickitung)"),
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
-        A("--camera", type=float, default=1.0), A("--mask"))
+        A("--camera", type=float, default=1.0), A("--mask"),
+        A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
+                                         "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
@@ -2981,6 +3256,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--clip-start", type=float, default=0.0), A("--face-start", type=float, default=0.0),
         A("--duration", type=float), A("--sound", default="face", choices=["face", "clip", "both"]),
         A("--fps", type=float, default=30.0))
+    add("split", cmd_split, "two clips at once, stacked or side by side (these can coexist, day 1 vs now)",
+        A("a", help="top (stack) or left (side) clip"), A("b", help="bottom or right clip"), A("--out", required=True),
+        A("--layout", default="stack", choices=["stack", "side"]), A("--gap", type=int, default=8),
+        A("--colour", default="white"), A("--a-start", type=float, default=0.0), A("--b-start", type=float, default=0.0),
+        A("--duration", type=float), A("--sound", default="a", choices=["a", "b", "both"]),
+        A("--fps", type=float, default=30.0), A("--a-x", type=float, default=0.5), A("--b-x", type=float, default=0.5))
     add("speech-only", cmd_speech_only, "copy a clip with its sound muted wherever nobody is talking",
         A("source"), A("--transcript", required=True, help="word timings of the source"), A("--out", required=True))
     add("export", cmd_export, "render the edit to a file ready to post, then check it", A("out", nargs="?"), *out,
@@ -3008,6 +3289,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"),
         A("--layout", default="crop", choices=["crop", "clipper"],
           help="crop follows the subject in 9:16; clipper fits the whole picture between bands with the hook as headline"))
+    add("clip-compile", cmd_clip_compile, "join the best cut clips into a ranked count-down (\"Top 3 ...\"), number 1 last",
+        A("dir", help="the folder clip-cut wrote"), A("--title", required=True, help="top band, such as 'Top 3 Togi moments'"),
+        A("--top", type=int, default=3, help="how many of the ranked clips (default 3)"),
+        A("--ids", help="clip ids, best first, instead of the ranking"), A("--size", help="default: 1080x1920"),
+        A("--no-render", action="store_true"), A("--no-captions", action="store_true"))
     add("footage-setup", cmd_footage_setup, "find Google Drive and set the inbox, finals and footage library folders",
         A("--inbox", help="default: My Drive/Style Brain/Inbox"), A("--finals", help="default: My Drive/Style Brain/Finals"),
         A("--library", help="where footage is kept, such as the SSD (default: Videos/Style Brain Footage)"))

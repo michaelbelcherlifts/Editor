@@ -208,6 +208,17 @@ def trim(rgba, pad: int = 0):
     return rgba[y0:y1, x0:x1]
 
 
+def jpeg_params():
+    """JPEG settings that keep pixel art crisp: high quality and full colour resolution (4:4:4). The usual 4:2:0
+    halves the colour detail, which smears red and pink pixel edges (Michael: the Lickitung's tongue looked
+    "just stretched")."""
+    cv2, _ = _np()
+    params = [cv2.IMWRITE_JPEG_QUALITY, 95]
+    if hasattr(cv2, "IMWRITE_JPEG_SAMPLING_FACTOR"):
+        params += [cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
+    return params
+
+
 # ---- pixel art ---------------------------------------------------------------------------------
 
 def pixelize(rgba, detail: int = 84, colours: int = 18, outline: str | None = "auto"):
@@ -557,7 +568,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
          types: list[str] | None = None, my_height: float = 1.8, height: float | None = None, side: str = "auto",
          lift: float = 0.0, offset: float = 0.0, flip: bool | None = None, grid: int = 8, fallback: bool = True,
          options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15,
-         shape: str | None = None, camera: float = 1.0, name: str | None = None, partner: bool = False):
+         shape: str | None = None, camera: float = 1.0, name: str | None = None, partner: bool = False,
+         feet: tuple[float, bool] | None = None):
     """Choose a pose (one of `sprites`), size and place for the creature, by scoring candidates on a coarse grid
     of the photo. Returns (index of the chosen sprite, Placement). `height` (times his height) overrides the
     real-size scaling; side, flip and mode pin those choices. With options > 1, returns a list of that many
@@ -593,7 +605,20 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
     cut_off = y1 >= H - 3
     if cut_off and (shoulder_y - y0) / 0.24 <= ph * 1.06:
         cut_off = False      # his feet just touch the frame bottom: the floor is in the picture
-    if cut_off:
+    if feet is not None:
+        # where his feet are, read from his body (posematch.floor_line): in the picture or below it
+        fy, seen = feet
+        cut_off = not seen
+        if seen:
+            # the landmarks sit at the ankles and toes; his silhouette's bottom is the sole on the floor
+            ground = int(min(max(fy, y1 if y1 - fy < ph * 0.1 else fy), H))
+    if cut_off and feet is not None:
+        full = max(feet[0] - y0, ph)
+        ground = int(y0 + full)
+        ph_scale = full
+        if mode == "ground":
+            mode = "shoulder" if (height_m or 1.0) <= 0.6 or height is not None and height <= 0.35 else "behind"
+    elif cut_off:
         # cut off by the frame (a close shot): his feet, and so the ground, are below the picture. Head to
         # the shoulder caps is about a quarter of a standing man.
         full = min(max(ph, (shoulder_y - y0) / 0.24), ph * 1.8)
@@ -608,12 +633,15 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         ph_scale = ph * 1.35     # crouched or squatting: size things against him standing
     else:
         ph_scale = ph
+    if feet is not None and feet[1] and pw <= ph * 0.6:
+        ph_scale = ground - y0
     # the horizon is at the camera's height: every figure standing on the floor is cut by it at that height, so a
     # creature of real height R with its feet at y is (y - horizon) * R / camera tall on screen
     horizon = ground - ph_scale * camera / my_height
     real = (height_m if height is None else height * my_height) or rel * my_height
     real = min(real, {"behind": 2.2, "beside": 1.3 * 1.8, "ground": 1.0}.get(mode, real) * my_height / 1.8)
-    perspective = mode in ("behind", "beside", "ground") and not cut_off and ground > horizon + 4
+    perspective = (mode in ("behind", "beside", "ground") and (not cut_off or feet is not None)
+                   and ground > horizon + 4)
     gw, gh = max(8, W // grid), max(8, H // grid)
     person = cv2.resize(mask.astype(np.float32), (gw, gh), interpolation=cv2.INTER_AREA) > 0.5
     sx, sy = gw / W, gh / H
@@ -636,12 +664,14 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                 depths = {"behind": (0.0, 0.05, 0.1), "sky": (0.3, 0.5, 0.7), "air": (0.35, 0.5, 0.65),
                           "float": (0.08, 0.15)}.get(mode, (0.0,))
                 if cut_off and mode in ("behind", "beside"):
-                    depths = (0.0, 0.05, 0.1, 0.15, 0.2, 0.25)
+                    # his feet are below the picture and so are its: never stood further back on a floor that
+                    # isn't in the picture (Michael: the Lucarios were "just kind of floating")
+                    depths = (0.0, 0.05, 0.1, 0.15)
                 if perspective:
                     if shrink != 1.0:
                         continue     # its size comes from where its feet are, not a free choice
                     # how far back its feet are, as a share of the way from his feet to the horizon
-                    depths = {"behind": (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
+                    depths = {"behind": (0.0, 0.03) if partner else (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
                               "beside": (0.0, 0.04) if partner else (0.0, 0.04, 0.1, 0.17),
                               "ground": (-0.04, 0.0, 0.06)}[mode]
                 for dz in depths:
@@ -649,6 +679,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                     if perspective:
                         base = ground - dz * (ground - horizon)
                         ch = (base - horizon) * real / camera
+                        if cut_off and base < H - 2:
+                            continue     # its feet would show where the floor isn't in the picture
                     if perspective:
                         pass
                     elif mode == "sky":
@@ -663,7 +695,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         # his feet are out of the picture, so are its: it stands cut by the frame bottom with its
                         # head level with or above his shoulders (dz picks how much of it is cut off)
                         # dz past 0.15: further back, its feet on the floor behind him, above the frame bottom
-                        base = H + ch * (0.45 - dz * 3) if dz <= 0.15 else H * (1.0 - (dz - 0.15) * 1.5)
+                        base = H + ch * (0.45 - dz * 3)
                     elif mode in ("air", "float"):
                         # off the floor: its bottom at this share of his height above his feet, beside him
                         base = ground - dz * ph_scale - lift * ph
@@ -694,8 +726,10 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         inside, hidden, head_hidden, straddle, cut_l, cut_r = _fit_terms(alpha, person, (gx, gy))
                         if top + ch * 0.35 > H * 0.9 or (min(base, H) - top) < ch * 0.5:
                             continue     # its head must be in the picture, and at least half of it
-                        if cut_off and mode in ("behind", "beside") and top > shoulder_y:
-                            continue     # in a close shot it is only worth having if it looks him in the eye
+                        if cut_off and mode in ("behind", "beside") and top > shoulder_y + (
+                                0.12 * ph_scale if partner else 0):
+                            continue     # in a close shot it is only worth having if it looks him in the eye (a
+                            # partner its real size may come up to his chest: it stands on his floor, not on a box)
                         # the frame may cut its bottom, and the side away from its head, never its head
                         head_cut = cut_l if lean < -0.15 else cut_r if lean > 0.15 else max(cut_l, cut_r)
                         if mode == "ground" and (base > H + 2 or max(cut_l, cut_r) > 0.05):
@@ -764,7 +798,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
         try:
             return plan(mask, sprites, size, mode, height_m, types, my_height, height, side, lift, offset, flip,
                         grid, fallback=fallback, options=options, avoid=avoid, compose=compose, head_limit=0.3,
-                        shape=shape, camera=camera, name=name)
+                        shape=shape, camera=camera, name=name,
+                        partner=partner, feet=feet)
         except EditError:
             pass
     if best is None:
@@ -788,7 +823,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                 try:
                     return plan(mask, sprites, size, other, height_m, types, my_height, height, side, lift,
                                 offset, flip, grid, fallback=False, options=options,
-                                avoid=avoid, compose=compose, head_limit=head_limit, shape=shape, camera=camera, name=name)
+                                avoid=avoid, compose=compose, head_limit=head_limit, shape=shape, camera=camera, name=name,
+                        partner=partner, feet=feet)
                 except EditError:
                     pass
         raise EditError("no room for the creature in this photo; try another --place or a smaller --height")
@@ -901,7 +937,9 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
     else:
         pick, p = choice
     # the same size of pixel on screen whatever the creature's size, so every edit has one pixel grid
-    px = pixel or max(3, round(W / 120))
+    # fine enough to sit with a sharp phone photo: about 200 pixels across the short side (Michael: the pixel quality
+    # should match the photo, not look blown up)
+    px = pixel or max(3, round(min(W, H) / 200))     # by the short side: a widened room keeps the grid
     rows = detail or max(12, round(p.h / px))
     sprite = shapes[pick] if raw else pixelize(pics[pick], rows, colours)
     sprite = sprite[:, ::-1] if p.flip else sprite
@@ -1018,7 +1056,7 @@ def summon(photo: str, character: str, out: str, mask_path: str | None = None, h
         out = out * (1 - a) + crgb * a
     result = cv2.cvtColor(out.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(dest), result, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(str(dest), result, jpeg_params())
     return {"out": str(dest), "side": p.side, "mode": p.mode, "pose": names[pick], "flip": p.flip,
             "height_m": info["height_m"], "box": [p.x, p.y, p.w, p.h], "ground": p.ground,
             "glow": "#%02x%02x%02x" % gcol, "pixel": unit, "sprite": [int(sprite.shape[1]), int(sprite.shape[0])],
@@ -1097,16 +1135,58 @@ def summon_group(photo: str, characters: list[str], out: str, stage: str = "pop"
     return results
 
 
-def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, look: str | None = "neon",
+def widen_room(rgb, mask, add: int, side: str | None = None):
+    """More of the room beside him, for a partner his size where the photo is framed tight on him. The wall and
+    floor are carried on from the strip of the photo between him and that edge, reflected back and forth (a
+    reflection keeps the stripes, floor line and light continuous at the seam), and fall off a little in
+    brightness outward like the room's own light. `side` left or right; by default the edge whose strip is
+    plainest (fewest hard edges: a logo or a doorway repeated would give it away). Returns (wider picture, its
+    person mask, the side)."""
+    cv2, np = _np()
+    H, W = rgb.shape[:2]
+    x0, _, x1, _ = person_box(mask)
+    # the strip used: clear of his arm's edge and of the frame's own last pixels (lens shading, a bright line)
+    trim_edge = max(4, W // 200)
+    gap = {"left": max(int(x0 - W * 0.03), 8 + trim_edge), "right": max(int(W - x1 - W * 0.03), 8 + trim_edge)}
+    if side is None:
+        # a logo or sign has horizontal strokes; a striped wall, a plain wall or a door edge mostly doesn't
+        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        flat = np.abs(cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)) > 40
+        busy = {"left": flat[:, :gap["left"]].mean(), "right": flat[:, W - gap["right"]:].mean()}
+        side = min(busy, key=lambda k: busy[k])
+    band = (rgb[:, trim_edge:gap["left"]] if side == "left"
+            else rgb[:, W - gap["right"]:W - trim_edge][:, ::-1])
+    # outward from the seam: the strip mirrored, then as it is, then mirrored...
+    cols, flip = [], True
+    while sum(c.shape[1] for c in cols) < add:
+        cols.append(band[:, ::-1] if flip else band)
+        flip = not flip
+    ext = np.concatenate(cols, axis=1)[:, :add].astype(np.float32)   # ext[:, 0] sits next to the seam
+    fall = np.linspace(1.0, 0.82, add, dtype=np.float32)[None, :, None]
+    ext = (ext * fall).clip(0, 255).astype(np.uint8)
+    if side == "left":
+        wide = np.concatenate([ext[:, ::-1], rgb], axis=1)
+        wmask = np.concatenate([np.zeros((H, add), mask.dtype), mask], axis=1)
+    else:
+        wide = np.concatenate([rgb, ext], axis=1)
+        wmask = np.concatenate([mask, np.zeros((H, add), mask.dtype)], axis=1)
+    return np.ascontiguousarray(wide), wmask, side
+
+
+def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, theme: str | None = None,
+                   look: str | None = "neon",
                    stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
-                   **kw) -> tuple[object, list[dict]]:
+                   room: str | float = "auto", **kw) -> tuple[object, list[dict]]:
     """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
     places it as his posing partner (mirrored, echoing, facing him, or where he points), and finishes the whole
     picture in his look with the depth matte (him and the creature lead, the room calms). Writes `count` takes,
-    best first. Returns (his pose, the takes' reports)."""
+    best first. `room`: when he fills the frame and no partner his size fits ("auto"), or always (a share of the
+    width, such as 0.4), the room is carried on beside him (`widen_room`) and the picture comes out wider, up to
+    square. Returns (his pose, the takes' reports)."""
     cv2, np = _np()
+    widened = kw.pop("_widened", False)
     from .compose import creature_mask
-    from .posematch import PARTNERS, read_pose, silhouette_match
+    from .posematch import PARTNERS, THEMES, read_pose, silhouette_match
     from .people import person_matte_raw
     rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
     H, W = rgb.shape[:2]
@@ -1120,7 +1200,9 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
     centre = (x0 + x1) / 2
     open_side = "right" if (W - x1) >= x0 else "left"
     tried = []
-    for name, ps, relation in PARTNERS[pose.kind]:
+    if theme and theme not in THEMES:
+        raise EditError(f"theme is one of {', '.join(THEMES)}")
+    for name, ps, relation in (THEMES[theme] if theme else PARTNERS[pose.kind]):
         try:
             pics, names, info = load_poses(f"dex:{name}", ps, cache)
         except EditError:
@@ -1159,13 +1241,19 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
         try:
             choice = plan(mask, [spr], (W, H), mode=mode, height_m=real, types=info["types"], height=rel,
                           side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                          fallback=False, partner=True)
+                          fallback=False, partner=True, feet=pose.feet)
         except EditError:
-            try:
-                choice = plan(mask, [spr], (W, H), mode="behind", height_m=real, types=info["types"], side=side,
-                              flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
-                              fallback=False)
-            except EditError:
+            choice = None
+            # no room for it at his size beside him: further back on the floor, or a size smaller
+            for m2, r2 in (("behind", None), ("beside", (rel or 1.0) * 0.8), ("behind", (rel or 1.0) * 0.65)):
+                try:
+                    choice = plan(mask, [spr], (W, H), mode=m2, height_m=real, types=info["types"], height=r2,
+                                  side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
+                                  fallback=False, feet=pose.feet, partner=True)
+                    break
+                except EditError:
+                    continue
+            if choice is None:
                 continue
         score = match[fl] * 4 + choice[1].score * 0.3
         tried.append((score, name, ps, relation, match[fl], choice, (pics, [ps], info)))
@@ -1177,14 +1265,33 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             picked.append(t)
         if len(picked) == count:
             break
-    if not picked:
-        raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+    if not picked or (room not in ("auto", None, 0) and not widened):
+        if room in (None, 0) or widened:
+            raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+        share = 0.0 if room == "auto" else float(room)
+        add = int(W * share) if share else max(H - W, int(W * 0.35))
+        wide, wmask, wside = widen_room(rgb, np.clip((raw - 0.35) / 0.3, 0, 1), add)
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        wide_path = out_dir / f"{Path(photo).stem}.room.png"
+        cv2.imwrite(str(wide_path), cv2.cvtColor(wide, cv2.COLOR_RGB2BGR))
+        wmask_path = out_dir / f"{Path(photo).stem}.room-mask.png"
+        cv2.imwrite(str(wmask_path), (wmask * 255).astype(np.uint8))
+        try:
+            pose2, results = summon_partner(str(wide_path), str(out_dir), count, kind, theme, look, stage, camera,
+                                            cache, str(wmask_path), room=None, _widened=True, **kw)
+        finally:
+            wide_path.unlink(missing_ok=True)
+            wmask_path.unlink(missing_ok=True)
+        for r in results:
+            r["room"] = f"room carried on {add}px to the {wside}"
+        return pose2, results
     results = []
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for i, (score, name, ps, relation, match, choice, poses) in enumerate(picked, 1):
-        out = out_dir / f"{Path(photo).stem}-{name}-{ps}.jpg"
-        flat = out.with_suffix(".flat.jpg") if look else out
+        out = out_dir / f"{Path(photo).stem.replace('.room', '')}-{name}-{ps}.jpg"
+        flat = out.with_suffix(".flat.png") if look else out     # lossless until the last step: hard pixel edges
         r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage,
                    camera=camera, cache=cache, **kw)
         if look:
@@ -1196,6 +1303,6 @@ def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = 
             grade_image(flat, out, look, width=W - W % 2, at=at, matte=matte)
             flat.unlink(missing_ok=True)
             Path(matte).unlink(missing_ok=True)
-        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look)
+        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look, theme=theme)
         results.append(r)
     return pose, results

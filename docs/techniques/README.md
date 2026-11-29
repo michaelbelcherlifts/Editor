@@ -23,11 +23,20 @@ says plainly when a number comes from a guide or a single video.
 | [pattern-interrupts.md](pattern-interrupts.md) | how often something changes on screen (cut, zoom, text), the longest quiet stretch, and how review counts graphics and captions | round 9, 229 Shorts from the creator study |
 | [punch-ins.md](punch-ins.md) | punch-ins and slow zooms: how rare they are among the reference creators, what replaces them, the punch-in detector | round 10, 229 Shorts plus 3 measured cut by cut |
 | [voice-sound.md](voice-sound.md) | cleaning up his voice: high-pass, EQ, de-esser, compression, loudness targets; the Fairlight tools; `export --voice-chain` | round 11, audio guides (Larry Jordan, Sage Audio, Audient, Fairlight manual) |
-| [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
+| [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | rounds 12 and 14, references, the Netflix paper, and 72 cuts in 4 Shorts measured |
+| [text-animation.md](text-animation.md) | how long text entrances, staggers and exits last; the stable window (text whole and still); `text_fx` now always holds 5/6 s | round 13, Material Design, readability guides, Netflix minimum; not yet measured on Shorts |
+| [text-hold.md](text-hold.md) | how long statement text stays whole on Shorts (median about 3 s, longer for longer lines) against word-by-word captions (0.3 s); `text_fx` now holds long text at 17 characters a second; `texthold.js` | round 20, 5 Shorts measured in the browser pane |
+| [loops.md](loops.md) | whether a Short that runs back into itself does better; seam problems first, a matching last frame shows no link with reach | round 15, 232 Shorts from the creator study |
+| [hook-timing.md](hook-timing.md) | the first second: text on frame 1 (the clearest reach signal), an early cut, and why a short silence before the first word doesn't hurt | round 16, 232 Shorts from the creator study |
+| [resolve-scripting.md](resolve-scripting.md) | what Resolve's scripting API can set (placing, framing, markers, LUTs) and what it can't (speed, transitions, volume, Fusion text), and how the editor bakes around it | round 18, the API README and property list |
+| [scoreboard.md](scoreboard.md) | every creator-study attribute against reach in one table, with the multiple-comparisons caution: only text on frame 1 survives; pacing and text height are consistent hints | round 19, 232 Shorts, 55 attributes |
+| [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides; round 17, text height against reach in 232 Shorts (`hook_low` slot) |
+| [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
+| [saved-reels-nov-2026.md](saved-reels-nov-2026.md) | band slice, lens blackout and camera-flash transitions, the ghost pose stack, shotbysob's sound pairings, muffle and ear ring, gym montage pacing, serif type, hollow text, its.normss's three hook questions | 23 saved reels, frame sheets and transcripts |
 
-Planned rounds: text animation timing; placement on Instagram Reels; ramp
-lengths measured on Shorts; match cuts; re-hooks (spoken); Resolve techniques
-(Fusion, Fairlight, scripting); frame-by-frame breakdowns of each reference
+Planned rounds: placement on Instagram Reels; ramp
+lengths measured on Shorts; re-hooks (spoken); Resolve techniques
+(Fusion, Fairlight); frame-by-frame breakdowns of each reference
 creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,
 Russel Orhii and others in project memory).
 

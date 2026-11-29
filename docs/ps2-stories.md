@@ -1,0 +1,83 @@
+# PS2-style story animations
+
+True stories from Michael's life, retold as a low-poly cutscene, then cut to real
+footage of the result. Not lifting: an animated person lifting isn't impressive.
+The animation carries the part nobody filmed (the classroom, the insult, the night
+walks), and real footage proves the ending.
+
+## What the format is (studied 29 Nov 2026)
+
+TOGI fan channel @TogiVlogs (78K subs, 32 Shorts) retells real TOGI stories as 3D
+cartoons. Its biggest: "Find the golden scoop and win $50,000" 11M, "Togi catches
+$2,000,000 TUNA" 9.1M, "Mrbeast asks Togi for $100,000" 3.1M, "Togi caught his gf at the
+christmas party" 3M. Measured from frames:
+
+- **Title**: a money amount or a status flip, plus an emoji. The story is the premise.
+- **Picture**: 16:9 band letterboxed in the 9:16 frame; a new shot every ~1.5 s
+  (wide, close-up of a face reacting, insert of the object).
+- **Text**: one or two words of dialogue at a time, small, in the middle of the picture.
+  The characters speak (YouTube found speech to caption).
+- **The blend**: the last 2 to 3 seconds whip or zoom-blur into **the real footage of the
+  same event**, with the cartoon's outfit matching the real one (yellow rain gear on the
+  tuna boat; the supplement brand's shirt). It lands as "this actually happened" and is
+  the payoff. Nothing real is shown before it.
+- Their look is Pixar-like 3D from paid cloud video models, which is not free.
+
+Shorts tagged #ps2 #lowpoly are made as real low-poly 3D (not AI) and get 1K to 6K
+views: the look alone doesn't carry, the story and the real-footage payoff do.
+
+## Free tools: what works
+
+| Route | Verdict |
+|---|---|
+| Local AI video (Wan 2.2 5B, LTX-2) on the Mac | No. Published runs: Wan 2.2 5B, 96 min for 5 s at 1280x704 on an M3 Max (57 GB); LTX-2 on an M1 Max, 3 to 14 min for 1 to 2 s, subjects "unidentifiable" or collapsing. Cartoon character consistency is untested. Fine to revisit when a faster distilled model lands. |
+| Paid cloud models (Kling, Veo, Hailuo, Seedream) | What TOGI's editors use; out of bounds (free only). |
+| **Our own low-poly 3D engine** (`ps2.py`, `ps2_engine.js`) | **Use this.** Real 3D in WebGL, rendered in the headless browser the editor already has. ~1 min to render 19 s on the cloud box. The PS2 look is built from the console's limits: blocky meshes, 32 px nearest-filtered face textures, per-vertex light, fog, 15-bit colour with dither, a 400x300 frame scaled up, scanlines. |
+| Blender + a mocap from his footage | Possible later for better characters; heavier to set up and slower. |
+
+Honest limits of the engine: the characters are simple (boxes, six expressions,
+18 actions), crowds and complex props take hand-placed boxes, and there is no lip
+sync beyond a flapping mouth. It reads as a stylised game cutscene, not a Pixar film.
+
+## The low-poly rules (Michael's six, 29 Nov 2026)
+
+1. Few triangles, flat shading: boxes with one normal per face (about 200 to 300 triangles a person).
+2. 64 px textures: the whole face is one 64x64 picture (lids, catch-lights, nostrils, lips; 6 expressions, mouth open and shut).
+3. Draw it tiny, don't smooth it: 320x240 by default, scaled up with nearest filtering.
+4. Snap every corner: each vertex snaps to a half-resolution grid (`wobble`, 0 turns it off), which gives the wobble.
+5. Slice it open when explaining a thing (a cutaway). Not built yet; worth doing for explainers, not for stories.
+6. A new pose on every sentence: a character who speaks a line without a set action takes the next gesture (talk, point, shrug, hand out, arms crossed, facepalm); `pose` on a line picks one.
+
+## From "How to make viral animated shorts using Claude" (Mr omi, 1.47M views)
+
+That short is 2D characters in a 3D three.js world, the same build-it-in-code route as ours. What made it look premium after the first cheap version:
+- Script: a paradox in the first sentence, escalate, flip with "You see,", payoff in one last line; about 4 words a second, no dead air.
+- Black ink outlines on most edges (ours: back faces pushed out, `outline`, 0 turns it off).
+- No pure black: shadows lifted to a cool blue or purple (`shadowLift`), warm highlights; light follows the story (warm setup, night blue at the explanation).
+- The camera glides into the next moment (about 23 frames, slow in and out) instead of hard cutting; most frames push in slowly (`glide` on a shot).
+- Check stills before rendering (`ps2-stills`): their first pass had cameras inside houses.
+- Measure the reference, don't describe it.
+
+## Voices
+
+`stylebrain ps2-voices SCENE --out DIR` speaks every line and writes `DIR/<scene>.voiced.json`, where each line lasts as long as its audio and types on in time with the speech. Then render that file with `ps2-story`.
+- Other characters: Kokoro-82M (Apache-2.0), stock voices such as `am_onyx` (deep) or `am_michael`.
+- Michael (narrator by default, and any line `who: "me"`): Chatterbox (MIT) cloning his voice from a clean 10 to 15 s clip of him talking (`voices.me.ref`). Keep the clip and model out of the public repo.
+- `say` changes the spoken words; `bleep: true` ends the line on a bleep (the box can still show "b*tch").
+- Both download models from Hugging Face once, so they run on his Mac (the cloud box can't reach it). Instagram asks for the AI label on realistic AI voices.
+
+## How to make one
+
+1. Write the story as 5 to 8 beats: premise and stakes in the first 2 s (numbers on
+   screen), the line that starts it, the reaction, the grind, the time jump, the payoff.
+2. Copy `library/ps2/west-point-chem-teacher.json` and change the cast, shots, lines
+   and pops. Sets: `classroom`, `gym`, `street` (more are boxes in `props`).
+3. Check shots: `stylebrain ps2-stills SCENE --at 1,3,6 --out stills/`.
+4. Render: `stylebrain ps2-story SCENE --out story.mp4` (picture plus a sound bed:
+   text blips, whooshes on cuts, hits under the big words).
+5. Cut it in front of real footage of the result with a zoom or whip `transition`,
+   and label the real part ("REAL FOOTAGE").
+
+Voice: his own voice reading the narrator lines beats an AI voice and needs no AI
+label. If an AI voice is used for other characters, Instagram wants the AI label on
+realistic AI voices (see the back-pocket tools verdict).
