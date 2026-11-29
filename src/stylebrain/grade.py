@@ -70,6 +70,7 @@ class Grade:
     room_left: tuple[float, float, float] = (1.0, 1.0, 1.0)    # 8 coloured light left of the subject
     room_right: tuple[float, float, float] = (1.0, 1.0, 1.0)   # 8 and right of them (like two gelled lamps)
     aberration: float = 0.0      # 9 red and blue pulled apart, in thousandths of the frame width
+    subject_lift: float = 0.0    # 8 stops the subject is raised (needs a subject matte): he comes forward
 
 
 NEUTRAL = Grade("neutral", "the source shown as shot: every stage at rest", compress=0.0)
@@ -81,20 +82,20 @@ GRADES: dict[str, Grade] = {g.name: g for g in (
         "the original, reds dense instead of bright, highlights rolling off and fading toward white, clean "
         "blacks, a faint cool-shadow warm-highlight split on greys only, the room falling about two thirds of "
         "a stop around him, a tight glow on lights, fine grain.",
-        exposure=-0.15, contrast=1.2, saturation=0.95, density=0.12, red_density=0.08, roll_off=1.0,
+        exposure=-0.08, contrast=1.2, saturation=0.95, density=0.12, red_density=0.08, roll_off=1.0,
         shadow_tint=(-0.0035, 0.001, 0.0035), highlight_tint=(0.003, 0.0012, -0.0035), compress=1.0, white=0.975,
-        halation=0.5, halation_from=0.6, relight=0.65, vignette=0.2, grain=0.3),
+        halation=0.5, halation_from=0.6, relight=0.75, vignette=0.2, grain=0.3, subject_lift=0.1),
     Grade(
         "neon",
-        "A night-city look in the same stages: hard contrast and a darker key, greys and blacks pushed "
-        "cyan-blue and bright neutrals magenta-pink (skin and coloured things are left out of the tint), "
-        "the room falling a full stop and taking cyan light on one side and magenta on the other while he "
-        "stays in clean light, a wide bloom and tight halation on lamps, a touch of lens fringing, grain.",
-        exposure=-0.15, contrast=1.3, saturation=0.95, density=0.14, red_density=0.06, roll_off=1.0,
-        shadow_tint=(-0.05, 0.005, 0.06), highlight_tint=(0.05, -0.035, 0.03), compress=1.0, white=0.975,
-        halation=0.6, halation_from=0.6, relight=1.0, vignette=0.3, grain=0.35,
-        bloom=0.5, bloom_tint=(1.0, 0.7, 0.95), room_colour=0.9,
-        room_left=(0.25, 0.8, 1.0), room_right=(1.0, 0.3, 0.8), aberration=1.5),
+        "A calm night-city look in the same stages, meant to sit behind him, not on him: a slightly darker "
+        "key, greys and blacks leaning cyan-blue and bright neutrals leaning magenta (skin and coloured "
+        "things left out), the room falling most of a stop and picking up a little cyan light on one side "
+        "and magenta on the other, a soft bloom and tight halation on lamps, a trace of lens fringing, grain.",
+        exposure=-0.12, contrast=1.2, saturation=0.95, density=0.13, red_density=0.07, roll_off=1.0,
+        shadow_tint=(-0.018, 0.003, 0.022), highlight_tint=(0.012, -0.012, 0.008), compress=1.0, white=0.975,
+        halation=0.5, halation_from=0.6, relight=0.85, vignette=0.25, grain=0.3,
+        bloom=0.3, bloom_tint=(1.0, 0.8, 0.95), room_colour=0.5,
+        room_left=(0.45, 0.85, 1.0), room_right=(1.0, 0.5, 0.85), aberration=1.0, subject_lift=0.12),
 )}
 
 
@@ -222,12 +223,12 @@ def _render(values, grade: Grade, source: str, gains=(1.0, 1.0, 1.0), stops: flo
         keep = np.minimum(keep / np.maximum(_fade(y_in), 1e-6), 1.0)
     keep = 1 - grade.roll_off * (1 - keep)
     x = yt[:, None] + (x - yt[:, None]) * keep[:, None]
-    h, s = _hue_sat(x @ np.array(DWG_TO_709).T)
-    # Skin is never tinted, however strong the look: hue 5 to 55 degrees with some colour in it.
-    skin = np.clip(1 - np.abs(h - 30) / 30, 0, 1) * np.clip((s - 0.1) / 0.12, 0, 1)
+    _, s = _hue_sat(x @ np.array(DWG_TO_709).T)
+    # Skin is never tinted, however strong the look (judged as it will show on screen).
+    skin = skin_weight(np.clip(x @ np.array(DWG_TO_709).T, 0, 1) ** (1 / 2.4))
     code = np.clip(yt, 0, 1) ** (1 / 2.4)
     lo = (1 - code) ** 2.2 * np.clip(code / 0.12, 0, 1)
-    hi = code ** 2 * np.clip((0.95 - code) / 0.2, 0, 1)
+    hi = code ** 2 * np.clip((0.9 - code) / 0.25, 0, 1)
     for tint, weight in ((grade.shadow_tint, lo), (grade.highlight_tint, hi)):
         t = np.array(tint, dtype=np.float64)
         if t.any():  # on near-neutrals only: a tint is never stacked onto a coloured pixel
@@ -285,14 +286,14 @@ def light_mask(path: str | Path, width: int, height: int, x: float = 0.5, y: flo
 
 
 def skin_weight(rgb):
-    """How much a finished (Rec.709 code value) pixel is skin, 0 to 1: hue 5 to 55 degrees, some
+    """How much a finished (Rec.709 code value) pixel is skin, 0 to 1: hue 0 to 60 degrees, some
     colour but not a lot, not near black. Light and dark skin both sit in this band."""
     import numpy as np
     rgb = np.asarray(rgb, dtype=np.float64)
     h, s = _hue_sat(rgb)
     v = rgb.max(axis=1)
-    return (np.clip((25 - np.abs(h - 30)) / 8, 0, 1) * np.clip((s - 0.2) / 0.12, 0, 1)
-            * np.clip((0.8 - s) / 0.1, 0, 1) * np.clip((v - 0.1) / 0.1, 0, 1))
+    return (np.clip((32 - np.abs(h - 30)) / 10, 0, 1) * np.clip((s - 0.17) / 0.1, 0, 1)
+            * np.clip((0.8 - s) / 0.1, 0, 1) * np.clip((v - 0.06) / 0.08, 0, 1))
 
 
 def skin_matte(path: str | Path, size: int = 33) -> Path:
@@ -319,7 +320,9 @@ def _rgb(expr: str) -> str:
 
 def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
            size: tuple[int, int] | None = None, work: str | Path | None = None,
-           parts: tuple[str, ...] = ("halation", "bloom", "relight", "aberration", "grain")) -> str:
+           parts: tuple[str, ...] = ("halation", "bloom", "relight", "aberration", "grain"),
+           matte: str | Path | None = None, matte_at: float = 0.0, fps: float | None = None,
+           matte_pre: str = "") -> str:
     """The ffmpeg filter for stages 7 to 9 ("" when the grade has none).
 
     The picture is taken to linear light (16 bit), where light adds up the way it does on film:
@@ -327,6 +330,12 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
     relight multiplies all three channels by the same mask (a true exposure change, so no colour
     shifts), with lamps and windows kept by brightness, not by channel. Back to gamma 2.4, then
     grain on brightness only. Relight needs `size` and `work` (a folder for the mask).
+
+    Depth: all of that is for the room. Wherever the picture is the subject, the clean graded
+    picture is put back (raised by `subject_lift`), so he sits in front of the look instead of
+    inside it. The subject is `matte` (a grey picture, or a grey video read from `matte_at` seconds
+    at `fps`, passed through `matte_pre`, the same crop the clip had) joined with a skin matte made
+    from the picture itself; without `matte` it is the skin matte alone.
     """
     w = size[0] if size else 1080
     hal = grade.halation > 0 and "halation" in parts
@@ -341,10 +350,10 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
                      f"colorchannelmixer=rr={a:.3f}:gr={a * 0.33:.3f}:br={a * 0.07:.3f}:gg=0:bb=0[{tag}h];"
                      f"[{tag}a][{tag}h]blend=all_mode=addition")
     if blo:
-        # Every channel above 78% on screen spreads wide, so a lamp blooms in its own colour.
+        # Every channel above 91% on screen spreads wide (lamps and windows, not a bright wall), so a lamp blooms in its own colour.
         b = 0.5 * grade.bloom
         tr, tg, tb = grade.bloom_tint
-        fx.append(f"split[{tag}n][{tag}o];[{tag}o]" + _rgb("clip((val-0.55*65535)/0.45,0,65535)") +
+        fx.append(f"split[{tag}n][{tag}o];[{tag}o]" + _rgb("clip((val-0.8*65535)/0.2,0,65535)") +
                      f",gblur=sigma={max(w * 0.03, 3):.1f},"
                      f"colorchannelmixer=rr={b * tr:.3f}:gg={b * tg:.3f}:bb={b * tb:.3f}[{tag}p];"
                      f"[{tag}n][{tag}p]blend=all_mode=addition")
@@ -364,12 +373,22 @@ def finish(grade: Grade, x: float = 0.5, y: float = 0.45, tag: str = "f",
         lin, enc = _rgb("65535*pow(val/65535,2.4)"), _rgb("65535*pow(val/65535,1/2.4)")
         body = ",".join(fx)
         if work and (rel or blo):
-            # His skin takes none of it: the graded picture is put back wherever the pixel is skin,
-            # so room light, darkness and glow fall around him, not on him.
             from .look import _lut_filter
-            key = _lut_filter(skin_matte(Path(work) / "skin.cube"))
-            chain.append(f"format=gbrp16le,split[{tag}s0][{tag}s1];[{tag}s1]{key},"
-                         f"gblur=sigma={max(w * 0.008, 1.5):.1f}[{tag}sk];[{tag}s0]{lin},split[{tag}u][{tag}v];"
+            key = f"{_lut_filter(skin_matte(Path(work) / 'skin.cube'))},gblur=sigma={max(w * 0.012, 1.5):.1f}"
+            person = ""
+            if matte and size:
+                seek = f":seek_point={max(matte_at, 0):.4f}" if matte_at > 0 else ""
+                timing = f",fps={fps:g},setpts=PTS-STARTPTS" if fps else ""
+                pre = f",{matte_pre}" if matte_pre else ""
+                person = (f"{_movie(matte)}{seek}{timing}{pre},format=gbrp16le,scale={size[0]}:{size[1]},"
+                          f"tpad=stop=-1:stop_mode=clone[{tag}pm];"   # never shorter than the piece,
+                          f"[{tag}sk0][{tag}pm]blend=all_mode=lighten:shortest=1[{tag}sk];")  # never longer
+                key += f"[{tag}sk0];"
+            else:
+                key += f"[{tag}sk];"
+            lift = (f"," + _rgb(f"min(val*{2 ** grade.subject_lift:.4f},65535)")) if grade.subject_lift and matte else ""
+            chain.append(f"format=gbrp16le,split[{tag}s0][{tag}s1];[{tag}s1]{key}{person}"
+                         f"[{tag}s0]{lin},split[{tag}u][{tag}v0];[{tag}v0]null{lift}[{tag}v];"
                          f"[{tag}u]{body}[{tag}w];[{tag}w][{tag}v][{tag}sk]maskedmerge,{enc}")
         else:
             chain.append(f"format=gbrp16le,{lin},{body},{enc}")
