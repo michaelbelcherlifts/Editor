@@ -1489,6 +1489,36 @@
     }
    ],
    "how": "library/knowledge/intents.json `outcome_basis`; `ledger --target viral` ranks totals and `--target pull` ranks per 1,000 reached; `ledger-formulas` prints both; `record.outcome` defaults to the same basis."
+  },
+  {
+   "id": "creature-sprite-gaze-composition",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "photo"
+   ],
+   "rule": "Creature photos use the real game sprite blown up whole (the sprite finish), never vector drawings; a creature beside him looks at him, not the camera; every take passes the composition check",
+   "state": "built",
+   "quote": "Sprite 1 is the best, it is the closest to what we want except its eyes are looking at the camera, build something to track composition like a script, the others you made them non pixelated so no good",
+   "held": [
+    "code:src/stylebrain/composition.py",
+    "data:data/creature-photos/sprite-gaze.json",
+    "doc:docs/creature-photos.md"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/composition.py"
+    },
+    {
+     "file": "data/creature-photos/sprite-gaze.json"
+    },
+    {
+     "command": "summon-sprites"
+    },
+    {
+     "command": "summon-pose"
+    }
+   ]
   }
  ]
 }

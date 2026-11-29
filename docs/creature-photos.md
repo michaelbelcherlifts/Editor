@@ -216,3 +216,24 @@ and then just scale them up from there."
     - `vector`: the creature's vector drawing (the `dream` SVG), drawn at 2000 pixels tall and only ever
       scaled down, every line kept.
     `pixel` (our own pixelation of the art) stays only for creatures with neither.
+
+## The sprite finish and the composition check (round 10)
+
+Michael on round 10 (sprite and vector finishes side by side): "Sprite 1 is the best, it is the closest to what
+we want except its eyes are looking at the camera, build something to track composition like a script, the
+others you made them non pixelated so no good".
+
+36. **The sprite finish is the house finish.** `summon-pose` uses `--finish sprite` by default; vector drawings
+    are not pixel art and are out. Every handheld era drew each creature again (`bw`, `pt`, `hgss`, `dp`, `gba`,
+    `frlg`, `rs`, `crystal`, `front`), often looking another way, so all of them are tried.
+37. **Its eyes go where its part says.** A creature that faces him, or does what he does beside him, looks at
+    him, never at the camera; one that mirrors his pose (the flexing Machamps) may look at the camera with him.
+    Which way a sprite looks is a table, `data/creature-photos/sprite-gaze.json` (pixels can't tell a profile
+    from a front-on face reliably), filled in from `stylebrain summon-sprites NAME`. The sprite is mirrored so
+    its eyes point at him.
+38. **Every take runs the composition check** (`src/stylebrain/composition.py`): whole in frame (feet only
+    cut when his are), head in frame, clear of him (at most 6% of it behind him), on his floor, partner size
+    0.55 to 1.2 of his height, looks right, faces him, together (at most 12% of the width between them). The
+    results are saved beside the picture as `<take>.json` and printed; a take that fails any check ranks
+    below every take that passes, and when all fail the room is carried on beside him and the creature is
+    tried again a size smaller. A sprite whose gaze isn't in the table is reported as unchecked.

@@ -115,6 +115,24 @@
    "slides": "carousel-2 (90-pixel grid, ink lines)",
    "grade": "F",
    "words": "these look like they're straight out of a horror movie; you've removed their eyeballs and a lot of other things; convert them to vectors and then just scale them up from there"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 10,
+   "slides": "sprite-1 (Lickitung, real game sprite blown up whole)",
+   "creature": "lickitung",
+   "pose": "bw",
+   "grade": "B",
+   "words": "Sprite 1 is the best, it is the closest to what we want except its eyes are looking at the camera; build something to track composition like a script",
+   "changed": "sprite is the house finish; composition check (src/stylebrain/composition.py) with a gaze table, so a creature beside him looks at him"
+  },
+  {
+   "date": "2026-11-29",
+   "round": 10,
+   "slides": "vector 1 to 3",
+   "grade": "F",
+   "words": "the others you made them non pixelated so no good",
+   "changed": "vector finish dropped as a default"
   }
  ]
 }
