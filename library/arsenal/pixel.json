@@ -4060,5 +4060,145 @@
     ],
     "style": "pixel",
     "about": "The goal card opens the video on frame 1 and the high-score table closes it on the moment it's met ({end}), so the hook's open loop shuts on screen. Same numbers in both."
+  },
+  {
+    "id": "px-tx-stakes",
+    "kind": "text",
+    "name": "Stakes line, blinking in",
+    "template": "text_fx",
+    "params": {
+      "text": "LAST ATTEMPT",
+      "entry": "blink_in",
+      "exit": "step_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 110,
+      "y": 0.24,
+      "duration": 2.2
+    },
+    "beats": [
+      "stakes"
+    ],
+    "energy": 3,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "lowhp",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A short stakes line (LAST ATTEMPT, 3RD TRY, 1 WEEK OUT) blinks in like a warning, with the low-HP beep. His words; keep it to two or three."
+  },
+  {
+    "id": "px-tx-value-step",
+    "kind": "text",
+    "name": "Point number, sliding in",
+    "template": "text_fx",
+    "params": {
+      "text": "TIP 2",
+      "entry": "step_slide",
+      "exit": "step_slide_out",
+      "look": "pixel",
+      "family": "pixel",
+      "size": 96,
+      "y": 0.2,
+      "duration": 1.6
+    },
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "The number of the point he's on (TIP 2, STEP 3, MISTAKE 1) slides in and back out in steps. One per point, same spot each time, so the list reads as progress."
+  },
+  {
+    "id": "px-tr-walkup",
+    "kind": "transition",
+    "name": "Flash cut to the lift",
+    "template": "pixel_transition",
+    "params": {
+      "kind": "flashes",
+      "duration": 0.6
+    },
+    "cut_at": 0.5,
+    "beats": [
+      "lift",
+      "stakes"
+    ],
+    "energy": 4,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "hit8",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "A short three-flash cut from the walk-up or chalk to the first frame of the lift. Put the cut on a beat; the lift itself plays whole after it."
+  },
+  {
+    "id": "px-cut-value-punch",
+    "kind": "cut",
+    "name": "Punch in on each new point",
+    "how": [
+      "stylebrain reframe --from {at} --to {end} --zoom 1.15 (a tighter frame for the length of one point; alternate 1 and 1.15 point to point)"
+    ],
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "Talking-head value reels: each new point starts on a punch-in or punch-out, so the frame changes when the idea does. Pair with px-tx-value-step."
+  },
+  {
+    "id": "px-cut-cta-punch",
+    "kind": "cut",
+    "name": "Tight frame on the ask",
+    "how": [
+      "stylebrain reframe --from {at} --to {end} --zoom 1.25 (closest frame of the video for the one-line ask)"
+    ],
+    "beats": [
+      "cta"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [],
+    "style": "pixel",
+    "about": "The ask is said to camera in the tightest frame of the video, so it reads as talking to the viewer. One line, then end or loop."
+  },
+  {
+    "id": "px-pair-value-list",
+    "kind": "pairing",
+    "name": "Numbered points",
+    "how": [
+      "stylebrain effect-place px-tx-value-step --at {at}",
+      "stylebrain reframe --from {at} --to {end} --zoom 1.15"
+    ],
+    "beats": [
+      "value",
+      "list"
+    ],
+    "energy": 2,
+    "creators": [],
+    "sfx": [
+      {
+        "tag": "tick",
+        "at": 0.0
+      }
+    ],
+    "style": "pixel",
+    "about": "Each point: the number slides in, the frame punches in, one tick. Repeat at the start of every point, switching the zoom back to 1 on alternate points."
   }
 ]

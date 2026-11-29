@@ -617,3 +617,16 @@ def test_round24_goes_with_index_and_quest_card():
     with pytest.raises(EditError):
         build("pixel_quest", {"goal": " "})
     assert arsenal.settle_time("pixel_quest", {}) <= 0.3          # readable on frame 1
+
+
+def test_round25_stakes_value_cta_entries():
+    for i in ("px-tx-stakes", "px-tx-value-step", "px-tr-walkup", "px-cut-value-punch", "px-cut-cta-punch",
+              "px-pair-value-list"):
+        e = arsenal.get(i)
+        assert e["style"] == "pixel"
+        if "template" in e:
+            html, d = build(e["template"], e["params"])
+            assert d > 0
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["cut"] >= 1 and rows["value"]["cut"] >= 1 and rows["lift"]["transition"] >= 1
+    assert {m["pairing"] for m in arsenal.goes_with("px-tx-value-step")} == {"px-pair-value-list"}
