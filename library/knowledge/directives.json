@@ -1464,6 +1464,33 @@
    "state": "backlog",
    "gap": "Not started (PRD W14).",
    "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "restyling-an-old-reel-push",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "Restyling an old reel: push his old burned-in captions off-frame with a punch-in when it needs no more than 1.25x and keeps his face, the lift and the old title whole; otherwise cover them with a strip in the reel's look and put the new captions on it",
+   "state": "built",
+   "quote": "Want you to zoom in when you can without cutting out most of the video. But if that doesn't work, cover it with a strip.",
+   "gap": "nothing reads this yet",
+   "held": [
+    "code:src/stylebrain/restyle.py",
+    "setting:ZOOM_CAP in src/stylebrain/restyle.py (--zoom-cap)"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/restyle.py"
+    },
+    {
+     "file": "tests/test_restyle.py"
+    },
+    {
+     "command": "remix"
+    }
+   ]
   }
  ]
 }
