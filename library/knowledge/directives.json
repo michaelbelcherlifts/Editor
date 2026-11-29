@@ -1746,6 +1746,18 @@
    "state": "gap",
    "quote": "it can have multiple pages, which is like an idea board. Stuff that I want to add, stuff that you've added. Current work in progresses. A content calendar. A place to see statistics, engagement ... what's currently going viral, with similar creators in my niche, one with trending sounds ... on the same page with the official Instagram, YouTube, Facebook stats, we have our stats that we're looking at too, like virality ... the current sprite styles that we're using for these AI videos. this is just a start.",
    "gap": "the dashboard itself; requirements still being gathered, first version not yet chosen"
+  },
+  {
+   "id": "dashboard-pc-first",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is built on the Windows PC first and moves to the Mac later, so it must run on both",
+   "state": "gap",
+   "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
+   "gap": "the dashboard itself"
   }
  ]
 }
