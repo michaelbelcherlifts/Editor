@@ -48,10 +48,11 @@ What this shows:
   lifting creators (`creators.GROUPS`). Use it as a colour and pacing target:
   `uv run stylebrain look-from-style gym-look --style gym --footage CLIP` makes a LUT that moves his footage onto the
   shared gym look, and `uv run stylebrain review gym` compares a cut with it.
-- The signature look is now `blaze` (`docs/signature-look.md`; `iron-gold`, `night-ops`
-  and `chalk-steel` were rejected). Its recipe keeps 0.88x of the colour, which on phone
-  footage (0.28) lands at about 0.25: inside the gym range (0.21 to 0.26). That is an
-  estimate from the recipe, not a measurement on his footage.
+- The signature look is `film` (`docs/signature-look.md`, `docs/grading-pipeline.md`).
+  Michael rejected `blaze`, `iron-gold`, `night-ops` and `chalk-steel` as oversaturated
+  and "not aesthetic". That fits the measurement above: every lifting creator grades
+  below phone saturation, so a saturation boost moves away from the group. Check
+  `film` on his footage (`signature-assess`) against the `gym` numbers.
 
 ## In the house pixel RPG look
 
@@ -64,7 +65,6 @@ the 1.25x palette on the footage underneath a pixel-heavy video. Save it for ful
 
 ## Next to measure
 
-- Measure `blaze` on his real gym footage (`signature-assess`) against the `gym`
-  numbers, instead of the estimate above.
+- Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.
 - Colour on Instagram Reels (Adam Yu, Dylan Turner), which may grade differently
   from YouTube Shorts.

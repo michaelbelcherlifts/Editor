@@ -273,3 +273,20 @@ def test_review_flags_cuts_piling_up_at_the_end():
     even = {"frame": {"seconds": 40.0}, "cuts": [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
             "pacing": target["pacing"]}
     assert not [s for s in review.compare(even, target) if "toward the end" in s.text]
+
+
+def test_a_long_shot_under_graphics_or_captions_is_not_flagged():
+    from stylebrain.edl import Overlay
+    target = {"name": "ref", "pacing": style.pacing([2, 4, 6, 8, 10, 12, 14, 16, 18], 20.0)}
+    edit = EditList.from_clip("/v/a.mov", 600, 30.0)                      # one 20 s shot
+    plain = review.profile_of_edit(edit)
+    assert [s for s in review.compare(plain, target) if s.kind == "long_shot"]
+    graphics = edit
+    for k in range(1, 10):                                                # a graphic every 2 s
+        graphics = graphics.add_overlay(Overlay(f"pop {k}", "/v/p.mov", k * 60, 30))
+    assert not [s for s in review.compare(review.profile_of_edit(graphics), target) if s.kind == "long_shot"]
+    captions = edit.add_overlay(Overlay("captions 1", "/v/c.mov", 0, 600))
+    assert not [s for s in review.compare(review.profile_of_edit(captions), target) if s.kind == "long_shot"]
+    half = edit.add_overlay(Overlay("captions 1", "/v/c.mov", 0, 300))   # captions for the first 10 s only
+    found = [s for s in review.compare(review.profile_of_edit(half), target) if s.kind == "long_shot"]
+    assert found and "10.0s" in found[0].text
