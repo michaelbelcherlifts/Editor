@@ -72,11 +72,45 @@ reversal the way a cutaway would, so the flip reads as a scene change. When
 the movement carries on, keep the cut clean: a transition there throws away
 the match. The arsenal's `px-*` wipes fit flips; offer one, don't add it.
 
+## Measured on reference Shorts (round 14)
+
+`data/technique-research/direction.js` measures the same thing in the
+browser pane on YouTube Shorts. It keeps each frame's column and row
+brightness at 72x128, finds the cuts, and reads the shift over 3 frames on
+each side. A side needs at least 1 px of travel, and the best profile match
+must have a correlation of 0.9 or more. It was checked first on test pans
+(right, right, left), where it read "carries" and then "flips".
+
+| Short | cuts | frames that travel, between cuts | cuts with travel on both sides | carries | flips |
+|---|---|---|---|---|---|
+| Vince Wilkinson lift montage (V44tXkMi3-Y) | 12 | not taken; 5 of the 24 cut sides moved, by 1 to 2 px | 0 | 0 | 0 |
+| Noah Anderson 5,000 calories (kbPSLwYUln8) | 21 | 12% | 0 | 0 | 0 |
+| Jeff Nippard shoulders (ShLYJkzxP3A) | 22 | 1% | 0 | 0 | 0 |
+| Tren Twins skit (rTq4jw24fHo) | 17 | 51% | 5 | 0 | 3 |
+
+What it shows, from 72 cuts in 4 Shorts:
+
+- **The teaching and lift creators barely move the camera.** Vince, Noah and
+  Nippard shoot steady or locked-off: the whole picture travels in 1 to 12%
+  of moments (Vince's montage was not sampled between cuts, and its cut sides barely moved). So camera direction almost never meets across their cuts. The
+  movement that carries a cut is his body and the bar, not the camera.
+  Round 6 found the same thing for cuts on action.
+- **Noah's shots end moving more often than they start** (6 of 21 cuts move
+  before, 2 after). He cuts out of a camera move into a steady shot.
+- **The handheld skit flips direction and nobody minds.** In the Tren Twins
+  skit, 3 of the 5 cuts with travel on both sides reversed and none carried
+  on. In comedy, a reversal reads as a reaction. `cut-motion` now says flips
+  are normal in a handheld skit and matter in a lift montage or a walk.
+- No motion match cuts showed up. They are rare in Shorts, as Netflix found
+  in films (about 1 in 10 candidate pairs).
+
+So for his reels: steady shots for lifts and teaching, as his reference
+creators do; save direction matching for walk-ins and b-roll moves; don't
+"fix" flips in skits.
+
 ## Next to measure
 
-- Run the direction reading on the reference Shorts in the browser pane:
-  extend cutmotion.js to record the phase-correlation shift. Then count how
-  often lift montages carry direction across a cut against how often it would
-  happen by chance.
+- Handheld b-roll and walk-in Shorts (Luc Bongiovanni, "cool guy" edits),
+  where the camera moves the most.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.

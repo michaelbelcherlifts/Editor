@@ -23,13 +23,13 @@ says plainly when a number comes from a guide or a single video.
 | [pattern-interrupts.md](pattern-interrupts.md) | how often something changes on screen (cut, zoom, text), the longest quiet stretch, and how review counts graphics and captions | round 9, 229 Shorts from the creator study |
 | [punch-ins.md](punch-ins.md) | punch-ins and slow zooms: how rare they are among the reference creators, what replaces them, the punch-in detector | round 10, 229 Shorts plus 3 measured cut by cut |
 | [voice-sound.md](voice-sound.md) | cleaning up his voice: high-pass, EQ, de-esser, compression, loudness targets; the Fairlight tools; `export --voice-chain` | round 11, audio guides (Larry Jordan, Sage Audio, Audient, Fairlight manual) |
-| [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | round 12, references and the Netflix match-cut paper; not yet measured on Shorts |
+| [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | rounds 12 and 14, references, the Netflix paper, and 72 cuts in 4 Shorts measured |
 | [text-animation.md](text-animation.md) | how long text entrances, staggers and exits last; the stable window (text whole and still); `text_fx` now always holds 5/6 s | round 13, Material Design, readability guides, Netflix minimum; not yet measured on Shorts |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
 | [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
 
 Planned rounds: text animation measured on Shorts; placement on Instagram Reels; ramp
-lengths measured on Shorts; match-cut direction measured on Shorts; re-hooks (spoken); Resolve techniques
+lengths measured on Shorts; re-hooks (spoken); Resolve techniques
 (Fusion, Fairlight, scripting); frame-by-frame breakdowns of each reference
 creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,
 Russel Orhii and others in project memory).
