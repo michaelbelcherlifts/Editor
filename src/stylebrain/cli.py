@@ -2629,7 +2629,7 @@ def main(argv: list[str] | None = None) -> None:
         A("video"), A("--sheet", help="save the frame at each pose hit, labelled, to this image"),
         A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
         A("--json", action="store_true"))
-    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment")
+    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment and cuts where the movement flips direction")
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
         A("--piece", type=int, help="only this piece (number from rep-check)"),

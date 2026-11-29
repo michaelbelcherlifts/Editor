@@ -91,7 +91,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/lifts.py`: a lift read from the body: squat, bench, conventional or sumo deadlift, each rep's phases, and the idle time (walkout, setup, rests) to trim (`reps --method pose`; results in `data/pose-research/RESULTS.md`)
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; trust only `sure` poses until it is retrained
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
-- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, and the cuts made on a still moment (`cut-motion`)
+- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
 - `src/stylebrain/bake.py`: ffmpeg zooms and speed changes
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: whip and zoom blur transitions over a cut (`transition`), baked as new clips
