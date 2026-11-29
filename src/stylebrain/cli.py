@@ -810,6 +810,28 @@ def cmd_behind(args) -> None:
     print(f"wrote {out}: the text layer sits behind the person. Lay it over the main track with `broll`.")
 
 
+def cmd_summon(args) -> None:
+    from . import summon
+    chars = args.character
+    many = len(chars) > 1
+    outs = []
+    for c in chars:
+        name = c.split("/")[-1].replace("dex:", "").replace(":", "-").rsplit(".", 1)[0]
+        out = Path(args.out) / f"{Path(args.photo).stem}-{name}.jpg" if many else Path(args.out)
+        r = summon.summon(args.photo, c, str(out), mask_path=args.mask, height=args.height, side=args.side,
+                          lift=args.lift, offset=args.offset, detail=args.detail, colours=args.colours, raw=args.raw,
+                          glow=args.glow, glow_amount=args.glow_amount, background=args.background, block=args.block,
+                          sparks=args.sparks, flip=args.flip, seed=args.seed)
+        outs.append(r["out"])
+        print(f"wrote {r['out']}: {c} on the {r['side']}, glow {r['glow']}, {r['background']} background, "
+              f"sprite {r['sprite'][0]}x{r['sprite'][1]} pixels, each {r['pixel']} px on screen.")
+    if many:
+        from .social import contact
+        sheet = contact(outs, Path(args.out) / "overview.jpg")
+        print(f"overview: {sheet}")
+    print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
+
+
 def cmd_react(args) -> None:
     from . import people
     out = people.react_clip(args.clip, args.face, args.out, corner=args.corner, size=args.size,
@@ -2625,6 +2647,24 @@ def main(argv: list[str] | None = None) -> None:
     add("behind", cmd_behind, "put a text layer (e.g. a rendered big_title) behind the person in a vertical clip",
         A("base", help="the 1080x1920 clip"), A("text", help="transparent .mov, same start"), A("--out", required=True),
         A("--fps", type=float, default=30.0))
+    add("summon", cmd_summon, "a creature or character standing behind you in a photo, in the pixel look",
+        A("photo"), A("character", nargs="+",
+                      help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),
+        A("--out", required=True, help="the picture; a folder when you give several characters"),
+        A("--mask", help="a person mask (white = you) instead of finding you with MediaPipe"),
+        A("--height", type=float, default=1.6, help="its height as a share of yours"),
+        A("--side", default="auto", choices=["auto", "left", "right", "centre"]),
+        A("--lift", type=float, default=0.0, help="raise it off the ground, as a share of your height (fliers)"),
+        A("--offset", type=float, default=0.0, help="move it sideways, as a share of the width"),
+        A("--detail", type=int, default=84, help="how many big pixels tall the art becomes (fewer = chunkier)"),
+        A("--colours", type=int, default=18, help="palette size of the pixel art"),
+        A("--raw", action="store_true", help="keep the art as it is, not pixelated"),
+        A("--glow", help="glow colour #rrggbb (default: the character's own colour)"),
+        A("--glow-amount", type=float, default=1.0, help="0 for no glow or spill, 1 normal, up to 2"),
+        A("--background", default="keep", help="keep, pixel (your photo pixelated), route, night-city, cave, sunset, or an image"),
+        A("--block", type=int, help="pixel size of a drawn or pixelated background"),
+        A("--sparks", type=int, default=22), A("--flip", action="store_true", help="mirror the character"),
+        A("--seed", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),

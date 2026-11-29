@@ -1,0 +1,567 @@
+"""A creature (or any character) standing behind the person in a photo, in the house pixel look.
+
+Michael, 2026-11-28, on carousel photos: "remove the background, or at least add in the background some cool
+effects ... add like [monster-game creatures], or anime characters, or superheroes, or change the background",
+with a reference of a giant glowing creature behind a man on a wet street, and "this but pixelated like our
+edits". He then asked that creatures be real ones downloaded from the web, never made up, and that the
+backgrounds may be drawn by us.
+
+Steps, all local and free:
+
+1. The person is cut out with MediaPipe's selfie segmenter (`uv sync --extra people`), or a mask you give.
+2. The character comes from a file, a web address, or `dex:NAME` (the creature by its name or number, fetched
+   from the open PokeAPI sprites repository on GitHub: `art` official artwork, `gba` the handheld-era sprite
+   for numbers 1 to 386, `home` the 3D render). A picture with no see-through background has its flat
+   background keyed out from the corners.
+3. It is turned into pixel art: shrunk to a few dozen big pixels tall, cut to a small palette and given a
+   dark one-pixel outline, then blown back up with hard edges (`--detail`; `--raw` keeps the art as is).
+4. It stands behind him on the same ground line, `--height` times his height, on the side with more room.
+5. Shared light so it does not look pasted on: an aura round the creature, its colour spilling on the room
+   and in a pool on the ground, a contact shadow, a rim of its light on his near edge, the creature dimmed
+   and tinted to the room's exposure, and pixel sparks round it.
+6. The background can stay (`keep`), be pixelated (`pixel`), be swapped for an image, or for one of our
+   drawn pixel scenes (`route`, `night-city`, `cave`, `sunset`).
+
+Nothing names the franchise on screen; there is no on-screen text at all. Characters are other people's
+art: fine for his personal posts (his call, see the media-licensing memory), not for paid or brand posts.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+from .edl import EditError
+
+SPRITES_RAW = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"
+DEX_INDEX = "https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon/index.json"
+DEX_STYLES = {"art": "other/official-artwork/{n}.png", "gba": "versions/generation-iii/emerald/{n}.png",
+              "home": "other/home/{n}.png", "shiny": "other/official-artwork/shiny/{n}.png"}
+CACHE = Path("library") / "creatures"
+SCENES = ("route", "night-city", "cave", "sunset")
+BACKGROUNDS = ("keep", "pixel") + SCENES
+UA = {"User-Agent": "stylebrain/0.1 (photo tool)"}
+
+
+def _np():
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        raise EditError("photo creatures need numpy and OpenCV; run `uv sync --extra people`") from None
+    return cv2, np
+
+
+# ---- getting the character -------------------------------------------------------------------
+
+def _download(url: str, dest: Path) -> Path:
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+            dest.write_bytes(r.read())
+    except Exception as e:  # noqa: BLE001 - any network failure reads the same to him
+        raise EditError(f"could not download {url}: {e}") from None
+    return dest
+
+
+def dex_number(name: str, index: dict | None = None, cache: Path = CACHE) -> tuple[int, str]:
+    """The number and canonical name for a creature given by number or name ("rayquaza", "Mr. Mime",
+    "charizard-mega-x"). Names come from the open index; nothing is made up."""
+    key = name.strip().lower().replace(" ", "-").replace(".", "").replace("'", "")
+    if index is None:
+        index = json.loads(_download(DEX_INDEX, cache / "index.json").read_text(encoding="utf-8"))
+    rows = [(int(r["url"].rstrip("/").split("/")[-1]), r["name"]) for r in index["results"]]
+    if key.isdigit():
+        for n, nm in rows:
+            if n == int(key):
+                return n, nm
+        raise EditError(f"no creature number {key}")
+    for n, nm in rows:
+        if nm == key:
+            return n, nm
+    close = [nm for _, nm in rows if nm.startswith(key)] or [nm for _, nm in rows if key in nm]
+    if len(close) == 1:
+        return next((n, nm) for n, nm in rows if nm == close[0])
+    hint = f"; did you mean {', '.join(close[:6])}?" if close else ""
+    raise EditError(f"no creature named {name!r}{hint}")
+
+
+def fetch_character(spec: str, cache: Path = CACHE) -> Path:
+    """A local image for `spec`: a file path, an http(s) address, or dex:NAME[:STYLE] (art, gba, home, shiny)."""
+    if spec.startswith("dex:"):
+        parts = spec[4:].split(":")
+        style = parts[1] if len(parts) > 1 else "art"
+        if style not in DEX_STYLES:
+            raise EditError(f"dex style is one of {', '.join(DEX_STYLES)}")
+        n, nm = dex_number(parts[0], cache=cache)
+        if style == "gba" and n > 386:
+            raise EditError(f"{nm} has no handheld-era sprite (numbers 1 to 386); use :art")
+        return _download(SPRITES_RAW + DEX_STYLES[style].format(n=n), cache / f"{nm}-{style}.png")
+    if spec.startswith(("http://", "https://")):
+        name = spec.rstrip("/").split("/")[-1].split("?")[0] or "character.png"
+        return _download(spec, cache / "web" / name)
+    if not Path(spec).exists():
+        raise EditError(f"no character image at {spec}")
+    return Path(spec)
+
+
+def read_rgba(path: str | Path):
+    """An image as height x width x 4 uint8 RGBA. GIF and WebP go through ffmpeg (first frame)."""
+    cv2, np = _np()
+    p = Path(path)
+    img = None
+    if p.suffix.lower() not in (".gif", ".webp", ".avif"):
+        img = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        tmp = p.with_suffix(".frame.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-frames:v", "1", str(tmp)], check=False)
+        img = cv2.imread(str(tmp), cv2.IMREAD_UNCHANGED)
+        tmp.unlink(missing_ok=True)
+    if img is None:
+        raise EditError(f"could not read the image {path}")
+    if img.ndim == 2:
+        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGRA)
+    elif img.shape[2] == 3:
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
+    img = cv2.cvtColor(img, cv2.COLOR_BGRA2RGBA)
+    if img.dtype != np.uint8:
+        img = (img / 257).astype(np.uint8)
+    return img
+
+
+def key_background(rgba, tolerance: float = 38.0):
+    """Give a picture with no see-through background one: the flat colour found at the corners is flooded
+    out from the edges. A picture that already has transparency is returned as is."""
+    cv2, np = _np()
+    if (rgba[..., 3] < 250).mean() > 0.02:
+        return rgba
+    rgb = np.ascontiguousarray(rgba[..., :3])
+    h, w = rgb.shape[:2]
+    mask = np.zeros((h + 2, w + 2), np.uint8)
+    t = (int(tolerance),) * 3
+    for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1)):
+        if mask[y + 1, x + 1] == 0:
+            cv2.floodFill(rgb.copy(), mask, (x, y), 0, t, t, cv2.FLOODFILL_MASK_ONLY | 4 | (255 << 8))
+    out = rgba.copy()
+    out[..., 3] = np.where(mask[1:-1, 1:-1] > 0, 0, 255).astype(np.uint8)
+    out[..., 3] = cv2.GaussianBlur(out[..., 3], (3, 3), 0)
+    return out
+
+
+def trim(rgba, pad: int = 0):
+    """Crop to the see-through bounding box."""
+    _, np = _np()
+    ys, xs = np.nonzero(rgba[..., 3] > 16)
+    if len(xs) == 0:
+        raise EditError("the character image is empty after removing its background")
+    y0, y1, x0, x1 = max(ys.min() - pad, 0), ys.max() + 1 + pad, max(xs.min() - pad, 0), xs.max() + 1 + pad
+    return rgba[y0:y1, x0:x1]
+
+
+# ---- pixel art ---------------------------------------------------------------------------------
+
+def pixelize(rgba, detail: int = 84, colours: int = 18, outline: str | None = "auto"):
+    """Turn a character picture into pixel art `detail` big pixels tall: hard alpha, a palette of
+    `colours`, and a one-pixel dark outline. A picture already that small (a real handheld sprite) keeps its
+    own pixels. Returns the small sprite (RGBA, one value per big pixel)."""
+    cv2, np = _np()
+    src = trim(rgba)
+    h, w = src.shape[:2]
+    if h > detail * 1.15:
+        a = src[..., 3:4].astype(np.float32) / 255
+        pre = src[..., :3].astype(np.float32) * a
+        sw = max(1, round(w * detail / h))
+        small_pre = cv2.resize(pre, (sw, detail), interpolation=cv2.INTER_AREA)
+        small_a = cv2.resize(a[..., 0], (sw, detail), interpolation=cv2.INTER_AREA)
+        rgb = small_pre / np.maximum(small_a[..., None], 1e-4)
+        keep = small_a > 0.5
+        sprite = np.zeros((detail, sw, 4), np.uint8)
+        sprite[..., :3] = rgb.clip(0, 255).astype(np.uint8)
+        sprite[..., 3] = np.where(keep, 255, 0)
+        sprite = quantize(sprite, colours)
+        if outline:
+            sprite = add_outline(sprite, outline)
+        return sprite
+    sprite = src.copy()
+    sprite[..., 3] = np.where(sprite[..., 3] > 127, 255, 0).astype(np.uint8)
+    return sprite
+
+
+def quantize(sprite, colours: int = 18):
+    """Cut the opaque pixels to `colours` colours (k-means), the way a handheld palette is limited."""
+    cv2, np = _np()
+    on = sprite[..., 3] > 0
+    px = sprite[..., :3][on].astype(np.float32)
+    k = min(colours, len(np.unique(px, axis=0)))
+    if k < 2:
+        return sprite
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
+    cv2.setRNGSeed(7)
+    _, labels, centres = cv2.kmeans(px, k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
+    out = sprite.copy()
+    out[..., :3][on] = centres[labels.ravel()].clip(0, 255).astype(np.uint8)
+    return out
+
+
+def add_outline(sprite, colour: str = "auto"):
+    """A one-pixel outline round the sprite, outside it: each new pixel takes a much darker copy of the
+    sprite colour it touches ("auto"), or a fixed hex colour."""
+    cv2, np = _np()
+    pad = np.zeros((sprite.shape[0] + 2, sprite.shape[1] + 2, 4), np.uint8)
+    pad[1:-1, 1:-1] = sprite
+    on = pad[..., 3] > 0
+    ring = cv2.dilate(on.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~on
+    if colour == "auto":
+        dark = cv2.dilate(pad[..., :3] * on[..., None], np.ones((3, 3), np.uint8)).astype(np.float32) * 0.22
+        rgb = (dark + np.array([14, 12, 24], np.float32)).clip(0, 255).astype(np.uint8)
+    else:
+        rgb = np.broadcast_to(np.array(hex_rgb(colour), np.uint8), pad[..., :3].shape)
+    pad[..., :3][ring] = rgb[ring]
+    pad[..., 3][ring] = 255
+    return pad
+
+
+def upscale(sprite, height: int):
+    """Blow a small sprite up to `height` screen pixels with hard edges (nearest neighbour)."""
+    cv2, _ = _np()
+    h, w = sprite.shape[:2]
+    scale = height / h
+    return cv2.resize(sprite, (max(1, round(w * scale)), max(1, round(h * scale))), interpolation=cv2.INTER_NEAREST)
+
+
+def hex_rgb(colour: str) -> tuple[int, int, int]:
+    c = colour.lstrip("#")
+    if len(c) != 6:
+        raise EditError(f"colour {colour!r} is not #rrggbb")
+    return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
+
+
+def key_colour(rgba) -> tuple[int, int, int]:
+    """The character's glow colour: its most common strongly coloured hue, made bright."""
+    cv2, np = _np()
+    on = rgba[..., 3] > 127
+    rgb = rgba[..., :3][on].reshape(-1, 1, 3)
+    if len(rgb) == 0:
+        return (180, 120, 255)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).reshape(-1, 3)
+    strong = hsv[(hsv[:, 1] > 70) & (hsv[:, 2] > 60)]
+    if len(strong) < 20:
+        return (200, 190, 255)
+    hist = np.bincount(strong[:, 0] // 6, minlength=31)
+    hue = int(hist.argmax()) * 6 + 3
+    c = cv2.cvtColor(np.array([[[hue, 200, 255]]], np.uint8), cv2.COLOR_HSV2RGB)[0, 0]
+    return int(c[0]), int(c[1]), int(c[2])
+
+
+# ---- drawn pixel backgrounds ----------------------------------------------------------------------
+
+def scene(name: str, width: int, height: int, block: int = 8, seed: int = 3):
+    """One of our pixel backgrounds, drawn in blocks of `block` screen pixels; ground at 78% down."""
+    cv2, np = _np()
+    if name not in SCENES:
+        raise EditError(f"scene is one of {', '.join(SCENES)}")
+    rng = np.random.default_rng(seed)
+    w, h = math.ceil(width / block), math.ceil(height / block)
+    g = int(h * 0.78)
+    img = np.zeros((h, w, 3), np.uint8)
+    y = np.arange(h)[:, None]
+
+    def band(top, bot, c0, c1, steps=6):
+        t = np.clip((y - top) / max(bot - top, 1), 0, 1)
+        t = np.floor(t * steps) / steps
+        return (np.array(c0) * (1 - t) + np.array(c1) * t)[:, None, :] * np.ones((1, w, 1))
+
+    if name == "route":
+        img[:] = band(0, g, (96, 160, 248), (184, 224, 248)).astype(np.uint8)
+        for _ in range(4):
+            cx, cy, cw = rng.integers(0, w), rng.integers(h // 12, h // 3), rng.integers(w // 8, w // 4)
+            cv2.ellipse(img, (int(cx), int(cy)), (int(cw), int(cw // 3)), 0, 0, 360, (248, 248, 248), -1)
+            cv2.ellipse(img, (int(cx), int(cy + cw // 5)), (int(cw), int(cw // 6)), 0, 0, 360, (216, 232, 248), -1)
+        hills = (g - h * 0.08 + np.sin(np.arange(w) / w * 6.3 + 1) * h * 0.03).astype(int)
+        for x in range(w):
+            img[hills[x]:g, x] = (72, 152, 72)
+        for i in range(-1, w // 14 + 2):
+            tx = i * 14 + int(rng.integers(-2, 3))
+            ty = g - int(h * 0.02)
+            cv2.rectangle(img, (tx + 3, ty - 6), (tx + 5, ty + 2), (112, 72, 40), -1)
+            cv2.circle(img, (tx + 4, ty - 12), 7, (40, 112, 56), -1)
+            cv2.circle(img, (tx + 2, ty - 14), 3, (80, 160, 80), -1)
+        img[g:] = (112, 200, 88)
+        for yy in range(g, h, 3):
+            for x in range((yy // 3) % 4, w, 4):
+                img[yy, x] = (88, 176, 72)
+        cv2.rectangle(img, (w // 3, g + 2), (w * 2 // 3, h), (216, 184, 120), -1)
+    elif name == "night-city":
+        img[:] = band(0, g, (16, 16, 48), (72, 40, 96)).astype(np.uint8)
+        for _ in range(w * h // 90):
+            img[int(rng.integers(0, g // 2)), int(rng.integers(0, w))] = (232, 232, 248)
+        cv2.circle(img, (int(w * 0.8), int(h * 0.12)), max(4, w // 16), (248, 240, 200), -1)
+        cv2.circle(img, (int(w * 0.8 + w / 40), int(h * 0.11)), max(4, w // 16), (16, 16, 48), -1)
+        x = 0
+        while x < w:
+            bw, bh = int(rng.integers(w // 12, w // 6)), int(rng.integers(h // 6, h // 2))
+            shade = int(rng.integers(24, 48))
+            cv2.rectangle(img, (x, g - bh), (x + bw, g), (shade, shade, shade + 24), -1)
+            for wy in range(g - bh + 3, g - 3, 4):
+                for wx in range(x + 2, x + bw - 1, 3):
+                    if rng.random() < 0.45:
+                        img[wy:wy + 2, wx] = (248, 216, 96) if rng.random() < 0.8 else (120, 200, 248)
+            x += bw + 1
+        img[g:] = (40, 40, 56)
+        for yy in range(g + 2, h, 5):
+            img[yy, ::2] = (56, 56, 80)
+        cv2.rectangle(img, (0, g), (w, g + 1), (96, 96, 128), -1)
+    elif name == "cave":
+        img[:] = band(0, h, (40, 32, 48), (24, 20, 32)).astype(np.uint8)
+        for _ in range(w * h // 40):
+            cx, cy = int(rng.integers(0, w)), int(rng.integers(0, g))
+            r = int(rng.integers(1, 4))
+            cv2.circle(img, (cx, cy), r, (64, 52, 72), -1)
+        for i in range(0, w, 6):
+            ln = int(rng.integers(h // 20, h // 7))
+            pts = np.array([[i, 0], [i + 6, 0], [i + 3, ln]], np.int32)
+            cv2.fillPoly(img, [pts], (56, 44, 64))
+        for _ in range(8):
+            cx, cy = int(rng.integers(0, w)), int(rng.integers(h // 5, g))
+            cv2.fillPoly(img, [np.array([[cx, cy], [cx + 2, cy - 4], [cx + 4, cy]], np.int32)], (120, 200, 248))
+        img[g:] = (72, 60, 80)
+        for yy in range(g, h, 4):
+            img[yy, (yy // 4) % 3::5] = (88, 76, 96)
+    else:  # sunset
+        img[:] = band(0, g, (56, 40, 120), (248, 152, 72), 8).astype(np.uint8)
+        cv2.circle(img, (w // 2, int(g - h * 0.04)), max(6, w // 7), (248, 216, 112), -1)
+        for k in range(1, 4):
+            img[int(g - h * 0.04) + k * 3 - 6, :] = img[0, 0] if k % 2 else img[int(g * 0.9), 0]
+        hills = (g - h * 0.05 + np.sin(np.arange(w) / w * 9) * h * 0.025).astype(int)
+        for x in range(w):
+            img[hills[x]:g, x] = (64, 32, 72)
+        img[g:] = (88, 48, 64)
+        for yy in range(g + 1, h, 3):
+            img[yy, (yy // 3) % 2::4] = (112, 64, 72)
+    return cv2.resize(img, (w * block, h * block), interpolation=cv2.INTER_NEAREST)[:height, :width]
+
+
+def pixelate(rgb, block: int = 8, colours: int = 32):
+    """A photo turned to pixels: blocks of `block` screen pixels, cut to `colours` colours."""
+    cv2, np = _np()
+    h, w = rgb.shape[:2]
+    small = cv2.resize(rgb, (max(1, w // block), max(1, h // block)), interpolation=cv2.INTER_AREA)
+    rgba = np.dstack([small, np.full(small.shape[:2], 255, np.uint8)])
+    small = quantize(rgba, colours)[..., :3]
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
+
+
+# ---- placing it --------------------------------------------------------------------------------------
+
+@dataclass
+class Placement:
+    x: int          # left edge of the creature, screen pixels
+    y: int          # top edge
+    w: int
+    h: int
+    ground: int     # y of the ground line (his feet)
+    side: str
+    person: tuple[int, int, int, int]  # x0, y0, x1, y1
+
+
+def person_box(mask, threshold: float = 0.5) -> tuple[int, int, int, int]:
+    _, np = _np()
+    ys, xs = np.nonzero(mask > threshold)
+    if len(xs) < 50:
+        raise EditError("no person found in the photo; give a mask with --mask")
+    return int(np.percentile(xs, 1)), int(ys.min()), int(np.percentile(xs, 99)), int(ys.max())
+
+
+def place(mask, sprite_shape: tuple[int, int], size: tuple[int, int], height: float = 1.6, side: str = "auto",
+          lift: float = 0.0, offset: float = 0.0) -> Placement:
+    """Where the creature goes: its base on his ground line (raised by `lift` of his height), `height` times his
+    height (kept inside the frame), beside him on `side` and overlapping him a little so it reads as behind."""
+    W, H = size
+    x0, y0, x1, y1 = person_box(mask)
+    ph = y1 - y0
+    ground = H if y1 >= H - 3 else y1
+    sh, sw = sprite_shape
+    if ph > H * 0.7:
+        # a close shot: no room to stand it beside him, so it towers over his shoulder, cut by the frame
+        ground = int(H * 1.12)
+        ch = int(H * 1.12 - H * 0.02 - lift * ph)
+    else:
+        ch = min(int(ph * height), int((ground - lift * ph) - H * 0.03))
+    ch = max(ch, 16)
+    cw = round(sw * ch / sh)
+    if cw > W * 1.25:       # a long, wide creature may run off both edges, but not shrink to nothing
+        cw = int(W * 1.25)
+        ch = round(sh * cw / sw)
+    pcx = (x0 + x1) / 2
+    if side == "auto":
+        side = "right" if W - x1 >= x0 else "left"     # the side with more open room
+    if side not in ("left", "right", "centre"):
+        raise EditError("side is auto, left, right or centre")
+    pw = x1 - x0
+    if side == "centre":
+        cx = pcx
+    elif side == "right":
+        cx = x1 + cw * 0.5 - min(cw * 0.45, pw * 0.35)
+    else:
+        cx = x0 - cw * 0.5 + min(cw * 0.45, pw * 0.35)
+    cx += offset * W
+    if cw > W * 0.85:
+        x = int((W - cw) / 2 + offset * W)
+    else:
+        x = int(min(max(cx - cw / 2, -cw * 0.12), W - cw * 0.88))
+    y = int(ground - lift * ph - ch)
+    return Placement(x, y, cw, ch, int(ground), side, (x0, y0, x1, y1))
+
+
+def _paste_alpha(canvas_shape, layer, x: int, y: int):
+    """layer (RGBA) laid into an empty RGBA canvas of canvas_shape at x, y (clipped)."""
+    _, np = _np()
+    H, W = canvas_shape[:2]
+    out = np.zeros((H, W, 4), np.float32)
+    h, w = layer.shape[:2]
+    ax0, ay0, ax1, ay1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
+    if ax1 <= ax0 or ay1 <= ay0:
+        return out
+    out[ay0:ay1, ax0:ax1] = layer[ay0 - y:ay1 - y, ax0 - x:ax1 - x].astype(np.float32)
+    return out
+
+
+def _screen(base, colour, amount):
+    """Screen blend: light added the way a glow adds, never past white. amount is H x W x 1 in 0..1."""
+    _, np = _np()
+    c = np.asarray(colour, np.float32) / 255
+    b = base / 255
+    return (1 - (1 - b) * (1 - c * amount)) * 255
+
+
+def summon(photo: str, character: str, out: str, mask_path: str | None = None, height: float = 1.6,
+           side: str = "auto", lift: float = 0.0, offset: float = 0.0, detail: int = 84, colours: int = 18,
+           raw: bool = False, glow: str | None = None, glow_amount: float = 1.0, background: str = "keep",
+           block: int | None = None, sparks: int = 22, flip: bool = False, seed: int = 5,
+           cache: Path = CACHE) -> dict:
+    """Make the picture; returns what was done (for the report and tests)."""
+    cv2, np = _np()
+    dest = Path(out)
+    img = cv2.imread(str(photo), cv2.IMREAD_COLOR)
+    if img is None:
+        raise EditError(f"could not read the photo {photo}")
+    rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    H, W = rgb.shape[:2]
+    if mask_path:
+        m = cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE)
+        if m is None:
+            raise EditError(f"could not read the mask {mask_path}")
+        mask = cv2.resize(m, (W, H)).astype(np.float32) / 255
+    else:
+        from .people import person_matte_raw
+        mask = person_matte_raw(rgb)
+    mask = cv2.GaussianBlur(np.clip((mask - 0.35) / 0.3, 0, 1).astype(np.float32), (0, 0), max(W / 900, 0.8))
+
+    art = key_background(read_rgba(fetch_character(character, cache)))
+    sprite = trim(art) if raw else pixelize(art, detail, colours)
+    if flip:
+        sprite = sprite[:, ::-1]
+    p = place(mask, sprite.shape[:2], (W, H), height, side, lift, offset)
+    big = cv2.resize(sprite, (p.w, p.h), interpolation=cv2.INTER_AREA if raw else cv2.INTER_NEAREST)
+    unit = max(1, round(p.h / sprite.shape[0]))    # one sprite pixel on screen
+    gcol = hex_rgb(glow) if glow else key_colour(sprite)
+
+    # background
+    if background == "keep":
+        bg = rgb.astype(np.float32)
+    elif background == "pixel":
+        bg = pixelate(rgb, block or max(unit, 6)).astype(np.float32)
+    elif background in SCENES:
+        bg = scene(background, W, H, block or max(unit, 6), seed).astype(np.float32)
+        # put the drawn ground line at his feet
+        shift = p.ground - int(H * 0.78)
+        if shift:
+            bg = np.roll(bg, shift, axis=0)
+            if shift > 0:
+                bg[:shift] = bg[shift]
+            else:
+                bg[shift:] = bg[shift - 1]
+    else:
+        other = cv2.imread(str(background), cv2.IMREAD_COLOR)
+        if other is None:
+            raise EditError(f"background is one of {', '.join(BACKGROUNDS)} or an image file")
+        other = cv2.cvtColor(other, cv2.COLOR_BGR2RGB)
+        s = max(W / other.shape[1], H / other.shape[0])
+        other = cv2.resize(other, (math.ceil(other.shape[1] * s), math.ceil(other.shape[0] * s)))
+        oy, ox = (other.shape[0] - H) // 2, (other.shape[1] - W) // 2
+        bg = other[oy:oy + H, ox:ox + W].astype(np.float32)
+        if block:
+            bg = pixelate(bg.astype(np.uint8), block).astype(np.float32)
+
+    lum = float((bg[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)).mean() / 255)
+    layer = _paste_alpha((H, W), big, p.x, p.y)
+    a = layer[..., 3:4] / 255
+    cx, cy = p.x + p.w / 2, p.y + p.h * 0.45
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = glow_amount
+
+    # 1. coloured light from the creature on the room, falling off with distance
+    d = np.sqrt(((xx - cx) / (p.w * 0.9)) ** 2 + ((yy - cy) / (p.h * 0.8)) ** 2)
+    spill = (np.exp(-d * d * 1.1) * 0.38 * g)[..., None]
+    scene_lit = _screen(bg, gcol, spill)
+    # 2. a pool of its light on the ground, and a soft contact shadow right under it
+    gd = np.sqrt(((xx - cx) / (p.w * 0.55)) ** 2 + ((yy - p.ground) / (p.h * 0.06 + 4)) ** 2)
+    grounded = p.y + p.h >= p.ground - 4
+    if grounded:
+        shadow = np.exp(-gd ** 2 * 2.5)[..., None] * 0.45
+        scene_lit = scene_lit * (1 - shadow)
+        scene_lit = _screen(scene_lit, gcol, (np.exp(-((gd - 1.0) ** 2) * 3) * 0.35 * g)[..., None])
+    # 3. aura: the creature's shape grown and blurred, in its colour
+    k = max(3, int(p.h * 0.03)) | 1
+    halo = cv2.GaussianBlur(cv2.dilate(a[..., 0], np.ones((k, k), np.uint8)), (0, 0), p.h * 0.035)
+    scene_lit = _screen(scene_lit, gcol, (np.clip(halo * 1.1, 0, 1) * 0.9 * g)[..., None])
+    # 4. the creature itself, brought to the room's exposure and colour
+    crgb = layer[..., :3]
+    room = bg.reshape(-1, 3).mean(0)
+    expo = 0.72 + 0.42 * lum
+    crgb = crgb * expo
+    crgb = crgb * 0.88 + (crgb.mean(-1, keepdims=True) * room / max(room.mean(), 1)) * 0.12
+    crgb = _screen(crgb, gcol, np.full((H, W, 1), 0.10 * g, np.float32))
+    out = scene_lit * (1 - a) + crgb * a
+    # 5. pixel sparks round it
+    rng = np.random.default_rng(seed)
+    sz = max(unit, 4)
+    for i in range(sparks):
+        ang = rng.uniform(0, 2 * math.pi)
+        r = rng.uniform(0.35, 0.62)
+        sx = int(cx + math.cos(ang) * p.w * r * 1.1)
+        sy = int(cy + math.sin(ang) * p.h * r * 0.75)
+        s = sz * int(rng.integers(1, 3))
+        col = (255, 255, 255) if i % 3 == 0 else gcol
+        if 0 <= sx < W - s and 0 <= sy < H - s:
+            out[sy:sy + s, sx:sx + s] = _screen(out[sy:sy + s, sx:sx + s], col, np.full((s, s, 1), 0.9, np.float32))
+            if s >= sz * 2:
+                half = s // 2
+                out[sy - half:sy, sx + half // 2:sx + half // 2 + half // 1] = col
+    # 6. the person back on top, lit on the edge facing the creature
+    person = rgb.astype(np.float32)
+    if background != "keep":
+        # his feet need a shadow on the new ground
+        x0, y0, x1, y1 = p.person
+        fd = np.sqrt(((xx - (x0 + x1) / 2) / ((x1 - x0) * 0.6 + 1)) ** 2 + ((yy - p.ground) / (H * 0.012 + 2)) ** 2)
+        out = out * (1 - (np.exp(-fd ** 2 * 2) * 0.5)[..., None])
+    edge = np.clip(mask - cv2.erode(mask, np.ones((max(3, W // 120),) * 2, np.uint8)), 0, 1)
+    edge = cv2.GaussianBlur(edge, (0, 0), max(W / 500, 1))
+    toward = np.clip(1 - np.abs(xx - cx) / (W * 0.75), 0, 1)
+    rim = (edge * toward * 0.85 * g)[..., None]
+    near = (np.exp(-d * d * 0.8) * 0.16 * g)[..., None]
+    person = _screen(_screen(person, gcol, near), gcol, rim)
+    m3 = mask[..., None]
+    out = out * (1 - m3) + person * m3
+    result = cv2.cvtColor(out.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(dest), result, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    return {"out": str(dest), "side": p.side, "box": [p.x, p.y, p.w, p.h], "ground": p.ground,
+            "glow": "#%02x%02x%02x" % gcol, "pixel": unit, "sprite": [int(sprite.shape[1]), int(sprite.shape[0])],
+            "background": background, "person": list(p.person)}
