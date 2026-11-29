@@ -149,6 +149,8 @@ Round 53: captions in two languages (`bilingual_captions`, styles `stack`, `edit
 
 Round 54 (the rest of Edits' In & Out set): `stylebrain transition --kind flip|glitch|displace|particles` bakes a 3D card turn (the next shot turns in from the other side; `--left` turns the other way), an RGB-split glitch with jumping slices, a liquid wave warp, or squares that drift apart and fade. Entries `cut-flip`, `cut-glitch`, `cut-displace`, `cut-particles` (all change his edit: offer them).
 
+Round 55: `stylebrain blackout CLIP --out O --at T [--hold 0.4 --blinks 2]` flickers the picture to black and holds it until the drop; `stylebrain light-rays CLIP --out O --start S --end E --x X --y Y` streams soft rays from a light in the shot (best on a dark room with one bright light). Entries `cut-blackout`, `cut-light-rays` (both change his edit: offer them).
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

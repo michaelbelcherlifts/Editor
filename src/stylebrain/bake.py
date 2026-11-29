@@ -172,3 +172,104 @@ def bounce(src: str, out: str, at: float, amount: float = 0.08, duration: float 
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def blackout(src: str, out: str, at: float, hold: float = 0.4, blinks: int = 2) -> str:
+    """The picture drops to black on a hit (Instagram Edits' blackout): `blinks` quick black flickers from
+    `at`, then black held for the rest of `hold` seconds, then a hard cut back. Put `at` on the beat before
+    the drop, so the picture slams back in on it."""
+    if not 0.05 <= hold <= 3 or not 0 <= blinks <= 4:
+        raise EditError("blackout needs hold 0.05 to 3 seconds and 0 to 4 blinks")
+    i = info(src)
+    if not 0 <= at < i.duration:
+        raise EditError(f"blackout time is inside the clip (0 to {i.duration:.2f} s)")
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    fr = 1 / (i.fps or 30)
+    spans, t = [], at
+    for _ in range(blinks):                       # black for two frames, picture for two
+        spans.append((t, t + 2 * fr))
+        t += 4 * fr
+    spans.append((t, at + max(hold, t - at + 2 * fr)))
+    enable = "+".join(f"between(t,{a:.4f},{b - fr / 2:.4f})" for a, b in spans)
+    vf = (f"[0:v]crop={w}:{h}[v];color=black:s={w}x{h}:r={i.fps or 30}[k];"
+          f"[v][k]overlay=shortest=1:enable='{enable}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-map", "0:a", "-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def ray_frame(frame, amount: float, x: float = 0.5, y: float = 0.15, threshold: float = 0.72,
+              length: float = 0.35, color=(255, 236, 200), samples: int = 36):
+    """Light rays streaming out of the bright parts of one frame (an H x W x 3 uint8 array) away from the
+    light at (x, y), as shares of the frame: the bright areas are smeared outward from the light and
+    screened back over the picture. amount 0 to 1."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    s = max(1, min(w, h) // 270)                    # rays are soft: work at about 270 pixels across
+    small = frame[::s, ::s].astype(np.float32) / 255
+    sh, sw = small.shape[:2]
+    lum = small @ np.array([0.299, 0.587, 0.114], np.float32)
+    bright = np.clip((lum - threshold) / max(1e-3, 1 - threshold), 0, 1)[..., None] * small
+    cy, cx = y * sh, x * sw
+    ys, xs = np.mgrid[0:sh, 0:sw].astype(np.float32)
+    acc = np.zeros_like(small)
+    for k in range(samples):
+        f = 1 - length * k / samples                  # sample toward the light: rays point away from it
+        yi = np.clip((cy + (ys - cy) * f).astype(np.int32), 0, sh - 1)
+        xi = np.clip((cx + (xs - cx) * f).astype(np.int32), 0, sw - 1)
+        acc += bright[yi, xi] * (1 - k / samples)
+    acc = acc / samples * 2.2 * amount
+    tint = np.array(color, np.float32) / 255
+    rays = np.clip(acc.mean(axis=2, keepdims=True) * tint, 0, 1)
+    if s > 1:                                       # back up to full size, smoothly
+        yy = np.minimum((np.arange(h) + 0.5) / s - 0.5, sh - 1).clip(0)
+        xx = np.minimum((np.arange(w) + 0.5) / s - 0.5, sw - 1).clip(0)
+        y0, x0 = yy.astype(int), xx.astype(int)
+        y1, x1 = np.minimum(y0 + 1, sh - 1), np.minimum(x0 + 1, sw - 1)
+        fy, fx = (yy - y0)[:, None, None], (xx - x0)[None, :, None]
+        rays = ((rays[y0][:, x0] * (1 - fx) + rays[y0][:, x1] * fx) * (1 - fy)
+                + (rays[y1][:, x0] * (1 - fx) + rays[y1][:, x1] * fx) * fy)
+    out = 1 - (1 - frame.astype(np.float32) / 255) * (1 - rays)      # screen
+    return (out * 255).astype(np.uint8)
+
+
+def light_rays(src: str, out: str, start: float = 0.0, end: float | None = None, x: float = 0.5, y: float = 0.15,
+               strength: float = 0.7, threshold: float = 0.72, ease: float = 0.3, max_width: int = 1080) -> str:
+    """God rays from a light in the shot (CapCut's light rays): bright parts of the picture stream outward
+    from (x, y) (shares of the frame, such as the gym's ceiling light or a window) from `start` to `end`,
+    easing in and out. For the payoff or a walk-in; one a video."""
+    import subprocess
+
+    import numpy as np
+    if not 0.05 <= strength <= 1 or not 0 <= x <= 1 or not 0 <= y <= 1 or not 0.3 <= threshold < 1:
+        raise EditError("light rays need strength 0.05 to 1, x and y as shares of the frame, threshold 0.3 to 0.99")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("light rays need end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (w * h * 3)
+    pics = np.frombuffer(raw[:n * w * h * 3], np.uint8).reshape(n, h, w, 3)
+    frames = []
+    for k, p in enumerate(pics):
+        t = k / fps
+        a = min(max(0.0, (t - start) / max(ease, 1e-3)), max(0.0, (stop - t) / max(ease, 1e-3)), 1.0)
+        frames.append(ray_frame(p, a * strength, x, y, threshold) if a > 0 else p)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    subprocess.run(cmd + _VIDEO_OUT + [out], input=b"".join(f.tobytes() for f in frames), capture_output=True, check=True)
+    return out
