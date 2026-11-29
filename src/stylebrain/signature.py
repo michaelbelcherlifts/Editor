@@ -655,7 +655,8 @@ def trace(still: str | Path, name: str = DEFAULT, width: int = 360) -> list[dict
         rows.append({"stage": stage, "median": round(float(np.median(luma)), 3),
                      "white": round(float(np.percentile(out.max(axis=1), 99)), 3),
                      "colour": round(G.colourfulness(out), 3),
-                     "ratio": round(G.colourfulness(out) / max(base, 1e-9), 2)})
+                     "ratio": round(G.colourfulness(out) / max(base, 1e-9), 2),
+                     **(G.skin_tone(out) or {})})
 
     row("source", px)
     for i, (label, step) in enumerate(G.staged(g)):

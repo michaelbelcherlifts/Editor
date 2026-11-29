@@ -296,6 +296,36 @@ def skin_weight(rgb):
             * np.clip((0.8 - s) / 0.1, 0, 1) * np.clip((v - 0.06) / 0.08, 0, 1))
 
 
+# Skin after the creators' grades, measured on 5 reference Shorts (docs/techniques/skin-tone.md, round 23):
+# skin-weighted median hue 15 to 30 degrees, saturation 0.27 to 0.48. A grade that moves skin out of this
+# band has tinted it.
+SKIN_HUE = (12.0, 32.0)
+SKIN_SAT = (0.22, 0.52)
+
+
+def skin_tone(rgb) -> dict | None:
+    """Skin in a finished picture (Rec.709 code values 0-1, any shape ending in 3): the skin-weighted median
+    hue and saturation, the share of pixels that read as skin, and whether hue and saturation sit in the band
+    the reference creators' skin sits in. None when under 1% of the picture is skin."""
+    import numpy as np
+    px = np.asarray(rgb, dtype=np.float64).reshape(-1, 3)
+    w = skin_weight(px)
+    keep = w > 0.5
+    if keep.mean() < 0.01:
+        return None
+    h, s = _hue_sat(px[keep])
+    wk = w[keep]
+
+    def median(v):
+        o = np.argsort(v)
+        c = np.cumsum(wk[o])
+        return float(v[o][np.searchsorted(c, c[-1] / 2)])
+
+    hue, sat = median(h), median(s)
+    return {"skin_hue": round(hue, 1), "skin_sat": round(sat, 3), "skin_share": round(float(keep.mean()), 3),
+            "skin_ok": SKIN_HUE[0] <= hue <= SKIN_HUE[1] and SKIN_SAT[0] <= sat <= SKIN_SAT[1]}
+
+
 def skin_matte(path: str | Path, size: int = 33) -> Path:
     """A LUT that turns a picture into its skin matte (white where skin), for the finish."""
     import numpy as np

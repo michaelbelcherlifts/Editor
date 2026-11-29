@@ -1350,10 +1350,13 @@ def cmd_signature_make(args) -> None:
 def cmd_signature_trace(args) -> None:
     from . import signature
     for still in args.stills:
-        print(f"{still} ({args.look}): stage, middle brightness, white, colour, colour against the source")
+        print(f"{still} ({args.look}): stage, middle brightness, white, colour, colour against the source, skin hue/sat")
         for r in signature.trace(still, args.look):
             flag = "  << over the source" if r["ratio"] > 1.1 else ""
-            print(f"  {r['stage']:<30} {r['median']:.3f}  {r['white']:.3f}  {r['colour']:.3f}  x{r['ratio']:.2f}{flag}")
+            skin = ""
+            if "skin_hue" in r:
+                skin = f"  skin {r['skin_hue']:.0f}deg/{r['skin_sat']:.2f}" + ("" if r["skin_ok"] else "  << skin off the reference band")
+            print(f"  {r['stage']:<30} {r['median']:.3f}  {r['white']:.3f}  {r['colour']:.3f}  x{r['ratio']:.2f}{flag}{skin}")
 
 
 def cmd_signature_sheet(args) -> None:
