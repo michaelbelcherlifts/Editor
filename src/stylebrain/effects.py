@@ -62,19 +62,21 @@ def list_effects(library: Path = LIBRARY) -> list[dict]:
 
 def render_effect(name: str, overrides: dict | None = None, out: str | Path | None = None,
                   fps: float = 30.0, width: int = 1920, height: int = 1080,
-                  library: Path = LIBRARY) -> Rendered:
-    """Render a saved effect, with any settings overridden for this use."""
+                  library: Path = LIBRARY, skip: float = 0.0) -> Rendered:
+    """Render a saved effect, with any settings overridden for this use. skip leaves out its
+    first seconds (see settle_time) so it is already up on its first frame."""
     recipe = load(name, library)
     params = {**recipe["params"], **(overrides or {})}
-    return render_template(recipe["template"], params, out, fps, width, height, label=name)
+    return render_template(recipe["template"], params, out, fps, width, height, label=name, skip=skip)
 
 
 def render_template(template: str, params: dict, out: str | Path | None = None, fps: float = 30.0,
-                    width: int = 1920, height: int = 1080, label: str | None = None) -> Rendered:
+                    width: int = 1920, height: int = 1080, label: str | None = None, skip: float = 0.0) -> Rendered:
     if template != "html":
         params = {**params, "width": width, "height": height}
     html, duration = build(template, params)
     if out is None:
-        key = hashlib.sha1(json.dumps([template, params, fps], sort_keys=True).encode()).hexdigest()[:10]
+        key = hashlib.sha1(json.dumps([template, params, fps] + ([round(skip, 3)] if skip else []),
+                                      sort_keys=True).encode()).hexdigest()[:10]
         out = RENDERS / f"{label or template}-{key}.mov"
-    return render_html(html, out, duration, fps=fps, width=width, height=height)
+    return render_html(html, out, duration, fps=fps, width=width, height=height, skip=skip)

@@ -303,6 +303,13 @@ def cmd_effect_list(args) -> None:
 
 def cmd_arsenal_check(args) -> None:
     from . import arsenal
+    if args.frame1:
+        rows = arsenal.frame1()
+        late = [r for r in rows if not r["on_frame_1"]]
+        for r in late:
+            print(f"{r['id']}: nothing on frame 1; settled by {r['settle']:.2f} s (place with --frame1 for a 0:00 hook)")
+        print(f"{len(rows)} hook graphics checked; {len(late)} show nothing on their first frame")
+        return
     entries = [e for e in arsenal.load() if not args.style or args.style == "any" or (e.get("style") or "general") == args.style]
     rows = arsenal.check(entries)
     bad = [r for r in rows if r["problems"]]
@@ -336,16 +343,23 @@ def cmd_effect_render(args) -> None:
 
 
 def cmd_effect_place(args) -> None:
-    from .effects import render_effect, start_frame
+    from .effects import load as load_effect, render_effect, start_frame
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
-    r = render_effect(args.name, _values(args.set), None, edit.fps, *_anim_size(args))
+    skip = 0.0
+    if args.frame1:
+        from .arsenal import settle_time
+        recipe = load_effect(args.name)
+        skip = settle_time(recipe["template"], {**recipe["params"], **_values(args.set)})
+    r = render_effect(args.name, _values(args.set), None, edit.fps, *_anim_size(args), skip=skip)
     start = start_frame(args.name, at, r.frames, args.hit, args.early)
     label = args.label or f"{args.name}@{args.at}"
     o = Overlay(label, str(Path(r.path).resolve()), start, r.frames, args.track)
     _save(store, edit, edit.add_overlay(o), f"place effect {args.name!r} at {args.at}")
     if start != at:
         print(f"  starts {at - start} frames before {args.at} so its peak lands there")
+    if skip:
+        print(f"  its first {skip:.2f} s (the entrance) left out, so it is already up on its first frame")
     print(f"  rendered {r.path}")
 
 
@@ -2182,7 +2196,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--fps", type=float, default=30.0), *size)
     add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
         A("--style", default="pixel", help="pixel (default), general or any"), A("--all", action="store_true",
-        help="list every graphic's box, not only the problems"))
+        help="list every graphic's box, not only the problems"),
+        A("--frame1", action="store_true", help="instead, list hook graphics that show nothing on their first frame"))
     add("arsenal-try", cmd_arsenal_try, "see an arsenal entry or combo on a clip around one moment (changes nothing)",
         A("name"), A("--clip", required=True), A("--at", required=True, help="the moment, e.g. 4.2 or 0:04.2"),
         A("--out"), A("--hold", type=float, default=1.5, help="seconds after --at for a combo's {end} steps"))
@@ -2196,7 +2211,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--hit", action="store_true", help="--at is where its peak lands (a transition's covered frame), "
           "e.g. the cut or a music hit"),
         A("--early", type=int, default=0, help="start this many frames sooner (1 for a music hit, up to 3 "
-          "for a text box before its line)"), *size)
+          "for a text box before its line)"),
+        A("--frame1", action="store_true", help="leave out the entrance so the graphic is already up on its "
+          "first frame (a hook at 0:00)"), *size)
     span = [A("video"), A("--start", required=True), A("--end", required=True)]
     add("ref-fetch", cmd_ref_fetch, "download a reference video for private study", A("url"),
         A("--dest", default="references"))
