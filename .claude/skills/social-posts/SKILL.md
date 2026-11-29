@@ -68,6 +68,7 @@ background is keyed out. Read `docs/creature-photos.md` (where they go and why) 
 uv run stylebrain summon PHOTO.jpg dex:gengar --options 3 --out DIR     # three takes to pick from + overview.jpg
 uv run stylebrain summon PHOTO.jpg dex:pikachu --out OUT.jpg            # 0.4 m: sits on his shoulder
 uv run stylebrain summon PHOTO.jpg dex:lucario --pose back --out OUT.jpg   # beside him, seen from behind
+uv run stylebrain summon-pose PHOTO.jpg --out DIR                      # a creature that answers your pose, in your look
 uv run stylebrain summon-pick PHOTO.jpg                                 # which real creatures suit its colours
 uv run stylebrain summon PHOTO.jpg auto --stage pop --out OUT.jpg       # the top colour pick, room calmed
 uv run stylebrain summon PHOTO.jpg dex:lapras dex:piplup --together --out OUT.jpg   # one big behind, one small at his feet
