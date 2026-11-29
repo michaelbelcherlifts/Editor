@@ -25,6 +25,7 @@ says plainly when a number comes from a guide or a single video.
 | [voice-sound.md](voice-sound.md) | cleaning up his voice: high-pass, EQ, de-esser, compression, loudness targets; the Fairlight tools; `export --voice-chain` | round 11, audio guides (Larry Jordan, Sage Audio, Audient, Fairlight manual) |
 | [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | round 12, references and the Netflix match-cut paper; not yet measured on Shorts |
 | [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides |
+| [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
 
 Planned rounds: text animation timing; placement on Instagram Reels; ramp
 lengths measured on Shorts; match-cut direction measured on Shorts; re-hooks (spoken); Resolve techniques
