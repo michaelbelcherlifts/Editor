@@ -1758,6 +1758,42 @@
    "state": "gap",
    "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
    "gap": "the dashboard itself"
+  },
+  {
+   "id": "dashboard-next-up",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard opens on a Next up home page: what to film, what is filmed and waiting for an edit, what is finished and waiting to post, and which posted videos owe a reading; his stat sheet sits on it, and footage no video has used shows in work in progress",
+   "state": "gap",
+   "quote": "I like the next up homepage idea. Stat sheet, that's good to go as well. Footage weighting, yes, all good on all three.",
+   "gap": "the dashboard first version"
+  },
+  {
+   "id": "dashboard-repost-tracker",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard tracks reposts: old videos that did well and have not been reposted in a while are listed as due for a repost",
+   "state": "gap",
+   "quote": "I also want to see what video I haven't reposted that did well. Like say I have a video from 2 years ago that got millions of views and I haven't reposted it in a while. We're sitting on free engagement. So some sort of tracker in that regard that can address what needs to be reposted.",
+   "gap": "a repost-due list from his results and the posts log; results older than 2026 are not imported yet"
+  },
+  {
+   "id": "dashboard-upload-everywhere",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "Backlog: the dashboard becomes the place where he uploads one video to every platform at once, on his click only",
+   "state": "gap",
+   "quote": "we can put on the backlog, but this dashboard to be the place where I can upload a video to all the places at once",
+   "gap": "a publish page on the dashboard over publish.py; backlog, not in the first version"
   }
  ]
 }
