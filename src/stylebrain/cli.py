@@ -927,6 +927,12 @@ def cmd_horror(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a horror sting)")
 
 
+def cmd_shutter(args) -> None:
+    from .bake import shutter
+    out = shutter(args.clip, args.out, args.fps, args.angle, args.smooth)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -3126,6 +3132,10 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--strength", type=float, default=0.8, help="0.1 to 1"),
         A("--flicker", type=float, default=0.5, help="0 to 1; 0 is a steady light"))
+    add("shutter", cmd_shutter, "a copy of a clip with cinematic motion blur at 24 or 30 fps (the 180 degree shutter), from 60 or 120 fps phone footage",
+        A("clip"), A("--out", required=True), A("--fps", type=float, default=24.0),
+        A("--angle", type=float, default=180.0, help="shutter angle in degrees, 45 to 360 (180 is the film rule)"),
+        A("--smooth", action="store_true", help="make in-between frames first (slower; for 30 fps footage)"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
