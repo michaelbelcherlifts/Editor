@@ -1160,3 +1160,16 @@ def test_round55_blackout_and_light_rays(tmp_path):
     for i in ("cut-blackout", "cut-light-rays"):
         e = arsenal.get(i)
         assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]
+
+
+def test_round56_paper_scraps_and_spinning_letters():
+    from stylebrain.templates import build
+    html, d = build("text_fx", {"text": "Brace first", "entry": "tear_in", "exit": "tear_out", "look": "paper",
+                                "uppercase": False})
+    assert "clip-path:polygon(" in html and "#18181b" in html and d >= 2.0     # ink on the paper, ragged edge
+    html, _ = build("text_fx", {"text": "DAY 53", "entry": "spin_letters"})
+    assert html.count("class='u'") == 5 and "rotate(-240deg)" in html          # one spinning span per letter
+    html, _ = build("text_fx", {"text": "PART TWO", "entry": "flip_letters"})
+    assert "rotateY(-100deg)" in html
+    for i in ("tx-paper-tip", "tx-paper-note", "tx-spin-letters", "tx-flip-letters"):
+        assert arsenal.get(i)["looks"]
