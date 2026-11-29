@@ -944,5 +944,41 @@
   ],
   "sfx": [],
   "about": "Each line someone says, in quotes, as it is said, one at a time, in the pop-up slot. For real moments with strangers or teammates where the talk is the story."
+ },
+ {
+  "id": "running-tally",
+  "kind": "text",
+  "name": "Running tally",
+  "template": "tally",
+  "params": {
+   "adds": [
+    {
+     "at": 0.5,
+     "amount": 650,
+     "note": "breakfast"
+    },
+    {
+     "at": 2.0,
+     "amount": 1200,
+     "note": "lunch"
+    }
+   ],
+   "goal": 6000,
+   "unit": "kcal",
+   "label": "calories"
+  },
+  "beats": [
+   "number",
+   "stakes",
+   "value",
+   "payoff"
+  ],
+  "energy": 2,
+  "creators": [
+   "Will Tennyson",
+   "Jalalsamfit"
+  ],
+  "sfx": [],
+  "about": "A total that climbs as each amount lands (calories, protein, plates, dollars) with a '+650 BREAKFAST' pop and an optional goal bar, in the tracker slot. For eat-like-me challenges and what-I-eat-in-a-day reels: the viewer stays to see the total reach the goal."
  }
 ]
