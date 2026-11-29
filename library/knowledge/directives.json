@@ -1734,6 +1734,30 @@
    "state": "gap",
    "quote": "And yes, we're going to stick with the free tiers.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-try-the-ds",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: try the DS-era monster-RPG overworld look (top-down tile world, small pixel sprites, dialogue boxes) instead of plain low-poly; our own art, never the franchise name, logo or its characters",
+   "state": "gap",
+   "quote": "Do these videos, but as like Pokemon Soul Silver. Textures and stuff like that. Oh, that fits perfectly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-look-at-screenshots",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: look at screenshots of every shot before showing him; hats must sit right on heads, one consistent voice per character through the whole video, environments dense with detail",
+   "state": "gap",
+   "quote": "I want you to take screenshots... the hats on the people aren't correct. The voices aren't consistent throughout. Again, lack of detail in the environment.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
