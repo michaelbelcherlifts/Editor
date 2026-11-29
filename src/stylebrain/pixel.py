@@ -2085,3 +2085,32 @@ def pixel_name_entry(word: str = "PROGRAM", prompt: str = "COMMENT", at: float =
           "window.seek(0);")
     body = f"<div class='ne'><div class='pr'>{escape(prompt.upper())}</div><div class='rw'>{slots}</div></div>"
     return _page(body, css, width, height, js), total
+
+
+def pixel_warning(line: str = "This will fix your deadlift.", word: str = "WARNING", at: float = 0.0,
+                  stripe: str = "#f8c030", size: int = 60, y: float = 0.20, duration: float = 3.0,
+                  width: int = 1080, height: int = 1920):
+    """A hazard banner: a striped band with `word` blinking three times, then his line under it. Up
+    within 0.2 s for a frame-1 hook or a stakes beat; the band stays left of the buttons."""
+    if not line.strip() or not word.strip() or not 0 <= at < duration:
+        raise EditError("the warning needs a line, a word and 0 <= at < duration")
+    sw, _, _ = _stage(width, height)
+    u = max(4.0, size / 8)
+    reach = rail() - 0.02 if height > width else 0.96
+    lft, wd = sw * 0.04, sw * (reach - 0.04)
+    css = (_faces() +
+           f".wb{{position:absolute;left:{lft:.0f}px;width:{wd:.0f}px;top:{y * 100:.1f}%}}"
+           f".bd{{height:{size * 1.5:.0f}px;display:flex;align-items:center;justify-content:center;"
+           f"background:repeating-linear-gradient(-45deg,{stripe} 0 {u * 3:.0f}px,#202028 {u * 3:.0f}px {u * 6:.0f}px);"
+           f"border:{u * 0.6:.0f}px solid #202028}}"
+           f".wd{{font-family:{PRESS};font-size:{size * 0.75:.0f}px;color:#f8f8f8;background:#202028;"
+           f"padding:{u:.0f}px {u * 2:.0f}px}}"
+           f".ln{{margin-top:{u * 2:.0f}px;font-family:{PIXEL};font-weight:700;font-size:{size}px;color:#f8f8f8;"
+           f"text-shadow:{u * 0.6:.0f}px {u * 0.6:.0f}px 0 #000}}")
+    js = (f"const A={at};const wb=document.querySelector('.wb'),wd=document.querySelector('.wd'),ln=document.querySelector('.ln');"
+          "window.seek=t=>{const k=t-A;wb.style.visibility=k>=0?'visible':'hidden';"
+          "wd.style.visibility=k<0.9&&Math.floor(k/0.15)%2===1?'hidden':'visible';"
+          "ln.style.visibility=k>=0.15?'visible':'hidden';};window.seek(0);")
+    body = (f"<div class='wb'><div class='bd'><span class='wd'>{escape(word.upper())}</span></div>"
+            f"<div class='ln'>{escape(line)}</div></div>")
+    return _page(body, css, width, height, js), float(duration)
