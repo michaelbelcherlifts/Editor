@@ -11,6 +11,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
 `docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
+`docs/template-plan.md` is the plan for templates (a proven formula saved with blanks), recipes (one video's filled-in variables, saved beside every output), the proof rule and the virality projection. Read it before building anything that mass-produces videos.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
@@ -54,7 +55,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`)
 - `src/stylebrain/effects.py`: the saved effect library (`library/effects/`)
 - `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand
-- `src/stylebrain/volume.py`: the phone volume slider whose fill moves with the song (`volume_slider`; levels from `music.slider_levels`: given, followed from a song, or a steady beat)
+- `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`

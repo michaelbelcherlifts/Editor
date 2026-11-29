@@ -848,6 +848,14 @@ def cmd_shake(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a thud on the same frame)")
 
 
+def cmd_brightness(args) -> None:
+    from .bake import brightness
+    levels = json.loads(args.levels)
+    out = brightness(args.clip, args.out, levels, _secs(args.at), args.base, args.strength)
+    print(f"wrote {out}; put it in with `broll` or `replace`, and place `brightness_slider` with the same "
+          f"--set levels at the same moment so the slider and the picture move together")
+
+
 def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
@@ -2918,6 +2926,11 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--duration", type=float, default=0.3), A("--amount", type=float, default=0.025,
         help="largest jolt as a share of the frame"))
+    add("brightness", cmd_brightness, "a copy of a clip brightening and dimming along phone brightness levels (goes with brightness_slider)",
+        A("clip"), A("--out", required=True), A("--levels", required=True, help='[[t, 0-1], ...] from --at, e.g. "[[0,0.6],[1,0.1],[2,1]]"'),
+        A("--at", default="0", help="where the levels start, as a time in the clip"),
+        A("--base", type=float, help="the level where the picture stays as filmed (default: the first level)"),
+        A("--strength", type=float, default=0.5, help="how far the picture moves (up to 1.5)"))
     add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),

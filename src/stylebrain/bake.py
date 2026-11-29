@@ -103,3 +103,29 @@ def shake(src: str, out: str, at: float, duration: float = 0.3, amount: float = 
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def brightness(src: str, out: str, levels: list, at: float = 0.0, base: float | None = None,
+               strength: float = 0.5) -> str:
+    """Brighten and darken the clip itself along phone brightness levels ([[t, 0-1], ...] counted from `at`
+    in the clip), so the picture follows a `brightness_slider` placed with the same levels. `base` is the
+    level where the picture stays as filmed (default the first level); above it the mid-tones lift (a
+    level of 1 over a base of 0.5 at strength 0.5 is gamma 1.4), below it they sink the same way."""
+    from .music import slider_levels
+
+    pts = slider_levels(1.0, levels) if levels else []
+    if len(pts) < 2 or not 0 < strength <= 1.5:
+        raise EditError("brightness needs two or more levels and a strength above 0 up to 1.5")
+    b0 = pts[0][1] if base is None else float(base)
+    expr = f"{pts[-1][1]}"
+    for (t1, v1), (t2, v2) in reversed(list(zip(pts, pts[1:]))):
+        expr = f"if(lt(t,{at + t2}),{v1}+({v2}-{v1})*(t-{at + t1})/{max(t2 - t1, 1e-3)},{expr})"
+    expr = f"if(lt(t,{at + pts[0][0]}),{pts[0][1]},{expr})"
+    d = f"(({expr})-{b0})"
+    vf = f"eq=eval=frame:gamma='pow(2,{d}*{2 * strength})':brightness='{d}*{0.12 * strength}'"
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
