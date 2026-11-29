@@ -257,10 +257,16 @@ def voice_track(video: str, words: list[dict], work: str | Path, log=print) -> d
 
 # ---------------------------------------------------------------- versions
 
-def looks(m: dict, n: int) -> list[str]:
-    """n different named looks, in an order seeded by the video (so reels do not all start the same)."""
+def looks(m: dict, n: int, records: list[dict] | None = None) -> list[str]:
+    """n different named looks. With the video records: in `look-next` order (looks the last videos used come
+    last, so neighbouring videos differ); without: an order seeded by the video."""
     from .arsenal import LOOKS
     names = sorted(LOOKS)
+    if records is not None:
+        from .record import next_look
+        nxt = next_look(records)
+        order = nxt["order"] + [x for x in nxt["recent"][::-1] if x not in nxt["order"]]
+        return (order + [x for x in names if x not in order])[:n]
     seed = int(hashlib.sha1(Path(m["video"]).name.encode()).hexdigest(), 16) % len(names)
     names = names[seed:] + names[:seed]
     return names[:n]
@@ -283,7 +289,7 @@ def _clean(word: str) -> str:
 
 
 def plan(m: dict, words: list[dict], boxes: list[dict], title: str, song_files: list[str], voice: dict,
-         n: int = 5, zoom_cap: float = ZOOM_CAP) -> dict:
+         n: int = 5, zoom_cap: float = ZOOM_CAP, records: list[dict] | None = None) -> dict:
     """The set: n versions, each a different look, caption style, transition set and (when allowed) song."""
     from .arsenal import LOOKS
     rect = plate_rect(boxes, m.get("caption_band"))
@@ -312,7 +318,7 @@ def plan(m: dict, words: list[dict], boxes: list[dict], title: str, song_files: 
     if not pending and song_files and n > len(song_files):
         notes.append(f"only {len(song_files)} songs in the folder: versions past {len(song_files)} reuse one "
                      "from a later point in it")
-    for k, name in enumerate(looks(m, n)):
+    for k, name in enumerate(looks(m, n, records)):
         cap = CAPTIONS.get(name, {"id": "cap-box-active", "style": "box_active", "family": LOOKS[name]["fonts"][0]})
         accent = LOOKS[name]["accents"][k % len(LOOKS[name]["accents"])] if name != "cinematic" else \
             LOOKS[name]["accents"][1]
@@ -422,7 +428,8 @@ def run(video: str, words_json: str, out_dir: str, map_path: str, songs: list[st
     log(f"reading where his old captions sit ({name}) ...")
     boxes = caption_boxes(video, words, m.get("caption_band"))
     voice = voice_track(video, words, Path(out_dir) / "voice", log) if not plan_only or separator() else {}
-    s = plan(m, words, boxes, title, sorted(songs or []), voice, n, zoom_cap)
+    from .record import load_all
+    s = plan(m, words, boxes, title, sorted(songs or []), voice, n, zoom_cap, records=load_all(base))
     s.update(name=name, video=video, map=map_path)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

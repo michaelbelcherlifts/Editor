@@ -68,3 +68,10 @@ def test_with_his_voice_pulled_out_every_version_gets_a_new_song():
     assert all(v["song"] and not v["song_pending"] for v in s["versions"])
     assert s["versions"][2]["song"] == {"file": "a.mp3", "start": 12.0}      # more versions than songs
     assert any("not yet heard by ear" in x for x in s["notes"])
+
+
+def test_with_records_the_looks_follow_look_next():
+    recs = [{"id": f"v{i}", "made": f"2026-11-2{i}", "recipe": {"look": look}} for i, look in
+            enumerate(["pixel", "cinematic", "editorial"])]
+    order = rs.looks(_map(), 5, recs)
+    assert len(set(order)) == 5 and order[0] not in ("pixel", "cinematic", "editorial")
