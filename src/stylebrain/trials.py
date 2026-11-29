@@ -54,15 +54,18 @@ KINDS = {
     "length": "stretches cut out, so it is shorter",
     "pace": "played faster or slower",
     "audio": "a different sound under it",
+    "hook_clip": "a reused hook shot from the ledger in front of the reel, or over its opening",
     "caption": "only the post caption changes (same video: the most likely to be flagged as a duplicate)",
 }
 # Each kind's one setting that must be given, and the ones allowed with it.
 NEEDS = {"control": (), "hook_text": ("text",), "opening": (), "length": ("cut",), "pace": ("speed",),
-         "audio": (), "caption": ("caption",)}
-ALLOWED = {"hook_text": {"text", "accent", "seconds", "cover", "y", "size"},
+         "audio": (), "caption": ("caption",), "hook_clip": ("clip",)}
+ALLOWED = {"hook_text": {"text", "accent", "seconds", "cover", "y", "size", "style", "palette"},
            "opening": {"start", "front", "keep"}, "length": {"cut"}, "pace": {"speed"},
-           "audio": {"audio", "song", "voice", "song_start", "song_db"}, "caption": {"caption"}, "control": set()}
-COMMON = {"kind", "hypothesis", "tags", "label"}
+           "audio": {"audio", "song", "voice", "song_start", "song_db"}, "caption": {"caption"}, "control": set(),
+           "hook_clip": {"clip", "clip_start", "clip_end", "mode"}}
+COMMON = {"kind", "hypothesis", "tags", "label", "assets"}
+HOOK_MODES = ("prepend", "over")   # clip then the whole reel; or the clip's picture over the reel's opening
 
 # What a version is judged on, by the reel's goal. Positive weight: higher is better.
 WEIGHTS = {
@@ -138,6 +141,14 @@ def check_spec(spec: dict, duration: float | None = None) -> list[str]:
         if k == "audio" and not (v.get("audio") or v.get("song")):
             problems.append(f"version {n} (audio) needs audio (a whole new soundtrack) or song (with voice, the "
                             "voice-only stem of the cut)")
+        if k == "hook_clip":
+            if v.get("mode", "prepend") not in HOOK_MODES:
+                problems.append(f"version {n} (hook_clip): mode is one of {', '.join(HOOK_MODES)}")
+            if v.get("clip") and not Path(str(v["clip"])).exists() and not v.get("assets"):
+                problems.append(f"version {n} (hook_clip): cannot find {v['clip']} (give a file, or a ledger asset id "
+                                "and run `trial-make` so it is resolved)")
+            if v.get("clip_end") is not None and float(v["clip_end"]) <= float(v.get("clip_start", 0)):
+                problems.append(f"version {n} (hook_clip): clip_end is before clip_start")
         if k == "pace" and v.get("speed") and not 0.5 <= float(v["speed"]) <= 2.0:
             problems.append(f"version {n} (pace): speed {v['speed']} is outside 0.5 to 2")
         if duration and k == "length":
@@ -232,6 +243,14 @@ def _hook_card(v: dict, seconds: float, width: int, height: int, fps: float, out
     from .looks import house_hook
     from .render import render_html
 
+    if v.get("style") == "pixel":
+        # The house pixel text box, whole line on frame 1. Its fill is solid, so placed over the reel's
+        # own pixel hook box (same y and size) it replaces that box's text without a blurred cover.
+        from .pixel import pixel_dialogue
+        kw = {k: v[k] for k in ("y", "size", "palette") if k in v}
+        html, _ = pixel_dialogue(str(v["text"]).replace("|", " "), instant=True, hold=seconds, arrow=False,
+                                 width=width, height=height, **kw)
+        return Path(render_html(html, out, seconds, fps=fps, width=width, height=height).path)
     lines = [x.strip() for x in str(v["text"]).split("|") if x.strip()]
     kw = {k: v[k] for k in ("y", "size") if k in v}
     html, _ = house_hook(lines, seconds, accent_words=(v.get("accent") or "").split() or None,
@@ -305,7 +324,8 @@ def render_version(src: str, v: dict, out: Path, meta: str, work: Path) -> Path:
         s = float(v["speed"])
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter:v", f"setpts=PTS/{s}"]
         if sound:
-            cmd += ["-filter:a", f"atempo={s}"]
+            # atempo reshapes the wave, so peaks the export kept under the ceiling can come back: limit again.
+            cmd += ["-filter:a", f"atempo={s},alimiter=limit={10 ** (-3 / 20):.4f}:attack=1:level=disabled"]
         run(cmd + ["-r", f"{i.fps:g}", *ENCODE, *tag, str(out)])
         return out
     if k == "audio":
@@ -322,6 +342,33 @@ def render_version(src: str, v: dict, out: Path, meta: str, work: Path) -> Path:
             ins = ["-i", src, "-i", str(v["audio"])]
         run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", graph, "-map", "0:v", "-map", "[a]",
              "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{secs:.3f}", "-movflags", "+faststart", *tag, str(out)])
+        return out
+    if k == "hook_clip":
+        a = float(v.get("clip_start", 0))
+        ci = info(str(v["clip"]))
+        b = min(float(v["clip_end"]), ci.duration) if v.get("clip_end") is not None else ci.duration
+        d = b - a
+        fit = (f"scale={i.width}:{i.height}:force_original_aspect_ratio=increase,crop={i.width}:{i.height},"
+               f"setsar=1,fps={i.fps:g},format=yuv420p")
+        ins = ["-i", src, "-ss", f"{a:.3f}", "-t", f"{d:.3f}", "-i", str(v["clip"])]
+        if v.get("mode") == "over":
+            # the clip's picture for its length, then the reel from that point; the reel's sound throughout
+            graph = (f"[1:v]{fit},setpts=PTS-STARTPTS[h];[0:v]trim=start={d:.4f},setpts=PTS-STARTPTS,"
+                     f"format=yuv420p[r];[h][r]concat=n=2:v=1:a=0[v]")
+            run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", graph, "-map", "[v]",
+                 *(["-map", "0:a"] if sound else []), *ENCODE, *tag, str(out)])
+            return out
+        clip_sound = has_audio(str(v["clip"]))
+        graph = [f"[1:v]{fit},setpts=PTS-STARTPTS[h]", f"[0:v]setpts=PTS-STARTPTS,format=yuv420p[r]"]
+        if sound:
+            graph.append(f"[1:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st={max(d - 0.02, 0):.4f}:d=0.02[ha]"
+                         if clip_sound else f"anullsrc=r=48000:cl=stereo,atrim=duration={d:.4f}[ha]")
+            graph.append("[0:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.02[ra]")
+            graph.append("[h][ha][r][ra]concat=n=2:v=1:a=1[v][a]")
+        else:
+            graph.append("[h][r]concat=n=2:v=1:a=0[v]")
+        run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(graph), "-map", "[v]",
+             *(["-map", "[a]"] if sound else []), *ENCODE, *tag, str(out)])
         return out
     raise TrialError(f"unknown kind {k}")
 
@@ -341,6 +388,10 @@ def describe(v: dict) -> str:
         return "cuts " + ", ".join(f"{a:g}-{b:g}s" for a, b in _ranges(v["cut"]))
     if k == "pace":
         return f"plays at {float(v['speed']):g}x"
+    if k == "hook_clip":
+        what = (v.get("assets") or {}).get("hook") or Path(str(v["clip"])).name
+        span = f" {float(v.get('clip_start', 0)):g}-{v['clip_end']}s" if v.get("clip_end") is not None else ""
+        return f"hook clip {what}{span} " + ("over the opening" if v.get("mode") == "over" else "in front")
     if k == "audio":
         return f"sound: {Path(v.get('song') or v.get('audio')).name}"
     return "caption only: " + v["caption"][:60]
@@ -364,8 +415,33 @@ def first_frames(files: list[Path], labels: list[str], out: Path) -> Path:
     return out
 
 
+def resolve_assets(spec: dict, base: str | Path = ".") -> dict:
+    """A hook_clip version may name a ledger asset instead of a file: fill in its file and span, and tag
+    the version with the asset so the ledger can score it."""
+    from . import ledger
+    led = None
+    out = {**spec, "variants": []}
+    for v in spec.get("variants") or []:
+        v = dict(v)
+        if v.get("kind") == "hook_clip" and v.get("clip") and not Path(str(v["clip"])).exists():
+            led = led or ledger.load(base)
+            a = led["assets"].get(str(v["clip"]))
+            if not a:
+                raise TrialError(f"{v['clip']} is neither a file nor a ledger asset")
+            if not a.get("video") or not Path(a["video"]).exists():
+                raise TrialError(f"the ledger asset {v['clip']} has no video file here; add it with --video")
+            v["assets"] = {**(v.get("assets") or {}), "hook": str(v["clip"])}
+            v.setdefault("clip_start", a.get("start", 0))
+            if a.get("end") is not None:
+                v.setdefault("clip_end", a["end"])
+            v["clip"] = a["video"]
+        out["variants"].append(v)
+    return out
+
+
 def make(spec: dict, base: str | Path = ".", check: bool = False, log=print) -> dict:
     """Render every version of a reel into library/trials/REEL/, with trial.json, first frames and a sheet."""
+    spec = resolve_assets(spec, base)
     src = spec.get("video")
     if not src or not Path(src).exists():
         raise TrialError(f"cannot find the reel's video {src or '(none)'}")
@@ -382,7 +458,8 @@ def make(spec: dict, base: str | Path = ".", check: bool = False, log=print) -> 
     goal = spec.get("goal") or "reach"
     record = {"reel": reel, "made": dt.datetime.now().isoformat(timespec="seconds"), "source": str(src),
               "seconds": round(i.duration, 2), "goal": goal, "post": spec.get("post"),
-              "caption": spec.get("caption", ""), "variants": [], "winner": None, "promoted": None}
+              "caption": spec.get("caption", ""), "assets": spec.get("assets") or {},
+              "variants": [], "winner": None, "promoted": None}
     files, labels = [], []
     with tempfile.TemporaryDirectory() as tmp:
         for n, v in enumerate(spec["variants"], 1):
@@ -394,6 +471,7 @@ def make(spec: dict, base: str | Path = ".", check: bool = False, log=print) -> 
             got = info(str(out))
             entry = {"id": vid, "kind": v["kind"], "label": name, "change": describe(v),
                      "hypothesis": v.get("hypothesis", ""), "tags": v.get("tags") or {},
+                     "assets": v.get("assets") or {},
                      "settings": {k: v[k] for k in v if k not in COMMON},
                      "file": str(out), "seconds": round(got.duration, 2),
                      "caption": v.get("caption") or record["caption"],

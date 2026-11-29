@@ -116,3 +116,16 @@ def test_react_clip_renders_a_vertical_file(tmp_path):
     assert "video,1080,1920" in probe and "audio" in probe
     with pytest.raises(EditError):
         people.react_clip(str(clip), str(face), str(out), sound="loud")
+
+
+def test_caption_windows_close_short_blanks_and_keep_word_starts():
+    g = lambda s, e: [{"word": "x", "start": s, "end": e}]  # noqa: E731
+    groups = [g(0.0, 0.4), g(1.1, 1.3), g(3.0, 3.2), g(3.25, 3.3)]
+    w = looks.caption_windows(groups, total=4.0)
+    assert [a for a, _ in w] == [0.0, 1.1, 3.0, 3.25]      # every group appears on its first word
+    assert w[0][1] == 1.1                                   # 0.2 s blank before the next: closed
+    assert w[1][1] == pytest.approx(1.8)                    # long pause: off 0.5 s after the last word
+    assert w[2][1] == 3.25                                  # next starts first: no overlap
+    assert w[3][1] == 4.0
+    held = looks.caption_windows([g(0.0, 0.05), g(2.0, 2.2)], total=3.0, linger=0.0, close_gap=0.0)
+    assert held[0][1] == pytest.approx(0.3)                 # a flash of a word is held 0.3 s

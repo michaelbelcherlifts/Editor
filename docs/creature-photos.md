@@ -1,0 +1,121 @@
+# Creatures behind him in photos: where they go and how they stand
+
+Michael's notes (28 Nov 2026) on the first round of `summon`: "Some of these overlap with me and cut through
+my body", and "repose some of the [creatures] or move them around so it makes sense with the location".
+These are the staging rules `summon` now follows, from how compositors place a CG character next to a real
+person, checked on 11 of his own posing photos from his Instagram carousels.
+
+## Rules
+
+1. **Real size.** Each creature is scaled from its real height (the open data's height) against his
+   (`--my-height`, 1.8 m by default). Small ones sit on his shoulder (up to 0.55 m) or stand at his feet (up
+   to 1 m); his size stands beside him (up to 1.5 m); bigger ones tower behind him; big fliers go in the sky.
+   A real-size creature that would be tiny in the frame is grown to a minimum share of his height.
+2. **Never through him.** It may not show on both sides of his body (left of his left edge and right of his
+   right edge): that reads as a spear through his torso. Its head is never hidden behind him.
+3. **Depth.** Behind him means a little of it is hidden by him (about an eighth) and its feet stand higher
+   in the frame than his (further back). Beside him means the same ground line and no overlap.
+4. **Head in the picture.** The frame may cut its feet (close shots) and the side away from its face,
+   never its head.
+5. **Close shots.** When the frame cuts him at the thighs, his feet and so its feet are out of the picture:
+   it stands cut by the frame bottom with its head level with his shoulders or above, or further back on the
+   floor behind him.
+6. **Facing.** It leans toward him, or faces the camera. Mirroring is tried both ways.
+7. **Poses.** Each creature has several official poses (artwork, 3D render, the game sprites of each era,
+   and the sprite seen from behind). `summon` tries the artwork and the render and keeps the one that fits the
+   space; `--pose back` puts it beside him looking the same way when he is shown from behind.
+8. **One pixel grid.** Every creature is pixelated to the same pixel size on screen (photo width / 120),
+   whatever its size, so a carousel reads as one set.
+9. **Light to scale.** A small creature lights less of the room and less of his edge than a big one.
+
+## How to use it
+
+- `--options 3` writes three different takes (pose, side, mirror) to pick from.
+- `--place behind|beside|sky|shoulder|ground`, `--side`, `--pose`, `--height` pin any choice.
+- Full-body photos with open space on one side work best. A pose that fills the frame (arms out wide) leaves
+  no room: the creature then goes small and further back, or say which side with `--side`.
+
+## Composition, colour and groups (round 3)
+
+Michael's notes (28 Nov 2026) on round 2: going behind him without cutting through him is "much, much
+better", but none of the pictures worked yet: study composition, choose creatures by colour, maybe change
+the background a little, and look at couples and owner-with-pet photos for where he and one or more creatures
+go. What we took from the guides (sources below), and what `summon` does with it:
+
+10. **Nothing grows out of his head.** No part of a creature sits in the space behind his head and neck.
+    Portrait guides warn against things sticking out of a subject's head; it was also why Gyarados and
+    Suicune read as going through him.
+11. **Balance and space.** A smaller second subject on the open side balances the main one; centring both
+    is the weakest choice. The score (`compose.composition`) weighs his and its area across the frame
+    centre, puts the two heads at different heights (a diagonal, like a taller and a shorter partner), puts
+    its head near a line of thirds, and keeps it off the frame edge unless the frame cuts it on purpose.
+12. **Colour.** A colour opposite another on the wheel pops; neighbours are calm; a quarter turn tends to
+    clash. One colour should lead and the other stay small (about 70/30 or 90/10). The creature's colour is
+    the hue that covers most of it (its light and dark shades added up), not a small accent.
+    - A room with a clear colour: pick a creature opposite it (`summon-pick` ranks them).
+    - A dark room (most of his gym posing shots): the room gives no colour, so the creature is paired with
+      him. His skin is warm, so cool creatures (blue, teal) pop: the teal and orange of film posters.
+    - `summon PHOTO auto` uses the top pick; `auto:3` makes three.
+13. **Groups like a person with a pet.** One big creature behind on one side, a small one at his feet or
+    perched on his shoulder or raised arm on the other side: a triangle of heads. Never two giants fighting
+    for the frame. `--together` composes them in one picture; with `auto:2 --together` the pick is one big
+    and one small.
+14. **Small ones are never blown up.** A creature up to 0.9 m goes on his shoulder or at his feet or not at
+    all. A perched one must have his shoulder or arm under its feet, not air. A big one is never shrunk to
+    stand in front of him.
+15. **Calm the room.** A room brighter or busier than him competes with him; darken it toward the edges.
+    `--stage pop` darkens the edges and takes a little colour out of the room; `dusk` goes darker for the
+    glow to carry; `tint` leans the room a little toward the opposite of the creature's colour. Only the
+    room changes, never him, and no stage adds saturation. A big creature's glow is a light touch, so it
+    doesn't wash the room in its own colour (which kills the contrast picked in rule 12).
+
+Still unproven: which of these Michael likes (round 3 samples in project files `photo-creatures/round3/`),
+and photos where he fills the frame (arms out wide in a tight crop) still leave little room.
+
+### Sources
+
+- Portrait composition: thirds, negative space, background brightness, layering:
+  slrlounge.com (Portrait Composition: 12 Techniques); bhphotovideo.com (Beginner's Guide to Portrait
+  Composition).
+- Two people of different heights: petapixel.com (How to Photograph Couples with a Height Difference, 2021);
+  digitalcameraworld.com (couple photography poses).
+- Person with pet: shotkit.com (pet and owner poses; family photos with pets).
+- Compositing: horizon and scale (creativelive.com, Jesus Ramirez, matching perspective); contact shadows and
+  ground contact (dreamina.capcut.com, product scene scale and contact shadows).
+- Colour: petapixel.com (complementary colours in photography); phlearn.com (guide to complementary colours).
+
+## Camera, behaviour and keeping him clean (round 4)
+
+Michael's notes (28 Nov 2026) on round 3: only the Lapras was close. "Consider the location of the camera"
+and "what type of [creature] they are, because it doesn't make sense for Pikachu to be flying and Articuno to
+be on the ground"; and the blue glow "bleeding into" him took away from him. So:
+
+16. **Behaviour from body shape and kind.** The open data gives each creature a body shape (wings, bug-wings,
+    squiggle, fish, quadruped, upright, humanoid, ball, heads, tentacles...). `summon.behaviour` reads it:
+    - **flies**: wings or bug-wings, or a flying serpent (Rayquaza, Gyarados). Never stands: in the air
+      beside him (`air`), big ones in the sky; small birds perch on a shoulder or raised arm.
+    - **floats**: a ghost or psychic ball, heads or tentacles (Gastly), plus known hoverers (Mew, Darkrai):
+      just off the floor (`float`).
+    - **walks**: everything else stands on the floor, never flies; fish shapes (Lapras) rest on it. Small
+      walkers sit at his feet like a pet (or on his shoulder when the floor is out of the picture, up to
+      0.6 m); a winged walker (Charizard) may take off only when there is no floor room.
+17. **Resting poses for small ones.** On the floor or a shoulder a small creature uses the game's idle
+    sprite, which stands square on its feet; the official artwork often leaps or waves and read as flying.
+18. **Camera height and perspective.** The horizon is at the camera's height (about waist height, 1 m, for
+    full-body shots; `--camera` to change it), and every figure standing on the same floor is cut by the
+    horizon at that real height. So a creature of real height R with its feet at y is (y − horizon) × R ÷
+    camera tall: further back means its feet higher in the frame and smaller, by the same rule as him.
+    A pet at his feet must be seen whole, on a floor that is in the picture.
+19. **He stays clean.** None of the creature's glow, haze or sparks lands on him or just round his outline,
+    no coloured light on his skin (`--rim` adds a thin edge only when asked), and his edge is firm so the lit
+    room doesn't show through a soft halo.
+
+What this can't know yet: how deep the room is. In his gym shots the wall is close behind him, so a big
+creature placed far back by perspective can look like it is inside the wall; `--place beside` or a photo with
+open floor fixes that.
+
+More sources: Detective Pikachu's VFX (creatures blocked with stand-ins at their real height, kept as
+ordinary members of the scene; beforesandafters.com, awn.com); horizon at camera height, about waist height
+for full-body shots (uniquephoto.com Q&A; creativelive.com, Jesus Ramirez, examples of perspective in
+compositing); Chace Mao's real-life Pokemon photos (Lapras by a pool, Machamp beside a man lifting, Pikachu
+on a shoulder; boredpanda.com).

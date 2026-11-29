@@ -228,3 +228,65 @@ def test_caption_font_reaches_the_page_and_bad_names_stop_early(project):
     assert calls[0]["font"] == "serif" and "font serif" in r.text()
     with pytest.raises(EditError):
         autopilot.run("g", str(project / "raw.mov"), preset="punchy", font="bad;name", build=False, render=render)
+
+
+def test_caption_in_times_snap_onto_picture_cuts():
+    fps = 30.0
+    words = [Word("a", 0.0, 0.4), Word("b", 1.3, 1.6),      # speech 0.3 s after a cut at 1.0
+             Word("c", 2.94, 3.2),                          # 2 frames before a cut at 3.0
+             Word("d", 5.0, 5.2), Word("e", 5.25, 5.5),     # spoken across the cut at 5.1: left alone
+             Word("f", 7.8, 8.0)]                           # 0.8 s after a cut at 7.0: too far
+    out = autopilot.snap_to_cuts(words, [1.0, 3.0, 5.1, 7.0], fps)
+    assert [w.start for w in out] == [0.0, 1.0, 3.0, 5.0, 5.25, 7.8]
+    assert out[2].end == 3.2 and out[1].end == 1.6
+
+
+def test_place_captions_ends_house_captions_on_a_cut():
+    edit = EditList.from_clip("/v/a.mov", 300, 30.0).remove_range(60, 90)   # a cut at 2.0 s
+    words = [Word("one", 1.5, 1.8), Word("two", 3.0, 3.3)]
+    seen = []
+
+    class R:
+        path, frames = "/tmp/x.mov", 60
+
+    def render(template, params, out, fps, w, h, label):
+        seen.append(params)
+        return R()
+
+    autopilot.place_captions(edit, words, 1080, 1920, render=render, template="house_captions")
+    assert seen[0]["cuts"] == [0.5]
+    from stylebrain import looks
+    groups = [[w] for w in seen[0]["words"]]
+    win = looks.caption_windows(groups, 3.0, cuts=seen[0]["cuts"])
+    assert win[0] == (0.0, 0.5)          # off on the cut, not 0.5 s into the next shot
+    seen.clear()
+    autopilot.place_captions(edit, words, 1080, 1920, render=render, template="captions")
+    assert "cuts" not in seen[0]           # templates without the parameter are untouched
+
+
+def test_review_flags_cuts_piling_up_at_the_end():
+    target = {"name": "ref", "pacing": style.pacing([3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36], 40.0)}
+    back_loaded = {"frame": {"seconds": 40.0}, "cuts": [8.0, 20.0, 31, 32, 33, 34, 35, 36, 37, 38],
+                   "pacing": style.pacing([8.0, 20.0, 31, 32, 33, 34, 35, 36, 37, 38], 40.0)}
+    found = [s for s in review.compare(back_loaded, target) if "toward the end" in s.text]
+    assert found and found[0].at == 30.0
+    even = {"frame": {"seconds": 40.0}, "cuts": [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
+            "pacing": target["pacing"]}
+    assert not [s for s in review.compare(even, target) if "toward the end" in s.text]
+
+
+def test_a_long_shot_under_graphics_or_captions_is_not_flagged():
+    from stylebrain.edl import Overlay
+    target = {"name": "ref", "pacing": style.pacing([2, 4, 6, 8, 10, 12, 14, 16, 18], 20.0)}
+    edit = EditList.from_clip("/v/a.mov", 600, 30.0)                      # one 20 s shot
+    plain = review.profile_of_edit(edit)
+    assert [s for s in review.compare(plain, target) if s.kind == "long_shot"]
+    graphics = edit
+    for k in range(1, 10):                                                # a graphic every 2 s
+        graphics = graphics.add_overlay(Overlay(f"pop {k}", "/v/p.mov", k * 60, 30))
+    assert not [s for s in review.compare(review.profile_of_edit(graphics), target) if s.kind == "long_shot"]
+    captions = edit.add_overlay(Overlay("captions 1", "/v/c.mov", 0, 600))
+    assert not [s for s in review.compare(review.profile_of_edit(captions), target) if s.kind == "long_shot"]
+    half = edit.add_overlay(Overlay("captions 1", "/v/c.mov", 0, 300))   # captions for the first 10 s only
+    found = [s for s in review.compare(review.profile_of_edit(half), target) if s.kind == "long_shot"]
+    assert found and "10.0s" in found[0].text

@@ -55,6 +55,32 @@ def group_words(words: list[dict], max_words: int = 3, max_chars: int = 16, gap:
     return out
 
 
+def caption_windows(groups: list[list[dict]], total: float, linger: float = 0.5, close_gap: float = 0.4,
+                    min_hold: float = 0.3, cuts: list[float] = ()) -> list[tuple[float, float]]:
+    """When each caption group shows: from its first word's start (the frame the word is heard,
+    as subtitle standards and measured Shorts do) until the next group, or `linger` seconds after
+    its last word. A blank shorter than `close_gap` between two groups is closed (a short blank
+    reads as a flicker; Netflix closes 3 to 11 frame gaps), and a group never shows for less than
+    `min_hold` unless the next one starts first. A group still on screen at a picture cut in
+    `cuts` (seconds from the overlay start) ends on the cut instead of lingering over the next
+    shot, once it has shown `min_hold`. See docs/techniques/caption-timing.md."""
+    out = []
+    for i, g in enumerate(groups):
+        a = float(g[0]["start"])
+        if i + 1 < len(groups):
+            nxt = float(groups[i + 1][0]["start"])
+            b = min(nxt, max(float(g[-1]["end"]) + linger, a + min_hold))
+            if nxt - b < close_gap:
+                b = nxt
+        else:
+            b = total
+        crossed = [c for c in cuts if a + min_hold <= c < b - 1e-6]
+        if crossed:
+            b = min(crossed)
+        out.append((a, b))
+    return out
+
+
 def _clean(word: str) -> str:
     # A hyphen never breaks a line ("one-rep" stays together); trailing punctuation is dropped.
     return re.sub(r"[.,;:]$", "", word).replace("-", "‑").upper()
@@ -62,7 +88,7 @@ def _clean(word: str) -> str:
 
 def house_captions(words: list[dict], duration: float | None = None, accent_words: list[str] | None = None,
                    max_words: int = 3, max_chars: int = 16, size: int = 100, y: float = 0.62,
-                   width: int = 1080, height: int = 1920):
+                   width: int = 1080, height: int = 1920, cuts: list[float] | None = None):
     """Heavy italic white captions, two or three words at a time, one red word at most per group.
     Words are {"word", "start", "end"} in seconds from the overlay start. Use y 0.80 over a wide lift shot so
     the words sit under the plates rather than on them."""
@@ -72,9 +98,7 @@ def house_captions(words: list[dict], duration: float | None = None, accent_word
     hot = {_key(w) for w in (accent_words or [])}
     total = max(float(duration or 0), float(groups[-1][-1]["end"]) + 0.3)
     divs = []
-    for i, g in enumerate(groups):
-        a = float(g[0]["start"])
-        b = min(float(groups[i + 1][0]["start"]), float(g[-1]["end"]) + 0.5) if i + 1 < len(groups) else total
+    for g, (a, b) in zip(groups, caption_windows(groups, total, cuts=cuts or ())):
         used, parts = False, []
         for w in g:
             t = escape(_clean(w["word"]))

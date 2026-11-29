@@ -115,7 +115,11 @@
     "at": 0.1
    }
   ],
-  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos."
+  "about": "Small text types on letter by letter. TOGI opens on a typed disclaimer before the chaos.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
  },
  {
   "id": "decode-hud",
@@ -144,7 +148,12 @@
     "at": 0.1
    }
   ],
-  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel."
+  "about": "Letters scramble through random characters, then lock in left to right. Game and hacker feel.",
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "mask-rise-title",
@@ -166,7 +175,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title."
+  "about": "Each word rises out from behind an invisible line. Clean, cinematic chapter title.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "blur-in-cinematic",
@@ -189,7 +201,11 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke."
+  "about": "Words fade up out of a blur, slow and quiet. For the emotional beat, not the joke.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ]
  },
  {
   "id": "stamp-verdict",
@@ -241,7 +257,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card."
+  "about": "Dark text with a yellow highlighter sweeping behind it. Teaching points, over light footage or a card.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "underline-key",
@@ -253,7 +272,8 @@
    "entry": "underline",
    "look": "outline",
    "accent": "#ffe14a",
-   "size": 96
+   "size": 96,
+   "y": 0.38
   },
   "beats": [
    "value"
@@ -309,7 +329,11 @@
     "at": 0.1
    }
   ],
-  "about": "A neon sign stuttering on. Gym-at-night mood."
+  "about": "A neon sign stuttering on. Gym-at-night mood.",
+  "looks": [
+   "editorial",
+   "neon-night"
+  ]
  },
  {
   "id": "glitch-in",
@@ -321,7 +345,8 @@
    "entry": "glitch",
    "exit": "glitch_out",
    "look": "outline",
-   "size": 140
+   "size": 140,
+   "y": 0.38
   },
   "beats": [
    "turn",
@@ -349,7 +374,8 @@
    "accent": "#ffe14a",
    "color": "#ffe14a",
    "family": "heavy",
-   "size": 190
+   "size": 190,
+   "y": 0.36
   },
   "beats": [
    "number",
@@ -402,7 +428,7 @@
    "uppercase": false,
    "size": 76,
    "x": 0.06,
-   "y": 0.08,
+   "y": 0.14,
    "align": "left",
    "duration": 6
   },
@@ -510,7 +536,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Letters grow in quickly one after another."
+  "about": "Letters grow in quickly one after another.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "drop-bounce",
@@ -552,7 +581,7 @@
    "uppercase": false,
    "size": 54,
    "x": 0.06,
-   "y": 0.84,
+   "y": 0.72,
    "align": "left",
    "duration": 3
   },
@@ -563,7 +592,10 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "A boxed line slides in low on the frame. A quick credential."
+  "about": "A boxed line slides in low on the frame. A quick credential.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "flip-reveal",
@@ -657,7 +689,10 @@
     "at": -0.6
    }
   ],
-  "about": "Letters start spread wide and pull together. Cinematic."
+  "about": "Letters start spread wide and pull together. Cinematic.",
+  "looks": [
+   "editorial"
+  ]
  },
  {
   "id": "wipe-reveal",
@@ -725,7 +760,10 @@
   "energy": 1,
   "creators": [],
   "sfx": [],
-  "about": "Plain sentence-case words fading up. Lets the moment breathe."
+  "about": "Plain sentence-case words fading up. Lets the moment breathe.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "meme-tilt",
@@ -786,7 +824,10 @@
    "vince"
   ],
   "sfx": [],
-  "about": "Looks like the app's own text tool: white, thin black outline, upper third."
+  "about": "Looks like the app's own text tool: white, thin black outline, upper third.",
+  "looks": [
+   "clean-teaching"
+  ]
  },
  {
   "id": "cta-follow",
@@ -799,8 +840,9 @@
    "look": "pill",
    "box": "#ffffff",
    "color": "#111111",
-   "size": 76,
-   "y": 0.8
+   "size": 60,
+   "y": 0.7,
+   "x": 0.44
   },
   "beats": [
    "cta"
@@ -871,7 +913,8 @@
   "template": "spaced_title",
   "params": {
    "text": "discipline over motivation",
-   "size": 110
+   "size": 110,
+   "y": 0.38
   },
   "beats": [
    "title",
@@ -886,5 +929,326 @@
    }
   ],
   "about": "Tall, wide-spaced capitals fading in, as in cinematic military and gym edits."
+ },
+ {
+  "id": "weight-tag",
+  "kind": "text",
+  "name": "Weight tag, both units",
+  "template": "weight_tag",
+  "params": {
+   "lbs": 365
+  },
+  "beats": [
+   "number",
+   "credibility",
+   "setup"
+  ],
+  "energy": 2,
+  "creators": [
+   "Dylan Turner"
+  ],
+  "sfx": [],
+  "about": "The weight held at the top in yellow, '365 LBS / 166 KG', for the whole lift (the tracker slot). From Dylan Turner's commercial-gym reels (43K to 62K likes, Nov 2026)."
+ },
+ {
+  "id": "quoted-dialogue",
+  "kind": "text",
+  "name": "Quoted dialogue",
+  "template": "dialogue",
+  "params": {
+   "lines": [
+    {
+     "text": "What are you going for?",
+     "at": 0.5
+    },
+    {
+     "text": "Single.",
+     "at": 1.8
+    },
+    {
+     "text": "I got it!",
+     "at": 3.0
+    }
+   ]
+  },
+  "beats": [
+   "setup",
+   "joke",
+   "talk"
+  ],
+  "energy": 2,
+  "creators": [
+   "Dylan Turner"
+  ],
+  "sfx": [],
+  "about": "Each line someone says, in quotes, as it is said, one at a time, in the pop-up slot. For real moments with strangers or teammates where the talk is the story."
+ },
+ {
+  "id": "running-tally",
+  "kind": "text",
+  "name": "Running tally",
+  "template": "tally",
+  "params": {
+   "adds": [
+    {
+     "at": 0.5,
+     "amount": 650,
+     "note": "breakfast"
+    },
+    {
+     "at": 2.0,
+     "amount": 1200,
+     "note": "lunch"
+    }
+   ],
+   "goal": 6000,
+   "unit": "kcal",
+   "label": "calories"
+  },
+  "beats": [
+   "number",
+   "stakes",
+   "value",
+   "payoff"
+  ],
+  "energy": 2,
+  "creators": [
+   "Will Tennyson",
+   "Jalalsamfit"
+  ],
+  "sfx": [],
+  "about": "A total that climbs as each amount lands (calories, protein, plates, dollars) with a '+650 BREAKFAST' pop and an optional goal bar, in the tracker slot. For eat-like-me challenges and what-I-eat-in-a-day reels: the viewer stays to see the total reach the goal."
+ },
+ {
+  "id": "tx-cta-tall",
+  "kind": "text",
+  "name": "Save ask in tall type",
+  "template": "text_fx",
+  "params": {
+   "text": "SAVE THIS FOR LEG DAY",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "tall",
+   "size": 120,
+   "accent": "#9bd17a",
+   "accent_words": [
+    "save"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "The save ask in Bebas Neue, rising softly with a sage accent on SAVE. A calm look for teaching reels; set accent to the video's colour.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
+ },
+ {
+  "id": "tx-stakes-serif",
+  "kind": "text",
+  "name": "Quiet serif stakes line",
+  "template": "text_fx",
+  "params": {
+   "text": "One attempt left.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 90,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "emotion"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones.",
+  "looks": [
+   "cinematic"
+  ]
+ },
+ {
+  "id": "tx-pr-neon",
+  "kind": "text",
+  "name": "PR in neon",
+  "template": "text_fx",
+  "params": {
+   "text": "NEW PR",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 170,
+   "accent": "#36c5d8",
+   "y": 0.3
+  },
+  "beats": [
+   "payoff",
+   "lift"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "about": "NEW PR slams in Anton with a cyan neon glow. Fits night or neon-graded videos; match accent to the room's light.",
+  "looks": [
+   "neon-night"
+  ]
+ },
+ {
+  "id": "tx-value-mono",
+  "kind": "text",
+  "name": "Cue label, typed mono",
+  "template": "text_fx",
+  "params": {
+   "text": "CUE 1: BRACE",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 70,
+   "accent": "#7fb3ff",
+   "accent_words": [
+    "brace"
+   ],
+   "y": 0.25
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "A numbered teaching cue typed in a monospace box, like a coach's notes. For clean how-to reels.",
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ]
+ },
+ {
+  "id": "tx-cine-loop",
+  "kind": "text",
+  "name": "To be continued, in serif",
+  "template": "text_fx",
+  "params": {
+   "text": "To be continued.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "loop",
+   "cta"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A quiet film-style end line for a series episode, fading in on the last shot. The next part is the call to action."
+ },
+ {
+  "id": "tx-neon-follow",
+  "kind": "text",
+  "name": "Follow for part 2, magenta neon",
+  "template": "text_fx",
+  "params": {
+   "text": "FOLLOW FOR PART 2",
+   "entry": "flicker",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 96,
+   "accent": "#ff4fd8",
+   "y": 0.3
+  },
+  "beats": [
+   "cta",
+   "loop"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The follow ask flickers on like a neon sign in magenta. Night and neon edits; series reels only."
+ },
+ {
+  "id": "tx-ed-stakes",
+  "kind": "text",
+  "name": "Spaced title for the stakes",
+  "template": "spaced_title",
+  "params": {
+   "text": "LAST ATTEMPT",
+   "size": 140,
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "title"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "cinematic"
+  ],
+  "about": "Two words in wide-spaced Bebas over the walk-up, magazine style. Only when it is truly the last attempt."
+ },
+ {
+  "id": "tx-ed-cta-box",
+  "kind": "text",
+  "name": "Comment keyword, black on white",
+  "template": "text_fx",
+  "params": {
+   "text": "COMMENT PLAN",
+   "entry": "snap",
+   "exit": "fade",
+   "look": "box",
+   "family": "heavy",
+   "size": 96,
+   "color": "#111111",
+   "box": "#ffffff",
+   "accent": "#ff4d4d",
+   "accent_words": [
+    "plan"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "The comment keyword snapped in as a white label with the keyword in one accent. Only when he really sends something for it."
  }
 ]

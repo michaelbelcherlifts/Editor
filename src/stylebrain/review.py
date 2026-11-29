@@ -32,10 +32,32 @@ def profile_of_edit(edit: EditList, words: list[Word] | None = None) -> dict:
     duration = edit.duration / edit.fps
     cuts = [round(start / edit.fps, 3) for start, _ in edit.pieces()][1:]
     out = {"frame": {"seconds": round(duration, 2)}, "cuts": cuts, "pacing": pacing(cuts, duration)}
+    # Other changes on screen: a graphic or text appearing, and running captions, which change
+    # every word or two (docs/techniques/pattern-interrupts.md). A long shot under them is not a
+    # stretch where nothing happens.
+    fps = edit.fps
+    out["changes"] = sorted({round(o.at / fps, 3) for o in edit.overlays if not o.name.startswith("captions")})
+    out["busy"] = [[round(o.at / fps, 3), round((o.at + o.duration) / fps, 3)]
+                   for o in edit.overlays if o.name.startswith("captions")]
     if words:
         out["speech"] = speech(words, duration)
         out["words"] = [[w.text, w.start, w.end] for w in words]
     return out
+
+
+def _quiet(a: float, b: float, mine: dict) -> float:
+    """The longest stretch inside [a, b] with no graphic appearing and no running captions."""
+    marks = sorted([a, b] + [t for t in mine.get("changes", []) if a < t < b])
+    gaps = []
+    for x, y in zip(marks, marks[1:]):
+        free, t = [], x
+        for s, e in sorted(mine.get("busy", [])):
+            if e <= t or s >= y:
+                continue
+            free.append(max(0.0, s - t)); t = max(t, e)
+        free.append(max(0.0, y - t))
+        gaps.append(max(free))
+    return max(gaps) if gaps else b - a
 
 
 def compare(mine: dict, target: dict, limit: int = 8) -> list[Suggestion]:
@@ -70,14 +92,30 @@ def compare(mine: dict, target: dict, limit: int = 8) -> list[Suggestion]:
                                   f"You cut {mp['cuts_per_minute']:g} times a minute; {name} cuts "
                                   f"{tp['cuts_per_minute']:g}. Yours is {word} overall."))
 
+    # Shape of the pace: cuts that pile up toward the end, against the reference Shorts, where the
+    # busiest part is the middle and the last fifth eases off; within a creator, clips whose cuts
+    # thin out toward the end beat their usual reach (docs/techniques/pacing-shape.md).
+    q = mp.get("cuts_per_minute_by_quarter") or []
+    if len(q) == 4 and mp["cuts_per_minute"] > 0 and duration >= 15:
+        early, late = (q[0] + q[1]) / 2, q[3]
+        if late > max(early, 1.0) * 1.5:
+            out.append(Suggestion(duration * 0.75, "pace",
+                                  f"Your cuts speed up toward the end ({late:g} a minute in the last quarter against "
+                                  f"{early:g} in the first half). Reference Shorts cut most in the middle and ease off "
+                                  "at the end, and their clips that front-load the cuts do better. Move some of the "
+                                  "fast cutting earlier and let the payoff breathe."))
+
     # Long shots
     limit_len = max(tp["long_shot"] * 1.5, tp["median_shot"] * 3, 2.0)
     edges = [0.0, *mine["cuts"], duration]
-    long = sorted(((b - a, a, b) for a, b in zip(edges, edges[1:]) if b - a > limit_len), reverse=True)[:limit]
+    shots = [(b - a, a, b) for a, b in zip(edges, edges[1:]) if b - a > limit_len]
+    long = sorted((s for s in shots if _quiet(s[1], s[2], mine) > limit_len), reverse=True)[:limit]
     for length, a, b in long:
         out.append(Suggestion(a, "long_shot",
-                              f"This shot runs {length:.1f}s. {name} rarely holds past {tp['long_shot']:g}s. "
-                              "A punch-in, graphic or b-roll would break it up."))
+                              f"This shot runs {length:.1f}s with nothing else changing on screen for "
+                              f"{_quiet(a, b, mine):.1f}s. {name} rarely holds past {tp['long_shot']:g}s. "
+                              "B-roll or another angle would break it up (reference Shorts cut to a new "
+                              "picture far more often than they punch in), or a graphic over it."))
 
     # Pauses
     if ms and ts:

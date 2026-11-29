@@ -12,6 +12,11 @@
   clip, with a headline in the top band.
 - hud_card: game-style stakes and payoff cards (mission, passed, failed) and a
   hazard-striped warning card for "don't let X see this" hooks.
+- weight_tag, dialogue: the "real moment in a commercial gym" look (Dylan Turner, @dt.1k):
+  the weight held in a yellow label at the top in both units, and each spoken line shown
+  in quotes as it is said.
+- tally: a running total that climbs as amounts are added (calories, protein, plates, dollars),
+  with a "+650 BREAKFAST" pop on each add and an optional goal bar ("2,450 / 6,000 KCAL").
 
 All draw on a transparent page and are stepped by the renderer. Counting numbers
 use `window.seek`, so they land on exact values on every frame.
@@ -24,6 +29,7 @@ from html import escape
 
 from .edl import EditError
 from .pagekit import CAPTION_BAND, HEAVY, _page, _stage, font_faces, keep_clear_box
+from .placement import rail
 
 _PUNCT = ".,!?;:\"'"
 
@@ -111,6 +117,8 @@ def kinetic_type(words: list[dict] | None = None, text: str | None = None, durat
 
 # Where words land within one set, as frame fractions (centre of each word), in order.
 _SLOTS = [(0.24, 0.20), (0.76, 0.20), (0.50, 0.44), (0.28, 0.62), (0.72, 0.80), (0.50, 0.88)]
+# On a vertical frame the same build stays above the caption bar and left of the like and share buttons.
+_SLOTS_V = [(0.30, 0.16), (0.70, 0.24), (0.47, 0.34), (0.42, 0.50), (0.52, 0.61), (0.42, 0.72)]
 
 
 def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, duration: float | None = None,
@@ -144,7 +152,8 @@ def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, du
         end = sets[si + 1][0][1] if si + 1 < len(sets) else total
         for k, (t, start, _e) in enumerate(group):
             is_hot = _key(t) in hot
-            pos = positions[n] if positions and n < len(positions) else _SLOTS[k % len(_SLOTS)]
+            slots = _SLOTS_V if height > width else _SLOTS
+            pos = positions[n] if positions and n < len(positions) else slots[k % len(slots)]
             n += 1
             if (layer == "back" and is_hot) or (layer == "front" and not is_hot):
                 continue
@@ -153,6 +162,9 @@ def kinetic_scatter(words: list[dict] | None = None, text: str | None = None, du
             if len(pos) > 2:                                       # [x, y, scale]
                 px *= float(pos[2])
             px = min(px, 0.86 * sw / max(0.78 * len(word), 1))
+            if height > width and float(pos[1]) > 0.42:              # keep clear of the buttons on the right
+                room = 2 * max(min(float(pos[0]), rail() - 0.02 - float(pos[0])), 0.05)
+                px = min(px, room * sw / max(0.78 * len(word), 1))
             rot = (-tilt if _key(t) in tilted else 0.0)
             style = ("text-shadow:0 0 0 transparent" if is_hot
                      else "text-shadow:0 6px 22px rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.18)")
@@ -503,3 +515,108 @@ def hud_card(text: str, kind: str = "mission", sub: str = "", duration: float = 
                       "@keyframes fade{from{opacity:0}to{opacity:1}}")
         body = f"{dim}<div class='h'><div class='t'>{escape(text)}</div>{sub_html}</div>"
     return _page(body, css, width, height), float(duration)
+
+
+LB_PER_KG = 2.20462
+
+
+def weight_tag(lbs: float | None = None, kg: float | None = None, duration: float = 5.0, y: float = 0.12,
+               size: int = 78, colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """The weight held in a label at the top, in both units ("365 LBS / 166 KG"). Give lbs or kg; the
+    other is worked out and rounded to a whole number."""
+    if (lbs is None) == (kg is None):
+        raise EditError("weight_tag needs lbs or kg, not both")
+    value = float(lbs if lbs is not None else kg)
+    if value <= 0:
+        raise EditError("weight_tag needs a weight above zero")
+    lb = round(value) if lbs is not None else round(value * LB_PER_KG)
+    k = round(value) if kg is not None else round(value / LB_PER_KG)
+    text = f"{lb} LBS / {k} KG"
+    css = (f".w{{position:absolute;left:0;right:0;top:{y * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           f"font-size:{size}px;font-weight:900;color:{colour};letter-spacing:.02em;"
+           f"-webkit-text-stroke:{max(3, size // 16)}px #000;paint-order:stroke fill;"
+           "text-shadow:0 6px 0 rgba(0,0,0,.5);animation:in .25s ease-out both}"
+           "@keyframes in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}")
+    return _page(f"<div class='w'>{escape(text)}</div>", css, width, height), float(duration)
+
+
+def dialogue(lines: list, duration: float | None = None, y: float = 0.40, size: int = 64,
+             colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """Spoken lines shown in quotes as they are said, one at a time. lines: [{text, at, end}] in seconds;
+    `end` defaults to the next line's start, or 1.6 s after the last. Sits above the caption band."""
+    if not lines:
+        raise EditError("dialogue needs at least one line")
+    rows = []
+    for i, ln in enumerate(lines):
+        if not isinstance(ln, dict) or not str(ln.get("text", "")).strip() or "at" not in ln:
+            raise EditError("each dialogue line needs text and at")
+        at = float(ln["at"])
+        nxt = float(lines[i + 1]["at"]) if i + 1 < len(lines) and isinstance(lines[i + 1], dict) and "at" in lines[i + 1] else at + 1.6
+        end = float(ln.get("end", nxt))
+        if at < 0 or end <= at or (rows and at < rows[-1][0]):
+            raise EditError("dialogue lines need rising start times, each ending after it starts")
+        rows.append((at, end, str(ln["text"]).strip().strip('"')))
+    top = min(y, CAPTION_BAND[0] - 0.12)
+    css = (f".q{{position:absolute;left:6%;right:6%;top:{top * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           f"font-size:{size}px;font-weight:900;line-height:1.05;color:{colour};text-transform:uppercase;"
+           f"-webkit-text-stroke:{max(3, size // 16)}px #000;paint-order:stroke fill;opacity:0}}"
+           "@keyframes on{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}"
+           "@keyframes off{from{opacity:1}to{opacity:0}}")
+    body = "".join(f"<div class='q' style='animation:on .12s ease-out {a:.3f}s forwards,off .1s linear {b:.3f}s forwards'>"
+                   f"&ldquo;{escape(t)}&rdquo;</div>" for a, b, t in rows)
+    return _page(body, css, width, height), float(duration if duration is not None else rows[-1][1] + 0.2)
+
+
+def tally(adds: list, label: str = "CALORIES", unit: str = "", goal: float | None = None,
+          duration: float | None = None, count: float = 0.6, y: float = 0.12, size: int = 96,
+          colour: str = "#ffd400", width: int = 1080, height: int = 1920):
+    """A running total that climbs as amounts are added: a day of eating (calories, protein), plates
+    on a bar, money spent. adds: [{at, amount, note?}] in seconds, rising; each add counts the total
+    up over `count` seconds and pops "+amount note" under it. goal: shows "total / goal" and a bar
+    that fills toward it. Sits in the tracker slot at the top."""
+    if not adds:
+        raise EditError("tally needs adds such as [{\"at\": 1.0, \"amount\": 650, \"note\": \"breakfast\"}]")
+    rows, last = [], -1.0
+    for a in adds:
+        if not isinstance(a, dict) or "at" not in a or "amount" not in a:
+            raise EditError("each tally add needs at and amount")
+        at, amt = float(a["at"]), float(a["amount"])
+        if at < 0 or at <= last:
+            raise EditError("tally adds need rising times from zero")
+        if amt == 0:
+            raise EditError("a tally add needs an amount other than zero")
+        last = at
+        rows.append({"at": at, "amount": amt, "note": str(a.get("note", "")).strip()})
+    if goal is not None and float(goal) <= 0:
+        raise EditError("tally goal must be above zero")
+    dp = max(_decimals(a["amount"]) for a in adds)
+    u = f" {escape(unit.upper())}" if unit else ""
+    of = f"<span class='of'> / {float(goal):,.{dp}f}{u}</span>" if goal else f"<span class='of'>{u}</span>"
+    bar = "<div class='bar'><div class='fill' id='f'></div></div>" if goal else ""
+    pops = "".join(
+        f"<div class='pop' style='animation:pop 1.1s ease-out {r['at']:.3f}s forwards'>"
+        f"{'+' if r['amount'] > 0 else '&minus;'}{abs(r['amount']):,.{dp}f}"
+        f"{(' ' + escape(r['note'].upper())) if r['note'] else ''}</div>" for r in rows)
+    top = min(y, CAPTION_BAND[0] - 0.2)
+    css = (f".t{{position:absolute;left:0;right:0;top:{top * 100:.1f}%;text-align:center;font-family:{HEAVY};"
+           "color:#fff;text-shadow:0 6px 18px rgba(0,0,0,.55)}"
+           f".lb{{font-size:{int(size * 0.34)}px;font-weight:800;letter-spacing:.12em;opacity:.9}}"
+           f".n{{display:inline-block;font-size:{size}px;font-weight:900;line-height:1;color:{colour};"
+           f"-webkit-text-stroke:{max(3, size // 18)}px #000;paint-order:stroke fill;font-variant-numeric:tabular-nums}}"
+           f".of{{font-size:{int(size * 0.42)}px;font-weight:800}}"
+           ".bar{width:62%;height:18px;margin:14px auto 0;border-radius:9px;background:rgba(0,0,0,.55);"
+           "border:3px solid #000;overflow:hidden}"
+           f".fill{{height:100%;width:0;background:{colour}}}"
+           f".pop{{position:absolute;left:0;right:0;top:100%;margin-top:10px;font-size:{int(size * 0.46)}px;"
+           f"font-weight:900;color:#fff;-webkit-text-stroke:{max(2, size // 32)}px #000;paint-order:stroke fill;opacity:0}}"
+           "@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.9)}12%{opacity:1;transform:none}"
+           "75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}")
+    js = (f"const A={json.dumps(rows)},G={json.dumps(float(goal) if goal else None)},C={float(count)},D={dp};"
+          "const n=document.getElementById('n'),f=document.getElementById('f');"
+          "window.seek=t=>{let v=0;for(const a of A){if(t<a.at)break;const k=Math.min(1,(t-a.at)/C);"
+          "v+=a.amount*(1-Math.pow(1-k,3));}"
+          "n.textContent=v.toLocaleString('en-US',{minimumFractionDigits:D,maximumFractionDigits:D});"
+          "if(f&&G)f.style.width=Math.max(0,Math.min(100,v/G*100))+'%';};window.seek(0);")
+    body = f"<div class='t'><div class='lb'>{escape(label.upper())}</div><div><span class='n' id='n'>0</span>{of}</div>{bar}{pops}</div>"
+    end = rows[-1]["at"] + max(count, 1.1) + 0.6
+    return _page(body, css, width, height, js), float(duration if duration is not None else end)

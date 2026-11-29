@@ -24,6 +24,16 @@ clip. So the look is made here as a `.cube` file and applied on build.
 6. `uv run stylebrain look-use NAME`, then `build`. The report says if any clip
    refused the LUT. `look-use none` removes it; `undo` works as usual.
 
+## His signature look
+
+For his own consistent look on every reel (not a match to one video), use the signature look
+`neon`, the calm night-city grade he picked as his default on 28 Nov 2026 ("I like the calm neon as
+the default"): `uv run stylebrain signature-sheet STILLS --out sheet.jpg` to see it, `signature-trace
+STILL` to check no stage adds colour, then `uv run stylebrain signature-use` and `build`. `film` is
+the plain variant in the same stages (`signature-use film`); use it only when he asks. Relay each
+clip's line (full, softened and why). Never add a saturation boost to it: Michael rejected the
+earlier looks for oversaturation. See `docs/signature-look.md`.
+
 ## A creator's look, with no reference video
 
 Saved looks `creator-adam`, `creator-alex`, `creator-cbum`, `creator-luka`, `creator-mek`,

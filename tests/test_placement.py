@@ -61,6 +61,10 @@ def test_check_finds_text_under_the_buttons_and_overlays_on_each_other(tmp_path)
     assert not any("'hook'" in p for p in rep.problems)
     assert any("'lower'" in n and "can cover it" in n for n in rep.notes)
     assert "gone" not in rep.boxes
+    # A transition covers the whole frame for a moment on purpose: it is not text under a button.
+    wipe = _edit(tmp_path, ("bars", 100, 11), ("hook", 0, 90))
+    rep = placement.check(wipe, box_of=lambda path, t: (0, 0, 1, 1) if "bars" in path else boxes["hook"])
+    assert rep.problems == [] and "bars" not in rep.boxes
     late = _edit(tmp_path, ("hook", 45, 60))
     notes = placement.check(late, box_of=lambda p, t: boxes["hook"]).notes
     assert any("appears at 1.50s" in n and "frame 1" in n for n in notes)

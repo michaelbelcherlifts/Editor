@@ -16,6 +16,7 @@ Pick by story first: find the beat, then the energy, then the look.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .edl import EditError
@@ -24,6 +25,41 @@ ROOT = Path("library/arsenal")
 KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing")
 HOUSE_STYLE = "pixel"   # Michael's house look since 2026-11-28: the retro handheld RPG pixel style
 NEEDED = ("id", "kind", "name", "beats", "energy", "about")
+
+# Named looks (Michael, 29 Nov: each video gets its own palette, fonts and effects, so no two look
+# alike). A video picks one look and takes its entries; an entry names its looks in "looks", and
+# every pixel-style entry belongs to "pixel". Accents are suggestions: arsenal-tint gives the
+# video's own colour.
+LOOKS = {
+    "pixel": {"about": "retro handheld RPG: pixel fonts, typing boxes, stepped pop-ups, battle transitions",
+              "fonts": ["pixel", "press"], "accents": ["#3870b8", "#38a050", "#5848a0", "#e83828"]},
+    "cinematic": {"about": "film-title calm: serif or tall type in warm off-white, slow fades, dips and light leaks",
+                  "fonts": ["serif", "tall"], "accents": ["#f2e8d5", "#d9b26f", "#8fa9b8"]},
+    "clean-teaching": {"about": "how-to clarity: Inter or Montserrat, soft sage or blue accents, checklists and boxed cues",
+                       "fonts": ["clean", "heavy", "mono"], "accents": ["#9bd17a", "#7fb3ff", "#f4f4f4"]},
+    "neon-night": {"about": "night gym energy: Anton with neon glow in cyan or magenta, glitch cuts",
+                   "fonts": ["condensed", "tall"], "accents": ["#36c5d8", "#ff4fd8", "#b4ff5a"]},
+    "editorial": {"about": "magazine minimal: spaced Bebas titles, black and white with one accent, hard cuts",
+                  "fonts": ["tall", "condensed", "mono"], "accents": ["#ffffff", "#ff4d4d", "#ffd400"]},
+}
+
+
+def entry_looks(e: dict) -> list[str]:
+    """The named looks an entry belongs to: its "looks", plus "pixel" for every pixel-style entry."""
+    looks = list(e.get("looks", []))
+    if e.get("style") == HOUSE_STYLE and "pixel" not in looks:
+        looks.append("pixel")
+    return looks
+
+
+def looks_text(root: Path = ROOT) -> str:
+    entries = load(root)
+    lines = []
+    for name, look in LOOKS.items():
+        n = sum(1 for e in entries if name in entry_looks(e))
+        lines.append(f"{name:<15} {n:>4} entries  fonts {', '.join(look['fonts'])}  accents "
+                     f"{' '.join(look['accents'])}\n{'':<15} {look['about']}")
+    return "\n".join(lines)
 
 
 def load(root: Path = ROOT) -> list[dict]:
@@ -49,12 +85,14 @@ def get(entry_id: str, root: Path = ROOT) -> dict:
 
 def search(kind: str | None = None, beat: str | None = None, energy: str | None = None,
            creator: str | None = None, find: str | None = None, style: str | None = None,
-           parody: bool = False, root: Path = ROOT) -> list[dict]:
+           parody: bool = False, root: Path = ROOT, look: str | None = None) -> list[dict]:
     """Filter the arsenal. energy is one number or a range such as 3-5. style "pixel" is the
     house look; "any" or None gives everything. House-style entries come first.
     Parody entries (game-script catchphrases) are left out unless parody=True: Michael wants
     the games' look, not their lines, so those are opt-in and used rarely."""
     lo, hi = 1, 5
+    if look and look not in LOOKS:
+        raise EditError(f"look is one of {', '.join(LOOKS)}")
     if energy:
         try:
             parts = [int(p) for p in str(energy).split("-")]
@@ -77,8 +115,10 @@ def search(kind: str | None = None, beat: str | None = None, energy: str | None 
             continue
         if style and style != "any" and (e.get("style") or "general") != style:
             continue
+        if look and look not in entry_looks(e):
+            continue
         out.append(e)
-    return sorted(out, key=lambda e: e.get("style") != HOUSE_STYLE)
+    return out
 
 
 def as_recipe(entry: dict) -> dict:
@@ -100,10 +140,31 @@ def describe(e: dict) -> str:
         lines.append(f"  template {e['template']} {json.dumps(e.get('params', {}))[:200]}")
         lines.append(f"  place: stylebrain effect-place {e['id']} --at TIME"
                      + (" --hit (its covered frame lands on TIME: the cut or the music hit)"
-                        if e["kind"] == "transition" else ""))
+                        if e["kind"] == "transition" else
+                        " --hit (its peak lands on TIME: the lockout or the hit)" if e.get("cut_at") else ""))
     for step in e.get("how", []):
         lines.append(f"  how: {step}")
+    mates = goes_with(e["id"])
+    if mates:
+        lines.append("  goes with: " + "; ".join(f"{', '.join(m['with']) or 'alone'} (in {m['pairing']})"
+                                                 for m in mates))
     return "\n".join(lines)
+
+
+_PLACED = re.compile(r"effect-place\s+([\w-]+)")
+
+
+def goes_with(entry_id: str, root: Path = ROOT) -> list[dict]:
+    """The pairings an entry is part of and the other entries placed with it there: a second index
+    alongside beats and energy, so picking one effect brings up what it is used with."""
+    out = []
+    for e in load(root):
+        if e["kind"] != "pairing" or e.get("parody"):
+            continue
+        placed = _PLACED.findall(" ".join(e.get("how", [])))
+        if entry_id in placed:
+            out.append({"pairing": e["id"], "with": [i for i in dict.fromkeys(placed) if i != entry_id]})
+    return out
 
 
 def sound_steps(e: dict, at: float) -> list[str]:
@@ -157,3 +218,334 @@ def sheet(entries: list[dict], out: str | Path, width: int = 540, height: int = 
          f"xstack=inputs={len(tiles)}:layout={layout},scale=iw*{scale:.3f}:-2", "-frames:v", "1", str(out)])
     return out
 
+
+
+# Story beats (story.BEATS and the arsenal's own words) to the arsenal beats that serve them,
+# and the energy band each wants.
+BEAT_PICKS = {
+    "hook": (("hook",), "3-5"),
+    "setup": (("setup", "chapter", "title"), "1-3"),
+    "stakes": (("stakes", "number"), "2-4"),
+    "escalation": (("stakes", "turn", "lift"), "3-5"),
+    "turn": (("turn", "joke"), "3-5"),
+    "low point": (("emotion", "turn"), "1-3"),
+    "value": (("value", "list"), "1-3"),
+    "lift": (("lift", "number"), "3-5"),
+    "joke": (("joke",), "2-5"),
+    "payoff": (("payoff", "number"), "4-5"),
+    "next loop": (("cta", "loop"), "1-3"),
+    "cta": (("cta",), "1-3"),
+}
+
+
+def plan(beats: list[dict], duration: float | None = None, style: str = "any", per: int = 3,
+         transition_gap: float = 8.0, root: Path = ROOT, look: str | None = None) -> list[dict]:
+    """Options from the arsenal for each story beat of an edit: beats are [{"label", "start"}] as
+    `stylebrain beats` takes them (each runs to the next one's start). For each beat, up to `per`
+    entries that serve it (an entry named for the beat, such as a hook box on the hook, leads; with
+    style "any" the options alternate between looks, since each video gets its own look and pixel
+    is one option among many, Michael 29 Nov), with no entry offered twice across the video, and a transition offered on
+    a beat change at most once every `transition_gap` seconds (measured reels change scene on a
+    chapter, not on every line). Nothing is placed: these are options for
+    Michael (creative choices are his). Parody entries are never offered."""
+    if not beats:
+        raise EditError("give the beats, e.g. [{\"label\": \"hook\", \"start\": 0}, ...]")
+    ordered = sorted(beats, key=lambda b: float(b["start"]))
+    for b in ordered:
+        if b.get("label") not in BEAT_PICKS:
+            raise EditError(f"unknown beat {b.get('label')!r}; use {', '.join(BEAT_PICKS)}")
+    end = float(duration) if duration is not None else float(ordered[-1]["start"]) + 5
+    used, out, last_tr = set(), [], 0.0
+    for i, b in enumerate(ordered):
+        start = float(b["start"])
+        stop = float(ordered[i + 1]["start"]) if i + 1 < len(ordered) else end
+        wanted, energy = BEAT_PICKS[b["label"]]
+        options = []
+        for want in wanted:
+            for e in search(beat=want, energy=energy, style=style, root=root, look=look):
+                if e["id"] in used or e["kind"] == "transition" or any(o["id"] == e["id"] for o in options):
+                    continue
+                options.append(e)
+        key = b["label"].split()[0]
+        options = _mix_styles(sorted(options, key=lambda o: key not in o["id"]))[:per]
+        used.update(o["id"] for o in options)
+        row = {"label": b["label"], "start": start, "end": stop,
+               "options": [{"id": o["id"], "kind": o["kind"], "name": o["name"],
+                            "place": _place_step(o, start, stop)} for o in options]}
+        if i > 0 and b["label"] != ordered[i - 1]["label"] and start - last_tr >= transition_gap:
+            tr = [e for e in search(kind="transition", style=style, root=root, look=look) if e["id"] not in used]
+            if tr:
+                used.add(tr[0]["id"])
+                last_tr = start
+                row["transition"] = {"id": tr[0]["id"], "name": tr[0]["name"],
+                                     "place": f"stylebrain effect-place {tr[0]['id']} --at {start:.2f} --hit"}
+        out.append(row)
+    return out
+
+
+def _mix_styles(options: list[dict]) -> list[dict]:
+    """Round-robin across looks (pixel, general, ...) keeping each look's own order."""
+    groups: dict[str, list[dict]] = {}
+    for o in options:
+        groups.setdefault(o.get("style") or "general", []).append(o)
+    out, queues = [], list(groups.values())
+    while any(queues):
+        for q in queues:
+            if q:
+                out.append(q.pop(0))
+    return out
+
+
+def _place_step(e: dict, start: float, end: float) -> str:
+    if "template" in e:
+        # A graphic at 0:00 has to be up on frame 1 (see frame1), so skip its entrance there.
+        first = " --frame1" if start <= 0 and e["kind"] not in ("caption", "transition", "cut") else ""
+        return f"stylebrain effect-place {e['id']} --at {start:.2f}{first}"
+    return " / ".join(h.replace("{at}", f"{start:.2f}").replace("{end}", f"{end:.2f}") for h in e.get("how", []))
+
+
+def plan_text(rows: list[dict]) -> str:
+    lines = ["Options from the arsenal for each beat (nothing placed; pick what fits):"]
+    for r in rows:
+        lines.append(f"{r['start']:6.2f}s to {r['end']:.2f}s  {r['label']}")
+        if r.get("transition"):
+            t = r["transition"]
+            lines.append(f"    into it: {t['id']} ({t['name']}): {t['place']}")
+        for o in r["options"] or []:
+            lines.append(f"    {o['id']} ({o['kind']}): {o['name']}\n        {o['place']}")
+        if not r["options"]:
+            lines.append("    nothing in the arsenal for this beat yet")
+    return "\n".join(lines)
+
+
+_BOX_JS = """() => {
+  // The box around what is actually drawn: text by its glyphs (not its full-width line box),
+  // boxes, bars and sprites by their own boxes.
+  const W = window.innerWidth, H = window.innerHeight;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  const seen = el => { for (let e = el; e && e.id !== 'stage'; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility !== 'visible' || +cs.opacity < 0.05) return false; }
+    return true; };
+  const add = r => { const a = Math.max(r.left, 0), b = Math.max(r.top, 0), c = Math.min(r.right, W), d = Math.min(r.bottom, H);
+    if (r.width < 1 || r.height < 1 || c <= a || d <= b) return;
+    x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+  for (const el of document.querySelectorAll('#stage *')) {
+    if (!seen(el)) continue;
+    const cs = getComputedStyle(el), tag = el.tagName.toLowerCase();
+    const painted = tag === 'svg' || tag === 'img' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none';
+    if (painted && !el.closest('svg') ) add(el.getBoundingClientRect());
+  }
+  const walk = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.textContent.trim() || !seen(n.parentElement) || n.parentElement.closest('style,script')) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const q of r.getClientRects()) add(q);
+  }
+  return x1 > x0 ? [x0 / W, y0 / H, x1 / W, y1 / H] : null;
+}"""
+
+
+def check(entries: list[dict] | None = None, width: int = 540, height: int = 960, platform: str = "all",
+          samples: tuple[float, ...] = (0.3, 0.6, 0.85)) -> list[dict]:
+    """Every visual entry drawn on a vertical frame at a few moments, and where its pixels land
+    against the apps' covered areas (placement.zones): a box per entry, and a problem for each one
+    that runs under a button, a name line or a top bar on any app. Full-frame entries
+    (transitions, weather) are skipped. One browser for the lot, so it takes a minute, not ten."""
+    from .placement import _overlap, _platform_of, zones
+    from .render import _SEEK, _browser
+    from .templates import build
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("checking needs playwright; run `uv sync --all-extras`") from None
+    full = ("pixel_weather", "pixel_flash", "wipe", "pixel_transition", "letterbox")   # cover the frame on purpose
+    entries = [e for e in (entries if entries is not None else load())
+               if "template" in e and e["kind"] != "transition" and e["template"] not in full]
+    hard = [z for z in zones(platform) if z.hard]
+    out = []
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        for e in entries:
+            params = {**e.get("params", {})}
+            if e["template"] != "html":
+                params.update(width=width, height=height)
+            html, duration = build(e["template"], params)
+            page.set_content(html, wait_until="load")
+            page.evaluate("document.fonts.ready")
+            boxes = []
+            for f in samples:
+                page.evaluate(_SEEK, f * duration * 1000.0)
+                b = page.evaluate(_BOX_JS)
+                if b:
+                    boxes.append(b)
+            row = {"id": e["id"], "box": None, "problems": []}
+            if boxes:
+                box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+                row["box"] = tuple(round(v, 3) for v in box)
+                if (box[2] - box[0]) * (box[3] - box[1]) <= 0.85:
+                    for z in hard:
+                        if _overlap(box, z.box) > 0.08:
+                            row["problems"].append(f"runs under {z.name} on {_platform_of(z)}")
+            out.append(row)
+        browser.close()
+    return out
+
+
+def _try_steps(entry: dict) -> list[tuple[str, bool, bool]]:
+    """What an entry puts on screen, as (effect id, --hit, at the end): itself, or for a pairing
+    each `effect-place` in its recipe."""
+    import re
+    if entry["kind"] != "pairing":
+        return [(entry["id"], entry["kind"] in ("transition", "cut") and "cut_at" in entry, False)]
+    steps = []
+    for line in entry.get("how", []):
+        for m in re.finditer(r"effect-place ([a-z0-9]+-[\w-]+)([^,;(]*)", line):
+            rest = m.group(2)
+            steps.append((m.group(1), "--hit" in rest, "{end}" in rest))
+    return steps
+
+
+def try_on(name: str, clip: str | Path, at: float, out: str | Path, before: float = 2.0, after: float = 3.0,
+           hold: float = 1.5, root: Path = ROOT) -> tuple[Path, list[str]]:
+    """See an arsenal entry (or every effect in a pairing) on real footage without touching the edit:
+    a short MP4 of `clip` around `at` (seconds) with the effects laid over, placed as `effect-place`
+    would (`--hit` lines its peak up on `at`; `{end}` is `hold` seconds later). Sounds are left out.
+    Returns the file and one line per effect placed."""
+    from .effects import render_effect
+    from .media import has_audio, info, run
+    entry = get(name, root)
+    steps = _try_steps(entry)
+    if not steps:
+        raise EditError(f"{name} places no graphics to try on")
+    v = info(str(clip))
+    t0 = max(0.0, at - before)
+    t1 = min(v.duration, at + after + (hold if any(s[2] for s in steps) else 0))
+    if at < 0 or at > v.duration:
+        raise EditError(f"--at {at} is outside the clip (0 to {v.duration:.1f} s)")
+    inputs, chains, notes, last = [], [], [], "0:v"
+    for k, (eid, hit, end) in enumerate(steps):
+        r = render_effect(eid, None, None, v.fps, v.width, v.height)
+        peak = float(get(eid, root).get("cut_at", 0.0)) if hit else 0.0
+        start = (at + (hold if end else 0.0)) - peak * r.frames / v.fps
+        inputs += ["-i", r.path]
+        chains.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{max(start - t0, 0):.4f}/TB[e{k}];"
+                      f"[{last}][e{k}]overlay=eof_action=pass:format=auto[o{k}]")
+        last = f"o{k}"
+        notes.append(f"{eid} from {start:.2f} s" + (" (peak on the hit)" if hit else ""))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    audio = ["-map", "0:a?", "-c:a", "aac"] if has_audio(str(clip)) else []
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(clip), *inputs,
+         "-filter_complex", ";".join(chains), "-map", f"[{last}]", *audio, "-c:v", "libx264", "-pix_fmt", "yuv420p",
+         "-crf", "20", "-t", f"{t1 - t0:.3f}", str(out)])
+    return out, notes
+
+
+def settle_time(template: str, params: dict, width: int = 540, height: int = 960, step: float = 0.05,
+                limit: float = 2.5, share: float = 0.9) -> float:
+    """When a graphic has finished coming in: the first moment its drawn area reaches `share` of
+    the most it reaches in the first `limit` seconds. A hook that has to be on frame 1 is rendered
+    from here (`effect-place --frame1`), so the first frame already carries the words."""
+    from .render import _SEEK, _browser
+    from .templates import build
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("measuring needs playwright; run `uv sync --all-extras`") from None
+    params = {**params}
+    if template != "html":
+        params.update(width=width, height=height)
+    html, duration = build(template, params)
+    areas = []
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.set_content(html, wait_until="load")
+        page.evaluate("document.fonts.ready")
+        t = 0.0
+        while t <= min(limit, duration) + 1e-9:
+            page.evaluate(_SEEK, t * 1000.0)
+            b = page.evaluate(_BOX_JS)
+            areas.append((t, (b[2] - b[0]) * (b[3] - b[1]) if b else 0.0))
+            t = round(t + step, 4)
+        browser.close()
+    top = max(a for _t, a in areas)
+    if top <= 0:
+        return 0.0
+    return next(t for t, a in areas if a >= share * top)
+
+
+def frame1(entries: list[dict] | None = None, width: int = 540, height: int = 960) -> list[dict]:
+    """Hook entries and whether they show anything on frame 1 as they stand. In the creator study,
+    text on frame 1 went with the better half of a creator's clips (data/creator-study/hits_vs_flops.md),
+    so a hook that only arrives after its entrance loses the first frame. Captions are left out:
+    they follow his words."""
+    entries = entries if entries is not None else [e for e in search(beat="hook", style=None)
+                                                     if "template" in e and e["kind"] not in ("transition", "cut", "caption")]
+    rows = check(entries, width, height, samples=(0.0,))
+    out = []
+    for e, r in zip(entries, rows):
+        row = {"id": e["id"], "on_frame_1": r["box"] is not None, "settle": None}
+        if r["box"] is None:
+            row["settle"] = settle_time(e["template"], e.get("params", {}), width, height)
+        out.append(row)
+    return out
+
+
+def gaps(style: str = "pixel", root: Path = ROOT) -> list[dict]:
+    """Where the arsenal is thin: for each story beat (BEAT_PICKS), how many entries of each kind
+    serve it in this style and energy band. The next rounds of the library fill the smallest."""
+    entries = [e for e in load(root) if not e.get("parody") and (style in (None, "any") or
+               (e.get("style") or "general") == style)]
+    rows = []
+    for beat, (serves, band) in BEAT_PICKS.items():
+        lo, hi = (int(x) for x in band.split("-"))
+        fit = [e for e in entries if lo <= int(e["energy"]) <= hi and
+               {b.lower() for b in e["beats"]} & set(serves)]
+        kinds = {k: sum(1 for e in fit if e["kind"] == k) for k in KINDS}
+        rows.append({"beat": beat, "total": len(fit), **kinds})
+    return sorted(rows, key=lambda r: r["total"])
+
+
+def gaps_text(rows: list[dict]) -> str:
+    head = f"{'beat':<11}{'total':>6}" + "".join(f"{k[:6]:>8}" for k in KINDS)
+    lines = [head] + [f"{r['beat']:<11}{r['total']:>6}" + "".join(f"{r[k]:>8}" for k in KINDS) for r in rows]
+    return "\n".join(lines)
+
+
+def pick_accent(colours: list[dict]) -> str:
+    """The colour from a frame's palette (ref-palette rows: hex, share) that can carry an accent: the
+    most saturated one that is neither near-black nor near-white, weighted a little by how much of the
+    frame it covers. Falls back to a muted steel blue if the frame is all greys."""
+    import colorsys
+    best, score = None, 0.0
+    for c in colours:
+        r, g, b = (int(c["hex"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+        h, light, sat = colorsys.rgb_to_hls(r, g, b)
+        if not 0.18 <= light <= 0.85 or sat < 0.18:
+            continue
+        s = sat * (0.6 + 0.4 * min(1.0, c.get("share", 0) * 5))
+        if s > score:
+            best, score = c["hex"], s
+    return (best or "#5a7a9a").lower()
+
+
+def tint(entry_id: str, colours: list[dict], dark: bool = False, root: Path = ROOT) -> dict:
+    """The settings that give an entry a video's own colours: `palette` for the box templates, `accent`
+    for text and captions. colours are ref-palette rows. Returns {} for entries with no colour setting."""
+    import inspect
+    from .templates import TEMPLATES
+    entry = get(entry_id, root)
+    fn = TEMPLATES.get(entry.get("template") or "")
+    if fn is None:
+        return {}
+    accent = pick_accent(colours)
+    names = inspect.signature(fn).parameters
+    if "palette" in names:
+        return {"palette": accent + ("/dark" if dark else "")}
+    if "accent" in names:
+        return {"accent": accent}
+    return {}

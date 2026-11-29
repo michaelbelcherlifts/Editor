@@ -222,3 +222,38 @@ def from_profile(name: str, profile: dict, footage: str | None = None, strength:
         baseline = colour(footage)
     out = path_for(name, base)
     return write_cube3d(out, lut_from_profile(profile, baseline, strength, size), name, size)
+
+
+def lut_from_palette(colours: list[str], strength: float = 0.6, levels: int = 10, saturation: float = 1.25,
+                     pull: float = 0.25, size: int = 17):
+    """A 3D LUT for the house pixel look: richer colour (saturation), tones in `levels` soft steps
+    like an old handheld's screen, and every colour pulled a little (`pull`) toward the nearest
+    colour of a game palette (hex strings). strength blends with "no change". Skin and the bar
+    stay readable: the steps are softened, not hard bands."""
+    import numpy as np
+
+    if not 0 <= strength <= 1 or not 0 <= pull <= 1 or levels < 2 or not colours:
+        raise EditError("strength and pull are 0 to 1, levels at least 2, and the palette needs colours")
+    pal = np.array([[int(c.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)] for c in colours])
+    g = np.linspace(0.0, 1.0, size)
+    bb, gg, rr = np.meshgrid(g, g, g, indexing="ij")
+    rgb = np.stack([rr, gg, bb], axis=-1).reshape(-1, 3)
+    w = np.array([0.2126, 0.7152, 0.0722])
+    luma = (rgb @ w)[:, None]
+    x = np.clip(luma + (rgb - luma) * saturation, 0, 1)
+    stepped = np.round(x * (levels - 1)) / (levels - 1)
+    x = 0.5 * x + 0.5 * stepped                     # soft steps
+    near = pal[np.argmin(((x[:, None, :] - pal[None, :, :]) ** 2).sum(-1), axis=1)]
+    x = (1 - pull) * x + pull * near
+    x = np.clip(x, 0, 1)
+    return rgb + (x - rgb) * strength
+
+
+def from_palette(name: str, palette: str = "fire", strength: float = 0.6, size: int = 17,
+                 base: str | Path = ".") -> Path:
+    """Save the house pixel grade made from one of the pixel palettes (pixel.PALETTES)."""
+    from .pixel import PALETTES
+    if palette not in PALETTES:
+        raise EditError(f"palette is one of {', '.join(PALETTES)}")
+    cols = list(dict.fromkeys(PALETTES[palette].values())) + ["#000000", "#ffffff", "#f0b888", "#583020"]
+    return write_cube3d(path_for(name, base), lut_from_palette(cols, strength, size=size), name, size)

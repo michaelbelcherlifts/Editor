@@ -52,8 +52,9 @@ def _browser(p):
 
 
 def render_html(html: str, out: str | Path, duration: float, fps: float = 30.0,
-                width: int = 1920, height: int = 1080, transparent: bool = True) -> Rendered:
-    """Render HTML text to `out`. Transparent renders must end in .mov."""
+                width: int = 1920, height: int = 1080, transparent: bool = True, skip: float = 0.0) -> Rendered:
+    """Render HTML text to `out`. Transparent renders must end in .mov. skip leaves out the first
+    `skip` seconds, so frame 1 already shows the settled graphic (for a hook on frame 1)."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -61,7 +62,8 @@ def render_html(html: str, out: str | Path, duration: float, fps: float = 30.0,
     out = Path(out)
     if transparent and out.suffix.lower() != ".mov":
         raise EditError("transparent renders are ProRes 4444; use a .mov file name")
-    frames = max(1, round(duration * fps))
+    skip = min(max(float(skip), 0.0), max(duration - 1.0 / fps, 0.0))
+    frames = max(1, round((duration - skip) * fps))
     out.parent.mkdir(parents=True, exist_ok=True)
     codec = (["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-vendor", "apl0"]
              if transparent else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16"])
@@ -75,7 +77,7 @@ def render_html(html: str, out: str | Path, duration: float, fps: float = 30.0,
             page.set_content(html, wait_until="load")
             page.evaluate("document.fonts.ready")
             for n in range(frames):
-                page.evaluate(_SEEK, n * 1000.0 / fps)
+                page.evaluate(_SEEK, skip * 1000.0 + n * 1000.0 / fps)
                 ff.stdin.write(page.screenshot(omit_background=transparent, type="png"))
             browser.close()
     except BrokenPipeError:

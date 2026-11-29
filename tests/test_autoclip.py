@@ -251,3 +251,36 @@ def test_unpunctuated_transcripts_are_split_into_short_lines():
     assert len(lines) > 3 and max(x.words for x in lines) <= ac.LONGEST_LINE
     cands = ac.find(words, count=2, min_seconds=8, max_seconds=20)
     assert cands and all(len(c.lines) > 1 for c in cands)
+
+
+def test_spans_retell_the_story_from_across_the_recording():
+    words, strong = _recording()
+    c = ac.Candidate("c01", strong[0].start, strong[-1].end, 50, [], [])
+    first = ac.spoken_lines(strong)
+    beats = [[first[0].start, first[0].end], [first[-1].start, first[-1].end]]
+    spans, log = ac.plan_cut(c, words, {"spans": beats})
+    assert sum(1 for line in log if line.startswith("story beat")) == 2
+    edit = ac.build_edit("s.mp4", 30.0, spans)
+    heard = [w.text for w in ac.timeline_words(edit, words)]
+    assert heard[0] == "Why" and heard[-1] == "up." and "tested" not in heard
+    extra = ac.extra_candidates(words, [c], {"n01": {"spans": beats}})
+    assert extra[0].lines[0]["text"].startswith("Why") and len(extra[0].lines) == 2
+
+
+def test_clipper_layout_fits_the_picture_and_uses_the_hook_as_headline(tmp_path):
+    words = _talk(STRONG)
+    c = ac.find(words, count=1, min_seconds=5, max_seconds=40)[0]
+    calls = []
+    m = ac.make(c, "src.mp4", words, tmp_path, {"story": 4, "hook_text": "Giving roids to bugs", "layout": "clipper"},
+                render=False, fps=30.0, total_frames=10 ** 6, steps=_fake_steps(calls))
+    assert "reframe" not in calls and ("hook", "Giving roids to bugs") in calls
+    assert any("clipper layout" in n for n in m.notes)
+    assert json.loads((tmp_path / "c01.edit.json").read_text())["fill"] is False
+    with pytest.raises(EditError):
+        ac.make(c, "src.mp4", words, tmp_path, {"layout": "clipper"}, render=False, fps=30.0, total_frames=10 ** 6,
+                steps=_fake_steps([]))
+
+
+def test_hook_type_ignores_fragments():
+    assert ac.hook_type("older I don't think back and like oh I could have been one of the best") is None
+    assert ac.hook_type("And that's why it failed.") is None

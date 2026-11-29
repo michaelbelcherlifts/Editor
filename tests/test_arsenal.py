@@ -119,7 +119,8 @@ def test_pixel_house_style():
     from stylebrain import pixel
     house = arsenal.search(style="pixel")
     assert len(house) >= 45 and all(e["style"] == "pixel" for e in house)
-    assert arsenal.search(beat="payoff")[0]["style"] == "pixel"          # the house look comes first
+    looks = {e.get("style") or "general" for e in arsenal.search(beat="payoff")}
+    assert {"pixel", "general"} <= looks                                  # pixel is one look among many
     assert all(e.get("style") != "pixel" for e in arsenal.search(style="general"))
     for name in pixel.PALETTES:
         build("pixel_dialogue", {"text": "Hi | there", "palette": name})
@@ -135,7 +136,7 @@ def test_pixel_house_style():
     for bad in [("pixel_dialogue", {"text": " "}), ("pixel_dialogue", {"text": "x", "palette": "neon"}),
                 ("pixel_hud", {"name": "x", "hp_from": 200}), ("pixel_hud", {"name": "x", "side": "left"}),
                 ("pixel_sprite", {"sprite": "dragon"}), ("pixel_emote", {"kind": "wave"}),
-                ("pixel_transition", {"kind": "fade"}), ("pixel_banner", {"text": ""})]:
+                ("pixel_transition", {"kind": "wobble"}), ("pixel_banner", {"text": ""})]:
         with pytest.raises(EditError):
             build(*bad)
     assert pixel._spiral(3, 3)[-1] == (1, 1) and len(pixel._spiral(4, 7)) == 28
@@ -148,6 +149,15 @@ def test_parody_lines_are_opt_in():
     assert arsenal.get("px-used-move")["parody"] is True
     html, _ = build("pixel_levelup", {})
     assert "NEW PR!" in html and "grew to" not in html
+
+
+def test_the_sign_sits_below_the_top_bar_and_can_be_moved():
+    html, _ = build("pixel_banner", {"text": "DEC 29"})
+    assert "top:288px" in html and "left:65px" in html            # 15% down a 1920 frame, clear of the first 14%
+    moved, _ = build("pixel_banner", {"text": "DEC 29", "x": 0.5, "y": 0.3})
+    assert "top:576px" in moved and "left:540px" in moved
+    with pytest.raises(Exception, match="shares of the frame"):
+        build("pixel_banner", {"text": "DEC 29", "y": 15})
 
 
 def test_the_hook_box_shows_its_whole_line_on_frame_one():
@@ -200,3 +210,691 @@ def test_transition_peak_lands_on_the_hit(tmp_path):
     assert effects.start_frame("w", 100, 30, hit=True, early=1, library=lib) == 84
     with pytest.raises(EditError):
         effects.start_frame("w", 10, 30, hit=True, library=lib)
+
+
+def test_round3_pixel_explainers_build_and_keep_clear():
+    from stylebrain.pixel import BADGE_COLOURS, SPRITES
+    for name, rows in SPRITES.items():
+        assert len({len(r) for r in rows}) == 1, name
+    for t, params in [("pixel_movecard", {}), ("pixel_checklist", {}), ("pixel_counter", {"times": [1, 2, 3, 4, 5]}),
+                      ("pixel_bag", {}), ("pixel_bag", {"line": "Full plan is in my bio."}),
+                      ("pixel_trainer_card", {}), ("pixel_badge", {"colour": "blue"})]:
+        html, d = build(t, params)
+        assert d > 0 and "Pixelify Sans" in html, t
+    html, _ = build("pixel_bag", {"line": "My words"})
+    assert "My words" not in html or "class='bgn'" in html   # bag names don't clash with the speaker tab
+    assert "BADGE" in build("pixel_badge", {"name": "squat"})[0]
+    assert len(BADGE_COLOURS) >= 6
+    for t, params in [("pixel_movecard", {"stats": [["x"]]}), ("pixel_checklist", {"items": ["a"], "ticks": [1, 2]}),
+                      ("pixel_counter", {"start": 3, "end": 3}), ("pixel_bag", {"items": [["a"]]}),
+                      ("pixel_trainer_card", {"earned": 9, "badges": 8}), ("pixel_badge", {"colour": "pink"})]:
+        with pytest.raises(EditError):
+            build(t, params)
+
+
+def test_pixel_dissolve_and_pixelate(tmp_path):
+    import subprocess
+    import numpy as np
+    from stylebrain import bake, transitions
+    f = np.random.default_rng(1).integers(0, 255, (120, 200, 3), dtype=np.uint8)
+    m = transitions.mosaic(f, 10)
+    assert m.shape == f.shape and (m[:10, :10] == m[0, 0]).all() and not (m[:10, 10:20] == m[0, 0]).all()
+    assert (transitions.blur_frame(f, 0, "pixel") == f).all()
+    hard = transitions.blur_frame(f, 1.0, "pixel")
+    assert len(np.unique(hard.reshape(-1, 3), axis=0)) < len(np.unique(f.reshape(-1, 3), axis=0)) / 10
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    out = bake.pixelate(str(src), str(tmp_path / "b.mp4"), 0.2, 0.6, block=40)
+    from stylebrain.media import info
+    assert info(out).width == 320
+    with pytest.raises(EditError):
+        bake.pixelate(str(src), str(tmp_path / "c.mp4"), 0.6, 0.2)
+
+
+def test_round4_dialogue_bubbles_name_tag_progress_and_shake(tmp_path):
+    import subprocess
+    from stylebrain import bake
+    from stylebrain.media import info
+    html, d = build("pixel_talk", {"lines": [{"who": "A", "text": "One", "start": 0.0, "end": 1.0},
+                                             {"who": "B", "text": "Two", "start": 1.6, "end": 2.0}]})
+    assert "tb l" in html and "tb r" in html and d == pytest.approx(2.6)
+    # a short blank between two lines is closed so the bubbles don't flicker
+    html, _ = build("pixel_talk", {"lines": [{"who": "A", "text": "One", "start": 0.0, "end": 1.0},
+                                             {"who": "A", "text": "Two", "start": 1.2, "end": 2.0}]})
+    assert '"b": 1.2' in html
+    for t, params in [("pixel_nametag", {}), ("pixel_progress", {"step": 5, "steps": 10})]:
+        html, d = build(t, params)
+        assert d > 0 and "Pixelify Sans" in html
+    for t, params in [("pixel_talk", {"lines": [{"who": "A", "text": "x", "start": 1, "end": 0.5}]}),
+                      ("pixel_talk", {"lines": [{"who": "A", "text": "x", "start": 0, "end": 1}], "speakers": {"A": "up"}}),
+                      ("pixel_nametag", {"name": " "}), ("pixel_progress", {"step": 13, "steps": 12})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    assert info(bake.shake(str(src), str(tmp_path / "s.mp4"), 0.3)).width == 320
+    with pytest.raises(EditError):
+        bake.shake(str(src), str(tmp_path / "t.mp4"), 0.3, amount=0.5)
+
+
+def test_round5_compare_timer_map_episode_and_few_colours(tmp_path):
+    import subprocess
+    from stylebrain import bake
+    html, d = build("pixel_compare", {"rows": [["5K", 24.5, 21.0, "24:30", "21:00", True], ["SQUAT", 260, 140]]})
+    assert "24:30" in html and d > 1
+    assert "class='w' data-f='1.000'" in html   # the faster 5K and the bigger squat each get the full, coloured bar
+    html, d = build("pixel_timer", {"seconds": 180, "speed": 45})
+    assert d == pytest.approx(4.5)
+    html, d = build("pixel_map", {"stops": ["GYM 1", "GYM 2", "GYM 3"], "at_stop": 2})
+    assert "GYM 3" in html and "st cur" in html
+    assert "EP. 7" in build("pixel_episode", {"number": 7, "line": "Same line every week."})[0]
+    for t, params in [("pixel_compare", {"rows": [["x", 0, 0]]}), ("pixel_timer", {"seconds": 0}),
+                      ("pixel_map", {"stops": ["one"]}), ("pixel_map", {"at_stop": 9}), ("pixel_episode", {"series": ""})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    src = tmp_path / "a.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:d=1", str(src)], check=True)
+    out = bake.pixelate(str(src), str(tmp_path / "b.mp4"), block=8, colours=8)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    assert len(raw) == 320 * 180 * 3
+    with pytest.raises(EditError):
+        bake.pixelate(str(src), str(tmp_path / "c.mp4"), colours=2)
+
+
+def test_round6_clock_quest_reward_and_house_grade(tmp_path):
+    from stylebrain import look
+    from stylebrain.pixel import sprite_svg
+    moon, sun = sprite_svg("moon", 60 * 0.16), sprite_svg("sun", 60 * 0.16)
+    assert moon in build("pixel_clock", {"time": "4:30 AM"})[0]
+    assert sun in build("pixel_clock", {"time": "7:15 PM"})[0]
+    assert moon in build("pixel_clock", {"time": "9 PM"})[0]
+    html, d = build("pixel_checklist", {"items": ["A", "B"], "ticks": [0.5, 1.0], "reward": "REWARD: MEET DAY"})
+    assert "REWARD: MEET DAY" in html and d == pytest.approx(3.0)
+    with pytest.raises(EditError):
+        build("pixel_clock", {"time": " "})
+    path = look.from_palette("t", "fire", base=tmp_path)
+    rows = [l for l in path.read_text().splitlines() if l[:1].isdigit()]
+    assert len(rows) == 17 ** 3
+    vals = [float(v) for r in rows for v in r.split()]
+    assert min(vals) >= 0 and max(vals) <= 1
+    with pytest.raises(EditError):
+        look.from_palette("t", "pink", base=tmp_path)
+
+
+def test_arsenal_plan_offers_options_per_beat_without_repeats():
+    beats = [{"label": "hook", "start": 0}, {"label": "setup", "start": 2.5}, {"label": "value", "start": 6},
+             {"label": "lift", "start": 12}, {"label": "payoff", "start": 16}, {"label": "next loop", "start": 20}]
+    rows = arsenal.plan(beats, 23, style="pixel")
+    assert [r["label"] for r in rows] == [b["label"] for b in beats]
+    ids = [o["id"] for r in rows for o in r["options"]]
+    assert len(ids) == len(set(ids)) and all(len(r["options"]) <= 3 for r in rows)
+    assert rows[0]["options"][0]["id"] == "px-text-box-hook"
+    assert not any(arsenal.get(i).get("parody") for i in ids)
+    assert all(arsenal.get(i).get("style") == "pixel" for i in ids)
+    trs = [r["start"] for r in rows if r.get("transition")]
+    assert trs and all(b - a >= 8 for a, b in zip([0.0, *trs], trs))
+    assert "--hit" in rows[3]["transition"]["place"]
+    assert "--frame1" in rows[0]["options"][0]["place"]          # the hook graphic is up on frame 1
+    assert all("--frame1" not in o["place"] for r in rows[1:] for o in r["options"])
+    assert rows[-1]["end"] == 23
+    assert "effect-place" in arsenal.plan_text(rows)
+    with pytest.raises(EditError):
+        arsenal.plan([{"label": "intro", "start": 0}])
+    with pytest.raises(EditError):
+        arsenal.plan([])
+
+
+def test_round8_next_episode_weather_low_hp_and_menu_fit():
+    html, _ = build("pixel_next", {"number": 4, "title": "Meet day", "line": "Follow so you don't miss it."})
+    assert "EP. 4: MEET DAY" in html and "Follow so you" in html
+    for kind in ("rain", "snow"):
+        html, d = build("pixel_weather", {"kind": kind, "amount": 20})
+        assert html.count("<i ") == 20 and d > 0
+    html, _ = build("pixel_hud", {"name": "X", "hp_from": 50, "hp_to": 10})
+    assert "f<=.2" in html                       # the bar blinks when nearly out
+    short, _ = build("pixel_menu", {"options": ["A", "B"], "size": 60})
+    long, _ = build("pixel_menu", {"options": ["DEADLIFT", "BENCH PRESS", "SQUAT", "MILE"], "size": 60})
+    assert "font-size:60px" in short and "font-size:60px" not in long   # long options shrink to fit
+    for t, params in [("pixel_next", {"title": " "}), ("pixel_weather", {"kind": "hail"}),
+                      ("pixel_weather", {"amount": 1})]:
+        with pytest.raises(EditError):
+            build(t, params)
+    plan = arsenal.plan([{"label": "next loop", "start": 0}], 3)
+    assert {o["id"] for o in plan[0]["options"]} & {"px-next-episode", "px-comment-prompt"}
+
+
+def test_arsenal_check_flags_text_under_the_buttons_and_passes_the_library():
+    pytest.importorskip("playwright")
+    from stylebrain import arsenal
+    bad = {"id": "low-line", "kind": "text", "template": "text_fx",
+           "params": {"text": "FOLLOW FOR PART 2", "look": "pill", "size": 76, "y": 0.86, "duration": 2}}
+    good = {"id": "mid-line", "kind": "text", "template": "text_fx",
+            "params": {"text": "PR", "size": 90, "y": 0.4, "duration": 2}}
+    rows = {r["id"]: r for r in arsenal.check([bad, good])}
+    assert rows["low-line"]["problems"] and not rows["mid-line"]["problems"]
+    # every graphic in the house look stays clear of the apps on a vertical frame
+    pixel = [e for e in arsenal.load() if e.get("style") == "pixel"]
+    assert [r["id"] for r in arsenal.check(pixel) if r["problems"]] == []
+
+
+def test_round10_hit_effects_build_and_are_in_the_arsenal():
+    from stylebrain import arsenal
+    from stylebrain.templates import build
+    html, d = build("pixel_damage", {"text": "+5 KG", "at": 0.1, "duration": 1.4})
+    assert "+5 KG" in html and d == 1.4
+    html, d = build("pixel_flash", {"times": 2, "at": 0.0})
+    assert "window.seek" in html and d > 0.1
+    html, d = build("pixel_sparkle", {"count": 6})
+    assert html.count("<i style=") == 6
+    with pytest.raises(EditError):
+        build("pixel_flash", {"times": 9})
+    with pytest.raises(EditError):
+        build("pixel_damage", {"text": " "})
+    ids = [e["id"] for e in arsenal.load()]
+    assert len(ids) == len(set(ids))
+    for i in ("px-damage-number", "px-damage-stack", "px-hit-flash", "px-hit-flash-red", "px-sparkle-burst",
+              "px-pair-pr-hit"):
+        assert i in ids
+
+
+def test_pixel_captions_kinds_and_entries():
+    from stylebrain import arsenal
+    from stylebrain.pixel import CAPTION_KINDS
+    words = [{"word": "Five", "start": 0.2, "end": 0.6}, {"word": "more", "start": 0.6, "end": 1.0},
+             {"word": "kilos", "start": 1.0, "end": 1.5}, {"word": "today", "start": 1.6, "end": 2.0}]
+    for kind in CAPTION_KINDS:
+        html, d = build("pixel_captions", {"words": words, "kind": kind, "max_words": 2, "accent_words": ["kilos"]})
+        assert html.count("class='ln'") == 2 and d == pytest.approx(2.3)
+    html, _ = build("pixel_captions", {"words": words, "kind": "typed"})
+    assert html.count("<i data-t=") == len("fivemorekilostoday")
+    with pytest.raises(EditError):
+        build("pixel_captions", {"text": "hi", "kind": "wobble"})
+    ids = {e["id"] for e in arsenal.load()}
+    assert {"px-cap-typed", "px-cap-cursor", "px-cap-tag", "px-cap-drop"} <= ids
+
+
+def test_stepped_entrances_and_exits_build():
+    from stylebrain.textfx import ENTRIES, EXITS
+    for entry in ("step_pop", "step_drop", "step_slide", "step_grow", "blink_in", "dither_in"):
+        assert entry in ENTRIES and "steps(" in ENTRIES[entry][3]
+        html, _ = build("text_fx", {"text": "NEW PR", "entry": entry, "exit": "step_out", "look": "pixel", "family": "pixel"})
+        assert "steps(" in html
+    for out in ("step_out", "blink_out", "step_slide_out"):
+        assert out in EXITS
+    ids = {e["id"] for e in arsenal.load()}
+    assert {"px-tx-step-pop", "px-tx-step-drop", "px-tx-step-slide", "px-tx-step-grow", "px-tx-blink", "px-tx-dither"} <= ids
+
+
+def test_line_entrances_move_the_line():
+    # transforms do nothing on an inline element, so a line entrance needs an inline block
+    for look in ("pixel", "pixelbox"):
+        html, _ = build("text_fx", {"text": "LEG DAY", "entry": "slide_left", "look": look})
+        assert ".t{display:inline-block" in html
+        assert ".t{display:inline;" not in html
+
+
+def test_new_pixel_transitions_cover_the_cut():
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+    from stylebrain.render import _SEEK, _browser
+    covered = {   # is every part of the frame covered, read from the page itself
+        "fade": "()=>getComputedStyle(document.getElementById('f')).backgroundColor==='rgb(255, 0, 0)'",
+        "doors": "()=>[...document.querySelectorAll('.dr')].every(e=>e.style.transform==='translateX(0%)')",
+        "drip": "()=>[...document.querySelectorAll('i')].every(e=>parseFloat(e.style.height)>=100)",
+    }
+    with sync_playwright() as p:
+        b = _browser(p)
+        page = b.new_page(viewport={"width": 90, "height": 160})
+        for kind, test in covered.items():
+            html, d = build("pixel_transition", {"kind": kind, "duration": 0.9, "width": 90, "height": 160,
+                                                  "colour": "#ff0000"})
+            page.set_content(html)
+            for t in (d * 0.46, d * 0.5, d * 0.54):          # the frames either side of the cut are covered
+                page.evaluate(_SEEK, t * 1000)
+                assert page.evaluate(test), (kind, t)
+            page.evaluate(_SEEK, 0)
+            assert not page.evaluate(test), kind              # and the frame is clear at the start
+        b.close()
+
+
+def test_every_recipe_places_effects_that_exist():
+    import re
+    entries = arsenal.load()
+    ids = {e["id"] for e in entries}
+    missing = [(e["id"], ref) for e in entries for h in e.get("how", [])
+               for ref in re.findall(r"effect-place ([a-z0-9]+-[\w-]+)", h) if ref not in ids]
+    assert missing == []
+
+
+def test_pixel_party():
+    html, d = build("pixel_party", {"pick": 1, "title": "My party"})
+    assert html.count("class='rw") == 4 and "MY PARTY" in html and d == 3.5
+    for bad in ({"members": []}, {"pick": 9}, {"members": [{"name": "X", "hp": 2}]},
+                {"members": [{"name": "X", "sprite": "dragon"}]}):
+        with pytest.raises(EditError):
+            build("pixel_party", bad)
+
+
+def test_pixel_quiz_and_guide():
+    html, d = build("pixel_quiz", {"answer": 1, "reveal_at": 2.0})
+    assert html.count("class='qo'") == 4 and d == 4.0
+    for bad in ({"options": ["A"]}, {"answer": 7}, {"question": " "}, {"reveal_at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_quiz", bad)
+    html, d = build("pixel_guide", {"name": "Rice", "number": 12, "stats": [["KCAL", 200]]})
+    assert "No.012" in html and "RICE" in html and d >= 4.0
+    for bad in ({"name": ""}, {"sprite": "dragon"}, {"stats": [["a"]]}):
+        with pytest.raises(EditError):
+            build("pixel_guide", bad)
+
+
+def test_try_on_lays_a_combo_over_a_clip(tmp_path):
+    pytest.importorskip("playwright")
+    import shutil
+    import subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    from stylebrain.media import info
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=10:d=4", str(clip)], check=True)
+    steps = arsenal._try_steps(arsenal.get("px-pair-failed-lift"))
+    assert steps[0] == ("px-hit-flash-red", True, False) and ("px-rain", False, True) in steps
+    out, notes = arsenal.try_on("px-hit-flash", clip, 2.0, tmp_path / "try.mp4", before=1.0, after=1.0)
+    assert out.exists() and len(notes) == 1 and "peak on the hit" in notes[0]
+    assert abs(info(str(out)).duration - 2.0) < 0.25
+    with pytest.raises(EditError):
+        arsenal.try_on("px-hit-flash", clip, 9.0, tmp_path / "x.mp4")
+
+
+def test_pixel_shop_and_transform():
+    html, d = build("pixel_shop", {"money": 300, "items": [["BELT", 120], ["FEE", 150]]})
+    assert html.count("class='it'") == 2 and d >= 4.0
+    for bad in ({"items": []}, {"items": [["X", "lots"]]}, {"items": [["X"]]}):
+        with pytest.raises(EditError):
+            build("pixel_shop", bad)
+    html, d = build("pixel_transform", {"before": "Day 1", "after": "Day 90", "swaps": 6})
+    assert "DAY 90" in html and d == 4.0
+    for bad in ({"after": " "}, {"swaps": 1}, {"burst_at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_transform", bad)
+
+
+def test_house_look_sounds_are_all_made_here():
+    # every sound a house-look entry asks for comes from `stylebrain sfx-basics`, so nothing has to be downloaded
+    from stylebrain.sfx import BASICS
+    made = {t for _src, _chain, tags in BASICS.values() for t in tags} | set(BASICS)
+    wanted = {s["tag"] for e in arsenal.search(style="pixel") for s in e.get("sfx", [])}
+    assert wanted - made == set()
+    for chip in ("coin", "jump", "hit8", "lowhp", "miss", "fanfare", "tick"):
+        assert chip in BASICS
+
+
+def test_frame1_settle_and_skip(tmp_path):
+    pytest.importorskip("playwright")
+    from stylebrain.effects import render_template
+    from stylebrain.media import info
+    params = {"text": "NEW PR", "entry": "step_pop", "exit": "none", "look": "pixel", "family": "pixel",
+              "at": 0.2, "duration": 1.5}
+    t = arsenal.settle_time("text_fx", params, width=90, height=160)
+    assert 0.2 <= t <= 0.8
+    full = render_template("text_fx", params, tmp_path / "a.mov", 10, 90, 160)
+    cut = render_template("text_fx", params, tmp_path / "b.mov", 10, 90, 160, skip=t)
+    assert full.frames - cut.frames == round(t * 10)
+    assert info(cut.path).frames == cut.frames
+    row = arsenal.frame1([{"id": "late", "kind": "text", "template": "text_fx", "params": params}], 90, 160)[0]
+    assert row == {"id": "late", "on_frame_1": False, "settle": pytest.approx(t)}
+
+
+def test_round20_gaps_and_cta_lift_templates():
+    rows = arsenal.gaps()
+    assert {r["beat"] for r in rows} == set(arsenal.BEAT_PICKS)
+    assert [r["total"] for r in rows] == sorted(r["total"] for r in rows)
+    assert all(r["total"] >= 10 for r in rows)                  # round 20 filled next loop and cta
+    assert "beat" in arsenal.gaps_text(rows)
+    html, d = build("pixel_save", {"line": "Save this for leg day?", "done": "SAVED!"})
+    assert "SAVED!" in html and d > 0
+    html, d = build("pixel_continue", {"start": 5, "per": 0.4})
+    assert "CONTINUE?" in html and d >= 5 * 0.4
+    html, d = build("pixel_charge", {"label": "POWER", "at": 0.2, "full_at": 1.5})
+    assert "MAX!" in html and d > 1.5
+    for t, bad in (("pixel_save", {"done": ""}), ("pixel_continue", {"start": 0}),
+                   ("pixel_charge", {"at": 2, "full_at": 1})):
+        with pytest.raises(EditError):
+            build(t, bad)
+    for i in ("px-save-screen", "px-follow-yesno", "px-continue", "px-charge"):
+        assert arsenal.get(i)
+
+
+def test_round21_low_point_and_lift_templates():
+    html, d = build("pixel_status", {"name": "Michael", "status": "sore", "tone": "purple"})
+    assert "MICHAEL" in html and "SORE" in html and d > 0
+    html, d = build("pixel_dots", {"line": "Not today.", "dots": 3, "at": 0.3, "per": 0.5})
+    assert "Not today." in html and d >= 0.3 + 1.5 + 1.0
+    html, d = build("pixel_timing", {"word": "good lift", "at": 1.4, "zone": [0.6, 0.8]})
+    assert "GOOD LIFT" in html and "Z=0.7000" in html and d > 1.4
+    html, d = build("pixel_plates", {"plates": [25, 20], "bar": 20})
+    assert '"110"' in html and html.count("class='pl'") == 4      # bar + 2 x (25 + 20), a plate each side
+    for t, bad in (("pixel_status", {"tone": "pink"}), ("pixel_dots", {"dots": 0}),
+                   ("pixel_timing", {"zone": [0.8, 0.6]}), ("pixel_plates", {"plates": []})):
+        with pytest.raises(EditError):
+            build(t, bad)
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["low point"] >= 18 and rows["lift"] >= 19      # round 21 filled these
+
+
+def test_round22_rewind_and_ending_entries():
+    html, d = build("pixel_rewind", {"start": "1:05", "per": 0.02, "line": "Again."})
+    assert "N=65" in html and "REWIND" in html and "Again." in html and d >= 65 * 0.02
+    for bad in ({"start": "abc"}, {"start": "0:00"}, {"start": "0:75"}, {"word": " "}):
+        with pytest.raises(EditError):
+            build("pixel_rewind", bad)
+    for i in ("px-rewind", "px-tr-loop", "px-cap-cta", "px-cap-cta-tag", "px-pair-save-cta",
+              "px-pair-loop-back", "px-pair-follow-next"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["caption"] >= 2 and rows["next loop"]["pairing"] >= 3
+
+
+def test_round23_record_table_and_payoff_hook_entries():
+    html, d = build("pixel_record", {"scores": [["2025", "780 KG"]], "new": ["2026", "811 KG"], "at": 0.5})
+    assert "BEST TOTAL" in html and "811 KG" in html and "N=1" in html and d > 0.5
+    for bad in ({"scores": []}, {"new": ["x"]}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_record", bad)
+    for i in ("px-record", "px-cap-payoff-number", "px-cap-hook-drop", "px-cut-cold-open", "px-cut-payoff-ramp"):
+        assert arsenal.get(i)["style"] == "pixel"
+    assert min(r["total"] for r in arsenal.gaps()) >= 17
+
+
+def test_round24_goes_with_index_and_quest_card():
+    mates = {m["pairing"]: m["with"] for m in arsenal.goes_with("px-plates")}
+    assert mates["px-pair-weight-reveal"] == ["px-timing"]
+    assert "goes with: px-plates" in arsenal.describe(arsenal.get("px-timing"))
+    assert "--hit (its peak" in arsenal.describe(arsenal.get("px-charge"))
+    assert arsenal.goes_with("no-such-id") == []
+    html, _ = build("pixel_quest", {"goal": "Run a 6 minute mile", "by": "Day 30", "reward": ""})
+    assert "Run a 6 minute mile" in html and "Day 30" in html and "REWARD" not in html
+    with pytest.raises(EditError):
+        build("pixel_quest", {"goal": " "})
+    assert arsenal.settle_time("pixel_quest", {}) <= 0.3          # readable on frame 1
+
+
+def test_round25_stakes_value_cta_entries():
+    for i in ("px-tx-stakes", "px-tx-value-step", "px-tr-walkup", "px-cut-value-punch", "px-cut-cta-punch",
+              "px-pair-value-list"):
+        e = arsenal.get(i)
+        assert e["style"] == "pixel"
+        if "template" in e:
+            html, d = build(e["template"], e["params"])
+            assert d > 0
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["cut"] >= 1 and rows["value"]["cut"] >= 1 and rows["lift"]["transition"] >= 1
+    assert "px-pair-value-list" in {m["pairing"] for m in arsenal.goes_with("px-tx-value-step")}
+
+
+def test_round26_pause_screen_and_joke_low_stakes_entries():
+    html, d = build("pixel_freeze", {"label": "Yep. That's me.", "at": 0.2})
+    assert "PAUSE" in html and "That" in html and d > 0.2
+    with pytest.raises(EditError):
+        build("pixel_freeze", {"label": ""})
+    for i in ("px-freeze", "px-tr-joke-cut", "px-cap-low", "px-cap-payoff-tag", "px-pair-stakes-set",
+              "px-pair-joke-pause"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["transition"] >= 1 and rows["low point"]["caption"] >= 2 and rows["stakes"]["pairing"] >= 2
+
+
+def test_round27_trade_screen_and_loop_cta_entries():
+    html, d = build("pixel_trade", {"line": "Send this to him.", "give": "you", "get": "partner"})
+    assert "PARTNER" in html and "Send this to him." in html and d >= 0.4 + 0.8
+    for bad in ({"sprite": "nope"}, {"line": ""}, {"travel": 0}):
+        with pytest.raises(EditError):
+            build("pixel_trade", bad)
+    for i in ("px-trade-share", "px-tx-part2", "px-cap-loop-line", "px-pair-deadpan-loop", "px-pair-share-cta"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["cta"] >= 22 and rows["next loop"] >= 22
+
+
+def test_round28_stamp_and_payoff_low_point_entries():
+    html, d = build("pixel_stamp", {"word": "cleared", "at": 0.3, "tilt": -8})
+    assert "CLEARED" in html and "R=-8" in html and d > 0.3
+    for bad in ({"word": ""}, {"tilt": 45}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_stamp", bad)
+    for i in ("px-stamp", "px-stamp-missed", "px-tr-reveal-grid", "px-cut-hook-midline",
+              "px-pair-goal-fail-win", "px-pair-bad-day"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
+    assert rows["low point"] >= 24 and rows["payoff"] >= 25
+
+
+def test_round29_attempt_card_and_lift_cta_loop_entries():
+    html, _ = build("pixel_attempt", {"lift": "bench", "attempt": 2, "weight": "150 kg", "note": "opener"})
+    assert "BENCH" in html and "2ND ATTEMPT" in html and "150 KG" in html and "OPENER" in html
+    for bad in ({"attempt": 5}, {"weight": ""}):
+        with pytest.raises(EditError):
+            build("pixel_attempt", bad)
+    assert arsenal.settle_time("pixel_attempt", {}) <= 0.3
+    for i in ("px-attempt", "px-tx-rep-call", "px-tx-lockout", "px-tr-cta-shrink", "px-cut-loop-trim"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["lift"]["text"] >= 4 and rows["cta"]["transition"] >= 2 and rows["next loop"]["cut"] >= 2
+
+
+def test_round30_interrupt_and_turn_entries():
+    html, d = build("pixel_interrupt", {"first": "I was ready", "then": "Then it broke.", "cut": 1.0})
+    assert "I was ready" in html and "Then it broke." in html and d > 1.0 + 0.5
+    for bad in ({"first": ""}, {"cut": 0}):
+        with pytest.raises(EditError):
+            build("pixel_interrupt", bad)
+    for i in ("px-interrupt", "px-tx-but", "px-cap-turn", "px-tr-value-fade", "px-pair-turn"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["turn"]["text"] >= 4 and rows["value"]["transition"] >= 2
+
+
+def test_round31_toast_and_joke_cta_value_entries():
+    html, d = build("pixel_toast", {"title": "achievement", "line": "Third coffee", "sprite": "star"})
+    assert "ACHIEVEMENT" in html and "Third coffee" in html and d > 0
+    for bad in ({"sprite": "nope"}, {"line": ""}, {"at": 2.8}):
+        with pytest.raises(EditError):
+            build("pixel_toast", bad)
+    for i in ("px-toast-joke", "px-toast-cta", "px-tx-me", "px-cap-joke-drop", "px-cut-value-broll"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["text"] >= 3 and rows["value"]["cut"] >= 2 and rows["cta"]["total"] >= 24
+
+
+def test_round32_scan_and_hook_cta_lift_entries():
+    html, d = build("pixel_scan", {"readout": "Form check", "x": 0.4, "y": 0.5, "w": 0.3, "h": 0.2})
+    assert "FORM CHECK" in html and html.count("class='c ") == 4 and d > 0.9
+    for bad in ({"readout": ""}, {"w": 0.9}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_scan", bad)
+    for i in ("px-scan", "px-scan-gear", "px-tr-lift-bars", "px-cap-payoff-box", "px-pair-hook-scan", "px-pair-cta-unlock"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["hook"]["pairing"] >= 4 and rows["lift"]["transition"] >= 2 and rows["cta"]["pairing"] >= 4
+
+
+def test_round33_name_entry_and_cta_loop_value_entries():
+    html, d = build("pixel_name_entry", {"word": "program", "prompt": "comment", "at": 0.3, "per": 0.25})
+    assert '"PROGRAM"' in html and "COMMENT" in html and html.count("class='sl'") == 7 and d >= 0.3 + 7 * 0.25
+    for bad in ({"word": ""}, {"word": "TOO LONG WORD"}, {"per": 0}):
+        with pytest.raises(EditError):
+            build("pixel_name_entry", bad)
+    for i in ("px-name-entry", "px-tx-follow", "px-tx-again", "px-tr-low-drip", "px-pair-value-scan", "px-cut-cta-hold"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 4 and rows["value"]["pairing"] >= 4
+
+
+def test_round34_warning_banner_and_hook_joke_lift_entries():
+    html, d = build("pixel_warning", {"line": "This will fix it.", "word": "warning"})
+    assert "WARNING" in html and "This will fix it." in html and d > 0
+    for bad in ({"line": ""}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_warning", bad)
+    assert arsenal.settle_time("pixel_warning", {}) <= 0.3
+    for i in ("px-warning", "px-warning-joke", "px-tr-joke-swirl", "px-cap-lift-tag", "px-cut-lift-angle"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["transition"] >= 2 and rows["lift"]["caption"] >= 4 and rows["hook"]["total"] >= 29
+
+
+def test_pages_turn_ligatures_off():
+    from stylebrain.pagekit import _page
+    assert "font-variant-ligatures:none" in _page("<p>fix</p>", "", 1080, 1920)
+
+
+def test_round35_mail_and_cta_low_stakes_entries():
+    html, d = build("pixel_mail", {"line": "Comment PLAN.", "sender": "coach"})
+    assert "NEW MESSAGE" in html and "FROM: COACH" in html and "Comment PLAN." in html and d > 0
+    for bad in ({"line": ""}, {"sender": " "}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_mail", bad)
+    for i in ("px-mail", "px-mail-low", "px-cap-cta-drop", "px-tr-cta-doors", "px-cap-low-cursor",
+              "px-cut-stakes-walkup"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["total"] >= 31 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
+
+
+def test_round36_loading_bar_and_hook_lift_value_entries():
+    html, d = build("pixel_loading", {"label": "loading squat", "done": "go"})
+    assert "LOADING SQUAT" in html and '"GO"' in html and d > 0
+    for bad in ({"label": ""}, {"fill": 0}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_loading", bad)
+    for i in ("px-loading", "px-tx-lift-name", "px-tr-lift-checker", "px-cap-hook-cursor", "px-cap-value-tag",
+              "px-tr-value-drip", "px-cut-hook-punch"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33
+
+
+def test_round37_chest_and_payoff_cta_low_entries():
+    html, d = build("pixel_chest", {"item": "600 lb squat", "title": "you got"})
+    assert "YOU GOT" in html and "600 LB SQUAT" in html and d > 0
+    for bad in ({"item": ""}, {"title": " "}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_chest", bad)
+    for i in ("px-chest", "px-chest-cta", "px-cap-payoff-drop", "px-tr-payoff-ball", "px-tx-cta-save",
+              "px-tr-low-fade"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32
+
+
+def test_round38_thought_bubble_and_joke_hook_value_entries():
+    html, d = build("pixel_thought", {"line": "One more set."})
+    assert "One more set." in html and html.count("class='dt'") == 3 and d > 0
+    for bad in ({"line": ""}, {"at": 9}, {"x": 1.2}):
+        with pytest.raises(EditError):
+            build("pixel_thought", bad)
+    for i in ("px-thought", "px-tx-joke-shake", "px-tx-joke-blink", "px-tr-joke-flash", "px-tr-hook-bars",
+              "px-cut-value-slow"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
+
+
+def test_round39_tier_list_and_value_low_entries():
+    html, d = build("pixel_tiers", {"picks": [["s", "Pause squat"], ["c", "Leg ext"]], "title": "ranking"})
+    assert "RANKING" in html and "Pause squat" in html and d >= 0.6 * 2 + 1.5
+    for bad in ({"picks": []}, {"picks": [["Z", "x"]]}, {"tiers": "SQ"}, {"step": 0}):
+        with pytest.raises(EditError):
+            build("pixel_tiers", bad)
+    for i in ("px-tiers", "px-tiers-joke", "px-pair-hook-tiers", "px-pair-value-save", "px-cap-low-box",
+              "px-cut-low-linger"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
+
+
+def test_round40_judging_lights_and_lift_payoff_entries():
+    html, d = build("pixel_lights", {"lights": "wwr"})
+    assert "GOOD LIFT" in html and html.count("class='lp'") == 3 and d > 0
+    assert "NO LIFT" in build("pixel_lights", {"lights": "RRW"})[0]
+    for bad in ({"lights": "WW"}, {"lights": "WWX"}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_lights", bad)
+    for i in ("px-lights", "px-lights-miss", "px-tr-lift-shrink", "px-tx-lift-depth", "px-cap-lift-cursor"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["lift"]["total"] >= 39 and rows["payoff"]["total"] >= 35
+
+
+def test_round41_odds_roll_and_stakes_cta_entries():
+    html, d = build("pixel_odds", {"label": "odds", "value": 80})
+    assert "ODDS" in html and "V=80" in html and "#38a050" in html and d > 0
+    for bad in ({"label": ""}, {"value": 101}, {"roll": 0}, {"at": 9}):
+        with pytest.raises(EditError):
+            build("pixel_odds", bad)
+    for i in ("px-odds", "px-tx-stakes-last", "px-cap-stakes-tag", "px-pair-stakes-odds", "px-cap-cta-cursor",
+              "px-tr-cta-grid"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
+
+
+def test_round42_any_look_plan_tint_and_general_entries():
+    from stylebrain import pixel
+    beats = [{"label": "hook", "start": 0}, {"label": "value", "start": 4}, {"label": "lift", "start": 9},
+             {"label": "payoff", "start": 13}, {"label": "cta", "start": 17}]
+    rows = arsenal.plan(beats, 20)                                       # default: any look
+    for r in rows:
+        looks = [arsenal.get(o["id"]).get("style") or "general" for o in r["options"]]
+        assert len(set(looks)) >= 2, (r["label"], looks)                  # options alternate between looks
+    pal = pixel.palette_from("#2f8fa0")
+    assert pal["accent"] == "#2f8fa0" and pal["fill"] == "#f8f8f8"
+    assert pixel.palette_from("#2f8fa0", dark=True)["fill"] != "#f8f8f8"
+    html, _ = build("pixel_chest", {"palette": "#2f8fa0/dark"})
+    assert "#2f8fa0" in html
+    with pytest.raises(EditError):
+        build("pixel_chest", {"palette": "teal"})
+    cols = [{"hex": "#0c0c0c", "share": 0.6}, {"hex": "#f4f4f4", "share": 0.2}, {"hex": "#2f8fa0", "share": 0.1},
+            {"hex": "#8a8a8a", "share": 0.1}]
+    assert arsenal.pick_accent(cols) == "#2f8fa0"
+    assert arsenal.pick_accent([{"hex": "#777777", "share": 1}]) == "#5a7a9a"
+    assert arsenal.tint("px-chest", cols) == {"palette": "#2f8fa0"}
+    assert arsenal.tint("px-chest", cols, dark=True) == {"palette": "#2f8fa0/dark"}
+    assert arsenal.tint("hook-slam", cols) == {"accent": "#2f8fa0"}
+    assert arsenal.tint("px-cut-hook-punch", cols) == {}
+    new = ["gx-meet-lights", "gx-weight-tag", "gx-checklist", "gx-rep-counter", "tx-cta-tall", "tx-stakes-serif",
+           "tx-pr-neon", "tx-value-mono", "cap-cta-underline", "cap-lift-tall"]
+    for i in new:
+        e = arsenal.get(i)
+        assert (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    fams = {arsenal.get(i)["params"].get("family") for i in new} - {None}
+    assert {"tall", "serif", "condensed", "mono", "clean"} <= fams
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 5 and rows["lift"]["total"] >= 10 and rows["value"]["graphic"] >= 1
+
+
+def test_round43_named_looks():
+    assert {"pixel", "cinematic", "clean-teaching", "neon-night", "editorial"} <= set(arsenal.LOOKS)
+    for name in arsenal.LOOKS:
+        found = arsenal.search(look=name)
+        assert len(found) >= 10, name
+        assert all(name in arsenal.entry_looks(e) for e in found)
+    assert all(e.get("style") == "pixel" for e in arsenal.search(look="pixel"))
+    assert not any(e.get("style") == "pixel" for e in arsenal.search(look="cinematic"))
+    with pytest.raises(EditError):
+        arsenal.search(look="vaporwave")
+    beats = [{"label": "hook", "start": 0}, {"label": "stakes", "start": 3}, {"label": "payoff", "start": 9},
+             {"label": "cta", "start": 13}]
+    rows = arsenal.plan(beats, 16, look="cinematic")
+    ids = [o["id"] for r in rows for o in r["options"]] + [r["transition"]["id"] for r in rows if r.get("transition")]
+    assert ids and all("cinematic" in arsenal.entry_looks(arsenal.get(i)) for i in ids)
+    for i in ("tr-cine-dip", "tr-cine-leak", "tr-teach-swipe", "tr-neon-glitch", "tx-cine-loop", "tx-neon-follow",
+              "tx-ed-stakes", "tx-ed-cta-box", "cap-value-boxed", "gx-teach-label", "gx-ed-checklist"):
+        e = arsenal.get(i)
+        assert e.get("looks") and (e.get("style") or "general") == "general"
+        build(e["template"], e["params"])
+    assert "cinematic" in arsenal.looks_text()
+    rows = {r["beat"]: r for r in arsenal.gaps("general")}
+    assert rows["cta"]["total"] >= 9 and rows["stakes"]["transition"] >= 2

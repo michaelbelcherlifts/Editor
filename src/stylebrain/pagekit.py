@@ -83,7 +83,7 @@ def _page(body: str, css: str, width: int = 1920, height: int = 1080, script: st
     return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
             f"html,body{{margin:0;background:transparent;overflow:hidden}}"
             f"#stage{{width:{sw:.2f}px;height:{sh:.2f}px;zoom:{scale:.5f};position:relative;"
-            f"overflow:hidden;font-family:{FONT}}}"
+            f"overflow:hidden;font-family:{FONT};font-variant-ligatures:none}}"
             f"{css}</style></head><body><div id='stage'>{body}</div>{js}</body></html>")
 
 

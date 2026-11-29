@@ -7,10 +7,10 @@ from it. Read `.claude/skills/talk-edit/SKILL.md` before editing, and
 `.claude/skills/copy-effect/SKILL.md` before recreating an effect from a link or
 screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks, and
 `.claude/skills/long-form/SKILL.md` before planning, cutting or checking a long YouTube video. Other skills in `.claude/skills/` cover styles, colour, autopilot, reviews,
-sound, music, reframing, export, house rules, the content calendar, social posts and cross-posting.
+sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`).
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
-`docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen; grows each research round). Read the matching note before timing cuts, sounds or text.
+`docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
 
 ## Rules
@@ -33,6 +33,9 @@ sound, music, reframing, export, house rules, the content calendar, social posts
   script that finds where each rep starts and ends; `--between` for a single, `--sheet` to check it)
   and never start or end a piece inside a rep. `build` and `rep-check` report any cut that does.
   Michael, on the first cut of his own footage: "you cut half of the bench press out".
+- A lift piece ends at lockout, not after the re-rack. `rep-check` lists dead air after a piece's last
+  rep and `uv run stylebrain rep-trim` cuts it. Michael, on three-gyms v3: "dead space where nothing
+  seems to be happening". Keep a rack or walk-off only when it carries a story beat or a spoken line.
 - Creative choices are Michael's. Offer options; do not add effects or cuts that
   were not asked for. Autopilot is the exception he asked for: it may cut retakes
   and pauses, and must list every cut it made.
@@ -55,6 +58,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
 - `src/stylebrain/look.py`: colour looks: a LUT made from a reference or a measured style, saved in `library/looks/`
+- `src/stylebrain/signature.py`, `grade.py`: Michael's signature look. His default is `neon` (his pick, 28 Nov 2026), the calm night-city variant of `film`: a grade built in fixed stages like a colourist's node tree (input to scene light, exposure, contrast on luminance, saturation, density, display curve; then halation, relight and grain baked on export), with a colour budget per stage (`signature-trace`). Depth: a person matte per clip (MediaPipe) keeps the finish on the room and brings him forward. `neon` adds to the same stages (a little cyan and magenta room light, soft bloom; keep it subtle, skin never tinted). A LUT per clip, evened out first and softened in hard light (`signature-*`). `blaze`, `iron-gold`, `night-ops`, `chalk-steel` were rejected (oversaturated, "not aesthetic"). Read `docs/signature-look.md` and `docs/grading-pipeline.md`; never add a saturation boost
 - `src/stylebrain/transcribe.py`: word-timing transcripts from a local speech-to-text tool
 - `src/stylebrain/autopilot.py`: first cut in one command (retakes, pauses, look, captions, build, review)
 - `src/stylebrain/presets.py`: ready-made first-cut styles (caption treatment and pause length under one name) and their previews
@@ -69,11 +73,14 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
 - `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
 - `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)
+- `src/stylebrain/summon.py`: a real creature (downloaded by name, several official poses) or any character image with him in a photo, pixelated in the house look: placed by its real size and how it moves (flies, floats or walks, from its body shape) with camera-height perspective (shoulder, at his feet, beside, behind, air, sky), never through his body (`docs/creature-photos.md`), with shared glow, shadow and rim light, and drawn pixel backgrounds (`summon`, `--options` for takes to pick from)
+- `src/stylebrain/compose.py`: composition for creature photos: the creature's body colour, picking creatures whose colour suits the photo (`summon-pick`, `summon PHOTO auto`), the composition score (balance, heads on a diagonal, thirds), room staging (`--stage pop|dusk|tint`) and groups (`--together`)
 - `src/stylebrain/social.py`: stills for Instagram and YouTube: photo edits, carousels, covers, story suggestions, and the package a reel becomes
 - `src/stylebrain/content.py`: the content plan: idea backlog, series, calendar, weekly plans, shoot lists, calls to action (`library/content/`, not committed; never posts)
 - `src/stylebrain/formats.py`: formats (reel, short, longform): the frame, loudness and checks for where a video is posted
 - `src/stylebrain/longform.py`: long-form YouTube: chapter rules, the structure check (opening, re-hooks, pace, payoff), chapter outlines; targets in `docs/long-form.md`
 - `src/stylebrain/crosspost.py`: one reel made ready for each platform (Instagram, TikTok, Shorts, YouTube): captions, titles, hashtags, calls to action, chapters and checks, tied to calendar posts (`library/crosspost/`, not committed; never posts)
+- `src/stylebrain/ledger.py`: the hook ledger: stable ids for reused hook clips, hook lines and b-roll, which posts used them (typed, from trial specs, or found by fingerprinting his reels), scored against the posts around them, with `ledger-prescribe` and `ledger-predict` for remixes (`library/ledger/`, not committed); read `docs/hook-ledger.md`
 - `src/stylebrain/trials.py`: Instagram Trial Reels: every finished reel made into five versions (control plus one change each: hook text, opening, length, pace, audio or caption), labelled, scheduled, scored and learned from (`trial-*`; `library/trials/`, not committed); read `.claude/skills/trial-reels/SKILL.md` and `docs/trial-reels.md`
 - `src/stylebrain/publish.py`: the one-button poster: a prepared reel to Instagram, TikTok, YouTube Shorts and Facebook Reels through their official APIs, only when Michael asks (`publish`, `connect`, `publish-shortcut`; sign-ins in `library/accounts/`, not committed; setup in `docs/publishing-setup.md`)
 - `src/stylebrain/footage.py`: his own footage: the Google Drive inbox (`My Drive/Style Brain/Inbox`) and camera cards pulled into the footage library (PC, later the SSD), one folder per shoot day and device, every copy checked; finals back to Drive for the phone. Read `docs/footage.md` before touching his footage
@@ -81,7 +88,8 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/bodypose.py`: body joints in every frame (MediaPipe, local, `people` extra), the one person followed, saved in `.stylebrain/pose/`
 - `src/stylebrain/lifts.py`: a lift read from the body: squat, bench, conventional or sumo deadlift, each rep's phases, and the idle time (walkout, setup, rests) to trim (`reps --method pose`; results in `data/pose-research/RESULTS.md`)
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; trust only `sure` poses until it is retrained
-- `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), and the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`)
+- `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
+- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, and the cuts made on a still moment (`cut-motion`)
 - `src/stylebrain/bake.py`: ffmpeg zooms and speed changes
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: whip and zoom blur transitions over a cut (`transition`), baked as new clips

@@ -16,9 +16,118 @@ text boxes that type on, HP bars, level-up windows, command menus, location sign
 (`pixel_*` templates, `--style pixel` in the arsenal, marked * in listings). Never put
 the franchise's name or logo on screen, and do not rip game art: everything is drawn
 here. Use the general set only when he asks, and drop the pixel style for ads and
-brand deals unless he says otherwise.
+brand deals unless he says otherwise. Boxes carry his own words; game-script catchphrases
+are `parody` entries, shown only with `--parody`, and used only when he asks.
+
+Explainers in the house look: `pixel_movecard` (a lift's numbers), `pixel_checklist` (ticked cues;
+set `ticks` to his words), `pixel_counter` (rep tally; set `times` to the lockouts from `reps`),
+`pixel_bag` (macros, a meal, or an end card with `line` as his call to action), `pixel_trainer_card`
+(intro) and `pixel_badge` (milestones). `pixel_talk` puts a real exchange in speech bubbles on each
+speaker's side (fill `lines` from the transcript), `pixel_nametag` says who is talking and
+`pixel_progress` shows where an episode sits in a series. Series also get `pixel_episode` (EP. N and his
+same opening line on frame 1) and `pixel_map` (our lifter walking to this episode's stop);
+`pixel_compare` is the me-against-them scoreboard and `pixel_timer` a rest countdown (`speed` squeezes
+it). `pixelate --colours 16` makes footage look like an old handheld's screen. `pixel_clock` is a
+time-of-day card, `pixel_checklist --reward` a quest log, and `px-save-prompt` asks for the save on a
+value beat. Series end on `pixel_next` (the next episode, his follow line) or `px-comment-prompt`;
+low points get `pixel_weather` (rain, snow) or `px-hud-low`. For the hit itself: `pixel_damage` floats his number off the lockout ("+5 KG", "x3"),
+`pixel_flash` flashes the frame for a frame or two (full frame, once per video at most) and
+`pixel_sparkle` bursts stars from a point; `px-pair-pr-hit` stacks all three with one thud for a PR. Place each with `--hit` so its peak lands on the lockout. House-look captions: `pixel_captions` with `kind` typed (letters type out as he speaks, `box` for a plate),
+cursor (the menu cursor jumps to the spoken word), tag (key words in type-badge boxes) or drop
+(words drop in three steps); entries `px-cap-typed`, `px-cap-cursor`, `px-cap-tag`, `px-cap-drop`. `text_fx` has stepped entrances for the house look (`step_pop`, `step_drop`, `step_slide`, `step_grow`,
+`blink_in`, `dither_in`) and exits (`step_out`, `blink_out`, `step_slide_out`); entries `px-tx-*`. `house-pixel-*` looks are an alternative grade only, never the default: colour grading belongs to
+the signature look (`docs/signature-look.md`), which Michael picks. `stylebrain shake CLIP --at HIT` jolts the
+picture on a hit; pair it with `sfx-place thud` on the same frame. The footage itself: `stylebrain pixelate CLIP --out` makes a
+blocky copy, and `stylebrain transition --kind pixel --at CUT` dissolves through blocks over a cut.
+Screen transitions in the house look are `pixel_transition` kinds: flashes, bars, grid, ball, slash, swirl,
+shrink, checker, and `fade` (a dithered fade for a change of place), `doors` (halves shut on the cut) and
+`drip` (columns fall in); each is fully covered round its middle, so place it with `--hit` on the cut.
+`pixel_party` shows his lifts (or his week) as a party screen with levels, HP bars and a cursor on today's
+pick (`px-party`, `px-party-split`). Ready-made combos: `px-pair-area-change`, `px-pair-failed-lift`,
+`px-pair-rep-count`, `px-pair-episode-open`, `px-pair-joke-blink`, `px-pair-pr-hit` (see `stylebrain arsenal --kind pairing`).
+`pixel_quiz` asks his question with lettered options and a countdown, and lights the answer on the reveal
+(`px-quiz`, `px-quiz-guess`: comment hooks and retention beats). `pixel_guide` is a numbered field-guide card
+for a food, supplement or piece of gear with stats and his note typing out (`px-guide-food`, `px-guide-gear`).
+`pixel_shop` lists items with prices and buys them in turn while the money ticks down (`px-shop`: what
+powerlifting costs, a food budget). `pixel_transform` swaps before and after labels faster and faster into a
+white burst on the cut (`px-transform`, place with `--hit` on the cut to the after shot).
+Every house-look entry's sounds come from `stylebrain sfx-basics` (chip sounds such as coin, hit8, lowhp,
+miss, fanfare, tick); `px-pair-chip-sounds` lists which goes with which graphic.
 
 ## The arsenal first
+
+For a whole edit, `uv run stylebrain arsenal-plan --beats '[{"label": "hook", "start": 0}, ...]' --seconds N`
+lists options for each story beat (house look first, nothing repeated, a transition only on a
+chapter change every 8 s or more) with the command to place each. It places nothing: show
+Michael the options and place what he picks.
+
+A hook at 0:00 must be on screen on frame 1: in the creator study, text on frame 1 went with the better
+half of a creator's clips (mekluvin, Vince, Alex; `data/creator-study/hits_vs_flops.md`). Most entrances
+start empty, so place a 0:00 hook with `effect-place ID --at 0 --frame1`, which leaves out the entrance.
+`stylebrain arsenal-check --frame1` lists the hook graphics that are empty on their first frame.
+`arsenal-plan` adds `--frame1` to any graphic it offers at 0:00.
+
+To show him an option on his own footage first, `uv run stylebrain arsenal-try ID --clip FILE --at T`
+makes a short MP4 of the clip around T with the entry (or every effect in a combo) laid over, placed as
+`effect-place` would. It changes nothing in the edit; send him the file and place what he picks.
+
+After adding or changing an arsenal entry, run `uv run stylebrain arsenal-check` (`--style any`
+for the whole arsenal). It draws every graphic on a vertical frame and lists any that run under
+the like and share buttons, the name and caption line or the top bar on Reels, TikTok or Shorts.
+Fix the entry's `x`, `y` or `size` until it reports none; full-frame entries (weather, wipes) are skipped.
+`uv run stylebrain arsenal-gaps` counts the entries serving each story beat, thinnest first; new
+library rounds fill the top rows. Ending and follow entries in the house look: `px-save-screen`
+(save bar, then SAVED!), `px-follow-yesno` (YES/NO menu), `px-continue` (countdown) and, for a lift,
+`px-charge` (a meter that fills to MAX! on lockout; place with `--hit` on the lockout frame).
+Low point and lift (round 21): `px-status` (his name box with a feeling tag: SORE, STUCK), `px-dots`
+(a text box typing slow dots, then his short line), `px-plates` (the bar loads plate by plate to the
+set's weight; set the real plates), `px-timing` (a meter stops in the green on lockout, then GOOD LIFT;
+`--hit` on lockout), `px-cap-lift-call` (cue-word captions where he talks over a lift), and the pairings
+`px-pair-low-point` and `px-pair-weight-reveal`.
+Endings (round 22): `px-rewind` (a clock runs back to 0:00 on the last second so the reel loops; set
+`start` to its length), `px-tr-loop` (covered on the last frame), `px-cap-cta` and `px-cap-cta-tag` (his
+spoken ask, the comment keyword in a badge), and the pairings `px-pair-save-cta` (teaching reels: ask
+for the save), `px-pair-loop-back` and `px-pair-follow-next` (series reels only).
+Payoff and hook (round 23): `px-record` (a high-score table; his new best pushes the old ones down;
+use his real numbers), `px-cap-payoff-number`, `px-cap-hook-drop`, and two cut recipes that change his
+edit, so only on his yes: `px-cut-cold-open` (the payoff second moved to the start) and
+`px-cut-payoff-ramp` (slow-mo into lockout, one flash).
+`arsenal-show ID` now ends with "goes with": the pairings the entry is part of and what is placed with it,
+so one pick brings up its partners. Round 24: `px-quest` and `px-quest-deadline` (a goal card in his words,
+up on frame 1 with `--frame1`) and `px-pair-goal-arc` (the goal card opens, the high-score table closes).
+Round 25: `px-tx-stakes` (LAST ATTEMPT blinks in), `px-tx-value-step` and `px-pair-value-list` (the point
+number slides in and the frame punches in, once per point), `px-tr-walkup` (flash cut into a lift),
+`px-cut-cta-punch` (tightest frame on the ask). The punch-in recipes change his framing: offer, don't apply.
+Round 26: `px-freeze` and `px-pair-joke-pause` (pause screen with his label over a held frame),
+`px-tr-joke-cut` (half-second checker into the punchline), `px-cap-low` (quiet captions for a low line),
+`px-cap-payoff-tag` and `px-pair-stakes-set` (goal card, then the stakes line on the attempt).
+Round 27: `px-trade-share` and `px-pair-share-cta` (a trade screen for the share ask), `px-tx-part2` (only
+when a part 2 is planned), `px-cap-loop-line` and `px-pair-deadpan-loop` (end on a 2 s deadpan that loops;
+check the join with `stylebrain loop-check`). One ask per reel: share, save or follow.
+Round 28: `px-stamp` (CLEARED slams on the payoff, `--hit`) and `px-stamp-missed` (grey NOT YET on a miss),
+together `px-pair-goal-fail-win` over the goal card; `px-tr-reveal-grid` (grid reveal of a result),
+`px-pair-bad-day` (status, rain, quiet captions), `px-cut-hook-midline` (trim the run-up; his yes first).
+Round 29: `px-attempt` (meet attempt card, frame-1 ready), `px-tx-rep-call`, `px-tx-lockout`, `px-tr-cta-shrink`,
+`px-cut-loop-trim`. Big one-word text in the `pixel` family reads C as O and 5 as S at a glance: use
+family `press` (Press Start 2P) for short words with C, S or digits.
+Round 30 (the turn): `px-interrupt` (his setup line cut off mid-word, a red !, then the turn line),
+`px-tx-but`, `px-cap-turn`, `px-pair-turn`, and `px-tr-value-fade` (between teaching points only when the place changes).
+Round 31: `px-toast-joke` (an achievement toast for a bad habit), `px-toast-cta` (a light ask at the top),
+`px-tx-me` (ME label over him), `px-cap-joke-drop` (punchline only), `px-cut-value-broll` (show it as he says it).
+Round 32: `px-scan` and `px-scan-gear` (corner brackets close on a spot, readout types; set x, y, w, h to it),
+`px-pair-hook-scan` (scan up on frame 1), `px-tr-lift-bars`, `px-cap-payoff-box`, `px-pair-cta-unlock`.
+Round 33: `px-name-entry` (comment keyword rolls in like an arcade name entry), `px-tx-follow`, `px-tx-again`,
+`px-tr-low-drip`, `px-pair-value-scan` (scan the fault, then the fix number), `px-cut-cta-hold` (slow the last second).
+Round 34: `pixel_warning` is a striped hazard band with a blinking WARNING word and Michael's own line under it, for a hook that flags a mistake ("This will fix your deadlift."). `px-warning-joke` is the joke variant, `px-tr-joke-swirl` a short swirl into a punchline, `px-cap-lift-tag` a lift caption tag and `px-cut-lift-angle` an angle-change cut on a lift (offer it; it changes his edit). Ligatures are off on every page (Pixelify drew "fi" as one glyph that read as "A").
+Round 35: `pixel_mail` is a pixel envelope that hops in with a NEW MESSAGE tag, then his line types into a box under FROM: sender. `px-mail` is the ask as a letter, `px-mail-low` a message from his coach for a low point (only one he really got). Also `px-cap-cta-drop`, `px-tr-cta-doors` (place with --hit), `px-cap-low-cursor` (quiet, no sound) and `px-cut-stakes-walkup` (slows the walk to the bar; offer it).
+Round 36: `pixel_loading` is a segmented loading bar that fills in uneven steps over `fill` seconds, then blinks its done word (READY); set fill to his walk-up so READY lands on the first rep. Also `px-tx-lift-name`, `px-tr-lift-checker` (between sets only), `px-cap-hook-cursor`, `px-cap-value-tag`, `px-tr-value-drip` (silent) and `px-cut-hook-punch` (closer framing on the hook line; offer it).
+Round 37: `pixel_chest` is our own pixel treasure chest: it shakes, flips open with sparkles at +0.5 s and the title over the item rises out (payoff number, or the free thing for a CTA). `px-chest`, `px-chest-cta` (only when there is a real free thing), `px-cap-payoff-drop`, `px-tr-payoff-ball` (once per reel, --hit), `px-tx-cta-save` (the ask for teaching reels) and `px-tr-low-fade` (silent).
+Round 38: `pixel_thought` is a thought bubble: three dots step up from his head at (x, y), then a rounded box types what he is really thinking (set x, y near his head). Also `px-tx-joke-shake` (one deadpan word), `px-tx-joke-blink` (a silent bracketed aside), `px-tr-joke-flash`, `px-tr-hook-bars` (cold open into the story, --hit) and `px-cut-value-slow` (the cue rep at half speed, whole; offer it).
+Round 39: `pixel_tiers` is a tier list (rows from S A B C D F, coloured labels); each pick ([tier, item], in the order he ranks) drops into its row every `step` seconds. Rankings are among the biggest teaching Shorts in his niche. `px-tiers`, `px-tiers-joke` (excuses ranked), `px-pair-hook-tiers` (ranking hook on frame 1), `px-pair-value-save`, `px-cap-low-box` and `px-cut-low-linger` (offer it).
+Round 40: `pixel_lights` is meet judging lights as pixel lamps (lights "WWW", W white, R red) switching on one by one, then GOOD LIFT or NO LIFT steps in (two whites pass). `px-lights` for a judged lift, `px-lights-miss` for the low point of a meet story, `px-tr-lift-shrink` (before the attempt, --hit), `px-tx-lift-depth` (only where depth is visible) and `px-cap-lift-cursor` (real speech only).
+Round 41: `pixel_odds` rolls a percent like a slot reel for `roll` seconds and lands on his honest guess, a bar filling red (under 40), yellow or green. `px-odds`, `px-pair-stakes-odds` (odds before the lift, judging lights after), `px-tx-stakes-last` (only when it is truly the last attempt), `px-cap-stakes-tag`, `px-cap-cta-cursor` and `px-tr-cta-grid`.
+Round 42 (Michael, 29 Nov: each video gets its own palette, fonts and effects; pixel is one look among many and the orange `fire` box is no default): `arsenal-plan` and `arsenal-gaps` now default to every look, and plan options alternate between looks. Every pixel box takes any colour as `palette` (`#rrggbb`, or `#rrggbb/dark` for a dark fill). `stylebrain arsenal-tint NAME --from CLIP --at T` reads the frame's colours (ref-palette), picks the one that can carry an accent and prints the `--set palette=` or `--set accent=` flags for effect-place. Pick the colour, font and entries per video; don't reuse one template across videos. New non-pixel entries: `gx-meet-lights`, `gx-weight-tag`, `gx-checklist`, `gx-rep-counter` (library/arsenal/graphics.json), `tx-cta-tall` (Bebas), `tx-stakes-serif`, `tx-pr-neon` (Anton), `tx-value-mono`, `cap-cta-underline` (Inter), `cap-lift-tall`.
+Round 43: named looks, so a video picks one coherent look rather than a mix: `stylebrain arsenal-looks` lists them (pixel, cinematic, clean-teaching, neon-night, editorial: fonts, accents, how many entries); `arsenal --look NAME`, `arsenal-sheet --look NAME` and `arsenal-plan --look NAME` keep to one. Entries name their looks in a `looks` list (every pixel entry is in `pixel`). Pick the look from the video's mood and story, then tint it to the video's own colour with `arsenal-tint`. New: `tr-cine-dip`, `tr-cine-leak`, `tr-teach-swipe`, `tr-neon-glitch`, `tx-cine-loop`, `tx-neon-follow`, `tx-ed-stakes`, `tx-ed-cta-box`, `cap-value-boxed`, `gx-teach-label`, `gx-ed-checklist`.
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
@@ -51,6 +160,9 @@ Run `uv run stylebrain templates` for the list. Today:
 | `counter` | Rep counter ticking on each rep, or a day counter | `ticks` (rep times) or `value`, `label`, `total` |
 | `hud_card` | Game-style stake and payoff cards: `mission` (the goal), `passed`, `failed` (frame darkens), `warning` (hazard bar for "Do NOT let a ... see this" hooks). Our own look, never a game's logo or font | `text`, `kind`, `sub` (e.g. "+RESPECT"), `duration`, `y` |
 | `checklist` | A numbered checklist ("pass all five...") ticking or crossing item by item, timed to the voice-over | `items` (text, or {text, pass: false}), `ticks`, `title` |
+| `weight_tag` | The weight held at the top in both units ("365 LBS / 166 KG"), yellow, for a whole lift (tracker slot) | `lbs` or `kg`, `duration`, `y` |
+| `dialogue` | Each spoken line in quotes as it is said, one at a time (pop-up slot): real moments with strangers or teammates | `lines` ([{text, at, end}]), `y` |
+| `tally` | A running total that climbs as amounts land, a "+650 BREAKFAST" pop on each, optional goal bar (tracker slot): eat-like-me challenges, what I eat in a day, protein for $X | `adds` ([{at, amount, note}]), `goal`, `unit`, `label` |
 | `meet_lights` | The three referee lights of a meet, white or red, lighting in turn | `lights` = ["white","white","red"], `label` (e.g. "GOOD LIFT") |
 | `clipper` | Vertical frame: bands round a fitted landscape clip, headline on top | `headline`, `sub`, `duration`, `accent_words` |
 | `lift_diagram` | Muscle diagram preset for a lift | `lift` (bench, squat, deadlift, sumo_deadlift, rdl, overhead_press, row, pull_up, dip, hip_thrust, lunge, close_grip_bench, low_bar_squat), `only` |

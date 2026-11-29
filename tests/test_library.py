@@ -27,6 +27,9 @@ NEW = {
     "hud_card": {"text": "Squat 500", "kind": "mission"},
     "checklist": {"items": ["Feet flat", {"text": "Pause", "pass": False}], "title": "Bench checklist"},
     "meet_lights": {"lights": ["white", "red", "white"], "label": "GOOD LIFT"},
+    "weight_tag": {"kg": 166},
+    "dialogue": {"lines": [{"text": "What are you going for?", "at": 0.5}, {"text": "Single.", "at": 1.8}]},
+    "tally": {"adds": [{"at": 0.5, "amount": 650, "note": "breakfast"}, {"at": 2, "amount": 1200}], "goal": 6000, "unit": "kcal"},
 }
 
 
@@ -43,6 +46,12 @@ def test_new_templates_build(name):
     ("hud_card", {"text": "x", "kind": "boss"}),
     ("checklist", {"items": []}), ("checklist", {"items": ["a", "b"], "ticks": [2, 1]}),
     ("meet_lights", {"lights": ["white", "white"]}), ("meet_lights", {"lights": ["white", "blue", "red"]}), ("hud_card", {"text": " "}),
+    ("weight_tag", {}), ("weight_tag", {"lbs": 365, "kg": 166}), ("weight_tag", {"lbs": 0}),
+    ("dialogue", {"lines": []}), ("dialogue", {"lines": [{"text": "a", "at": 2}, {"text": "b", "at": 1}]}),
+    ("dialogue", {"lines": [{"text": " ", "at": 0}]}),
+    ("tally", {"adds": []}), ("tally", {"adds": [{"at": 2, "amount": 5}, {"at": 1, "amount": 5}]}),
+    ("tally", {"adds": [{"at": 1, "amount": 0}]}), ("tally", {"adds": [{"at": 1}]}),
+    ("tally", {"adds": [{"at": 1, "amount": 5}], "goal": 0}),
     ("tempo_counter", {"tempo": "3-1-1"}), ("compare_chart", {"bars": [{"label": "a", "value": 0}]}),
 ])
 def test_new_templates_reject_bad_input(name, params):
@@ -162,3 +171,23 @@ def test_checklist_marks_pass_and_fail_at_their_ticks():
     html, d = build("checklist", {"items": ["Feet <flat>", {"text": "Pause", "pass": False}], "ticks": [1.0, 2.5]})
     assert html.count("&#10003;") == 1 and html.count("&#10007;") == 1 and "Feet &lt;flat&gt;" in html
     assert "animation-delay:2.500s" in html and d == 4.1
+
+
+def test_weight_tag_shows_both_units_and_dialogue_quotes_each_line_in_turn():
+    html, _ = build("weight_tag", {"lbs": 365})
+    assert "365 LBS / 166 KG" in html
+    html, _ = build("weight_tag", {"kg": 300})
+    assert "661 LBS / 300 KG" in html
+    html, d = build("dialogue", {"lines": [{"text": "What are you <going> for?", "at": 0.5}, {"text": "Single.", "at": 1.8}]})
+    assert html.count("class='q'") == 2 and "&ldquo;What are you &lt;going&gt; for?&rdquo;" in html
+    assert "on .12s ease-out 0.500s" in html and "off .1s linear 1.800s" in html and d == pytest.approx(3.6)
+
+
+def test_tally_climbs_to_the_total_with_a_pop_per_add_and_a_goal_bar():
+    html, d = build("tally", {"adds": [{"at": 0.5, "amount": 650, "note": "break<fast>"},
+                                       {"at": 2.0, "amount": 1200}], "goal": 6000, "unit": "kcal"})
+    assert html.count("class='pop'") == 2 and "+650 BREAK&lt;FAST&gt;" in html and "+1,200" in html
+    assert "/ 6,000 KCAL" in html and "id='f'" in html and "pop 1.1s ease-out 2.000s" in html
+    assert d == pytest.approx(2.0 + 1.1 + 0.6)
+    html, _ = build("tally", {"adds": [{"at": 0, "amount": 22.5}, {"at": 1, "amount": -2.5}], "label": "protein"})
+    assert "id='f'" not in html and "&minus;2.5" in html and "PROTEIN" in html

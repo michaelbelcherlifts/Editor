@@ -246,3 +246,26 @@ def test_commands_record_results_and_score(tmp_path, monkeypatch, capsys):
     main(["trial-promote", "r", "v2"])
     main(["trial-list"])
     assert "promoted v2" in capsys.readouterr().out
+
+
+def test_pixel_hook_text_uses_the_house_text_box(monkeypatch, tmp_path):
+    """style: pixel swaps the reel's own pixel hook box for the new line: the pixel text box, whole line
+    on frame 1, kept up for the version's seconds, no blurred cover needed."""
+    from stylebrain import pixel, render
+    seen = {}
+
+    def fake_dialogue(text, **kw):
+        seen.update(text=text, **kw)
+        return "<html></html>", 1.0
+
+    def fake_render(html, out, seconds, **kw):
+        seen["seconds"] = seconds
+        return type("R", (), {"path": str(out)})()
+
+    monkeypatch.setattr(pixel, "pixel_dialogue", fake_dialogue)
+    monkeypatch.setattr(render, "render_html", fake_render)
+    v = {"kind": "hook_text", "text": "STEAL MY|BENCH PROGRAM", "style": "pixel", "y": 0.17, "size": 78, "seconds": 4.0}
+    assert trials.check_spec({"reel": "r", "video": "x", "variants": [{"kind": "control"}, v]}, 10.0) == []
+    trials._hook_card(v, 4.0, 1080, 1920, 30, tmp_path / "card.mov")
+    assert seen["text"] == "STEAL MY BENCH PROGRAM" and seen["instant"] and seen["hold"] == 4.0
+    assert seen["y"] == 0.17 and seen["size"] == 78 and seen["arrow"] is False and seen["seconds"] == 4.0

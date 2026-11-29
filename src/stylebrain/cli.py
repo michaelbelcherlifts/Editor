@@ -259,7 +259,8 @@ def cmd_render(args) -> None:
 
 def cmd_arsenal(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody,
+                           look=getattr(args, "look", None))
     if args.json:
         print(json.dumps(found, indent=1))
         return
@@ -281,7 +282,8 @@ def cmd_arsenal_show(args) -> None:
 
 def cmd_arsenal_sheet(args) -> None:
     from . import arsenal
-    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody)
+    found = arsenal.search(args.kind, args.beat, args.energy, args.creator, args.find, args.style, args.parody,
+                           look=args.look)
     out = arsenal.sheet(found, args.out, args.width, args.height, args.columns)
     print(f"{out}: {sum('template' in e for e in found)} graphics")
 
@@ -301,6 +303,63 @@ def cmd_effect_list(args) -> None:
         print(f"{e['name']} ({e['template']})" + (f": {e['about']}" if e.get("about") else ""))
 
 
+def cmd_arsenal_check(args) -> None:
+    from . import arsenal
+    if args.frame1:
+        rows = arsenal.frame1()
+        late = [r for r in rows if not r["on_frame_1"]]
+        for r in late:
+            print(f"{r['id']}: nothing on frame 1; settled by {r['settle']:.2f} s (place with --frame1 for a 0:00 hook)")
+        print(f"{len(rows)} hook graphics checked; {len(late)} show nothing on their first frame")
+        return
+    entries = [e for e in arsenal.load() if not args.style or args.style == "any" or (e.get("style") or "general") == args.style]
+    rows = arsenal.check(entries)
+    bad = [r for r in rows if r["problems"]]
+    for r in rows:
+        if r["problems"] or args.all:
+            where = (f"{r['box'][1] * 100:.0f} to {r['box'][3] * 100:.0f}% down, {r['box'][0] * 100:.0f} to "
+                     f"{r['box'][2] * 100:.0f}% across") if r["box"] else "nothing drawn"
+            print(f"{r['id']}: {where}" + "".join(f"\n    problem: {p}" for p in r["problems"]))
+    print(f"{len(rows)} graphics checked on a vertical frame; {len(bad)} land under an app's buttons or bars")
+
+
+def cmd_arsenal_try(args) -> None:
+    from . import arsenal
+    out = args.out or f"try-{args.name}.mp4"
+    path, notes = arsenal.try_on(args.name, args.clip, _secs(args.at), out, hold=args.hold)
+    for n in notes:
+        print(f"  {n}")
+    print(f"preview: {path} (the edit is unchanged)")
+
+
+def cmd_arsenal_gaps(args) -> None:
+    from . import arsenal
+    print(arsenal.gaps_text(arsenal.gaps(args.style)))
+
+
+def cmd_arsenal_tint(args) -> None:
+    from . import arsenal, reference
+    colours = reference.palette(args.video, _secs(args.at), 6)
+    sets = arsenal.tint(args.name, colours, args.dark)
+    print("frame colours: " + ", ".join(f"{c['hex']} {c['share'] * 100:.0f}%" for c in colours))
+    if not sets:
+        print(f"{args.name} has no colour setting to tint")
+        return
+    flags = " ".join(f"--set {k}={v}" for k, v in sets.items())
+    print(f"accent {arsenal.pick_accent(colours)}\nstylebrain effect-place {args.name} --at T {flags}")
+
+
+def cmd_arsenal_looks(args) -> None:
+    from . import arsenal
+    print(arsenal.looks_text())
+
+
+def cmd_arsenal_plan(args) -> None:
+    from . import arsenal
+    rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per, look=args.look)
+    print(json.dumps(rows, indent=2) if args.json else arsenal.plan_text(rows))
+
+
 def cmd_effect_render(args) -> None:
     from .effects import render_effect
     r = render_effect(args.name, _values(args.set), args.out, args.fps, *_anim_size(args))
@@ -308,16 +367,23 @@ def cmd_effect_render(args) -> None:
 
 
 def cmd_effect_place(args) -> None:
-    from .effects import render_effect, start_frame
+    from .effects import load as load_effect, render_effect, start_frame
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
-    r = render_effect(args.name, _values(args.set), None, edit.fps, *_anim_size(args))
+    skip = 0.0
+    if args.frame1:
+        from .arsenal import settle_time
+        recipe = load_effect(args.name)
+        skip = settle_time(recipe["template"], {**recipe["params"], **_values(args.set)})
+    r = render_effect(args.name, _values(args.set), None, edit.fps, *_anim_size(args), skip=skip)
     start = start_frame(args.name, at, r.frames, args.hit, args.early)
     label = args.label or f"{args.name}@{args.at}"
     o = Overlay(label, str(Path(r.path).resolve()), start, r.frames, args.track)
     _save(store, edit, edit.add_overlay(o), f"place effect {args.name!r} at {args.at}")
     if start != at:
         print(f"  starts {at - start} frames before {args.at} so its peak lands there")
+    if skip:
+        print(f"  its first {skip:.2f} s (the entrance) left out, so it is already up on its first frame")
     print(f"  rendered {r.path}")
 
 
@@ -558,6 +624,29 @@ def cmd_poses(args) -> None:
         print(f"check sheet (the frame at each pose hit): {posing.sheet(args.video, result['poses'], args.sheet)}")
 
 
+def cmd_rep_trim(args) -> None:
+    """End pieces just after the lockout of their last rep, so the re-rack and dead air are gone."""
+    from . import reps
+    store = _store(args); edit = store.load()
+    spare = [s for s in reps.idle(edit, tail=args.tail) if args.piece in (None, s[0])]
+    if not spare:
+        print("Nothing to trim: no measured piece runs on after its last rep"
+              + (f" (piece {args.piece})" if args.piece else "") + ".")
+        return
+    for _, _, _, line in spare:
+        print(f"  trimmed: {line}")
+    after = edit.remove_ranges([(a, b) for _, a, b, _ in spare])
+    if reps.check(after)[0]:
+        raise EditError("that trim would cut into a rep; nothing was changed")
+    _save(store, edit, after, f"end {len(spare)} piece(s) at lockout")
+
+
+def cmd_cut_motion(args) -> None:
+    from . import cutflow
+    edit = _store(args).load()
+    print(cutflow.text(cutflow.motion_at_cuts(edit), edit.fps))
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -568,6 +657,11 @@ def cmd_rep_check(args) -> None:
         print(f"check by eye (the rep times for this clip were marked unsure): {line}")
     for source in unmeasured:
         print(f"not measured: {source} (run `stylebrain reps {source}` if it shows a lift)")
+    spare = reps.idle(edit)
+    for _, _, _, line in spare:
+        print(f"dead air: {line}")
+    if spare:
+        print("`stylebrain rep-trim` ends those pieces just after lockout (add --piece N for one).")
     if not problems:
         print("No measured rep is cut into." if len(unmeasured) < len({s.source for s in edit.segments})
               else "Nothing to check yet: no clip in this edit has had its reps measured.")
@@ -732,11 +826,26 @@ def cmd_speed(args) -> None:
     from . import speed
     store = _store(args); edit = store.load()
     t0, t1 = parse_time(args.start, edit.fps), parse_time(args.end, edit.fps)
-    new, lines = speed.apply(edit, t0, t1, args.speed, store.dir / "speed", ramp=args.ramp,
+    new, lines = speed.apply(edit, t0, t1, args.speed, store.dir / "speed", ramp=args.ramp, ramp_out=args.ramp_out,
                              smooth=args.smooth, sound=args.sound)
-    how = f"{args.speed:g}x" + (f" with {args.ramp:g}s ramps" if args.ramp else "")
+    how = f"{args.speed:g}x" + (f" with {args.ramp:g}s ramps" if args.ramp and args.ramp_out is None else "")
+    if args.ramp_out is not None:
+        how += f" with a {args.ramp:g}s ramp in and {args.ramp_out:g}s out"
     _save(store, edit, new, f"speed {format_time(t0, edit.fps)} to {format_time(t1, edit.fps)}: {how}")
     print("\n".join(lines))
+
+
+def cmd_pixelate(args) -> None:
+    from .bake import pixelate
+    out = pixelate(args.clip, args.out, _secs(args.start) if args.start else None,
+                   _secs(args.end) if args.end else None, args.block, args.colours)
+    print(f"wrote {out}; put it in with `broll` or `replace`, or use `transition --kind pixel` on a cut")
+
+
+def cmd_shake(args) -> None:
+    from .bake import shake
+    out = shake(args.clip, args.out, _secs(args.at), args.duration, args.amount)
+    print(f"wrote {out}; put it in with `broll` or `replace` (pair it with a thud on the same frame)")
 
 
 def cmd_transition(args) -> None:
@@ -763,6 +872,79 @@ def cmd_behind(args) -> None:
     print(f"wrote {out}: the text layer sits behind the person. Lay it over the main track with `broll`.")
 
 
+def _creature_picks(photo: str, mask_path: str | None, count: int) -> list[dict]:
+    """The real creatures whose colour suits this photo best (compose.rank_creatures)."""
+    import cv2
+    import numpy as np
+    from . import compose
+    rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    if mask_path:
+        mask = cv2.resize(cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE), rgb.shape[1::-1]).astype(np.float32) / 255
+    else:
+        from .people import person_matte_raw
+        mask = person_matte_raw(rgb)
+    return compose.rank_creatures(rgb, mask, compose.creature_colours(), count)
+
+
+def cmd_summon_pick(args) -> None:
+    picks = _creature_picks(args.photo, args.mask, args.count)
+    for i, r in enumerate(picks, 1):
+        print(f"{i}. {r['name']} ({r['colour']}, {r['height_m']:g} m): {r['why']} (score {r['score']:.2f})")
+    print("Use one with `summon PHOTO dex:NAME`, or `summon PHOTO auto` for the top pick.")
+
+
+def cmd_summon(args) -> None:
+    from . import summon
+    chars = list(args.character)
+    if any(c == "auto" or c.startswith("auto:") for c in chars):
+        n = max([int(c.split(":")[1]) for c in chars if c.startswith("auto:")] or [1])
+        picks = _creature_picks(args.photo, args.mask, max(n, 12) if args.together else n)
+        if args.together:
+            # a group reads like a person with a pet: one big one behind and the rest small (at his feet or on
+            # his shoulder), not several giants fighting for the frame
+            big = [r for r in picks if r["height_m"] >= 1.5][:1]
+            small = [r for r in picks if r["height_m"] <= 0.9][:max(n - 1, 1)]
+            picks = (big + small)[:max(n, 2)]
+        else:
+            picks = picks[:n]
+        print("picked by colour: " + "; ".join(f"{r['name']} ({r['why']})" for r in picks))
+        chars = [c for c in chars if not (c == "auto" or c.startswith("auto:"))] + [f"dex:{r['name']}" for r in picks]
+    kw = dict(mask_path=args.mask, height=args.height, side=args.side, lift=args.lift, offset=args.offset,
+              detail=args.detail, pixel=args.pixel, colours=args.colours, raw=args.raw, glow=args.glow,
+              glow_amount=args.glow_amount, background=args.background, block=args.block, sparks=args.sparks,
+              flip=True if args.flip else None, seed=args.seed, mode=args.place, pose=args.pose,
+              my_height=args.my_height, stage=args.stage, camera=args.camera, rim=args.rim)
+    if args.together:
+        if len(chars) < 2:
+            raise EditError("--together needs two or more characters")
+        kw.pop("mode")
+        kw.pop("pose")
+        stage = kw.pop("stage")
+        rs = summon.summon_group(args.photo, chars, args.out, stage=stage if stage != "none" else "pop", **kw)
+        print(f"wrote {rs[-1]['out']}: " + "; ".join(f"{r['pose']} {r['mode']} you on the {r['side']}" for r in rs))
+        print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
+        return
+    many = len(chars) > 1 or args.options > 1
+    results = []
+    for c in chars:
+        if args.options > 1:
+            results += summon.summon_options(args.photo, c, args.out, args.options, **kw)
+            continue
+        name = c.split("/")[-1].replace("dex:", "").replace(":", "-").rsplit(".", 1)[0]
+        out = Path(args.out) / f"{Path(args.photo).stem}-{name}.jpg" if many else Path(args.out)
+        results.append(summon.summon(args.photo, c, str(out), **kw))
+    for r in results:
+        size = f", {r['height_m']:g} m tall" if r.get("height_m") else ""
+        print(f"wrote {r['out']}: {r['pose']} pose{size}, {r['mode']} you on the {r['side']}"
+              f"{', mirrored' if r['flip'] else ''}, glow {r['glow']}, {r['background']} background, "
+              f"each pixel {r['pixel']} px.")
+    if many:
+        from .social import contact
+        sheet = contact([r["out"] for r in results], Path(args.out) / "overview.jpg")
+        print(f"overview: {sheet}")
+    print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
+
+
 def cmd_react(args) -> None:
     from . import people
     out = people.react_clip(args.clip, args.face, args.out, corner=args.corner, size=args.size,
@@ -784,7 +966,8 @@ def cmd_export(args) -> None:
     store = _store(args); edit = store.load()
     w, h = _wh(args.size, edit)
     out = Path(args.out or Path("exports") / f"{store.project}-v{store.head()}.mp4")
-    export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music)
+    export.render(edit, out, w, h, args.fit, args.lufs, sounds=not args.no_sounds, music=not args.no_music,
+                  voice_chain=args.voice_chain)
     print(f"exported {out} ({format_time(edit.duration, edit.fps)})")
     _rep_problems(edit)
     _placement_lines(edit)
@@ -848,6 +1031,12 @@ def cmd_look_preview(args) -> None:
     print(f"{out}: before, after" + (", reference" if args.reference else ""))
 
 
+def cmd_look_pixel(args) -> None:
+    from .look import from_palette
+    path = from_palette(args.name, args.palette, args.strength)
+    print(f"saved {path}; check it with `stylebrain look-preview {args.name} --video CLIP --out PREVIEW.jpg`")
+
+
 def cmd_look_from_style(args) -> None:
     from . import look, style
     src = Path(args.style)
@@ -871,6 +1060,59 @@ def cmd_look_use(args) -> None:
     else:
         path = str(look.find(args.name).resolve())
         _save(store, edit, edit.set_look(path), f"use the look {args.name!r}")
+
+
+def cmd_signature_list(args) -> None:
+    from . import signature
+    for sig in signature.SIGNATURES.values():
+        print(f"{sig.name}: {sig.about}")
+        print(f"  finish: grain {sig.grain:g}, vignette {sig.vignette:g}")
+
+
+def cmd_signature_make(args) -> None:
+    from . import signature
+    names = list(signature.SIGNATURES) if args.name == "all" else [args.name]
+    for name in names:
+        if args.source != "rec709" and args.name == "all" and not signature.get(name).grade:
+            continue
+        print(f"saved {name} to {signature.make(name, args.strength, source=args.source)} "
+              f"(finish: {signature.finish_filter(name)})")
+
+
+def cmd_signature_trace(args) -> None:
+    from . import signature
+    for still in args.stills:
+        print(f"{still} ({args.look}): stage, middle brightness, white, colour, colour against the source")
+        for r in signature.trace(still, args.look):
+            flag = "  << over the source" if r["ratio"] > 1.1 else ""
+            print(f"  {r['stage']:<30} {r['median']:.3f}  {r['white']:.3f}  {r['colour']:.3f}  x{r['ratio']:.2f}{flag}")
+
+
+def cmd_signature_sheet(args) -> None:
+    from . import signature
+    names = args.looks.split(",") if args.looks else [signature.DEFAULT]
+    for n in names:
+        signature.get(n)
+    out = signature.sheet(args.stills, names, args.out, args.width, even_out=not args.plain)
+    depth = "skin only" if signature._NO_MATTE_SAID else "person mask"
+    print(f"before / after sheet: {out} (columns: original, {', '.join(names)}; depth from: {depth})")
+
+
+def cmd_signature_use(args) -> None:
+    from . import signature
+    store = _store(args); edit = store.load()
+    if args.name == "none":
+        _save(store, edit, edit.set_signature({}, ""), "remove the signature look")
+        return
+    sig = signature.get(args.name)
+    out = store.dir / "looks" / sig.name
+    looks, found = signature.sign_edit(edit, sig.name, out)
+    _save(store, edit, edit.set_signature(looks, sig.name if not args.no_finish else ""),
+          f"use the signature look {sig.name!r}")
+    for a in found:
+        print(f"  {a.line()}")
+    if not args.no_finish:
+        print(f"  finish (halation, relight, grain) is baked on export; in Resolve add it by hand (docs/signature-look.md)")
 
 
 def cmd_transcribe(args) -> None:
@@ -1548,6 +1790,27 @@ def cmd_plan_week(args) -> None:
         print(f"backlog short: {s}")
 
 
+def cmd_plan_stories(args) -> None:
+    from .content import format_stories
+    plan = _plan()
+    out = plan.plan_stories(args.week)
+    plan.save()
+    print(json.dumps(out, indent=2) if args.json else format_stories(out))
+
+
+def cmd_stories(args) -> None:
+    from .content import format_stories
+    out = _plan().stories(args.start, args.days)
+    print(json.dumps(out, indent=2) if args.json else format_stories(out))
+
+
+def cmd_story_add(args) -> None:
+    plan = _plan()
+    f = plan.add_story(args.date, args.text, kind=args.kind, sticker=args.sticker or "", when=args.when)
+    plan.save()
+    print(f"added a {f['kind']} story on {args.date}")
+
+
 def cmd_plan_approve(args) -> None:
     plan = _plan()
     done = plan.approve_week(args.week)
@@ -1669,6 +1932,117 @@ def cmd_publish(args) -> None:
     print(pub.format_report(r))
     if any(x.get("error") for x in r["results"].values()):
         sys.exit(1)
+
+
+# ---------------------------------------------------------------- hook ledger
+
+def cmd_ledger_asset(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    a = ledger.add_asset(led, args.kind, args.about, aid=args.id, video=args.video, start=args.start, end=args.end,
+                         text=args.text)
+    if args.post:
+        led["assets"][a["id"]]["post"] = args.post
+        if args.start is not None:
+            ledger.add_use(led, args.post, a["id"], at=args.start, source="typed")
+    ledger.save(led)
+    print(f"asset {a['id']} ({a['kind']}): {a['about']}")
+
+
+def cmd_ledger_use(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    if args.drop:
+        print(f"removed {ledger.drop_use(led, args.post, args.asset)} use(s) of {args.asset} from {args.post}")
+    else:
+        u = ledger.add_use(led, args.post, args.asset, role=args.role, at=args.at)
+        print(f"{args.post}: {args.asset} as {u['role']}" + (f" at {u['at']:g}s" if u.get("at") is not None else ""))
+    ledger.save(led)
+
+
+def cmd_ledger_import(args) -> None:
+    from . import ledger, trials
+    led = ledger.load()
+    if args.export:
+        print(f"results for {len(ledger.import_export(led, args.export))} posts from {args.export}")
+    got = ledger.import_trials(led, trials.all_trials())
+    print(f"{len(got)} trial versions in the ledger")
+    ledger.save(led)
+
+
+def cmd_ledger_print(args) -> None:
+    from . import ledger
+    prints = ledger.load_prints()
+    if args.thumbs:
+        prints.update(dict(np_load(args.thumbs)))
+    for v in args.videos:
+        key = Path(v).stem
+        if key in prints and not args.again:
+            continue
+        prints[key] = ledger.thumbs(v)
+        print(f"  {key}: {len(prints[key]) / ledger.FPS:.1f}s")
+    ledger.save_prints(prints)
+    print(f"{len(prints)} posts fingerprinted")
+
+
+def np_load(path):
+    import numpy as np
+    return np.load(path)
+
+
+def cmd_ledger_find(args) -> None:
+    from . import ledger
+    groups = ledger.find_repeats(ledger.load_prints(), thresh=args.match, min_seconds=args.min_seconds)
+    if args.json:
+        print(json.dumps(groups, indent=2))
+        return
+    if not groups:
+        print("no shot appears in more than one post")
+    for n, g in enumerate(groups[: args.top], 1):
+        print(f"{n}. in {g['posts']} posts ({g['front']} at the front): "
+              + ", ".join(f"{u['post']}@{u['at']:g}s" for u in g["uses"][:12]) + (" ..." if g["posts"] > 12 else ""))
+    print("Look at a group's frames before naming it; then `stylebrain ledger-asset` and `ledger-scan`.")
+
+
+def cmd_ledger_scan(args) -> None:
+    from . import ledger
+    led, prints = ledger.load(), ledger.load_prints()
+    aids = [args.asset] if args.asset else [k for k, a in led["assets"].items() if a.get("end") is not None]
+    for aid in aids:
+        a = led["assets"][aid]
+        hits = ledger.locate(ledger.asset_frames(a, prints), prints, thresh=args.match)
+        for h in hits:
+            ledger.add_use(led, h["post"], aid, at=h["at"], source="scan")
+        print(f"{aid}: in {len(hits)} posts: " + ", ".join(f"{h['post']}@{h['at']:g}s" for h in hits))
+    ledger.save(led)
+
+
+def cmd_ledger_report(args) -> None:
+    from . import ledger
+    r = ledger.report(ledger.load(), args.target, args.min_uses)
+    print(json.dumps(r, indent=2) if args.json else ledger.format_report(r))
+
+
+def cmd_ledger_predict(args) -> None:
+    from . import ledger
+    uses = [(a, "hook") for a in args.hook or []] + [(a, "body") for a in args.body or []]
+    p = ledger.predict(ledger.load(), uses, args.target, source=args.source)
+    print(json.dumps(p, indent=2) if args.json else ledger.format_predict(p))
+
+
+def cmd_ledger_prescribe(args) -> None:
+    from . import ledger
+    p = ledger.prescribe(ledger.load(), args.target, args.role)
+    print(json.dumps(p, indent=2) if args.json else ledger.format_prescribe(p))
+
+
+def cmd_ledger_list(args) -> None:
+    from . import ledger
+    led = ledger.load()
+    for aid, a in sorted(led["assets"].items()):
+        n = sum(any(u["asset"] == aid for u in p["uses"]) for p in led["posts"].values())
+        print(f"  {aid:<30}{a['kind']:<10}{n:>3} posts  {a.get('about', '')[:60]}")
+    print(f"{len(led['assets'])} assets, {len(led['posts'])} posts")
 
 
 # ---------------------------------------------------------------- trial reels
@@ -1865,12 +2239,16 @@ def cmd_clip_cut(args) -> None:
     for c in cands:
         if only and c.id not in only:
             continue
-        print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
+        j = judgements.get(c.id) or {}
+        if j.get("skip") or j.get("drop"):
+            print(f"skipping {c.id}: {j.get('skip') or j.get('drop')}")
+        else:
+            print(f"cutting {c.id} ({c.seconds:.0f}s from {ac._clock(c.start)})...", flush=True)
         try:
             made.append(ac.make(c, source, words, out, judgements.get(c.id), w, h, render=not args.no_render,
                                 captions=not args.no_captions, reframe=not args.no_reframe,
                                 hook_seconds=args.hook_seconds, fps=fps, total_frames=frames,
-                                punch=args.punch_ins))
+                                punch=args.punch_ins, layout=args.layout))
         except EditError as e:
             m = ac.Made(c, judgements.get(c.id) or {})
             m.skipped = f"could not cut: {e}"
@@ -2089,7 +2467,8 @@ def main(argv: list[str] | None = None) -> None:
     pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
-            A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)")]
+            A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
+            A("--look", help="one named look (see arsenal-looks), e.g. cinematic or clean-teaching")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",
@@ -2106,12 +2485,34 @@ def main(argv: list[str] | None = None) -> None:
     add("effect-list", cmd_effect_list, "list saved effects")
     add("effect-render", cmd_effect_render, "render a saved effect to a file", A("name"), sets, A("--out"),
         A("--fps", type=float, default=30.0), *size)
+    add("arsenal-check", cmd_arsenal_check, "draw every graphic on a vertical frame and flag any under the apps' buttons",
+        A("--style", default="pixel", help="pixel (default), general or any"), A("--all", action="store_true",
+        help="list every graphic's box, not only the problems"),
+        A("--frame1", action="store_true", help="instead, list hook graphics that show nothing on their first frame"))
+    add("arsenal-try", cmd_arsenal_try, "see an arsenal entry or combo on a clip around one moment (changes nothing)",
+        A("name"), A("--clip", required=True), A("--at", required=True, help="the moment, e.g. 4.2 or 0:04.2"),
+        A("--out"), A("--hold", type=float, default=1.5, help="seconds after --at for a combo's {end} steps"))
+    add("arsenal-gaps", cmd_arsenal_gaps, "how many entries serve each story beat, thinnest first",
+        A("--style", default="any", help="any (default), pixel or general"))
+    add("arsenal-tint", cmd_arsenal_tint, "an entry in a video's own colours: the --set flags for effect-place",
+        A("name"), A("--from", dest="video", required=True, help="the video (or reference) to take colours from"),
+        A("--at", required=True, help="a frame that shows the look, e.g. 3.0"),
+        A("--dark", action="store_true", help="dark box fill in that colour instead of white"))
+    add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
+        A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
+        A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),
+        A("--style", default="any", help="any (default: options alternate between looks), pixel or general"),
+        A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"),
+        A("--look", help="keep to one named look (see arsenal-looks) so the video holds together"))
+    add("arsenal-looks", cmd_arsenal_looks, "the named looks a video can pick (fonts, accents, how many entries)")
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
         A("--hit", action="store_true", help="--at is where its peak lands (a transition's covered frame), "
           "e.g. the cut or a music hit"),
         A("--early", type=int, default=0, help="start this many frames sooner (1 for a music hit, up to 3 "
-          "for a text box before its line)"), *size)
+          "for a text box before its line)"),
+        A("--frame1", action="store_true", help="leave out the entrance so the graphic is already up on its "
+          "first frame (a hook at 0:00)"), *size)
     span = [A("video"), A("--start", required=True), A("--end", required=True)]
     add("ref-fetch", cmd_ref_fetch, "download a reference video for private study", A("url"),
         A("--dest", default="references"))
@@ -2142,11 +2543,26 @@ def main(argv: list[str] | None = None) -> None:
         A("name"), A("--style", required=True, help="saved style name, or a profile .json file"),
         A("--footage", help="your own clip, measured so the look starts from it"),
         A("--strength", type=float, default=0.8, help="0 to 1"))
+    add("look-pixel", cmd_look_pixel, "make the house pixel colour grade from one of the pixel palettes",
+        A("name"), A("--palette", default="fire"), A("--strength", type=float, default=0.6, help="0 to 1"))
     add("look-preview", cmd_look_preview, "before / after / reference image for a look", A("name"),
         A("--video", required=True), A("--at", default="0"), A("--out", required=True),
         A("--reference"), A("--ref-at", default="0"))
     add("look-list", cmd_look_list, "list saved looks")
     add("look-use", cmd_look_use, "put a saved look on the edit ('none' removes it)", A("name"))
+    add("signature-list", cmd_signature_list, "list the signature look candidates")
+    add("signature-make", cmd_signature_make, "save a signature look as a plain .cube LUT (or 'all')", A("name"),
+        A("--strength", type=float, default=1.0, help="0 to 1"),
+        A("--source", default="rec709", choices=["rec709", "slog3", "hlg"],
+          help="the camera values the LUT takes (staged looks only): finished Rec.709, Sony S-Log3, iPhone HLG"))
+    add("signature-trace", cmd_signature_trace,
+        "the colour budget of a look on stills: brightness and colour after each stage", A("stills", nargs="+"),
+        A("--look", default="neon", help="default neon, his pick"))
+    add("signature-sheet", cmd_signature_sheet, "before / after grid of stills through the signature looks",
+        A("stills", nargs="+"), A("--out", required=True), A("--looks", help="comma-separated; default neon, his pick"),
+        A("--width", type=int, default=360), A("--plain", action="store_true", help="no per-still evening-out"))
+    add("signature-use", cmd_signature_use, "put a signature look on the edit, measured clip by clip (no name: neon, his pick; 'none' removes it)",
+        A("name", nargs="?", default="neon"), A("--no-finish", action="store_true", help="no grain or vignette on export"))
     add("transcribe", cmd_transcribe, "make a word-timing transcript with a local speech-to-text tool",
         A("video"), A("--out"), A("--engine"), A("--model"),
         A("--speech", help="keep only words spoken in these seconds, such as 0-3.4,12-15 (drops song lyrics)"))
@@ -2197,7 +2613,11 @@ def main(argv: list[str] | None = None) -> None:
         A("video"), A("--sheet", help="save the frame at each pose hit, labelled, to this image"),
         A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
         A("--json", action="store_true"))
-    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep")
+    add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment")
+    add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
+    add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
+        A("--piece", type=int, help="only this piece (number from rep-check)"),
+        A("--tail", type=float, default=0.35, help="seconds of lockout to keep after the last rep (default 0.35)"))
     add("loop-check", cmd_loop_check, "how cleanly a short runs from its end back into its opening",
         A("--transcript", help="word timings of the clip"), A("--video", help="the clip, to check the last frame and sound"),
         A("--seconds", type=float, help="length when no video is given"), A("--json", action="store_true"))
@@ -2296,7 +2716,7 @@ def main(argv: list[str] | None = None) -> None:
          A("video"), A("--transcript", required=True), A("--title", required=True), A("--name", required=True),
          A("--hook"), A("--topic"), ctas, lk, A("--caption"), A("--thumbnail", action="store_true"), A("--out"))
 
-    from .content import CTAS, FORMATS
+    from .content import CTAS, FORMATS, STORY_KINDS
     pillar = A("--pillar", required=True, help="strength, run, humour or life")
     add("idea-add", cmd_idea_add, "add an idea to the backlog", A("title"), pillar,
         A("--format", default="reel", choices=list(FORMATS)), A("--hook"), A("--series"),
@@ -2318,6 +2738,13 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-settings", cmd_plan_settings, "show or change weekly volume, pillar mix and call-to-action rules", sets)
     week = A("week", nargs="?", default="next-week", help="any date in the week, this-week or next-week")
     add("plan-week", cmd_plan_week, "propose a week's posts from the backlog (for approval)", week)
+    add("plan-stories", cmd_plan_stories, "plan each day's stories for a week (theme, post shares, stickers)",
+        week, A("--json", action="store_true"))
+    add("stories", cmd_stories, "show planned stories", A("--start", default="today"),
+        A("--days", type=int, default=7), A("--json", action="store_true"))
+    add("story-add", cmd_story_add, "add a story by hand to a day (kept when the week is planned again)",
+        A("date"), A("text"), A("--kind", default="behind", choices=list(STORY_KINDS)), A("--sticker"),
+        A("--when", default="during the day"))
     add("plan-approve", cmd_plan_approve, "approve a proposed week onto the calendar", week)
     add("calendar", cmd_calendar, "show the calendar (two weeks by default)", A("--start", default="today"),
         A("--days", type=int, default=14), A("--html", help="write a page instead"), A("--json", action="store_true"))
@@ -2376,6 +2803,33 @@ def main(argv: list[str] | None = None) -> None:
         A("reel"), A("folder"))
     add("trial-publish", cmd_trial_publish, "post one version to Instagram as a trial reel (only when he asks)",
         A("reel"), A("version"), A("--dry-run", action="store_true"))
+    add("ledger-asset", cmd_ledger_asset, "name a reusable hook clip, hook line or b-roll with a stable id",
+        A("kind", choices=["hook_clip", "hook_text", "hook_line", "broll", "audio"]), A("about", help="what it is"),
+        A("--id"), A("--video", help="the file it is cut from"), A("--post", help="or the post it is cut from"),
+        A("--start", type=float), A("--end", type=float), A("--text", help="the words, for a hook line"))
+    add("ledger-use", cmd_ledger_use, "record that a post used an asset", A("post", help="shortcode or REEL/vN"),
+        A("asset"), A("--role", choices=["hook", "body"]), A("--at", type=float, help="second it starts"),
+        A("--drop", action="store_true", help="remove the use instead"))
+    add("ledger-import", cmd_ledger_import, "results from an insights export, and every trial version",
+        A("export", nargs="?", help="Instagram insights CSV"))
+    add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
+        A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
+        A("--again", action="store_true"))
+    add("ledger-find", cmd_ledger_find, "shots that recur across posts (reused hooks and b-roll)",
+        A("--match", type=float, default=0.92), A("--min-seconds", type=float, default=1.0),
+        A("--top", type=int, default=20), A("--json", action="store_true"))
+    add("ledger-scan", cmd_ledger_scan, "find where each clip asset appears in the fingerprinted posts",
+        A("--asset"), A("--match", type=float, default=0.88))
+    add("ledger-report", cmd_ledger_report, "each asset's hits against the posts around it",
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--min-uses", type=int, default=1),
+        A("--json", action="store_true"))
+    add("ledger-predict", cmd_ledger_predict, "the chance a remix with these assets is a hit",
+        A("--hook", action="append"), A("--body", action="append"), A("--source", help="post it is remixed from"),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+    add("ledger-prescribe", cmd_ledger_prescribe, "which hooks to reuse, which to test, which are wearing out",
+        A("--role", default="hook", choices=["hook", "body"]),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "watch"]), A("--json", action="store_true"))
+    add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
     add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
@@ -2436,11 +2890,21 @@ def main(argv: list[str] | None = None) -> None:
         A("--from", dest="start", required=True), A("--to", dest="end", required=True),
         A("--speed", type=float, required=True, help="0.5 is half speed, 2 is double"),
         A("--ramp", type=float, default=0.0, help="seconds of source to ease in and out of the speed"),
+        A("--ramp-out", type=float, default=None,
+          help="seconds to ease back out, when different from --ramp (sharp in, gentle out: --ramp 0.15 --ramp-out 0.5)"),
         A("--smooth", action="store_true", help="make in-between frames by motion interpolation (slower to render)"),
         A("--sound", action="store_true", help="keep the clip's own sound, pitch kept (no ramps)"))
-    add("transition", cmd_transition, "a whip pan or zoom blur over a cut, baked into the frames on each side",
+    add("pixelate", cmd_pixelate, "a copy of a clip with the picture made blocky (the house pixel look)",
+        A("clip"), A("--out", required=True), A("--start", help="from this time in the clip (default: the start)"),
+        A("--end", help="to this time (default: the end)"), A("--block", type=int, default=24,
+        help="block size on a 1080-wide frame"), A("--colours", type=int, help="also cut it to this many colours (4 to 256)"))
+    add("shake", cmd_shake, "a copy of a clip with the picture shaking on a hit, dying away",
+        A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
+        A("--duration", type=float, default=0.3), A("--amount", type=float, default=0.025,
+        help="largest jolt as a share of the frame"))
+    add("transition", cmd_transition, "a whip pan, zoom blur or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",
@@ -2454,6 +2918,38 @@ def main(argv: list[str] | None = None) -> None:
     add("behind", cmd_behind, "put a text layer (e.g. a rendered big_title) behind the person in a vertical clip",
         A("base", help="the 1080x1920 clip"), A("text", help="transparent .mov, same start"), A("--out", required=True),
         A("--fps", type=float, default=30.0))
+    add("summon", cmd_summon, "a creature or character standing behind you in a photo, in the pixel look",
+        A("photo"), A("character", nargs="+",
+                      help="dex:NAME[:art|gba|home|shiny] (a real creature, downloaded), an image file, or a web address"),
+        A("--out", required=True, help="the picture; a folder when you give several characters"),
+        A("--mask", help="a person mask (white = you) instead of finding you with MediaPipe"),
+        A("--place", default="auto", choices=["auto", "behind", "beside", "sky", "air", "float", "shoulder", "ground"],
+          help="where it goes; auto picks from its real size and kind"),
+        A("--pose", help="art, home, front, back, gba, dp, bw, showdown, showdown-back, shiny (default: the best fit of several)"),
+        A("--my-height", type=float, default=1.8, help="your height in metres, to scale creatures to their real size"),
+        A("--height", type=float, help="its height as a share of yours (overrides real size)"),
+        A("--side", default="auto", choices=["auto", "left", "right", "centre"]),
+        A("--lift", type=float, default=0.0, help="raise it off the ground, as a share of your height (fliers)"),
+        A("--offset", type=float, default=0.0, help="move it sideways, as a share of the width"),
+        A("--pixel", type=int, help="size of one pixel on screen (default: the photo width / 120)"),
+        A("--detail", type=int, help="how many pixels tall the art becomes instead (fewer = chunkier)"),
+        A("--colours", type=int, default=18, help="palette size of the pixel art"),
+        A("--raw", action="store_true", help="keep the art as it is, not pixelated"),
+        A("--glow", help="glow colour #rrggbb (default: the character's own colour)"),
+        A("--glow-amount", type=float, default=1.0, help="0 for no glow or spill, 1 normal, up to 2"),
+        A("--background", default="keep", help="keep, pixel (your photo pixelated), route, night-city, cave, sunset, or an image"),
+        A("--block", type=int, help="pixel size of a drawn or pixelated background"),
+        A("--options", type=int, default=1, help="write this many different takes (pose, side, mirror) to pick from"),
+        A("--sparks", type=int, default=22), A("--flip", action="store_true", help="mirror the character"),
+        A("--seed", type=int, default=5),
+        A("--stage", default="none", choices=["none", "pop", "dusk", "tint"],
+          help="calm the room so you and it lead: pop (darker edges, less colour), dusk (darker), tint (toward its opposite colour)"),
+        A("--together", action="store_true", help="all the characters in one picture, composed as a group"),
+        A("--camera", type=float, default=1.0,
+          help="camera height in metres (about waist height for full-body shots): sets the horizon for perspective"),
+        A("--rim", type=float, default=0.0, help="a thin edge of its light on you, 0 (off, the default) to 1"))
+    add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
+        A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),
@@ -2466,6 +2962,8 @@ def main(argv: list[str] | None = None) -> None:
     add("export", cmd_export, "render the edit to a file ready to post, then check it", A("out", nargs="?"), *out,
         A("--fit", default="fill", choices=["fill", "fit"], help="fill crops to cover the frame; fit keeps it all with bars"),
         A("--no-sounds", action="store_true"), A("--no-music", action="store_true"),
+        A("--voice-chain", action="store_true",
+          help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
     add("export-check", cmd_export_check, "check a finished file (from here or from Resolve) before posting", A("file"), *out,
         A("--seconds", type=float, help="how long it should be"), A("--no-sheet", action="store_true"),
@@ -2483,7 +2981,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--hook-seconds", type=float, help="how long the text hook stays (default: the whole clip)"),
         A("--title"), A("--no-render", action="store_true", help="plan and score only, no video"),
         A("--no-captions", action="store_true"), A("--no-reframe", action="store_true"),
-        A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"))
+        A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"),
+        A("--layout", default="crop", choices=["crop", "clipper"],
+          help="crop follows the subject in 9:16; clipper fits the whole picture between bands with the hook as headline"))
     add("footage-setup", cmd_footage_setup, "find Google Drive and set the inbox, finals and footage library folders",
         A("--inbox", help="default: My Drive/Style Brain/Inbox"), A("--finals", help="default: My Drive/Style Brain/Finals"),
         A("--library", help="where footage is kept, such as the SSD (default: Videos/Style Brain Footage)"))

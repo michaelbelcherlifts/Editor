@@ -24,9 +24,16 @@ Nothing is posted by this. He posts in the app, or says "post v2 as a trial"
      library (`library/hooks/`), true to the video, never invented numbers.
      Tag each with its hook type (`"tags": {"hook_type": "stakes"}`) so
      `trial-learn` can say which types win.
-   - If the reel already has text on frame 1, set `cover` to a box over it
+   - If the reel's hook is a pixel text box (the house look), set `"style": "pixel"`
+     with the box's own `y` and `size`: the new line goes in the same box, no cover
+     needed. Set `seconds` to how long that box stays up.
+   - If the reel already has other text on frame 1, set `cover` to a box over it
      (x, y, w, h in pixels, full width works best) and `y` so the new line sits
      in the same place.
+   - Reused hook clips: a `hook_clip` version puts a ledger clip in front (`"clip": "h-..."`;
+     `"mode": "over"` replaces the opening instead). Tag the control's own pieces with the spec's
+     `"assets": {"hook": "h-...", "body": "b-..."}` so the ledger can score every version. To find
+     which hook wins, make a set of control plus hook versions only. Read `docs/hook-ledger.md`.
    - Length: cut dead time (a walkout, a pause), never the payoff or a sentence.
    - Write a one-line hypothesis for each.
 2. `uv run stylebrain trial-make SPEC --check --share-on DATE` renders
@@ -47,7 +54,9 @@ Nothing is posted by this. He posts in the app, or says "post v2 as a trial"
    share, shares; follows: follows, saves, then the rest) and says clear, lean
    or too early. He shares the winner to everyone in the app; record it with
    `trial-promote NAME vN` (his pick stands even if the scores favoured another).
-7. `trial-learn` across every reel: how often each kind of change beat its
+7. `stylebrain ledger-import` pulls every version and its results into the hook ledger;
+   `ledger-prescribe` then says which hooks to reuse, test or retire.
+8. `trial-learn` across every reel: how often each kind of change beat its
    control, by hook type, and by posting order (a fall in later versions means
    Instagram is holding back near-copies; then post fewer versions or change
    more of the opening).

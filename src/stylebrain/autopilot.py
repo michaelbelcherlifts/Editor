@@ -10,7 +10,7 @@ made so nothing is removed silently.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import transcript as tr
@@ -68,16 +68,61 @@ def caption_chunks(words: list[tr.Word], chunk: float = CHUNK_SECONDS,
     return chunks
 
 
+def cut_seconds(edit: EditList) -> list[float]:
+    """The picture cuts on the main track, in timeline seconds."""
+    return [t / edit.fps for t, _ in edit.pieces()[1:]]
+
+
+def snap_to_cuts(words: list[tr.Word], cuts: list[float], fps: float, after: float = 0.5,
+                 before_frames: int = 2) -> list[tr.Word]:
+    """Move caption in-times onto picture cuts, as subtitle standards do: speech that starts
+    within `after` seconds after a cut (with nothing spoken across the cut) shows from the cut,
+    and a word starting 1 or 2 frames before a cut moves onto it, so the caption never changes
+    a frame or two off the cut. See docs/techniques/caption-timing.md."""
+    out = list(words)
+    for c in sorted(cuts):
+        for i, w in enumerate(out):
+            if w.start == c:
+                break
+            prev_end = out[i - 1].end if i else -1.0
+            if c < w.start <= c + after and prev_end <= c + 1e-6:
+                out[i] = replace(w, start=c)
+                break
+            if c - before_frames / fps - 1e-6 <= w.start < c and prev_end <= w.start + 1e-6:
+                out[i] = replace(w, start=c, end=max(w.end, c + 1 / fps))
+                break
+            if w.start > c + after:
+                break
+    return out
+
+
+def _takes_cuts(template: str) -> bool:
+    import inspect
+    from .templates import TEMPLATES
+    fn = TEMPLATES.get(template)
+    try:
+        return fn is not None and "cuts" in inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 def place_captions(edit: EditList, words: list[tr.Word], width: int, height: int, track: int = 2,
                    render=None, template: str = "captions", extra: dict | None = None,
                    breaks: list[float] = ()) -> EditList:
-    """Render running captions for timeline words and add them as overlays."""
+    """Render running captions for timeline words and add them as overlays. Caption in-times
+    are moved onto nearby picture cuts first (`snap_to_cuts`), and templates that take `cuts`
+    also end a caption on a cut rather than lingering over the next shot."""
     if render is None:
         from .effects import render_template as render
+    cuts = cut_seconds(edit)
+    words = snap_to_cuts(words, cuts, edit.fps)
+    pass_cuts = _takes_cuts(template)
     for n, chunk in enumerate(caption_chunks(words, breaks=breaks), 1):
         start = chunk[0].start
         params = {**(extra or {}), "words": [{"word": w.text, "start": round(w.start - start, 3), "end": round(w.end - start, 3)}
                             for w in chunk]}
+        if pass_cuts:
+            params["cuts"] = [round(c - start, 3) for c in cuts if start < c < chunk[-1].end + 1.0]
         r = render(template, params, None, edit.fps, width, height, f"captions{n:03d}")
         at = round(start * edit.fps)
         frames = min(r.frames, edit.duration - at)
