@@ -771,3 +771,10 @@ def test_pixel_menu_can_use_press_start_for_words_with_c():
     assert "font-family:'Pixelify Sans'" in plain
     with pytest.raises(EditError):
         build("pixel_menu", {"family": "comic"})
+
+
+def test_pixel_hud_can_use_press_start_so_lv5_reads_as_5():
+    html, _ = build("pixel_hud", {"name": "FATIGUE", "level": 5, "family": "press"})
+    assert "font-family:'Press Start 2P'" in html and "Lv5" in html
+    with pytest.raises(EditError):
+        build("pixel_hud", {"name": "X", "family": "comic"})

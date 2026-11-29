@@ -145,7 +145,7 @@ def _hp_colour(frac: float) -> str:
 def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 100, max_hp: float = 100,
               side: str = "enemy", exp: float | None = None, drain_at: float = 0.6, drain: float = 0.9,
               duration: float = 3.0, palette: str = "fire", size: int = 56, show_numbers: bool | None = None,
-              width: int = 1080, height: int = 1920):
+              family: str = "pixel", width: int = 1080, height: int = 1920):
     """A battle status box: name, level, an HP bar that drains (or fills) from hp_from to hp_to
     at drain_at over `drain` seconds, colour stepping green, yellow, red. side enemy sits top-left;
     side player sits lower right and shows HP numbers and an EXP bar (exp 0 to 1). Under a fifth
@@ -153,6 +153,9 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
     """
     if side not in ("enemy", "player"):
         raise EditError("side is enemy or player")
+    if family not in ("pixel", "press"):
+        raise EditError("family is pixel or press (Press Start 2P: big Pixelify reads 5 as S)")
+    face = PRESS if family == "press" else PIXEL
     if max_hp <= 0 or not (0 <= hp_from <= max_hp and 0 <= hp_to <= max_hp):
         raise EditError("hp_from and hp_to are between 0 and max_hp")
     p = _pal(palette)
@@ -168,7 +171,7 @@ def pixel_hud(name: str, level: int = 50, hp_from: float = 100, hp_to: float = 1
            else f"right:{right:.0f}px;top:{sh * 0.56:.0f}px")
     css = (_faces() + _box_css(".hd", p, u) +
            f".hd{{position:absolute;{pos};width:{w:.0f}px;box-sizing:border-box;padding:{1.8 * u:.0f}px {2.6 * u:.0f}px;"
-           f"font-family:{PIXEL};font-size:{size}px;font-weight:700;animation:sl .35s steps(6) both}}"
+           f"font-family:{face};font-size:{size if family == 'pixel' else size * 0.7:.0f}px;font-weight:700;animation:sl .35s steps(6) both}}"
            f"@keyframes sl{{from{{transform:translateX({'-' if side == 'enemy' else ''}120%)}}to{{transform:none}}}}"
            ".row{display:flex;justify-content:space-between;align-items:baseline}"
            f".lv{{font-size:{size * 0.85:.0f}px}}"
