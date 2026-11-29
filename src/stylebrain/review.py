@@ -114,7 +114,8 @@ def compare(mine: dict, target: dict, limit: int = 8) -> list[Suggestion]:
         out.append(Suggestion(a, "long_shot",
                               f"This shot runs {length:.1f}s with nothing else changing on screen for "
                               f"{_quiet(a, b, mine):.1f}s. {name} rarely holds past {tp['long_shot']:g}s. "
-                              "A punch-in, graphic or b-roll would break it up."))
+                              "B-roll or another angle would break it up (reference Shorts cut to a new "
+                              "picture far more often than they punch in), or a graphic over it."))
 
     # Pauses
     if ms and ts:
