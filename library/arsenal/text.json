@@ -1250,5 +1250,532 @@
    "clean-teaching"
   ],
   "about": "The comment keyword snapped in as a white label with the keyword in one accent. Only when he really sends something for it."
+ },
+ {
+  "id": "tx-cine-hook",
+  "kind": "text",
+  "name": "Serif hook line",
+  "template": "text_fx",
+  "params": {
+   "text": "Six years for one lift.",
+   "entry": "blur_in",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 92,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.28
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A film-opening line in warm off-white serif, blurring into focus on frame 1. For cinematic stories where the hook is the stakes in one sentence. His line."
+ },
+ {
+  "id": "tx-cine-lift",
+  "kind": "text",
+  "name": "Lift name, wide-spaced",
+  "template": "spaced_title",
+  "params": {
+   "text": "DEADLIFT",
+   "size": 118,
+   "y": 0.24,
+   "color": "#f2e8d5",
+   "spacing": 0.3
+  },
+  "beats": [
+   "lift",
+   "title"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The lift's name in wide Bebas letters over the set-up, like a chapter card, gone before the first rep."
+ },
+ {
+  "id": "tx-cine-joke",
+  "kind": "text",
+  "name": "Deadpan serif aside",
+  "template": "text_fx",
+  "params": {
+   "text": "It was not fine.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 1.6
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A dry narrator line fading in after the setup, in the same serif as the rest of the film. The calm is the joke; no sound."
+ },
+ {
+  "id": "tx-cine-value",
+  "kind": "text",
+  "name": "Lesson card",
+  "template": "text_fx",
+  "params": {
+   "text": "Lesson one: brace before you breathe.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 72,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "accent": "#d9b26f",
+   "accent_words": [
+    "brace"
+   ],
+   "y": 0.28,
+   "duration": 2.6
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A teaching point written like a title card in a documentary, with the key word in muted gold."
+ },
+ {
+  "id": "tx-cine-cta",
+  "kind": "text",
+  "name": "Follow the journey",
+  "template": "text_fx",
+  "params": {
+   "text": "Follow the journey.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 80,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "The follow ask as a quiet end card line, for a meet-prep or series film. One ask, last shot."
+ },
+ {
+  "id": "tx-neon-hook",
+  "kind": "text",
+  "name": "Night session hook, glitching in",
+  "template": "text_fx",
+  "params": {
+   "text": "3AM GYM SESSION",
+   "entry": "glitch",
+   "exit": "glitch_out",
+   "look": "neon",
+   "family": "condensed",
+   "size": 120,
+   "accent": "#36c5d8",
+   "y": 0.26
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "The hook glitches in under a cyan glow, like a sign flickering on. Night and neon-lit footage."
+ },
+ {
+  "id": "tx-neon-joke",
+  "kind": "text",
+  "name": "One word in magenta neon",
+  "template": "text_fx",
+  "params": {
+   "text": "BRO.",
+   "entry": "shake",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 170,
+   "accent": "#ff4fd8",
+   "y": 0.26,
+   "duration": 1.2
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.05
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "One deadpan word shaking in with a magenta glow on the reaction shot. His word for the moment, once per reel."
+ },
+ {
+  "id": "tx-neon-value",
+  "kind": "text",
+  "name": "Cue decoding in lime",
+  "template": "text_fx",
+  "params": {
+   "text": "CUE: DRIVE THE FLOOR",
+   "entry": "decode",
+   "exit": "fade",
+   "look": "neon",
+   "family": "tall",
+   "size": 96,
+   "accent": "#b4ff5a",
+   "y": 0.26
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "A teaching cue decoding letter by letter in a lime glow, like a HUD readout."
+ },
+ {
+  "id": "tx-field-hook",
+  "kind": "text",
+  "name": "Day and time stamp",
+  "template": "text_fx",
+  "params": {
+   "text": "DAY 47 / 0500 HRS",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 76,
+   "color": "#d8c9a3",
+   "box": "#1b1f14",
+   "y": 0.22
+  },
+  "beats": [
+   "hook",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A typed day and time stamp on frame 1, like a field log. For series and early-morning training; real day count only."
+ },
+ {
+  "id": "tx-field-stakes",
+  "kind": "text",
+  "name": "Objective card",
+  "template": "text_fx",
+  "params": {
+   "text": "OBJECTIVE: 600 LB SQUAT",
+   "entry": "slide_left",
+   "exit": "fade",
+   "look": "box",
+   "family": "condensed",
+   "size": 74,
+   "color": "#f4f0e6",
+   "box": "#6f7d4a",
+   "y": 0.24
+  },
+  "beats": [
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The goal of the video as a mission objective on an olive label. Pay it off with tx-field-payoff."
+ },
+ {
+  "id": "tx-field-payoff",
+  "kind": "text",
+  "name": "Objective complete",
+  "template": "text_fx",
+  "params": {
+   "text": "OBJECTIVE COMPLETE",
+   "entry": "stamp",
+   "exit": "fade",
+   "look": "box",
+   "family": "condensed",
+   "size": 80,
+   "color": "#1b1f14",
+   "box": "#d8c9a3",
+   "y": 0.24
+  },
+  "beats": [
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The objective stamped complete on a sand label right after lockout. Only when it really was."
+ },
+ {
+  "id": "tx-field-lift",
+  "kind": "text",
+  "name": "Lift and sets, slammed",
+  "template": "text_fx",
+  "params": {
+   "text": "DEADLIFT 3 X 1",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "condensed",
+   "size": 110,
+   "color": "#f4f0e6",
+   "accent": "#c9b37e",
+   "accent_words": [
+    "3",
+    "x",
+    "1"
+   ],
+   "y": 0.22
+  },
+  "beats": [
+   "lift",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The lift and its sets in Anton over the set-up, numbers in sand gold. Gone before the first rep."
+ },
+ {
+  "id": "tx-field-joke",
+  "kind": "text",
+  "name": "Not in the manual",
+  "template": "text_fx",
+  "params": {
+   "text": "(not in the manual)",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "mono",
+   "size": 64,
+   "uppercase": false,
+   "color": "#d8c9a3",
+   "y": 0.3,
+   "duration": 1.8
+  },
+  "beats": [
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A dry typed aside after something improvised or ridiculous. Quiet, no sound."
+ },
+ {
+  "id": "tx-field-value",
+  "kind": "text",
+  "name": "Numbered step, typed",
+  "template": "text_fx",
+  "params": {
+   "text": "STEP 1: BRACE",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 72,
+   "color": "#c9b37e",
+   "box": "#1b1f14",
+   "y": 0.22
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "Each teaching step typed like a field manual line. For the AFT and ruck how-tos especially."
+ },
+ {
+  "id": "tx-field-low",
+  "kind": "text",
+  "name": "Regroup",
+  "template": "text_fx",
+  "params": {
+   "text": "Mission failed. Regroup.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "mono",
+   "size": 66,
+   "uppercase": false,
+   "color": "#d8c9a3",
+   "y": 0.3,
+   "duration": 2.4
+  },
+  "beats": [
+   "emotion",
+   "low point"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "A calm typed line after a miss or a bad day, before the turn. Let it sit."
+ },
+ {
+  "id": "tx-field-cta",
+  "kind": "text",
+  "name": "Follow for the next day",
+  "template": "text_fx",
+  "params": {
+   "text": "FOLLOW FOR DAY 48",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "condensed",
+   "size": 96,
+   "color": "#f4f0e6",
+   "accent": "#c9b37e",
+   "accent_words": [
+    "48"
+   ],
+   "y": 0.26
+  },
+  "beats": [
+   "cta",
+   "loop"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report"
+  ],
+  "about": "The follow ask as the next entry in the log. Series reels with a real day count."
+ },
+ {
+  "id": "tx-teach-hook",
+  "kind": "text",
+  "name": "Numbered teaching hook",
+  "template": "text_fx",
+  "params": {
+   "text": "3 FIXES FOR A STUCK BENCH",
+   "entry": "pop",
+   "exit": "fade",
+   "look": "box",
+   "family": "heavy",
+   "size": 84,
+   "color": "#111111",
+   "box": "#ffffff",
+   "accent": "#3a78d8",
+   "accent_words": [
+    "3"
+   ],
+   "y": 0.22
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A clean white label with the number in blue, up on frame 1. Numbered how-to hooks get saved; pay off every number."
+ },
+ {
+  "id": "tx-ed-hook",
+  "kind": "text",
+  "name": "Mask-rise editorial hook",
+  "template": "text_fx",
+  "params": {
+   "text": "NOBODY TALKS ABOUT THIS",
+   "entry": "mask_rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "tall",
+   "size": 140,
+   "accent": "#ff4d4d",
+   "accent_words": [
+    "nobody"
+   ],
+   "y": 0.24
+  },
+  "beats": [
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "Tall Bebas rising out of a mask on frame 1, one word in red. Magazine-cover energy for a contrarian hook."
  }
 ]

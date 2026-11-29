@@ -23,6 +23,7 @@ people = [
     "numpy>=2.2.6",
     "opencv-python-headless>=4.9,<5",
     "mediapipe>=0.10.14",
+    "cairosvg>=2.7",  # the drawn 'dream' creature poses (SVG); skipped when cairo is missing
 ]
 tracking = [
     "numpy>=2.2.6",

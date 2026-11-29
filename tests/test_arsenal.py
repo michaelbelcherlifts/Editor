@@ -898,3 +898,33 @@ def test_round43_named_looks():
     assert "cinematic" in arsenal.looks_text()
     rows = {r["beat"]: r for r in arsenal.gaps("general")}
     assert rows["cta"]["total"] >= 9 and rows["stakes"]["transition"] >= 2
+
+
+def test_round44_cinematic_and_neon_cover_every_beat():
+    new = ["tx-cine-hook", "tx-cine-lift", "tx-cine-joke", "tx-cine-value", "tx-cine-cta", "tx-neon-hook",
+           "tx-neon-joke", "tx-neon-value", "cap-cine-subtitle", "cap-neon-value", "cap-neon-cta"]
+    for i in new:
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    for look in ("cinematic", "neon-night"):
+        found = arsenal.search(look=look)
+        for beat, (serves, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(serves) & {b.lower() for b in e["beats"]} for e in found), (look, beat)
+    assert all(arsenal.get(i)["params"].get("family") in ("serif", None) or "cine" not in i or
+               arsenal.get(i)["template"] == "spaced_title" for i in new)
+
+
+def test_round45_every_named_look_covers_every_beat_and_field_report():
+    assert "field-report" in arsenal.LOOKS
+    for look in arsenal.LOOKS:
+        found = arsenal.search(look=look)
+        for beat, (serves, _) in arsenal.BEAT_PICKS.items():
+            assert any(set(serves) & {b.lower() for b in e["beats"]} for e in found), (look, beat)
+    for i in ("tx-field-hook", "tx-field-stakes", "tx-field-payoff", "tx-field-lift", "tx-field-joke",
+              "tx-field-value", "tx-field-low", "tx-field-cta", "cap-field-talk", "tr-field-shutter",
+              "tx-teach-hook", "tx-ed-hook"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    rows = arsenal.plan([{"label": "hook", "start": 0}, {"label": "stakes", "start": 3},
+                         {"label": "payoff", "start": 10}], 14, look="field-report")
+    assert all("field-report" in arsenal.entry_looks(arsenal.get(o["id"])) for r in rows for o in r["options"])

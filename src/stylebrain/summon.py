@@ -49,7 +49,9 @@ DEX_STYLES = {"art": ("other/official-artwork/{n}.png", 99999), "home": ("other/
               "dp": ("versions/generation-iv/diamond-pearl/{n}.png", 493),
               "bw": ("versions/generation-v/black-white/{n}.png", 649),
               "showdown": ("other/showdown/{n}.gif", 99999), "showdown-back": ("other/showdown/back/{n}.gif", 99999),
-              "shiny": ("other/official-artwork/shiny/{n}.png", 99999)}
+              "shiny": ("other/official-artwork/shiny/{n}.png", 99999),
+              "dream": ("other/dream-world/{n}.svg", 649),      # a second set of drawn poses, often in action
+              "bw-back": ("versions/generation-v/black-white/back/{n}.png", 649)}
 AUTO_POSES = ("art", "home")     # tried in turn when the pose is left to the editor
 # a small creature on the floor or a shoulder: the game's idle sprite stands square on its feet, where the
 # artwork often leaps or waves (Michael: a Pikachu "flying" on his arm made no sense)
@@ -149,7 +151,16 @@ def read_rgba(path: str | Path):
     cv2, np = _np()
     p = Path(path)
     img = None
-    if p.suffix.lower() not in (".gif", ".webp", ".avif"):
+    if p.suffix.lower() == ".svg":
+        tmp = p.with_suffix(".svg.png")
+        if not tmp.exists():
+            try:
+                import cairosvg
+            except (ImportError, OSError) as e:
+                raise EditError("drawing SVG poses needs cairosvg (pip install cairosvg)") from e
+            cairosvg.svg2png(url=str(p), write_to=str(tmp), output_height=800)
+        img = cv2.imread(str(tmp), cv2.IMREAD_UNCHANGED)
+    elif p.suffix.lower() not in (".gif", ".webp", ".avif"):
         img = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)
     if img is None:
         tmp = p.with_suffix(".frame.png")
@@ -546,7 +557,7 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
          types: list[str] | None = None, my_height: float = 1.8, height: float | None = None, side: str = "auto",
          lift: float = 0.0, offset: float = 0.0, flip: bool | None = None, grid: int = 8, fallback: bool = True,
          options: int = 1, avoid=None, compose: float = 1.0, head_limit: float = 0.15,
-         shape: str | None = None, camera: float = 1.0, name: str | None = None):
+         shape: str | None = None, camera: float = 1.0, name: str | None = None, partner: bool = False):
     """Choose a pose (one of `sprites`), size and place for the creature, by scoring candidates on a coarse grid
     of the photo. Returns (index of the chosen sprite, Placement). `height` (times his height) overrides the
     real-size scaling; side, flip and mode pin those choices. With options > 1, returns a list of that many
@@ -631,7 +642,8 @@ def plan(mask, sprites: list, size: tuple[int, int], mode: str = "auto", height_
                         continue     # its size comes from where its feet are, not a free choice
                     # how far back its feet are, as a share of the way from his feet to the horizon
                     depths = {"behind": (0.04, 0.1, 0.17, 0.25, 0.35, 0.45, 0.55, 0.65),
-                              "beside": (0.0, 0.04, 0.1, 0.17), "ground": (-0.04, 0.0, 0.06)}[mode]
+                              "beside": (0.0, 0.04) if partner else (0.0, 0.04, 0.1, 0.17),
+                              "ground": (-0.04, 0.0, 0.06)}[mode]
                 for dz in depths:
                     ch = ph_scale * rel * shrink
                     if perspective:
@@ -1083,3 +1095,107 @@ def summon_group(photo: str, characters: list[str], out: str, stage: str = "pop"
     for i in range(len(loaded) - 1):
         tmp.with_name(f"{tmp.stem}{i}{tmp.suffix}").unlink(missing_ok=True)
     return results
+
+
+def summon_partner(photo: str, out_dir: str, count: int = 3, kind: str | None = None, look: str | None = "neon",
+                   stage: str = "pop", camera: float = 1.0, cache: Path = CACHE, mask_path: str | None = None,
+                   **kw) -> tuple[object, list[dict]]:
+    """Creatures that complement his pose (posematch): reads his pose, tries each matching creature and pose,
+    places it as his posing partner (mirrored, echoing, facing him, or where he points), and finishes the whole
+    picture in his look with the depth matte (him and the creature lead, the room calms). Writes `count` takes,
+    best first. Returns (his pose, the takes' reports)."""
+    cv2, np = _np()
+    from .compose import creature_mask
+    from .posematch import PARTNERS, read_pose, silhouette_match
+    from .people import person_matte_raw
+    rgb = cv2.cvtColor(cv2.imread(str(photo), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    H, W = rgb.shape[:2]
+    if mask_path:
+        raw = cv2.resize(cv2.imread(str(mask_path), cv2.IMREAD_GRAYSCALE), (W, H)).astype(np.float32) / 255
+    else:
+        raw = person_matte_raw(rgb)
+    mask = cv2.GaussianBlur(np.clip((raw - 0.35) / 0.3, 0, 1).astype(np.float32), (0, 0), max(W / 900, 0.8))
+    pose = read_pose(rgb, kind)
+    x0, y0, x1, y1 = person_box(mask)
+    centre = (x0 + x1) / 2
+    open_side = "right" if (W - x1) >= x0 else "left"
+    tried = []
+    for name, ps, relation in PARTNERS[pose.kind]:
+        try:
+            pics, names, info = load_poses(f"dex:{name}", ps, cache)
+        except EditError:
+            continue
+        spr = trim(pics[0])
+        alpha = spr[..., 3] > 0
+        if relation == "point-to" and pose.points:
+            side = pose.points
+        elif relation == "back":
+            side = open_side
+        else:
+            side = open_side
+        # which way it faces: a mirror image of him, the same way as him, toward him, or where he points
+        lean = _facing(alpha)
+        if relation == "mirror":
+            match = {f: silhouette_match(alpha[:, ::-1] if f else alpha, mask, mirror=True) for f in (False, True)}
+            fl = max(match, key=match.get)
+        elif relation == "echo" and pose.facing in ("left", "right"):
+            want = 1 if pose.facing == "right" else -1
+            fl = lean * want < 0
+            match = {fl: silhouette_match(alpha[:, ::-1] if fl else alpha, mask, mirror=False)}
+        elif relation == "point-to":
+            want = 1 if side == "right" else -1           # facing out, where he points
+            fl = lean * want < 0
+            match = {fl: silhouette_match(alpha[:, ::-1] if fl else alpha, mask, mirror=False)}
+        else:                                              # face him (or square on)
+            want = -1 if side == "right" else 1
+            fl = lean * want < 0
+            match = {fl: silhouette_match(alpha[:, ::-1] if fl else alpha, mask, mirror=True)}
+        real = info.get("height_m") or 1.5
+        # a posing partner reads best near his size (the couples rule: heads close, a little apart in height)
+        small = real < 1.0
+        rel = (min(max(real / 1.8, 0.75), 1.1) if relation in ("mirror", "echo", "back", "face-him") and not small
+               else None)
+        mode = "ground" if small else "beside"     # a small one stays its size, at his feet
+        try:
+            choice = plan(mask, [spr], (W, H), mode=mode, height_m=real, types=info["types"], height=rel,
+                          side=side, flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
+                          fallback=False, partner=True)
+        except EditError:
+            try:
+                choice = plan(mask, [spr], (W, H), mode="behind", height_m=real, types=info["types"], side=side,
+                              flip=fl, shape=info.get("shape"), camera=camera, name=info.get("name"),
+                              fallback=False)
+            except EditError:
+                continue
+        score = match[fl] * 4 + choice[1].score * 0.3
+        tried.append((score, name, ps, relation, match[fl], choice, (pics, [ps], info)))
+    tried.sort(key=lambda t: -t[0])
+    picked, seen = [], set()
+    for t in tried:
+        if t[1] not in seen:
+            seen.add(t[1])
+            picked.append(t)
+        if len(picked) == count:
+            break
+    if not picked:
+        raise EditError(f"no partner fits beside you in this photo ({pose.line()})")
+    results = []
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for i, (score, name, ps, relation, match, choice, poses) in enumerate(picked, 1):
+        out = out_dir / f"{Path(photo).stem}-{name}-{ps}.jpg"
+        flat = out.with_suffix(".flat.jpg") if look else out
+        r = summon(photo, f"dex:{name}", str(flat), choice=choice, prepared=(mask, poses), stage=stage,
+                   camera=camera, cache=cache, **kw)
+        if look:
+            from .signature import grade_image, save_gray
+            both = np.maximum(np.clip((raw - 0.35) / 0.3, 0, 1), creature_mask((H, W), r["_placement"], r["_alpha"]))
+            matte = save_gray(both, out.with_suffix(".matte.png"))
+            p = r["_placement"]
+            at = ((min(x0, p.x) + max(x1, p.x + p.w)) / 2 / W, (y0 + (y1 - y0) * 0.35) / H)
+            grade_image(flat, out, look, width=W - W % 2, at=at, matte=matte)
+            flat.unlink(missing_ok=True)
+            Path(matte).unlink(missing_ok=True)
+        r.update(out=str(out), relation=relation, match=round(match, 3), his_pose=pose.kind, look=look)
+        results.append(r)
+    return pose, results
