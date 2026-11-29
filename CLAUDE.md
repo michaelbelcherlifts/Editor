@@ -51,7 +51,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/render.py`: HTML animation to transparent video
 - `src/stylebrain/templates.py`, `anatomy.py`: animation templates and the body figure
 - `src/stylebrain/kinetic.py`, `explainers.py`, `pagekit.py`: type templates (kinetic type, mid captions, counters, end cards, clipper), lift explainers (lift presets, form cues, tempo, charts), and the shared stage and caption safe zone
-- `src/stylebrain/looks.py`: the house look templates (house captions, frame-1 hook, big title for behind the person, floating notification banner), fonts in `src/stylebrain/fonts/` (OFL)
+- `src/stylebrain/looks.py`: the house look templates (house captions, frame-1 hook, big title for behind the person, floating notification banner), fonts in `src/stylebrain/fonts/` (OFL; `stylebrain fonts` lists them, any template takes `--set font=`)
 - `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`)
 - `src/stylebrain/effects.py`: the saved effect library (`library/effects/`)
 - `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand

@@ -1179,5 +1179,63 @@
    "field-report"
   ],
   "about": "His words in Anton on a dark band, numbers in sand gold. For ruck, AFT and training-log videos."
+ },
+ {
+  "id": "cap-hand-talk",
+  "kind": "caption",
+  "name": "Handwritten captions",
+  "template": "caption_style",
+  "params": {
+   "text": "I did not expect that to go up",
+   "style": "single",
+   "family": "hand",
+   "size": 120,
+   "accent": "#ffd400",
+   "accent_words": [
+    "not"
+   ],
+   "uppercase": false
+  },
+  "beats": [
+   "talk",
+   "joke"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "One word at a time in Caveat: casual, personal, like a vlog diary. Not for loud hype edits."
+ },
+ {
+  "id": "cap-narrow-hype",
+  "kind": "caption",
+  "name": "Narrow hype captions",
+  "template": "caption_style",
+  "params": {
+   "text": "Two plates a side for the first time",
+   "style": "box_active",
+   "family": "narrow",
+   "size": 110,
+   "accent": "#36c5d8",
+   "accent_words": [
+    "two",
+    "first"
+   ]
+  },
+  "beats": [
+   "talk",
+   "lift"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "Barlow Condensed with the spoken word boxed in cyan. Fits more words per line on a vertical frame."
  }
 ]

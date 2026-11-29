@@ -129,3 +129,46 @@ def brightness(src: str, out: str, levels: list, at: float = 0.0, base: float | 
         cmd += ["-c:a", "copy"]
     run(cmd + _VIDEO_OUT + [out])
     return out
+
+
+def fisheye(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.5,
+            ease: float = 0.15) -> str:
+    """A fisheye bulge on the picture from `start` to `end` seconds (Instagram Edits and CapCut's fisheye):
+    the middle swells toward the lens like a skate or action cam, easing in and out over `ease` seconds.
+    strength 0.1 (a hint) to 1 (a full GoPro bulge); the frame is zoomed so the edges stay filled."""
+    if not 0.05 <= strength <= 1.0 or ease < 0:
+        raise EditError("fisheye strength is 0.05 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("fisheye needs end after start")
+    k = f"min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1))"
+    vf = (f"format=yuv444p,split[a][b];[b]lenscorrection=k1={-0.45 * strength:.3f}:k2={-0.12 * strength:.3f},"
+          f"scale={int(w * (1 + 0.35 * strength)) // 2 * 2}:{int(h * (1 + 0.35 * strength)) // 2 * 2},crop={w}:{h}[f];"
+          f"[a][f]blend=all_expr='A*(1-{k})+B*{k}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
+
+
+def bounce(src: str, out: str, at: float, amount: float = 0.08, duration: float = 0.5) -> str:
+    """The picture punches in on a hit at `at` and springs back with a small bounce (Edits' bounce effect):
+    up to `amount` larger, settling over `duration` seconds. Pair it with a hit or a bass drop."""
+    if not 0.01 <= amount <= 0.3 or duration <= 0:
+        raise EditError("bounce needs an amount 0.01 to 0.3 and a duration above 0")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    u = f"((t-{at})/{duration})"
+    z = f"(1+{amount}*between(t,{at},{at + duration})*exp(-4*{u})*abs(cos(3*PI*{u})))"
+    vf = (f"scale=w='2*trunc({w}*{z}/2)':h='2*trunc({h}*{z}/2)':eval=frame,"
+          f"crop={w}:{h}:'(in_w-{w})/2':'(in_h-{h})/2'")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out

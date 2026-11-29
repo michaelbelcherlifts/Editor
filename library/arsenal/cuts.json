@@ -321,5 +321,132 @@
   "creators": [],
   "sfx": [],
   "about": "Black bars slide in to make a moment feel like film."
+ },
+ {
+  "id": "cut-spin",
+  "kind": "cut",
+  "name": "Spin into the next shot",
+  "how": [
+   "stylebrain transition --at {at} --kind spin"
+  ],
+  "beats": [
+   "turn",
+   "hook",
+   "beat"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The picture turns a quarter and smears round its centre across the cut (Instagram Edits and CapCut's spin). One a reel at most; it's loud. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-stretch",
+  "kind": "cut",
+  "name": "Vertical stretch",
+  "how": [
+   "stylebrain transition --at {at} --kind stretch"
+  ],
+  "beats": [
+   "lift",
+   "beat",
+   "escalation"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.1
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "field-report"
+  ],
+  "about": "The shot stretches tall and smears up into the next one (Edits' Vertical Stretch). Suits a cut into the lift or up a staircase. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-ripple",
+  "kind": "cut",
+  "name": "Zoom ripple",
+  "how": [
+   "stylebrain transition --at {at} --kind ripple"
+  ],
+  "beats": [
+   "payoff",
+   "emotion",
+   "turn"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -0.4
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Rings ripple out while it pushes in (Edits' Zoom Ripple): a dreamy cut into a memory, the reveal or a slow moment. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-fisheye",
+  "kind": "cut",
+  "name": "Fisheye stretch of a clip",
+  "how": [
+   "stylebrain fisheye CLIP --out OUT --start S --end E --strength 0.5",
+   "stylebrain replace (or broll) with the new file"
+  ],
+  "beats": [
+   "joke",
+   "hook"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "neon-night"
+  ],
+  "about": "An action-cam bulge on a stretch of a clip (Edits and CapCut's fisheye): a face right in the lens for a joke, a skate-video feel. It changes his edit, so offer it."
+ },
+ {
+  "id": "cut-bounce",
+  "kind": "cut",
+  "name": "Bounce on the hit",
+  "how": [
+   "stylebrain bounce CLIP --out OUT --at T",
+   "stylebrain replace (or broll) with the new file"
+  ],
+  "beats": [
+   "lift",
+   "payoff",
+   "beat"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial",
+   "field-report"
+  ],
+  "about": "The picture punches in on the hit and springs back with a small bounce (Edits' bounce). Lockout, plate slam or the bass drop. It changes his edit, so offer it."
  }
 ]

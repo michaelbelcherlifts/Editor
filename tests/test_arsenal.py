@@ -1011,3 +1011,60 @@ def test_round48_control_center_and_brightness(tmp_path):
         e = arsenal.get(i)
         build(e["template"], e["params"])
     assert arsenal.get("pair-phone-swipe-drop")["kind"] == "pairing"
+
+
+def test_round49_more_fonts_any_template_can_take(tmp_path):
+    from pathlib import Path
+    from stylebrain import pagekit
+    from stylebrain.textfx import FAMILIES
+    fonts = Path(pagekit.__file__).parent / "fonts"
+    for key, (family, file) in pagekit.EMBEDDED.items():
+        assert (fonts / file).stat().st_size > 10_000, key
+        assert (fonts / f"OFL-{Path(file).stem}.txt").exists(), key
+    assert {"simple", "bold", "handwritten", "condensed", "serif", "mono"} <= set(pagekit.FONT_GROUPS)
+    assert all(k in pagekit.EMBEDDED for g in pagekit.FONT_GROUPS.values() for k in g)
+    for name in ("caveat", "archivo", "dmserif", "barlow"):
+        html, _ = build("pixel_odds", {"font": name})            # any template takes any font
+        assert pagekit.EMBEDDED[name][0] in html and "@font-face" in html
+    for fam in ("hand", "marker", "black", "narrow", "oswald", "round", "serif", "mono"):
+        html, _ = build("text_fx", {"text": "test", "family": fam})
+        assert FAMILIES[fam][2] and pagekit.EMBEDDED[FAMILIES[fam][2]][0] in html
+    assert "handwritten" in pagekit.fonts_text()
+    page, h = pagekit.font_sheet_page("Bench 405")
+    assert page.count("class='r'") == len({k for g in pagekit.FONT_GROUPS.values() for k in g}) and h > 1000
+    for i in ("tx-hand-note", "tx-hand-diary", "tx-black-hook", "tx-narrow-stakes", "tx-serif-payoff",
+              "tx-round-value", "cap-hand-talk", "cap-narrow-hype"):
+        e = arsenal.get(i)
+        assert e.get("looks")
+        build(e["template"], e["params"])
+
+
+def test_round50_spin_stretch_ripple_fisheye_bounce(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media, transitions
+    yy, xx = np.mgrid[0:96, 0:54]
+    frame = np.stack([(xx * 4) % 256, (yy * 2) % 256, ((xx + yy) * 3) % 256], -1).astype(np.uint8)
+    for kind in ("spin", "stretch", "ripple"):
+        assert kind in transitions.KINDS
+        assert (transitions.blur_frame(frame, 0, kind) == frame).all()
+        moved = transitions.blur_frame(frame, 0.8, kind)
+        assert moved.shape == frame.shape and np.abs(moved.astype(int) - frame).mean() > 5, kind
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    fe = bake.fisheye(str(clip), str(tmp_path / "fe.mp4"), 0.5, 1.5, 0.8)
+    assert np.abs(grab(fe, 1.0) - grab(clip, 1.0)).mean() > 5 and np.abs(grab(fe, 0.1) - grab(clip, 0.1)).mean() < 3
+    bo = bake.bounce(str(clip), str(tmp_path / "bo.mp4"), 1.0, 0.2, 0.5)
+    assert np.abs(grab(bo, 1.05) - grab(clip, 1.05)).mean() > 5 and np.abs(grab(bo, 1.8) - grab(clip, 1.8)).mean() < 3
+    for bad in ({"strength": 2}, {"start": 1.5, "end": 1.0}):
+        with pytest.raises(EditError):
+            bake.fisheye(str(clip), str(tmp_path / "x.mp4"), **bad)
+    with pytest.raises(EditError):
+        bake.bounce(str(clip), str(tmp_path / "x.mp4"), 1.0, amount=0.5)
+    for i in ("cut-spin", "cut-stretch", "cut-ripple", "cut-fisheye", "cut-bounce"):
+        e = arsenal.get(i)
+        assert e["kind"] == "cut" and e.get("looks") and "offer it" in e["about"]

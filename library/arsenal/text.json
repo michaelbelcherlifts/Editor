@@ -1777,5 +1777,183 @@
    "editorial"
   ],
   "about": "Tall Bebas rising out of a mask on frame 1, one word in red. Magazine-cover energy for a contrarian hook."
+ },
+ {
+  "id": "tx-hand-note",
+  "kind": "text",
+  "name": "Handwritten aside",
+  "template": "text_fx",
+  "params": {
+   "text": "honestly? not bad",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "hand",
+   "size": 110,
+   "uppercase": false,
+   "color": "#ffffff",
+   "y": 0.3,
+   "duration": 1.8
+  },
+  "beats": [
+   "joke",
+   "value"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "A note in Caveat, like he scribbled it on the frame: a dry aside or a small tip. Quiet, no sound."
+ },
+ {
+  "id": "tx-hand-diary",
+  "kind": "text",
+  "name": "Diary line on the low point",
+  "template": "text_fx",
+  "params": {
+   "text": "day 3. still sore.",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "marker",
+   "size": 84,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.34,
+   "duration": 2.4
+  },
+  "beats": [
+   "emotion",
+   "setup"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "A handwritten diary line in Kalam, typed out letter by letter. For the quiet, honest moment."
+ },
+ {
+  "id": "tx-black-hook",
+  "kind": "text",
+  "name": "Archivo Black slam",
+  "template": "text_fx",
+  "params": {
+   "text": "NOBODY TRAINS LIKE THIS",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "box",
+   "family": "black",
+   "size": 96,
+   "color": "#111111",
+   "y": 0.22,
+   "duration": 1.6,
+   "box": "#ffd400"
+  },
+  "beats": [
+   "hook",
+   "stakes"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "editorial"
+  ],
+  "about": "The hook slammed in Archivo Black on a yellow box: wide, heavy, magazine cover. One line, frame one."
+ },
+ {
+  "id": "tx-narrow-stakes",
+  "kind": "text",
+  "name": "Narrow stakes line",
+  "template": "text_fx",
+  "params": {
+   "text": "LAST ATTEMPT. 30 SECONDS.",
+   "entry": "slide_right",
+   "exit": "fade",
+   "look": "outline",
+   "family": "narrow",
+   "size": 104,
+   "color": "#ffffff",
+   "y": 0.2,
+   "duration": 2.0
+  },
+  "beats": [
+   "stakes",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "field-report",
+   "neon-night"
+  ],
+  "about": "Barlow Condensed fits a long stakes line on one row without shrinking it. Numbers stay readable."
+ },
+ {
+  "id": "tx-serif-payoff",
+  "kind": "text",
+  "name": "Serif payoff",
+  "template": "text_fx",
+  "params": {
+   "text": "Six hundred.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 130,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3,
+   "duration": 2.2
+  },
+  "beats": [
+   "payoff",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "The number written out in DM Serif Display, quiet and big, after the lift lands. Lets the moment breathe."
+ },
+ {
+  "id": "tx-round-value",
+  "kind": "text",
+  "name": "Rounded tip label",
+  "template": "text_fx",
+  "params": {
+   "text": "Brace before you unrack",
+   "entry": "pop",
+   "exit": "fade",
+   "look": "pill",
+   "family": "round",
+   "size": 72,
+   "uppercase": false,
+   "color": "#111111",
+   "y": 0.24,
+   "duration": 2.2,
+   "box": "#9bd17a"
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "A tip on a soft pill in Poppins: friendly and clear, for teaching reels."
  }
 ]

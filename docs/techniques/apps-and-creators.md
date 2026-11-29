@@ -59,10 +59,11 @@ Sans, Press Start 2P).
 
 ## Gaps worth building (next arsenal rounds)
 
-1. Transitions baked over a cut: spin, 3D rotate, zoom ripple, vertical stretch (Edits), and the In & Out
-   set: glitch out, particles in, displace.
-2. Clip effects: fisheye, bounce, blackout, light rays.
+1. Done in round 50: spin, zoom ripple, vertical stretch (`transition --kind`). Still to do: 3D rotate and the
+   In & Out set (glitch out, particles in, displace).
+2. Done in round 50: fisheye, bounce (`fisheye`, `bounce`). Still to do: blackout, light rays.
 3. Lyrics captions synced to the song, and bilingual captions (a second line in another language).
 4. A sticker or label that follows him (body tracking, MediaPipe already runs for `behind`).
 5. Paper-tear and letter-by-letter spin-in text (Abdaal), a map route animation (documentary style).
-6. More embedded fonts in Edits' three families (simple, bold, handwritten) and a font sheet to pick from.
+6. Done in round 49: eight more embedded fonts across simple, bold, handwritten, condensed, serif and mono,
+   and `stylebrain fonts --sheet`.
