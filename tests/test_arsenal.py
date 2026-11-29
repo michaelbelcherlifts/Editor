@@ -1247,3 +1247,16 @@ def test_round61_horror(tmp_path):
         bake.horror(str(clip), str(tmp_path / "x.mp4"), strength=0)
     with pytest.raises(EditError):
         bake.horror(str(clip), str(tmp_path / "x.mp4"), 1.5, 1.0)
+
+
+def test_round62_bakes_filter_only_their_window(tmp_path, monkeypatch):
+    from stylebrain import bake, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=64x112:r=10:d=1", str(clip)])
+    seen = []
+    monkeypatch.setattr(bake, "run", lambda cmd, *a, **k: seen.append(" ".join(cmd)))
+    bake.dream(str(clip), str(tmp_path / "d.mp4"), 0.2, 0.6)
+    bake.horror(str(clip), str(tmp_path / "h.mp4"), 0.2, 0.6)
+    bake.fisheye(str(clip), str(tmp_path / "f.mp4"), 0.2, 0.6)
+    for cmd in seen:     # the heavy filters and the blend are switched off outside the effect's stretch
+        assert "blend=all_expr" in cmd and cmd.count("enable='between(t,0.200,0.600)'") >= 2
