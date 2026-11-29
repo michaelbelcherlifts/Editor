@@ -59,6 +59,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/lyrics.py`: lyric captions in time with the song (`lyric_captions`; .lrc files, `lyrics-lrc` drafts timings from the song)
 - `src/stylebrain/follow.py`: a label that follows him around the frame (`follow_label`, `follow-label`: body tracking from `bodypose`, tag, bubble or pixel name plate)
 - `src/stylebrain/bilingual.py`: captions in two languages (`bilingual_captions`: his words word by word, a translation under them from lines or an .srt)
+- `src/stylebrain/maproute.py`: a route drawn across a map, stop by stop (`map_route`: drawn town or a map screenshot, atlas or night)
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`

@@ -261,6 +261,9 @@ TEMPLATES.update({"follow_label": follow_label})
 from .bilingual import bilingual_captions  # noqa: E402
 
 TEMPLATES.update({"bilingual_captions": bilingual_captions})
+from .maproute import map_route  # noqa: E402
+
+TEMPLATES.update({"map_route": map_route})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 

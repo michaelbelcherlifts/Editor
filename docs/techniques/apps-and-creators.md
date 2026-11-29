@@ -66,6 +66,7 @@ Sans, Press Start 2P).
    Done in round 53: bilingual captions (`bilingual_captions`).
 4. Done in round 52: a label that follows him (`follow_label`, `stylebrain follow-label`: tag, bubble, pixel).
 5. Done in round 56: paper-tear and letter-by-letter spin-in text (`look paper`, `tear_in`, `spin_letters`,
-   `flip_letters`). Still to do: a map route animation (documentary style).
+   `flip_letters`). Done in round 57: a map route
+   animation (`map_route`).
 6. Done in round 49: eight more embedded fonts across simple, bold, handwritten, condensed, serif and mono,
    and `stylebrain fonts --sheet`.
