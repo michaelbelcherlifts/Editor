@@ -580,3 +580,16 @@ def test_round21_low_point_and_lift_templates():
             build(t, bad)
     rows = {r["beat"]: r["total"] for r in arsenal.gaps()}
     assert rows["low point"] >= 18 and rows["lift"] >= 19      # round 21 filled these
+
+
+def test_round22_rewind_and_ending_entries():
+    html, d = build("pixel_rewind", {"start": "1:05", "per": 0.02, "line": "Again."})
+    assert "N=65" in html and "REWIND" in html and "Again." in html and d >= 65 * 0.02
+    for bad in ({"start": "abc"}, {"start": "0:00"}, {"start": "0:75"}, {"word": " "}):
+        with pytest.raises(EditError):
+            build("pixel_rewind", bad)
+    for i in ("px-rewind", "px-tr-loop", "px-cap-cta", "px-cap-cta-tag", "px-pair-save-cta",
+              "px-pair-loop-back", "px-pair-follow-next"):
+        assert arsenal.get(i)["style"] == "pixel"
+    rows = {r["beat"]: r for r in arsenal.gaps()}
+    assert rows["cta"]["caption"] >= 2 and rows["next loop"]["pairing"] >= 3

@@ -84,6 +84,10 @@ Low point and lift (round 21): `px-status` (his name box with a feeling tag: SOR
 set's weight; set the real plates), `px-timing` (a meter stops in the green on lockout, then GOOD LIFT;
 `--hit` on lockout), `px-cap-lift-call` (cue-word captions where he talks over a lift), and the pairings
 `px-pair-low-point` and `px-pair-weight-reveal`.
+Endings (round 22): `px-rewind` (a clock runs back to 0:00 on the last second so the reel loops; set
+`start` to its length), `px-tr-loop` (covered on the last frame), `px-cap-cta` and `px-cap-cta-tag` (his
+spoken ask, the comment keyword in a badge), and the pairings `px-pair-save-cta` (teaching reels: ask
+for the save), `px-pair-loop-back` and `px-pair-follow-next` (series reels only).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
