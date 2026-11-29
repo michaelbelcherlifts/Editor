@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from html import escape
 
 from .edl import EditError
@@ -60,10 +61,36 @@ PALETTES = {
 HP_COLOURS = ("#58d080", "#f8c030", "#f05838")   # high, middle, low
 
 
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}(/dark)?$")
+
+
+def _mix(hex_: str, other: str, k: float) -> str:
+    a = [int(hex_[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
+def palette_from(accent: str, dark: bool = False) -> dict:
+    """A full box palette from one colour (a video's own accent, e.g. from ref-palette): the frame is
+    the colour, the inner frame a lighter tint, the fill white (or deep navy with dark=True)."""
+    if not _HEX.match(accent.split("/")[0]):
+        raise EditError("a palette colour is #rrggbb")
+    accent = accent.split("/")[0].lower()
+    if dark:
+        return dict(frame=accent, frame2=_mix(accent, "#ffffff", 0.45), fill=_mix(accent, "#101018", 0.82),
+                    text="#f0f0f8", shadow=_mix(accent, "#000000", 0.6), accent=_mix(accent, "#ffffff", 0.3),
+                    dark=_mix(accent, "#000000", 0.75))
+    return dict(frame=_mix(accent, "#000000", 0.1), frame2=_mix(accent, "#ffffff", 0.5), fill="#f8f8f8",
+                text="#404048", shadow="#d0d0c8", accent=accent, dark=_mix(accent, "#000000", 0.75))
+
+
 def _pal(palette: str) -> dict:
-    if palette not in PALETTES:
-        raise EditError(f"palette is one of {', '.join(PALETTES)}")
-    return PALETTES[palette]
+    """A named palette, or any colour as "#rrggbb" (light fill) or "#rrggbb/dark" (dark fill)."""
+    if palette in PALETTES:
+        return PALETTES[palette]
+    if isinstance(palette, str) and _HEX.match(palette):
+        return palette_from(palette, palette.endswith("/dark"))
+    raise EditError(f"palette is one of {', '.join(PALETTES)}, or a colour as #rrggbb or #rrggbb/dark")
 
 
 def _faces() -> str:

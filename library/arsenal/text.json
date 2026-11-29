@@ -980,5 +980,112 @@
   ],
   "sfx": [],
   "about": "A total that climbs as each amount lands (calories, protein, plates, dollars) with a '+650 BREAKFAST' pop and an optional goal bar, in the tracker slot. For eat-like-me challenges and what-I-eat-in-a-day reels: the viewer stays to see the total reach the goal."
+ },
+ {
+  "id": "tx-cta-tall",
+  "kind": "text",
+  "name": "Save ask in tall type",
+  "template": "text_fx",
+  "params": {
+   "text": "SAVE THIS FOR LEG DAY",
+   "entry": "rise",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "tall",
+   "size": 120,
+   "accent": "#9bd17a",
+   "accent_words": [
+    "save"
+   ],
+   "y": 0.3
+  },
+  "beats": [
+   "cta"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "The save ask in Bebas Neue, rising softly with a sage accent on SAVE. A calm look for teaching reels; set accent to the video's colour."
+ },
+ {
+  "id": "tx-stakes-serif",
+  "kind": "text",
+  "name": "Quiet serif stakes line",
+  "template": "text_fx",
+  "params": {
+   "text": "One attempt left.",
+   "entry": "fade",
+   "exit": "fade",
+   "look": "shadow",
+   "family": "serif",
+   "size": 90,
+   "uppercase": false,
+   "color": "#f2e8d5",
+   "y": 0.3
+  },
+  "beats": [
+   "stakes",
+   "emotion"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones."
+ },
+ {
+  "id": "tx-pr-neon",
+  "kind": "text",
+  "name": "PR in neon",
+  "template": "text_fx",
+  "params": {
+   "text": "NEW PR",
+   "entry": "slam",
+   "exit": "fade",
+   "look": "neon",
+   "family": "condensed",
+   "size": 170,
+   "accent": "#36c5d8",
+   "y": 0.3
+  },
+  "beats": [
+   "payoff",
+   "lift"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.1
+   }
+  ],
+  "about": "NEW PR slams in Anton with a cyan neon glow. Fits night or neon-graded videos; match accent to the room's light."
+ },
+ {
+  "id": "tx-value-mono",
+  "kind": "text",
+  "name": "Cue label, typed mono",
+  "template": "text_fx",
+  "params": {
+   "text": "CUE 1: BRACE",
+   "entry": "typewriter",
+   "exit": "fade",
+   "look": "box",
+   "family": "mono",
+   "size": 70,
+   "accent": "#7fb3ff",
+   "accent_words": [
+    "brace"
+   ],
+   "y": 0.25
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "A numbered teaching cue typed in a monospace box, like a coach's notes. For clean how-to reels."
  }
 ]

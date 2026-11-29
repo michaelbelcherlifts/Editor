@@ -1,0 +1,92 @@
+[
+ {
+  "id": "gx-meet-lights",
+  "kind": "graphic",
+  "name": "Meet lights (clean)",
+  "template": "meet_lights",
+  "params": {
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "label": "GOOD LIFT",
+   "size": 110
+  },
+  "beats": [
+   "payoff",
+   "lift",
+   "number"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0.3
+   }
+  ],
+  "about": "Three judging lights in a clean, real-meet look for videos that aren't in the pixel style. After lockout only, on a lift that was judged."
+ },
+ {
+  "id": "gx-weight-tag",
+  "kind": "graphic",
+  "name": "Weight tag in the video's colour",
+  "template": "weight_tag",
+  "params": {
+   "lbs": 600,
+   "colour": "#36c5d8"
+  },
+  "beats": [
+   "lift",
+   "number",
+   "stakes"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "The weight in pounds and kilos, top of frame. Set colour to the video's own accent (`stylebrain arsenal-tint gx-weight-tag --from CLIP --at T` gives it, or pass --set colour=#hex)."
+ },
+ {
+  "id": "gx-checklist",
+  "kind": "graphic",
+  "name": "Teaching checklist (sage)",
+  "template": "checklist",
+  "params": {
+   "items": [
+    "Brace",
+    "Bar over mid-foot",
+    "Push the floor"
+   ],
+   "title": "SQUAT SETUP",
+   "accent": "#9bd17a"
+  },
+  "beats": [
+   "value",
+   "list"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "about": "Cues tick off one by one as he says them, in a soft green instead of the usual bright one. Keeps clear of the captions."
+ },
+ {
+  "id": "gx-rep-counter",
+  "kind": "graphic",
+  "name": "Rep counter (coral)",
+  "template": "counter",
+  "params": {
+   "label": "REP",
+   "value": 5,
+   "accent": "#ff7a59"
+  },
+  "beats": [
+   "lift",
+   "number"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "A rep count upper right that ticks on each rep (give ticks from `stylebrain reps`). Coral accent; change it to match the video."
+ }
+]

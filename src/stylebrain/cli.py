@@ -335,6 +335,18 @@ def cmd_arsenal_gaps(args) -> None:
     print(arsenal.gaps_text(arsenal.gaps(args.style)))
 
 
+def cmd_arsenal_tint(args) -> None:
+    from . import arsenal, reference
+    colours = reference.palette(args.video, _secs(args.at), 6)
+    sets = arsenal.tint(args.name, colours, args.dark)
+    print("frame colours: " + ", ".join(f"{c['hex']} {c['share'] * 100:.0f}%" for c in colours))
+    if not sets:
+        print(f"{args.name} has no colour setting to tint")
+        return
+    flags = " ".join(f"--set {k}={v}" for k, v in sets.items())
+    print(f"accent {arsenal.pick_accent(colours)}\nstylebrain effect-place {args.name} --at T {flags}")
+
+
 def cmd_arsenal_plan(args) -> None:
     from . import arsenal
     rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
@@ -2315,11 +2327,15 @@ def main(argv: list[str] | None = None) -> None:
         A("name"), A("--clip", required=True), A("--at", required=True, help="the moment, e.g. 4.2 or 0:04.2"),
         A("--out"), A("--hold", type=float, default=1.5, help="seconds after --at for a combo's {end} steps"))
     add("arsenal-gaps", cmd_arsenal_gaps, "how many entries serve each story beat, thinnest first",
-        A("--style", default="pixel", help="pixel (default), general or any"))
+        A("--style", default="any", help="any (default), pixel or general"))
+    add("arsenal-tint", cmd_arsenal_tint, "an entry in a video's own colours: the --set flags for effect-place",
+        A("name"), A("--from", dest="video", required=True, help="the video (or reference) to take colours from"),
+        A("--at", required=True, help="a frame that shows the look, e.g. 3.0"),
+        A("--dark", action="store_true", help="dark box fill in that colour instead of white"))
     add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
         A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
         A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),
-        A("--style", default="pixel", help="pixel (the house look), general or any"),
+        A("--style", default="any", help="any (default: options alternate between looks), pixel or general"),
         A("--per", type=int, default=3, help="options per beat"), A("--json", action="store_true"))
     add("effect-place", cmd_effect_place, "render a saved effect and place it on the timeline", A("name"),
         A("--at", required=True), sets, A("--track", type=int, default=2), A("--label"),
