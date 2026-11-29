@@ -140,3 +140,37 @@ def test_contrast_does_not_pile_on_colour(name):
 def test_darkening_a_clip_keeps_white_white():
     out = signature.transform(rgb(1, 1, 1), signature.get("iron-gold"), stops=-0.6)[0]
     assert out.min() > 0.95
+
+
+def test_blaze_finish_relights_around_the_subject_and_glows():
+    f = signature.finish_filter("blaze", 0.3, 0.6, tag="f2")
+    assert "x0=w*0.300" in f and "y0=h*0.600" in f
+    assert "[f2a]" in f and "blend=all_mode=screen" in f and "noise=" in f
+
+
+def test_blaze_keeps_reds_dense_and_shadows_teal():
+    sig = signature.get("blaze")
+    red = rgb(0.75, 0.12, 0.12)
+    out = signature.transform(red, sig)[0]
+    assert out[0] > 0.5 and out[1] < 0.12  # still a strong red
+    r, g, b = signature.transform(rgb(0.12, 0.12, 0.12), sig)[0]
+    assert b > r and g > r  # teal in the shadows
+
+
+@needs_ffmpeg
+def test_blaze_finish_runs_through_ffmpeg(tmp_path):
+    from stylebrain import media
+    src = tmp_path / "s.png"
+    media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x568", "-frames:v", "1", str(src)])
+    out = signature.grade_image(src, tmp_path / "o.png", "blaze", width=160, at=(0.4, 0.5))
+    assert media.info(str(out)).width == 160
+
+
+def test_export_puts_the_subject_into_the_finish(tmp_path):
+    from stylebrain import export
+    lut = tmp_path / "a.cube"
+    lut.write_text("")
+    (tmp_path / "a.cube.json").write_text('{"x": 0.3, "y": 0.6}')
+    e = EditList.from_clip("/v/a.mov", 100, 24.0).set_signature({"/v/a.mov": str(lut)}, "blaze")
+    f = export._finish(e, "/v/a.mov", 4)
+    assert "x0=w*0.300" in f and "[f4a]" in f
