@@ -793,3 +793,18 @@ def test_sign_card_matches_a_videos_own_look():
         with pytest.raises(EditError):
             build("sign_card", bad)
     assert arsenal.get("tx-sign-card")["template"] == "sign_card"
+
+
+def test_a_number_given_as_on_screen_text_is_drawn_as_text():
+    # effect-place --set text=405 reads 405 as a number
+    html, _ = build("wipe", {"kind": "word", "text": 405, "duration": 0.7})
+    assert "405" in html
+    html, _ = build("text_fx", {"text": 2.5})
+    assert "2.5" in html
+
+
+def test_a_boxed_label_comes_in_whole_so_the_box_is_never_empty():
+    html, _ = build("text_fx", {"text": "MAX PR +20%", "entry": "drop", "look": "box"})
+    assert ".t{display:inline-block" in html and "animation:in" in html.split(".t{", 1)[1].split("}", 1)[0]
+    plain, _ = build("text_fx", {"text": "MAX PR", "entry": "drop", "look": "outline"})
+    assert "class='u'" in plain

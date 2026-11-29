@@ -147,6 +147,9 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     if look == "pixelbox" and color.lower() in ("#fff", "#ffffff"):
         color = "#404048"   # the RPG box is light: dark text, as in the games
     unit, frames, length, ease = ENTRIES[entry]
+    if look in ("box", "pill", "pixelbox") and unit == "word":
+        # word by word, the box would show empty for its first frames: the box comes in as one line
+        unit = "line"
     fam, weight, embed = _family(family)
     hot = {_key(w) for w in (accent_words or [])}
     step = stagger if stagger is not None else {"letter": 0.035, "word": 0.09, "line": 0.0}[unit]

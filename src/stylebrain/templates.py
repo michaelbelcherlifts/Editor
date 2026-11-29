@@ -275,11 +275,18 @@ TEMPLATES.update({"pixel_dialogue": pixel_dialogue, "pixel_hud": pixel_hud, "pix
                   "pixel_plates": pixel_plates, "pixel_rewind": pixel_rewind, "pixel_record": pixel_record, "pixel_quest": pixel_quest, "pixel_freeze": pixel_freeze, "pixel_trade": pixel_trade, "pixel_stamp": pixel_stamp, "pixel_attempt": pixel_attempt, "pixel_interrupt": pixel_interrupt, "pixel_toast": pixel_toast, "pixel_scan": pixel_scan, "pixel_name_entry": pixel_name_entry, "pixel_warning": pixel_warning, "pixel_sign": pixel_sign})
 
 
+_TEXT_KEYS = {"text", "word", "line", "title", "label", "name", "prompt", "sub", "headline", "goal", "before", "after"}
+
+
 def build(name: str, params: dict) -> tuple[str, float]:
     if name not in TEMPLATES:
         raise EditError(f"no template named {name!r}; there are: {', '.join(sorted(TEMPLATES))}")
     params = dict(params)
     font = params.pop("font", None) if name != "html" else None   # every built-in template takes `font`
+    # `--set text=405` reads as a number; words on screen are always text
+    for key in _TEXT_KEYS & params.keys():
+        if isinstance(params[key], (int, float)) and not isinstance(params[key], bool):
+            params[key] = f"{params[key]:g}"
     try:
         html, seconds = TEMPLATES[name](**params)
         return with_font(html, font), seconds
