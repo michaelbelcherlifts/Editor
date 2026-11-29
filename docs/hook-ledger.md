@@ -25,9 +25,23 @@ Code: `src/stylebrain/ledger.py`. Records: `library/ledger/` (not committed: his
    pieces; a version's own `assets` replace them by role. A `hook_text` version's line becomes a `t-`
    asset on import.
 
+## Recipes fill it without typing
+
+Every export writes a recipe beside the file (`docs/template-plan.md`). `stylebrain ledger-recipes [FILES or FOLDERS]`
+(default `exports/`) files each recipe as a post: what it is (template, series, hook type, angle, goal, look,
+parent) and what it used (the ids under the recipe's `assets`, or an asset made for its hook clip, hook line,
+first spoken line and song). Until the video is posted the post's id is the recipe's id. When it goes up,
+`stylebrain ledger-posted RECIPE_ID LINK` (`--trial` for a trial reel, `--when` for the time) files it under the
+Instagram shortcode, and the next `ledger-import EXPORT.csv` brings its results. Run both again at any time:
+nothing doubles.
+
+`stylebrain ledger-formulas --by template|series|hook_type|angle|goal|look` counts hits by what the recipes say the
+posts are. This is the count the proof rule in `docs/template-plan.md` reads, and it says when a group has
+enough hits (4 of 6, or 5 of 12); the topics, weeks and scripted-build checks are still by hand.
+
 ## Reading it
 
-- `ledger-report --target reach|views|shares|saves|follows|likes|watch`: per asset and role, hits out
+- `ledger-report --target reach|views|shares|saves|follows|likes|comments|watch|viral`: per asset and role, hits out
   of uses. A hit is the top fifth of the 40 posts nearest in posting order (trials only against trials),
   because reach drifts as the account grows. The hit chance is shrunk toward 20% as if it had 5 average
   posts already (Beta(1, 4)), with an 80% interval, the chance of doing that well by luck, and the
@@ -38,6 +52,11 @@ Code: `src/stylebrain/ledger.py`. Records: `library/ledger/` (not committed: his
   above 20%), **test** (few uses, high upside: worth a trial version), **wearing out**.
 - `ledger-predict --hook h-... --body b-... --source SHORTCODE`: the chance a remix is a hit. Asset
   effects add on the log-odds scale; the source reel's standing counts half (reposts regress).
+
+`--target viral` is every metric together, which is how Michael defines viral ("followers gained, likes,
+comments, literally all of them", 29 Nov 2026): the post's percentile on reach, views, likes, comments, shares,
+saves and follows among the 40 posts around it, averaged (follows count twice: a proposal, the weights are
+`VIRAL` in `ledger.py`), and that average placed among the same posts. `ledger-formulas` uses it by default.
 
 ## Testing a hook in trials
 

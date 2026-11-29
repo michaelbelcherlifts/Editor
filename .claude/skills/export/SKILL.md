@@ -42,3 +42,5 @@ say what the edit list cannot know:
 
 A remix names its `--parent` (the recipe id it came from) and the recipe then lists what changed.
 `uv run stylebrain recipe-run FILE NEWNAME --swap /old/clip.mp4=/new/clip.mp4` rebuilds a recipe as a new project.
+After exporting, `uv run stylebrain ledger-recipes` files the recipes in the hook ledger, and once Michael has posted one,
+`uv run stylebrain ledger-posted RECIPE_ID LINK` ties it to the post so its results are counted.

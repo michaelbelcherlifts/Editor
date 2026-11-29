@@ -202,3 +202,83 @@ def test_hook_clip_version_renders_and_resolves_asset(tmp_path, monkeypatch):
     r, g, b = media.read_frame(v2["file"], 2.0, width=16).reshape(-1, 3).mean(axis=0)
     assert b > 150 and r < 90
     assert rec["assets"] == {"hook": "h-blue"}
+
+
+# ---- recipes in, every metric together, formulas
+
+def _recipe(rid, **extra):
+    return {"id": rid, "made": "2026-11-29", "template": "one-cue", "series": "one-cue", "length": 21.0, "steps": [["new"]],
+            "hook": {"line": "STOP DOING / THIS", "type": "mistake", "clip": "footage/bench_405.mp4", "spoken": "So on Mondays"},
+            "song": {"id": "s-night-drive", "url": "https://youtu.be/x"}, "assets": {}, **extra}
+
+
+def test_a_recipe_becomes_a_post_with_its_hook_and_song():
+    led = ledger.empty()
+    assert ledger.import_recipes(led, [_recipe("cue-1-v3")]) == ["cue-1-v3"]
+    p = led["posts"]["cue-1-v3"]
+    assert p["template"] == "one-cue" and p["hook_type"] == "mistake" and p["seconds"] == 21.0
+    assert {(u["asset"], u["role"]) for u in p["uses"]} == {
+        ("h-bench-405", "hook"), ("t-stop-doing-this", "hook"), ("l-so-on-mondays", "hook"), ("a-night-drive", "body")}
+    ledger.import_recipes(led, [_recipe("cue-1-v3")])            # again: nothing doubles
+    assert len(led["posts"]["cue-1-v3"]["uses"]) == 4
+
+
+def test_a_recipe_with_asset_ids_uses_them():
+    led = ledger.empty()
+    ledger.add_asset(led, "hook_clip", "narrow clavicles", aid="h-clav")
+    r = _recipe("bench-v4", assets={"hook": ["t-steal-my-bench-program", "h-clav"], "spoken": "l-so-on-mondays",
+                                    "body": "b-original-body", "sound": "a-deathmatch"})
+    ledger.import_recipes(led, [r])
+    uses = {(u["asset"], u["role"]) for u in led["posts"]["bench-v4"]["uses"]}
+    assert uses == {("t-steal-my-bench-program", "hook"), ("h-clav", "hook"), ("l-so-on-mondays", "hook"),
+                    ("b-original-body", "body"), ("a-deathmatch", "body")}
+    assert led["assets"]["h-clav"]["about"] == "narrow clavicles" and led["assets"]["b-original-body"]["kind"] == "broll"
+
+
+def test_posted_files_the_recipe_under_its_shortcode_and_keeps_results():
+    led = ledger.empty()
+    ledger.import_recipes(led, [_recipe("cue-1-v3")])
+    ledger.post(led, "DdTBfWlJ_hQ")["results"]["reach"] = 9000      # the export came first
+    assert ledger.posted(led, "cue-1-v3", "https://www.instagram.com/reel/DdTBfWlJ_hQ/", when="2026-11-30T18:00") == "DdTBfWlJ_hQ"
+    p = led["posts"]["DdTBfWlJ_hQ"]
+    assert "cue-1-v3" not in led["posts"] and p["recipe"] == "cue-1-v3" and p["results"]["reach"] == 9000 and len(p["uses"]) == 4
+    ledger.import_recipes(led, [_recipe("cue-1-v3", angle="short")])   # a later save lands on the same post
+    assert led["posts"]["DdTBfWlJ_hQ"]["angle"] == "short" and "cue-1-v3" not in led["posts"]
+    with pytest.raises(ledger.LedgerError):
+        ledger.posted(led, "nope", "https://www.instagram.com/reel/AAAAAAA/")
+
+
+def test_viral_is_every_metric_together(led):
+    for n, (pid, p) in enumerate(sorted(led["posts"].items())):
+        p["results"].update({"likes": 10, "comments": 1, "saves": 1, "follows": 0})
+    star = sorted(led["posts"])[3]                      # ordinary reach, but everyone follows and comments
+    led["posts"][star]["results"].update({"likes": 900, "comments": 90, "saves": 90, "follows": 60})
+    stand = ledger.standings(led, "viral")
+    assert stand[star]["hit"] and stand[star]["pct"] > 0.9
+    assert len(stand) == len(ledger.standings(led, "reach"))
+
+
+def test_formulas_count_hits_by_template(led):
+    for n, pid in enumerate(sorted(led["posts"])):
+        led["posts"][pid]["template"] = "clav-front" if n % 6 == 0 else "plain"
+    ledger.post(led, "not-posted-yet")["template"] = "clav-front"
+    g = ledger.group_records(led, "template", "reach")
+    top = g["groups"][0]
+    assert top["name"] == "clav-front" and top["hits"] == top["posts"] == 5 and top["waiting"] == 1 and not top["enough"]
+    plain = g["groups"][1]
+    assert plain["name"] == "plain" and plain["hits"] < plain["posts"] / 2
+    assert "clav-front" in ledger.format_groups(g)
+
+
+def test_ledger_recipes_command(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "exports").mkdir()
+    (tmp_path / "exports" / "cue-1-v3.recipe.json").write_text(json.dumps(_recipe("cue-1-v3")))
+    (tmp_path / "exports" / "set.json").write_text(json.dumps({"reel": "bench", "recipes": [_recipe("bench-v1"), _recipe("bench-v2")]}))
+    (tmp_path / "exports" / "other.json").write_text("{}")
+    main(["ledger-recipes"])
+    assert "3 recipes in the ledger" in capsys.readouterr().out
+    main(["ledger-posted", "bench-v2", "https://www.instagram.com/reel/DdTBfWlJ_hQ/", "--trial"])
+    assert ledger.load()["posts"]["DdTBfWlJ_hQ"]["type"] == "trial"
+    main(["ledger-formulas", "--by", "series"])
+    assert "one-cue" in capsys.readouterr().out
