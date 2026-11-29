@@ -155,3 +155,29 @@ def test_characters_are_a_few_hundred_flat_triangles():
         browser.close()
     for n in tris.values():
         assert 200 <= n <= 420, tris
+
+
+def test_gym_actions_gear_and_shot_light_render():
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+
+    from stylebrain.render import _browser
+    scene = tiny()
+    scene["cast"][0].update({"barbell": "#2a62d8", "beret": "#c9b48a", "acts": [{"t": 0, "do": "bench"}]})
+    scene["crowd"] = [{"at": [1, 0, 0], "do": "curl", "dumbbells": True}, {"at": [-1, 0, 0], "do": "march"}]
+    scene["shots"][0].update({"sky": "#ffb36b", "light": {"color": "#ffd9a0"}, "fog": [20, 60]})
+    scene["vignette"] = 0.2
+    scene["props"] = [{"size": [1, 1, 0.1], "at": [0, 1, -2], "color": "#fff", "tex": ["poster", "#fff", "#111", "GO|GYM"], "texFront": True},
+                      {"size": [1, 1, 0.1], "at": [2, 1, -2], "color": "#fff", "tex": ["books", "#6b4a2c", "#3a2718"]}]
+    assert ps2.check_scene(scene) == []
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page = browser.new_page(viewport={"width": ps2.W, "height": ps2.H})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_content(ps2.scene_html(scene), wait_until="load")
+        page.evaluate("window.seek(0.5)")
+        tris = dict(page.evaluate("window.PS2_TRIS"))
+        browser.close()
+    assert not errors
+    assert all(n <= 420 for n in tris.values()), tris     # the bar and plates don't count as the person
