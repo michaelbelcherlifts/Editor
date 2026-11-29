@@ -330,6 +330,11 @@ def cmd_arsenal_try(args) -> None:
     print(f"preview: {path} (the edit is unchanged)")
 
 
+def cmd_arsenal_gaps(args) -> None:
+    from . import arsenal
+    print(arsenal.gaps_text(arsenal.gaps(args.style)))
+
+
 def cmd_arsenal_plan(args) -> None:
     from . import arsenal
     rows = arsenal.plan(_json_arg(args.beats, None), args.seconds, args.style, args.per)
@@ -2201,6 +2206,8 @@ def main(argv: list[str] | None = None) -> None:
     add("arsenal-try", cmd_arsenal_try, "see an arsenal entry or combo on a clip around one moment (changes nothing)",
         A("name"), A("--clip", required=True), A("--at", required=True, help="the moment, e.g. 4.2 or 0:04.2"),
         A("--out"), A("--hold", type=float, default=1.5, help="seconds after --at for a combo's {end} steps"))
+    add("arsenal-gaps", cmd_arsenal_gaps, "how many entries serve each story beat, thinnest first",
+        A("--style", default="pixel", help="pixel (default), general or any"))
     add("arsenal-plan", cmd_arsenal_plan, "options from the arsenal for each story beat of an edit (places nothing)",
         A("--beats", required=True, help='JSON or @file: [{"label": "hook", "start": 0}, ...]'),
         A("--seconds", type=float, help="the edit's length (default: 5 s after the last beat)"),

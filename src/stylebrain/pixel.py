@@ -1486,3 +1486,91 @@ def pixel_transform(before: str = "DAY 1", after: str = "DAY 365", at: float = 0
     body = (f"<div id='fl'></div><div class='lb' id='bf'>{escape(before.upper())}</div>"
             f"<div class='lb' id='af'>{escape(after.upper())}</div><div class='st'>{stars}</div>")
     return _page(body, css, width, height, js), float(duration)
+
+
+def pixel_save(line: str = "Save this for leg day?", done: str = "SAVED!", at: float = 0.8, fill: float = 1.0,
+               palette: str = "fire", size: int = 52, y: float | None = None, duration: float = 3.2,
+               width: int = 1080, height: int = 1920):
+    """The save screen as a call to action: his line in a box, a save bar filling in steps from
+    `at` over `fill` seconds, then `done` flashes in. Teaching reels get saved far more than others
+    (see the instagram-insights study), so this asks for the save on a value beat."""
+    if not line.strip() or not done.strip():
+        raise EditError("the save screen needs a line and a done word")
+    if fill <= 0 or at < 0:
+        raise EditError("fill is above 0 and at is 0 or more")
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    lft, w = _side_box(width, height, 0.84)
+    cy = y if y is not None else (_popup_y(width, height) if height > width else 0.5)
+    css = (_faces() + _box_css(".sv", p, u) +
+           f".sv{{position:absolute;left:{lft:.0f}px;width:{w:.0f}px;top:{cy * 100:.1f}%;transform:translateY(-50%);"
+           f"box-sizing:border-box;padding:{2.4 * u:.0f}px {2.6 * u:.0f}px;font-family:{PIXEL};font-weight:700;"
+           f"font-size:{size}px;line-height:1.25;animation:sa .25s steps(4) both}}"
+           "@keyframes sa{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%)}}"
+           f".bar{{display:flex;gap:{u * 0.6:.0f}px;margin-top:{2 * u:.0f}px;height:{2.4 * u:.0f}px}}"
+           f".bar i{{flex:1;background:{p['shadow']}}}.bar i.on{{background:{p['accent']}}}"
+           f".dn{{font-family:{PRESS};font-size:{size * 0.6:.0f}px;color:{p['accent']};margin-top:{1.6 * u:.0f}px;visibility:hidden}}")
+    cells = "".join("<i></i>" for _ in range(12))
+    js = (f"const A={at},F={fill};const cs=document.querySelectorAll('.bar i'),dn=document.querySelector('.dn');"
+          "window.seek=t=>{const k=Math.min(Math.max((t-A)/F,0),1);const n=Math.floor(k*cs.length);"
+          "cs.forEach((c,i)=>c.classList.toggle('on',i<n));"
+          "dn.style.visibility=(k>=1&&Math.floor((t-A-F)*6)%2===0)||t>A+F+0.6?'visible':'hidden';};window.seek(0);")
+    body = (f"<div class='sv'>{escape(line)}<div class='bar'>{cells}</div>"
+            f"<div class='dn'>{escape(done.upper())}</div></div>")
+    return _page(body, css, width, height, js), float(max(duration, at + fill + 1.0))
+
+
+def pixel_continue(word: str = "CONTINUE?", start: int = 9, per: float = 0.45, line: str = "",
+                   palette: str = "fire", size: int = 120, y: float = 0.36, duration: float | None = None,
+                   width: int = 1080, height: int = 1920):
+    """The arcade continue screen for the end of a video: the word blinks and a number counts down
+    from `start`, one step every `per` seconds. With line, his words sit under it ("Watch it again
+    and count the reps."). Made to loop back to the start, so it serves the next-loop beat."""
+    if not word.strip() or not 1 <= start <= 20 or per <= 0:
+        raise EditError("continue needs a word, start 1 to 20 and per above 0")
+    p = _pal(palette)
+    u = max(3.0, size / 16)
+    total = float(duration if duration is not None else (start + 1) * per + 0.3)
+    sub = (f"<div class='ln'>{escape(line)}</div>" if line.strip() else "")
+    css = (_faces() +
+           f".cn{{position:absolute;left:0;right:{(1 - rail() + 0.01) * 100 if height > width else 0:.1f}%;top:{y * 100:.1f}%;"
+           f"transform:translateY(-50%);text-align:center;font-family:{PRESS};color:#f8f8f8;"
+           f"text-shadow:{u:.0f}px {u:.0f}px 0 {p['dark']},-{u * 0.5:.0f}px 0 0 {p['dark']}}}"
+           f".wd{{font-size:{size * 0.42:.0f}px}}.nb{{font-size:{size:.0f}px;color:{p['frame2']};margin-top:{u * 2:.0f}px}}"
+           f".ln{{font-family:{PIXEL};font-weight:700;font-size:{size * 0.4:.0f}px;margin-top:{u * 3:.0f}px;padding:0 6%}}")
+    js = (f"const S={int(start)},P={per};const wd=document.querySelector('.wd'),nb=document.querySelector('.nb');"
+          "window.seek=t=>{const n=Math.max(S-Math.floor(t/P),0);nb.textContent=n;"
+          "wd.style.visibility=Math.floor(t*2.5)%2===0?'visible':'hidden';};window.seek(0);")
+    body = f"<div class='cn'><div class='wd'>{escape(word.upper())}</div><div class='nb'></div>{sub}</div>"
+    return _page(body, css, width, height, js), total
+
+
+def pixel_charge(label: str = "POWER", at: float = 0.2, full_at: float = 2.0, max_word: str = "MAX!",
+                 segments: int = 10, palette: str = "fire", size: int = 48, x: float = 0.08, y: float = 0.30,
+                 duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A power meter that charges through a grind: segments light from `at` to `full_at` (put it on
+    lockout, cut_at in the arsenal), colour stepping green, yellow, red, then `max_word` flashes.
+    Sits upper left, clear of the buttons."""
+    if not 4 <= segments <= 20 or not 0 <= at < full_at < duration:
+        raise EditError("segments is 4 to 20, and 0 <= at < full_at < duration")
+    p = _pal(palette)
+    sw, sh, _ = _stage(width, height)
+    u = max(3.0, size / 8)
+    cells = "".join(f"<i data-k='{(k + 1) / segments:.4f}'></i>" for k in range(segments))
+    css = (_faces() + _box_css(".pc", p, u) +
+           f".pc{{position:absolute;left:{x * 100:.1f}%;top:{y * 100:.1f}%;padding:{1.4 * u:.0f}px {2 * u:.0f}px;"
+           f"font-family:{PRESS};font-size:{size * 0.5:.0f}px;animation:pa .2s steps(3) both}}"
+           "@keyframes pa{from{opacity:0}to{opacity:1}}"
+           f".mt{{display:flex;gap:{u * 0.5:.0f}px;margin-top:{u:.0f}px;height:{size:.0f}px;align-items:flex-end}}"
+           f".mt i{{width:{size * 0.34:.0f}px;background:#506058}}"
+           f".mx{{font-family:{PRESS};font-size:{size * 0.8:.0f}px;color:{HP_COLOURS[2]};margin-left:{u:.0f}px;visibility:hidden}}"
+           f".row{{display:flex;align-items:flex-end}}")
+    js = (f"const A={at},F={full_at},C={json.dumps(HP_COLOURS)};const cs=document.querySelectorAll('.mt i'),mx=document.querySelector('.mx');"
+          "cs.forEach((c,i)=>c.style.height=(35+65*(i+1)/cs.length)+'%');"
+          "window.seek=t=>{const k=Math.min(Math.max((t-A)/(F-A),0),1);"
+          "cs.forEach(c=>{const on=+c.dataset.k<=k+1e-6;const v=+c.dataset.k;"
+          "c.style.background=on?(v<=.5?C[0]:v<=.8?C[1]:C[2]):'#506058';});"
+          "mx.style.visibility=k>=1&&Math.floor((t-F)*8)%2===0?'visible':'hidden';};window.seek(0);")
+    body = (f"<div class='pc'>{escape(label.upper())}<div class='row'><div class='mt'>{cells}</div>"
+            f"<span class='mx'>{escape(max_word.upper())}</span></div></div>")
+    return _page(body, css, width, height, js), float(duration)

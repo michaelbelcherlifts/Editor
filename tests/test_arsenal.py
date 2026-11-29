@@ -334,6 +334,8 @@ def test_arsenal_plan_offers_options_per_beat_without_repeats():
     trs = [r["start"] for r in rows if r.get("transition")]
     assert trs and all(b - a >= 8 for a, b in zip([0.0, *trs], trs))
     assert "--hit" in rows[3]["transition"]["place"]
+    assert "--frame1" in rows[0]["options"][0]["place"]          # the hook graphic is up on frame 1
+    assert all("--frame1" not in o["place"] for r in rows[1:] for o in r["options"])
     assert rows[-1]["end"] == 23
     assert "effect-place" in arsenal.plan_text(rows)
     with pytest.raises(EditError):
@@ -541,3 +543,23 @@ def test_frame1_settle_and_skip(tmp_path):
     assert info(cut.path).frames == cut.frames
     row = arsenal.frame1([{"id": "late", "kind": "text", "template": "text_fx", "params": params}], 90, 160)[0]
     assert row == {"id": "late", "on_frame_1": False, "settle": pytest.approx(t)}
+
+
+def test_round20_gaps_and_cta_lift_templates():
+    rows = arsenal.gaps()
+    assert {r["beat"] for r in rows} == set(arsenal.BEAT_PICKS)
+    assert [r["total"] for r in rows] == sorted(r["total"] for r in rows)
+    assert all(r["total"] >= 10 for r in rows)                  # round 20 filled next loop and cta
+    assert "beat" in arsenal.gaps_text(rows)
+    html, d = build("pixel_save", {"line": "Save this for leg day?", "done": "SAVED!"})
+    assert "SAVED!" in html and d > 0
+    html, d = build("pixel_continue", {"start": 5, "per": 0.4})
+    assert "CONTINUE?" in html and d >= 5 * 0.4
+    html, d = build("pixel_charge", {"label": "POWER", "at": 0.2, "full_at": 1.5})
+    assert "MAX!" in html and d > 1.5
+    for t, bad in (("pixel_save", {"done": ""}), ("pixel_continue", {"start": 0}),
+                   ("pixel_charge", {"at": 2, "full_at": 1})):
+        with pytest.raises(EditError):
+            build(t, bad)
+    for i in ("px-save-screen", "px-follow-yesno", "px-continue", "px-charge"):
+        assert arsenal.get(i)

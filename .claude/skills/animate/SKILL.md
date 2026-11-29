@@ -65,6 +65,7 @@ A hook at 0:00 must be on screen on frame 1: in the creator study, text on frame
 half of a creator's clips (mekluvin, Vince, Alex; `data/creator-study/hits_vs_flops.md`). Most entrances
 start empty, so place a 0:00 hook with `effect-place ID --at 0 --frame1`, which leaves out the entrance.
 `stylebrain arsenal-check --frame1` lists the hook graphics that are empty on their first frame.
+`arsenal-plan` adds `--frame1` to any graphic it offers at 0:00.
 
 To show him an option on his own footage first, `uv run stylebrain arsenal-try ID --clip FILE --at T`
 makes a short MP4 of the clip around T with the entry (or every effect in a combo) laid over, placed as
@@ -74,6 +75,10 @@ After adding or changing an arsenal entry, run `uv run stylebrain arsenal-check`
 for the whole arsenal). It draws every graphic on a vertical frame and lists any that run under
 the like and share buttons, the name and caption line or the top bar on Reels, TikTok or Shorts.
 Fix the entry's `x`, `y` or `size` until it reports none; full-frame entries (weather, wipes) are skipped.
+`uv run stylebrain arsenal-gaps` counts the entries serving each story beat, thinnest first; new
+library rounds fill the top rows. Ending and follow entries in the house look: `px-save-screen`
+(save bar, then SAVED!), `px-follow-yesno` (YES/NO menu), `px-continue` (countdown) and, for a lift,
+`px-charge` (a meter that fills to MAX! on lockout; place with `--hit` on the lockout frame).
 
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
