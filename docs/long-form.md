@@ -95,3 +95,5 @@ Story beats the look, so:
    date, a number and a real way to fail.
 
 These targets are coded in `longform.TARGETS` and checked by `longform-check`.
+
+Round 21 measured re-hook spacing and openings in 4 long videos: see [techniques/re-hooks.md](techniques/re-hooks.md). A promise ("in this video ...") now counts as an open loop.

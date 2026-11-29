@@ -26,6 +26,7 @@ says plainly when a number comes from a guide or a single video.
 | [match-cuts.md](match-cuts.md) | match on action, motion and frame match cuts, screen direction; `cut-motion` reads which way the picture travels across each cut | rounds 12 and 14, references, the Netflix paper, and 72 cuts in 4 Shorts measured |
 | [text-animation.md](text-animation.md) | how long text entrances, staggers and exits last; the stable window (text whole and still); `text_fx` now always holds 5/6 s | round 13, Material Design, readability guides, Netflix minimum; not yet measured on Shorts |
 | [text-hold.md](text-hold.md) | how long statement text stays whole on Shorts (median about 3 s, longer for longer lines) against word-by-word captions (0.3 s); `text_fx` now holds long text at 17 characters a second; `texthold.js` | round 20, 5 Shorts measured in the browser pane |
+| [re-hooks.md](re-hooks.md) | how often long videos raise a new question or turn (every 10 to 17 s when talking, 90 s gaps almost never), and openings that promise instead of saying "stick around"; `longform-check` now counts the promise | round 21, 4 long videos (Jeff Nippard, Jun Yuh, Noah Anderson) from their transcripts |
 | [loops.md](loops.md) | whether a Short that runs back into itself does better; seam problems first, a matching last frame shows no link with reach | round 15, 232 Shorts from the creator study |
 | [hook-timing.md](hook-timing.md) | the first second: text on frame 1 (the clearest reach signal), an early cut, and why a short silence before the first word doesn't hurt | round 16, 232 Shorts from the creator study |
 | [resolve-scripting.md](resolve-scripting.md) | what Resolve's scripting API can set (placing, framing, markers, LUTs) and what it can't (speed, transitions, volume, Fusion text), and how the editor bakes around it | round 18, the API README and property list |
@@ -35,7 +36,7 @@ says plainly when a number comes from a guide or a single video.
 | [saved-reels-nov-2026.md](saved-reels-nov-2026.md) | band slice, lens blackout and camera-flash transitions, the ghost pose stack, shotbysob's sound pairings, muffle and ear ring, gym montage pacing, serif type, hollow text, its.normss's three hook questions | 23 saved reels, frame sheets and transcripts |
 
 Planned rounds: placement on Instagram Reels; ramp
-lengths measured on Shorts; re-hooks (spoken); Resolve techniques
+lengths measured on Shorts; Resolve techniques
 (Fusion, Fairlight); frame-by-frame breakdowns of each reference
 creator (Vince Wilkinson, Jeff Nippard, Noah Anderson, Dylan Turner, TOGI,
 Russel Orhii and others in project memory).

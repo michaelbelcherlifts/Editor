@@ -40,7 +40,10 @@ YT_MIN_CHAPTERS, YT_MIN_SECONDS = 3, 10
 
 LOOP_CUES = ("later in the video", "later in this video", "at the end", "stick around", "stay tuned", "but first",
              "before we get to", "we'll get to", "we will get to", "more on that", "coming up", "by the end",
-             "spoiler", "you'll see", "you will see", "find out", "wait until", "wait till")
+             "spoiler", "you'll see", "you will see", "find out", "wait until", "wait till",
+             # the promise of what this video gives, the way Jeff Nippard and Jun Yuh open (round 21,
+             # docs/techniques/re-hooks.md): neither says "stick around"; both say what the video will do
+             "in this video", "in today's video", "i'm going to show you", "i'll show you", "you're going to learn")
 
 CTA_CUES = ("link in the description", "link below", "use code", "promo code", "sponsor", "coaching", "apply",
             "subscribe", "first link", "check out my")
@@ -143,8 +146,9 @@ def structure_check(words: list[Word], duration: float, chapters: list[tuple[flo
                            "Every studied opening did one: \"Would I lose muscle?\", \"$13M in 15 months. How?\", "
                            "\"last year 30 minutes, how much faster this year\"."))
     if not _has(_window(words, 0, TARGETS["loop_by"]), LOOP_CUES):
-        out.append(Finding(None, "open_loop", f"No open loop in the first {TARGETS['loop_by']}s. Promise something "
-                           "the viewer only gets later (\"a doctor blood tests everyone later in the video\").",
+        out.append(Finding(None, "open_loop", f"No promise or open loop in the first {TARGETS['loop_by']}s. Say what "
+                           "the viewer gets by staying (\"in this video I pulled every study on it\") or promise "
+                           "something for later (\"a doctor blood tests everyone later in the video\").",
                            serious=False))
 
     # Chapters
