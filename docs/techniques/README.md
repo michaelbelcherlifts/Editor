@@ -15,7 +15,7 @@ says plainly when a number comes from a guide or a single video.
 | note | covers | status |
 |---|---|---|
 | [sound-and-cut-timing.md](sound-and-cut-timing.md) | where a cut sits against sound: music hits, voice, J and L cuts, sound effects on cuts | round 1, measured on 4 Shorts |
-| [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot |
+| [caption-timing.md](caption-timing.md) | when captions appear, how long they stay, gaps and cuts | rounds 3-4, subtitle standards; captions now snap to cuts in autopilot; rounds 24 and 26 measured captions against syllables (to the word, not the frame) |
 | [speed-ramps.md](speed-ramps.md) | slow and fast speeds, ramp shape (sharp in, gentle out), where the slow part lands, frame rate, motion blur | round 5, editing guides; round 25 tried 3 gym edits with `rampfind.js`, no ramp confirmed |
 | [cut-on-action.md](cut-on-action.md) | movement on each side of a cut: still cuts, cutting into or out of motion, lift montages vs skits | round 6, 4 Shorts measured |
 | [colour.md](colour.md) | the colour of the reference Shorts (muted, deep, slightly warm for gym creators), the pooled `gym` style, colour vs views | round 7, 230 Shorts from the creator study |
@@ -33,7 +33,7 @@ says plainly when a number comes from a guide or a single video.
 | [hook-timing.md](hook-timing.md) | the first second: text on frame 1 (the clearest reach signal), an early cut, and why a short silence before the first word doesn't hurt | round 16, 232 Shorts from the creator study |
 | [resolve-scripting.md](resolve-scripting.md) | what Resolve's scripting API can set (placing, framing, markers, LUTs) and what it can't (speed, transitions, volume, Fusion text), and how the editor bakes around it | round 18, the API README and property list |
 | [scoreboard.md](scoreboard.md) | every creator-study attribute against reach in one table, with the multiple-comparisons caution: only text on frame 1 survives; pacing and text height are consistent hints | round 19, 232 Shorts, 55 attributes |
-| [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides; round 17, text height against reach in 232 Shorts (`hook_low` slot) |
+| [placement.md](placement.md) | where captions, pop-ups and graphics go on screen and when; the apps' covered areas; the template in `placement.py` | round 2, 7 Shorts and 5 safe-zone guides; round 17, text height against reach in 232 Shorts (`hook_low` slot); round 27, caption size in 4 Shorts |
 | [apps-and-creators.md](apps-and-creators.md) | what CapCut and Instagram Edits can do, the signature effects of MrBeast, Hormozi, Ali Abdaal, documentary and vlog styles, what we already have and the gaps to build | 29 Nov 2026, app and editing-style guides (second-hand) |
 | [saved-reels-nov-2026.md](saved-reels-nov-2026.md) | band slice, lens blackout and camera-flash transitions, the ghost pose stack, shotbysob's sound pairings, muffle and ear ring, gym montage pacing, serif type, hollow text, its.normss's three hook questions | 23 saved reels, frame sheets and transcripts |
 
