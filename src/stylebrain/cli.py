@@ -940,12 +940,14 @@ def cmd_summon_pose(args) -> None:
     from . import summon
     pose, rs = summon.summon_partner(args.photo, args.out, args.count, kind=args.his_pose, theme=args.theme,
                                      look=None if args.look == "none" else args.look, stage=args.stage,
-                                     camera=args.camera, mask_path=args.mask)
+                                     camera=args.camera, mask_path=args.mask,
+                                     room=None if args.room == "none" else args.room if args.room == "auto"
+                                     else float(args.room))
     print(f"your pose: {pose.line()}" + (f" ({'; '.join(pose.reasons)})" if pose.reasons else ""))
     for r in rs:
         print(f"wrote {r['out']}: {r['out'].rsplit('-', 2)[-2]} {r['pose']} pose, {r['relation']} you on the "
               f"{r['side']}{', mirrored' if r['flip'] else ''} (outline match {r['match']:.2f}), "
-              f"{r['look'] or 'no'} look.")
+              f"{r['look'] or 'no'} look." + (f" {r['room']}." if r.get("room") else ""))
     if len(rs) > 1:
         from .social import contact
         print(f"overview: {contact([r['out'] for r in rs], Path(args.out) / 'overview.jpg')}")
@@ -3035,7 +3037,9 @@ def main(argv: list[str] | None = None) -> None:
           help="what you're doing in the photo: picks creatures that do the same (tongue: Lickitung)"),
         A("--look", default="neon", help="the grade over the whole picture (your signature looks), or none"),
         A("--stage", default="pop", choices=["none", "pop", "dusk", "tint"]),
-        A("--camera", type=float, default=1.0), A("--mask"))
+        A("--camera", type=float, default=1.0), A("--mask"),
+        A("--room", default="auto", help="carry the room on beside you when you fill the frame: auto (only when "
+                                         "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
