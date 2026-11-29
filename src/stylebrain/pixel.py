@@ -36,6 +36,7 @@ from html import escape
 
 from .edl import EditError
 from .pagekit import _page, _stage, font_faces
+from .music import slider_levels
 from .placement import dialogue_y, rail
 
 PIXEL = "'Pixelify Sans','Press Start 2P',monospace"
@@ -2432,4 +2433,71 @@ def pixel_odds(label: str = "ODDS OF A 600 SQUAT", value: int = 34, at: float = 
           "if(k<R){const f=Math.floor(Math.max(k,0)/0.06);on.textContent=((f*37+11)%100)+'%';of.style.width='0%';}"
           "else{on.textContent=V+'%';of.style.width=(Math.min(Math.floor((k-R)/0.05)+1,4)/4*V)+'%';}};window.seek(0);")
     body = f"<div class='ob'><div class='ol'>{escape(label.upper())}</div><div class='on'>0%</div><div class='ot'><div class='of'></div></div></div>"
+    return _page(body, css, width, height, js), float(duration)
+
+
+_SPEAKER_BODY = [".....KK.", "....KWK.", "...KWWK.", "KKKWWWK.", "KWWWWWK.", "KWWWWWK.", "KWWWWWK.", "KWWWWWK.",
+                 "KKKWWWK.", "...KWWK.", "....KWK.", ".....KK."]
+_SPEAKER_WAVES = {"w1": [(8, 4), (9, 5), (9, 6), (8, 7)],
+                  "w2": [(10, 2), (11, 3), (12, 4), (12, 5), (12, 6), (12, 7), (11, 8), (10, 9)],
+                  "w3": [(13, 0), (14, 1), (15, 2), (15, 3), (15, 4), (15, 5), (15, 6), (15, 7), (15, 8), (15, 9),
+                         (14, 10), (13, 11)],
+                  "mute": [(9, 3), (10, 4), (11, 5), (12, 6), (13, 7), (14, 8), (14, 3), (13, 4), (12, 5),
+                           (11, 6), (10, 7), (9, 8)]}
+
+
+def _speaker_svg(px: float, light: str, dark: str) -> str:
+    cols = {"K": dark, "W": light}
+    rects = [f"<rect x='{x}' y='{y}' width='1.02' height='1.02' fill='{cols[c]}'/>"
+             for y, row in enumerate(_SPEAKER_BODY) for x, c in enumerate(row) if c in cols]
+    for cls, pts in _SPEAKER_WAVES.items():
+        rects.append(f"<g class='{cls}'>" + "".join(f"<rect x='{x}' y='{y}' width='1.02' height='1.02' fill='{light}'/>"
+                                                     for x, y in pts) + "</g>")
+    return (f"<svg class='ic' width='{16 * px:.0f}' height='{12 * px:.0f}' viewBox='0 0 16 12' "
+            f"shape-rendering='crispEdges'>{''.join(rects)}</svg>")
+
+
+def pixel_volume(levels: list | None = None, audio: str | None = None, audio_start: float = 0.0, bpm: float = 120.0,
+                 mode: str = "build", react: float = 0.3, low: float = 0.12, high: float = 1.0, at: float = 0.0,
+                 segments: int = 10, label: str = "", palette: str = "fire", size: int = 48,
+                 x: float | None = None, y: float | None = None, duration: float = 3.0,
+                 width: int = 1080, height: int = 1920):
+    """The volume slider in pixels: a pixel box of `segments` blocks stacked bottom to top with a pixel
+    speaker above it, the blocks lighting with the song (green, then yellow, red at the top) and the
+    speaker's waves growing with the level. Same levels as `volume_slider`: `levels`, else the song
+    `audio` from `audio_start`, else a steady `bpm`. Pops in at `at` in steps, fades in the last 0.3 s.
+    For a song drop, a build to the lift, or turning it up for the payoff. Beside him, left of the buttons."""
+    if not 4 <= segments <= 20 or not 0 <= at < duration - 0.5:
+        raise EditError("the pixel volume needs 4 to 20 segments and 0 <= at < duration - 0.5")
+    lv = slider_levels(duration - at, levels, audio, audio_start, bpm, mode, low, high, react)
+    p = _pal(palette)
+    u = max(3.0, size / 8)
+    sw, sh, _ = _stage(width, height)
+    vertical = height > width
+    seg_h, gap = size * 0.62, u
+    bw = size * 2.4
+    cx = (x if x is not None else (min(0.72, rail() - 0.03 - bw / 2 / sw) if vertical else 0.80)) * sw
+    top = (y if y is not None else (0.34 if vertical else 0.22)) * sh
+    colours = ["#e83828" if i >= segments * 0.8 else "#f8d030" if i >= segments * 0.55 else "#38a050"
+               for i in range(segments)]
+    css = (_faces() + _box_css(".mb", p, u) +
+           f".pv{{position:absolute;left:{cx - bw / 2:.0f}px;top:{top:.0f}px;width:{bw:.0f}px}}"
+           f".pv .ic{{display:block;margin:0 auto {u * 3:.0f}px}}"
+           f".mb{{padding:{u * 1.5:.0f}px;box-sizing:border-box;display:flex;flex-direction:column-reverse;gap:{gap:.0f}px}}"
+           f".sg{{height:{seg_h:.0f}px;background:#202028;opacity:.55}}.sg.on{{opacity:1}}"
+           f".vl{{font-family:{PRESS};font-size:{size * 0.6:.0f}px;color:{p['accent']};text-align:center;"
+           f"margin-top:{u * 3:.0f}px;text-shadow:{u * 0.6:.1f}px {u * 0.6:.1f}px 0 #000}}")
+    segs = "".join(f"<div class='sg' data-c='{c}'></div>" for c in colours)
+    body = ("<div class='pv'>" + _speaker_svg(size * 2.2 / 16, "#f8f8f8", "#202028") +
+            f"<div class='mb'>{segs}</div>" + (f"<div class='vl'>{escape(label.upper())}</div>" if label.strip() else "") +
+            "</div>")
+    from .volume import level_script
+    js = (level_script(lv, at, duration) +
+          "const pv=document.querySelector('.pv'),sg=[...document.querySelectorAll('.sg')];"
+          "window.seek=t=>{const k=t-A;pv.style.visibility=k>=0?'visible':'hidden';if(k<0)return;"
+          "const st=Math.min(Math.floor(k/0.05)+1,4)/4;const out=Math.max(0,Math.min(1,(D-t)/0.3));"
+          "pv.style.transform=`scale(${st})`;pv.style.transformOrigin='50% 100%';pv.style.opacity=out>0.5?1:0;"
+          "const v=lvl(k),n=Math.round(v*sg.length);"
+          "sg.forEach((s,i)=>{const on=i<n;s.classList.toggle('on',on);s.style.background=on?s.dataset.c:'#202028';});"
+          "waves(pv,v);};window.seek(0);")
     return _page(body, css, width, height, js), float(duration)

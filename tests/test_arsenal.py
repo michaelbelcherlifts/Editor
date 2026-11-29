@@ -928,3 +928,41 @@ def test_round45_every_named_look_covers_every_beat_and_field_report():
     rows = arsenal.plan([{"label": "hook", "start": 0}, {"label": "stakes", "start": 3},
                          {"label": "payoff", "start": 10}], 14, look="field-report")
     assert all("field-report" in arsenal.entry_looks(arsenal.get(o["id"])) for r in rows for o in r["options"])
+
+
+def test_round46_volume_slider_follows_the_song(tmp_path):
+    from stylebrain import media, music
+    song = tmp_path / "song.wav"                      # a hit every half second (120 BPM)
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+               "aevalsrc='sin(2*PI*80*t)*exp(-12*mod(t,0.5))':d=4:s=22050", str(song)])
+    loud = music.loudness(song, 0, 4)
+    assert len(loud) in (119, 120) and max(loud) == pytest.approx(1, abs=0.01)
+    assert loud[1] > loud[12]                          # loud on the hit, quiet before the next
+    lv = music.volume_levels(song, 0, 4)
+    first, last = [v for t, v in lv if t < 1], [v for t, v in lv if t > 3]
+    assert max(last) > max(first) + 0.4 and max(last) > 0.85  # builds toward full
+    assert max(last) - min(last) > 0.1                         # and pulses between hits
+    follow = music.volume_levels(song, 0, 4, mode="follow", react=0)
+    assert max(v for _, v in follow) > 0.9 and min(v for t, v in follow if t > 0.5) < 0.6
+    assert music.slider_levels(2, [0.1, 0.5, 0.9]) == [[0.0, 0.1], [1.0, 0.5], [2.0, 0.9]]
+    for bad in ([0.5], [[0, 2], [1, 1]], "loud"):
+        with pytest.raises(EditError):
+            music.slider_levels(2, bad)
+    with pytest.raises(EditError):
+        music.level_track([0.5, 0.5], mode="wobble")
+    html, d = build("volume_slider", {"audio": str(song), "duration": 3})
+    assert "const L=[[0.0," in html and d == 3
+    assert "translateX" in build("volume_slider", {"kind": "hud"})[0]
+    for bad in ({"kind": "dial"}, {"at": 2.8}, {"size": 4}, {"audio": str(tmp_path / "none.wav")}):
+        with pytest.raises(EditError):
+            build("volume_slider", bad)
+    html, _ = build("pixel_volume", {"levels": [[0, 0.2], [1, 1]], "segments": 8, "label": "vol"})
+    assert html.count("class='sg'") == 8 and "VOL" in html and "#e83828" in html
+    with pytest.raises(EditError):
+        build("pixel_volume", {"segments": 2})
+    for i in ("gx-volume-build", "gx-volume-follow", "gx-volume-hud", "px-volume", "px-volume-follow"):
+        e = arsenal.get(i)
+        build(e["template"], e["params"])
+    assert arsenal.get("px-volume")["style"] == "pixel" and "cinematic" in arsenal.entry_looks(arsenal.get("gx-volume-build"))
+    assert arsenal.tint("gx-volume-build", [{"hex": "#2f8fa0", "share": 1}]) == {"accent": "#2f8fa0"}
+    assert arsenal.get("pair-volume-drop")["kind"] == "pairing"
