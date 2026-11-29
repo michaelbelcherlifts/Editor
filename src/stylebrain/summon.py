@@ -241,6 +241,17 @@ def pixelize(rgba, detail: int = 84, colours: int = 18, outline: str | None = "a
         sprite[..., :3] = rgb.clip(0, 255).astype(np.uint8)
         sprite[..., 3] = np.where(keep, 255, 0)
         sprite = quantize(sprite, colours)
+        # keep the drawing's line art: a big pixel that held a fair share of dark ink becomes an ink pixel, as a
+        # sprite artist draws it, instead of averaging into a grey smear (the Lucario sprite Michael sent has
+        # bold dark lines inside the body too)
+        lum = src[..., :3].astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+        ink = ((lum < 70) & (src[..., 3] > 127)).astype(np.float32)
+        ink_share = cv2.resize(ink, (sw, detail), interpolation=cv2.INTER_AREA)
+        lines = (ink_share > 0.22) & keep
+        if lines.any():
+            body = sprite[..., :3][keep & ~lines]
+            tone = (np.median(body, axis=0) * 0.18).astype(np.uint8) if len(body) else np.zeros(3, np.uint8)
+            sprite[..., :3][lines] = np.maximum(tone, 18)
         if outline:
             sprite = add_outline(sprite, outline)
         return sprite

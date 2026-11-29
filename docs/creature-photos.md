@@ -197,3 +197,6 @@ Furthermore the glow behind them is affecting me in the image as well."
 33. **A partner's glow is faint.** A posing partner stands in the room's own light: its glow, light pool and
     sparks at 0.3 of the full amount, and none of it on him. A strong glow kept off him leaves a dark ring
     round him, which reads as badly as the glow itself.
+34. **Keep the line art.** When a drawing is cut down to sprite pixels, a big pixel that held a fair share of
+    dark ink becomes an ink pixel, as a sprite artist would draw it, so the lines inside the body survive
+    instead of averaging into grey (his Lucario reference has bold lines inside the body as well as round it).
