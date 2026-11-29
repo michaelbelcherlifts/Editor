@@ -906,6 +906,13 @@ def cmd_light_rays(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_dream(args) -> None:
+    from .bake import dream
+    out = dream(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.strength,
+                warm=args.warm)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_bounce(args) -> None:
     from .bake import bounce
     out = bounce(args.clip, args.out, _secs(args.at), args.amount, args.duration)
@@ -3057,13 +3064,16 @@ def main(argv: list[str] | None = None) -> None:
         A("--y", type=float, default=0.15, help="the light, as a share of the height"),
         A("--strength", type=float, default=0.7), A("--threshold", type=float, default=0.72,
                                                      help="how bright a spot must be to throw rays (0.3 to 0.99)"))
+    add("dream", cmd_dream, "a copy of a clip with the dream look (soft glow, lifted shadows, a little warmth) for a stretch of it",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--strength", type=float, default=0.6, help="0.1 to 1"), A("--warm", type=float, default=0.3, help="0 to 1"))
     add("bounce", cmd_bounce, "a copy of a clip that punches in on a hit and springs back",
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
         A("--duration", type=float, default=0.5))
     add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles or pixel dissolve over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right"))
     add("wide-clip", cmd_wide_clip, "a lift shown wide in a vertical frame so the bar and plates stay in view",

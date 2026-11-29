@@ -17,6 +17,8 @@ flip: the picture turns away on its vertical axis in perspective and the next sh
 other side (Edits' 3D rotate), over a dim, soft copy of the frame.
 glitch: colour channels split and slices of the picture jump sideways (Edits' Glitch Out).
 displace: the picture warps in liquid waves (Edits' Displace).
+maskflash: everything but him flashes white into the cut and fades back after it, so he stays in the
+frame through the flash (the Resolve mask flash; his matte from MediaPipe, a plain flash without a person).
 particles: the picture breaks into squares that drift apart and fade (Edits' Particles In and Out).
 pixel: the house look's dissolve: the picture breaks into ever bigger blocks up to the cut
 and comes back out of them after it, in steps like an old handheld.
@@ -34,7 +36,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash")
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
 
@@ -48,13 +50,15 @@ def strengths(n: int, outgoing: bool) -> list[float]:
 
 
 def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int | None = None,
-               outgoing: bool = True):
+               outgoing: bool = True, matte=None):
     """Blur one frame (an H x W x 3 uint8 array). amount 0 to 1; whip slides by up to a third of the width.
     `outgoing` says which side of the cut the frame is on (flip turns the other way coming in)."""
     import numpy as np
     if amount <= 0:
         return frame
     h, w = frame.shape[:2]
+    if kind == "maskflash":
+        return mask_flash(frame, amount, matte)
     if kind in ("flip", "glitch", "displace", "particles"):
         return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
@@ -105,6 +109,19 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
     else:
         raise EditError(f"transition kind is one of: {', '.join(KINDS)}")
     return (acc / samples).astype(np.uint8)
+
+
+def mask_flash(frame, amount: float, matte=None):
+    """The room flashes white while the person (matte 0..1, H x W) stays as he is; no matte flashes it all."""
+    import numpy as np
+    f = frame.astype(np.float32)
+    k = min(1.0, amount * 1.15)
+    bg = f + (255 - f) * k
+    if matte is None:
+        return bg.astype(np.uint8)
+    m = np.asarray(matte, np.float32)[..., None]
+    rim = np.clip(m * (1 - m) * 4, 0, 1) * 60 * k          # a bright edge where he meets the flash
+    return np.clip(f * m + bg * (1 - m) + rim, 0, 255).astype(np.uint8)
 
 
 def _backdrop(frame):
@@ -219,7 +236,15 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
     amt = strengths(frames, outgoing)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing).tobytes() for p, a in zip(pics, amt))
+    mattes = [None] * len(pics)
+    if kind == "maskflash":
+        try:
+            from .people import person_matte_image
+            mattes = [person_matte_image(p) for p in pics]
+        except Exception:      # no MediaPipe or no person: a plain white flash
+            mattes = [None] * len(pics)
+    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing, matte=m).tobytes()
+                    for p, a, m in zip(pics, amt, mattes))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                     "-r", f"{fps:g}", "-i", "-", *_VIDEO_OUT, str(out)], input=body, capture_output=True, check=True)
     return out

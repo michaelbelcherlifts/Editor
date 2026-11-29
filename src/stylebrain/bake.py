@@ -273,3 +273,28 @@ def light_rays(src: str, out: str, start: float = 0.0, end: float | None = None,
         cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
     subprocess.run(cmd + _VIDEO_OUT + [out], input=b"".join(f.tobytes() for f in frames), capture_output=True, check=True)
     return out
+
+
+def dream(src: str, out: str, start: float = 0.0, end: float | None = None, strength: float = 0.6,
+          ease: float = 0.4, warm: float = 0.3) -> str:
+    """The dream look (a soft glow over the whole picture, lifted shadows, a little warmth) from `start` to
+    `end` seconds, easing in and out: a blurred copy screened over the picture. strength 0.1 to 1. For a
+    flashback, a 'when I started' memory or the calm after a PR."""
+    if not 0.1 <= strength <= 1 or not 0 <= warm <= 1 or ease < 0:
+        raise EditError("dream needs strength 0.1 to 1 and warm 0 to 1")
+    i = info(src)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("dream needs end after start")
+    k = f"({strength}*min(clip((T-{start})/{max(ease, 1e-3)},0,1),clip(({stop}-T)/{max(ease, 1e-3)},0,1)))"
+    sigma = max(8, round(min(w, h) * 0.03))
+    vf = (f"crop={w}:{h},format=gbrp,split[a][b];[b]gblur=sigma={sigma},"
+          f"colorchannelmixer=rr={1 + 0.08 * warm:.3f}:bb={1 - 0.1 * warm:.3f},eq=brightness=0.06:contrast=0.85[g];"
+          f"[a][g]blend=all_expr='(A*(1-{k})+(255-(255-A)*(255-B)/255)*{k})*(1-0.4*{k})+B*0.4*{k}',format=yuv420p")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", vf]
+    if has_audio(src):
+        cmd += ["-c:a", "copy"]
+    run(cmd + _VIDEO_OUT + [out])
+    return out
