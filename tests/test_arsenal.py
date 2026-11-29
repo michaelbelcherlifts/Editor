@@ -1350,3 +1350,30 @@ def test_pixel_area_unlocks_a_new_area_with_its_name_typed_in():
             build("pixel_area", bad)
     assert any(e["id"] == "px-area-unlock" and e["template"] == "pixel_area"
                for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_round68_rolling_shutter(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((60, 80, 3), np.uint8)
+    frame[:, 38:42] = 255                     # a white upright bar: the wobble bends it into a wave
+    out = bake.jello_frame(frame, 0.1, waves=1.0)
+    cols = [int(np.argmax(out[y, :, 1])) for y in (0, 15, 45)]
+    assert cols[1] != cols[2] and abs(cols[0] - 38) <= 2
+    assert (bake.jello_frame(frame, 0) == frame).all()
+    split = bake.jello_frame(frame, 0.1, waves=1.0, rgb=1.0)
+    assert not (split[15, :, 0] == split[15, :, 2]).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int)
+    rs = bake.rolling_shutter(str(clip), str(tmp_path / "rs.mp4"), hits=[1.0], amount=0.1)
+    assert np.abs(grab(rs, 1.05) - grab(clip, 1.05)).mean() > 5
+    assert np.abs(grab(rs, 0.5) - grab(clip, 0.5)).mean() < 3 and np.abs(grab(rs, 1.8) - grab(clip, 1.8)).mean() < 3
+    with pytest.raises(EditError):
+        bake.rolling_shutter(str(clip), str(tmp_path / "x.mp4"), amount=0.5)
+    e = arsenal.get("cut-rolling-shutter")
+    assert e["kind"] == "cut" and "offer it" in e["about"]

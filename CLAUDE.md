@@ -118,7 +118,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; 66% right on unseen channels (double biceps and abs and thigh reliable, vacuum and relaxed side not); trust only `sure` poses
 - `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
 - `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
-- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes and the ghost pose stack (`ghost-stack`)
+- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes, the ghost pose stack (`ghost-stack`) and the rolling-shutter wobble on a hit (`rolling-shutter`)
 - `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
 - `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
 - `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
