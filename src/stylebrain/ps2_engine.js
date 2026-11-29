@@ -69,11 +69,11 @@
     col += (bayer(gl_FragCoord.xy)-0.5)/32.0; col = floor(col*32.0)/32.0;
     gl_FragColor = vec4(col,1.0); }`;
   const PVS = `attribute vec2 p; varying vec2 v; void main(){ v = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }`;
-  const PFS = `precision mediump float; varying vec2 v; uniform sampler2D tex; uniform vec2 out_; uniform float scan;
+  const PFS = `precision mediump float; varying vec2 v; uniform sampler2D tex; uniform vec2 out_; uniform float scan; uniform float vig;
   uniform float flash;
   void main(){ vec3 c = texture2D(tex, v).rgb;
     float line = mod(floor(v.y*out_.y/3.0), 2.0); c *= 1.0 - scan*line;
-    vec2 q = v-0.5; c *= 1.0 - dot(q,q)*0.55; c = mix(c, vec3(1.0), flash);
+    vec2 q = v-0.5; c *= 1.0 - dot(q,q)*vig; c = mix(c, vec3(1.0), flash);
     gl_FragColor = vec4(c,1.0); }`;
   function prog(vs, fs) {
     const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
@@ -156,7 +156,13 @@
       else if (kind === 'lines') { for (let y = 0; y < N; y += 12) F(0, y + 5, N, 1); F(8, 0, 1, N, '#e48a8a'); }
       else if (kind === 'text') { g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(spec[3] || '', 32, 34); }
       else if (kind === 'flag') { for (let y = 0; y < 13; y++) F(0, y * 5, N, 5, y % 2 ? '#f4f4f4' : '#c8202c'); F(0, 0, 28, 30, '#2b3a7a'); for (let i = 0; i < 20; i++) F(2 + (i % 5) * 5, 2 + Math.floor(i / 5) * 7, 2, 2, '#ffffff'); }
+      else if (kind === 'poster' && spec[3]) { F(2, 2, 60, 60, b); F(5, 5, 54, 54, a); g.fillStyle = b; g.font = 'bold 11px monospace'; g.textAlign = 'center';
+        String(spec[3]).split('|').forEach((w, i, all) => g.fillText(w, 32, 36 - (all.length - 1) * 7 + i * 14)); }
       else if (kind === 'poster') { F(6, 6, 52, 52, b); F(12, 14, 40, 6, '#ffffff'); F(12, 26, 30, 4, '#ffffff'); F(12, 36, 36, 4, '#ffffff'); }
+      else if (kind === 'brick') { for (let y = 0; y < N; y += 8) { F(0, y, N, 1, b); for (let x = (y / 8) % 2 ? 8 : 0; x < N; x += 16) F(x, y, 1, 8, b); } }
+      else if (kind === 'window') { [[4, 4], [34, 4], [4, 34], [34, 34]].forEach(([x, y]) => { F(x, y, 26, 26, b); F(x + 3, y + 3, 6, 14, spec[3] || '#ffffff'); F(x + 11, y + 3, 3, 8, spec[3] || '#ffffff'); }); }
+      else if (kind === 'books') { const cols = ['#a33b2f', '#2f5fa3', '#e0b43a', '#3f8a4a', '#6b3fa3', '#d9d2c0', '#1f2a44'];
+        for (let y = 0; y < N; y += 21) { F(0, y + 19, N, 2, b); let x = 0; while (x < N) { const w = 3 + Math.floor(r() * 4), h = 12 + Math.floor(r() * 6); F(x, y + 19 - h, w - 1, h, cols[Math.floor(r() * cols.length)]); x += w; } } }
       else if (kind === 'periodic') { for (let y = 0; y < 7; y++) for (let x = 0; x < 16; x++) if (y > 0 || x === 0 || x === 15) F(x * 4, 8 + y * 6, 3, 5, ['#e0a84a', '#6fb3d9', '#9bd18a', '#e07a8a'][(x + y) % 4]); }
     });
   }
@@ -310,12 +316,20 @@
     if (def.nametape) P.name = { ink: false, parent: 'chest', at: [-chestW * 0.45, T * 0.72, dz * 1.1], mesh: boxData(0.1, 0.025, 0.01, def.nametape, [0.5, 0.5, 0]) };
     if (def.logo) P.logo = { ink: false, parent: 'chest', at: [0, T * 0.55, dz * 1.08], mesh: boxData(0.16, 0.07, 0.01, def.logo, [0.5, 0.5, 0]) };
     if (def.book) P.book = { parent: 'handR', at: [0, -0.08, 0.04], mesh: boxData(0.16, 0.2, 0.04, def.book, [0.5, 0.5, 0.5]) };
+    if (def.beret) P.beret = { parent: 'head', at: [0.015, 0, 0], rot: [0, 0, -7], mesh: ringsData([[0.255, 0.128, 0.132, -0.008], [0.3, 0.135, 0.138, -0.008], [0.33, 0.1, 0.105, -0.008]], 8, def.beret, { bottom: false }) };
+    if (def.barbell) {   // a loaded bar in his hands (bench, press); plates in the given colour
+      const pc = def.barbell === true ? '#c8202f' : def.barbell;
+      P.bar = { gear: true, ink: false, parent: 'handR', at: [sx + A * 0.4, -0.06, 0], mesh: boxData(1.9, 0.035, 0.035, '#bfc3c9', [0.5, 0.5, 0.5]) };
+      P.plateL = { gear: true, parent: 'bar', at: [0.72, 0, 0], rot: [0, 0, 90], mesh: cylData(0.22, 0.09, pc, 10, 0.5) };
+      P.plateR = { gear: true, parent: 'bar', at: [-0.72, 0, 0], rot: [0, 0, 90], mesh: cylData(0.22, 0.09, pc, 10, 0.5) };
+    }
+    if (def.dumbbells) for (const hd of ['handL', 'handR']) P['db' + hd] = { gear: true, parent: hd, at: [0, -0.07, 0.02], mesh: boxData(0.08, 0.08, 0.3, '#2a2c31', [0.5, 0.5, 0.5]) };
     const exprs = ['neutral', 'happy', 'shock', 'angry', 'sad', 'smug'];
     const faces = {};
     const fc = { skin, hair, eyes: def.eyes, beard: def.beard };
     exprs.forEach(e => { faces[e] = [texFrom(faceTex(fc, e, false)), texFrom(faceTex(fc, e, true))]; });
     Object.values(P).forEach(p => p.buf = upload(p.mesh));
-    return { def, parts: P, faces, tris: Object.values(P).reduce((n, p) => n + p.buf.count / 3, 0) };
+    return { def, parts: P, faces, tris: Object.values(P).reduce((n, p) => n + (p.gear ? 0 : p.buf.count / 3), 0) };
   }
 
   // ---------- poses and actions ----------
@@ -345,6 +359,17 @@
     wave(t, p) { ACT.idle(t, p); p.armR[2] = -150; p.foreR[2] = -20 + Math.sin(t * 12) * 25; },
     phone(t, p) { ACT.idle(t, p); p.armR[0] = -30; p.armR[2] = -20; p.foreR[0] = -140; p.foreR[1] = 30; p.head[2] = -6; },
     sleep(t, p) { p.lie = 1; },
+    bench(t, p) { const k = (1 - Math.cos(t * 3.4)) / 2;   // lying on a bench, pressing: k 0 at the chest, 1 locked out
+      p.lie = 1; p.drop = -0.42; p.armL[0] = p.armR[0] = -20 - 70 * k; p.foreL[0] = p.foreR[0] = -70 * (1 - k); p.armL[2] = 22 * (1 - k); p.armR[2] = -22 * (1 - k);
+      p.legL[0] = p.legR[0] = -8; p.legL[2] = 12; p.legR[2] = -12; p.shinL[0] = p.shinR[0] = 88; p.footL[0] = p.footR[0] = -80; p.head[0] = -10; },
+    curl(t, p) { ACT.idle(t, p); const k = (1 - Math.cos(t * 4)) / 2, j = (1 - Math.cos(t * 4 + Math.PI)) / 2; p.foreL[0] = -10 - 120 * k; p.foreR[0] = -10 - 120 * j; },
+    press(t, p) { const k = (1 - Math.cos(t * 3)) / 2; p.armL[2] = 80 + 80 * k; p.armR[2] = -80 - 80 * k; p.foreL[2] = 90 * (1 - k); p.foreR[2] = -90 * (1 - k); },
+    march(t, p) { const s = Math.sin(t * 7.5), c = Math.cos(t * 7.5);
+      p.legL[0] = s * 30; p.legR[0] = -s * 30; p.shinL[0] = Math.max(0, -c) * 20; p.shinR[0] = Math.max(0, c) * 20;
+      p.armL[0] = -s * 35; p.armR[0] = s * 35; p.foreL[0] = -5; p.foreR[0] = -5; p.bob = Math.abs(c) * 0.03; },
+    clap(t, p) { ACT.idle(t, p); const s = (1 + Math.sin(t * 14)) / 2; p.armL[0] = p.armR[0] = -55; p.foreL[0] = p.foreR[0] = -50; p.armL[2] = -10 + 22 * s; p.armR[2] = 10 - 22 * s; p.head[0] = -6; },
+    write(t, p) { ACT.sit(t, p); p.armR[0] = -55; p.foreR[0] = -40 + Math.sin(t * 9) * 6; p.armL[0] = -45; p.foreL[0] = -45; p.head[0] = 22; },
+    jumpcheer(t, p) { ACT.cheer(t, p); p.bob = Math.abs(Math.sin(t * 6)) * 0.25; },
     laugh(t, p) { ACT.idle(t, p); const s = Math.sin(t * 16); p.chest[0] = -8 + s * 4; p.head[0] = -14 + s * 6; p.armL[0] = -25; p.armR[0] = -25; p.foreL[0] = -60; p.foreR[0] = -60; },
   };
 
@@ -382,7 +407,7 @@
       if (W[name]) return W[name];
       const part = ch.parts[name];
       const parentM = part.parent ? world(part.parent) : root;
-      W[name] = M.mul(parentM, M.mul(M.t(...part.at), M.rot(p[name] || [0, 0, 0])));
+      W[name] = M.mul(parentM, M.mul(M.t(...part.at), M.rot(p[name] || part.rot || [0, 0, 0])));
       return W[name];
     };
     order.forEach(world);
@@ -442,20 +467,20 @@
         fov = lerp(p.fov2 || p.fov || 45, fov, e); }
     }
     if (s.shake) { eye[0] += Math.sin(t * 37) * s.shake; eye[1] += Math.cos(t * 29) * s.shake; }
-    return { fov,  eye, look, flash: Math.max(0, 1 - (t - s.t) / 0.12) * (s.flash && !s.glide ? 1 : 0) };
+    return { shot: s, fov,  eye, look, flash: Math.max(0, 1 - (t - s.t) / 0.12) * (s.flash && !s.glide ? 1 : 0) };
   }
 
   function render(t) {
-    const L = S.light || {};
     const cam = shotAt(t);
+    const sh = cam.shot || {}, L = Object.assign({}, S.light || {}, sh.light || {});   // a shot can change the light
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, RW, RH);
-    const sky = hex(S.sky || '#1a1d2b'); gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const sky = hex(sh.sky || S.sky || '#1a1d2b'); gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P);
     gl.uniform3fv(U.L, L.dir || [0.4, 1, 0.6]); gl.uniform3fv(U.Lc, hex(L.color || '#fff4e0')); gl.uniform3fv(U.amb, hex(L.ambient || '#5a5f78'));
     gl.uniform3fv(U.rimC, hex(L.rim || '#000000'));
     gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.ink, hex(S.ink || '#14101e')); gl.uniform3fv(U.lift, hex(S.shadowLift || '#0c0818'));
     gl.uniform1f(U.push, 0); gl.uniform1f(U.inkOn, 0);
-    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 4 / wob : 0, wob > 0 ? RH / 4 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
+    const wob = S.wobble == null ? 1 : S.wobble; gl.uniform2f(U.snapRes, wob > 0 ? RW / 4 / wob : 0, wob > 0 ? RH / 4 / wob : 0); gl.uniform3fv(U.fogC, sky); gl.uniform2fv(U.fog, sh.fog || S.fog || [12, 40]); gl.uniform1i(U.tex, 0);
     const vp = M.mul(M.persp(cam.fov, RW / RH, 0.05, 120), M.look(cam.eye, cam.look, [0, 1, 0]));
     gl.uniform1f(U.emit, 0);
     props.forEach(({ pr, buf, tex }) => {
@@ -479,6 +504,7 @@
     gl.uniform2f(gl.getUniformLocation(PP, 'out_'), cv.width, cv.height);
     gl.uniform1f(gl.getUniformLocation(PP, 'scan'), S.scanlines == null ? 0.14 : S.scanlines);
     gl.uniform1f(gl.getUniformLocation(PP, 'flash'), cam.flash);
+    gl.uniform1f(gl.getUniformLocation(PP, 'vig'), S.vignette == null ? 0.55 : S.vignette);
     const pl = gl.getAttribLocation(PP, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     overlays(t);

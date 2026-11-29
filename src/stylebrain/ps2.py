@@ -25,8 +25,12 @@ A scene is JSON (see `library/ps2/*.json`):
 - `music`: "chip" (an upbeat loop made in code) or {"file", "start", "gain", "duck"}; it dips under voices
 
 Actions: idle, talk, walk, run, point, cheer, shock, shrug, facepalm, crossed,
-flex, sit, drive, handout, wave, phone, sleep, laugh. Expressions: neutral,
-happy, shock, angry, sad, smug.
+flex, sit, drive, handout, wave, phone, sleep, laugh, bench (lying, pressing; give the
+character `barbell`), curl (`dumbbells`), press, march, clap, write, jumpcheer. A `beret` (its colour)
+sits on the head. Set patterns are 64 px; besides main's kinds, brick, window (four panes and a glint),
+books (shelves of spines) and poster with words (`["poster", paper, ink, "LINE|LINE"]`). A shot can
+carry its own `sky`, `light` and `fog`; `vignette` and `scanlines` soften the frame.
+Expressions: neutral, happy, shock, angry, sad, smug.
 """
 
 from __future__ import annotations
@@ -39,7 +43,8 @@ from .pagekit import font_faces
 
 ENGINE = Path(__file__).with_name("ps2_engine.js")
 ACTIONS = ("idle", "talk", "walk", "run", "point", "cheer", "shock", "shrug", "facepalm", "crossed",
-           "flex", "sit", "drive", "handout", "wave", "phone", "sleep", "laugh")
+           "flex", "sit", "drive", "handout", "wave", "phone", "sleep", "laugh",
+           "bench", "curl", "press", "march", "clap", "write", "jumpcheer")
 EXPRESSIONS = ("neutral", "happy", "shock", "angry", "sad", "smug")
 
 # Vertical frame: the 4:3 picture sits in the middle of 1080x1920, the headline in the
