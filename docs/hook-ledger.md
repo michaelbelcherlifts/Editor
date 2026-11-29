@@ -41,7 +41,7 @@ enough hits (4 of 6, or 5 of 12); the topics, weeks and scripted-build checks ar
 
 ## Reading it
 
-- `ledger-report --target reach|views|shares|saves|follows|likes|comments|watch|viral`: per asset and role, hits out
+- `ledger-report --target reach|views|shares|saves|follows|likes|comments|watch|viral|pull`: per asset and role, hits out
   of uses. A hit is the top fifth of the 40 posts nearest in posting order (trials only against trials),
   because reach drifts as the account grows. The hit chance is shrunk toward 20% as if it had 5 average
   posts already (Beta(1, 4)), with an 80% interval, the chance of doing that well by luck, and the
@@ -54,9 +54,15 @@ enough hits (4 of 6, or 5 of 12); the topics, weeks and scripted-build checks ar
   effects add on the log-odds scale; the source reel's standing counts half (reposts regress).
 
 `--target viral` is every metric together, which is how Michael defines viral ("followers gained, likes,
-comments, literally all of them", 29 Nov 2026): the post's percentile on reach, likes, comments, shares,
-saves and follows among the 40 posts around it, averaged (follows count twice: a proposal; the weights are the
-`viral` lens's `outcome` in `library/knowledge/intents.json`), and that average placed among the same posts. `ledger-formulas` uses it by default.
+comments, literally all of them", 29 Nov 2026): the post's percentile on reach, likes, comments, shares, saves
+and follows among the 40 posts around it, averaged (follows count twice: a proposal; the weights are the
+`viral` lens's `outcome` in `library/knowledge/intents.json`), and that average placed among the same posts.
+
+It ranks **Size**: how many of each thing the post got. `--target pull` is the same score per 1,000 reached:
+how hard a post lands with whoever sees it. He chose Size as the main score with Pull shown beside it
+(29 Nov 2026; `outcome_basis` in `intents.json`), because the two disagree: on his 2026 reels they share only
+half their hits, and wide reels that people watch and leave rank high on Size and middling on Pull.
+`ledger-formulas` judges on Size and prints the Pull hits beside it. A formula worth a template does well on both.
 
 ## Testing a hook in trials
 

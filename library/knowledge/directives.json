@@ -1464,6 +1464,31 @@
    "state": "backlog",
    "gap": "Not started (PRD W14).",
    "owner": "Build the end-to-end video system"
+  },
+  {
+   "id": "viral-size-with-pull",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "model"
+   ],
+   "rule": "Viral is scored on Size (how many of each thing a post got: reach, likes, comments, shares, saves, follows), with Pull (the same per 1,000 reached) shown beside it",
+   "state": "built",
+   "quote": "Size, with Pull shown beside it (his pick on the decision card asking what viral ranks: total numbers, or numbers per viewer)",
+   "verify": [
+    {
+     "attr": "stylebrain.intent:_DATA.outcome_basis",
+     "equals": "totals"
+    },
+    {
+     "attr": "stylebrain.ledger:TARGETS",
+     "contains": "pull"
+    },
+    {
+     "command": "ledger-formulas"
+    }
+   ],
+   "how": "library/knowledge/intents.json `outcome_basis`; `ledger --target viral` ranks totals and `--target pull` ranks per 1,000 reached; `ledger-formulas` prints both; `record.outcome` defaults to the same basis."
   }
  ]
 }

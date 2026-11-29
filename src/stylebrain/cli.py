@@ -3456,7 +3456,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--when", help="when it was posted, e.g. 2026-11-30T18:00"), A("--trial", action="store_true", help="posted as a trial reel"))
     add("ledger-formulas", cmd_ledger_formulas, "hits by template, series, hook type or angle: the count the proof rule reads",
         A("--by", default="template", choices=["template", "series", "hook_type", "angle", "goal", "look"]),
-        A("--target", default="viral", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]),
+        A("--target", default="viral", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]),
         A("--json", action="store_true"))
     add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
         A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
@@ -3467,14 +3467,14 @@ def main(argv: list[str] | None = None) -> None:
     add("ledger-scan", cmd_ledger_scan, "find where each clip asset appears in the fingerprinted posts",
         A("--asset"), A("--match", type=float, default=0.88))
     add("ledger-report", cmd_ledger_report, "each asset's hits against the posts around it",
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--min-uses", type=int, default=1),
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--min-uses", type=int, default=1),
         A("--json", action="store_true"))
     add("ledger-predict", cmd_ledger_predict, "the chance a remix with these assets is a hit",
         A("--hook", action="append"), A("--body", action="append"), A("--source", help="post it is remixed from"),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--json", action="store_true"))
     add("ledger-prescribe", cmd_ledger_prescribe, "which hooks to reuse, which to test, which are wearing out",
         A("--role", default="hook", choices=["hook", "body"]),
-        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral"]), A("--json", action="store_true"))
+        A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--json", action="store_true"))
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))

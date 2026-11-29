@@ -61,6 +61,7 @@ TARGETS = {
     "watch": ("avg_watch", "average watch time as a share of the length (trials only)"),
     "comments": ("comments", "comments per 1,000 reached"),
     "viral": (None, "every metric together (each ranked against nearby posts, ranks averaged by the viral lens)"),
+    "pull": (None, "every metric together per 1,000 reached (how hard it lands with whoever sees it)"),
 }
 # "Viral is some combination of followers gained, likes, comments, literally all of them" (Michael,
 # 29 Nov 2026). Each metric's percentile among nearby posts, averaged with the weights of the `viral`
@@ -318,7 +319,9 @@ def group_records(led: dict, by: str = "template", target: str = "viral") -> dic
     if by not in GROUPS:
         raise LedgerError(f"group by one of {', '.join(GROUPS)}")
     stand = standings(led, target)
+    pull = standings(led, "pull") if target == "viral" else {}
     groups: dict[str, list] = {}
+    pulls: dict[str, list] = {}
     waiting: dict[str, int] = {}
     for pid, p in led["posts"].items():
         name = p.get(by)
@@ -326,6 +329,8 @@ def group_records(led: dict, by: str = "template", target: str = "viral") -> dic
             continue
         if pid in stand:
             groups.setdefault(name, []).append(stand[pid])
+            if pid in pull:
+                pulls.setdefault(name, []).append(pull[pid])
         else:
             waiting[name] = waiting.get(name, 0) + 1
     rows = []
@@ -337,6 +342,8 @@ def group_records(led: dict, by: str = "template", target: str = "viral") -> dic
         rows.append({"name": name, "posts": n, "hits": k, "waiting": waiting.get(name, 0),
                      "hit_chance": round(a / (a + b), 3), "interval": [round(lo, 3), round(hi, 3)],
                      "median_pct": round(statistics.median(g["pct"] for g in got), 3) if got else None,
+                     "pull_hits": sum(g["hit"] for g in pulls.get(name, [])) if pull else None,
+                     "pull_median_pct": round(statistics.median(g["pct"] for g in pulls[name]), 3) if pulls.get(name) else None,
                      "enough": n >= 6 and lo >= TOP and k >= (4 if n < 12 else 5)})
     rows.sort(key=lambda r: (-r["interval"][0], r["name"]))
     return {"by": by, "target": target, "posts": len(stand), "groups": rows}
@@ -348,6 +355,8 @@ def format_groups(g: dict) -> str:
         lines.append(f"No post in the ledger has a {g['by'].replace('_', ' ')} yet (it comes from the recipe).")
     for r in g["groups"]:
         med = f"median {r['median_pct'] * 100:.0f}th pct" if r["median_pct"] is not None else "no results yet"
+        if r.get("pull_median_pct") is not None:
+            med += f"; pull {r['pull_hits']}/{r['posts']} hits, median {r['pull_median_pct'] * 100:.0f}th pct"
         wait = f", {r['waiting']} waiting on results" if r["waiting"] else ""
         mark = "  HITS ENOUGH (check topics, weeks and scripted builds before calling it proven)" if r["enough"] else ""
         lines.append(f"  {r['name']:<28}{r['hits']}/{r['posts']} hits, hit chance {r['hit_chance']:.0%} "
@@ -527,9 +536,22 @@ def asset_frames(a: dict, prints: dict | None = None):
 
 # ---------------------------------------------------------------- scoring
 
-def _value(p: dict, target: str) -> float | None:
+def viral_basis() -> str:
+    """`totals` (size) or `per_reach` (pull) for the `viral` target: his choice, kept in intents.json."""
+    try:
+        from . import intent
+        return intent.basis()
+    except Exception:
+        return "totals"
+
+
+def _value(p: dict, target: str, basis: str = "per_reach") -> float | None:
+    """A post's value on one target. Counts are per 1,000 reached, or on basis `totals` the count itself
+    (log scale, so one huge post does not flatten the rest)."""
     r = p.get("results") or {}
     key = TARGETS[target][0]
+    if basis == "totals" and target not in ("reach", "views", "watch"):
+        return math.log10(float(r[key]) + 1.0) if r.get(key) is not None else None
     if target in ("reach", "views"):
         v = r.get(key) or (r.get("views") if target == "reach" else None)
         return math.log10(max(float(v), 1.0)) if v else None
@@ -554,28 +576,32 @@ def _ranked(rows: list[tuple], window: int) -> dict[str, dict]:
     return out
 
 
-def standings(led: dict, target: str = "reach", window: int = WINDOW) -> dict[str, dict]:
+def standings(led: dict, target: str = "reach", window: int = WINDOW, basis: str = "per_reach") -> dict[str, dict]:
     """Each post with a result: its percentile among the `window` posts nearest it in posting order
     (same type: reels with reels, trials with trials) and whether it was a hit (top fifth there).
 
-    `viral` is every metric together: the post's percentile on each metric in `VIRAL`, averaged by
-    weight, and that average placed among the same nearby posts. A post needs three of the metrics."""
+    `viral` is every metric together: the post's percentile on each metric of the viral lens, averaged
+    by weight, and that average placed among the same nearby posts. A post needs three of the metrics.
+    Michael's choice (29 Nov 2026): `viral` ranks totals (size: how many of each thing the post got) and
+    `pull` is the same score per 1,000 reached, shown beside it."""
     if target not in TARGETS:
         raise LedgerError(f"target is one of {', '.join(TARGETS)}")
     out = {}
-    if target == "viral":
+    together = target in ("viral", "pull")
+    if together:
         weights = viral_weights()
-        each = {m: standings(led, m, window) for m in weights}
+        how = "per_reach" if target == "pull" else viral_basis()
+        each = {m: standings(led, m, window, how) for m in weights}
     for kind in ("reel", "trial"):
         posts = [(pid, p) for pid, p in led["posts"].items() if (p.get("type") or "reel") == kind]
-        if target == "viral":
+        if together:
             rows = []
             for pid, p in posts:
                 got = {m: each[m][pid]["pct"] for m in weights if pid in each[m]}
                 if len(got) >= 3:
                     rows.append((pid, p, round(sum(weights[m] * v for m, v in got.items()) / sum(weights[m] for m in got), 4)))
         else:
-            rows = [(pid, p, _value(p, target)) for pid, p in posts]
+            rows = [(pid, p, _value(p, target, basis)) for pid, p in posts]
             rows = [r for r in rows if r[2] is not None]
         out.update(_ranked(rows, window))
     return out
