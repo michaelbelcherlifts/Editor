@@ -51,7 +51,8 @@ cast = []
 def person(pid, mp, x, y, face="down", acts=None, show=None, path=None, **look):
     i = len(cast)
     lk = {"skin": SKIN[i % 6], "hair": HAIR[(i * 5) % 6], "shirt": SHIRT[(i * 3) % 8], "pants": ["#384058", "#5a4a3a", "#2a2a38"][i % 3],
-          "style": ["short", "long", "short", "fringe", "bun", "short"][i % 6]}
+          "style": ["short", "long", "short", "fringe", "bun", "short"][i % 6],
+          "pattern": [None, "stripes", "hoodie", None, "plaid", "vest"][(i * 5 + 2) % 6]}
     name, color = look.pop("name", None), look.pop("color", None)
     lk.update(look)
     c = {"id": pid, "map": mp, "x": x, "y": y, "face": face, "look": lk, "acts": acts or []}
@@ -67,7 +68,7 @@ def O(type_, x, y, **kw):
     return {"type": type_, "x": x, "y": y, **kw}
 
 
-TOGI = dict(name="TOGI", color="#f0a020", skin="#f0c098", hair="#40302a", style="short", shirt="#ffffff", sleeves="none", tank=True,
+TOGI = dict(pattern=None, name="TOGI", color="#f0a020", skin="#f0c098", hair="#40302a", style="short", shirt="#ffffff", sleeves="none", tank=True,
             pants="#2a2a38", shoes="#f8f8f0", build="big", chain="#f8d848")
 
 # ================= the store car park =================

@@ -175,15 +175,25 @@
     const oy = (sit ? 4 : 0) + (small ? 1 : 0);
     const bodyY = 20 + oy, bodyH = 7, legY = 27 + oy, headY = 10 + oy + (small ? 1 : 0);
     // legs
+    const pn2 = shade(pants, 0.25);
     if (!sit) {
       if (d === 'left') { const sp = frame === 1 ? 2 : frame === 2 ? -1 : 0; R(cx - 2 - sp, legY, 3, 5 - (frame === 2 ? 1 : 0), pants); R(cx - 3 - sp, legY + 4 - (frame === 2 ? 1 : 0), 4, 2, shoes); R(cx + sp - 1, legY, 3, 5 - (frame === 1 ? 1 : 0), shade(pants, -0.15)); R(cx + sp - 2, legY + 4 - (frame === 1 ? 1 : 0), 4, 2, shoes); }
       else { const g2 = big ? 2 : 1; const la = frame === 1 ? 1 : 0, lb = frame === 2 ? 1 : 0; R(cx - g2 - 3, legY, 3, 5 - la, pants); R(cx - g2 - 3, legY + 4 - la, 3, 2, shoes); R(cx + g2, legY, 3, 5 - lb, pants); R(cx + g2, legY + 4 - lb, 3, 2, shoes); }
     } else if (d !== 'up') { R(cx - 4, legY - 4, 3, 3, pants); R(cx + 1, legY - 4, 3, 3, pants); R(cx - 4, legY - 1, 3, 2, shoes); R(cx + 1, legY - 1, 3, 2, shoes); }
+    if (!sit && d !== 'left') { const g2 = big ? 2 : 1; R(cx - g2 - 3, legY, 1, 3, pn2); R(cx + g2, legY, 1, 3, pn2); R(cx - g2 - 3, legY, 6 + g2 * 2, 1, shade(pants, -0.3)); if (shoes !== '#22222a') { R(cx - g2 - 3, legY + 4, 1, 1, '#ffffff'); R(cx + g2, legY + 4, 1, 1, '#ffffff'); } }
     // body and arms
     const bare = L.sleeves === 'none', armTop = bare ? skin : shirt;
     if (d === 'left') { const w = bw - 3; R(cx - w / 2, bodyY, w, bodyH, shirt); R(cx - w / 2, bodyY + bodyH - 1, w, 1, sh2); const sw = frame === 1 ? -2 : frame === 2 ? 2 : 0;
       if (up) { R(cx - 1, bodyY - 6, 3, 6, armTop); R(cx - 1, bodyY - 8, 3, 2, skin); } else { R(cx - 1 + sw, bodyY + 1, 3, 4, armTop); R(cx - 1 + sw, bodyY + 4, 3, 2, skin); } }
     else { R(cx - bw / 2, bodyY, bw, bodyH, shirt); R(cx - bw / 2, bodyY + bodyH - 1, bw, 1, sh2);
+      const sh3 = shade(shirt, 0.3), bx0 = cx - bw / 2;
+      R(bx0, bodyY, 1, bodyH - 1, sh3); R(bx0 + bw - 1, bodyY, 1, bodyH, sh2); R(bx0 + bw - 2, bodyY + 3, 1, bodyH - 3, sh2);
+      if (L.pattern === 'stripes') for (let y = 1; y < bodyH - 1; y += 2) R(bx0, bodyY + y, bw, 1, L.pattern2 || sh2);
+      if (L.pattern === 'plaid') { for (let y = 1; y < bodyH; y += 3) R(bx0, bodyY + y, bw, 1, sh2); for (let px = 1; px < bw; px += 3) R(bx0 + px, bodyY, 1, bodyH, sh2); }
+      if (L.pattern === 'hoodie' && d === 'down') { R(cx - 3, bodyY, 6, 1, sh2); R(cx - 1, bodyY + 1, 1, 3, '#ffffff'); R(cx + 1, bodyY + 1, 1, 2, '#ffffff'); R(cx - 3, bodyY + 4, 6, 2, sh2); }
+      if (L.pattern === 'vest') { R(bx0, bodyY, 2, bodyH, L.pattern2 || sh2); R(bx0 + bw - 2, bodyY, 2, bodyH, L.pattern2 || sh2); }
+      if (d === 'down' && !L.tank && !L.pattern && !L.tie) { R(cx - 2, bodyY, 4, 1, sh3); R(cx - 1, bodyY + 1, 2, 1, skin); }
+      if (d === 'up' && !L.tank) R(cx - 2, bodyY, 4, 1, sh2);
       if (L.tank && d !== 'up') { R(cx - bw / 2, bodyY, 2, 2, skin); R(cx + bw / 2 - 2, bodyY, 2, 2, skin); }
       if (L.logo && d === 'down') R(cx - 2, bodyY + 2, 4, 2, L.logo);
       if (L.apron && d === 'down') { R(cx - 3, bodyY + 2, 6, 5, L.apron); }
@@ -194,13 +204,15 @@
       if (L.chain && d === 'down') { R(cx - 2, bodyY, 4, 1, L.chain); R(cx - 1, bodyY + 1, 2, 1, L.chain); } }
     // head: big, like the sprites of that era
     const hw = 12, hh = 11, hx = cx - 6;
-    R(hx + 1, headY, hw - 2, hh, skin); R(hx, headY + 1, hw, hh - 2, skin); R(hx + 1, headY + hh - 1, hw - 2, 1, sk2);
+    R(hx + 1, headY, hw - 2, hh, skin); R(hx, headY + 1, hw, hh - 2, skin); R(hx + 1, headY + hh - 1, hw - 2, 1, sk2); R(hx + hw - 1, headY + 4, 1, hh - 6, sk2);
+    const hr2 = shade(hair, -0.3), hr3 = shade(hair, 0.3);
     const style = L.style || 'short';
-    if (d === 'up') { if (style !== 'bald') { R(hx + 1, headY, hw - 2, hh - 2, hair); R(hx, headY + 1, hw, hh - 4, hair); R(hx + 2, headY + 2, 3, 1, shade(hair, 0.25)); } if (style === 'long') R(hx, headY + 3, hw, hh + 1, hair); if (style === 'bun') blob(R, cx, headY - 1, 3, 2, hair); }
+    if (d === 'up') { if (style !== 'bald') { R(hx + 1, headY, hw - 2, hh - 2, hair); R(hx, headY + 1, hw, hh - 4, hair); R(hx + 2, headY + 2, 4, 1, hr3); R(hx + 3, headY + 3, 2, 1, hr3); R(hx + 1, headY + hh - 3, hw - 2, 1, hr2); R(hx + hw - 3, headY + 2, 2, hh - 5, hr2); } if (style === 'long') R(hx, headY + 3, hw, hh + 1, hair); if (style === 'bun') blob(R, cx, headY - 1, 3, 2, hair); }
     else if (d === 'down') {
-      if (style !== 'bald') { R(hx + 1, headY, hw - 2, 4, hair); R(hx, headY + 1, hw, 3, hair); R(hx, headY + 4, 1, 2, hair); R(hx + hw - 1, headY + 4, 1, 2, hair); R(hx + 3, headY + 1, 3, 1, shade(hair, 0.25)); if (style === 'fringe') R(hx + 1, headY + 4, hw - 2, 1, hair); }
+      if (style !== 'bald') { R(hx + 1, headY, hw - 2, 4, hair); R(hx, headY + 1, hw, 3, hair); R(hx, headY + 4, 1, 2, hair); R(hx + hw - 1, headY + 4, 1, 2, hair); R(hx + 2, headY + 1, 4, 1, hr3); R(hx + 3, headY + 2, 2, 1, hr3); R(hx + hw - 3, headY + 1, 2, 3, hr2); R(hx + 1, headY + 4, hw - 2, 1, sk2); R(hx + 6, headY + 3, 1, 1, hr2); if (style === 'fringe') R(hx + 1, headY + 4, hw - 2, 1, hair); }
       if (style === 'long') { R(hx - 1, headY + 2, 2, hh + 2, hair); R(hx + hw - 1, headY + 2, 2, hh + 2, hair); } if (style === 'bun') blob(R, cx, headY - 1, 3, 2, hair);
       R(hx + 3, headY + 5, 1, 3, '#22222a'); R(hx + 8, headY + 5, 1, 3, '#22222a'); R(hx + 3, headY + 5, 1, 1, '#ffffff'); R(hx + 8, headY + 5, 1, 1, '#ffffff');
+      if (!L.beard) { R(hx + 1, headY + 8, 2, 1, '#f8a8a0'); R(hx + hw - 3, headY + 8, 2, 1, '#f8a8a0'); }
       if (L.beard) { R(hx + 1, headY + 8, hw - 2, 3, L.beard); R(hx, headY + 7, 1, 3, L.beard); R(hx + hw - 1, headY + 7, 1, 3, L.beard); }
       R(hx + 5, headY + 9, 2, 1, pose === 'talk' && frame % 2 ? '#22222a' : (L.beard ? '#f0b0a0' : sk2));
       if (L.glasses) { R(hx + 2, headY + 5, 3, 3, '#ffffff'); R(hx + 7, headY + 5, 3, 3, '#ffffff'); R(hx + 3, headY + 6, 1, 1, '#22222a'); R(hx + 8, headY + 6, 1, 1, '#22222a'); R(hx + 1, headY + 4, 10, 1, '#22222a'); R(hx + 5, headY + 6, 2, 1, '#22222a'); }

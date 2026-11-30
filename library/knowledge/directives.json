@@ -1758,6 +1758,18 @@
    "state": "gap",
    "quote": "I want you to take screenshots... the hats on the people aren't correct. The voices aren't consistent throughout. Again, lack of detail in the environment.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-characters-need-texture",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: characters need texture (shading, clothing detail), and the song and sound effects should follow what is trending on these animated story videos so the whole composition makes sense",
+   "state": "gap",
+   "quote": "the characters need more textures. And look at what's trending with these AI videos right now, song-wise and sound effects-wise, because we want to have this composition fully make sense.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
