@@ -254,3 +254,19 @@ def test_overworld_scene_checks_and_draws(tmp_path):
     assert a.shape == (1920, 1080, 3) and a.std() > 30 and abs(a - b).mean() > 10        # two different busy frames
     box = a[1240:1400, 100:980]                                                         # the dialogue box, 63 to 78% down
     assert (box.min(axis=2) > 230).mean() > 0.5
+
+
+def test_pocket_look_scene_draws_with_its_own_defaults():
+    """The pocket look (3DS-era handheld 3D): defaults applied, a talk box, and the library scene passes the check."""
+    scene = ps2.load_scene(Path(ps2.__file__).parents[2] / "library" / "ps2" / "togi-flower-lady-pocket.json")
+    assert scene["look"] == "pocket" and not ps2.check_scene(scene)
+    html = ps2.scene_html(scene)
+    assert '"internal": [540, 960]' in html and '"chibi": 1.7' in html and '"captions": "box"' in html
+    assert "border-radius:34px" in html                      # the rounded talk box
+    lines, shots = scene["lines"], scene["shots"]
+    assert lines[0]["t"] == 0                                 # a line from the first frame
+    gaps = [b["t"] - (a["t"] + a["dur"]) for a, b in zip(lines, lines[1:])]
+    assert max(gaps) >= 3                                     # one wordless stretch, as the reference accounts have
+    lengths = sorted(b["t"] - a["t"] for a, b in zip(shots, shots[1:]))
+    assert lengths[len(lengths) // 2] <= 1.7                  # shots of about 1.5 s
+    assert (lines[-1]["t"] + lines[-1]["dur"]) / scene["duration"] >= 0.85    # the last line lands late

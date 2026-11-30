@@ -148,3 +148,33 @@ through the same commands (`ps2-story`, `ps2-stills`). The art is ours, drawn in
 
 Start from `library/ps2/generators/togi_flower_lady_overworld.py` (three maps, 36 people, 176 things, 35 s).
 The two-screen `layout: "handheld"` of the 3D engine (big-head people on the top screen, the talk box on the bottom one) is the other take on the same idea.
+
+
+## The pocket look (3DS-era handheld 3D)
+
+`"look": "pocket"` in a scene switches the 3D engine to the look of the 3DS-era monster-RPG games, still our own models and
+textures painted in code (no AI generator, never the franchise's name):
+
+- smooth, chunky models with big heads (`chibi` 1.7), two-tone light with a thin rim, a soft round shadow under each person;
+- 128 px textures with soft filtering: faces with large eyes and six expressions, hair strands, clothes with collars, hems, folds,
+  zips, pockets, lapels and ties (`shirtTex`: tee, tank, hoodie, shirt, suit, apron, stripes, vest, dress), belts, shoe soles;
+- set textures `cobble`, `meadow`, `leaves`, `plaster`, `tarmac`, `shingle`, `bricks`, `boards`, `diamond`, `glass`, `sign`
+  (`["sign", paper, ink, "LINE|LINE"]`), and two new shapes, `ball` and `cone` (trees, bushes, clouds, lamps);
+- hats `sun` and `fedora` (`hatColor`, `hatBand`), `hairLen` long, bun or tails, `fringe` side or long, `glasses` and `chain`
+  drawn into the textures;
+- a 540x960 frame with no wobble or scanlines, a rounded white talk box in the caption slot and pops in the top sixth.
+
+The frame is 9:16, so the view is only about 23 degrees wide at a 40 degree lens: keep a close-up 2 to 3 m from a face and a
+car or a group 10 m or more away. First piece: `library/ps2/generators/togi_flower_lady_pocket.py`.
+
+## What the reference accounts do (study of 29 Nov 2026)
+
+Measured on 5 unemployed_corp reels and the 6 most-viewed TOGI Vlogs animated shorts (numbers on the Mac in
+`ps2/study/breakdown.json`). Write and check every story against these:
+
+- a line or music from frame 1, and the number or premise inside the first 1 to 4 s;
+- conversation, not narration: 3 to 6 words a line at about 3.5 words a second, speech in 36 to 54% of the length;
+- one wordless stretch of 3 to 7 s: a montage under music (Togi) or a held reaction after the key line (unemployed_corp);
+- the last line at 72 to 94% of the length, most often near 90%, and the payoff is a face, not a text card;
+- Togi: a cut every 0.6 to 1.5 s, music 0 to 4 dB under the voices from the start, 8 to 71 effects tied to what is on screen,
+  real footage for the last 2 to 3 s; unemployed_corp: shots of 2.2 to 3.2 s, room sound under the talk, the song after the last line.
