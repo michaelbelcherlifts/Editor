@@ -100,10 +100,39 @@ So for Michael's long videos the payoff-late rule stands for story and
 experiment videos, a list video should have a chapter per item, and a
 training vlog's peak is the training.
 
+## Round 34: what the early peaks in Jeff's transformation videos are
+
+Both of Jeff's transformation videos peak early, unlike his other videos.
+Frames were read at the top bins by seeking in the browser pane:
+
+- "How Much Muscle Did I Gain In 365 Days?" (33 min, top bin 9%, 180 to
+  200 s): the starting body scan. He lies on the scanner, then stands
+  shirtless with a card reading "15.8% BODY FAT" and the lean mass beside it.
+- "How Ripped Can I Get My Brother In 100 Days?" (38 min, bins 9 to 14% all
+  0.56 to 1.0, 203 to 316 s): the brother's Day 1 cards (front and back
+  poses with "30.5% BODY FAT", then "DAY 1: weight, height, body fat,
+  target"), then the plan cards (calories 1,800, protein 164 g, the weekly
+  split).
+
+So the most replayed moment of a transformation video is **the starting
+numbers and the plan**, not the reveal at the end. Viewers come back to the
+"before" stats to compare against, and to the plan to copy it. (Two videos
+from one creator; the final reveal is also replayed, but less.)
+
+For Michael's stat maxing series this is the stat sheet: `pixel_skills`
+(the levelling save screen, his real numbers, "DAY 1 OF STAT MAXING")
+already draws it. On a Day 1 or a check-in video:
+
+- show the sheet with a real still of him (front, then back, like Jeff), and
+  hold it long enough to read every line (3 s at least; see
+  [text-hold.md](text-hold.md));
+- follow it with the plan as its own card (what changes this block), since
+  that is the second most replayed part;
+- in a long video, give the stats their own chapter so viewers can jump back
+  to them.
+
 ## Next to measure
 
-- Look at the frames at the top moment of Jeff's two transformation videos
-  (9% and 13%) to see what is replayed there.
 - Bigger channels with story vlogs (Noah and Jun have too few views for a
   graph on most videos).
 - Whether the top moment's position goes with reach across 50 or more videos.
