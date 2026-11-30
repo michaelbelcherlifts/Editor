@@ -96,3 +96,20 @@ how many rows each Next up section shows.
   writes those two files, so a refresh cannot lose anything he typed.
 - `uv run stylebrain repost-done ID [--date DAY]` notes a repost, which rests that reel again. The rest is
   `rest_days` on the `dashboard-repost-tracker` rule (180).
+
+## The later pages (built 30 Nov 2026)
+
+- **Stats** (`/stats`): per platform, the app's own numbers (all imported, last 30 days, the 30 before, by month) and
+  our measures beside them (hits on Size, follows per 1,000 reached, top posts by Size with Pull). Posts come from the
+  ledger (his insights export) and the video records. A platform with nothing imported says so. Follower counts are
+  his to give: `stylebrain stats-set PLATFORM --followers N [--date DAY]` (`library/dashboard/accounts.json`, not
+  committed); the bar toward his goal reads `followers` from the params of the private `goal-300k` rule.
+- **Going viral** (`/viral`): the newest trend reports in `library/trends/*.md` (not committed; written by the
+  trend-scouting sessions, `docs/trend-scout.md`): every reel they noted, biggest first, then each report's "What's
+  moving", "Hooks worth stealing" and "Jokes and formats".
+- **Sounds** (`/sounds`): the audio column of those reels, each report's "Audio" notes, and the song library.
+- **Sprite styles** (`/styles`): the three story looks (overworld, pocket, PS2), the scenes in `library/ps2/` made in
+  each, preview pictures from `library/dashboard/previews/` (a file is shown under the style its name starts with),
+  and the pixel palettes.
+
+Still not built: uploading everywhere from the dashboard, chat, and a view of Resolve.

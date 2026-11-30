@@ -93,7 +93,7 @@ def test_adding_an_idea_from_the_page_goes_through_his_rules(tmp_path, monkeypat
 
 
 def test_every_page_renders_with_nothing_in_the_library(tmp_path):
-    for path in ("/", "/ideas", "/work", "/calendar"):
+    for path in ("/", "/ideas", "/work", "/calendar", "/stats", "/viral", "/sounds", "/styles"):
         status, body = dash.respond(tmp_path, "GET", path, today=TODAY)
         assert status == 200 and "<nav>" in body or "Calendar" in body
     assert dash.respond(tmp_path, "GET", "/nope", today=TODAY)[0] == 404
@@ -112,3 +112,70 @@ def test_repost_done_command(tmp_path, monkeypatch, capsys):
     main(["repost-done", "r03", "--date", "2026-11-01"])
     assert ledger.load(tmp_path)["posts"]["r03"]["reposted"] == ["2026-11-01"]
     assert "rests" in capsys.readouterr().out
+
+
+REPORT = """# Trend report 2026-11-29, session 3
+Feed in niche: 9 of 16.
+
+## What's moving
+- **GTA framing:** "Real life GTA VI" (https://www.instagram.com/reels/Df8/, 1,338 likes).
+- A second thing
+  carried over a line.
+
+## Audio
+- Pink Floyd "Time" on a run reel.
+
+## Reels noted
+| link | creator | views or likes | hook | format | audio | why |
+|---|---|---|---|---|---|---|
+| https://www.instagram.com/reel/A/ | hybridtg | 217K views | "I can only run a 6:30 mile" | race clip | Pink Floyd, Time | understated brag |
+| https://www.instagram.com/reel/B/ | luc | 11.7M views | "If you're gonna invade" | range clip | (not noted) | shareable <b> |
+"""
+
+
+def test_trend_reports_feed_the_viral_and_sounds_pages(tmp_path):
+    folder = dash.trends_root(tmp_path)
+    folder.mkdir(parents=True)
+    (folder / "2026-11-29-s3.md").write_text(REPORT)
+    v = dash.viral(tmp_path)
+    assert [r["creator"] for r in v["reels"]] == ["luc", "hybridtg"]             # biggest first
+    assert v["reports"][0]["date"] == "2026-11-29" and len(v["reports"][0]["parts"][0][1]) == 2
+    assert "carried over a line" in v["reports"][0]["parts"][0][1][1]
+    s = dash.sounds(tmp_path)
+    assert [r["audio"] for r in s["on_reels"]] == ["Pink Floyd, Time"] and s["heard"][0]["notes"]
+    body = dash.respond(tmp_path, "GET", "/viral", today=TODAY)[1]
+    assert "<b>GTA framing:</b>" in body and "shareable &lt;b&gt;" in body          # report text is escaped
+    assert "Pink Floyd" in dash.respond(tmp_path, "GET", "/sounds", today=TODAY)[1]
+
+
+def test_stats_show_official_numbers_with_our_measures(tmp_path):
+    ledger.save(reels(), tmp_path)
+    dash.set_account(tmp_path, "instagram", 18000, "2026-11-01")
+    dash.set_account(tmp_path, "instagram", 18250, "2026-11-29")
+    d = dash.stats(tmp_path, TODAY)
+    ig = d["platforms"][0]
+    assert ig["name"] == "instagram" and ig["posts"] == 30 and ig["totals"]["reach"] == sum(1000.0 * (50 if k == 3 else 1) + k for k in range(30))
+    assert ig["top"][0]["id"] == "r03" and ig["hits"] >= 1 and ig["followers"][-1]["followers"] == 18250
+    assert d["platforms"][1]["posts"] == 0
+    body = dash.respond(tmp_path, "GET", "/stats", today=TODAY)[1]
+    assert "18,250" in body and "+250 since" in body and "No post results imported for Youtube" in body
+    with pytest.raises(EditError):
+        dash.set_account(tmp_path, "myspace", 1)
+
+
+def test_sprite_styles_group_stories_and_serve_only_previews(tmp_path):
+    scenes = tmp_path / "library" / "ps2"
+    scenes.mkdir(parents=True)
+    (scenes / "a.json").write_text('{"engine": "overworld", "title": "A", "duration": 34.7, "accent": "#f8d030"}')
+    (scenes / "b.json").write_text('{"look": "pocket", "title": "B"}')
+    (scenes / "c.json").write_text('{"title": "C"}')
+    pics = dash.home(tmp_path) / "previews"
+    pics.mkdir(parents=True)
+    (pics / "overworld-a.png").write_bytes(b"png")
+    (pics / "notes.txt").write_text("no")
+    d = dash.styles(tmp_path, repo=tmp_path)
+    assert [(s["key"], [x["title"] for x in s["scenes"]]) for s in d["story"]] == [("overworld", ["A"]), ("pocket", ["B"]), ("ps2", ["C"])]
+    assert d["story"][0]["previews"] == ["overworld-a.png"] and d["palettes"]
+    assert dash.preview(tmp_path, "overworld-a.png") == ("image/png", b"png")
+    assert dash.preview(tmp_path, "notes.txt") is None and dash.preview(tmp_path, "../ps2/a.json") is None
+    assert "35 s" in dash.respond(tmp_path, "GET", "/styles", today=TODAY)[1]

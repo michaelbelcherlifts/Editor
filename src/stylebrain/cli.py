@@ -1761,6 +1761,13 @@ def cmd_idea_inbox(args) -> None:
     print("\n".join(f"{i['added']}  {i['pillar']:<9} {i['title']}" for i in items) or "The idea inbox is empty.")
 
 
+def cmd_stats_set(args) -> None:
+    from . import dashboard
+    acc = dashboard.set_account(".", args.platform, args.followers, args.date)
+    row = acc[args.platform][-1]
+    print(f"{args.platform}: {row['followers']:,} followers on {row['date']} ({len(acc[args.platform])} readings kept)")
+
+
 def cmd_repost_done(args) -> None:
     from . import dashboard, ledger
     led = ledger.load()
@@ -3321,6 +3328,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
+    add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
+        A("platform", help="instagram, youtube, tiktok or facebook"), A("--followers", type=int, required=True), A("--date", help="the day it was read (default today)"))
     add("repost-done", cmd_repost_done, "note that an old reel was reposted, so the repost list rests it again",
         A("post", help="the reel's id as the repost list shows it"), A("--date", help="the day it was reposted (default today)"))
     add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",
