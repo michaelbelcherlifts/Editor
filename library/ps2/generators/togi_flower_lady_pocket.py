@@ -215,8 +215,8 @@ shot(0.0, (-0.6, 3.0, 4.2), (0.3, 1.25, -3.8), 46, to=(-0.4, 2.4, 2.6), place="M
 shot(T["l0"] + 0.95, (-2.6, 1.9, -1.6), (0.9, 1.1, -3.5), 40)
 shot(T["l1"] - 0.1, (-1.2, 1.5, -2.2), (1.05, 1.12, -3.45), 34)
 shot(T["l2"] - 0.1, (1.5, 1.65, -1.6), (-0.55, 1.3, -3.35), 34, to=(1.4, 1.65, -1.75))
-shot(T["l2"] + L[2] * 0.55, (-1.0, 1.45, -2.5), (1.05, 1.15, -3.45), 28, shake=0.012)
-shot(T["joy"], (0.2, 1.5, 0.6), (0.4, 1.1, -3.5), 44, to=(0.2, 1.7, 1.4))
+shot(T["l2"] + L[2] * 0.55, (-1.0, 1.75, -2.5), (1.05, 1.5, -3.45), 30, shake=0.012)
+shot(T["joy"], (-1.3, 1.55, -2.0), (1.05, 1.2, -3.45), 36, to=(-1.2, 1.55, -2.1))
 pops.append({"t": T["l2"] + 0.5, "dur": T["joy"] - T["l2"] - 0.5, "text": "$12,000", "color": "#58d080"})
 
 # ======================= set B: his streaming room (x = 40) =======================
@@ -246,7 +246,7 @@ person("togi2", (BX, 0, -0.15), 180, [{"t": T["room"], "do": "sit", "expr": "sho
 person("friend2", (BX + 3.1, 0, 1.4), -90, [{"t": T["room"], "do": "drink", "expr": "happy"}, {"t": T["l5"], "do": "sit", "expr": "shock"}], (T["room"], T["gone"]), **dict(FRIEND, can="#58c070"))
 shot(T["room"], (BX + 0.6, 2.0, 2.6), (BX, 1.25, -1.9), 40, IN_ROOM, to=(BX + 0.4, 1.9, 1.8), place="HIS ROOM")
 shot(T["l4"] - 0.05, (BX + 0.6, 1.5, -1.5), (BX, 0.98, -0.15), 46, IN_ROOM)
-shot(T["l4"] + L[4] * 0.55, (BX - 0.7, 1.45, -1.5), (BX, 0.98, -0.15), 40, IN_ROOM)
+shot(T["l4"] + L[4] * 0.55, (BX - 0.7, 1.7, -1.5), (BX, 1.28, -0.15), 42, IN_ROOM)
 shot(T["l5"] - 0.15, (BX + 0.3, 1.4, -1.5), (BX, 0.95, -0.15), 38, IN_ROOM, to=(BX + 0.3, 1.4, -1.4))
 pops.append({"t": T["l4"] + 0.7, "dur": T["l5"] - T["l4"] - 0.9, "text": "+$200,000", "color": "#58d080"})
 
@@ -368,16 +368,16 @@ pops.append({"t": T["s3"] + 0.6, "dur": 0.85, "text": "FOUND HER", "color": "#58
 # the reunion
 person("lady2", (FX + 0.6, 0, -2.2), 20, [{"t": T["s3"], "do": "idle", "expr": "neutral"}, {"t": T["l11"], "do": "shock", "expr": "shock"}, {"t": T["l12"], "do": "idle", "expr": "sad"},
                                             {"t": T["cheque"], "do": "shock", "expr": "shock"}, {"t": T["hug"], "do": "jumpcheer", "expr": "happy"}], (T["s3"], T["end"] + 1),
-       path=[{"t": T["s3"], "at": [FX + 0.6, 0, -2.2], "face": 20}, {"t": T["l11"], "at": [FX + 0.6, 0, -2.2], "face": 20}, {"t": T["l11"] + 0.4, "at": [FX + 0.6, 0, -2.2], "face": 90}], **dict(LADY, name="FLOWER LADY"))
+       path=[{"t": T["s3"], "at": [FX + 0.6, 0, -2.2], "face": 20}, {"t": T["l11"], "at": [FX + 0.6, 0, -2.2], "face": 20}, {"t": T["l11"] + 0.4, "at": [FX + 0.6, 0, -2.2], "face": 90}, {"t": T["e14"], "at": [FX + 0.6, 0, -2.2], "face": 90}, {"t": T["hug"] + 0.3, "at": [FX + 0.6, 0, -2.2], "face": 50}], **dict(LADY, name="FLOWER LADY"))
 person("togi5", (FX + 6.5, 0, -2.0), -90, [{"t": T["s3"], "do": "walk", "expr": "happy"}, {"t": T["l11"], "do": "idle", "expr": "happy"}, {"t": T["l13"], "do": "handout", "expr": "neutral"}, {"t": T["hug"], "do": "cheer", "expr": "happy"}], (T["town"], T["end"] + 1),
-       path=[{"t": T["town"], "at": [FX + 6.5, 0, -2.0], "face": -90}, {"t": T["l11"], "at": [FX + 2.2, 0, -2.1], "face": -90, "linear": True}, {"t": T["end"] + 1, "at": [FX + 2.2, 0, -2.1], "face": -90}], **dict(TOGI, name="TOGI"))
+       path=[{"t": T["town"], "at": [FX + 6.5, 0, -2.0], "face": -90}, {"t": T["l11"], "at": [FX + 2.2, 0, -2.1], "face": -90, "linear": True}, {"t": T["e14"], "at": [FX + 2.2, 0, -2.1], "face": -90}, {"t": T["hug"] + 0.3, "at": [FX + 1.6, 0, -2.15], "face": -60}, {"t": T["end"] + 1, "at": [FX + 1.6, 0, -2.15], "face": -60}], **dict(TOGI, name="TOGI"))
 person("friend5", (FX + 7.6, 0, -1.2), -80, [{"t": T["town"], "do": "walk"}, {"t": T["l11"], "do": "phone", "expr": "happy"}, {"t": T["hug"], "do": "clap", "expr": "happy"}], (T["town"], T["end"] + 1),
        path=[{"t": T["town"], "at": [FX + 7.6, 0, -1.2], "face": -80}, {"t": T["l11"], "at": [FX + 3.9, 0, -0.9], "face": -70, "linear": True}, {"t": T["end"] + 1, "at": [FX + 3.9, 0, -0.9], "face": -70}], **FRIEND)
 for i, (x, z, f, do) in enumerate([(-2.6, -1.4, 80, "idle"), (-3.6, -2.8, 60, "phone"), (4.6, -4.2, -120, "idle"), (-6.4, -2.2, 100, "wave")]):
     person(f"town{i}", (FX + x, 0, z), f, [{"t": T["s3"], "do": do, "expr": "neutral"}, {"t": T["cheque"] + 0.5, "do": "shock", "expr": "shock"}, {"t": T["hug"], "do": "clap" if i % 2 else "cheer", "expr": "happy"}], (T["s3"], T["end"] + 1),
            body="f" if i % 2 == 0 else None, hairLen=["long", None, "bun", None][i])
 # the cheque: in his hands, then hers
-CHQ = [{"t": T["cheque"], "at": [FX + 1.72, 0.78, -2.12]}, {"t": T["react"], "at": [FX + 1.72, 0.78, -2.12]}, {"t": T["react"] + 0.3, "at": [FX + 1.25, 0.6, -2.0]}, {"t": T["end"] + 1, "at": [FX + 1.25, 0.6, -2.0]}]
+CHQ = [{"t": T["cheque"], "at": [FX + 1.72, 0.78, -2.12]}, {"t": T["react"], "at": [FX + 1.72, 0.78, -2.12]}, {"t": T["react"] + 0.3, "at": [FX + 1.25, 0.6, -2.0]}, {"t": T["e14"], "at": [FX + 1.25, 0.6, -2.0]}, {"t": T["hug"] + 0.3, "at": [FX + 1.1, 0.45, -1.75]}, {"t": T["end"] + 1, "at": [FX + 1.1, 0.45, -1.75]}]
 props += [sign((FX + 1.72, 0.78, -2.12), (0.8, 0.42, 0.03), "#f4fff0", "#2a6a3a", "PAY HER|$300,000", rot=[0, 0, 0], path=CHQ, show=[T["cheque"], T["end"] + 1])]
 
 shot(T["town"], (FX + 1.5, 3.4, 5.2), (FX + 1.4, 1.1, -3.0), 44, to=(FX + 1.5, 2.6, 3.4), place="THREE WEEKS LATER")
@@ -386,8 +386,8 @@ shot(T["l12"] - 0.15, (FX + 2.9, 1.5, -0.4), (FX + 0.6, 1.12, -2.2), 30)
 shot(T["l13"] - 0.1, (FX - 0.1, 1.6, -0.3), (FX + 2.2, 1.3, -2.1), 30)
 shot(T["cheque"], (FX + 1.5, 1.3, 0.9), (FX + 1.65, 0.95, -2.12), 36, to=(FX + 1.5, 1.25, 0.6))
 shot(T["react"], (FX + 2.9, 1.45, -0.6), (FX + 0.6, 1.15, -2.2), 26, shake=0.012)
-shot(T["hug"], (FX + 1.6, 1.3, 1.6), (FX + 1.4, 1.05, -2.2), 40, to=(FX + 1.6, 1.6, 2.4))
-shot(T["real"], (FX + 1.6, 1.6, 2.4), (FX + 1.4, 1.3, -2.2), 40, to=(FX + 1.6, 2.6, 4.4), look2=(FX + 1.4, 3.0, -4.0))
+shot(T["hug"], (FX + 1.05, 1.45, 1.3), (FX + 1.05, 1.1, -2.2), 42, to=(FX + 1.05, 1.6, 1.9))
+shot(T["real"], (FX + 1.05, 1.6, 1.9), (FX + 1.05, 1.3, -2.2), 42, to=(FX + 1.05, 2.8, 5.0), look2=(FX + 1.05, 3.0, -4.0))
 pops.append({"t": T["real"] + 0.3, "dur": 2.2, "text": "REAL CLIP HERE", "color": "#ffffff"})
 
 lines = [{"t": T[f"l{i}"], "dur": round(L[i], 3), "who": who, "text": text} for i, (who, text) in enumerate(TEXT)]
