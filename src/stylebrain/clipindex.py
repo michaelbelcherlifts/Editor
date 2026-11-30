@@ -20,6 +20,9 @@ from .edl import EditError
 FILE = Path("library") / "footage-index.json"
 LIFTS = ("bench", "squat", "deadlift", "sumo")
 TALKS_FROM = 5          # words in a clip before it counts as one he talks in
+# the words that name a lift when he says them; a clip is named from speech only when one lift is said
+SAID = {"squat": ("squat", "squats", "squatting", "squatted"), "bench": ("bench", "benching", "benched"),
+        "deadlift": ("deadlift", "deadlifts", "deadlifting", "deadlifted"), "sumo": ("sumo",)}
 
 
 def path(base: str | Path = ".") -> Path:
@@ -59,7 +62,11 @@ def _speech(clip: Path, transcripts: str | Path | None = None) -> dict | None:
     for p in spots:
         if p.exists():
             words = transcript.load_words(p)
-            return {"words": len(words), "talks": len(words) >= TALKS_FROM,
+            said = {w.text.strip().lower().strip(".,!?'\"") for w in words}
+            named = [lift for lift, forms in SAID.items() if said & set(forms)]
+            if "sumo" in named:
+                named = ["sumo"] if set(named) <= {"sumo", "deadlift"} else named
+            return {"words": len(words), "talks": len(words) >= TALKS_FROM, "lifts_said": named,
                     "starts": " ".join(w.text.strip() for w in words[:10]),
                     "from": round(words[0].start, 2) if words else None}
     return None
@@ -70,7 +77,10 @@ def _reps(clip: Path, base: str | Path, measure: bool) -> dict | None:
     from . import reps
     p = reps.path_for(str(clip), base)
     if not p.exists() and measure:
-        reps.save(reps.measure(str(clip)), base)
+        try:
+            reps.save(reps.measure(str(clip)), base)
+        except EditError:      # too short to hold a rep, or unreadable: indexed without reps
+            return None
     if not p.exists():
         return None
     data = json.loads(p.read_text())
@@ -98,6 +108,9 @@ def describe_clip(clip: str | Path, base: str | Path = ".", transcripts: str | P
            "used_in": old.get("used_in", []), "indexed": today or dt.date.today().isoformat()}
     if row["lift_by"] != "hand" and row["reps"] and row["reps"].get("lift"):
         row["lift"], row["lift_by"] = row["reps"]["lift"], "pose"
+    said = (row["speech"] or {}).get("lifts_said") or []
+    if row["lift_by"] in (None, "speech"):
+        row["lift"], row["lift_by"] = (said[0], "speech") if len(said) == 1 else (None, None)
     return row
 
 
@@ -198,7 +211,7 @@ def format_rows(rows: list[dict]) -> str:
         reps = r.get("reps")
         speech = r.get("speech")
         bits = [f"{r['seconds']:g} s" if r.get("seconds") else "", "vertical" if r.get("vertical") else "wide",
-                r.get("lift") or "",
+                (r["lift"] + (" (from what he says)" if r.get("lift_by") == "speech" else "")) if r.get("lift") else "",
                 (f"{reps['count']} reps" + (" (unsure)" if reps["unsure"] else "")) if reps else "reps not read",
                 ("talks: \"" + speech["starts"] + "\"" if speech["talks"] else "no talking") if speech else "not transcribed",
                 ", ".join(r.get("tags", [])),

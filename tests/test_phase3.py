@@ -82,6 +82,13 @@ def test_the_footage_index_answers_which_clip_to_use(tmp_path, monkeypatch, caps
     assert names(unused=True) == ["talk.mp4", "wide.mp4"] and names()[-1] == "squat.mp4"
     main(["footage-index", str(squat)])
     assert clipindex.load()["clips"][clipindex.key(squat)]["lift"] == "squat"
+    # a lift he names out loud names the clip, until a hand tag says otherwise; --reps skips a clip too short to read
+    assert clipindex.load()["clips"][clipindex.key(talk)]["lift"] == "bench"
+    assert clipindex.load()["clips"][clipindex.key(talk)]["lift_by"] == "speech"
+    tiny = clip(shoot / "tiny.mp4", seconds=0.5)
+    main(["footage-index", str(tiny), "--reps"])
+    assert clipindex.load()["clips"][clipindex.key(tiny)]["reps"] is None
+    del_index = clipindex.load(); del del_index["clips"][clipindex.key(tiny)]; clipindex.save(del_index)
     g = clipindex.gaps(clipindex.load())
     assert g["no_reps"] == ["talk.mp4", "wide.mp4"] and g["no_transcript"] == []
     capsys.readouterr()
