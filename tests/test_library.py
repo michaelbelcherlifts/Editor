@@ -207,3 +207,14 @@ def test_countdown_fills_the_board_last_rank_first_and_hides_number_one():
     assert "RANKING EVENTS" in html and d == pytest.approx(3.0 + 1.4 + 0.8)
     html, _ = build("countdown", {"picks": [{"at": 0, "label": "a"}], "tease": " "})
     assert "WAIT FOR" not in html and "class='h'" not in html
+
+
+def test_skill_counter_counts_done_over_to_go_and_fills_the_bar():
+    html, d = build("skill_counter", {"times": [0, 2.8, 5.6], "label": "Stat maxing"})
+    assert "STAT MAXING" in html and '"left"' in html and "linear-gradient" in html and d == pytest.approx(8.4)
+    html, _ = build("skill_counter", {"times": [1, 3], "mode": "of", "start": 5, "total": 10})
+    assert "const T=[1.0, 3.0],N=10,S=5" in html
+    for bad in ({"times": []}, {"times": [2, 1]}, {"mode": "x"}, {"start": 99, "times": [0, 1, 2]}):
+        with pytest.raises(EditError):
+            build("skill_counter", bad)
+    assert any(e["id"] == "skill-counter-100" for e in json.load(open("library/arsenal/text.json")))
