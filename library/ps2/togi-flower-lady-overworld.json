@@ -2,7 +2,7 @@
  "engine": "overworld",
  "title": "Togi and the flower lady (overworld look)",
  "duration": 34.783,
- "hook": "pov: you paid a flower lady $12,000 and it made you $200,000",
+ "hook": "pov: tipping a flower lady $12,000 made you $200,000",
  "hookUntil": 4,
  "accent": "#f8d030",
  "typeRate": 30,
@@ -3041,11 +3041,11 @@
    "map": "office",
    "at": [
     6,
-    8.2
+    6.6
    ],
    "to": [
     6,
-    7.6
+    6.2
    ],
    "zoom": 2,
    "place": "PRIVATE INVESTIGATOR"
@@ -3184,6 +3184,7 @@
    "t": 32.083333333333336,
    "dur": 2.7,
    "text": "$300,000",
+   "y": 272,
    "color": "#f8d848",
    "sub": "all for the flower lady"
   }
