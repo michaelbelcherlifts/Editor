@@ -1870,6 +1870,30 @@
    "state": "backlog",
    "quote": "we can put on the backlog, but this dashboard to be the place where I can upload a video to all the places at once",
    "gap": "a publish page on the dashboard over publish.py; backlog, not in the first version"
+  },
+  {
+   "id": "story-animations-he-expects-3d",
+   "said": "2026-11-30",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: he expects 3D to get more engagement than flat 2D, so build the next version in 3D in the look of the 3DS-era monster-RPG games (chunky textured models, characters and people). Textures are made in code on our own models, no AI generator.",
+   "state": "gap",
+   "quote": "I do think 3D video will get more engagement. So let's have a Pokemon X or Y style video with those textures, characters, people. You're going to be able to do this without an AI generator because it's just texture generation on these models that you create.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-must-be-written",
+   "said": "2026-11-30",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations must be written against a study of the reference accounts (unemployed_corp and the Togi animated videos): tone, conversation pace, the humour used, why people like them, and how soundtrack and sound effects carry the story. Compare each of our pieces against the common threads before showing it.",
+   "state": "gap",
+   "quote": "break down the tones, the conversation pace. The humor that is being used. Why people like them, and then compare it against what you are producing. Alongside this, how does the soundtracks and sound effects that they use affect the story?",
+   "gap": "nothing reads this yet"
   }
  ]
 }

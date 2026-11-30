@@ -59,6 +59,9 @@ EXPRESSIONS = ("neutral", "happy", "shock", "angry", "sad", "smug")
 # hook slot above it (10-30% down) and the text box in the caption slot below (63-78%).
 W, H = 1080, 1920
 PIC_W, PIC_H = 1080, 810
+# look "pocket": defaults for the 3DS-era handheld 3D look (a scene can override any of them)
+POCKET_DEFAULTS = {"layout": "full", "internal": [540, 960], "wobble": 0, "scanlines": 0, "vignette": 0.1, "outline": 0.009,
+                   "chibi": 1.7, "chibiBody": 0.8, "shadowLift": "#000000", "ink": "#2a2438", "typeRate": 30}
 PIC_TOP = 470
 SUB_Y = 0.64          # full layout: subtitles 64% down, where unemployed_corp puts them
 
@@ -273,6 +276,10 @@ def scene_html(scene: dict) -> str:
     if problems:
         raise EditError("; ".join(problems))
     s = dict(scene)
+    pocket = s.get("look") == "pocket"
+    if pocket:      # the 3DS-era handheld look: a sharper frame, no wobble or scanlines, big heads, a clean talk box
+        for k, v in POCKET_DEFAULTS.items():
+            s.setdefault(k, v)
     s.setdefault("internal", [256, 192])
     s["props"] = scene_props(scene)
     s["cast"] = full_cast(scene)
@@ -283,7 +290,7 @@ def scene_html(scene: dict) -> str:
         s.setdefault("internal", [270, 480])
         if s["internal"][0] > s["internal"][1]:
             s["internal"] = [270, 480]
-        s["captions"] = "subs"
+        s["captions"] = "box" if pocket else "subs"
     hand = s.get("layout") == "handheld"
     top, pw, ph = (0, W, H) if full else (PIC_TOP, PIC_W, PIC_H)
     left = 0
@@ -296,6 +303,19 @@ def scene_html(scene: dict) -> str:
 #subs{{position:absolute;left:60px;right:60px;top:{int(H * SUB_Y)}px;text-align:center;font:30px/1.45 'Press Start 2P',monospace;
   text-transform:uppercase;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}}
 #head,#sub{{display:none}}""" if full else ""
+    if full and pocket:      # a rounded white talk box in the caption slot (63 to 78% down), the speaker's name on a tab
+        fr = s.get("frame", "#3c78d8")
+        extra += f"""
+#sub{{display:block!important;left:70px!important;right:70px!important;top:{int(H * 0.635)}px!important;min-height:250px!important;
+  background:linear-gradient(180deg,#ffffff,#eef3fa)!important;border:6px solid {fr}!important;border-radius:34px!important;
+  box-shadow:0 0 0 6px #ffffff,0 12px 0 6px rgba(20,30,60,.35)!important;padding:44px 46px 34px!important;
+  font:600 50px/1.35 'Pixelify Sans',sans-serif!important;color:#2c3040!important;letter-spacing:.5px}}
+#who{{top:-40px!important;left:36px!important;background:{fr}!important;color:#fff!important;border:5px solid #fff!important;
+  border-radius:22px!important;padding:8px 26px!important;font:600 34px/1.2 'Pixelify Sans',sans-serif!important}}
+#hook{{font:600 46px/1.3 'Pixelify Sans',sans-serif!important;-webkit-text-stroke:9px #1c2238!important;top:{int(H * 0.115)}px!important}}
+#pop{{top:{int(H * 0.165)}px!important;font:700 104px/1 'Pixelify Sans',sans-serif!important;-webkit-text-stroke:12px #1c2238!important;
+  text-shadow:0 10px 0 #1c2238!important}}
+#gl{{image-rendering:auto}}"""
     if hand:
         fr, ac = s.get("frame", "#d84838"), s.get("accent", "#f8b070")
         extra = f"""
