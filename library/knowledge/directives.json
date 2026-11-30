@@ -1829,6 +1829,9 @@
     {
      "attr": "stylebrain.dashboard:PAGES.0.1",
      "equals": "Next up"
+    },
+    {
+     "command": "idea-inbox"
     }
    ]
   },
@@ -1857,7 +1860,7 @@
      "equals": 180
     }
    ],
-   "note": "only imported results are ranked: 2026 so far, older reels once he exports all-time insights"
+   "note": "The rest before a hit is due again is 180 days: he confirmed it (\"Yes\", 30 Nov 2026). Only imported results are ranked: 2026 so far, older reels once he exports all-time insights"
   },
   {
    "id": "dashboard-upload-everywhere",

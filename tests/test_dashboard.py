@@ -75,8 +75,14 @@ def test_idea_board_puts_his_ideas_first_and_filters(tmp_path):
 def test_adding_an_idea_from_the_page_goes_through_his_rules(tmp_path, monkeypatch):
     plan_with(tmp_path)
     status, body = dash.respond(tmp_path, "POST", "/ideas", {"title": ["Deadlift 300 for reps"], "pillar": ["strength"]}, TODAY)
-    assert status == 200 and "Added as i4" in body
-    assert content.Plan(tmp_path).idea("i4")["source"] == dash.HIS
+    assert status == 200 and "Added: Deadlift 300 for reps" in body and "yours · new" in body
+    assert len(content.Plan(tmp_path).ideas) == 3                      # the page never writes the plan
+    assert [i["title"] for i in dash.inbox(tmp_path)] == ["Deadlift 300 for reps"]
+    made = dash.import_inbox(tmp_path)
+    assert made[0]["id"] == "i4" and content.Plan(tmp_path).idea("i4")["source"] == dash.HIS
+    assert dash.inbox(tmp_path) == [] and dash.import_inbox(tmp_path) == []
+    with pytest.raises(EditError, match="pillar"):
+        dash.add_idea(tmp_path, "Something", "nope")
     with pytest.raises(EditError):
         dash.add_idea(tmp_path, "  ", "strength")
     rule = {"id": "no-worlds", "rule": "Never frame content around worlds", "who": "michael", "said": "2026-11-29", "scope": ["calendar"],

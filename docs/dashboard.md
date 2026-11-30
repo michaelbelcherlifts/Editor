@@ -75,7 +75,7 @@ uses the results already imported (2026). Videos older than that appear once he 
 - Pages are plain HTML and CSS rendered in Python, no JavaScript framework, no build step.
 - Every section degrades to a plain "nothing here yet, run X" line when its library file is missing, since
   the libraries are not committed and differ between the PC and the Mac.
-- The only write in the first version is adding an idea. Everything else is read-only.
+- The only write in the first version is adding an idea, to the idea inbox. Everything else is read-only.
 - Tests need no Resolve and no network. When built, each `dashboard-*` directive gets a `verify` entry.
 
 ## Left to the builder
@@ -88,6 +88,11 @@ how many rows each Next up section shows.
 - `uv run stylebrain dashboard` opens it at http://127.0.0.1:8760/ and keeps serving until Ctrl+C. `--port`, `--no-open`.
 - It reads `library/content/plan.json`, `library/records/`, `library/footage-index.json` and `library/ledger/ledger.json`
   from the folder it is started in, on every page load. A section whose file is missing says which command fills it.
-- An idea added on the board is saved with source `michael`; every other source shows as Claude's.
+- An idea added on the board goes to the idea inbox (`library/content/idea-inbox.json`), never straight into
+  `plan.json`, and shows under "Just added by you". `uv run stylebrain idea-inbox --import` moves the inbox into the
+  plan with source `michael`; every other source shows as Claude's.
+- On his PC the plan and the ledger are copies of the live ones in the project's shared files. A daily refresh
+  takes his inbox into the live plan, then copies the live plan and ledger over the PC's. The page itself never
+  writes those two files, so a refresh cannot lose anything he typed.
 - `uv run stylebrain repost-done ID [--date DAY]` notes a repost, which rests that reel again. The rest is
   `rest_days` on the `dashboard-repost-tracker` rule (180).
