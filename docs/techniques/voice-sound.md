@@ -55,6 +55,50 @@ already lowers the bed under speech), and don't put the blip sound on every
 caption word while he talks. A clean voice is what makes the game sounds read
 as jokes instead of noise.
 
+## How loud the references are mastered (round 28, 30 Nov 2026)
+
+YouTube measures every upload's loudness and stores it in the page as
+`perceptualLoudnessDb`, next to its playback target (`loudnessTargetLkfs`,
+-14). The page for each of the 232 Shorts in the creator study was read in the
+browser pane. The results are in
+`data/technique-research/shorts_loudness.csv`. The number is YouTube's own
+reading of the whole mix, voice and music together, after its re-encode.
+
+- **Across all 232:** median -15.7 LUFS, middle half -19.0 to -13.9.
+  39% sit at -14.5 or louder, and 22% sit under -20.
+
+| creator | Shorts | median | range |
+|---|---|---|---|
+| Vince Wilkinson | 26 | -12.4 | -30.1 to -9.2 |
+| MekLuvin | 27 | -12.5 | -17.8 to -8.5 |
+| Jun Yuh | 20 | -14.1 | -14.8 to -10.9 |
+| Good Good | 20 | -15.3 | -23.6 to -10.9 |
+| Chris Bumstead | 26 | -15.6 | -23.6 to -12.6 |
+| Alex Eubank | 24 | -16.1 | -26.3 to -7.6 |
+| The Tren Twins | 6 | -16.2 | -36.8 to -8.3 |
+| Solid Easton | 20 | -16.6 | -28.0 to -12.0 |
+| Japes | 20 | -17.2 | -33.3 to -12.6 |
+| Noah Anderson | 20 | -17.3 | -21.1 to -10.8 |
+| Luka | 15 | -20.1 | -40.0 to -13.8 |
+| Young Dalt | 8 | -31.7 | -40.1 to -17.0 |
+
+What it shows:
+
+1. **Only one creator masters to a target.** 18 of Jun Yuh's 20 sit between
+   -14.0 and -14.5, exactly YouTube's target. The others spread over 10 dB
+   or more from one Short to the next.
+2. **Louder does not reach further.** Within each creator, loudness and reach
+   (views against the creator's median) are not linked: rank correlation
+   -0.02 over 232 Shorts.
+3. **Quiet uploads are common.** One Short in five sits under -20. Those
+   play quieter than the Shorts around them, unless the viewer turns them up.
+
+The editor's export already aims for -14 LUFS with a -1 dBTP ceiling, the
+same as Jun Yuh, and `export-check` flags a file more than 1.5 dB off. That
+matches YouTube's target and is unchanged. Mastering louder than -14 buys
+nothing on YouTube, which turns loud uploads down to -14 (the
+`loudnessTargetLkfs` in the page).
+
 ## Next to measure
 
 - Voice-to-music gap: measured in round 22 ([voice-music-gap.md](voice-music-gap.md)),
