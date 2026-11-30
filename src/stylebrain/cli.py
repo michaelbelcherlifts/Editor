@@ -713,6 +713,12 @@ def _resolve_timeline(store, edit):
     return timeline, warn
 
 
+def cmd_resolve_api(args) -> None:
+    from .resolve_builder import api_check, api_check_text, connect
+    found = api_check(connect())
+    print(json.dumps(found, indent=2) if args.json else api_check_text(found))
+
+
 def cmd_markers(args) -> None:
     from . import resolve_notes as notes
     store = _store(args); edit = store.load()
@@ -3613,6 +3619,8 @@ def main(argv: list[str] | None = None) -> None:
     add("goto", cmd_goto, "jump to a version", A("version", type=int))
     add("log", cmd_log, "list versions")
     out = [A("--size", help="default: the house rule for frame, else 1080x1920"), A("--lufs", type=float, default=-14.0, help="target loudness")]
+    add("resolve-api", cmd_resolve_api, "which newer Resolve scripting calls (speed, fades, transitions) his Resolve has",
+        A("--json", action="store_true"))
     add("markers", cmd_markers, "read his markers and playhead from the open Resolve timeline",
         A("--all", action="store_true", help="include review markers written by this tool"),
         A("--clear", action="store_true", help="remove the review markers this tool wrote"),
