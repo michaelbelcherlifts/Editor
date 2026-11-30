@@ -1,0 +1,93 @@
+# The dashboard
+
+Michael, 29 Nov 2026: "start building the dashboard ... so that I can start seeing what videos I should
+start working on." His requirements are in the knowledge base under scope `dashboard`
+(`uv run stylebrain know --scope dashboard`). This is the design for the first version and the order of
+what follows. Status: approved by him ("Go", 29 Nov 2026). The first version is built: `uv run stylebrain dashboard`.
+
+## Why
+
+Everything that says what to make next already exists, but it is spread over commands (`plan`,
+`shoot-list`, `records --due`, `footage-find --unused`, `ledger-*`). The dashboard puts it on one screen he
+opens every day. Success is that he opens it and knows what to film, edit, post or read within a minute.
+
+## Goals, and what it is not
+
+- One place to see what to work on next, on the PC first and the Mac later with no changes.
+- Free and local: no paid service, no account, his private numbers never leave his machine.
+- It shows what the editor already knows. It does not hold a second copy of anything.
+- Not in the first version: chat, a view of Resolve, posting buttons, live platform stats, competitor and
+  sound tracking, sprite styles.
+- Would make it a failure: a page that needs upkeep by hand, numbers that disagree with the commands,
+  anything posting without his click.
+
+## Approaches
+
+1. **A local page the editor serves** (`stylebrain dashboard` opens it in the browser and reads the
+   library files each time a page loads). Always current, can take input (add an idea), no new
+   dependencies (`http.server` is already used by `publish.py`), same on Windows and macOS. Chosen.
+2. A static HTML file rebuilt by a command, like the calendar page. Simplest, but stale until rebuilt and
+   it cannot take input, so the idea board would be read-only.
+3. A hosted page (an Artifact). Reachable from the phone, but it cannot read the private library on his
+   computer, so every number would have to be copied out of it. Wrong for private data.
+
+Michael handed over the how ("build it on this computer first"); approach 1 is Claude's call.
+
+## First version: four pages
+
+**Next up (home).** In this order:
+- Film: this week's shoot list (`content.shoot_list`).
+- Edit: calendar posts whose footage is shot but have no export yet, and unused clips waiting.
+- Post: finished videos (a record with no post) and trial versions ready.
+- Read: posts that owe a 24h, 72h or 7d reading (`record.due`).
+- Repost: old videos that did well and have not been reposted in a while (see below).
+- His stat sheet beside it: 760 toward 900 kg, the 2-mile, each skill's level (from the private knowledge
+  store; never typed into the public repo).
+
+**Idea board.** The idea backlog (`library/content/plan.json`): his ideas and Claude's marked apart, with
+intent, series and hook type; filter by those; a box to add an idea, which goes through the same code as
+`idea-add` and the word check (`know-check`).
+
+**Work in progress.** One row per video from the video record (`library/records/`): stage (idea, shot,
+cut, exported, posted, readings in), intent, score and tier, what is missing (`record.missing`). Under it,
+footage waiting: clips no video has used (`clipindex.find(unused=True)`), by shoot day.
+
+**Calendar.** The existing calendar page (`content.to_html`) inside the dashboard, with the week's posts
+by intent (`plan-intents`).
+
+**Repost due** is a list, not a page, in the first version: his posted reels ranked by the Size score with
+Pull beside it, minus any reposted in the last N days (N is a setting, default 180), top ten shown. It
+uses the results already imported (2026). Videos older than that appear once he exports all-time insights.
+
+## After the first version
+
+2. **Stats**: official Instagram, YouTube, TikTok and Facebook numbers with our measures (Size, Pull, tier,
+   intent) on the same page. Needs a regular import per platform.
+3. **Going viral now** (similar creators), **trending sounds**, **sprite styles**: fed by the research
+   rounds and the burner reports that already run.
+4. Backlog: upload one video everywhere from the dashboard (over `publish.py`, on his click only), then
+   chat and a view of Resolve.
+
+## Build notes
+
+- `src/stylebrain/dashboard.py`: pure functions that turn library data into page data (tested without a
+  server), plus a small `http.server` handler bound to 127.0.0.1. `stylebrain dashboard [--port] [--no-open]`.
+- Pages are plain HTML and CSS rendered in Python, no JavaScript framework, no build step.
+- Every section degrades to a plain "nothing here yet, run X" line when its library file is missing, since
+  the libraries are not committed and differ between the PC and the Mac.
+- The only write in the first version is adding an idea. Everything else is read-only.
+- Tests need no Resolve and no network. When built, each `dashboard-*` directive gets a `verify` entry.
+
+## Left to the builder
+
+Page styling (take colours and fonts from the house look, calm, not all orange), the exact stage names,
+how many rows each Next up section shows.
+
+## Using it
+
+- `uv run stylebrain dashboard` opens it at http://127.0.0.1:8760/ and keeps serving until Ctrl+C. `--port`, `--no-open`.
+- It reads `library/content/plan.json`, `library/records/`, `library/footage-index.json` and `library/ledger/ledger.json`
+  from the folder it is started in, on every page load. A section whose file is missing says which command fills it.
+- An idea added on the board is saved with source `michael`; every other source shows as Claude's.
+- `uv run stylebrain repost-done ID [--date DAY]` notes a repost, which rests that reel again. The rest is
+  `rest_days` on the `dashboard-repost-tracker` rule (180).

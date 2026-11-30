@@ -1770,6 +1770,106 @@
    "state": "gap",
    "quote": "the characters need more textures. And look at what's trending with these AI videos right now, song-wise and sound effects-wise, because we want to have this composition fully make sense.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-pages",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has several pages: an idea board (his ideas and Claude's), work in progress, the content calendar, a stats page (official Instagram, YouTube, TikTok and Facebook numbers with our own measures such as virality beside them), what is going viral with similar creators in his niche, trending sounds, and the current sprite styles used for the AI story videos",
+   "state": "partial",
+   "quote": "it can have multiple pages, which is like an idea board. Stuff that I want to add, stuff that you've added. Current work in progresses. A content calendar. A place to see statistics, engagement ... what's currently going viral, with similar creators in my niche, one with trending sounds ... on the same page with the official Instagram, YouTube, Facebook stats, we have our stats that we're looking at too, like virality ... the current sprite styles that we're using for these AI videos. this is just a start.",
+   "gap": "built: idea board, work in progress, calendar (with the Next up home page). Not built: stats, going viral now, trending sounds, sprite styles",
+   "held": [
+    "code:src/stylebrain/dashboard.py"
+   ],
+   "verify": [
+    {
+     "command": "dashboard"
+    },
+    {
+     "file": "docs/dashboard.md"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-pc-first",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is built on the Windows PC first and moves to the Mac later, so it must run on both",
+   "state": "gap",
+   "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
+   "gap": "the dashboard itself"
+  },
+  {
+   "id": "dashboard-next-up",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard opens on a Next up home page: what to film, what is filmed and waiting for an edit, what is finished and waiting to post, and which posted videos owe a reading; his stat sheet sits on it, and footage no video has used shows in work in progress",
+   "state": "built",
+   "quote": "I like the next up homepage idea. Stat sheet, that's good to go as well. Footage weighting, yes, all good on all three.",
+   "held": [
+    "code:src/stylebrain/dashboard.py (next_up, stat_sheet, work)"
+   ],
+   "verify": [
+    {
+     "command": "dashboard"
+    },
+    {
+     "file": "docs/dashboard.md"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.0.1",
+     "equals": "Next up"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-repost-tracker",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard tracks reposts: old videos that did well and have not been reposted in a while are listed as due for a repost",
+   "state": "built",
+   "quote": "I also want to see what video I haven't reposted that did well. Like say I have a video from 2 years ago that got millions of views and I haven't reposted it in a while. We're sitting on free engagement. So some sort of tracker in that regard that can address what needs to be reposted.",
+   "params": {
+    "rest_days": 180
+   },
+   "held": [
+    "code:src/stylebrain/dashboard.py (repost_due, mark_reposted)"
+   ],
+   "verify": [
+    {
+     "command": "repost-done"
+    },
+    {
+     "attr": "stylebrain.dashboard:REST_DAYS",
+     "equals": 180
+    }
+   ],
+   "note": "only imported results are ranked: 2026 so far, older reels once he exports all-time insights"
+  },
+  {
+   "id": "dashboard-upload-everywhere",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "Backlog: the dashboard becomes the place where he uploads one video to every platform at once, on his click only",
+   "state": "backlog",
+   "quote": "we can put on the backlog, but this dashboard to be the place where I can upload a video to all the places at once",
+   "gap": "a publish page on the dashboard over publish.py; backlog, not in the first version"
   }
  ]
 }

@@ -1746,6 +1746,19 @@ def cmd_record_result(args) -> None:
     print(rec.describe(row, rec.load_all()))
 
 
+def cmd_dashboard(args) -> None:
+    from . import dashboard
+    dashboard.serve(".", args.port, not args.no_open)
+
+
+def cmd_repost_done(args) -> None:
+    from . import dashboard, ledger
+    led = ledger.load()
+    p = dashboard.mark_reposted(led, args.post, args.date)
+    ledger.save(led)
+    print(f"{args.post} noted as reposted on {p['reposted'][-1]}; it rests {dashboard.rest_days()} days before it is listed again.")
+
+
 def cmd_records(args) -> None:
     from . import record as rec
     rows = rec.load_all()
@@ -3294,6 +3307,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--version", help="the trial version id, when it is one"))
     add("record-result", cmd_record_result, "store a post's numbers at 24h, 72h or 7d", A("id"),
         A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
+    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar",
+        A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
+    add("repost-done", cmd_repost_done, "note that an old reel was reposted, so the repost list rests it again",
+        A("post", help="the reel's id as the repost list shows it"), A("--date", help="the day it was reposted (default today)"))
     add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",
         A("id", nargs="?"), A("--due", action="store_true", help="readings that are owed"), A("--csv", help="write the flat table to a file"),
         A("--json", action="store_true"))
