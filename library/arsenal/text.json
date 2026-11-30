@@ -1025,7 +1025,7 @@
   "name": "Ranking countdown (wait for #1)",
   "template": "countdown",
   "params": {
-   "title": "Ranking Army test events as a powerlifter",
+   "title": "Ranking military fitness test events",
    "picks": [
     {
      "at": 0.5,
@@ -1063,6 +1063,36 @@
    }
   ],
   "about": "A board of slots #1 to #N under the title that fills from the bottom rank up, a big rank number popping with each pick, and #1 left as ??? with a 'wait for #1' tease until the reveal. From 'Ranking Epic U.S. Military Moments (Wait for #1)', 2.1M on YouTube Shorts in Nov 2026, and Jeff Nippard's rankings (4 to 7.6M). Plain type, not the pixel tier list."
+ },
+ {
+  "id": "skill-counter-100",
+  "kind": "text",
+  "name": "100 skills counter (n/100 over a rainbow bar)",
+  "template": "skill_counter",
+  "params": {
+   "times": [
+    0.0,
+    2.8,
+    5.6,
+    8.4
+   ],
+   "label": "stat maxing"
+  },
+  "beats": [
+   "setup",
+   "next loop"
+  ],
+  "energy": 2,
+  "creators": [
+   "Fidnex"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.0
+   }
+  ],
+  "about": "The skill-montage counter: '1/100, 2/99, 3/98' at the top over a short rainbow bar, stepping at each new skill. Fidnex 'I Learned 100+ Skills, Part 1' got 7.6M (23 s): a 2 s face close-up, then one 2.5-3 s shot per skill, shown whole. For the stat-maxing '100 skills' parts; start= carries the count into part 2."
  },
  {
   "id": "tx-cta-tall",
