@@ -14,6 +14,7 @@
   // ---------- small matrix kit (column-major, like GL) ----------
   const M = {
     id: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    s: (k) => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1],
     mul(a, b) {
       const o = new Array(16);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
@@ -55,7 +56,8 @@
     float rim = pow(1.0-max(dot(nn, normalize(eye-w.xyz)),0.0), 3.0);
     vc = c*(amb + Lc*d) + rimC*rim; vuv = uv; vd = length(eye-w.xyz);
     vec4 cp = mvp*vec4(p + n*push, 1.0);
-    if (snapRes.x > 0.0) { vec2 q = cp.xy/cp.w; q = floor(q*snapRes + 0.5)/snapRes; cp.xy = q*cp.w; }
+    if (snapRes.x > 0.0 && cp.w > 0.0) {   // never snap a corner behind the camera (it flung big floors away)
+      vec2 q = cp.xy/cp.w; q = floor(q*snapRes + 0.5)/snapRes; cp.xy = q*cp.w; }
     gl_Position = cp; }`;
   const FS = `precision mediump float; varying vec3 vc; varying vec2 vuv; varying float vd;
   uniform sampler2D tex; uniform float useTex; uniform vec3 fogC; uniform vec2 fog; uniform float emit; uniform vec3 ink; uniform float inkOn; uniform vec3 lift;
@@ -167,6 +169,11 @@
       else if (kind === 'window') { [[4, 4], [34, 4], [4, 34], [34, 34]].forEach(([x, y]) => { F(x, y, 26, 26, b); F(x + 3, y + 3, 6, 14, spec[3] || '#ffffff'); F(x + 11, y + 3, 3, 8, spec[3] || '#ffffff'); }); }
       else if (kind === 'books') { const cols = ['#a33b2f', '#2f5fa3', '#e0b43a', '#3f8a4a', '#6b3fa3', '#d9d2c0', '#1f2a44'];
         for (let y = 0; y < N; y += 21) { F(0, y + 19, N, 2, b); let x = 0; while (x < N) { const w = 3 + Math.floor(r() * 4), h = 12 + Math.floor(r() * 6); F(x, y + 19 - h, w - 1, h, cols[Math.floor(r() * cols.length)]); x += w; } } }
+      else if (kind === 'flowers') { for (let i = 0; i < 260; i++) F(Math.floor(r() * N), Math.floor(r() * N), 1, 2, shade(a, 0.82 + r() * 0.36));
+        for (let i = 0; i < 10; i++) { const x = Math.floor(r() * 60), y = Math.floor(r() * 60), c = ['#f8f8f8', '#f8d048', '#f87890'][i % 3]; F(x + 1, y, 1, 3, c); F(x, y + 1, 3, 1, c); F(x + 1, y + 1, 1, 1, '#f8a030'); } }
+      else if (kind === 'roof') { for (let y = 0; y < N; y += 8) { F(0, y + 7, N, 1, shade(a, 0.6)); for (let x = (y / 8) % 2 ? 0 : 8; x < N; x += 16) F(x, y, 1, 8, shade(a, 0.7)); F(0, y, N, 1, shade(a, 1.2)); } }
+      else if (kind === 'fence') { F(0, 0, N, N, a); for (let x = 2; x < N; x += 10) { F(x, 8, 6, 56, b); F(x + 1, 6, 4, 2, b); } F(0, 20, N, 4, b); F(0, 44, N, 4, b); }
+      else if (kind === 'hedge') { for (let i = 0; i < 120; i++) { const x = Math.floor(r() * N), y = Math.floor(r() * N); F(x, y, 4, 3, shade(a, r() < 0.5 ? 1.25 : 0.75)); } }
       else if (kind === 'periodic') { for (let y = 0; y < 7; y++) for (let x = 0; x < 16; x++) if (y > 0 || x === 0 || x === 15) F(x * 4, 8 + y * 6, 3, 5, ['#e0a84a', '#6fb3d9', '#9bd18a', '#e07a8a'][(x + y) % 4]); }
     });
   }
@@ -313,7 +320,11 @@
     if (def.hat === 'patrol') {
       P.cap = { parent: 'head', at: [0, 0, 0], tex: cloth('camo', '#b5a47e'), mesh: ringsData([[0.2, 0.13, 0.135, -0.005], [0.34, 0.12, 0.125, -0.005]], 8, W, { urep: 2, bottom: false }) };
       P.brim = { parent: 'head', at: [0, 0.205, 0.12], mesh: boxData(0.2, 0.025, 0.09, '#8c7d5c', [0.5, 0, 0]) };
-    } else if (def.cap) P.cap = { parent: 'head', at: [0, 0.24, 0.02], mesh: boxData(0.26, 0.07, 0.36, def.cap, [0.5, 0, 0.42]) };
+    } else if (def.cap) {
+      P.cap = { parent: 'head', at: [0, 0, 0], mesh: ringsData([[0.19, 0.128, 0.134, -0.004], [0.27, 0.124, 0.128, -0.006], [0.325, 0.085, 0.09, -0.008]], 8, def.cap, { bottom: false }) };
+      if (def.capFront) P.capFront = { ink: false, parent: 'head', at: [0, 0.2, 0.118], rot: [-12, 0, 0], mesh: boxData(0.19, 0.1, 0.012, def.capFront, [0.5, 0, 0.5]) };
+      P.brim = { parent: 'head', at: [0, 0.195, 0.11], rot: [8, 0, 0], mesh: boxData(0.21, 0.022, 0.12, def.brim || def.cap, [0.5, 0.5, 0]) };
+    }
     if (def.glasses) P.glasses = { ink: false, parent: 'head', at: [0, 0.145, 0.125], mesh: boxData(0.2, 0.035, 0.01, '#111111', [0.5, 0, 0]) };
     if (def.chain) P.chain = { ink: false, parent: 'chest', at: [0, T * 0.82, dz * 1.08], mesh: boxData(0.12, 0.02, 0.01, def.chain, [0.5, 0.5, 0]) };
     if (def.tab) P.tab = { ink: false, parent: 'armL', at: [A * 0.9, -0.04, 0], mesh: boxData(0.012, 0.03, 0.09, def.tab, [0, 1, 0.5]) };       // a shoulder tab
@@ -328,6 +339,12 @@
       P.plateR = { gear: true, parent: 'bar', at: [-0.72, 0, 0], rot: [0, 0, 90], mesh: cylData(0.22, 0.09, pc, 10, 0.5) };
     }
     if (def.plate) P.held = { gear: true, parent: 'handR', at: [sx * 0.9, -0.05, 0.12], rot: [0, 0, 90], mesh: cylData(0.22, 0.05, def.plate, 10, 0.5) };
+    if (def.rod) P.rod = { gear: true, ink: false, parent: 'handR', at: [0, -0.06, 0], rot: [-35, 0, 0], mesh: boxData(0.025, 0.025, 2.2, def.rod, [0.5, 0.5, 0.05]) };   // a fishing rod, pointing out
+    if (def.can) P.can = { gear: true, parent: 'handR', at: [0, -0.07, 0.03], mesh: cylData(0.035, 0.12, def.can, 8, 0.5) };
+    if (def.bib) {        // fishing bib overalls: a front panel over the shirt and two straps
+      P.bib = { gear: true, parent: 'chest', at: [0, T * 0.05, dz * 1.02], mesh: boxData(chestW * 1.5, T * 0.5, 0.02, def.bib, [0.5, 0, 0.5]) };
+      for (const [k, x] of [['strapL', 1], ['strapR', -1]]) P[k] = { gear: true, parent: 'chest', at: [x * chestW * 0.55, T * 0.5, dz * 1.04], mesh: boxData(0.035, T * 0.48, 0.015, '#15161a', [0.5, 0, 0.5]) };
+    }
     if (def.towel) P.towel = { gear: true, parent: 'handR', at: [0, -0.08, 0.02], mesh: boxData(0.14, 0.03, 0.22, def.towel, [0.5, 0.5, 0.5]) };
     if (def.dumbbells) for (const hd of ['handL', 'handR']) P['db' + hd] = { gear: true, parent: hd, at: [0, -0.07, 0.02], mesh: boxData(0.08, 0.08, 0.3, '#2a2c31', [0.5, 0.5, 0.5]) };
     const exprs = ['neutral', 'happy', 'shock', 'angry', 'sad', 'smug'];
@@ -393,6 +410,11 @@
       p.legL[0] = p.legR[0] = -12; p.shinL[0] = p.shinR[0] = 18; p.drop = 0.04; },
     carry(t, p) { ACT.walk(t, p); p.armL[0] = p.armR[0] = -38; p.foreL[0] = p.foreR[0] = -62; p.armL[2] = -12; p.armR[2] = 12; p.chest[0] = 6; },
     wipe(t, p) { ACT.idle(t, p); p.chest[0] = 42; p.head[0] = 10; p.armR[0] = -75; p.foreR[0] = -10; p.armR[2] = -10 + Math.sin(t * 8) * 22; p.legL[0] = p.legR[0] = -20; p.shinL[0] = p.shinR[0] = 30; p.drop = 0.1; },
+    holdrod(t, p) { ACT.idle(t, p); const s = Math.sin(t * 1.3) * 3; p.armR[0] = -38 + s; p.foreR[0] = -48; p.armL[0] = -44 + s; p.foreL[0] = -40; p.armL[2] = -14; },
+    drink(t, p) { ACT.sit(t, p); const k = (1 - Math.cos(t * 1.8)) / 2; p.armR[0] = -40 - 30 * k; p.foreR[0] = -60 - 60 * k; p.foreR[1] = 30; p.head[0] = -18 * k; },
+    lever(t, p) { ACT.idle(t, p); const k = Math.max(0, Math.sin(t * 4)); p.armR[0] = -95 + 55 * k; p.foreR[0] = -10; p.chest[0] = 8 * k; p.head[0] = 6; },
+    slump(t, p) { ACT.sit(t, p); p.chest[0] = 16; p.head[0] = 12 + Math.sin(t * 1.1) * 3; p.armL[0] = p.armR[0] = -10; p.foreL[0] = p.foreR[0] = -20; p.armL[2] = 18; p.armR[2] = -18; },
+    deal(t, p) { ACT.idle(t, p); const k = (1 + Math.sin(t * 5)) / 2; p.chest[0] = 12; p.armR[0] = -70 + 20 * k; p.foreR[0] = -20; p.foreR[1] = -40 * k; },
     laugh(t, p) { ACT.idle(t, p); const s = Math.sin(t * 16); p.chest[0] = -8 + s * 4; p.head[0] = -14 + s * 6; p.armL[0] = -25; p.armR[0] = -25; p.foreL[0] = -60; p.foreR[0] = -60; },
   };
 
@@ -422,7 +444,8 @@
       if (g !== 'talk') { p.head[1] += Math.sin(t * 3.1) * 5; }
     }
     const mouth = talking && Math.floor(t * 9) % 2 === 0;
-    let root = M.mul(M.t(at[0], at[1] + (p.bob || 0) - (p.drop || 0), at[2]), M.ry(face * D2R));
+    const chibi = S.chibi || 0, body = chibi ? (S.chibiBody || 0.82) : 1;
+    let root = M.mul(M.t(at[0], at[1] + ((p.bob || 0) - (p.drop || 0)) * body, at[2]), M.mul(M.ry(face * D2R), M.s(body)));
     if (p.lie) root = M.mul(root, M.mul(M.t(0, 0.15, 0), M.rx(-90 * D2R)));
     const W = {};
     const order = Object.keys(ch.parts);
@@ -431,6 +454,7 @@
       const part = ch.parts[name];
       const parentM = part.parent ? world(part.parent) : root;
       W[name] = M.mul(parentM, M.mul(M.t(...part.at), M.rot(p[name] || part.rot || [0, 0, 0])));
+      if (name === 'head' && chibi) W[name] = M.mul(W[name], M.s(chibi));
       return W[name];
     };
     order.forEach(world);
@@ -564,6 +588,8 @@
     if (pw) { const k = Math.min(1, (t - pw.t) / 0.08); pop.textContent = pw.text; pop.style.opacity = 1;
       pop.style.transform = 'translate(-50%,-50%) scale(' + (1.6 - 0.6 * k) + ') rotate(' + (pw.tilt || -4) + 'deg)'; pop.style.color = pw.color || '#ffe14a'; }
     else pop.style.opacity = 0;
+    const place = document.getElementById('place');      // the handheld layout's location tab
+    if (place) { const sh = shotAt(t).shot || {}; const nm = sh.place || S.place || ''; place.textContent = nm; place.style.opacity = nm ? 1 : 0; }
     const head = document.getElementById('head');
     head.style.opacity = (S.headlineUntil == null || t < S.headlineUntil) ? 1 : 0;
     const hook = document.getElementById('hook');

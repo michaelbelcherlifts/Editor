@@ -130,3 +130,21 @@ Michael on v5: "so many glitches and stutters ... the pacing is off". Measured f
 Voice: his own voice reading the narrator lines beats an AI voice and needs no AI
 label. If an AI voice is used for other characters, Instagram wants the AI label on
 realistic AI voices (see the back-pocket tools verdict).
+
+## The overworld look (DS-era monster-RPG)
+
+Michael, 29 Nov 2026: "think of a more distinctive style ... Do these videos, but as like [a DS-era monster RPG]. Textures and stuff
+like that. Oh, that fits perfectly." A scene with `"engine": "overworld"` is drawn by `overworld_engine.js` instead of the 3D engine,
+through the same commands (`ps2-story`, `ps2-stills`). The art is ours, drawn in code; a scene that names the franchise fails `check_scene`.
+
+- The world: 16 px tiles on maps (`maps`: `base`, `fills`, `objects`, `tint`, `outdoor` for drifting cloud shadows), seen from above
+  at zoom 2 (wide), 3 (two people) or 4 (one face). 270x480 inside, shown at 4x.
+- People: four-direction sprites built from a `look` (skin, hair, style, shirt, pants, build, hat, beard, glasses, tie, apron, chain,
+  hold). Hats are part of the sprite, so they always sit on the head. They walk a `path`, and `acts` give an action and an emote bubble.
+- Words: a dialogue box 63 to 78% down with the speaker's name tab and the line typing on (text blips instead of voices), an area
+  sign when the place changes (`place` on a shot), pop-up banners (`pops`, with a `sub` line), the hook up top.
+- Every person in frame does something: walks, chats, naps on a bench, reacts with a bubble on the story beat.
+- Look at a still of every shot before showing him (`ps2-stills`); someone hidden behind a chair or a pop-up over a face only shows there.
+
+Start from `library/ps2/generators/togi_flower_lady_overworld.py` (three maps, 36 people, 176 things, 35 s).
+The two-screen `layout: "handheld"` of the 3D engine (big-head people on the top screen, the talk box on the bottom one) is the other take on the same idea.

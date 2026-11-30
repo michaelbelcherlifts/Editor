@@ -139,9 +139,52 @@ as the default, because the measured reference hooks (Russel Orhii, Noah
 Anderson) sit there. `hook_low` is an option to offer and to test in trial
 reels (the hook-text version).
 
+## How big captions are (round 27, 29 Nov 2026)
+
+- **Script:** `data/technique-research/capsize.js`, pasted into a YouTube
+  Shorts page in the browser pane. Look at a frame to find the caption band,
+  then run `await csrun([top, bottom], 12)`.
+- **What it reads:** it seeks to 12 frames and finds caption pixels inside the
+  band with the colour-agnostic rule from `capword.js`. It keeps only the
+  densest cluster of text, so lights and shirts beside the caption drop out.
+- **Letter height:** the tallest run of text rows, as a share of the frame
+  height. That is cap height for capitals, and includes the outline.
+- **Line width:** the cluster's span, as a share of the frame width.
+- **Check:** in headless Chromium, yellow Anton with a black outline read a
+  letter height of 0.080 (the fill alone is 0.082) and a width of 0.74 (0.73).
+
+| Short | caption | letter height | line width |
+|---|---|---|---|
+| MekLuvin (`B_UIeWKgmsk`) | one word, white capitals | 4.2% | 18% |
+| Alex Eubank (`xY9J8F-168w`) | two or three words, white and yellow capitals | 2.2% | 44% |
+| Jun Yuh (`1TUqBo-GJDM`) | one word, small lowercase | 2.0% | 14% |
+| Vince Wilkinson (`bP-IxpAmtck`) | the price tracker, serif digits | 4.7% | 17% |
+
+Good Good's captions (round 26) were smaller still, too small to read at this
+width. Each row is the median of the frames that had a caption: 8 to 12 of 12.
+
+What it shows:
+
+1. **Spoken captions come in two sizes.** Gag and skit Shorts (MekLuvin) use
+   one bold word, about 4% of the frame height. Talking and story Shorts
+   (Alex, Jun, Good Good) keep the words small, about 2%, so the face and the
+   picture carry the moment.
+2. **A number that is the story is big.** Vince's running price total is
+   the largest text measured, at 4.7%.
+3. **No caption line runs past half the width.** The widest was Alex's
+   three-word line, at 44%.
+
+The editor's `house_captions` set 100 px Montserrat Black on a 1920 px frame.
+That is a cap height of about 3.6%, or about 4.3% with the 7 px outline. That
+matches the bold one-word group. For a calm talking or story video, the
+smaller group is about `--set size=55`. That size is Michael's call; the
+default has not changed. A group of three words can run wider than these
+references. `max_chars` (16) and the 86% box keep it to two lines.
+
 ## Next to measure
 
 - The same frame-by-frame look at Instagram Reels from his creators (Dylan
   Turner, Adam Yu), since Instagram is his main app.
-- Caption size: what share of the width a caption line takes.
+- Caption size on Instagram Reels, and on more talking Shorts. Four were
+  measured in round 27.
 - When pop-ups come in against the beats of speech (on the word, before it).
