@@ -21,7 +21,7 @@ creators is a small sample, and nothing here was checked against reach.
 | the 2% after a chapter start, against the video's median bin | 2.2× (median of 11 videos; every one above 1.3×) |
 | where the most replayed moment sits | Sam: median 40% of the way in (6 of 7 between 9% and 41%). TOGI: median 84% (7 of 9 at 67% or later) |
 | the opening bin | 0.12 to 0.87 of the top, median 0.38: the start is watched more than the median bin (0.17) in all 16 |
-| the last 5% | median 0.11, under the median bin in 12 of 16: endings are skipped or left |
+| the last 5% | median 0.11; against each video's own median bin it is under in 8 of 16, so endings vary (corrected in round 33) |
 | by tenth of the video (median score) | 0.20, 0.15, 0.20, 0.25, **0.29**, 0.24, 0.20, 0.20, 0.18, 0.14 |
 
 What it shows:
@@ -39,10 +39,10 @@ What it shows:
   two of them the top bin is the start of the workout chapter (36% and
   41%), so viewers skip the talk to reach the lifting. The payoff rule is
   for story videos; a training vlog's peak is the training.
-- **The middle holds best and the end is left.** Scores rise to the middle
-  tenth and fall at the end. The last 5% is the least watched: a long
-  ending after the payoff is skipped, which supports `outro_max` (end within
-  90 s of the payoff).
+- **The middle holds best.** Scores rise to the middle tenth and the last
+  tenth scores lowest. The last 5% itself is mixed (under the video's
+  median in 8 of 16), so this does not settle how long an ending can be;
+  `outro_max` (end within 90 s of the payoff) stays as it is.
 
 ## When to use it in Michael's videos
 
@@ -69,8 +69,41 @@ A replay peak in his own video is the moment for the pixel treatment
 cards in the house look (an area sign as the chapter title) sit exactly
 where viewers land.
 
+## Round 33: Jeff Nippard (30 Nov 2026)
+
+The 14 newest long videos on his channel (12 to 38 minutes, 2.4 to 20
+million views), same script. Jun Yuh and Noah Anderson were tried too: only
+1 of 14 and 2 of 14 of their long videos have a graph (YouTube shows it
+only past some number of views), so they are left out. Jeff's rows are at the end of
+`longform_replayed.csv`. Only the top position and chapter columns are filled; the other columns were not saved this round.
+
+| what | Jeff (14) | Sam and TOGI (16, round 32) |
+|---|---|---|
+| replay peaks at a chapter start | 59 of 96, chance 40.1 (1.5×) | 25 of 58, chance 16.9 (1.5×) |
+| the 2% after a chapter start, against the median bin | 1.8× (12 with chapters) | 2.2× |
+| most replayed moment, median position | 75% (10 of 14 at 59% or later) | Sam 40%, TOGI 84% |
+| opening bin against the median bin | 2.4× | about 2.2× (0.38 against 0.17) |
+| last 5% against the median bin | 0.81× | 1.0× (8 of 16 under) |
+
+- **Chapters pull viewers on all three channels**, Jeff's list videos
+  included: "The Only 25 Exercises" and "Best and Worst Glute Exercises"
+  (26 chapters each) have 16 and 10 peaks at a chapter start, where viewers
+  jump to the item they want.
+- **The late payoff holds for Jeff too** (median 75%). His two transformation
+  videos ("How ripped can I get my brother in 100 days", "How much muscle did
+  I gain in 365 days") are the exceptions, with the top moment at 9% and 13%.
+  Why was not checked: the frames there were not looked at.
+- **Endings are mixed on all three channels** (Jeff 0.81× the median
+  bin, Sam and TOGI 1.0×): no rule about ending length comes out of this.
+
+So for Michael's long videos the payoff-late rule stands for story and
+experiment videos, a list video should have a chapter per item, and a
+training vlog's peak is the training.
+
 ## Next to measure
 
-- More creators with long videos (Noah Anderson, Jun Yuh, Jeff Nippard) to
-  see whether the story-against-vlog split holds.
+- Look at the frames at the top moment of Jeff's two transformation videos
+  (9% and 13%) to see what is replayed there.
+- Bigger channels with story vlogs (Noah and Jun have too few views for a
+  graph on most videos).
 - Whether the top moment's position goes with reach across 50 or more videos.
