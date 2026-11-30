@@ -1751,6 +1751,16 @@ def cmd_dashboard(args) -> None:
     dashboard.serve(".", args.port, not args.no_open)
 
 
+def cmd_idea_inbox(args) -> None:
+    from . import dashboard
+    if args.do_import:
+        made = dashboard.import_inbox()
+        print(f"added {len(made)} ideas ({made[0]['id']} to {made[-1]['id']})" if made else "The idea inbox is empty.")
+        return
+    items = dashboard.inbox()
+    print("\n".join(f"{i['added']}  {i['pillar']:<9} {i['title']}" for i in items) or "The idea inbox is empty.")
+
+
 def cmd_repost_done(args) -> None:
     from . import dashboard, ledger
     led = ledger.load()
@@ -3309,6 +3319,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
     add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar",
         A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
+    add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
+        A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("repost-done", cmd_repost_done, "note that an old reel was reposted, so the repost list rests it again",
         A("post", help="the reel's id as the repost list shows it"), A("--date", help="the day it was reposted (default today)"))
     add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",

@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import http.server
+import json
 import urllib.parse
 from pathlib import Path
 
@@ -143,18 +144,48 @@ def idea_rows(plan: content.Plan, who: str | None = None, pillar: str | None = N
     return sorted(out, key=lambda r: (not r["his"], -(r["score"] or 0), r["post_on"] or "9999", r["id"]))
 
 
+def inbox_path(base: str | Path = ".") -> Path:
+    return content.root(base) / "idea-inbox.json"
+
+
+def inbox(base: str | Path = ".") -> list[dict]:
+    """Ideas he typed on the board that the plan has not taken in yet."""
+    p = inbox_path(base)
+    return json.loads(p.read_text()) if p.exists() else []
+
+
 def add_idea(base: str | Path, title: str, pillar: str, hook: str = "") -> dict:
-    """An idea he typed on the board, through the same word check and code as `idea-add`."""
+    """An idea he typed on the board, through the word check, into the idea inbox.
+
+    The page never writes `plan.json`: other work writes that file, and on a computer whose plan
+    is a copy of the live one a write there would be lost at the next refresh. The inbox is a JSON
+    list in the shape `idea-import` reads; `idea-inbox --import` moves it into the plan.
+    """
     title, hook = " ".join(title.split()), " ".join(hook.split())
     if not title:
         raise EditError("an idea needs a title")
+    if pillar not in (content.Plan(base).settings.get("pillars") or content.PILLARS):
+        raise EditError(f"no pillar named {pillar!r}")
     breaks = kb.check_text(title + "\n" + hook, "idea")
     if breaks:
         raise EditError("not added, it breaks a rule of his: " + kb.format_breaks(breaks))
-    plan = content.Plan(base)        # read again right before writing: other work writes this file too
-    idea = plan.add_idea(title, pillar, hook=hook or None, source=HIS)
-    plan.save()
+    idea = {"title": title, "pillar": pillar, "hook": hook or None, "source": HIS, "added": dt.date.today().isoformat()}
+    items = inbox(base) + [idea]
+    inbox_path(base).parent.mkdir(parents=True, exist_ok=True)
+    inbox_path(base).write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n")
     return idea
+
+
+def import_inbox(base: str | Path = ".") -> list[dict]:
+    """Move the inbox into the plan (each idea gets its id there) and empty it."""
+    items = inbox(base)
+    if not items:
+        return []
+    plan = content.Plan(base)
+    made = plan.import_ideas([{k: v for k, v in i.items() if k != "added" and v is not None} for i in items], source=HIS)
+    plan.save()
+    inbox_path(base).write_text("[]\n")
+    return made
 
 
 def stage(record: dict) -> str:
@@ -287,6 +318,10 @@ def ideas_page(plan: content.Plan, q: dict, message: str = "") -> str:
     table = (f'<table><tr><th>From</th><th>Idea</th><th>Pillar · series</th><th>Intent · hook</th><th>On calendar</th></tr>{body}</table>'
              if rows else '<div class="empty">No ideas match. `stylebrain idea-import FILE` loads a batch.</div>')
     msg = f'<div class="msg">{e(message)}</div>' if message else ""
+    new = "".join(f'<tr><td><span class="tag his">yours · new</span></td><td>{e(i["title"])}<div class="dim small">{e(i.get("hook") or "")}</div></td>'
+                  f'<td class="small">{e(i["pillar"])}</td><td class="small dim">added {_day(i.get("added"))}</td></tr>' for i in reversed(inbox(plan.path.parents[2])))
+    if new:
+        msg += f'<div class="card"><h2>Just added by you</h2><table>{new}</table></div>'
     return page("Idea board", "/ideas", f'<h1>Idea board</h1><p class="dim">{len(rows)} ideas shown. Yours come first.</p>'
                                         f'{msg}<div class="card"><h2>Add one</h2>{adder}</div><div class="card">{filters}{table}</div>')
 
@@ -329,7 +364,7 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         if method == "POST":
             try:
                 idea = add_idea(base, (form.get("title") or [""])[0], (form.get("pillar") or ["strength"])[0], (form.get("hook") or [""])[0])
-                message = f"Added as {idea['id']}: {idea['title']}"
+                message = f"Added: {idea['title']}. It joins the calendar's ideas at the next refresh."
             except EditError as err:
                 message = str(err)
         return 200, ideas_page(content.Plan(base), q, message)
