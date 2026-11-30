@@ -68,6 +68,27 @@ was not measured, so a gap at the low end (12 to 14 dB) may still read
 clearly. Text-box blips belong in the gaps between
 lines, not over words ([voice-sound.md](voice-sound.md)).
 
+## Their own mix or a sound from the app (round 29, 30 Nov 2026)
+
+Each Short's page names its sound: "Original Sound" when the uploader's own
+audio plays, or a track's title when the Short uses one from YouTube's sound
+library. Those names were read for the 232 Shorts in the creator study
+(`data/technique-research/shorts_sound.csv`).
+
+- **226 of 232 use their own audio.** That includes every Short with music
+  under the voice, so these creators mix the song in their editor and upload
+  the finished sound.
+- **6 use a library sound.** Five use "Dernière danse": three by Alex
+  Eubank, one by Luka and one by MekLuvin. One more MekLuvin Short uses
+  "MONTAGEM ALQUIMIA (ULTRA SLOWED)".
+- **Reach:** the six sit at the creator's median, from -1.08 to +0.81 on the
+  study's reach scale (median -0.04). Six is too few to say more.
+
+The editor already works this way. `music-add` mixes the song into the
+export, which uploads as the creator's own sound. YouTube's library is only
+worth trying for a trend sound. Instagram's audio
+page and trending sounds are a separate question, for the trend-scout thread.
+
 ## Next to measure
 
 - The gap on Michael's own exports, once he has a reel with talking and music.
