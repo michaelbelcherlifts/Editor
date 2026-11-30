@@ -3,7 +3,7 @@
 Michael, 29 Nov 2026: "start building the dashboard ... so that I can start seeing what videos I should
 start working on." His requirements are in the knowledge base under scope `dashboard`
 (`uv run stylebrain know --scope dashboard`). This is the design for the first version and the order of
-what follows. Status: design, waiting for his approval. Nothing is built yet.
+what follows. Status: approved by him ("Go", 29 Nov 2026). The first version is built: `uv run stylebrain dashboard`.
 
 ## Why
 
@@ -82,3 +82,12 @@ uses the results already imported (2026). Videos older than that appear once he 
 
 Page styling (take colours and fonts from the house look, calm, not all orange), the exact stage names,
 how many rows each Next up section shows.
+
+## Using it
+
+- `uv run stylebrain dashboard` opens it at http://127.0.0.1:8760/ and keeps serving until Ctrl+C. `--port`, `--no-open`.
+- It reads `library/content/plan.json`, `library/records/`, `library/footage-index.json` and `library/ledger/ledger.json`
+  from the folder it is started in, on every page load. A section whose file is missing says which command fills it.
+- An idea added on the board is saved with source `michael`; every other source shows as Claude's.
+- `uv run stylebrain repost-done ID [--date DAY]` notes a repost, which rests that reel again. The rest is
+  `rest_days` on the `dashboard-repost-tracker` rule (180).
