@@ -111,6 +111,42 @@ What it would change, once his version is known (not built, his call):
 - The pixel look stays rendered either way: a native dissolve is the wrong
   look for a battle transition.
 
+## The option keys (round 31, 30 Nov 2026)
+
+Source: the same 21.2 mirror's settings pages (Speed Options, Transition
+Options, Fade Info, Remove Silence Options, Normalize Audio Options). The
+Timeline Item Properties page has a broken link, so the volume question is
+still open.
+
+| call | keys |
+|---|---|
+| `SetSpeed` | `Percentage` (float, 110.0 = 110%, 0.0 freezes), `PitchCorrection`, `StretchKeyframesToFit`, `RippleTimeline` (bools) |
+| `AddTransition` | `type` (for example "Cross Dissolve"; no list of names), `category` ("simple", "fusion", "ofx", "audio"), `position` ("start", "end"), `alignment` ("left", "center", "right"), `duration` (frames, worked out when left out) |
+| `SetFades` | `FadeIn`, `FadeOut` (whole frames; the video or audio fader, by the item's type) |
+| `RippleDeleteSilence` | `threshold` (dB, -100 to 10, default -25), `preHead`, `postTail` (frames, default 0), `minimumToStrip` (frames, default one second), `crossFadeAudio` |
+| `NormalizeAudioLevel` | `normalizationMode` (names from `GetNormalizeAudioModes()`; default "Sample Peak Program"), `targetLevel` (dBFS), `targetLoudness` (LKFS), `setLevelMode` (relative or independent) |
+
+What it settles:
+
+- **Speed ramps stay baked.** `SetSpeed` takes one percentage for the whole
+  clip, with no speed points and no retime-process key. A ramp (fast to slow
+  inside one shot, [speed-ramps.md](speed-ramps.md)) can only come from
+  `speed` rendering it, or from splitting the clip into pieces at different
+  speeds, which jumps instead of easing. A plain constant slow-motion piece
+  could be set natively.
+- **Native dissolves are possible, house transitions are not.** A "simple"
+  cross dissolve can be placed with a frame length and alignment. The pixel
+  battle transitions, whips and glitches stay rendered.
+- **Resolve's silence cut works on level, ours on words.** It strips
+  anything under -25 dB that lasts a second or more, with no padding unless
+  set. The editor cuts gaps between transcribed words (0.35 to 0.6 s by
+  preset, padded 0.12 s), so Resolve's default would leave the shorter
+  pauses the presets cut. To use Resolve's beside it, set `minimumToStrip` to the
+  preset's gap in frames (about 11 to 18 at 30 fps) and `preHead`/`postTail`
+  to 4 frames (0.12 s at 30 fps) so the two agree.
+- **Loudness:** `targetLoudness` -14 with a loudness mode would match
+  `export`'s -14 LUFS, but the mode names have to be read from his Resolve.
+
 ## Next to check
 
 - Run `stylebrain resolve-api` on the Mac to learn his version and which
