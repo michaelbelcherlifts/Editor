@@ -35,6 +35,7 @@ PREVIEW_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg
 REST_DAYS = 180       # a video is due a repost when it was posted, and last reposted, longer ago than this
 REPOST_TOP = 10       # rows the repost list shows
 SHOWN = 8             # rows each Next up section shows before "and N more"
+REPO = Path(__file__).resolve().parents[2]
 HIS = "michael"       # the `source` of an idea he typed in himself; every other source is Claude's
 WAITING = ("recorded",)                 # filmed, no cut yet
 READY = ("edited", "approved")          # cut, not posted
@@ -398,12 +399,18 @@ def previews(base: str | Path = ".") -> list[str]:
     return sorted(p.name for p in folder.glob("*") if p.suffix.lower() in PREVIEW_TYPES) if folder.is_dir() else []
 
 
-def styles(base: str | Path = ".") -> dict:
-    """The looks the AI story videos are drawn in, the stories made in each, and the pixel palettes."""
+def styles(base: str | Path = ".", repo: str | Path | None = None) -> dict:
+    """The looks the AI story videos are drawn in, the stories made in each, and the pixel palettes.
+
+    Scenes are committed files, so they are read from the repository this code is in as well as the
+    working folder: the dashboard can run from a newer checkout than the folder it is started in."""
     from .pixel import PALETTES
     scenes: dict[str, list[dict]] = {k: [] for k in STORY_STYLES}
-    folder = Path(base) / "library" / "ps2"
-    for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+    found: dict[str, Path] = {}
+    for folder in (Path(repo or REPO) / "library" / "ps2", Path(base) / "library" / "ps2"):
+        for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            found.setdefault(p.stem, p)
+    for _, p in sorted(found.items()):
         try:
             scene = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:

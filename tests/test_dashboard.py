@@ -173,7 +173,7 @@ def test_sprite_styles_group_stories_and_serve_only_previews(tmp_path):
     pics.mkdir(parents=True)
     (pics / "overworld-a.png").write_bytes(b"png")
     (pics / "notes.txt").write_text("no")
-    d = dash.styles(tmp_path)
+    d = dash.styles(tmp_path, repo=tmp_path)
     assert [(s["key"], [x["title"] for x in s["scenes"]]) for s in d["story"]] == [("overworld", ["A"]), ("pocket", ["B"]), ("ps2", ["C"])]
     assert d["story"][0]["previews"] == ["overworld-a.png"] and d["palettes"]
     assert dash.preview(tmp_path, "overworld-a.png") == ("image/png", b"png")
