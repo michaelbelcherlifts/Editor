@@ -1746,6 +1746,19 @@ def cmd_record_result(args) -> None:
     print(rec.describe(row, rec.load_all()))
 
 
+def cmd_dashboard(args) -> None:
+    from . import dashboard
+    dashboard.serve(".", args.port, not args.no_open)
+
+
+def cmd_repost_done(args) -> None:
+    from . import dashboard, ledger
+    led = ledger.load()
+    p = dashboard.mark_reposted(led, args.post, args.date)
+    ledger.save(led)
+    print(f"{args.post} noted as reposted on {p['reposted'][-1]}; it rests {dashboard.rest_days()} days before it is listed again.")
+
+
 def cmd_records(args) -> None:
     from . import record as rec
     rows = rec.load_all()
@@ -3010,7 +3023,7 @@ def cmd_footage_index(args) -> None:
         clipindex.save(index)
         print(clipindex.format_gaps(clipindex.gaps(index)) + (f"\n{changed} clips had their use updated from the video records." if changed else ""))
         return
-    rows = clipindex.add(clips, transcripts=args.transcripts, measure_reps=args.reps, lift=args.lift,
+    rows = clipindex.add(clips, transcripts=args.transcripts, measure_reps=args.reps, read_lift=args.read_lift, lift=args.lift,
                          tags=[t.strip() for t in (args.tag or "").split(",") if t.strip()], note=args.note)
     print(clipindex.format_rows(rows))
     print(f"{len(rows)} clips indexed in {clipindex.path()}")
@@ -3022,7 +3035,7 @@ def cmd_footage_find(args) -> None:
     rows = clipindex.find(clipindex.load(), lift=args.lift, min_reps=args.min_reps, speech=yes_no[args.speech],
                           unused=args.unused, vertical=True if args.vertical else False if args.wide else None,
                           shoot=args.shoot, tag=args.tag, min_seconds=args.min_seconds, max_seconds=args.max_seconds,
-                          words=args.words)
+                          words=args.words, guesses=args.guesses)
     if args.json:
         print(json.dumps(rows, indent=2)); return
     if args.paths:
@@ -3294,6 +3307,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--version", help="the trial version id, when it is one"))
     add("record-result", cmd_record_result, "store a post's numbers at 24h, 72h or 7d", A("id"),
         A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
+    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar",
+        A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
+    add("repost-done", cmd_repost_done, "note that an old reel was reposted, so the repost list rests it again",
+        A("post", help="the reel's id as the repost list shows it"), A("--date", help="the day it was reposted (default today)"))
     add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",
         A("id", nargs="?"), A("--due", action="store_true", help="readings that are owed"), A("--csv", help="write the flat table to a file"),
         A("--json", action="store_true"))
@@ -3874,11 +3891,13 @@ def main(argv: list[str] | None = None) -> None:
     add("footage-index", cmd_footage_index, "index clips so footage is picked by lookup (no clips: what the index is missing)",
         A("clips", nargs="*"), A("--shoot", help="index every video of this shoot"),
         A("--reps", action="store_true", help="read the reps of clips not read yet (slower)"),
+        A("--read-lift", action="store_true", help="read the lift from the body (needs MediaPipe); an unsure reading is kept as a guess"),
         A("--transcripts", help="a folder of NAME.words.json files, when they are not beside the clips"),
         A("--lift", choices=["bench", "squat", "deadlift", "sumo"], help="name the lift by hand"),
         A("--tag", help="tags to add, separated by commas (b-roll, flex, walk ...)"), A("--note"))
     add("footage-find", cmd_footage_find, "clips that fit: by lift, reps, talking, shoot, tag, length, unused first",
         A("--lift", choices=["bench", "squat", "deadlift", "sumo"]), A("--min-reps", type=int),
+        A("--guesses", action="store_true", help="with --lift: also clips the body reader guessed as that lift, after the sure ones"),
         A("--speech", choices=["yes", "no"]), A("--words", help="words his line starts with"),
         A("--unused", action="store_true", help="only clips no finished video has used"),
         A("--vertical", action="store_true"), A("--wide", action="store_true"), A("--shoot"), A("--tag"),

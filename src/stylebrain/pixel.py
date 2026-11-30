@@ -2543,6 +2543,17 @@ def pixel_lyrics(lines: list | None = None, lrc: str | None = None, start: float
     return _page(body, css, width, height, js), float(duration)
 
 
+# His stat sheet: the one home for it (the save-screen template and the dashboard both read it).
+SKILLS = [
+    {"label": "LIFTING", "level": "ELITE", "value": 760, "target": 900, "unit": "KG"},
+    {"label": "RUNNING", "level": "GOAL 12:00", "value": 805, "target": 720, "text": "13:25 2-MILE"},
+    {"label": "FIGHTING", "level": "LV 3", "value": 3, "target": 10},
+    {"label": "SHOOTING", "level": "LV 1", "value": 1, "target": 10},
+    {"label": "LOCK PICKING", "level": "LV 1", "value": 1, "target": 10},
+    {"label": "FPV", "locked": True},
+    {"label": "NIGHT VISION", "locked": True}]
+
+
 def pixel_skills(skills: list | None = None, title: str = "STAT MAXING", day: int | None = 1,
                  name: str = "MICHAEL", palette: str = "sea", size: int = 44, at: float = 0.3,
                  step: float = 0.25, cells: int = 12, y: float | None = None, duration: float = 4.5,
@@ -2560,14 +2571,7 @@ def pixel_skills(skills: list | None = None, title: str = "STAT MAXING", day: in
     760 is the number he chose to go with on screen (his gym total is higher). Running never says GOOD (his words: "running is not
     good, even though I can max it"); its level word is open until he gives one. Keep MAX for a full bar (the target reached). Labels and numbers use Press Start 2P,
     where C and O can't be confused ("LOCK PICKING" read as "LOOK PIOKING" in Pixelify Sans)."""
-    skills = skills if skills is not None else [
-        {"label": "LIFTING", "level": "ELITE", "value": 760, "target": 900, "unit": "KG"},
-        {"label": "RUNNING", "level": "GOAL 12:00", "value": 805, "target": 720, "text": "13:25 2-MILE"},
-        {"label": "FIGHTING", "level": "LV 3", "value": 3, "target": 10},
-        {"label": "SHOOTING", "level": "LV 1", "value": 1, "target": 10},
-        {"label": "LOCK PICKING", "level": "LV 1", "value": 1, "target": 10},
-        {"label": "FPV", "locked": True},
-        {"label": "NIGHT VISION", "locked": True}]
+    skills = skills if skills is not None else [dict(x) for x in SKILLS]
     if not skills or len(skills) > 8:
         raise EditError("pixel_skills takes 1 to 8 skills")
     if step < 0 or at < 0 or not 4 <= cells <= 24:

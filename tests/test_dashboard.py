@@ -1,0 +1,108 @@
+import datetime as dt
+
+import pytest
+
+from stylebrain import content, dashboard as dash, ledger, record as rec
+from stylebrain.cli import main
+from stylebrain.edl import EditError
+
+TODAY = dt.date(2026, 11, 30)        # a Monday
+
+
+def plan_with(tmp_path, **status):
+    plan = content.Plan(tmp_path)
+    a = plan.add_idea("Bench cue: feet first", "strength", hook="This cue fixed my bench")
+    b = plan.add_idea("Lock picking LV 1", "life", source="trend")
+    c = plan.add_idea("His own idea", "strength", source=dash.HIS)
+    plan.schedule(a["id"], "2026-12-02")
+    plan.schedule(b["id"], "2026-12-09")
+    for iid, s in status.items():
+        plan.set_idea(iid, status=s)
+    plan.save()
+    return plan, a, b, c
+
+
+def reels(n=30, start=dt.date(2026, 1, 1)):
+    led = ledger.empty()
+    for k in range(n):
+        p = ledger.post(led, f"r{k:02d}")
+        big = 50 if k == 3 else 1
+        p.update(type="reel", posted=(start + dt.timedelta(days=5 * k)).isoformat() + "T10:00", about=f"reel {k}\n#tags",
+                 results={"reach": 1000.0 * big + k, "likes": 50.0 * big, "comments": 5.0 * big, "shares": 4.0 * big,
+                          "saves": 6.0 * big, "follows": 2.0 * big})
+    return led
+
+
+def test_next_up_lists_what_to_film_edit_and_post(tmp_path):
+    plan_with(tmp_path, i2="recorded")
+    d = dash.next_up(tmp_path, TODAY)
+    assert [i["idea"] for i in d["film"]] == ["i1"]            # i2 is already filmed
+    assert [i["idea"] for i in d["edit"]] == ["i2"]
+    assert d["post"] == [] and d["read"] == [] and d["repost"] == []
+
+
+def test_a_finished_video_waits_under_post_and_a_posted_one_owes_readings(tmp_path):
+    plan_with(tmp_path)
+    row = {"id": "one-cue-v3", "made": "2026-11-20", "intent": "follows", "posts": [], "score": {"tier": "B"}}
+    rec.save(row, tmp_path)
+    assert [p["idea"] for p in dash.next_up(tmp_path, TODAY)["post"]] == ["one-cue-v3"]
+    rec.add_post(row, "https://www.instagram.com/reel/ABC123/", posted="2026-11-28T09:00")
+    rec.save(row, tmp_path)
+    d = dash.next_up(tmp_path, TODAY)
+    assert d["post"] == [] and {r["age"] for r in d["read"]} == {"24h"}
+    assert dash.work(tmp_path, TODAY)["videos"][0]["stage"] == "posted"
+
+
+def test_repost_due_is_old_hits_that_have_rested(tmp_path):
+    led = reels()
+    due = dash.repost_due(led, TODAY, rest=180)
+    assert due and due[0]["id"] == "r03" and due[0]["about"] == "reel 3"
+    assert all((TODAY - dt.date.fromisoformat(r["posted"])).days >= 180 for r in due)
+    dash.mark_reposted(led, "r03", "2026-11-01")
+    assert "r03" not in [r["id"] for r in dash.repost_due(led, TODAY, rest=180)]
+    assert "r03" in [r["id"] for r in dash.repost_due(led, dt.date(2027, 6, 1), rest=180)]     # rested again
+    with pytest.raises(EditError):
+        dash.mark_reposted(led, "nope")
+
+
+def test_idea_board_puts_his_ideas_first_and_filters(tmp_path):
+    plan, *_ = plan_with(tmp_path)
+    rows = dash.idea_rows(plan)
+    assert rows[0]["id"] == "i3" and rows[0]["his"] and len(rows) == 3
+    assert [r["id"] for r in dash.idea_rows(plan, who="claude", pillar="life")] == ["i2"]
+
+
+def test_adding_an_idea_from_the_page_goes_through_his_rules(tmp_path, monkeypatch):
+    plan_with(tmp_path)
+    status, body = dash.respond(tmp_path, "POST", "/ideas", {"title": ["Deadlift 300 for reps"], "pillar": ["strength"]}, TODAY)
+    assert status == 200 and "Added as i4" in body
+    assert content.Plan(tmp_path).idea("i4")["source"] == dash.HIS
+    with pytest.raises(EditError):
+        dash.add_idea(tmp_path, "  ", "strength")
+    rule = {"id": "no-worlds", "rule": "Never frame content around worlds", "who": "michael", "said": "2026-11-29", "scope": ["calendar"],
+            "state": "built", "check": {"terms": ["worlds"]}}
+    monkeypatch.setattr(dash.kb, "load", lambda *a, **k: [rule])
+    with pytest.raises(EditError, match="breaks a rule"):
+        dash.add_idea(tmp_path, "My road to worlds", "strength")
+
+
+def test_every_page_renders_with_nothing_in_the_library(tmp_path):
+    for path in ("/", "/ideas", "/work", "/calendar"):
+        status, body = dash.respond(tmp_path, "GET", path, today=TODAY)
+        assert status == 200 and "<nav>" in body or "Calendar" in body
+    assert dash.respond(tmp_path, "GET", "/nope", today=TODAY)[0] == 404
+    assert "LIFTING" in dash.respond(tmp_path, "GET", "/", today=TODAY)[1]
+
+
+def test_stat_sheet_bars(tmp_path):
+    sheet = {s["label"]: s for s in dash.stat_sheet()}
+    assert sheet["LIFTING"]["share"] == round(760 / 900, 3) and sheet["FPV"]["locked"]
+    assert 0 < sheet["RUNNING"]["share"] < 1 and "GOOD" not in sheet["RUNNING"]["level"]
+
+
+def test_repost_done_command(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    ledger.save(reels(), tmp_path)
+    main(["repost-done", "r03", "--date", "2026-11-01"])
+    assert ledger.load(tmp_path)["posts"]["r03"]["reposted"] == ["2026-11-01"]
+    assert "rests" in capsys.readouterr().out
