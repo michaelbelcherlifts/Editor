@@ -94,3 +94,22 @@ def test_the_footage_index_answers_which_clip_to_use(tmp_path, monkeypatch, caps
     capsys.readouterr()
     main(["footage-find", "--lift", "squat", "--paths"])
     assert capsys.readouterr().out.strip() == clipindex.key(squat)
+
+
+def test_an_unsure_body_reading_is_kept_as_a_guess(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    a, b = clip(tmp_path / "a.mp4"), clip(tmp_path / "b.mp4")
+    readings = {"a.mp4": {"lift": "squat", "unsure": True, "reps": [{}], "note": "UNSURE: the picture cuts 14 times"},
+                "b.mp4": {"lift": "bench", "unsure": False, "reps": [{}, {}]}}
+    from stylebrain import lifts
+    monkeypatch.setattr(lifts, "measure", lambda video, base=".": readings[video.split("/")[-1]])
+    main(["footage-index", str(a), str(b), "--read-lift"])
+    rows = clipindex.load()["clips"]
+    assert rows[clipindex.key(a)]["lift"] is None and rows[clipindex.key(a)]["lift_guess"] == "squat"
+    assert rows[clipindex.key(b)]["lift"] == "bench" and rows[clipindex.key(b)]["lift_by"] == "pose"
+    assert clipindex.find(clipindex.load(), lift="squat") == []
+    assert [r["name"] for r in clipindex.find(clipindex.load(), lift="squat", guesses=True)] == ["a.mp4"]
+    main(["footage-index", str(a), "--lift", "squat"])          # his word settles it, and a later index keeps it
+    main(["footage-index", str(a)])
+    row = clipindex.load()["clips"][clipindex.key(a)]
+    assert row["lift"] == "squat" and row["lift_by"] == "hand" and row["lift_guess"] is None
