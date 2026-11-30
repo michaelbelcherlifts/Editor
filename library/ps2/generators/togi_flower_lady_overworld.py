@@ -235,7 +235,7 @@ shots = [
     {"t": T["room"], "map": "room", "at": [6, 6.4], "to": [6, 5.6], "zoom": 2, "place": "TOGI'S ROOM"},
     {"t": T["guilt"], "map": "room", "at": [6, 5.9], "zoom": 3},
     {"t": T["gone"], "map": "lot", "at": [14.5, 8.6], "to": [13, 8.6], "zoom": 2, "tint": "#ffb890", "place": "MEGA MART, LATER"},
-    {"t": T["office"], "map": "office", "at": [6, 8.2], "to": [6, 7.6], "zoom": 2, "place": "PRIVATE INVESTIGATOR"},
+    {"t": T["office"], "map": "office", "at": [6, 6.6], "to": [6, 6.2], "zoom": 2, "place": "PRIVATE INVESTIGATOR"},
     {"t": T["ask"], "map": "office", "at": [6, 5.5], "zoom": 3},
     {"t": T["joke"], "map": "office", "at": [5.4, 8.2], "zoom": 3},
     {"t": T["hold"], "map": "office", "at": [6, 5.3], "to": [6, 5.1], "zoom": 4},
@@ -246,7 +246,7 @@ pops = [
     {"t": T["l2"] + 0.6, "dur": T["room"] - T["l2"] - 0.9, "text": "$12,000", "color": "#58d080"},
     {"t": T["l4"] + 0.9, "dur": T["guilt"] - T["l4"] - 1.0, "text": "+$200,000", "color": "#58d080", "sub": "from one clip"},
     {"t": T["l6"] + 1.0, "dur": T["office"] - T["l6"] - 1.3, "text": "GONE", "color": "#f05838"},
-    {"t": T["payoff"] + 0.3, "dur": T["end"] - T["payoff"] - 0.3, "text": "$300,000", "color": "#f8d848", "sub": "all for the flower lady"},
+    {"t": T["payoff"] + 0.3, "dur": T["end"] - T["payoff"] - 0.3, "text": "$300,000", "y": 272, "color": "#f8d848", "sub": "all for the flower lady"},
 ]
 effects = [
     {"map": "lot", "t": T["l2"] + 0.6, "x": 12.5, "y": 7.6, "kind": "coins", "n": 18, "dur": 1.3},
@@ -256,7 +256,7 @@ effects = [
 ]
 scene = {
     "engine": "overworld", "title": "Togi and the flower lady (overworld look)",
-    "duration": round(T["end"], 3), "hook": "pov: you paid a flower lady $12,000 and it made you $200,000", "hookUntil": 4,
+    "duration": round(T["end"], 3), "hook": "pov: tipping a flower lady $12,000 made you $200,000", "hookUntil": 4,
     "accent": "#f8d030", "typeRate": 30, "music": {"style": "chip", "bpm": 132, "gain": 0.3},
     "maps": maps, "cast": cast, "shots": shots, "lines": lines, "pops": pops, "effects": effects, "T": T,
     "source": {"creator": "TOGI", "video": "https://www.youtube.com/watch?v=Sf3tZ3vuzss", "from": "0:00", "to": "3:03"},
