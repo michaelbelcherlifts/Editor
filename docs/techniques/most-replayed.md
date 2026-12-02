@@ -131,8 +131,44 @@ already draws it. On a Day 1 or a check-in video:
 - in a long video, give the stats their own chapter so viewers can jump back
   to them.
 
+## Round 35: powerlifting meet vlogs (2 Dec 2026)
+
+Twelve long meet videos with a graph, found by a YouTube search for meet-day
+and first-meet vlogs (`data/technique-research/meet_vlogs_replayed.csv`; the
+same `heatmap.js`, ids in the file). Russel Orhii's channel was tried first:
+none of his last 20 videos has a graph.
+
+- **The most replayed moment is a lift in 9 of 12** (a deadlift in 5, a squat
+  in 3, a bench in 1). The other 3 are the result: the award ceremony, the
+  post-meet recap 11 s after its chapter starts, just after the final deadlift, and the results chapter of a
+  100-day challenge. Not one top moment is in prep, weigh-in or travel.
+- **The lifting section is replayed about twice as much as the prep before it**
+  (median 2.0x across the 8 vlogs that have a prep section; 7 of 8 above 1x;
+  the one below has a big cold open that lifts its prep average).
+- **People skip the prep.** In these vlogs the lifting starts at a median of
+  about 34% of the video, and as late as 69%. Three of the top moments sit
+  within 11 s of a chapter start (deadlift warm-up, award ceremony, post-meet
+  recap), which reads as viewers clicking the chapter to get to it.
+- Competition coverage (two IPF Worlds class battles) peaks on the final
+  squat and again on the final deadlift: the last attempt of a lift is the
+  moment, not the opener.
+
+### What it means for Michael's meet videos
+
+- Keep the build-up short and give each attempt its own chapter with the
+  weight in the title ("Deadlift 3: 320 kg"), so the jump-to lands on the bar
+  and not on warm-ups. The `challenge` outline already puts the attempt at 58%
+  to 88%; these graphs say the prep before it is the part to trim.
+- The final attempt of each lift and the total are the two beats to slow down
+  for: the pixel HP bar or level-up card on the total, the stat-card counter on
+  the bar weight. Hold each card at least 3 s (round 34).
+- Use the most replayed attempt as the flash-forward in the first seconds.
+- Creative calls stay his; nothing in the editor's defaults changed.
+
 ## Next to measure
 
+- Whether a short build-up (lifting before 30%) goes with more views across
+  30 or more meet vlogs.
 - Bigger channels with story vlogs (Noah and Jun have too few views for a
   graph on most videos).
 - Whether the top moment's position goes with reach across 50 or more videos.
