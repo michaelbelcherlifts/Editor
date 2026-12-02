@@ -157,7 +157,7 @@ none of his last 20 videos has a graph.
 
 - Keep the build-up short and give each attempt its own chapter with the
   weight in the title ("Deadlift 3: 320 kg"), so the jump-to lands on the bar
-  and not on warm-ups. The `challenge` outline already puts the attempt at 58%
+  and not on warm-ups (now said in `stylebrain outline challenge`, round 37). The `challenge` outline already puts the attempt at 58%
   to 88%; these graphs say the prep before it is the part to trim.
 - The final attempt of each lift and the total are the two beats to slow down
   for: the pixel HP bar or level-up card on the total, the stat-card counter on
