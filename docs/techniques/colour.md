@@ -63,8 +63,42 @@ game colours for the overlays: the text box, the HP bar and the pop-ups. Do not 
 the 1.25x palette on the footage underneath a pixel-heavy video. Save it for full
 "battle screen" moments.
 
+## Instagram Reels (round 41, 2 Dec 2026)
+
+Thirteen of the newest reels of three creators were played signed out in the
+browser pane and measured with the same numbers as `style.colour`
+(`data/technique-research/igcolour.js`, one frame a second, 160 px wide,
+letterbox bars left out; results in `data/technique-research/ig_colour.csv`).
+
+| creator (reels) | brightness | contrast | saturation | warmth | black point | white point |
+|---|---|---|---|---|---|---|
+| Adam Yu (4) | 0.45 | 0.79 | 0.31 | +0.035 | 0.007 | 0.94 |
+| Dylan Turner (5) | 0.39 | 0.73 | 0.19 | +0.031 | 0.034 | 0.98 |
+| Vince Wilkinson (4) | 0.39 | 0.79 | 0.17 | +0.033 | 0.029 | 0.89 |
+| all 13 | 0.39 | 0.76 | 0.25 | +0.031 | 0.024 | 0.93 |
+
+(medians per creator)
+
+- **The lifters on Instagram are more muted still.** Dylan and Vince sit at
+  0.17 to 0.19 saturation, under the 0.23 of the YouTube gym group and well
+  under phone footage (0.28). Vince's own YouTube Shorts measured 0.21, so his
+  Instagram reels are a touch flatter, not graded differently in kind.
+- **Warmth is the same everywhere:** +0.03 for all three creators, as on YouTube.
+- **Blacks read higher on Instagram** (0.02 to 0.04 for Dylan and Vince against
+  0.009 for Vince on YouTube). Part of that may be Instagram's encoding or the
+  browser's decode rather than the grade, so do not lift his blacks to match.
+- **Adam Yu is the exception:** brighter (0.45) and more colourful (0.27 to
+  0.33 in daylight), and one neon-gym reel at 0.70 saturation and strongly
+  cool (-0.15). His physique reels are lit and graded to look vivid, the
+  opposite of the gym group, and only for posing with no text.
+
+For Michael: the default `neon` look, with no saturation boost, already sits
+with the lifters. For a pose or physique reel, an Adam Yu style brighter,
+more colourful grade is a deliberate choice to offer him, not a default.
+Nothing in the editor changed.
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.
-- Colour on Instagram Reels (Adam Yu, Dylan Turner), which may grade differently
-  from YouTube Shorts.
+- The same reel downloaded and measured with `style.colour`, to tell the
+  grade from Instagram's encoding in the black point.
