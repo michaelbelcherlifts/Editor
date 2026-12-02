@@ -110,3 +110,8 @@ def test_house_text_box_stops_short_of_the_buttons_on_a_vertical_frame():
     menu, _ = pixel.pixel_menu(width=1080, height=1920)
     right = float(re.search(r"\.mn\{position:absolute;left:\d+px;right:(\d+)px", menu).group(1))
     assert 1080 - right <= placement.rail() * 1080
+
+
+def test_title_slot_is_held_high_in_the_safe_box():
+    s = placement.SLOTS["title"]
+    assert 0.08 <= s.y[0] < s.y[1] <= 0.30
