@@ -252,9 +252,12 @@ OUTLINES = {
         "a meet, a PR attempt, a race)",
         [("flash-forward", 0.02, "A few seconds from the most tense moment later in the video, then cut away."),
          ("the goal", 0.06, "The number, the deadline, last time's result, why it matters."),
-         ("build-up", 0.30, "Preparation, people, places. Every few minutes restate what could go wrong."),
+         ("build-up", 0.30, "Preparation, people, places. Every few minutes restate what could go wrong. "
+          "Keep it tight: in meet vlogs the prep is replayed about half as much as the lifting."),
          ("the turn", 0.20, "The setback (Noah's swim was cancelled at 67%). React honestly; this is the story."),
-         ("the attempt", 0.30, "The lift, the race, the meet. Slow down here: more cuts, sound up, numbers on screen."),
+         ("the attempt", 0.30, "The lift, the race, the meet. Slow down here: more cuts, sound up, numbers on screen. "
+          "Give each attempt its own chapter with the weight in the title: viewers jump to the lifts "
+          "(the most replayed moment in 9 of 12 meet vlogs, techniques/most-replayed.md)."),
          ("result and reflection", 0.12, "Did it work, what it meant, what is next.")]),
     "day": (
         "A day or a week in your life with one thread through it (Sam's daily bulk vlogs, Noah's training weeks)",
