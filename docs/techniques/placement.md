@@ -220,6 +220,28 @@ font; quoted lines from people in the gym go in a speech-bubble box at 47 to
 62%; pose and physique reels can go without text. Which to use stays his call;
 no default changed.
 
+### Round 40: Vince Wilkinson's newest Instagram reels (2 Dec 2026)
+
+Four of his newest reels, read the same way (one frame a second, by eye).
+
+| reel | length | text, where, and how long |
+|---|---|---|
+| talking with a friend, shirtless, gym | 14 s | none; no captions on the talk |
+| "strongman full press day (don't do this)" | 74 s | small white thin serif caps at 57 to 65% (across his waist), frame 1 only, gone by 4 s |
+| push session montage | 24 s | none |
+| "19 days out from Xenom" | 51 s | small white thin serif caps at 8 to 15%, frame 1 only, gone by 4 s |
+
+Vince is the opposite of Dylan Turner: two of four reels open on a short
+label that leaves within 4 s (the `hook` slot's timing), the other two have
+no text, and nothing is held. His label is small, thin and serif, not bold
+caps. The day count before a show ("19 days out from Xenom") is the same idea
+as the stat maxing day counter (`series_header`); Vince shows it once on
+frame 1 and lets the footage carry the rest.
+
+Across the three Instagram creators (13 reels): Adam Yu never uses text,
+Vince uses a brief label, Dylan holds a title. There is no single Instagram
+habit, so the slot to use is a style choice for Michael per series.
+
 ## Next to measure
 
 - More Instagram creators (Tren Twins, Vince Wilkinson), and whether a held
