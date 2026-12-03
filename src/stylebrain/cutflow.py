@@ -142,3 +142,97 @@ def text(found: list[CutMotion], fps: float) -> str:
                      "it. In a handheld skit it is normal (3 of 5 such cuts flipped in a Tren Twins skit; "
                      "docs/techniques/match-cuts.md).")
     return "\n".join(lines)
+
+
+# --- frame match cuts (docs/techniques/match-cuts.md): two shots whose picture lines up -------------------
+MATCH_W, MATCH_H = 36, 64
+MATCH_WEAK = 0.35   # a first guess: two different shots scored 0.17, the same shot 0.9; not yet measured on real match cuts
+
+
+@dataclass
+class FrameMatch:
+    a: float            # seconds into clip A (the cut goes out of A here)
+    b: float            # seconds into clip B (and into B here)
+    score: float        # -1..1: how closely the layout of light and edges lines up
+
+
+def _gray_frames(src: str, step: float, width: int = MATCH_W, height: int = MATCH_H):
+    """Every `step` seconds of a clip as a small grey picture (height x width), squeezed to one shape so clips
+    of any frame can be compared."""
+    import subprocess
+
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vf", f"fps=1/{step:g},scale={width}:{height}",
+                          "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (width * height)
+    return np.frombuffer(raw[:n * width * height], np.uint8).reshape(n, height, width)
+
+
+def layout(gray):
+    """A frame's layout as one vector: where the light sits and where the edges run, each evened out so a
+    brighter or darker shot of the same shape still matches."""
+    import cv2
+    import numpy as np
+    g = cv2.GaussianBlur(np.asarray(gray, np.float32), (0, 0), 1.0)
+    edges = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+    parts = []
+    for p in (g, edges):
+        p = p - p.mean()
+        parts.append(p.ravel() / (np.linalg.norm(p) + 1e-6))
+    return np.concatenate(parts) / np.sqrt(2)
+
+
+def frame_matches(a: str, b: str, step: float = 0.2, top: int = 5, gap: float = 0.6,
+                  frames_a=None, frames_b=None) -> list[FrameMatch]:
+    """The best places to match-cut from clip A to clip B: every pair of moments (one each `step` seconds)
+    scored by how closely the layout lines up, best first, at most `top`, no two within `gap` seconds of each
+    other on both sides. Frames can be passed in (grey arrays) for tests."""
+    import numpy as np
+    if not 0.04 <= step <= 2:
+        raise ValueError("step is 0.04 to 2 seconds")
+    fa = frames_a if frames_a is not None else _gray_frames(a, step)
+    fb = frames_b if frames_b is not None else _gray_frames(b, step)
+    if not len(fa) or not len(fb):
+        return []
+    va = np.stack([layout(f) for f in fa])
+    vb = np.stack([layout(f) for f in fb])
+    scores = va @ vb.T
+    found: list[FrameMatch] = []
+    for flat in np.argsort(scores, axis=None)[::-1]:
+        i, j = divmod(int(flat), scores.shape[1])
+        m = FrameMatch(round(i * step, 2), round(j * step, 2), round(float(scores[i, j]), 3))
+        if any(abs(m.a - f.a) < gap and abs(m.b - f.b) < gap for f in found):
+            continue
+        found.append(m)
+        if len(found) >= top:
+            break
+    return found
+
+
+def match_sheet(a: str, b: str, found: list[FrameMatch], out: str, width: int = 270) -> str:
+    """A picture to check the matches by eye: one row per match, A's frame, B's frame, and the two laid over
+    each other at half each (a good frame match looks like one picture)."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+
+    def grab(src, t):
+        h = int(width * 16 / 9)
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", src, "-frames:v", "1", "-vf",
+                              f"scale={width}:{h}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+                             capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.uint8)[:width * h * 3].reshape(h, width, 3)
+
+    rows = []
+    for m in found:
+        fa, fb = grab(a, m.a), grab(b, m.b)
+        ghost = cv2.addWeighted(fa, 0.5, fb, 0.5, 0)
+        row = np.hstack([fa, fb, ghost])
+        cv2.putText(row, f"A {m.a:.2f}s  B {m.b:.2f}s  {m.score:.2f}", (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                    (255, 255, 255), 2)
+        rows.append(row)
+    if not rows:
+        raise ValueError("no matches to draw")
+    cv2.imwrite(out, np.vstack(rows))
+    return out

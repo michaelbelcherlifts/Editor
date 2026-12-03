@@ -114,3 +114,12 @@ creators do; save direction matching for walk-ins and b-roll moves; don't
   where the camera moves the most.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
+
+## Finding a frame match in his footage (round 80)
+
+`stylebrain match-find CLIP_A CLIP_B --sheet SHEET.jpg` compares a moment every 0.2 s of each clip
+(squeezed to 36 by 64, grey, light and edges each evened out) and lists the pairs that line up best,
+with a sheet showing A, B and both laid over each other. On the practice clip, two different shots
+scored 0.17 and frames of the same shot 0.9; the 0.35 line for "no real match" is a first guess, not
+yet measured on real match cuts. Burned-in captions and letterbox bands count as layout, so compare
+clean footage. Arsenal entry `tr-frame-match`.

@@ -1589,3 +1589,27 @@ def test_round79_camera_float(tmp_path):
     with pytest.raises(EditError):
         bake.camera_float(str(clip), str(tmp_path / "x.mp4"), roll=10)
     assert "camera-float" in arsenal.get("cut-camera-float")["how"][0]
+
+
+def test_round80_match_find(tmp_path):
+    import numpy as np
+    from stylebrain import cutflow, media
+    rng = np.random.default_rng(5)
+
+    def shot(x, y, bright=1.0):
+        f = np.full((64, 36), 40, np.float32)
+        f[y:y + 30, x:x + 10] = 220                                          # him: a bright block
+        return np.clip(f * bright + rng.normal(0, 4, f.shape), 0, 255).astype(np.uint8)
+
+    a = np.stack([shot(4, 10), shot(13, 20), shot(22, 5)])
+    b = np.stack([shot(22, 30), shot(13, 20, bright=0.7), shot(4, 30)])
+    found = cutflow.frame_matches("", "", step=0.5, top=2, gap=0.3, frames_a=a, frames_b=b)
+    assert (found[0].a, found[0].b) == (0.5, 0.5)                           # same place, darker shot, still matches
+    assert found[0].score > 0.8 and found[0].score > found[1].score
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    real = cutflow.frame_matches(str(clip), str(clip), step=0.5, top=2)
+    assert real and real[0].score > 0.95
+    sheet = cutflow.match_sheet(str(clip), str(clip), real, str(tmp_path / "s.jpg"), width=90)
+    assert (tmp_path / "s.jpg").exists() and sheet.endswith("s.jpg")
+    assert "match-find" in arsenal.get("tr-frame-match")["how"][0]
