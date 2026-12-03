@@ -269,11 +269,42 @@ What it means: keep building long videos around the payoff (rounds 34 to 46),
 but nothing here says to move it later or earlier to get more views. No
 editor change.
 
+## Round 48: the same test on 233 videos (3 Dec 2026)
+
+Five more channels added to round 47's four: Matt Does Fitness (30),
+Jujimufu (21), Larry Wheels (27), Mike Thurston (30) and Greg Doucette (20),
+the newest 30 long videos each, those with a graph (233 videos, 9 channels;
+same file). The test is now a script:
+`uv run python data/technique-research/channel_replayed.py`.
+
+| Graph feature | Link with views (within channel) | p | Channels positive |
+|---|---|---|---|
+| Where the top moment sits | +0.04 | 0.54 | 5 of 9 |
+| Height of the first moment | -0.18 | 0.008 | 2 of 9 |
+| Last 5% (the ending) | +0.14 | 0.046 | 7 of 9 |
+| Ending against the median | +0.14 | 0.048 | 7 of 9 |
+| Has chapters | -0.04 | 0.54 | 4 of 9 |
+| Length | +0.07 | 0.26 | 5 of 9 |
+
+- **Where the top moment sits still has nothing to do with views** (+0.04
+  on 233). Settled for these channels.
+- **The tall first moment going with fewer views holds** (7 of 9 channels
+  negative). As in round 47, the likely reading is that a video many people
+  come to for the payoff has a smaller share of replays at the start.
+- **A replayed ending goes with more views, weakly**: +0.14 in 7 of 9
+  channels. With 8 features tested, p 0.046 is not strong evidence on its
+  own. A replayed ending is what a video with a payoff people rewatch looks
+  like (rounds 32 to 46), so this agrees with ending on the result, and is
+  not a reason to change the edit beyond that.
+
+No editor change: the `challenge` outline already ends on the result held on
+screen (round 46).
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
   30 or more meet vlogs.
 - Bigger channels with story vlogs (Noah and Jun have too few views for a
   graph on most videos).
-- Whether a replayed ending goes with views, with 200 or more videos (round 47:
-  +0.15, p 0.12 on 105).
+- Whether the replayed-ending link (round 48: +0.14 on 233) holds on Shorts-first
+  and story channels, not only gym ones.
