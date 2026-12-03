@@ -1437,3 +1437,20 @@ def test_round71_film_burn():
     assert "burn" in transitions.KINDS
     e = arsenal.get("tr-film-burn")
     assert "--kind burn" in e["how"][0] and "Offer it" in e["about"]
+
+
+def test_round72_invert_glitch_and_slowmo_flash():
+    import numpy as np
+    from stylebrain import transitions
+    frame = np.zeros((60, 80, 3), np.uint8)
+    frame[:, :40] = 200
+    hit = transitions.blur_frame(frame, 1.0, "invertglitch")
+    light = transitions.blur_frame(frame, 0.3, "invertglitch")
+    assert hit.mean() > 255 - frame.mean() - 30                  # negative on the cut: the dark half turns light
+    assert abs(light.mean() - frame.mean()) < 30                 # either side: shaken, not inverted
+    assert not (light == frame).all()
+    assert (transitions.blur_frame(frame, 0, "invertglitch") == frame).all()
+    assert "invertglitch" in transitions.KINDS
+    assert "--frames 2" in arsenal.get("tr-invert-glitch")["how"][0]
+    dip = arsenal.get("cut-flash-slowmo-dip")
+    assert "--speed 0.3" in dip["how"][0] and "maskflash" in dip["how"][1]
