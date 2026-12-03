@@ -19,6 +19,8 @@ limits, the warm-up list and the report format.
    action, a pause, watch noted reels to the end. Read reel pages with
    `get_page_text`; no API calls from page JavaScript.
    Never post, comment, DM, share or change the account.
+   Every session also does the editing-tricks pass (doc, "A session" step 6):
+   cinematic transitions and cinematography for the effects thread.
 4. Write `YYYY-MM-DD-sN.md` and `YYYY-MM-DD-sN-ideas.json` in
    `/mnt/project-files/trend-reports/` (never in the repo). At least five ideas.
 5. The ideas JSON is shaped for `uv run stylebrain idea-import FILE --source trend`
