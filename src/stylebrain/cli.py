@@ -678,6 +678,22 @@ def cmd_cut_motion(args) -> None:
     print(cutflow.text(cutflow.motion_at_cuts(edit), edit.fps))
 
 
+def cmd_match_find(args) -> None:
+    from . import cutflow
+    found = cutflow.frame_matches(args.a, args.b, args.step, args.top)
+    if not found:
+        print("no frames read from one of the clips")
+        return
+    print("Frame match cuts, best first (cut out of A at its time, into B at its time):")
+    for m in found:
+        print(f"  A {m.a:6.2f}s  ->  B {m.b:6.2f}s   match {m.score:.2f}")
+    if found[0].score < cutflow.MATCH_WEAK:
+        print(f"These two clips have no strong frame match (best under {cutflow.MATCH_WEAK}); a match cut would read "
+              "as a jump cut. Check the sheet by eye either way.")
+    if args.sheet:
+        print(f"wrote {cutflow.match_sheet(args.a, args.b, found, args.sheet)} (A, B, and both laid over each other)")
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -3449,6 +3465,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
         A("--json", action="store_true"))
     add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment and cuts where the movement flips direction")
+    add("match-find", cmd_match_find, "the moments in two clips whose picture lines up best, for a frame match cut (him in the same place, the world changes)",
+        A("a"), A("b"), A("--step", type=float, default=0.2, help="seconds between moments compared (0.04 to 2)"),
+        A("--top", type=int, default=5, help="how many matches to list"),
+        A("--sheet", help="write a check picture here (.jpg): A, B and both laid over each other"))
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
         A("--piece", type=int, help="only this piece (number from rep-check)"),
