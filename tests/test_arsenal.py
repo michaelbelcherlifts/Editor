@@ -1525,3 +1525,28 @@ def test_round76_dolly_zoom(tmp_path):
     with pytest.raises(EditError):
         bake.dolly_zoom(str(clip), str(tmp_path / "x.mp4"), way="sideways", matter=box)
     assert "dolly-zoom" in arsenal.get("cut-dolly-zoom")["how"][0]
+
+
+def test_round77_parallax(tmp_path):
+    import cv2
+    import numpy as np
+    from stylebrain import bake, media
+    img = np.zeros((120, 80, 3), np.uint8)
+    img[:, :, 1] = np.arange(80, dtype=np.uint8)[None, :] * 3              # room: a ramp
+    img[40:80, 30:50] = (250, 0, 0)                                         # him: a red block
+    matte = np.zeros((120, 80), np.float32)
+    matte[40:80, 30:50] = 1.0
+    plate = bake.clean_plate(img, matte)
+    a = bake.parallax_frame(img, matte, plate, 0.0, push=0.2, drift=0.1, centre=(40, 60))
+    b = bake.parallax_frame(img, matte, plate, 1.0, push=0.2, drift=0.1, centre=(40, 60))
+    red = lambda f: np.nonzero(f[:, :, 0] > 200)
+    assert len(red(b)[0]) > len(red(a)[0]) * 1.2                             # he comes forward
+    assert red(b)[1].mean() > red(a)[1].mean()                              # and slides right
+    assert int(b[5, 5, 1]) > int(a[5, 5, 1])                                # while the room slides left
+    photo = tmp_path / "p.png"
+    cv2.imwrite(str(photo), img)
+    out = bake.parallax(str(photo), str(tmp_path / "x.mp4"), duration=1, fps=10, matte=matte)
+    assert media.info(out).duration >= 0.9
+    with pytest.raises(EditError):
+        bake.parallax(str(photo), str(tmp_path / "y.mp4"), way="up", matte=matte)
+    assert "parallax" in arsenal.get("cut-parallax-photo")["how"][0]

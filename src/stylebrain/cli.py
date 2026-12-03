@@ -1051,6 +1051,12 @@ def cmd_dolly_zoom(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_parallax(args) -> None:
+    from .bake import parallax
+    out = parallax(args.photo, args.out, args.duration, args.way, args.push, args.drift)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3829,6 +3835,11 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--way", default="in", choices=["in", "out"], help="in: the room swells toward the camera; out: it falls away"),
         A("--amount", type=float, default=0.25, help="how much the room grows, 0.05 to 0.8"))
+    add("parallax", cmd_parallax, "a clip made from a photo where he comes forward off the room (2.5D parallax), as if the camera tracked past him",
+        A("photo"), A("--out", required=True), A("--duration", type=float, default=3.0, help="seconds, 0.5 to 15"),
+        A("--way", default="in", choices=["in", "out", "side"], help="push in to him, pull out, or only slide"),
+        A("--push", type=float, default=0.08, help="how much more he grows than the room, 0 to 0.4"),
+        A("--drift", type=float, default=0.03, help="how far he and the room slide apart, share of the width"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

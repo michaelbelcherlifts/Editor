@@ -869,6 +869,85 @@ def dolly_zoom(src: str, out: str, start: float = 0.0, end: float | None = None,
     return out
 
 
+def _warp(img, scale: float, centre, shift=(0.0, 0.0), border=None):
+    """`img` scaled by `scale` about `centre` and moved by `shift` (pixels), same size out."""
+    import cv2
+    import numpy as np
+    h, w = img.shape[:2]
+    cx, cy = centre
+    M = np.float32([[scale, 0, cx - scale * cx + shift[0]], [0, scale, cy - scale * cy + shift[1]]])
+    return cv2.warpAffine(np.asarray(img, np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REFLECT if border is None else border)
+
+
+def parallax_frame(image, matte, plate, p: float, push: float = 0.08, drift: float = 0.03,
+                   centre=None):
+    """One frame of the 2.5D photo move at progress `p` 0..1: the room (`plate`, him painted out) creeps in
+    and slides one way while he pushes in faster and slides the other, so a still photo gets depth like a
+    camera move past him. `push` is how much more he grows than the room; `drift` the slide, share of width."""
+    import cv2
+    import numpy as np
+    h, w = image.shape[:2]
+    m = np.asarray(matte, np.float32)
+    c = centre if centre is not None else (w / 2, h / 2)
+    side = drift * w * (p - 0.5)
+    room = _warp(plate, 1.04 + push * 0.3 * p, c, (-side, 0))
+    him = _warp(image, 1.04 + push * p, c, (side * 0.5, 0))
+    a = _warp(m, 1.04 + push * p, c, (side * 0.5, 0), border=cv2.BORDER_CONSTANT)[..., None]
+    return np.clip(him * a + room * (1 - a) + 0.5, 0, 255).astype(np.uint8)
+
+
+def parallax(photo: str, out: str, duration: float = 3.0, way: str = "in", push: float = 0.08,
+             drift: float = 0.03, fps: float = 30, width: int = 1080, matte=None) -> str:
+    """The 2.5D parallax move on a still (Michael, 3 Dec: cinematography): his photo becomes a clip of
+    `duration` seconds where he comes forward off the room, as if the camera tracked past him. `way` "in"
+    pushes toward him, "out" pulls back from him, "side" only slides (no push). His shape comes from
+    MediaPipe's person matte (pass `matte` 0..1 to skip it); the room behind him is painted in
+    (`clean_plate`). For photo dumps, a meet-day still or a physique shot between clips."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    if way not in ("in", "out", "side"):
+        raise EditError("parallax way is in, out or side")
+    if not 0.5 <= duration <= 15 or not 0 <= push <= 0.4 or not 0 <= drift <= 0.15:
+        raise EditError("parallax needs duration 0.5 to 15 s, push 0 to 0.4 and drift 0 to 0.15")
+    img = cv2.imread(str(photo), cv2.IMREAD_COLOR)
+    if img is None:
+        raise EditError(f"could not read the photo {photo}")
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    h0, w0 = img.shape[:2]
+    w = min(width, w0) // 2 * 2
+    h = int(round(h0 * w / w0 / 2) * 2)
+    img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+    if matte is None:
+        from .people import person_matte_raw
+        matte = person_matte_raw(img)
+    m = cv2.resize(np.asarray(matte, np.float32), (w, h))
+    m = cv2.GaussianBlur(np.clip((m - 0.35) / 0.3, 0, 1), (0, 0), max(1.0, w * 0.002))
+    ys, xs = np.nonzero(m > 0.5)
+    centre = (float(xs.mean()), float(ys.mean())) if len(xs) else (w / 2, h / 2)
+    plate = clean_plate(img, m)
+    if way == "side":
+        push = 0.0
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+                            "-r", f"{fps:g}", "-i", "-"] + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    frames = max(2, int(round(duration * fps)))
+    try:
+        for k in range(frames):
+            p = k / (frames - 1)
+            p = p * p * (3 - 2 * p) * 0.6 + p * 0.4      # eased, but never quite still
+            p = 1 - p if way == "out" else p
+            enc.stdin.write(parallax_frame(img, m, plate, p, push, drift, centre).tobytes())
+    finally:
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the parallax clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
