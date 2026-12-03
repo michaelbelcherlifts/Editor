@@ -1002,5 +1002,34 @@
    "editorial"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The vertigo shot: he stays the same size while the room swells toward the camera (or falls away), as a camera tracking in while the lens zooms out does. For the moment the weight sinks in: the walk to the bar at a meet, the attempt being called, the realisation line. Best on a locked-off shot with him standing still; the room is scaled about where he stands at the start, and the gap behind him is painted in from the room. Everyone in frame counts as him (person matte). A low riser under it sells it. Offer it."
+ },
+ {
+  "id": "cut-parallax-photo",
+  "kind": "cut",
+  "name": "2.5D parallax on a photo",
+  "how": [
+   "stylebrain parallax PHOTO --out OUT --duration 3 --way in --push 0.08 --drift 0.03",
+   "--way out to pull back from him, --way side to only slide"
+  ],
+  "beats": [
+   "setup",
+   "payoff",
+   "emotion",
+   "vibe",
+   "chapter"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A still becomes a camera move: he comes forward off the room while the room slides the other way, as if the camera tracked past him. For photo dumps, a meet-day still, a physique shot or an old photo in a story (his first meet). His shape comes from the person matte and the room behind him is painted in, so keep the push small (0.05 to 0.12) or the painted part shows. Offer it."
  }
 ]
