@@ -186,3 +186,11 @@ def test_longform_check_command(proj, capsys):
     main(["longform-check", "--transcript", "t.json", "--payoff", "1:00"])
     out = capsys.readouterr().out
     assert "long-form check" in out and "[intro]" in out and "[payoff]" in out
+
+
+def test_too_few_chapters_note_cites_the_views_finding():
+    r = longform.check_chapters([(0, "Intro"), (200, "Why"), (500, "Results")], 900)
+    assert any("more chapters got more views" in n for n in r.notes)
+    many = longform.check_chapters([(i * 40.0, f"Part {i}") for i in range(15)], 900)
+    assert not any("more views" in n for n in many.notes)
+    assert any("15 chapters" in n for n in many.notes)

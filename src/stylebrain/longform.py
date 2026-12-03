@@ -97,8 +97,12 @@ def check_chapters(items: list[tuple[float | None, str]], duration: float) -> Ch
             notes.append(f"{title!r} runs {clock(end - at)}; studied chapters are about {clock(TARGETS['chapter_median'])}. "
                          "Split it, or put a turn in the middle")
     lo, hi = TARGETS["chapters"]
-    if duration >= 480 and live and not lo <= len(live) <= hi:
-        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}")
+    if duration >= 480 and live and len(live) < lo:
+        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}, and within a channel "
+                     "videos with more chapters got more views (7 of 7 channels, techniques/most-replayed.md round 66)")
+    elif duration >= 480 and live and len(live) > hi:
+        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}. More is fine "
+                     "if each one starts a new beat (Jeff Nippard often uses 20 or more)")
     return ChapterReport(lines, problems, notes)
 
 
