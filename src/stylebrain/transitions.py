@@ -25,6 +25,9 @@ and comes back out of them after it, in steps like an old handheld.
 slice: a band slice (ishaanthakurr's physique reel, Nov 2026): the picture splits into horizontal
 bands that slide sideways in turn, furthest on the frame either side of the cut. Cleaner than glitch:
 no colour split.
+burn: a film burn / light leak: warm orange and red light floods in from one edge (`direction` 1 from the
+left, -1 from the right), the picture overexposes and softens towards white at the cut, then the light
+drains away off the incoming shot. The cinematic cross-cut of film and travel edits; gentle, no smear.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -39,7 +42,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn")
 SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
@@ -65,6 +68,8 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return slice_frame(frame, amount, direction)
     if kind == "maskflash":
         return mask_flash(frame, amount, matte)
+    if kind == "burn":
+        return burn_frame(frame, amount, direction, outgoing)
     if kind in ("flip", "glitch", "displace", "particles"):
         return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
@@ -128,6 +133,37 @@ def mask_flash(frame, amount: float, matte=None):
     m = np.asarray(matte, np.float32)[..., None]
     rim = np.clip(m * (1 - m) * 4, 0, 1) * 60 * k          # a bright edge where he meets the flash
     return np.clip(f * m + bg * (1 - m) + rim, 0, 255).astype(np.uint8)
+
+
+def burn_frame(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the film burn: a warm leak (orange into red at its edge, near white at its heart) blooms
+    in from the left (direction 1) or right edge, screen-blended so it lightens and never darkens, with the
+    picture softening as the light peaks. The leak drifts a little across the cut so it reads as moving light."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    a = float(min(1.0, amount))
+    f = frame.astype(np.float32) / 255
+    if a > 0.4:                                       # the picture softens as the light takes over
+        f = cv2.GaussianBlur(f, (0, 0), max(0.5, (a - 0.4) * w * 0.012))
+    xs = np.linspace(0, 1, w, dtype=np.float32)
+    if direction < 0:
+        xs = xs[::-1]
+    ys = np.linspace(0, 1, h, dtype=np.float32)
+    drift = 0.08 * (a if outgoing else 2 - a)         # the hot spot keeps moving the same way through the cut
+    cx, cy = -0.15 + 1.1 * a ** 1.4 + drift, 0.35 + 0.1 * np.sin(3 * drift)
+    d = np.sqrt((xs[None, :] - cx) ** 2 * 1.0 + ((ys[:, None] - cy) * h / w) ** 2 * 0.6)
+    glow = np.exp(-(d / (0.25 + 0.9 * a)) ** 2) * (0.35 + 0.65 * a)
+    edge = np.clip(1 - xs[None, :] / (0.15 + 0.7 * a), 0, 1) ** 1.5 * a   # light pouring in from its edge
+    lum = np.clip(glow + edge * 0.8, 0, 1)[..., None]
+    l0 = lum[..., 0]
+    colour = np.stack([np.ones_like(l0), 0.22 + 0.68 * l0 ** 1.6, 0.04 + 0.6 * l0 ** 3.5], -1)                              # red at the fringe, orange, then near white at the core
+    leak = lum * colour
+    out = 1 - (1 - f) * (1 - leak)                     # screen blend
+    out = out + (1 - out) * max(0.0, a - 0.75) * 2.4   # a white flash frame right at the cut
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
 
 
 def _backdrop(frame):
@@ -342,5 +378,5 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines

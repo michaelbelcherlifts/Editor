@@ -927,5 +927,35 @@
    "field-report"
   ],
   "about": "NEXT fills the frame in sand on dark olive before the next mission or the ask. Change text for the video. Place with --hit; its middle lands on the cut."
+ },
+ {
+  "id": "tr-film-burn",
+  "kind": "cut",
+  "name": "Film burn / light leak",
+  "how": [
+   "stylebrain transition --at {at} --kind burn --frames 8",
+   "--left brings the light in from the right edge"
+  ],
+  "beats": [
+   "chapter",
+   "emotion",
+   "payoff",
+   "vibe"
+  ],
+  "energy": 2,
+  "creators": [
+   "anderson.taii"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.2
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael asked for cinematic transitions (3 Dec). Warm orange-red light floods in from one edge, the picture softens and overexposes to near white on the cut, then the light drains off the next shot: the cross-cut of film, travel and documentary edits (and the burn inside anderson.taii's reel). Gentle and slow next to a whip: 8 frames a side for a scene change, a time jump or the walk-in to a big lift. Offer it; one or two a video."
  }
 ]
