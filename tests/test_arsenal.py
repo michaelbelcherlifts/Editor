@@ -1550,3 +1550,25 @@ def test_round77_parallax(tmp_path):
     with pytest.raises(EditError):
         bake.parallax(str(photo), str(tmp_path / "y.mp4"), way="up", matte=matte)
     assert "parallax" in arsenal.get("cut-parallax-photo")["how"][0]
+
+
+def test_round78_silhouette(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 80, 3), 200, np.uint8)                            # a bright room
+    frame[30:110, 25:55] = (180, 60, 60)                                    # him
+    matte = np.zeros((120, 80), np.float32)
+    matte[30:110, 25:55] = 1.0
+    out = bake.silhouette_frame(frame, matte, amount=0.9, rim=1.0)
+    assert out[70, 40].mean() < 40                                          # he goes dark
+    assert out[70, 26].mean() > out[70, 40].mean() + 30                     # with light on his edge
+    assert abs(int(out[5, 5, 0]) - 200) <= 1                                # the room is left alone
+    assert not (out[70, 2].astype(int) - 200).any()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.silhouette(str(clip), str(tmp_path / "s.mp4"), 0.5, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.silhouette(str(clip), str(tmp_path / "x.mp4"), amount=2, matter=box)
+    assert "silhouette" in arsenal.get("cut-silhouette")["how"][0]
