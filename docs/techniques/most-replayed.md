@@ -329,6 +329,31 @@ the day), as the `challenge` outline already says (round 37). Don't spend
 time polishing chapter wording, and don't title the payoff chapter
 "results": name what happens in it.
 
+## Round 66: more chapters, more views (3 Dec 2026)
+
+The chaptered videos in round 48's set, in the 7 channels with at least 10
+(154 videos; chapter counts in `data/technique-research/channel_chapters.csv`),
+through the same test as round 48 (views within the channel after taking out
+age, shuffled within channel).
+
+| Feature | Link with views (within channel) | p | Per channel |
+|---|---|---|---|
+| Number of chapters | +0.27 | 0.001 | positive in 7 of 7 (+0.13 to +0.41) |
+| Minutes per chapter | -0.15 | 0.05 | negative in 5 of 7 |
+| Length | 0.00 | 0.97 | mixed |
+
+- **Videos with more chapters got more views, in every channel.** The
+  length of the video has nothing to do with it, so this is about how many
+  beats the video has, not how long it runs.
+- The median chapter is 2.6 minutes (quartiles 1.9 to 3.4). Jeff Nippard
+  runs the shortest (1.6 minutes, often 20 or more chapters).
+- This is a link, not proof: a video with more going on has more chapters
+  and may get more views for that reason. Either way, it says the same
+  thing as rounds 32 and 65: give every new beat its own chapter.
+
+Editor change: `structure_check` now gives this finding when a long video has
+fewer than 4 chapters, and no longer reads more than 10 as too many.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
