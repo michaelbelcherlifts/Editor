@@ -198,6 +198,43 @@ the same three beats viewers come back for:
 Nothing in the editor changed; the `challenge` outline already ends on the
 attempt and the result.
 
+## Round 46: timed runs and races (3 Dec 2026)
+
+Fifteen videos of a timed run or race with a graph and chapters (a mile or
+5K attempt, a bodybuilder against the mile, ultramarathons), found by YouTube
+searches for mile and 5K attempts
+(`data/technique-research/run_attempts_replayed.csv`, the same `heatmap.js`).
+This is the shape of his 2-mile quest (13:25 now, 12:00 the target).
+
+- **The finish is the most replayed moment in 8 of 15**: the line, the watch
+  and the time, at 62% to 98% (median 88%). The four short mile and 5K
+  videos with a finish peak sit at 62% to 95%.
+- **A moment in the run is the top in 4 of 15**: the pace check halfway, the
+  overtake for the lead, the first lap. In 3 of those 4 the result is the
+  second highest peak (0.74 to 0.97 of the top).
+- **The finish or result is in the top three peaks in 14 of 15**; the
+  course-record film peaks at its cold open (its 88% peak has no chapter to
+  confirm it is the finish).
+- One personality bit tops a video: a bodybuilder styling his hair before
+  the mile (43%), above the run itself.
+- **The run starts at a median of 37% of the video** in the 8 short attempts
+  with chapters (9% to 58%), close to the meet vlogs' 34% (round 35).
+- **The first moment is replayed above the median in 15 of 15.**
+
+### What it means for the 2-mile quest
+
+- Put the time on screen at the finish and hold it: the clock is what people
+  come back for. In the house look this is the stat card (2-MILE 13:25 to the
+  new time, the bar filling), held at least 3 s.
+- Show the split at halfway on screen: the mid-run pace check is the other
+  moment that pulls replays.
+- Get to the run by about a third of the video; the prep is the part people
+  skip.
+- Creative calls stay his.
+
+Editor change: the `challenge` outline's last chapter now says to hold the
+number on screen at the finish.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
