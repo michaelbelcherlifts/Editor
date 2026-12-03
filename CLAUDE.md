@@ -106,6 +106,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 - `src/stylebrain/compose.py`: composition for creature photos: the creature's body colour, picking creatures whose colour suits the photo (`summon-pick`, `summon PHOTO auto`), the composition score (balance, heads on a diagonal, thirds), room staging (`--stage pop|dusk|tint`) and groups (`--together`)
 - `src/stylebrain/social.py`: stills for Instagram and YouTube: photo edits, carousels, covers, story suggestions, and the package a reel becomes
 - `src/stylebrain/content.py`: the content plan: idea backlog, series, calendar, weekly plans, shoot lists, calls to action (`library/content/`, not committed; never posts)
+- `src/stylebrain/cinematography.py`: camera angles and in-camera transitions for shoot days (`angles`, data in `src/stylebrain/data/cinematography.json`); `shoot-list` says when a batch covers fewer than 4 angles
 - `src/stylebrain/formats.py`: formats (reel, short, longform): the frame, loudness and checks for where a video is posted
 - `src/stylebrain/longform.py`: long-form YouTube: chapter rules, the structure check (opening, re-hooks, pace, payoff), chapter outlines; targets in `docs/long-form.md`
 - `src/stylebrain/crosspost.py`: one reel made ready for each platform (Instagram, TikTok, Shorts, YouTube): captions, titles, hashtags, calls to action, chapters and checks, tied to calendar posts (`library/crosspost/`, not committed; never posts)

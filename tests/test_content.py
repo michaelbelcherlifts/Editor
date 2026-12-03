@@ -270,8 +270,11 @@ def test_week_is_filmed_in_a_sunday_batch(tmp_path):
     for i, d in ((a, "2026-12-01"), (b, "2026-12-04"), (t, "2026-12-05")):
         plan.schedule(i["id"], d)
     sl = plan.shoot_list(MON)
+    angles = sl["batch"].pop("angles")
     assert sl["batch"] == {"date": "2026-11-29", "pieces": 2, "of": 3, "minutes": 40, "hours": 4, "fits": True,
                            "share": 0.67, "target_share": 0.7}
+    assert angles["need"] == 4 and not angles["ok"] and len(angles["add"]) == 4 - angles["count"]
+    sl["batch"]["angles"] = angles
     gym = {x["title"]: x for x in sl["locations"]["gym"]}
     assert gym["Trend"]["film_by"] == "2026-12-03" and not gym["Trend"]["batch"]
     assert sl["locations"]["kitchen"][0]["film_by"] == "2026-11-29"

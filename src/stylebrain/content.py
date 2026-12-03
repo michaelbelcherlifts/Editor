@@ -738,9 +738,12 @@ class Plan:
             items.sort(key=lambda x: x["film_by"])
         out = {"week": monday.isoformat(), "locations": groups, "guide": RECORDING_GUIDE}
         if session:
+            from .cinematography import coverage
+            shots = [s for items in groups.values() for x in items if x["batch"] for s in x["shots"]]
             out["batch"] = {"date": session.isoformat(), "pieces": in_batch, "of": total, "minutes": minutes,
                             "hours": batch["hours"], "fits": minutes <= batch["hours"] * 60,
-                            "share": round(in_batch / total, 2) if total else 0.0, "target_share": batch["share"]}
+                            "share": round(in_batch / total, 2) if total else 0.0, "target_share": batch["share"],
+                            "angles": coverage(shots) if in_batch else None}
         return out
 
     def week_report(self, monday: str | dt.date) -> dict:
@@ -866,6 +869,13 @@ def format_shoot_list(sl: dict) -> str:
                 lines.append(f"      hook: {it['hook']}")
             for s in it["shots"]:
                 lines.append(f"      - {s}")
+    if b and b.get("angles") and not b["angles"]["ok"]:
+        from .cinematography import angle
+        a = b["angles"]
+        lines.append(f"\nCamera angles: the batch covers {a['count']} of the {a['need']} it should "
+                     f"({', '.join(a['angles']) or 'none named'}). Add:")
+        lines += [f"  - {angle(i)['name']}: {angle(i)['how']}" for i in a["add"]]
+        lines.append("  (all angles and in-camera transitions: stylebrain angles)")
     lines.append("\nRecording guide")
     lines += [f"  - {g}" for g in sl["guide"]]
     return "\n".join(lines)
