@@ -1478,3 +1478,26 @@ def test_round73_anamorphic_streaks(tmp_path):
         bake.anamorphic(str(clip), str(tmp_path / "x.mp4"), tint="blue")
     assert "anamorphic" in arsenal.get("cut-anamorphic")["how"][0]
     assert "--fill film" in arsenal.get("cut-widescreen-montage")["how"][0]
+
+
+def test_round75_rack_focus(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(3)
+    frame = rng.integers(0, 255, (80, 60, 3), dtype=np.uint8)          # detail everywhere
+    matte = np.zeros((80, 60), np.float32)
+    matte[20:60, 20:40] = 1.0
+    sharp = lambda f, ys, xs: float(np.abs(np.diff(f[ys, xs].astype(float), axis=1)).mean())
+    on_room = bake.focus_frame(frame, matte, 0.0, blur=0.05)
+    on_him = bake.focus_frame(frame, matte, 1.0, blur=0.05)
+    him, room = (slice(30, 50), slice(25, 35)), (slice(0, 15), slice(0, 60))
+    assert sharp(on_room, *room) > sharp(on_room, *him) * 2               # room sharp, him soft
+    assert sharp(on_him, *him) > sharp(on_him, *room) * 2                 # him sharp, room soft
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.rack_focus(str(clip), str(tmp_path / "r.mp4"), 0.5, 1.8, pull=0.5, blur=0.03, matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.rack_focus(str(clip), str(tmp_path / "x.mp4"), to="sky", matter=box)
+    assert "rack-focus" in arsenal.get("cut-rack-focus")["how"][0]

@@ -686,6 +686,90 @@ def anamorphic(src: str, out: str, start: float = 0.0, end: float | None = None,
     return out
 
 
+def focus_frame(frame, matte, focus: float, blur: float = 0.012):
+    """One frame of a rack focus. `focus` 0 is the room sharp and him soft, 1 is him sharp and the room soft;
+    `matte` is his matte 0..1. The soft room is blurred with his shape held out (normalised), so his colours
+    do not bleed into it; `blur` is the strongest blur as a share of the width."""
+    import cv2
+    import numpy as np
+    focus = float(min(1.0, max(0.0, focus)))
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    m = np.asarray(matte, np.float32)
+    s_room, s_him = blur * w * focus, blur * w * (1 - focus)
+    if s_room > 0.3:
+        keep = 1 - m
+        num = cv2.GaussianBlur(f * keep[..., None], (0, 0), s_room)
+        den = cv2.GaussianBlur(keep, (0, 0), s_room)[..., None]
+        room = np.where(den > 1e-3, num / np.maximum(den, 1e-3), cv2.GaussianBlur(f, (0, 0), s_room))
+    else:
+        room = f
+    him = cv2.GaussianBlur(f, (0, 0), s_him) if s_him > 0.3 else f
+    edge = cv2.GaussianBlur(m, (0, 0), max(1.0, (s_him + 1) * 0.5))[..., None]   # his edge softens with him
+    return np.clip(him * edge + room * (1 - edge) + 0.5, 0, 255).astype(np.uint8)
+
+
+def rack_focus(src: str, out: str, start: float = 0.0, end: float | None = None, to: str = "subject",
+               pull: float = 0.8, blur: float = 0.012, max_width: int = 1080, matter=None) -> str:
+    """The rack focus (Michael, 3 Dec: cinematography): from `start` the focus sits on the room (him soft),
+    then over `pull` seconds it slides onto him and the room goes soft, as a focus puller would turn the
+    ring; held to `end`. `to` "room" pulls the other way (him sharp to the room sharp, for a reveal of the
+    gym or the crowd). His shape comes from MediaPipe's person matte; outside start to end the clip is
+    untouched. `blur` is the softest blur as a share of the width (0.012 is a fast prime at f/1.8)."""
+    import subprocess
+
+    import numpy as np
+    if to not in ("subject", "room"):
+        raise EditError("rack focus goes to subject or room")
+    if not 0.1 <= pull <= 4 or not 0.002 <= blur <= 0.04:
+        raise EditError("rack focus needs pull 0.1 to 4 s and blur 0.002 to 0.04 of the width")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("rack focus needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            p = min(1.0, max(0.0, (t - start) / pull))
+            p = p * p * (3 - 2 * p)                    # a focus puller eases the ring in and out
+            focus = p if to == "subject" else 1 - p
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(focus_frame(f, matter(f, n - 1), focus, blur).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the rack focus clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
