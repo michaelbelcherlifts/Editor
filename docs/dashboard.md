@@ -112,4 +112,18 @@ how many rows each Next up section shows.
   each, preview pictures from `library/dashboard/previews/` (a file is shown under the style its name starts with),
   and the pixel palettes.
 
-Still not built: uploading everywhere from the dashboard, chat, and a view of Resolve.
+## Upload, Resolve and notes (built 3 Dec 2026)
+
+- **Upload** (`/upload`): every reel on the calendar with somewhere left to go, and where it stands on each platform:
+  posted, ready, needs fixes (the same checks `publish` runs), not connected (`stylebrain connect PLATFORM`), not
+  prepared (`stylebrain crosspost POST`) or not approved. "Check" runs the poster without sending. "Post everywhere"
+  asks once more, then posts through `publish.py` to each platform that is ready. Nothing is sent by loading a page.
+  Each form carries a token made when the dashboard starts, so a page on another site cannot press the button. Every
+  upload is written to `library/dashboard/posted.json`; a platform listed there is never sent again, even when the
+  plan on this computer is replaced by a refresh. The daily refresh carries those links to the live plan.
+- **Resolve** (`/resolve`): the project, timeline and page open in Resolve when it runs on this computer (it says so
+  when it does not), and each edit the editor holds in `.stylebrain/`: length, version, pieces, overlays, sounds,
+  look and the last five changes. Read only.
+- **Notes to Claude** (`/chat`): he leaves a note (`library/dashboard/notes.json`); Claude reads them at the daily
+  refresh (`stylebrain notes`) and answers with `stylebrain note-reply ID "text"` (`replies.json`), shown under the
+  note. It is not a live chat: that would need a paid API or a local model.

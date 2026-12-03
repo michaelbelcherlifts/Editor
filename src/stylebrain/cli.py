@@ -1774,6 +1774,19 @@ def cmd_stats_set(args) -> None:
     print(f"{args.platform}: {row['followers']:,} followers on {row['date']} ({len(acc[args.platform])} readings kept)")
 
 
+def cmd_notes(args) -> None:
+    from . import dashboard
+    items = [n for n in dashboard.notes() if args.all or not n["reply"]]
+    print("\n".join(f"{n['id']}  {n['at']}  {n['text']}" + (f"\n      answered: {n['reply']['text']}" if n["reply"] else "") for n in items)
+          or "No notes waiting for an answer.")
+
+
+def cmd_note_reply(args) -> None:
+    from . import dashboard
+    dashboard.reply_note(".", args.id, args.text)
+    print(f"{args.id} answered; it shows under his note on the dashboard.")
+
+
 def cmd_repost_done(args) -> None:
     from . import dashboard, ledger
     led = ledger.load()
@@ -3339,6 +3352,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
         A("platform", help="instagram, youtube, tiktok or facebook"), A("--followers", type=int, required=True), A("--date", help="the day it was read (default today)"))
+    add("notes", cmd_notes, "notes he left on the dashboard that have no answer yet",
+        A("--all", action="store_true", help="answered ones too"))
+    add("note-reply", cmd_note_reply, "answer a note he left on the dashboard",
+        A("id", help="the note's id, as `notes` shows it"), A("text"))
     add("repost-done", cmd_repost_done, "note that an old reel was reposted, so the repost list rests it again",
         A("post", help="the reel's id as the repost list shows it"), A("--date", help="the day it was reposted (default today)"))
     add("records", cmd_records, "every video's row: intent, tier, his verdict, results, and what is still owed",
