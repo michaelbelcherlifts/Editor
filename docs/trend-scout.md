@@ -16,8 +16,10 @@ Its notes become trend reports and calendar ideas. PRD workstream W10, rule C10.
   verification code. If Instagram asks for a code, a captcha, a "confirm it's
   you" or shows a warning, stop the session and tell him.
 - **Human pace.** One action, then a pause of several seconds; watch each reel
-  you note to the end at 1x. No scripted scroll loops, no fetching Instagram's
-  APIs from page JavaScript, no reading more than one reel page at a time.
+  you note to the end at 1x. No fetching Instagram's APIs from page JavaScript,
+  no reading more than one reel page at a time. The one scripted scroll allowed
+  is the reels scout below (Michael asked for it, 3 Dec 2026): it only reads and
+  moves to the next reel, 7 to 18 seconds a reel, inside the session limits.
 - **Free only.** No paid tools or trend services.
 
 ## Limits per session
@@ -74,11 +76,30 @@ Skip fast: thirst traps, generic motivation, anything off-niche. Never use
 The warm-up is done when most of the first 20 reels on the Reels tab and the
 Explore grid are in the niche. Note the share in each report.
 
+## The reels scout (automatic scroll)
+
+`data/trend-scout/reels_scout.js` scrolls the Reels tab by itself and logs every
+reel it passes: creator, caption, audio, likes, comments, reposts, shares, the
+time seen. It reads only what the page already shows, moves one reel at a time
+(as a swipe would), waits 7 to 18 seconds a reel, and stops by itself at the reel
+or time limit or on any warning, sign-in or check page. It never likes, follows,
+comments or shares; do those by hand, within the limits.
+
+1. Open https://www.instagram.com/reels/ in the pane (signed in as the burner).
+2. Paste the file into the page with `javascript_tool`, then run
+   `reelsScout({ reels: 40, minutes: 15 })`. It returns at once and keeps going.
+3. Check on it with `JSON.stringify(window.__scout)`: `status` says `running`,
+   `done: ...` or `stopped: <reason>`; `log` holds the reels. `window.__scout.stop()`
+   ends it.
+4. If it stopped on a warning, follow the rule above (stop 48 hours, tell Michael).
+5. Write the report from the log: sort by shares and likes, open the few worth
+   noting by hand, and count the in-niche share from the creators and captions.
+
 ## A session
 
 1. Check the pane is signed in as the burner (profile icon, not his main).
-2. Reels tab: watch in order, notice which reels Instagram pushes. Note the ones
-   that fit a row below.
+2. Reels tab: run the reels scout (above), or watch in order by hand. Note the
+   reels that fit a row below.
 3. Explore page: open the niche tiles with the biggest numbers.
 4. One or two searches from the list, or a creator's profile to see their
    newest reels and what jumped.

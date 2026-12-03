@@ -14,8 +14,10 @@ limits, the warm-up list and the report format.
    stop and tell Michael. Never type a password or code.
 2. Count today's sessions and actions from today's reports in
    `/mnt/project-files/trend-reports/` and stay under the limits.
-3. Browse at human pace: one action, a pause, watch noted reels to the end.
-   Read reel pages with `get_page_text`; no API calls from page JavaScript.
+3. Run the reels scout (`data/trend-scout/reels_scout.js`, see "The reels scout"
+   in the doc) for the Reels-tab pass, then browse the rest at human pace: one
+   action, a pause, watch noted reels to the end. Read reel pages with
+   `get_page_text`; no API calls from page JavaScript.
    Never post, comment, DM, share or change the account.
 4. Write `YYYY-MM-DD-sN.md` and `YYYY-MM-DD-sN-ideas.json` in
    `/mnt/project-files/trend-reports/` (never in the repo). At least five ideas.
