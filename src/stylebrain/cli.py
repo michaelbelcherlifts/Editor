@@ -2846,6 +2846,9 @@ def cmd_clip_cut(args) -> None:
     for c in cands:
         if only and c.id not in only:
             continue
+        if judgements and not only and not args.all and c.id not in judgements:
+            print(f"not judged, not cut: {c.id} (--all cuts it too)")
+            continue
         j = judgements.get(c.id) or {}
         if j.get("skip") or j.get("drop"):
             print(f"skipping {c.id}: {j.get('skip') or j.get('drop')}")
@@ -3898,6 +3901,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--only", help="candidate ids, comma separated"), A("--size", help="default: 1080x1920"),
         A("--hook-seconds", type=float, help="how long the text hook stays (default: the whole clip)"),
         A("--title"), A("--no-render", action="store_true", help="plan and score only, no video"),
+        A("--all", action="store_true", help="also cut candidates the judgements leave out (by default only judged ones are cut)"),
         A("--no-captions", action="store_true"), A("--no-reframe", action="store_true"),
         A("--punch-ins", action="store_true", help="alternate a 1.15x punch-in at sentence starts (off unless asked)"),
         A("--layout", default="crop", choices=["crop", "clipper"],

@@ -209,6 +209,7 @@ def test_clip_commands_end_to_end_without_rendering(tmp_path, monkeypatch, capsy
     main(["clip-cut", "clips", "--no-render", "--no-reframe", "--no-captions"])
     out = capsys.readouterr().out
     assert "#1 c01" in out and "nothing has been posted" in out
+    assert "not judged, not cut: c02" in out and "cutting c02" not in out
     review = json.loads((tmp_path / "clips" / "review.json").read_text())
     assert review[0]["id"] == "c01" and review[0]["cuts"]
     assert (tmp_path / "clips" / "review.html").exists()

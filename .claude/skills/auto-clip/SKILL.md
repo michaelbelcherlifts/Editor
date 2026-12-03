@@ -42,7 +42,8 @@ your judgement of story, promise and payoff, decides the order.
    subject, captions, the text hook on top, rendered at 1080x1920 and -14 LUFS,
    measured and scored on the full rubric. Then ranked, repeats marked, and
    `review.html` written (video, score by part, the one fix, every cut, framing).
-   `--no-render` plans and scores without video; `--only c01,c03` redoes some.
+   Only judged candidates are cut (`--all` cuts the rest too). `--no-render` plans and scores
+   without video; `--only c01,c03` redoes some.
 4. **Compile (optional).** `uv run stylebrain clip-compile exports/clips/NAME --title "Top 3 Togi moments"`
    joins the top 3 ranked clips (or `--ids n03,n02,n01`, best first) into one count-down with
    number 1 last: clipper layout, the title in the top band, "#3 hook" in the bottom band.
