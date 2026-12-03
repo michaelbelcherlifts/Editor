@@ -1057,6 +1057,13 @@ def cmd_parallax(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_silhouette(args) -> None:
+    from .bake import silhouette
+    out = silhouette(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.fade,
+                     args.amount, args.rim)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3840,6 +3847,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--way", default="in", choices=["in", "out", "side"], help="push in to him, pull out, or only slide"),
         A("--push", type=float, default=0.08, help="how much more he grows than the room, 0 to 0.4"),
         A("--drift", type=float, default=0.03, help="how far he and the room slide apart, share of the width"))
+    add("silhouette", cmd_silhouette, "a copy of a clip where he darkens to a backlit silhouette with a rim of light on his edge",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--fade", type=float, default=0.5, help="seconds he takes to go dark, 0 to 4"),
+        A("--amount", type=float, default=0.85, help="how dark he goes, 0.2 to 1"),
+        A("--rim", type=float, default=0.8, help="rim light strength, 0 to 1.5"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

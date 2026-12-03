@@ -1031,5 +1031,34 @@
    "editorial"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A still becomes a camera move: he comes forward off the room while the room slides the other way, as if the camera tracked past him. For photo dumps, a meet-day still, a physique shot or an old photo in a story (his first meet). His shape comes from the person matte and the room behind him is painted in, so keep the push small (0.05 to 0.12) or the painted part shows. Offer it."
+ },
+ {
+  "id": "cut-silhouette",
+  "kind": "cut",
+  "name": "Backlit silhouette with a rim light",
+  "how": [
+   "stylebrain silhouette CLIP --out OUT --start A --end B --fade 0.5 --amount 0.85 --rim 0.8"
+  ],
+  "beats": [
+   "hook",
+   "setup",
+   "emotion",
+   "turn"
+  ],
+  "energy": 2,
+  "creators": [
+   "doddsfilms"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The doddsfilms rule 'shoot the dark side' faked in the edit: he fades to a dark silhouette with a thin rim of the room's own light on his edge, the room left as it is, then snaps back at the end (cut the reveal there: the lift, the face, the number). For an intro ('who is this'), a walk-out or the beat before a reveal. Reads best against a bright room or a window; up close the matte's edge can look cut out, so use it on wide and medium shots. Everyone in frame counts as him (person matte). No colour is added. Offer it."
  }
 ]

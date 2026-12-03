@@ -948,6 +948,85 @@ def parallax(photo: str, out: str, duration: float = 3.0, way: str = "in", push:
     return out
 
 
+def silhouette_frame(frame, matte, amount: float = 0.85, rim: float = 0.8, width: float = 0.01):
+    """One frame of the backlit silhouette ("shoot the dark side"): him pulled down toward black by `amount`
+    while a rim of the room's own light wraps his edge (`rim` strength, `width` as a share of the frame
+    width), as if the light were behind him. The room is left as it is; no colour is added."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    m = np.clip((np.asarray(matte, np.float32) - 0.4) / 0.35, 0, 1)     # inside his edge, so no grey halo
+    m = cv2.GaussianBlur(m, (0, 0), max(1.0, w * 0.0025))
+    k = max(3, int(w * width) | 1)
+    inner = cv2.GaussianBlur(cv2.erode(m, np.ones((k, k), np.uint8)), (0, 0), k * 0.6)
+    edge = cv2.GaussianBlur(np.clip(m - inner, 0, 1) * m, (0, 0), max(1.0, k * 0.25))[..., None]
+    room = m[..., None]
+    glow = cv2.GaussianBlur(f * (1 - room), (0, 0), max(2.0, w * 0.02))
+    norm = cv2.GaussianBlur(1 - m, (0, 0), max(2.0, w * 0.02))[..., None]
+    light = np.maximum(glow / np.maximum(norm, 1e-3), 150)        # the light the room throws at his edge
+    dark = f * (1 - amount * room)
+    lit = 255 - (255 - dark) * (1 - np.clip(edge * rim * 1.2 * light / 255, 0, 1))   # screen
+    return np.clip(lit + 0.5, 0, 255).astype(np.uint8)
+
+
+def silhouette(src: str, out: str, start: float = 0.0, end: float | None = None, fade: float = 0.5,
+               amount: float = 0.85, rim: float = 0.8, max_width: int = 1080, matter=None) -> str:
+    """The backlit silhouette (doddsfilms, "shoot the dark side"; Michael, 3 Dec: cinematography): from
+    `start` he darkens to a silhouette over `fade` seconds with a rim of light on his edge, held to `end`,
+    where he snaps back. For an intro ("who is this"), a walk-out or a mood beat before the reveal. His
+    shape comes from MediaPipe's person matte; outside start to end the clip is untouched."""
+    import subprocess
+
+    import numpy as np
+    if not 0.2 <= amount <= 1 or not 0 <= rim <= 1.5 or not 0 <= fade <= 4:
+        raise EditError("silhouette needs amount 0.2 to 1, rim 0 to 1.5 and fade 0 to 4 s")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("silhouette needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            p = 1.0 if fade <= 0 else min(1.0, (t - start) / fade)
+            p = p * p * (3 - 2 * p)
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(silhouette_frame(f, matter(f, n - 1), amount * p, rim * p).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the silhouette clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

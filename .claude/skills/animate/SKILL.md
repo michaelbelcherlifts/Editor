@@ -179,6 +179,8 @@ Round 76 (cinematography): `stylebrain dolly-zoom CLIP --out OUT --start A --end
 
 Round 77 (cinematography): `stylebrain parallax PHOTO --out OUT --duration 3 --way in --push 0.08 --drift 0.03` turns a still into a 2.5D camera move: he pushes in and slides one way while the room (him painted out, `bake.clean_plate`) creeps in and slides the other. `--way out` pulls back, `--way side` only slides. Keep the push small so the painted room does not show. Entry `cut-parallax-photo`.
 
+Round 78 (cinematography): `stylebrain silhouette CLIP --out OUT --start A --end B --fade 0.5 --amount 0.85 --rim 0.8` fades him to a backlit silhouette with a thin rim of the room's light on his edge (doddsfilms, "shoot the dark side"), held to `--end` where he snaps back for the reveal. Use it on wide and medium shots against a bright room; up close the matte edge can look cut out. No colour is added. Entry `cut-silhouette`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
