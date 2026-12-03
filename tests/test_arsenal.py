@@ -1572,3 +1572,20 @@ def test_round78_silhouette(tmp_path):
     with pytest.raises(EditError):
         bake.silhouette(str(clip), str(tmp_path / "x.mp4"), amount=2, matter=box)
     assert "silhouette" in arsenal.get("cut-silhouette")["how"][0]
+
+
+def test_round79_camera_float(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    path = bake.handheld_path(90, 30, amount=0.01, roll=0.5, speed=0.35)
+    assert path.shape == (90, 3)
+    assert np.abs(path[:, 0]).max() <= 0.01 + 1e-9 and np.abs(path[:, 2]).max() <= 0.5 + 1e-9
+    assert np.abs(np.diff(path[:, 0])).max() < 0.002                       # it drifts, never jerks
+    assert path[:, 0].std() > 0.001                                         # but it does move
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    out = bake.camera_float(str(clip), str(tmp_path / "f.mp4"), 0.2, 1.8)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.camera_float(str(clip), str(tmp_path / "x.mp4"), roll=10)
+    assert "camera-float" in arsenal.get("cut-camera-float")["how"][0]

@@ -181,6 +181,8 @@ Round 77 (cinematography): `stylebrain parallax PHOTO --out OUT --duration 3 --w
 
 Round 78 (cinematography): `stylebrain silhouette CLIP --out OUT --start A --end B --fade 0.5 --amount 0.85 --rim 0.8` fades him to a backlit silhouette with a thin rim of the room's light on his edge (doddsfilms, "shoot the dark side"), held to `--end` where he snaps back for the reveal. Use it on wide and medium shots against a bright room; up close the matte edge can look cut out. No colour is added. Entry `cut-silhouette`.
 
+Round 79 (cinematography): `stylebrain camera-float CLIP --out OUT --start A --end B --amount 0.006 --roll 0.4 --speed 0.35` gives a tripod shot the slow drift and tilt of a handheld or gimbal operator (three slow sines per axis, `bake.handheld_path`), eased in and out, pushed in just enough to hide the edges. For talking shots and b-roll, not lifts. Entry `cut-camera-float`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
