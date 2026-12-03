@@ -7,7 +7,7 @@ from it. Read `.claude/skills/talk-edit/SKILL.md` before editing, and
 `.claude/skills/copy-effect/SKILL.md` before recreating an effect from a link or
 screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks, and
 `.claude/skills/long-form/SKILL.md` before planning, cutting or checking a long YouTube video. Other skills in `.claude/skills/` cover styles, colour, autopilot, reviews,
-sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`).
+sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`; `data/trend-scout/reels_scout.js` scrolls the Reels tab and logs each reel).
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
 `docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
