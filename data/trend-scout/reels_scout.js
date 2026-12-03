@@ -9,6 +9,9 @@
 //   window.__scout.log                        one entry per reel seen
 //   window.__scout.status                     running, done, stopped: <reason>
 //   window.__scout.stop()                     stop now
+//   reelsScout({ ..., keep: true })           start again, keeping the reels already logged
+//
+// The pane must stay busy while it runs: poll it every minute or so (a wait and a status check).
 //
 // Copy window.__scout.log out with get_page_text or JSON.stringify and write the trend report from it.
 (function () {
@@ -43,9 +46,10 @@
     return { id: location.pathname.split('/').filter(Boolean).pop(), creator, caption: caption.slice(0, 400), audio, likes, comments, reposts, shares };
   }
 
-  function next() {
+  async function next() {
     // A scripted click on "Navigate to next Reel" is ignored, and smooth scrolling stalls while the
     // pane is hidden, so jump the feed's scroller by one reel, which Instagram reads as a swipe.
+    // At the end of what has loaded, a small scroll back and a wheel turn make it load more.
     let el = document.querySelector('video');
     while (el) {
       const st = getComputedStyle(el);
@@ -53,8 +57,17 @@
       el = el.parentElement;
     }
     if (!el) return false;
-    el.scrollTop = el.scrollTop + el.clientHeight;
-    return true;
+    for (let tries = 0; tries < 3; tries++) {
+      const before = el.scrollTop;
+      el.scrollTop = before + el.clientHeight;
+      if (el.scrollTop > before) return true;
+      el.scrollTop = before - 300;
+      await sleep(800);
+      el.scrollTop = before;
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 400, bubbles: true }));
+      await sleep(rand(4000, 6000));
+    }
+    return false;
   }
 
   function warning() {
@@ -64,9 +77,10 @@
     return hit ? 'warning on page: "' + hit + '"' : null;
   }
 
-  window.reelsScout = async function ({ reels = 30, minutes = 15, dwell = [7, 18] } = {}) {
+  window.reelsScout = async function ({ reels = 30, minutes = 15, dwell = [7, 18], keep = false } = {}) {
     if (window.__scout && window.__scout.status === 'running') return 'already running';
-    const s = (window.__scout = { log: [], status: 'running', started: new Date().toISOString(), stop() { this.status = 'stopped: by hand'; } });
+    const old = keep && window.__scout ? window.__scout.log : [];
+    const s = (window.__scout = { log: old, status: 'running', started: new Date().toISOString(), stop() { this.status = 'stopped: by hand'; } });
     const end = Date.now() + minutes * 60000;
     if (!location.pathname.startsWith('/reels')) { s.status = 'stopped: open https://www.instagram.com/reels/ first'; return s.status; }
     for (let n = 0; n < reels && s.status === 'running'; n++) {
@@ -77,7 +91,7 @@
       if (r && !s.log.some((x) => x.id === r.id)) { r.seen = new Date().toISOString(); s.log.push(r); }
       await sleep(rand(dwell[0], dwell[1]) * 1000);
       if (Date.now() > end) { s.status = 'done: time limit'; break; }
-      if (!next()) { s.status = 'stopped: no reel feed to scroll'; break; }
+      if (!(await next())) { s.status = 'stopped: no more reels loaded'; break; }
     }
     if (s.status === 'running') s.status = 'done: ' + s.log.length + ' reels';
     s.ended = new Date().toISOString();

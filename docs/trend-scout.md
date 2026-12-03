@@ -90,9 +90,16 @@ comments or shares; do those by hand, within the limits.
    `reelsScout({ reels: 40, minutes: 15 })`. It returns at once and keeps going.
 3. Check on it with `JSON.stringify(window.__scout)`: `status` says `running`,
    `done: ...` or `stopped: <reason>`; `log` holds the reels. `window.__scout.stop()`
-   ends it.
-4. If it stopped on a warning, follow the rule above (stop 48 hours, tell Michael).
-5. Write the report from the log: sort by shares and likes, open the few worth
+   ends it. The pane must stay busy while it runs (a hidden, idle pane pauses
+   timers): poll every 45 to 60 seconds with a short wait and a status check.
+   About 4 reels a minute.
+4. At the end of what Instagram has loaded, the scout nudges the feed (a small
+   scroll back and a wheel turn) to load more. If it still stops with
+   `no more reels loaded`, wait a minute and run it again with `keep: true` to add
+   to the same log. First tested 3 Dec 2026: 38 reels in about 12 minutes, one
+   restart.
+5. If it stopped on a warning, follow the rule above (stop 48 hours, tell Michael).
+6. Write the report from the log: sort by shares and likes, open the few worth
    noting by hand, and count the in-niche share from the creators and captions.
 
 ## A session
