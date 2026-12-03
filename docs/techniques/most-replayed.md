@@ -235,10 +235,45 @@ This is the shape of his 2-mile quest (13:25 now, 12:00 the target).
 Editor change: the `challenge` outline's last chapter now says to hold the
 number on screen at the finish.
 
+## Round 47: does the top moment's place go with views? (3 Dec 2026)
+
+The newest 30 long videos each from Jeff Nippard, Will Tennyson and Jesse
+James West, and 15 from Renaissance Periodization (105 with a graph;
+`data/technique-research/channel_replayed.csv`, the same watch-page read as
+`heatmap.js`). Views are compared only within a channel, after taking out the
+video's age (log views on log days since posting, per channel), and each
+link is tested by shuffling views within each channel 4,000 times.
+
+| Graph feature | Link with views (Spearman, within channel) | p | Per channel (Jeff, Will, Jesse, RP) |
+|---|---|---|---|
+| Where the top moment sits | +0.08 | 0.43 | +0.19, -0.03, +0.35, -0.46 |
+| Height of the first moment | -0.24 | 0.02 | -0.65, +0.11, -0.09, -0.39 |
+| Last 5% (the ending) | +0.15 | 0.12 | +0.10, +0.25, +0.11, +0.14 |
+| Has chapters | -0.04 | 0.72 | +0.15, -0.19, -0.26, +0.34 |
+| Length | -0.07 | 0.49 | |
+
+- **Where the most replayed moment sits does not go with views.** The
+  channels disagree in sign, and a top moment in the last quarter (37 videos)
+  sits at the same views rank as the rest (median 0.48 against 0.51). Rounds
+  32 to 46 say what the top moment is (the payoff, the lift, the finish), not
+  that putting it late earns more views.
+- **A tall first moment goes with fewer views**, mostly on Jeff's channel.
+  This is most likely a result, not a cause: when more people come for the
+  payoff and skip to it, the opening is a smaller share of the replays. It is
+  not a reason to make openings weaker.
+- An ending replayed more leans the same way in all four channels (+0.10 to
+  +0.25) but is not clear of chance with 105 videos.
+- Chapters and length show nothing within a channel.
+
+What it means: keep building long videos around the payoff (rounds 34 to 46),
+but nothing here says to move it later or earlier to get more views. No
+editor change.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
   30 or more meet vlogs.
 - Bigger channels with story vlogs (Noah and Jun have too few views for a
   graph on most videos).
-- Whether the top moment's position goes with reach across 50 or more videos.
+- Whether a replayed ending goes with views, with 200 or more videos (round 47:
+  +0.15, p 0.12 on 105).
