@@ -957,5 +957,35 @@
    "editorial"
   ],
   "about": "Michael asked for cinematic transitions (3 Dec). Warm orange-red light floods in from one edge, the picture softens and overexposes to near white on the cut, then the light drains off the next shot: the cross-cut of film, travel and documentary edits (and the burn inside anderson.taii's reel). Gentle and slow next to a whip: 8 frames a side for a scene change, a time jump or the walk-in to a big lift. Offer it; one or two a video."
+ },
+ {
+  "id": "tr-invert-glitch",
+  "kind": "cut",
+  "name": "Inverted glitch on the cut",
+  "how": [
+   "stylebrain transition --at {at} --kind invertglitch --frames 2"
+  ],
+  "beats": [
+   "turn",
+   "beat",
+   "lift",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [
+   "nunagnextdoor"
+  ],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "meme",
+   "editorial"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (nunagnextdoor's DaVinci Resolve tutorial, 6 days old; commenters asked for it slower, so it is in demand): the two frames on the cut go negative, jump sideways and split red from blue, the frames either side shake lightly. One hard hit on a beat drop or the bar leaving the floor. Offer it; once a video. --frames 3 for the slower version people asked for."
  }
 ]

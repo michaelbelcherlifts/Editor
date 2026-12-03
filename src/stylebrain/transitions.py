@@ -28,6 +28,9 @@ no colour split.
 burn: a film burn / light leak: warm orange and red light floods in from one edge (`direction` 1 from the
 left, -1 from the right), the picture overexposes and softens towards white at the cut, then the light
 drains away off the incoming shot. The cinematic cross-cut of film and travel edits; gentle, no smear.
+invertglitch: the inverted glitch (nunagnextdoor's Resolve tutorial, Dec 2026): the frames right at the cut
+turn negative, jump sideways and split red from blue; the frames either side get a lighter shake. Best at
+2 frames a side.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -42,7 +45,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch")
 SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
@@ -70,6 +73,8 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return mask_flash(frame, amount, matte)
     if kind == "burn":
         return burn_frame(frame, amount, direction, outgoing)
+    if kind == "invertglitch":
+        return invert_glitch(frame, amount, direction, outgoing)
     if kind in ("flip", "glitch", "displace", "particles"):
         return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
@@ -164,6 +169,29 @@ def burn_frame(frame, amount: float, direction: int = 1, outgoing: bool = True):
     out = 1 - (1 - f) * (1 - leak)                     # screen blend
     out = out + (1 - out) * max(0.0, a - 0.75) * 2.4   # a white flash frame right at the cut
     return np.clip(out * 255, 0, 255).astype(np.uint8)
+
+
+def invert_glitch(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the inverted glitch: at full strength (the frames on the cut) the picture goes negative,
+    jumps sideways by up to 6% of the width and splits red from blue, with a few bands thrown further; below
+    0.6 only the shake and a light split, so the inversion reads as one hard hit."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    rng = np.random.default_rng(int(amount * 997) + (0 if outgoing else 13))
+    shift = int(round(amount * w * 0.06)) * direction * (1 if outgoing else -1)
+    out = np.roll(frame, shift, axis=1)
+    split = max(1, int(round(amount * w * 0.025)))
+    out[..., 0] = np.roll(out[..., 0], split, axis=1)
+    out[..., 2] = np.roll(out[..., 2], -split, axis=1)
+    for _ in range(int(2 + amount * 5)):
+        y0 = int(rng.integers(0, max(1, h - 2)))
+        y1 = min(h, y0 + int(rng.integers(max(2, h // 60), max(3, h // 12))))
+        out[y0:y1] = np.roll(out[y0:y1], int(rng.normal(0, amount * w * 0.1)), axis=1)
+    if amount >= 0.6:
+        out = 255 - out
+    return out
 
 
 def _backdrop(frame):
@@ -378,5 +406,5 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'inverted glitch' if kind == 'invertglitch' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines

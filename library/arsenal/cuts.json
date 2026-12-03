@@ -867,5 +867,38 @@
    "editorial"
   ],
   "about": "Burner report 29 Nov s2 (t0mmayyy): his colours flip to a negative for a few frames while the room stays as it is, on the beat or the moment the bar moves. The person matte keeps the flip on people (everyone in frame, so spotters flip too; best on a shot of him alone). Two or three flashes at most, each on a beat or a hit. It changes the look of his clip, so offer it."
+ },
+ {
+  "id": "cut-flash-slowmo-dip",
+  "kind": "cut",
+  "name": "Slow-mo dip, then the cutout flash",
+  "how": [
+   "stylebrain speed --from {cut-0.5s} --to {cut} --speed 0.3 --smooth",
+   "stylebrain transition --at {cut} --kind maskflash --frames 4"
+  ],
+  "beats": [
+   "payoff",
+   "lift",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [
+   "xjedits7"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -0.5
+   },
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (xjedits7's cutout flash, 47.7K likes; the commenter's key detail: drop the clip to 0.3x just before the flash). The last half second before the cut slows to 0.3x, then the room flashes white with him kept in frame and the next shot lands. Slow it on the moment before lockout or the reveal, not inside a rep you'd cut. Offer it; once a video."
  }
 ]
