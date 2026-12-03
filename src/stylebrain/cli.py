@@ -2807,6 +2807,16 @@ def cmd_shoot_list(args) -> None:
     print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl))
 
 
+def cmd_angles(args) -> None:
+    from .cinematography import coverage, format_library, library
+    if args.check:
+        print(json.dumps(coverage(args.check), indent=2))
+    elif args.json:
+        print(json.dumps(library(), indent=2))
+    else:
+        print(format_library())
+
+
 def cmd_bets(args) -> None:
     from .content import format_bets
     b = _plan().bets()
@@ -3638,6 +3648,9 @@ def main(argv: list[str] | None = None) -> None:
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
     add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
+    add("angles", cmd_angles, "camera angles and in-camera transitions for a shoot day (cinematography), or check shot lines for angle coverage",
+        A("--check", nargs="+", help="shot lines to check: which angles they cover and what to add"),
+        A("--json", action="store_true"))
     add("bets", cmd_bets, "score each post's bet against its results, and each hook type, topic and pace",
         A("--json", action="store_true"))
     add("week-report", cmd_week_report, "planned versus posted for a week, with results", week,
