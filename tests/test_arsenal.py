@@ -1419,3 +1419,21 @@ def test_round69_invert_subject(tmp_path):
         bake.invert(str(clip), str(tmp_path / "x.mp4"), target="sky")
     e = arsenal.get("cut-invert-subject")
     assert e["kind"] == "cut" and "offer it" in e["about"]
+
+
+def test_round71_film_burn():
+    import numpy as np
+    from stylebrain import transitions
+    frame = np.full((90, 60, 3), 60, np.uint8)
+    assert (transitions.blur_frame(frame, 0, "burn") == frame).all()
+    soft = transitions.burn_frame(frame, 0.3, 1)
+    peak = transitions.burn_frame(frame, 1.0, 1)
+    assert (soft >= frame).all() and (peak >= frame).all()             # screen blend only lightens
+    assert soft[45, 2].mean() > soft[45, -3].mean()                     # the light comes in from the left edge
+    assert soft[45, 2, 0] > soft[45, 2, 2] + 30                         # warm: red over blue at the fringe
+    assert peak.mean() > 200 and peak.mean() > soft.mean()              # near white on the cut
+    right = transitions.burn_frame(frame, 0.3, -1)
+    assert right[45, -3].mean() > right[45, 2].mean()
+    assert "burn" in transitions.KINDS
+    e = arsenal.get("tr-film-burn")
+    assert "--kind burn" in e["how"][0] and "Offer it" in e["about"]

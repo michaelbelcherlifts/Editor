@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-11-29",
+ "updated": "2026-12-03",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1956,6 +1956,19 @@
    "rule": "Story animations must be written against a study of the reference accounts (unemployed_corp and the Togi animated videos): tone, conversation pace, the humour used, why people like them, and how soundtrack and sound effects carry the story. Compare each of our pieces against the common threads before showing it.",
    "state": "gap",
    "quote": "break down the tones, the conversation pace. The humor that is being used. Why people like them, and then compare it against what you are producing. Alongside this, how does the soundtracks and sound effects that they use affect the story?",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "effects-rounds-focus-on-cinematic",
+   "said": "2026-12-03",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "look"
+   ],
+   "rule": "Effects rounds focus on cinematic transitions and cinematography effects (film burn, rack focus, anamorphic, dolly zoom and the like), offered per video, not added unasked",
+   "state": "gap",
+   "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography.",
    "gap": "nothing reads this yet"
   }
  ]
