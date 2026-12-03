@@ -165,6 +165,39 @@ none of his last 20 videos has a graph.
 - Use the most replayed attempt as the flash-forward in the first seconds.
 - Creative calls stay his; nothing in the editor's defaults changed.
 
+## Round 45: "I tried X for 30 or 100 days" videos (3 Dec 2026)
+
+Eleven challenge videos with a graph and chapters, found by a YouTube search
+for skill and 100-day challenges (`data/technique-research/challenge_replayed.csv`,
+the same `heatmap.js`). This is the shape of a stat maxing skill quest.
+
+- **The test or the result is the most replayed moment in 6 of 11**: the final
+  results card or scan (4: powerlifting, fake steroids, busy dad, dopamine
+  detox, at 61% to 96%) or the test event itself (2: the boxing sparring
+  night at 50%, the skate park challenges at 89%).
+- **A lesson is the top moment in 3 of 11**, early (9% to 27%): the pro
+  barista's training, the mountain bike day-3 drill, the aim routine. People
+  come back for the one thing they can use.
+- The other two are the opening (Wii Fit) and a mid-video talk (the diet).
+- **The first moment is replayed above the video's median in 11 of 11**, as in
+  every earlier set.
+
+### What it means for stat maxing
+
+Each skill (running, shooting, lock picking, FPV, and so on) is a quest with
+the same three beats viewers come back for:
+
+1. Day 1 stats on screen (round 34: the starting numbers are the replay in
+   transformation videos).
+2. One clear lesson early, the drill that made the difference, shown so it can
+   be copied.
+3. A real test at the end with the number: the timed run, the group size on
+   paper, the lock opened against the clock, as a before-and-after stat card
+   (the pixel level-up screen in the house look, held at least 3 s).
+
+Nothing in the editor changed; the `challenge` outline already ends on the
+attempt and the result.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
