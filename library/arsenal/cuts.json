@@ -900,5 +900,53 @@
    "neon-night"
   ],
   "about": "Burner tricks report 3 Dec s3 (xjedits7's cutout flash, 47.7K likes; the commenter's key detail: drop the clip to 0.3x just before the flash). The last half second before the cut slows to 0.3x, then the room flashes white with him kept in frame and the next shot lands. Slow it on the moment before lockout or the reveal, not inside a rep you'd cut. Offer it; once a video."
+ },
+ {
+  "id": "cut-anamorphic",
+  "kind": "cut",
+  "name": "Anamorphic lens streaks",
+  "how": [
+   "stylebrain anamorphic CLIP --out OUT --start A --end B --flare 0.6",
+   "on a horizontal shot: wide-clip --fill film, or the letterbox template (--set ratio=2.39); on a vertical shot 2.39 bars leave too thin a strip, so use the streaks alone"
+  ],
+  "beats": [
+   "emotion",
+   "setup",
+   "payoff",
+   "vibe"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. Small bright lights in the shot (gym strip lights, the sun, a phone torch, a glint on the bar) throw thin horizontal blue streaks across the frame, as a cinema lens does; big white surfaces (a shirt, a wall) are left alone. Best on a dark or night shot with lamps in frame, with 2.39 bars. Run it before captions go on (burned-in text streaks). --tint #ffb070 for a warm streak at golden hour. Offer it."
+ },
+ {
+  "id": "cut-widescreen-montage",
+  "kind": "cut",
+  "name": "16:9 widescreen montage in a reel",
+  "how": [
+   "stylebrain wide-clip SRC --start A --end B --out OUT --share 1 --fill film  (each shot, ~2 s)",
+   "one plain white hook line centred over the first shot (text_fx, no box)"
+  ],
+  "beats": [
+   "vibe",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [
+   "fynnhieber",
+   "johnnbeier"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (fynnhieber and johnnbeier's week of hiking: 470K likes, 183K shares on a 32K account): horizontal footage kept whole as a 16:9 strip on black in the vertical frame, about 2 s a shot, shallow-focus faces at golden hour then big wides with one small figure. The hook is one plain white send-to-a-friend line. For Michael: a week of stat maxing (range, run, ruck, lift) shot wide, with a send-to-your-gym-bro line. Needs horizontal footage; offer it for a batch week."
  }
 ]

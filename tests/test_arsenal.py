@@ -1454,3 +1454,27 @@ def test_round72_invert_glitch_and_slowmo_flash():
     assert "--frames 2" in arsenal.get("tr-invert-glitch")["how"][0]
     dip = arsenal.get("cut-flash-slowmo-dip")
     assert "--speed 0.3" in dip["how"][0] and "maskflash" in dip["how"][1]
+
+
+def test_round73_anamorphic_streaks(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 200, 3), 20, np.uint8)
+    frame[58:62, 98:102] = 255                       # a small lamp: streaks sideways
+    frame[90:120, 0:200] = 250                       # a wide white surface: no streak
+    out = bake.flare_frame(frame, 1.0, threshold=0.85)
+    assert (out >= frame).all()
+    assert out[60, 60].astype(int).sum() > frame[60, 60].astype(int).sum() + 40      # the streak reaches sideways
+    assert out[40, 100].astype(int).sum() < out[60, 60].astype(int).sum() - 40        # thin: not up and down
+    assert out[60, 60, 2] > out[60, 60, 0] + 15                                       # blue by default
+    assert abs(int(out[75, 60].sum()) - int(frame[75, 60].sum())) < 15                # the white band does not throw one
+    assert (bake.flare_frame(frame, 0) == frame).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x141414:s=160x96:r=10:d=1", "-vf",
+               "drawbox=x=78:y=46:w=4:h=4:color=white:t=fill", str(clip)])
+    a = bake.anamorphic(str(clip), str(tmp_path / "a.mp4"), 0.2, 0.8, flare=1.0, ease=0.1)
+    assert media.info(a).duration > 0.8
+    with pytest.raises(EditError):
+        bake.anamorphic(str(clip), str(tmp_path / "x.mp4"), tint="blue")
+    assert "anamorphic" in arsenal.get("cut-anamorphic")["how"][0]
+    assert "--fill film" in arsenal.get("cut-widescreen-montage")["how"][0]
