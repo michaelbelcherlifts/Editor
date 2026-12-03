@@ -1030,6 +1030,13 @@ def cmd_invert(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (a hit or a bass note on each flash)")
 
 
+def cmd_anamorphic(args) -> None:
+    from .bake import anamorphic
+    out = anamorphic(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.flare,
+                     args.threshold, args.tint, args.length)
+    print(f"wrote {out}; put it in with `broll` or `replace` (add 2.39 bars with the letterbox template)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3780,6 +3787,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--start", default="0"), A("--end"),
         A("--target", default="subject", choices=["subject", "background", "all"]),
         A("--hold", type=float, default=0.15, help="seconds each flash lasts (0.03 to 2)"))
+    add("anamorphic", cmd_anamorphic, "a copy of a clip with anamorphic lens streaks: bright lights throw thin horizontal blue streaks across the frame, for a stretch",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--flare", type=float, default=0.6, help="strength, 0.05 to 1.5"),
+        A("--threshold", type=float, default=0.85, help="how bright a light must be to streak, 0.4 to 0.99"),
+        A("--tint", default="#5fb4ff", help="streak colour (#rrggbb); #ffb070 for a warm streak"),
+        A("--length", type=float, default=0.6, help="how far streaks reach, share of the width"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

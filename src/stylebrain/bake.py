@@ -594,6 +594,98 @@ def invert(src: str, out: str, hits: list | None = None, start: float = 0.0, end
     return out
 
 
+def flare_frame(frame, amount: float = 0.6, threshold: float = 0.85, tint=(95, 180, 255), length: float = 0.6):
+    """One frame with anamorphic lens streaks: every highlight brighter than `threshold` (0..1) throws a thin
+    horizontal streak of `tint` light across the frame (`length` is how far, as a share of the width), plus a
+    soft glow where the light is. Screen-blended, so it only lightens."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32) / 255
+    # max-pooled to a quarter size, so a lamp a few pixels across still counts
+    lum = cv2.resize(cv2.dilate(f.max(axis=2), np.ones((4, 4), np.uint8)), (max(8, w // 4), max(8, h // 4)),
+                     interpolation=cv2.INTER_NEAREST)
+    hot = np.clip((lum - threshold) / max(1e-3, 1 - threshold), 0, 1)
+    # only small light sources streak (a lamp, the sun, a glint): a white shirt or wall is taken out by
+    # keeping what stands above its surroundings at the scale of a lamp (a white top-hat)
+    r = max(3, int(lum.shape[1] * 0.025) | 1)
+    spots = cv2.morphologyEx(hot, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((spots > 0.15).astype(np.uint8))
+    big = np.zeros(n, bool)
+    big[1:] = stats[1:, cv2.CC_STAT_WIDTH] > r * 2            # wide bands (a strip of bright pixels) do not count
+    spots[big[lab]] = 0
+    small = spots ** 1.5
+    k = max(3, int(small.shape[1] * length) | 1)
+    streak = cv2.blur(small, (k, 1)) * 14 + cv2.blur(small, (max(3, k // 4) | 1, 1)) * 5
+    streak = cv2.GaussianBlur(streak, (0, 0), sigmaX=1.0, sigmaY=0.6)
+    glow = cv2.GaussianBlur(small, (0, 0), max(1.0, small.shape[1] * 0.01)) * 1.5
+    light = cv2.resize(np.clip(streak + glow, 0, 1.5), (w, h), interpolation=cv2.INTER_LINEAR)
+    t = np.asarray(tint, np.float32) / 255
+    leak = np.clip(light[..., None] * t * amount, 0, 1)
+    out = 1 - (1 - f) * (1 - leak)
+    return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
+def anamorphic(src: str, out: str, start: float = 0.0, end: float | None = None, flare: float = 0.6,
+               threshold: float = 0.85, tint: str = "#5fb4ff", length: float = 0.6, ease: float = 0.3,
+               max_width: int = 1080) -> str:
+    """The anamorphic lens look (Michael, 3 Dec: cinematic effects, as in cinematography): bright lights in
+    the shot (gym strip lights, the sun, a phone torch, chrome on the bar) throw thin horizontal streaks of
+    blue light across the frame, as a cinema lens does, easing in and out over `ease` seconds from `start` to
+    `end`. On horizontal footage pair it with letterbox bars (`letterbox` template, ratio 2.39) or a 16:9 strip (`wide-clip --fill
+    film`). `threshold` is how bright a light must be; `length` how far its streak reaches (share of width)."""
+    import subprocess
+
+    import numpy as np
+    if not 0.05 <= flare <= 1.5 or not 0.4 <= threshold < 1 or not 0.1 <= length <= 1.5:
+        raise EditError("anamorphic needs flare 0.05 to 1.5, threshold 0.4 to 0.99, length 0.1 to 1.5")
+    c = tint.lstrip("#")
+    if len(c) != 6:
+        raise EditError("tint is #rrggbb")
+    rgb = tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("anamorphic needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            a = min(max(0.0, (t - start) / max(ease, 1e-3)), max(0.0, (stop - t) / max(ease, 1e-3)), 1.0)
+            if a <= 0:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(flare_frame(f, flare * a, threshold, rgb, length).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the anamorphic clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
