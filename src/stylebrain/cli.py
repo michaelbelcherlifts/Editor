@@ -1064,6 +1064,13 @@ def cmd_silhouette(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_camera_float(args) -> None:
+    from .bake import camera_float
+    out = camera_float(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.amount,
+                       args.roll, args.speed)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3852,6 +3859,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--fade", type=float, default=0.5, help="seconds he takes to go dark, 0 to 4"),
         A("--amount", type=float, default=0.85, help="how dark he goes, 0.2 to 1"),
         A("--rim", type=float, default=0.8, help="rim light strength, 0 to 1.5"))
+    add("camera-float", cmd_camera_float, "a copy of a clip with the slow drift and tilt of a handheld or gimbal camera (cinematic float)",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--amount", type=float, default=0.006, help="largest drift, share of the width (0.001 to 0.03)"),
+        A("--roll", type=float, default=0.4, help="largest tilt in degrees, 0 to 3"),
+        A("--speed", type=float, default=0.35, help="main drift rate in Hz, 0.05 to 2 (0.35 is a breathing operator)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

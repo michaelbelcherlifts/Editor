@@ -1027,6 +1027,87 @@ def silhouette(src: str, out: str, start: float = 0.0, end: float | None = None,
     return out
 
 
+def handheld_path(frames: int, fps: float, amount: float = 0.006, roll: float = 0.4, speed: float = 0.35,
+                  seed: int = 7):
+    """The slow drift of a camera held by hand or on a gimbal: per frame (dx, dy as a share of the width, roll
+    in degrees), each a sum of three slow sines at unrelated rates, so it never repeats or jerks. `speed` is
+    the main rate in Hz (0.35 is a breathing operator), `amount` the largest drift, `roll` the largest tilt."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    t = np.arange(frames) / fps
+    out = []
+    for size in (amount, amount * 0.8, roll):
+        rates = speed * np.array([1.0, 1.73, 2.91]) * rng.uniform(0.8, 1.2, 3)
+        phases = rng.uniform(0, 2 * np.pi, 3)
+        wave = sum(np.sin(2 * np.pi * r * t + p) * g for r, p, g in zip(rates, phases, (0.6, 0.3, 0.1)))
+        out.append(wave * size)
+    return np.stack(out, axis=1)
+
+
+def camera_float(src: str, out: str, start: float = 0.0, end: float | None = None, amount: float = 0.006,
+                 roll: float = 0.4, speed: float = 0.35, ease: float = 0.3, max_width: int = 1080,
+                 seed: int = 7) -> str:
+    """The cinematic handheld float (Michael, 3 Dec: cinematography): a locked-off or tripod shot gets the slow
+    drift and tilt of an operator breathing, from `start` to `end`, easing in and out over `ease` seconds so
+    the cut into it is clean. The frame is pushed in just enough that no edge shows. Use it on talking shots
+    and slow b-roll; not on a lift, where the bar path should stay still."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    if not 0.001 <= amount <= 0.03 or not 0 <= roll <= 3 or not 0.05 <= speed <= 2:
+        raise EditError("camera float needs amount 0.001 to 0.03, roll 0 to 3 degrees and speed 0.05 to 2 Hz")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("camera float needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    path = handheld_path(int((stop - start) * fps) + 2, fps, amount, roll, speed, seed)
+    # push in so the largest move and tilt never show an edge
+    zoom = 1 + 2 * amount * 1.1 + np.sin(np.radians(roll)) * (h / w + w / h) * 0.55
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n, k = w * h * 3, 0, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            e = 1.0 if ease <= 0 else min(1.0, (t - start) / ease, (stop - t) / ease)
+            e = e * e * (3 - 2 * e)
+            dx, dy, r = path[min(k, len(path) - 1)] * e
+            k += 1
+            M = cv2.getRotationMatrix2D((w / 2, h / 2), float(r), 1 + (zoom - 1) * e)
+            M[0, 2] += dx * w
+            M[1, 2] += dy * w
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR,
+                                           borderMode=cv2.BORDER_REFLECT).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the camera float clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

@@ -1060,5 +1060,29 @@
    "editorial"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The doddsfilms rule 'shoot the dark side' faked in the edit: he fades to a dark silhouette with a thin rim of the room's own light on his edge, the room left as it is, then snaps back at the end (cut the reveal there: the lift, the face, the number). For an intro ('who is this'), a walk-out or the beat before a reveal. Reads best against a bright room or a window; up close the matte's edge can look cut out, so use it on wide and medium shots. Everyone in frame counts as him (person matte). No colour is added. Offer it."
+ },
+ {
+  "id": "cut-camera-float",
+  "kind": "cut",
+  "name": "Handheld camera float",
+  "how": [
+   "stylebrain camera-float CLIP --out OUT --start A --end B --amount 0.006 --roll 0.4 --speed 0.35"
+  ],
+  "beats": [
+   "talk",
+   "setup",
+   "emotion",
+   "vibe",
+   "value"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "field-report"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A tripod or phone-propped shot gets the slow drift and tilt of a camera held by an operator breathing (or a loose gimbal), eased in and out so the cut into it stays clean. The frame is pushed in just enough to hide the edges. For talking shots, b-roll and slow moments so a static camera stops feeling static; keep it off a lift, where the bar path should stay still, and off shots already handheld. Offer it."
  }
 ]
