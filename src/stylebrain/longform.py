@@ -258,7 +258,9 @@ OUTLINES = {
          ("the attempt", 0.30, "The lift, the race, the meet. Slow down here: more cuts, sound up, numbers on screen. "
           "Give each attempt its own chapter with the weight in the title: viewers jump to the lifts "
           "(the most replayed moment in 9 of 12 meet vlogs, techniques/most-replayed.md)."),
-         ("result and reflection", 0.12, "Did it work, what it meant, what is next.")]),
+         ("result and reflection", 0.12, "Did it work, what it meant, what is next. Hold the number on screen "
+          "(the time, the total) for at least 3 s: in timed runs and races the finish and its clock "
+          "are the most replayed moment in 8 of 15 (techniques/most-replayed.md).")]),
     "day": (
         "A day or a week in your life with one thread through it (Sam's daily bulk vlogs, Noah's training weeks)",
         [("cold open", 0.05, "Today's one stake: the weight on the scale, the PR attempt, the thing that might go wrong."),
