@@ -1044,6 +1044,13 @@ def cmd_rack_focus(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_dolly_zoom(args) -> None:
+    from .bake import dolly_zoom
+    out = dolly_zoom(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.way,
+                     args.amount)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3818,6 +3825,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--to", default="subject", choices=["subject", "room"], help="where the focus lands"),
         A("--pull", type=float, default=0.8, help="seconds the pull takes, 0.1 to 4"),
         A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"))
+    add("dolly-zoom", cmd_dolly_zoom, "a copy of a clip with a dolly zoom (vertigo shot): he stays the same size while the room swells or falls away behind him",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--way", default="in", choices=["in", "out"], help="in: the room swells toward the camera; out: it falls away"),
+        A("--amount", type=float, default=0.25, help="how much the room grows, 0.05 to 0.8"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
