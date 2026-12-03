@@ -948,5 +948,31 @@
    "field-report"
   ],
   "about": "Burner tricks report 3 Dec s3 (fynnhieber and johnnbeier's week of hiking: 470K likes, 183K shares on a 32K account): horizontal footage kept whole as a 16:9 strip on black in the vertical frame, about 2 s a shot, shallow-focus faces at golden hour then big wides with one small figure. The hook is one plain white send-to-a-friend line. For Michael: a week of stat maxing (range, run, ruck, lift) shot wide, with a send-to-your-gym-bro line. Needs horizontal footage; offer it for a batch week."
+ },
+ {
+  "id": "cut-rack-focus",
+  "kind": "cut",
+  "name": "Rack focus onto him",
+  "how": [
+   "stylebrain rack-focus CLIP --out OUT --start A --end B --pull 0.8",
+   "--to room for the reverse (him sharp, then the gym or the crowd)"
+  ],
+  "beats": [
+   "setup",
+   "turn",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [
+   "doddsfilms"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The focus starts on the room with him soft, then slides onto him as the room goes soft, as a focus puller turns the ring (eased, 0.8 s). Start it on the line he says or the moment he steps up to the bar; --to room reveals the platform or the crowd. His shape comes from the person matte (everyone in frame counts as subject). Fakes what doddsfilms gets in camera with 'over the shoulder, focus beyond'. Offer it."
  }
 ]

@@ -1037,6 +1037,13 @@ def cmd_anamorphic(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (add 2.39 bars with the letterbox template)")
 
 
+def cmd_rack_focus(args) -> None:
+    from .bake import rack_focus
+    out = rack_focus(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.to,
+                     args.pull, args.blur)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3806,6 +3813,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--threshold", type=float, default=0.85, help="how bright a light must be to streak, 0.4 to 0.99"),
         A("--tint", default="#5fb4ff", help="streak colour (#rrggbb); #ffb070 for a warm streak"),
         A("--length", type=float, default=0.6, help="how far streaks reach, share of the width"))
+    add("rack-focus", cmd_rack_focus, "a copy of a clip where the focus pulls from the room onto him (or from him to the room), as a focus puller would",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--to", default="subject", choices=["subject", "room"], help="where the focus lands"),
+        A("--pull", type=float, default=0.8, help="seconds the pull takes, 0.1 to 4"),
+        A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
