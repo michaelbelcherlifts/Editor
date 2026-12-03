@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-11-29",
+ "updated": "2026-12-03",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1957,6 +1957,18 @@
    "state": "gap",
    "quote": "break down the tones, the conversation pace. The humor that is being used. Why people like them, and then compare it against what you are producing. Alongside this, how does the soundtracks and sound effects that they use affect the story?",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "use-more-cinematic-transitions-and",
+   "said": "2026-12-03",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Use more cinematic transitions and cinematography (camera angles, light, movement) in his edits; burner scouting logs cinematic editing tricks for the effects arsenal every session",
+   "state": "gap",
+   "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography. You should also be doing research on the burner Instagram on cool editing tricks.",
+   "gap": "arsenal entries for in-camera transitions and a shot-list check for camera angles"
   }
  ]
 }

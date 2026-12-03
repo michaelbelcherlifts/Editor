@@ -112,7 +112,17 @@ comments or shares; do those by hand, within the limits.
    newest reels and what jumped.
 5. Audio: open the audio page of any sound used by several noted reels (the
    arrow ↗ marks a trending sound); record its name and reel count.
-6. Write the report, then close the tab.
+6. Editing tricks (every session; Michael asked, 3 Dec 2026: "more cinematic
+   transitions... cinematic effects, as in cinematography"): open one or two of
+   #cinematictransition, #incameratransition, #transitiontutorial,
+   #cinematographytips, #filmmakingtips, or an editing creator the burner follows,
+   and note new transitions, in-camera tricks and shot lists. Skip what the arsenal
+   already has (`stylebrain arsenal`). To see a reel, draw a frame sheet from the
+   playing video onto a canvas in the page and screenshot it (screen-recorded
+   tutorials are too small to read this way: note the link for the effects thread
+   to download). Put them under "Editing techniques" and send that part to the
+   effects thread ("Grow the animation and effect library").
+7. Write the report, then close the tab.
 
 For each noted reel, record what the page shows (do not infer):
 
