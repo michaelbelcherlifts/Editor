@@ -1959,16 +1959,17 @@
    "gap": "nothing reads this yet"
   },
   {
-   "id": "use-more-cinematic-transitions-and",
+   "id": "effects-rounds-focus-on-cinematic",
    "said": "2026-12-03",
    "who": "michael",
    "scope": [
-    "edit"
+    "edit",
+    "look"
    ],
-   "rule": "Use more cinematic transitions and cinematography (camera angles, light, movement) in his edits; burner scouting logs cinematic editing tricks for the effects arsenal every session",
+   "rule": "Effects rounds focus on cinematic transitions and cinematography effects (film burn, rack focus, anamorphic, dolly zoom and the like), offered per video, not added unasked",
    "state": "gap",
-   "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography. You should also be doing research on the burner Instagram on cool editing tricks.",
-   "gap": "arsenal entries for in-camera transitions and a shot-list check for camera angles"
+   "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
