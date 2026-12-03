@@ -354,11 +354,50 @@ age, shuffled within channel).
 Editor change: `structure_check` now gives this finding when a long video has
 fewer than 4 chapters, and no longer reads more than 10 as too many.
 
+## Round 67: the round 48 test on story and vlog channels (3 Dec 2026)
+
+Round 48 found a weak link between a replayed ending and views on 9 gym
+channels. To see whether it holds outside gym teaching, the same script ran on
+8 story and vlog channels: Yes Theory (29), Ryan Trahan (30), Airrack (30),
+Mark Rober (30), Sam Sulek (18), Nick Bare (27), The Tren Twins (27) and Chris
+Bumstead (29), the newest long videos with a graph, 220 in all
+(`data/technique-research/story_replayed.csv`;
+`uv run python data/technique-research/channel_replayed.py --csv data/technique-research/story_replayed.csv`).
+
+| Graph feature | Link with views (within channel) | p | Channels positive |
+|---|---|---|---|
+| Where the top moment sits | +0.01 | 0.88 | 4 of 8 |
+| Height of the first moment | -0.22 | 0.002 | 1 of 8 |
+| First moment against the median | -0.23 | 0.001 | 1 of 8 |
+| Last 5% (the ending) | -0.06 | 0.42 | 3 of 8 |
+| Ending against the median | -0.04 | 0.57 | 3 of 8 |
+| Has chapters | +0.03 | 0.67 | 3 of 8 |
+| Length | +0.09 | 0.21 | 5 of 8 |
+
+- **The replayed-ending link does not hold here** (-0.06, 3 of 8). With round
+  48's p of 0.046 among 8 features, it was most likely chance. Ending on the
+  result is still right for challenge videos (rounds 45 and 46 measured where
+  people replay), but a replayed ending is not a sign of more views.
+- **A tall first moment goes with fewer views again**: -0.22 here, -0.18 on
+  the gym set, 453 videos and 17 channels in all, negative in 14 of 17. A first
+  bin far above the rest of the graph means many people watched the start and
+  few watched on, so this is the hook-to-body drop showing up in the graph, a
+  result and not a cause. For an edit it says the same as the retention notes:
+  the second beat has to start before the opening's promise wears off.
+- **Where the top moment sits** still has no link (+0.01). Settled on both
+  sets.
+- **Chapters** can't be judged here: Mark Rober and Airrack use none, Ryan
+  Trahan and Yes Theory only on some. Round 66's count test (gym channels)
+  stays the one to go by.
+
+House look: nothing new to draw. No editor change: no check used the
+round 48 ending link.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
   30 or more meet vlogs.
 - Bigger channels with story vlogs (Noah and Jun have too few views for a
   graph on most videos).
-- Whether the replayed-ending link (round 48: +0.14 on 233) holds on Shorts-first
-  and story channels, not only gym ones.
+- Whether the first-moment drop (rounds 48 and 67) can be read per video as a
+  hook check, against a creator's own median graph.
