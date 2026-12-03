@@ -1888,10 +1888,51 @@
    "scope": [
     "dashboard"
    ],
-   "rule": "Backlog: the dashboard becomes the place where he uploads one video to every platform at once, on his click only",
-   "state": "backlog",
+   "rule": "The dashboard is the place where he uploads one video to every platform at once, on his click only",
+   "state": "built",
    "quote": "we can put on the backlog, but this dashboard to be the place where I can upload a video to all the places at once",
-   "gap": "a publish page on the dashboard over publish.py; backlog, not in the first version"
+   "held": [
+    "code:src/stylebrain/dashboard.py (Upload page: `upload` over publish.py; posts only from a form carrying the page's token, after a confirm step; `posted_log` stops a second send)",
+    "check:tests/test_dashboard.py (test_upload_page_posts_only_on_his_confirmed_click_and_never_twice)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.8.1",
+     "equals": "Upload"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "contains": "never_twice"
+    }
+   ],
+   "note": "A reel shows as ready once it is on the calendar, prepared with `crosspost` and the platform is signed in with `connect` on the computer the dashboard runs on. Built 3 Dec 2026."
+  },
+  {
+   "id": "dashboard-chat-and-resolve",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard also lets him talk to Claude and see DaVinci Resolve",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/dashboard.py (Resolve page: `resolve_view`, what is open in Resolve and each edit's versions; Notes to Claude page: `add_note`, answered with `note-reply`)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.9.1",
+     "equals": "Resolve"
+    },
+    {
+     "command": "note-reply"
+    },
+    {
+     "command": "notes"
+    }
+   ],
+   "gap": "notes are read at the daily refresh, not answered live; the Resolve page is text, with no picture of the timeline",
+   "note": "From his 28 Nov 2026 backlog list for the dashboard (chat with Claude, see DaVinci). A live chat would need a paid API or a local model, which his free-only rule excludes for now."
   },
   {
    "id": "story-animations-he-expects-3d",

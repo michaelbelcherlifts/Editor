@@ -573,5 +573,40 @@
    "field-report"
   ],
   "about": "Each changed digit rolls upward in its own masked column, right to left (axisrunn's 2025 to 2026 year roll, 249K likes; burner report 29 Nov). For a PR, a year, a day count or bodyweight; --set spins=1 adds a full turn for a bigger build. Land the last digit on the lockout or the beat."
+ },
+ {
+  "kind": "graphic",
+  "creators": [
+   "hybridtg"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.55
+   }
+  ],
+  "id": "gx-stats-card",
+  "name": "Meet stats card (counts up over the walk-off)",
+  "template": "stats_card",
+  "params": {
+   "title": "First meet, done",
+   "sub": "93 kg · Raw",
+   "stats": "Squat=272.5 kg;Bench=180 kg;Deadlift=310 kg;DOTS=516.2;Total=762.5 kg",
+   "highlight": "Total",
+   "style": "glass",
+   "duration": 4.0
+  },
+  "beats": [
+   "payoff",
+   "number",
+   "value"
+  ],
+  "energy": 3,
+  "looks": [
+   "editorial",
+   "clean-teaching",
+   "field-report"
+  ],
+  "about": "Burner report 29 Nov s3 (Hybrid TG's 50-mile finish with his run stats over the finish line, 209K views): an app-style activity card over the last lift or the walk-off, rows landing one after another and every number counting up; the highlight stat (Total or DOTS) big in the accent. For a meet result, a PR session or a run. style glass, dark or light; it sits above the caption and buttons and grows upward."
  }
 ]

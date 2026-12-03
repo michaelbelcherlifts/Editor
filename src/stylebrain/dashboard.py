@@ -9,7 +9,8 @@ loads. Design and order of later pages: `docs/dashboard.md`. His requirements:
 Pages (first version): Next up (home, with his stat sheet and the repost-due list), the idea
 board, work in progress and the calendar. The page data comes from plain functions that tests
 call without a server; `serve` puts a small `http.server` on 127.0.0.1 around them. The only
-thing a page can change is the idea backlog (adding an idea). Nothing here posts anything.
+things a page can change are the idea inbox (adding an idea) and his notes to Claude. The
+Upload page posts a prepared reel through `publish.py`, only after he presses the button and confirms.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import re
+import secrets
 import statistics
 import http.server
 import json
@@ -27,7 +29,8 @@ from . import clipindex, content, knowledge as kb, ledger, record as rec
 from .edl import EditError
 
 PAGES = (("/", "Next up"), ("/ideas", "Idea board"), ("/work", "Work in progress"), ("/calendar", "Calendar"),
-         ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"))
+         ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"),
+         ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"))
 PLATFORMS = ("instagram", "youtube", "tiktok", "facebook")
 COUNTS = ("reach", "views", "likes", "comments", "shares", "saves", "follows")
 REPORTS_SHOWN = 6     # trend reports the viral and sounds pages read, newest first
@@ -39,6 +42,8 @@ REPO = Path(__file__).resolve().parents[2]
 HIS = "michael"       # the `source` of an idea he typed in himself; every other source is Claude's
 WAITING = ("recorded",)                 # filmed, no cut yet
 READY = ("edited", "approved")          # cut, not posted
+UPLOAD_BACK = 14      # the upload page lists reels dated from this many days ago onward
+TOKEN = secrets.token_urlsafe(16)       # in every form that posts or writes: a page on another site cannot press his button
 
 
 def rest_days() -> int:
@@ -428,6 +433,184 @@ def styles(base: str | Path = ".", repo: str | Path | None = None) -> dict:
 
 e = html.escape
 
+# Upload everywhere ---------------------------------------------------------------------------
+
+def posted_path(base: str | Path = ".") -> Path:
+    return home(base) / "posted.json"
+
+
+def posted_log(base: str | Path = ".") -> list[dict]:
+    """Every upload made from this page: post, platform, link, when.
+
+    The plan on this computer can be a copy that a refresh replaces, so the plan alone cannot be
+    trusted to remember what went out. This list is, and nothing in it is ever posted twice."""
+    p = posted_path(base)
+    return json.loads(p.read_text()) if p.exists() else []
+
+
+def _sent(base: str | Path, post: dict) -> dict:
+    sent = {x["platform"]: x.get("url") for x in posted_log(base) if x["post"] == post["id"]}
+    return sent | dict(post.get("urls") or {})
+
+
+def uploads(base: str | Path = ".", today: dt.date | None = None) -> list[dict]:
+    """Reels on the calendar with somewhere still to go, and where each one stands per platform."""
+    from . import publish as pub
+    today = today or dt.date.today()
+    plan = content.Plan(base)
+    rows = []
+    for post in sorted(plan.posts, key=lambda p: (p["date"], p["id"])):
+        if post["format"] != "reel" or post["status"] == "dropped" or post["date"] < (today - dt.timedelta(days=UPLOAD_BACK)).isoformat():
+            continue
+        sent = _sent(base, post)
+        folder = post.get("crosspost")
+        prepared = bool(folder) and Path(folder, "crosspost.json").exists()
+        states, video = {}, None
+        for p in [x for x in post["platforms"] if x in pub.SHORT_FORM]:
+            if p in sent:
+                states[p] = {"state": "posted", "url": sent[p]}
+                continue
+            if post["status"] == "proposed":
+                states[p] = {"state": "not approved"}
+                continue
+            paste = Path(folder, f"{p}.txt") if prepared else None
+            if not paste or not paste.exists():
+                states[p] = {"state": "not prepared"}
+                continue
+            text = pub.read_paste(paste)
+            video = video or text.get("video")
+            try:
+                pub.load_account(p, base)
+            except EditError:
+                states[p] = {"state": "not connected"}
+                continue
+            problems = pub.recheck(p, text, text.get("video"))
+            states[p] = {"state": "needs fixes", "problems": problems} if problems else {"state": "ready"}
+        if not states or all(x["state"] == "posted" for x in states.values()) and post["date"] < today.isoformat():
+            continue
+        rows.append({"post": post["id"], "date": post["date"], "title": plan.idea(post["idea"])["title"], "video": video,
+                     "platforms": states, "ready": [p for p, x in states.items() if x["state"] == "ready"]})
+    return rows
+
+
+def upload(base: str | Path, post_id: str, *, dry_run: bool = False) -> dict:
+    """Post one prepared reel to every platform it has not gone to yet. Only ever called from his click.
+
+    Returns the poster's report with its lines. Each platform that takes the video is written to the
+    posted list at once, so a second press, or a refreshed plan, cannot send it again."""
+    from . import publish as pub
+    plan = content.Plan(base)
+    post = plan.post(post_id)
+    sent = _sent(base, post)
+    targets = [p for p in post["platforms"] if p in pub.SHORT_FORM and p not in sent]
+    if not targets:
+        raise EditError(f"{post_id} has already gone everywhere it was planned for")
+    lines: list[str] = []
+
+    def log(line: str) -> None:
+        lines.append(line.strip())
+
+    report = pub.publish(plan, post_id, only=targets, dry_run=dry_run, base=base, log=log)
+    if not dry_run:
+        made = [{"post": post_id, "platform": p, "url": x.get("url"), "when": report["when"]}
+                for p, x in report["results"].items() if "id" in x]
+        if made:
+            posted_path(base).parent.mkdir(parents=True, exist_ok=True)
+            posted_path(base).write_text(json.dumps(posted_log(base) + made, indent=1) + "\n")
+    return report | {"lines": lines}
+
+
+# Resolve view --------------------------------------------------------------------------------
+
+def _clock(frames: int, fps: float) -> str:
+    sec = frames / fps if fps else 0
+    return f"{int(sec // 60)}:{sec % 60:04.1f}"
+
+
+def resolve_view(base: str | Path = ".", connect=None) -> dict:
+    """What is open in Resolve right now (when it runs on this computer) and the edits the editor holds."""
+    from . import store as st
+    live: dict = {}
+    try:
+        if connect is None:
+            from .resolve_builder import connect
+        resolve = connect()
+        project = resolve.GetProjectManager().GetCurrentProject()
+        if project is None:
+            live = {"problem": "Resolve is running with no project open."}
+        else:
+            t = project.GetCurrentTimeline()
+            names = [project.GetTimelineByIndex(i).GetName() for i in range(1, int(project.GetTimelineCount() or 0) + 1)]
+            live = {"project": project.GetName(), "timeline": t.GetName() if t else None, "page": resolve.GetCurrentPage(),
+                    "timelines": names, "markers": len(t.GetMarkers() or {}) if t else 0}
+    except EditError as err:
+        live = {"problem": "Resolve is not installed on this computer, so there is nothing open to show. The edits below are still read."
+                if "not found" in str(err) else str(err)}
+    except Exception as err:                # Resolve closing mid-read must not take the page down
+        live = {"problem": f"Resolve did not answer ({type(err).__name__})"}
+    root = Path(base) / st.ROOT
+    now = st.current_project(root)
+    edits = []
+    for d in sorted(root.iterdir()) if root.is_dir() else []:
+        s = st.Store(d.name, root)
+        if not s.exists():
+            continue
+        edit, log = s.load(), s.log()
+        head = next(v for v in log if v["head"])
+        edits.append({"project": d.name, "current": d.name == now, "version": head["version"], "versions": len(log),
+                      "changed": head["time"], "last": head["message"], "length": _clock(edit.duration, edit.fps),
+                      "pieces": len(edit.segments), "clips": len(edit.sources()), "overlays": len(edit.overlays),
+                      "sounds": len(edit.sounds), "music": bool(edit.music), "look": Path(edit.look).stem if edit.look else edit.finish,
+                      "history": [v for v in reversed(log)][:5]})
+    edits = [x for x in edits if x["current"]] + sorted([x for x in edits if not x["current"]], key=lambda x: x["changed"], reverse=True)
+    return {"live": live, "edits": edits}
+
+
+# Notes to Claude -----------------------------------------------------------------------------
+
+def notes_path(base: str | Path = ".") -> Path:
+    return home(base) / "notes.json"
+
+
+def replies_path(base: str | Path = ".") -> Path:
+    return home(base) / "replies.json"
+
+
+def notes(base: str | Path = ".") -> list[dict]:
+    """His notes, oldest first, each with Claude's answer when there is one.
+
+    Two files so neither side overwrites the other: the page writes only `notes.json`, Claude writes
+    only `replies.json` (`stylebrain note-reply`)."""
+    p, r = notes_path(base), replies_path(base)
+    replies = json.loads(r.read_text()) if r.exists() else {}
+    return [n | {"reply": replies.get(n["id"])} for n in (json.loads(p.read_text()) if p.exists() else [])]
+
+
+def add_note(base: str | Path, text: str, now: dt.datetime | None = None) -> dict:
+    text = text.strip()
+    if not text:
+        raise EditError("the note is empty")
+    now = now or dt.datetime.now()
+    p = notes_path(base)
+    items = json.loads(p.read_text()) if p.exists() else []
+    note = {"id": f"n{max([int(x['id'][1:]) for x in items], default=0) + 1}", "at": now.isoformat(timespec="minutes"), "text": text}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(items + [note], indent=1, ensure_ascii=False) + "\n")
+    return note
+
+
+def reply_note(base: str | Path, note_id: str, text: str, now: dt.datetime | None = None) -> dict:
+    if note_id not in {n["id"] for n in notes(base)}:
+        raise EditError(f"no note {note_id!r}")
+    r = replies_path(base)
+    replies = json.loads(r.read_text()) if r.exists() else {}
+    replies[note_id] = {"text": text.strip(), "at": (now or dt.datetime.now()).isoformat(timespec="minutes")}
+    r.parent.mkdir(parents=True, exist_ok=True)
+    r.write_text(json.dumps(replies, indent=1, ensure_ascii=False) + "\n")
+    return replies[note_id]
+
+
+
 CSS = """
 :root{--bg:#12141a;--card:#1b1e27;--line:#2a2f3c;--ink:#e8eaf0;--dim:#8a91a3;--hi:#7bd88f;--warn:#f0b35a}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
@@ -446,6 +629,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;
 form.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,button{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
 input[type=text]{flex:1;min-width:200px}button{background:var(--hi);color:var(--bg);border:0;font-weight:600;cursor:pointer}
 code{background:var(--bg);padding:1px 4px;border-radius:3px;font-size:12px}
+.tag.bad{color:var(--warn);border-color:var(--warn)}.btns form{display:inline-block;margin:0 4px 4px 0}button.quiet{background:var(--line);color:var(--ink)}
+td a{color:var(--hi)}a.tag{color:var(--dim)}a.tag{text-decoration:none}.card.go{border-color:var(--hi)}.note{border-top:1px solid var(--line);padding:10px 0}.reply{margin:8px 0 0 18px;padding-left:10px;border-left:2px solid var(--hi)}
 .msg{padding:8px 12px;border-radius:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--warn)}
 """
 
@@ -704,6 +889,83 @@ def preview(base: str | Path, name: str) -> tuple[str, bytes] | None:
 
 # The server ---------------------------------------------------------------------------------
 
+STATE_CLASS = {"ready": "tag his", "posted": "tag", "needs fixes": "tag bad", "not connected": "tag bad"}
+
+
+def _hidden(**fields) -> str:
+    return "".join(f'<input type="hidden" name="{e(k)}" value="{e(v)}">' for k, v in ({"token": TOKEN} | fields).items())
+
+
+def upload_page(rows: list[dict], message: str = "", confirm: dict | None = None, report: dict | None = None) -> str:
+    out = f'<div class="msg">{e(message)}</div>' if message else ""
+    if report:
+        head = "Checked, nothing was sent" if report["dry_run"] else "Posted"
+        out += (f'<div class="card"><h2>{head}: {e(report["post"])}</h2>'
+                + "".join(f'<div class="small">{_md(line)}</div>' for line in report["lines"]) + "</div>")
+    if confirm:
+        where = ", ".join(confirm["ready"])
+        out += (f'<div class="card go"><h2>Post this now?</h2><p><b>{e(confirm["title"])}</b> ({e(confirm["post"])}) goes to <b>{e(where)}</b>.'
+                f'<br><span class="dim small">{e(confirm["video"] or "")}</span></p>'
+                f'<form class="f" method="post" action="/upload">{_hidden(post=confirm["post"], step="post")}'
+                f'<button>Yes, post it now</button><a class="tag" href="/upload">Cancel</a></form></div>')
+    body = []
+    for r in rows:
+        cells = "".join(
+            f'<div><span class="{STATE_CLASS.get(x["state"], "tag")}">{e(p)}: {e(x["state"])}</span>'
+            + (f' <a class="small" href="{e(x["url"])}">link</a>' if x.get("url") else "")
+            + "".join(f'<div class="warn small">{e(q)}</div>' for q in x.get("problems", [])) + "</div>" for p, x in r["platforms"].items())
+        buttons = ""
+        if any(x["state"] in ("ready", "needs fixes") for x in r["platforms"].values()):
+            buttons += f'<form method="post" action="/upload">{_hidden(post=r["post"], step="check")}<button class="quiet">Check</button></form>'
+        if r["ready"]:
+            buttons += f'<form method="post" action="/upload">{_hidden(post=r["post"], step="confirm")}<button>Post everywhere</button></form>'
+        body.append(f'<tr><td class="dim small">{_day(r["date"])}<br>{e(r["post"])}</td><td>{e(r["title"])}<div class="dim small">{e(r["video"] or "")}</div></td>'
+                    f'<td>{cells}</td><td class="btns">{buttons}</td></tr>')
+    table = _section("Reels on the calendar", body,
+                     "No reel on the calendar has anywhere left to go. A reel shows here once it is on the calendar; "
+                     "`stylebrain crosspost POST` prepares it and `stylebrain connect PLATFORM` signs an account in.",
+                     head="<tr><th>Day</th><th>Reel</th><th>Where it stands</th><th></th></tr>", limit=None)
+    return page("Upload", "/upload", '<h1>Upload</h1><p class="dim">One finished reel to Instagram, TikTok, YouTube Shorts and Facebook. '
+                                     'Nothing is sent until you press Post everywhere and then confirm. A platform that already has the video is skipped.</p>'
+                                     + out + table)
+
+
+def resolve_page(d: dict) -> str:
+    live = d["live"]
+    if live.get("problem"):
+        now = f'<div class="empty">{e(live["problem"])}</div>'
+    else:
+        now = (f'<table><tr><th>Project</th><th>Timeline open</th><th>Page</th><th>Markers</th></tr><tr><td>{e(live["project"])}</td>'
+               f'<td>{e(live["timeline"] or "none")}</td><td>{e(live["page"] or "-")}</td><td>{live["markers"]}</td></tr></table>'
+               f'<div class="dim small">{len(live["timelines"])} timelines: {e(", ".join(live["timelines"][-12:]))}</div>')
+    cards = ""
+    for x in d["edits"]:
+        parts = [f'{x["pieces"]} piece{"s" * (x["pieces"] != 1)} from {x["clips"]} clip{"s" * (x["clips"] != 1)}', f'{x["overlays"]} overlays', f'{x["sounds"]} sounds',
+                 "music" if x["music"] else "no music", f'look: {x["look"] or "none"}']
+        hist = "".join(f'<tr><td class="dim small">v{v["version"]}{" (now)" if v["head"] else ""}</td><td class="small">{e(v["message"])}</td>'
+                       f'<td class="dim small">{e(v["time"])}</td></tr>' for v in x["history"])
+        cards += (f'<div class="card"><h2>{e(x["project"])}{" · current" if x["current"] else ""}</h2>'
+                  f'<p><b>{x["length"]}</b> <span class="dim">· version {x["version"]} of {x["versions"]} · {e(" · ".join(parts))}</span></p><table>{hist}</table></div>')
+    if not cards:
+        cards = '<div class="card"><div class="empty">No edit has been started in this folder yet (`stylebrain new`).</div></div>'
+    return page("Resolve", "/resolve", '<h1>Resolve</h1><p class="dim">What is open in DaVinci Resolve on this computer, and the edits the editor holds. '
+                                       f'Read only.</p><div class="card"><h2>Open in Resolve now</h2>{now}</div>{cards}')
+
+
+def chat_page(items: list[dict], message: str = "") -> str:
+    msg = f'<div class="msg">{e(message)}</div>' if message else ""
+    rows = "".join(
+        f'<div class="note"><div class="dim small">You · {e(n["at"].replace("T", " "))}</div><div>{_md(n["text"])}</div>'
+        + (f'<div class="reply"><div class="dim small">Claude · {e(n["reply"]["at"].replace("T", " "))}</div>{_md(n["reply"]["text"])}</div>'
+           if n.get("reply") else '<div class="dim small">not read yet</div>') + "</div>" for n in reversed(items))
+    box = (f'<form class="f" method="post" action="/chat">{_hidden()}<input type="text" name="text" placeholder="A thought, a fix, a question" required>'
+           f'<button>Leave note</button></form>')
+    return page("Notes to Claude", "/chat", '<h1>Notes to Claude</h1><p class="dim">Leave a note while you work. Claude reads them at the morning refresh '
+                                            'and answers here. For an answer right away, use the Claude app.</p>'
+                                            f'{msg}<div class="card">{box}{rows or "<div class=empty>No notes yet.</div>"}</div>')
+
+
+
 def respond(base: str | Path, method: str, path: str, form: dict | None = None, today: dt.date | None = None) -> tuple[int, str]:
     """(status, html) for one request: the whole site as a function, so tests need no socket."""
     today = today or dt.date.today()
@@ -732,6 +994,33 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         return 200, sounds_page(sounds(base))
     if url.path == "/styles":
         return 200, styles_page(styles(base))
+    form = form or {}
+    field = lambda k: (form.get(k) or [""])[0]      # noqa: E731
+    if method == "POST" and url.path in ("/upload", "/chat") and field("token") != TOKEN:
+        return 403, page("Not allowed", url.path, '<div class="msg">That button did not come from this dashboard. Reload the page and press it again.</div>')
+    if url.path == "/upload":
+        message, confirm, report = "", None, None
+        if method == "POST":
+            try:
+                if field("step") == "confirm":
+                    confirm = next((r for r in uploads(base, today) if r["post"] == field("post") and r["ready"]), None)
+                    message = "" if confirm else "Nothing about that reel is ready to post."
+                elif field("step") in ("check", "post"):
+                    report = upload(base, field("post"), dry_run=field("step") == "check")
+            except EditError as err:
+                message = str(err)
+        return 200, upload_page(uploads(base, today), message, confirm, report)
+    if url.path == "/resolve":
+        return 200, resolve_page(resolve_view(base))
+    if url.path == "/chat":
+        message = ""
+        if method == "POST":
+            try:
+                add_note(base, field("text"))
+                message = "Note left. Claude reads it at the next refresh."
+            except EditError as err:
+                message = str(err)
+        return 200, chat_page(notes(base), message)
     return 404, page("Not found", "", '<p class="empty">No such page.</p>')
 
 

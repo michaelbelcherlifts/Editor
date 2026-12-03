@@ -179,3 +179,80 @@ def test_sprite_styles_group_stories_and_serve_only_previews(tmp_path):
     assert dash.preview(tmp_path, "overworld-a.png") == ("image/png", b"png")
     assert dash.preview(tmp_path, "notes.txt") is None and dash.preview(tmp_path, "../ps2/a.json") is None
     assert "35 s" in dash.respond(tmp_path, "GET", "/styles", today=TODAY)[1]
+
+
+def prepared_reel(tmp_path, monkeypatch):
+    """A reel on the calendar with its cross-post folder made and Instagram signed in."""
+    from stylebrain import publish as pub
+    plan, a, _, _ = plan_with(tmp_path)
+    post = next(p for p in plan.posts if p["idea"] == a["id"])
+    plan.set_post(post["id"], platforms=["instagram", "tiktok"])
+    folder = tmp_path / "out" / post["id"]
+    folder.mkdir(parents=True)
+    video = tmp_path / "reel.mp4"
+    video.write_bytes(b"x")
+    (folder / "crosspost.json").write_text("{}")
+    for p in ("instagram", "tiktok"):
+        (folder / f"{p}.txt").write_text(f"{p}\n====\nVideo: {video}\n\nCAPTION\nFeet first. #bench\n")
+    post["crosspost"] = str(folder)
+    plan.save()
+    pub.save_account("instagram", {"token": "t"}, tmp_path)
+    monkeypatch.setattr(pub, "recheck", lambda platform, text, video: [])
+    sent = []
+    monkeypatch.setattr(pub, "post_instagram", lambda video, text, acct, trial=False: sent.append(video) or
+                        {"id": "1", "url": "https://instagram.com/reel/1", "privacy": "public"})
+    return post["id"], sent
+
+
+def test_upload_page_posts_only_on_his_confirmed_click_and_never_twice(tmp_path, monkeypatch):
+    pid, sent = prepared_reel(tmp_path, monkeypatch)
+    row = next(r for r in dash.uploads(tmp_path, TODAY) if r["post"] == pid)
+    assert row["platforms"]["instagram"]["state"] == "ready" and row["platforms"]["tiktok"]["state"] == "not connected"
+    form = {"post": [pid], "token": [dash.TOKEN]}
+    assert dash.respond(tmp_path, "GET", "/upload", today=TODAY)[0] == 200 and not sent       # looking posts nothing
+    status, _ = dash.respond(tmp_path, "POST", "/upload", form | {"step": ["post"], "token": ["guess"]}, TODAY)
+    assert status == 403 and not sent                                                          # another site's form
+    _, html = dash.respond(tmp_path, "POST", "/upload", form | {"step": ["check"]}, TODAY)
+    assert "nothing was sent" in html and not sent
+    _, html = dash.respond(tmp_path, "POST", "/upload", form | {"step": ["confirm"]}, TODAY)
+    assert "Yes, post it now" in html and not sent                                             # the first press only asks
+    _, html = dash.respond(tmp_path, "POST", "/upload", form | {"step": ["post"]}, TODAY)
+    assert len(sent) == 1 and "instagram.com/reel/1" in html
+    assert [(x["post"], x["platform"]) for x in dash.posted_log(tmp_path)] == [(pid, "instagram")]
+    plan = content.Plan(tmp_path)                      # a refresh puts back a plan that never heard of the upload
+    plan.post(pid)["urls"] = {}
+    plan.save()
+    dash.respond(tmp_path, "POST", "/upload", form | {"step": ["post"]}, TODAY)
+    assert len(sent) == 1
+    assert dash.uploads(tmp_path, TODAY)[0]["platforms"]["instagram"]["state"] == "posted"
+
+
+def test_resolve_view_shows_the_edit_and_survives_no_resolve(tmp_path):
+    from stylebrain import store as st
+    from stylebrain.edl import EditList
+
+    def no_resolve():
+        raise EditError("could not reach Resolve")
+
+    assert dash.resolve_view(tmp_path, connect=no_resolve) == {"live": {"problem": "could not reach Resolve"}, "edits": []}
+    s = st.Store("bench", tmp_path / ".stylebrain")
+    s.commit(EditList.from_clip("a.mp4", 900, 30.0), "start")
+    s.commit(EditList.from_clip("a.mp4", 600, 30.0), "cut the walk-off")
+    st.set_current_project("bench", tmp_path / ".stylebrain")
+    d = dash.resolve_view(tmp_path, connect=no_resolve)
+    x = d["edits"][0]
+    assert (x["project"], x["current"], x["version"], x["length"], x["last"]) == ("bench", True, 2, "0:20.0", "cut the walk-off")
+    assert "cut the walk-off" in dash.resolve_page(d)
+
+
+def test_notes_to_claude_and_the_answer(tmp_path, monkeypatch):
+    form = {"text": ["Make the <b> stat sheet bigger"], "token": [dash.TOKEN]}
+    assert dash.respond(tmp_path, "POST", "/chat", {"text": ["x"]})[0] == 403
+    _, html = dash.respond(tmp_path, "POST", "/chat", form)
+    assert "&lt;b&gt;" in html and "not read yet" in html
+    monkeypatch.chdir(tmp_path)
+    main(["note-reply", "n1", "Done, it is bigger now."])
+    assert dash.notes(tmp_path)[0]["reply"]["text"] == "Done, it is bigger now."
+    assert "Done, it is bigger now." in dash.respond(tmp_path, "GET", "/chat")[1]
+    with pytest.raises(EditError):
+        dash.reply_note(tmp_path, "n9", "x")

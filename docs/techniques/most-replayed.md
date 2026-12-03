@@ -300,6 +300,35 @@ same file). The test is now a script:
 No editor change: the `challenge` outline already ends on the result held on
 screen (round 46).
 
+## Round 65: which chapter titles pull replays (3 Dec 2026)
+
+The 161 videos with chapters in round 48's set (1,501 chapter starts after
+the first; `data/technique-research/chapter_titles.csv`). For each chapter
+start: the most replayed of the three bins from the start, against the
+video's median. Each title is ranked among its own video's chapters, the
+effect of position (first, middle, last third) is taken out, and each
+wording feature is tested by shuffling it within each video 1,000 times.
+
+- **A chapter start is replayed 1.94x the video's median** (median of
+  1,501), close to round 32's 2.2x. Later chapters pull a little more than
+  early ones (1.79x in the first third, 2.02x in the last).
+- **The wording of the title barely matters.** Of 11 features, none is
+  clear of chance once 11 tests are counted:
+  - a number in the title (134 chapters): +0.04 of a rank, p 0.03, the
+    biggest steady effect, and small;
+  - a question (24): -0.11, p 0.08;
+  - "results", "verdict", "final", "recap" (85): -0.06, p 0.10. People do
+    not jump to the chapter called results any more than to the others;
+  - first person, "how/why/what", all-caps words, short or long titles,
+    sponsor chapters: nothing.
+- So the break itself is what pulls the replay, not the words on it.
+
+What it means: keep using chapters, one per beat (round 32), and put the
+number in the title where there is one (the weight on the bar, the time,
+the day), as the `challenge` outline already says (round 37). Don't spend
+time polishing chapter wording, and don't title the payoff chapter
+"results": name what happens in it.
+
 ## Next to measure
 
 - Whether a short build-up (lifting before 30%) goes with more views across
