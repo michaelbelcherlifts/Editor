@@ -770,6 +770,105 @@ def rack_focus(src: str, out: str, start: float = 0.0, end: float | None = None,
     return out
 
 
+def clean_plate(frame, matte):
+    """The room with him painted out: his matte (grown a little) is inpainted at a quarter size and laid back
+    in, so a background moved behind him shows the room, not a ghost of him."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    m = np.asarray(matte, np.float32)
+    sw, sh = max(8, w // 4), max(8, h // 4)
+    small = cv2.resize(frame, (sw, sh), interpolation=cv2.INTER_AREA)
+    hole = cv2.dilate((cv2.resize(m, (sw, sh)) > 0.1).astype(np.uint8), np.ones((5, 5), np.uint8))
+    filled = cv2.inpaint(np.ascontiguousarray(small), hole, 4, cv2.INPAINT_TELEA)
+    filled = cv2.GaussianBlur(cv2.resize(filled, (w, h)).astype(np.float32), (0, 0), max(1.0, w * 0.004))
+    grow = cv2.GaussianBlur(cv2.resize(hole.astype(np.float32), (w, h)), (0, 0), max(1.0, w * 0.004))[..., None]
+    return frame.astype(np.float32) * (1 - grow) + filled * grow
+
+
+def dolly_frame(frame, matte, scale: float, centre=None, plate=None):
+    """One frame of a dolly zoom: the room is scaled by `scale` about `centre` (x, y in pixels; the middle by
+    default) while he stays the size he is, laid back over it by his matte. The room behind him comes from
+    `clean_plate`, so the gap he leaves is filled."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    m = np.asarray(matte, np.float32)
+    cx, cy = centre if centre is not None else (w / 2, h / 2)
+    room = clean_plate(frame, m) if plate is None else plate
+    M = np.float32([[scale, 0, cx - scale * cx], [0, scale, cy - scale * cy]])
+    room = cv2.warpAffine(np.asarray(room, np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REFLECT)
+    a = m[..., None]
+    return np.clip(frame.astype(np.float32) * a + room * (1 - a) + 0.5, 0, 255).astype(np.uint8)
+
+
+def dolly_zoom(src: str, out: str, start: float = 0.0, end: float | None = None, way: str = "in",
+               amount: float = 0.25, max_width: int = 1080, matter=None) -> str:
+    """The dolly zoom, or vertigo shot (Michael, 3 Dec: cinematography): from `start` to `end` he stays the
+    same size while the room behind him swells toward the camera (`way` "in", the room grows by `amount`)
+    or falls away from him ("out", the room starts `amount` bigger and settles back), as a camera tracking
+    in while the lens zooms out would do. Eased over the whole window; the room is scaled about his middle
+    at the start. Best on a locked-off shot of him standing still; "out" starts on a cut, as it jumps in.
+    His shape comes from MediaPipe's person matte; outside start to end the clip is untouched."""
+    import subprocess
+
+    import numpy as np
+    if way not in ("in", "out"):
+        raise EditError("dolly zoom way is in or out")
+    if not 0.05 <= amount <= 0.8:
+        raise EditError("dolly zoom amount is 0.05 to 0.8 (the room grows by that share)")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("dolly zoom needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n, centre = w * h * 3, 0, None
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            m = matter(f, n - 1)
+            if centre is None:                          # held still, so the room does not wobble with him
+                ys, xs = np.nonzero(np.asarray(m) > 0.5)
+                centre = (float(xs.mean()), float(ys.mean())) if len(xs) else (w / 2, h / 2)
+            p = (t - start) / (stop - start)
+            p = p * p * (3 - 2 * p)
+            scale = 1 + amount * (p if way == "in" else 1 - p)
+            enc.stdin.write(dolly_frame(f, m, scale, centre).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the dolly zoom clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

@@ -974,5 +974,33 @@
    "clean-teaching"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The focus starts on the room with him soft, then slides onto him as the room goes soft, as a focus puller turns the ring (eased, 0.8 s). Start it on the line he says or the moment he steps up to the bar; --to room reveals the platform or the crowd. His shape comes from the person matte (everyone in frame counts as subject). Fakes what doddsfilms gets in camera with 'over the shoulder, focus beyond'. Offer it."
+ },
+ {
+  "id": "cut-dolly-zoom",
+  "kind": "cut",
+  "name": "Dolly zoom (vertigo) on him",
+  "how": [
+   "stylebrain dolly-zoom CLIP --out OUT --start A --end B --way in --amount 0.25",
+   "--way out for the room falling away (start it on a cut, it jumps in)"
+  ],
+  "beats": [
+   "turn",
+   "stakes",
+   "emotion",
+   "hook"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The vertigo shot: he stays the same size while the room swells toward the camera (or falls away), as a camera tracking in while the lens zooms out does. For the moment the weight sinks in: the walk to the bar at a meet, the attempt being called, the realisation line. Best on a locked-off shot with him standing still; the room is scaled about where he stands at the start, and the gap behind him is painted in from the room. Everyone in frame counts as him (person matte). A low riser under it sells it. Offer it."
  }
 ]

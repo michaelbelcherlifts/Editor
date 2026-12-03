@@ -1501,3 +1501,27 @@ def test_round75_rack_focus(tmp_path):
     with pytest.raises(EditError):
         bake.rack_focus(str(clip), str(tmp_path / "x.mp4"), to="sky", matter=box)
     assert "rack-focus" in arsenal.get("cut-rack-focus")["how"][0]
+
+
+def test_round76_dolly_zoom(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((80, 60, 3), np.uint8)
+    frame[:, :, 1] = np.arange(60, dtype=np.uint8)[None, :] * 4            # room: a left-to-right ramp
+    frame[30:50, 25:35] = (250, 0, 0)                                       # him: a red block
+    matte = np.zeros((80, 60), np.float32)
+    matte[30:50, 25:35] = 1.0
+    still = bake.dolly_frame(frame, matte, 1.0)
+    grown = bake.dolly_frame(frame, matte, 1.5)
+    assert (grown[30:50, 25:35] == frame[30:50, 25:35]).all()              # he keeps his size and place
+    assert abs(int(still[5, 5, 1]) - int(frame[5, 5, 1])) <= 1              # scale 1 leaves the room alone
+    assert int(grown[5, 5, 1]) > int(frame[5, 5, 1]) + 6                   # the room swells out from the middle
+    assert grown[40, 22, 0] < 120 and grown[40, 38, 0] < 120               # no red ghost of him beside him
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.dolly_zoom(str(clip), str(tmp_path / "d.mp4"), 0.5, 1.8, way="out", matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.dolly_zoom(str(clip), str(tmp_path / "x.mp4"), way="sideways", matter=box)
+    assert "dolly-zoom" in arsenal.get("cut-dolly-zoom")["how"][0]
