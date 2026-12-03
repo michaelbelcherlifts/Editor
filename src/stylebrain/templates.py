@@ -268,6 +268,9 @@ TEMPLATES.update({"map_route": map_route})
 from .series import digit_roll, series_header  # noqa: E402
 
 TEMPLATES.update({"series_header": series_header, "digit_roll": digit_roll})
+from .statcard import stats_card  # noqa: E402
+
+TEMPLATES.update({"stats_card": stats_card})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 
