@@ -1613,3 +1613,22 @@ def test_round80_match_find(tmp_path):
     sheet = cutflow.match_sheet(str(clip), str(clip), real, str(tmp_path / "s.jpg"), width=90)
     assert (tmp_path / "s.jpg").exists() and sheet.endswith("s.jpg")
     assert "match-find" in arsenal.get("tr-frame-match")["how"][0]
+
+
+def test_round81_tilt_shift(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(9)
+    frame = rng.integers(0, 255, (100, 60, 3), dtype=np.uint8)
+    out = bake.tilt_shift_frame(frame, focus=0.5, band=0.2, blur=0.05, fall=0.2)
+    sharp = lambda f, ys: float(np.abs(np.diff(f[ys].astype(float), axis=1)).mean())
+    assert (out[45:55] == frame[45:55]).all()                               # the band stays sharp
+    assert sharp(out, slice(0, 10)) < sharp(frame, slice(0, 10)) * 0.5      # the top goes soft
+    assert sharp(out, slice(90, 100)) < sharp(frame, slice(90, 100)) * 0.5  # and the bottom
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    res = bake.tilt_shift(str(clip), str(tmp_path / "t.mp4"), 0.5, 1.8)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.tilt_shift(str(clip), str(tmp_path / "x.mp4"), focus=2)
+    assert "tilt-shift" in arsenal.get("cut-tilt-shift")["how"][0]

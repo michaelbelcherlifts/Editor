@@ -1108,6 +1108,75 @@ def camera_float(src: str, out: str, start: float = 0.0, end: float | None = Non
     return out
 
 
+def tilt_shift_frame(frame, focus: float = 0.6, band: float = 0.18, blur: float = 0.012, fall: float = 0.25):
+    """One frame through a tilt-shift lens: a level band of sharp focus at `focus` (share of the height from
+    the top, `band` tall) and the picture going soft above and below it over `fall` of the height, up to
+    `blur` of the width. Two blur levels blend, so the softness grows the way a tilted lens's does."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    soft = cv2.GaussianBlur(f, (0, 0), max(0.5, blur * w))
+    half = cv2.GaussianBlur(f, (0, 0), max(0.5, blur * w * 0.45))
+    y = (np.arange(h, dtype=np.float32) + 0.5) / h
+    d = np.clip((np.abs(y - focus) - band / 2) / max(fall, 1e-3), 0, 1)[:, None, None]
+    lo, hi = np.clip(d * 2, 0, 1), np.clip(d * 2 - 1, 0, 1)
+    out = f * (1 - lo) + half * lo
+    out = out * (1 - hi) + soft * hi
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
+def tilt_shift(src: str, out: str, start: float = 0.0, end: float | None = None, focus: float = 0.6,
+               band: float = 0.18, blur: float = 0.012, fall: float = 0.25, max_width: int = 1080) -> str:
+    """The tilt-shift miniature (Michael, 3 Dec: cinematography): a wide shot seen through a tilted lens, one
+    level band sharp and the rest soft, so a gym floor, a meet hall or a street from above looks like a
+    model. From `start` to `end`; the rest is untouched. Works best looking down from high up; pair it
+    with a sped-up clip (`speed`) for the full miniature look. No colour is added."""
+    import subprocess
+
+    import numpy as np
+    if not 0 <= focus <= 1 or not 0.02 <= band <= 0.8 or not 0.002 <= blur <= 0.04 or not 0.05 <= fall <= 0.6:
+        raise EditError("tilt-shift needs focus 0 to 1, band 0.02 to 0.8, blur 0.002 to 0.04 and fall 0.05 to 0.6")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("tilt-shift needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(tilt_shift_frame(f, focus, band, blur, fall).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the tilt-shift clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
