@@ -1084,5 +1084,29 @@
    "field-report"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A tripod or phone-propped shot gets the slow drift and tilt of a camera held by an operator breathing (or a loose gimbal), eased in and out so the cut into it stays clean. The frame is pushed in just enough to hide the edges. For talking shots, b-roll and slow moments so a static camera stops feeling static; keep it off a lift, where the bar path should stay still, and off shots already handheld. Offer it."
+ },
+ {
+  "id": "cut-tilt-shift",
+  "kind": "cut",
+  "name": "Tilt-shift miniature",
+  "how": [
+   "stylebrain tilt-shift CLIP --out OUT --start A --end B --focus 0.6 --band 0.18 --blur 0.012",
+   "then speed it up 2 to 4x with `speed` for the full miniature look"
+  ],
+  "beats": [
+   "setup",
+   "chapter",
+   "vibe",
+   "joke"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "field-report"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A wide shot seen through a tilted lens: one level band sharp, the rest soft above and below, so the gym floor, a meet hall, the range or a street from above looks like a model. Works best looking down from high up (a balcony, a phone held high), weakest on a close shot of him; set --focus on the line where he stands. Sped up 2 to 4x it reads as a miniature world, a good chapter opener ('new area unlocked'). No colour is added. Offer it."
  }
 ]

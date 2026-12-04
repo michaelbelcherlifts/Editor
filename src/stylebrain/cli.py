@@ -1087,6 +1087,13 @@ def cmd_camera_float(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_tilt_shift(args) -> None:
+    from .bake import tilt_shift
+    out = tilt_shift(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.focus,
+                     args.band, args.blur, args.fall)
+    print(f"wrote {out}; put it in with `broll` or `replace` (speed it up with `speed` for the full miniature look)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3884,6 +3891,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--amount", type=float, default=0.006, help="largest drift, share of the width (0.001 to 0.03)"),
         A("--roll", type=float, default=0.4, help="largest tilt in degrees, 0 to 3"),
         A("--speed", type=float, default=0.35, help="main drift rate in Hz, 0.05 to 2 (0.35 is a breathing operator)"))
+    add("tilt-shift", cmd_tilt_shift, "a copy of a clip through a tilt-shift lens: one level band sharp, the rest soft, so a wide shot looks like a model",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--focus", type=float, default=0.6, help="where the sharp band sits, share of the height from the top"),
+        A("--band", type=float, default=0.18, help="how tall the sharp band is, share of the height"),
+        A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"),
+        A("--fall", type=float, default=0.25, help="how far the softness takes to build, share of the height"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
