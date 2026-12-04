@@ -163,9 +163,43 @@ House look: in pixel RPG edits the same beat is the pause before a battle
 hit or a level-up jingle: cut the chiptune for 6 to 10 frames, then land the
 hit sound and the pop-up together.
 
+## Hard silence on challenge and skit Shorts (round 70, 4 Dec 2026)
+
+Round 69 left open whether hard silence is a challenge-format habit. Same
+`dropana()` read on 8 more Shorts from challenge and skit channels:
+
+| Short | seconds read | hard silences | lengths, and level of what follows |
+|---|---|---|---|
+| Airrack, bionic arm vs Shaq (`2eEwEK4G38o`) | 36 | 0 | |
+| Airrack, "adobe :)" (`82uqTXa0ThY`) | 36 | 2 | 200 and 150 ms, both into a loud line (-3.5, -3.9 dB of the voice) |
+| Airrack, Super Bowl party (`Y6cSleidhj0`) | 36 | 3 | 650 ms into a loud line (-2.8 dB); 1 s and 200 ms into a quiet stretch |
+| Ryan Trahan, "awww" (`k_bIJIvZZoQ`) | 36 | 0 | |
+| Ryan Trahan, YouTube recap (`lJnbZcf7hNY`) | 26 | 0 | |
+| Ryan Trahan, Halloween prank (`vroqHuGePJg`) | 36 | 0 | |
+| The Tren Twins, protein hack (`Mwo1C4VVeUE`) | 8 | 0 | |
+| The Tren Twins, "demon playlist" (`tcD0nj6cfv4`) | 20 | 3 | 250, 250, 150 ms; the last into a loud line (-5.9 dB) |
+
+- **Still a minority:** 3 of 8 here, 5 of 16 across both rounds. Ryan Trahan,
+  the most story-driven of these, never cuts to silence in 98 seconds read.
+- **Short again:** 150 to 650 ms, median 225 ms across the 8 drops here,
+  matching round 69 (median 200 ms).
+- **Half land on a hit:** 4 of the 8 are followed within 300 ms by a line
+  within 6 dB of the voice. The others lead into a quiet moment (a reveal shot
+  or the end), so silence also works as a full stop, not only a set-up.
+- **Per video, not per minute:** where it appears it comes in a cluster of 2
+  or 3 around one moment (Airrack at 4.9 and 22.5 s, Tren Twins at 15 to 19 s),
+  except Vince's attempt-by-attempt challenge (10 in 60 s).
+
+Retention at those moments can't be read yet: Shorts carry no most-replayed
+graph, so that waits for Michael's own Instagram retention curves.
+
+So `pair-silence-drop` stands as written: one moment per video, 0.15 to 0.6 s,
+landing on the hit or on the reveal.
+
 ## Next to measure
 
 - The gap on Michael's own exports, once he has a reel with talking and music.
-- Hard silence on more challenge and skit Shorts (round 69 found it in 2 of
-  8), and whether those Shorts hold viewers better at that moment.
+- Whether viewers hold better at a hard-silence moment, from Michael's own
+  Instagram retention curves once a reel uses one (rounds 69 and 70: 5 of 16
+  reference Shorts use it).
 - Instagram Reels from the same creators. Instagram normalises differently.
