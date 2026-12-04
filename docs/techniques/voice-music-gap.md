@@ -89,10 +89,44 @@ export, which uploads as the creator's own sound. YouTube's library is only
 worth trying for a trend sound. Instagram's audio
 page and trending sounds are a separate question, for the trend-scout thread.
 
+## Does the bed come up between sentences? (round 68, 4 Dec 2026)
+
+A true duck lowers the music under each line and lets it rise in the gaps
+between sentences. A steady bed stays put. `duckana()` (added to
+`data/technique-research/avgap.js`, run after `gaprun`) reads the same
+recording two ways:
+
+- **Speech floor:** in each 1 s window that holds a word, the 10th percentile
+  block (the bed between syllables); the median over the windows.
+- **Pause level:** stretches of 500 ms or more with no word peak (no block
+  within 6 dB of the voice), first and last block dropped; the median block.
+- **Duck:** pause level minus speech floor. On synthetic mixes (bed at -32,
+  words at -14) it read 0.2, 4.1 and 8.1 dB for a bed that rose 0, 4 and 8 dB.
+  On real speech the speech floor carries some of the voice (breaths, room
+  tails), so the reading leans low: only a clear positive number means a duck.
+
+| Short | pauses (s) | speech floor | pause level | duck |
+|---|---|---|---|---|
+| Jun Yuh (`1TUqBo-GJDM`) | 9.9 | -30.9 | -30.1 | +0.8 dB |
+| Vince Wilkinson (`bP-IxpAmtck`) | 2.8 | -29.0 | -35.7 | -6.7 dB |
+| Alex Eubank (`xY9J8F-168w`) | 9.4 | -26.5 | -29.1 | -2.7 dB |
+| Noah Anderson (`MOHjcm46oeo`) | 3.6 | -32.1 | -31.2 | +1.0 dB |
+| The Tren Twins (`lHsRzZfMz7Q`) | 3.3 | -24.6 | -25.7 | -1.0 dB |
+
+None of the five lets the bed rise between sentences: the most is +1 dB, well
+under the 3 dB a listener notices. Vince's pauses are quieter than his speech
+floor, which fits a song that drops out on his beats, not a duck. So the bed
+is set once, low enough for the words, and left there. That is what
+`music-add` already does (a dip of about 2 dB, held across short gaps, his
+choice for consistent music), so no change to the editor.
+
+House look: in pixel RPG edits the chiptune bed stays at one level the same
+way; a beat where the music cuts out (a text box, a level-up) is a choice for
+a moment, not a duck.
+
 ## Next to measure
 
 - The gap on Michael's own exports, once he has a reel with talking and music.
-- Whether the bed rises in the gaps between sentences. That would be a true
-  duck, as opposed to a steady bed: compare the floor in 1 s windows with and
-  without speech, using the word timings.
+- Whether the music drops out on purpose on a punchline (Vince, round 68):
+  find the moments the bed falls more than 6 dB for under 1 s.
 - Instagram Reels from the same creators. Instagram normalises differently.
