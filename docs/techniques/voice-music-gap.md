@@ -124,9 +124,48 @@ House look: in pixel RPG edits the chiptune bed stays at one level the same
 way; a beat where the music cuts out (a text box, a level-up) is a choice for
 a moment, not a duck.
 
+## Hard silence before a hit (round 69, 4 Dec 2026)
+
+Round 68 showed the music never rises between sentences. The other way to use
+the bed is to take everything out for a beat, voice and music, just before a
+punchline or a hit. `dropana()` (in `data/technique-research/avgap.js`, after
+`gaprun`) finds runs of 150 ms to 1.5 s where every 50 ms block sits 8 dB or
+more under the floor (the bed between words). A pause with the music still
+under it is not counted. On a synthetic mix it found both planted drops (0.4
+and 0.8 s) and ignored a 60 ms blip and the normal pauses between sentences.
+
+| Short | seconds read | hard silences | lengths |
+|---|---|---|---|
+| Vince Wilkinson, "how low can I get this?" (`bP-IxpAmtck`) | 60 | 10 | 150 to 300 ms, median 200 |
+| Vince Wilkinson, "go to the gym" (`4G5xzjPOJvk`) | 36 | 0 | |
+| Vince Wilkinson, chest exercises (`QfK0IWQ-6A8`) | 12 | 0 | |
+| The Tren Twins, gym skit (`lHsRzZfMz7Q`) | 36 | 1 | 600 ms, into a loud line |
+| The Tren Twins, "deep stuff" (`eaG-1yOTyNU`) | 27 | 0 | |
+| Jun Yuh (`1TUqBo-GJDM`) | 36 | 0 | |
+| Alex Eubank (`xY9J8F-168w`) | 36 | 0 | |
+| Noah Anderson (`MOHjcm46oeo`) | 36 | 0 | |
+
+- **Hard silence is rare.** 2 of 8 Shorts use it at all. The bed stays on
+  under nearly every pause.
+- **When it is used, it is short:** 150 to 600 ms, median 200 ms (4 to 18
+  frames at 30 fps). Half of Vince's land straight onto a loud moment (the
+  next 300 ms within 6 dB of his voice level).
+- **It belongs to a format, not a creator.** Vince's challenge Short (one
+  attempt after another) has 10 a minute; his other two have none. The Tren
+  Twins' one sits before the punchline of a skit.
+
+So the arsenal entry `pair-silence-drop` now carries these numbers: one or
+two beats in a video, 0.15 to 0.6 s, landing on the hit. No change to how
+the editor cuts: `music-add` keeps a steady bed, and a silence beat stays a
+choice for a moment Michael names.
+
+House look: in pixel RPG edits the same beat is the pause before a battle
+hit or a level-up jingle: cut the chiptune for 6 to 10 frames, then land the
+hit sound and the pop-up together.
+
 ## Next to measure
 
 - The gap on Michael's own exports, once he has a reel with talking and music.
-- Whether the music drops out on purpose on a punchline (Vince, round 68):
-  find the moments the bed falls more than 6 dB for under 1 s.
+- Hard silence on more challenge and skit Shorts (round 69 found it in 2 of
+  8), and whether those Shorts hold viewers better at that moment.
 - Instagram Reels from the same creators. Instagram normalises differently.
