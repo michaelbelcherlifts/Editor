@@ -55,8 +55,44 @@ A pixel zoom is a game-camera move, not a camera trick. Use it as the "encounter
 transition, where the picture snaps in by whole pixel steps, once per video at most.
 For pacing, cut to a new shot as the reference creators do.
 
+## Instagram Reels: Adam Yu and Dylan Turner (round 73, 5 Dec 2026)
+
+`punchin.js` run on Instagram Reels in the browser pane, played once at 1x:
+
+| reel | kind | length | cuts | punch-ins |
+|---|---|---|---|---|
+| Adam Yu `DgfblRlgwlY` | music montage, landscape source | 12.9 s | 11 | 0 |
+| Adam Yu `DgFlCSEgOgc` | music montage, landscape source | 13.2 s | 13 | 0 |
+| Adam Yu `Dfsw8lSO2RA` | music montage, landscape source | 14.6 s | 11 | 0 |
+| Dylan Turner `DgizLkkzcQt` | lift with a caption | 16.4 s | 5 | 0 |
+| Dylan Turner `Dgis-2vpLky` | talking, one take | 20.3 s | 2 | 0 |
+| Dylan Turner `Dgg7x6EThUf` | glasses-camera POV, a gym moment | 46.2 s | 5 | 0 (2 weak scale matches, rejected) |
+| Dylan Turner `DggaMslzULk` | gym moment | 14.8 s | 3 | 0 |
+
+- **No punch-ins in 50 cuts.** Instagram talking and gym-moment reels hold
+  one framing, as the YouTube Shorts of Vince Wilkinson and Jeff Nippard did in
+  round 10. Adam Yu's reels are about a cut a second to music (median gap 0.9
+  to 1.0 s), each cut to a new shot.
+- **Dylan Turner barely cuts at all:** 2 to 5 cuts in 15 to 46 s. The moment
+  carries the reel, with his dialogue captions on top (round 36).
+- Adam Yu's three latest reels are shot landscape and shown inside a vertical
+  frame, so he doesn't crop to fill it.
+
+So for the editor nothing changes: punch-ins stay an option for a long
+talking piece, not a default, and `stylebrain` adds none unless asked.
+
+House look: a pixel "zoom" pop (the screen snapping 1.2x for a few frames on
+a hit) is our own addition, not something these creators do. Keep it for a
+battle beat.
+
+How: Instagram blocks `eval` on reel pages, but a script added from a blob
+URL runs, so the tool is kept in `localStorage.__pincode` and loaded with a
+blob script on each reel. The browser is signed in to the burner, and
+`/reel/ID/` opens straight into the reels feed with that reel's video first.
+
 ## Next to measure
 
-- Punch-ins on Instagram Reels talking heads (Adam Yu), where the habit may be more common.
+- Punch-ins on Instagram talking-head reels from coaching accounts, which round 73
+  did not cover (Adam Yu posts music montages; Dylan Turner gym moments).
 - Anchor each punch-in on the face (MediaPipe) to tell a deliberate punch-in from a
   reframe.

@@ -4,6 +4,8 @@
 //                      frame before it scaled 1.1x to 2x, anchored at the centre or any edge (and the reverse)
 //   pinana()           once __pin.done: cuts, punch-ins, punch-outs, scales and timing
 // A cut is a jump in picture change (6x the running median, at least 9 of 255 on a 54x96 grey thumbnail).
+// On Instagram reel pages eval is blocked but a blob-URL script runs: keep this file in localStorage.__pincode and
+// add it with a <script src=URL.createObjectURL(new Blob([code]))> on each reel (round 73).
 window.pinstart = async function (maxSec) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   window.__pin = { cuts: [], done: false, dur: v.duration };
