@@ -187,6 +187,10 @@ Round 80 (transitions): `stylebrain match-find A B --sheet SHEET.jpg` finds fram
 
 Round 81 (cinematography): `stylebrain tilt-shift CLIP --out OUT --focus 0.6 --band 0.18 --blur 0.012` is a tilt-shift lens: a level sharp band, soft above and below, so a high wide shot looks like a model; speed it up with `speed` for the miniature look. Entry `cut-tilt-shift`.
 
+Round 82 (burner report 5 Dec): the whip has a camera whip's three settings: `stylebrain transition --at CUT --kind whip --direction right|left|up|down --distance 1.5 --smear 1.2` (distance is how far it throws the picture, smear how much it blurs; 1 and 1 are the old whip). Entry `tr-camera-whip`.
+
+Round 83 (burner report 5 Dec): `stylebrain pop-out CLIP --out OUT --start A --end B --zoom 1.12 --dy -0.02 --angle -4 [--outline 0.008]` lifts a cut-out copy of him off the frame over a soft shadow while the shot plays under it (simonvollert's held cutout). Everyone in frame counts as him. Entry `cut-pop-out`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

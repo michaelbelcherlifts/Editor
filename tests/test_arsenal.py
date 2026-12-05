@@ -1632,3 +1632,46 @@ def test_round81_tilt_shift(tmp_path):
     with pytest.raises(EditError):
         bake.tilt_shift(str(clip), str(tmp_path / "x.mp4"), focus=2)
     assert "tilt-shift" in arsenal.get("cut-tilt-shift")["how"][0]
+
+
+def test_round82_whip_settings(tmp_path):
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.zeros((90, 60, 3), np.uint8)
+    frame[40:50, 25:35] = 255
+    old = T.blur_frame(frame, 0.8, "whip", 1, samples=9)
+    same = T.blur_frame(frame, 0.8, "whip", 1, samples=9, distance=1.0, smear=1.0)
+    assert (old == same).all()                                              # 1 and 1 are the old whip
+    up = T.blur_frame(frame, 0.8, "whip", -1, samples=9, axis="y")
+    assert up[:, 10].max() == 0 and up[20:70, 30].max() > 0                 # it smears up and down only
+    far = T.blur_frame(frame, 0.8, "whip", 1, samples=9, distance=3.0)
+    centre = lambda f: float((f[:, :, 0].sum(0) * np.arange(60)).sum() / max(f[:, :, 0].sum(), 1))
+    assert centre(far) > centre(old) + 1                                    # distance throws it further
+    wide = T.blur_frame(frame, 0.8, "whip", 1, samples=9, smear=2.5)
+    assert (wide[45] > 0).sum() > (old[45] > 0).sum()                       # smear spreads it wider
+    with pytest.raises(EditError):
+        T.apply(None, 0, "zoom", tmp_path, whip={"distance": 2})
+    assert "--direction" in arsenal.get("tr-camera-whip")["how"][0]
+
+
+def test_round83_pop_out(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 80, 3), 60, np.uint8)
+    frame[40:80, 30:50] = (240, 20, 20)                                     # him
+    matte = np.zeros((120, 80), np.float32)
+    matte[40:80, 30:50] = 1.0
+    out = bake.pop_out_frame(frame, matte, zoom=1.3, shadow=0.0, centre=(40, 60))
+    red = lambda f: int((f[:, :, 0] > 200).sum())
+    assert red(out) > red(frame) * 1.4                                      # the copy is bigger
+    assert (out[5:20, 5:20] == frame[5:20, 5:20]).all()                     # the room is left alone
+    stick = bake.pop_out_frame(frame, matte, zoom=1.0, shadow=0.0, outline=0.05, centre=(40, 60))
+    assert stick[60, 28].min() > 180                                        # a white edge round him
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.pop_out(str(clip), str(tmp_path / "p.mp4"), 0.5, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.pop_out(str(clip), str(tmp_path / "x.mp4"), zoom=3, matter=box)
+    assert "pop-out" in arsenal.get("cut-pop-out")["how"][0]

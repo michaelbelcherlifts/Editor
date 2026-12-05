@@ -1094,6 +1094,13 @@ def cmd_tilt_shift(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (speed it up with `speed` for the full miniature look)")
 
 
+def cmd_pop_out(args) -> None:
+    from .bake import pop_out
+    out = pop_out(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.zoom, args.dx,
+                  args.dy, args.angle, args.shadow, args.outline)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -1111,8 +1118,10 @@ def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
+    way = args.direction or ("left" if args.left else "right")
+    whip = {"axis": "y" if way in ("up", "down") else None, "distance": args.distance, "smear": args.smear}
     new, lines = transitions.apply(edit, at, args.kind, store.dir / "transitions", frames=args.frames,
-                                   direction=-1 if args.left else 1)
+                                   direction=-1 if way in ("left", "up") else 1, whip=whip)
     _save(store, edit, new, f"{args.kind} transition at {format_time(at, edit.fps)}")
     print("\n".join(lines))
 
@@ -3897,6 +3906,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--band", type=float, default=0.18, help="how tall the sharp band is, share of the height"),
         A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"),
         A("--fall", type=float, default=0.25, help="how far the softness takes to build, share of the height"))
+    add("pop-out", cmd_pop_out, "a copy of a clip where a cut-out copy of him lifts off the frame (bigger, moved or turned, with a shadow) while the shot plays under it",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--zoom", type=float, default=1.12, help="how much bigger the cut-out copy is, 1 to 1.6"),
+        A("--dx", type=float, default=0.0, help="move it sideways, share of the width (within 0.3)"),
+        A("--dy", type=float, default=-0.02, help="move it up (negative) or down, share of the width"),
+        A("--angle", type=float, default=0.0, help="turn it, degrees (within 30)"),
+        A("--shadow", type=float, default=0.5, help="drop shadow strength, 0 to 1"),
+        A("--outline", type=float, default=0.0, help="white sticker edge, share of the width (0 to 0.03)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
@@ -3912,7 +3929,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
-        A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"))
+        A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"),
+        A("--direction", choices=["right", "left", "up", "down"], help="whip: which way the camera moves (up and down too)"),
+        A("--distance", type=float, help="whip: how far it throws the picture, 0 to 3 (1 is the default)"),
+        A("--smear", type=float, help="whip: how much it smears, 0.2 to 3 (1 is the default)"))
     add("mask-glitch", cmd_mask_glitch, "the next shot's subject, cut out, blinks over the last frames before a cut (white shape, colour), then the cut",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--frames", type=int, default=4, help="frames before the cut, 2 to 12"),

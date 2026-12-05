@@ -128,12 +128,66 @@ For the editor: `--ramp 0.12 --speed 0.25` matches the measured drop, and
 Caveats: 5 amateur edits, 25 to 30 fps uploads, not Michael's reference
 creators; depth is motion, which only roughly tracks speed.
 
+## Do the reference creators ramp? (round 72, 5 Dec 2026)
+
+The round 71 `fastIn` test (motion falls to under 40% in 0.2 s or less) on 8
+Shorts from three of Michael's reference creators, 36 s read each at most:
+
+| creator | Shorts | seconds read | fastIn | a minute |
+|---|---|---|---|---|
+| Chris Bumstead (`YZ3VRRuEQvw`, `gxYvt0OHe5g`, `DrqOwpJEs0w`) | 3 | 85 | 5 | 3.5 |
+| Alex Eubank (`2XL40ctpfzk`, `z4BtkXmcxvs`, `-Xqzehm_sQ4`) | 3 | 81 | 0 | 0 |
+| Vince Wilkinson (`lZMthPkArhk`, `FaNQ3cC4hws`, plus `4G5xzjPOJvk` from round 71) | 3 | 85 | 0 | 0 |
+
+For comparison: velocity edits 4.3 a minute, the no-ramp controls 0.8.
+
+- **Only Chris Bumstead ramps**, at about the rate of a velocity edit. Alex
+  Eubank and Vince Wilkinson cut between shots at normal speed.
+- **His ramps are the cinematic shape:** in 0.10 to 0.17 s, to about a quarter
+  to a third of full motion (depth 0.20 to 0.35), held 0.3 to 1.1 s, and out
+  over 0 to 1.66 s, median 0.43 s. That is the guides' sharp-in, gentle-out
+  shape, where the velocity edits in round 71 snapped out in 0.12 s.
+- 3 of his 5 come with doubled frames (14 to 25% of new pictures held), the
+  mark of slow motion made from 30 fps footage, which backs them being real.
+  Still not checked by eye.
+
+So for Michael's reels the editor's present default holds: `--ramp 0.15
+--ramp-out 0.5` is the Bumstead shape for a single hit; `--ramp-out 0.12` is
+for a velocity montage cut to a beat. A talking or skit reel in the style of
+Vince or Alex needs no ramps at all.
+
+House look: the critical-hit beat (in about 0.15 s, out over about 0.5 s)
+matches the Bumstead shape, so it stays as written.
+
+## Instagram: Dylan Turner and Adam Yu (round 74, 5 Dec 2026)
+
+The same `fastIn` test on 6 Instagram reels, played at 1x in the browser pane:
+
+| reel | seconds | cuts | slow candidates | fastIn |
+|---|---|---|---|---|
+| Dylan Turner `DgedrZMzqRx` (glasses-camera POV) | 36 | 5 | 2 (in over 0.33 and 0.79 s) | 0 |
+| Dylan Turner `DgdPk1cBOvL` (to music) | 22 | 1 | 0 | 0 |
+| Dylan Turner `DgbxFvShG9U` (glasses-camera POV) | 36 | 1 | 2 (in over 0.55 and 0.93 s) | 0 |
+| Adam Yu `DgfblRlgwlY` (montage) | 13 | 12 | 0 | 0 |
+| Adam Yu `DfkVT1jAiIM` (montage) | 12 | 6 | 0 | 0 |
+| Adam Yu `DecvkXiOCsk` (montage) | 14 | 8 | 1 | 1 (in 0.08 s to 0.1 of full motion, held to the end of the shot: a freeze or a stop, not a ramp back out) |
+
+- **Neither ramps.** Dylan's slow stretches all fall over 0.3 to 0.9 s, the
+  natural slowing of a person moving (round 71's controls took 0.25 to 1.2 s).
+- **Adam Yu's montages cut too often to ramp:** shots of about a second, and
+  the test skips any shot under 1 s. His one fast drop is a stop at the end
+  of a shot with nothing after it.
+
+Across rounds 72 and 74, Chris Bumstead is the only one of five reference
+creators who speed ramps. Michael's montages can ramp for a single lift
+moment, and his talking or gym-moment reels need none.
+
 ## Next to measure
 
 - Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
   pane is visible, and run `fastIn` on the reference creators' montages.
-- How often fitness creators ramp at all: Vince Wilkinson's montages and
-  Dylan Turner's flex edits.
+- The Tren Twins' Instagram montages (their handle is not @thetrentwins, which
+  is a private placeholder; find the right one first).
 
 ## Sources
 

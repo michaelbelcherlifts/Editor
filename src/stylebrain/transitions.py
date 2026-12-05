@@ -60,9 +60,12 @@ def strengths(n: int, outgoing: bool) -> list[float]:
 
 
 def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int | None = None,
-               outgoing: bool = True, matte=None):
+               outgoing: bool = True, matte=None, axis: str = "x", distance: float = 1.0, smear: float = 1.0):
     """Blur one frame (an H x W x 3 uint8 array). amount 0 to 1; whip slides by up to a third of the width.
-    `outgoing` says which side of the cut the frame is on (flip turns the other way coming in)."""
+    `outgoing` says which side of the cut the frame is on (flip turns the other way coming in).
+    The whip takes the three settings of a camera whip (burner report 5 Dec, rooksportsdidit): `axis` "x" or
+    "y" with `direction` for which way the camera moves, `distance` for how far it throws the picture and
+    `smear` for how much it smears (1 and 1 are the old whip)."""
     import numpy as np
     if amount <= 0:
         return frame
@@ -83,13 +86,17 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return mosaic(frame, max(2 if step > 1 else 1, int(round(step * min(w, h) / 1080))))
     acc = np.zeros(frame.shape, dtype=np.float32)
     # enough copies that neighbours sit a few pixels apart, so the smear reads as motion, not ghosts
-    reach = amount * w / 3 if kind == "whip" else amount * w * 0.125
+    span = w if axis == "x" else h
+    reach = amount * span / 3 * smear if kind == "whip" else amount * w * 0.125
     samples = samples or int(min(48, max(9, reach / 4)))
     if kind == "whip":
+        throw = amount * span / 3 * 0.5 * amount * distance
         for k in range(samples):
-            dx = int(round(direction * reach * (k / (samples - 1) - 0.5 + 0.5 * amount)))
-            xs = np.clip(np.arange(w) - dx, 0, w - 1)
-            acc += frame[:, xs]
+            d = int(round(direction * (reach * (k / max(samples - 1, 1) - 0.5) + throw)))
+            if axis == "x":
+                acc += frame[:, np.clip(np.arange(w) - d, 0, w - 1)]
+            else:
+                acc += frame[np.clip(np.arange(h) - d, 0, h - 1)]
     elif kind == "zoom":
         top = 1 + 0.25 * amount
         ys0, xs0 = np.arange(h) - h / 2, np.arange(w) - w / 2
@@ -337,7 +344,7 @@ def mosaic(frame, block: int):
 
 
 def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind: str, outgoing: bool,
-         direction: int = 1, max_width: int = 1920) -> Path:
+         direction: int = 1, max_width: int = 1920, whip: dict | None = None) -> Path:
     """Write `frames` frames of `src` from `start` seconds, blurred for one side of a transition."""
     import numpy as np
     i = info(src)
@@ -363,7 +370,7 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
             mattes = [person_matte_image(p) for p in pics]
         except Exception:      # no MediaPipe or no person: a plain white flash
             mattes = [None] * len(pics)
-    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing, matte=m).tobytes()
+    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing, matte=m, **(whip or {})).tobytes()
                     for p, a, m in zip(pics, amt, mattes))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                     "-r", f"{fps:g}", "-i", "-", *_VIDEO_OUT, str(out)], input=body, capture_output=True, check=True)
@@ -371,11 +378,18 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
 
 
 def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 6, direction: int = 1,
-          baker=bake) -> tuple[EditList, list[str]]:
+          baker=bake, whip: dict | None = None) -> tuple[EditList, list[str]]:
     """Put a `kind` blur transition on the cut at timeline frame `at` (or the nearest cut within half a second).
 
-    `frames` is how many frames on each side are blurred. Returns the new edit and lines to report.
+    `frames` is how many frames on each side are blurred. `whip` holds a whip's axis, distance and smear
+    (see blur_frame). Returns the new edit and lines to report.
     """
+    whip = {k: v for k, v in (whip or {}).items() if v is not None}
+    if whip and kind != "whip":
+        raise EditError("axis, distance and smear are settings of the whip only")
+    if whip.get("axis", "x") not in ("x", "y") or not 0 <= whip.get("distance", 1) <= 3 \
+            or not 0.2 <= whip.get("smear", 1) <= 3:
+        raise EditError("whip axis is x or y, distance 0 to 3 and smear 0.2 to 3")
     if kind not in KINDS:
         raise EditError(f"transition kind is one of: {', '.join(KINDS)}")
     if frames < 1:
@@ -399,11 +413,14 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             new_segs.append(seg)
             continue
         a = seg.src_in / fps
-        key = hashlib.sha1(f"{Path(seg.source).resolve()}|{seg.src_in}|{seg.duration}|{kind}|{side}|{direction}|{fps}"
+        key = hashlib.sha1(f"{Path(seg.source).resolve()}|{seg.src_in}|{seg.duration}|{kind}|{side}|{direction}|{fps}|{sorted(whip.items())}"
                            .encode()).hexdigest()[:12]
         path = Path(folder) / f"{Path(seg.source).stem}-{kind}-{side}-{key}.mp4"
         if not path.exists():
-            baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
+            if whip:
+                baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction, whip=whip)
+            else:
+                baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
     lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'inverted glitch' if kind == 'invertglitch' else 'blur'} over {n} frames each side of the cut at frame {cut}")
