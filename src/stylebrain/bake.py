@@ -42,6 +42,30 @@ def punch_in(src: str, out: str, start: float, end: float, zoom: float = 1.2, ea
     return out
 
 
+def slow_push(src: str, out: str, start: float = 0.0, end: float | None = None, rate: float = 0.03,
+              way: str = "in", cx: float = 0.5, cy: float = 0.5) -> str:
+    """A slow cinematic push-in (or pull-out): the picture grows steadily by `rate` (share a second) from start
+    to end, with no ease, then holds. Round 79 (docs/techniques/match-cuts.md): Blaze Kennedy's held shots that
+    grow do so by 2 to 6% a second, median about 3%, far gentler than a punch-in; most of his held shots don't."""
+    if way not in ("in", "out"):
+        raise EditError("slow push way is in or out")
+    if not (0.005 <= rate <= 0.15 and 0 <= cx <= 1 and 0 <= cy <= 1):
+        raise EditError("slow push rate is 0.005 to 0.15 (share a second), cx and cy 0 to 1")
+    i = info(src)
+    w, h = i.width, i.height
+    end = i.duration if end is None else end
+    if end <= start:
+        raise EditError("slow push needs end after start")
+    dur = end - start
+    k = f"clip((t-{start})/{dur},0,1)" if way == "in" else f"(1-clip((t-{start})/{dur},0,1))"
+    z = f"(1+{rate * dur}*{k})"
+    vf = (f"scale=w='2*trunc({w}*{z}/2)':h='2*trunc({h}*{z}/2)':eval=frame,"
+          f"crop={w}:{h}:'(in_w-{w})*{cx}':'(in_h-{h})*{cy}'")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", vf, *_VIDEO_OUT, "-c:a", "copy", out])
+    return out
+
+
 def change_speed(src: str, out: str, factor: float) -> str:
     """Play the clip `factor` times faster (0.5 is half speed). Audio pitch is kept."""
     if not 0.25 <= factor <= 8:

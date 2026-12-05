@@ -157,10 +157,45 @@ House look: a run of moving shots is where a pixel overworld walk fits: his spri
 left then right across a tile strip in step with the run, with held shots getting a still
 area sign or dialogue box, never the franchise's name or logo.
 
+## Held shots: locked off or slow push-ins? (round 79, 5 Dec 2026)
+
+Round 78 called two Blaze Kennedy shots in three "still", but a push-in does not slide the
+picture, so the sideways measure cannot see it. `direction.js` gained `dirzoom()`: for frames
+four apart (about 0.13 s) it finds the scale (0.96 to 1.04, in steps of 0.002) that best lines
+up the column and row profiles, each allowed its own small slide, keeps the step when the
+match is 0.95 or better, and adds the steps up over the shot. On synthetic pictures zoomed by
+0.6%, 2% and -1% it read the scale back exactly. A shot that grows by 2% a second or more is a
+push-in ("I"), shrinks by 2% or more a pull-out ("O"). A person walking toward the lens reads
+as a push-in too, so treat the numbers as "the picture grows", not "the camera moved".
+
+Six reels (Send me, Arrakis, Would you dare jump, purpose, right choice, boots on the dance floor):
+
+| shot | locked off (under 2%/s) | push-in | pull-out |
+|---|---|---|---|
+| held sideways (61 shots) | 47 (77%) | 7 | 7 |
+| moving sideways (25 shots) | 14 (56%) | 5 | 6 |
+
+- **Most held shots really are locked off.** About three in four do not grow or shrink at all;
+  the rest split evenly between in and out. So the cinematic feel comes from still frames, not
+  from a constant slow push.
+- **When the picture does grow, it is slow:** most push-ins and pull-outs are 2 to 6% a second
+  (median about 3%), with a few at 9 to 13% in the skydiving reel. Over a 1 s shot that is a
+  1.03x zoom, far gentler than a punch-in (1.2x).
+- **Zooms go with the moving shots.** A sideways move comes with a zoom 44% of the time
+  (11 of 25), a held shot 23% (14 of 61): the gimbal arcs and walks, rather than zooming on a
+  locked frame.
+
+For his reels: leave most b-roll shots locked off. When one needs life, a slow push of about 3%
+a second is the cinematic size: `stylebrain slow-push CLIP --out OUT` (new this round; `--rate 0.03`,
+`--way in|out`) grows the picture steadily with no ease, 1.03x over a 1 s shot, 1.06x over 2 s.
+`punch-in` style zooms (1.15 to 1.2x, eased) are a different tool. Do not put a slow push on every shot.
+
+House look: in the pixel style, a held shot is a still overworld screen; a slow push is the
+battle-intro zoom on the sprite, kept just as small (a few pixels a second), never the
+franchise's name or logo.
+
 ## Next to measure
 
-- Push-ins: whether held shots in cinematic b-roll are really locked off or slow zooms
-  (needs a scale measure, not a slide).
 - Luc Bongiovanni, if his Instagram handle turns up.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
