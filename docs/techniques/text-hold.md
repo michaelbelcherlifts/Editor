@@ -87,9 +87,46 @@ On how far to trust these:
 - **Speed:** `pixel` typing at 0.05 s a letter already builds slowly, so the
   hold is counted from the last letter.
 
+## On Instagram Reels (round 80, 5 Dec 2026)
+
+`texthold.js` was run on Instagram reels in the browser pane, loaded from the burner's
+localStorage through a blob-URL script (eval is blocked there): 3 Dylan Turner reels (@dt.1k)
+and 2 Vince Wilkinson reels (@vince.wilkinson).
+
+| reel | length | white text on screen | blocks | hold, completed blocks |
+|---|---|---|---|---|
+| Dylan, quads cue (DglR5rQSk9A) | 17 s | 65% of frames | 14, 10 built word by word | median 0.42 s, longest 1.3 s |
+| Dylan, "8 plates" (DgizLkkzcQt) | 16 s | 59% | 16, 4 built | median 0.58 s, longest 1.1 s |
+| Dylan, "Nice gesture" (Dgg7x6EThUf) | 46 s | 19% | 2 | one 5.8 s line |
+| Vince, Day 57/100 (Dcg8jotszm_) | 77 s | none | 0 | |
+| Vince, "14 days to Xenom" (DglHynFg8eb) | 78 s | 32% | 35, mostly blips | a few lines held 1.6 to 4.2 s |
+
+What it shows:
+
+- **Dylan's talking reels use phrase captions**: chunks of 2 to 4 words that build in over
+  about half a second (median 0.46 s, 14 of 30 blocks built) and then hold about half a second
+  more (middle half 0.42 to 0.74 s once blips under 0.2 s are dropped). That sits between
+  Noah Anderson's one-word captions (0.34 s) and the sentence captions on YouTube (3 to 5 s).
+  It is the `caption-timing.md` rule (follow the voice), in short phrases.
+- **Vince's Day 57 log showed no white burned-in text at all** (coloured text would be missed,
+  see below); the day count is written in the post caption ("Day 57/100, drop your check in!"). His other reel holds a few
+  lines for 1.6 to 4.2 s, inside the 1.8 to 4.8 s statement range found on YouTube.
+- **The detector only sees white text with a dark edge**, so coloured or neon text is missed
+  (as `textmap.js` was in round 36), and its cut counter over-counts on Instagram's fast
+  footage (152 "cuts" on Day 57, where round 77 counted 19). Treat the end-on-cut column as
+  unreliable here, as on Noah's Short.
+
+For his reels: on a talking reel, phrase captions of 2 to 4 words that hold about half a second
+match Dylan; a statement or title line still wants 2 to 5 s. On his 100-day log, the day count
+can live in the post caption, as Vince's does, or on screen with `series_header` for the first
+second or two; both are used.
+
+House look: phrase captions fit the typing dialogue box, two to four words typed in over about
+0.4 s then held about 0.5 s, never the franchise's name or logo.
+
 ## Next to measure
 
 - The cut counter in `texthold.js` misreads very fast footage. It could use
   the creator study's cut rule instead.
 - Hold time against word count, using YouTube's caption track for the words.
-- The same measurement on Instagram Reels.
+- Coloured and neon text on Instagram (a colour-agnostic text mask).
