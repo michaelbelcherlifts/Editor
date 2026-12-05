@@ -594,6 +594,589 @@ def invert(src: str, out: str, hits: list | None = None, start: float = 0.0, end
     return out
 
 
+def flare_frame(frame, amount: float = 0.6, threshold: float = 0.85, tint=(95, 180, 255), length: float = 0.6):
+    """One frame with anamorphic lens streaks: every highlight brighter than `threshold` (0..1) throws a thin
+    horizontal streak of `tint` light across the frame (`length` is how far, as a share of the width), plus a
+    soft glow where the light is. Screen-blended, so it only lightens."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32) / 255
+    # max-pooled to a quarter size, so a lamp a few pixels across still counts
+    lum = cv2.resize(cv2.dilate(f.max(axis=2), np.ones((4, 4), np.uint8)), (max(8, w // 4), max(8, h // 4)),
+                     interpolation=cv2.INTER_NEAREST)
+    hot = np.clip((lum - threshold) / max(1e-3, 1 - threshold), 0, 1)
+    # only small light sources streak (a lamp, the sun, a glint): a white shirt or wall is taken out by
+    # keeping what stands above its surroundings at the scale of a lamp (a white top-hat)
+    r = max(3, int(lum.shape[1] * 0.025) | 1)
+    spots = cv2.morphologyEx(hot, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((spots > 0.15).astype(np.uint8))
+    big = np.zeros(n, bool)
+    big[1:] = stats[1:, cv2.CC_STAT_WIDTH] > r * 2            # wide bands (a strip of bright pixels) do not count
+    spots[big[lab]] = 0
+    small = spots ** 1.5
+    k = max(3, int(small.shape[1] * length) | 1)
+    streak = cv2.blur(small, (k, 1)) * 14 + cv2.blur(small, (max(3, k // 4) | 1, 1)) * 5
+    streak = cv2.GaussianBlur(streak, (0, 0), sigmaX=1.0, sigmaY=0.6)
+    glow = cv2.GaussianBlur(small, (0, 0), max(1.0, small.shape[1] * 0.01)) * 1.5
+    light = cv2.resize(np.clip(streak + glow, 0, 1.5), (w, h), interpolation=cv2.INTER_LINEAR)
+    t = np.asarray(tint, np.float32) / 255
+    leak = np.clip(light[..., None] * t * amount, 0, 1)
+    out = 1 - (1 - f) * (1 - leak)
+    return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
+def anamorphic(src: str, out: str, start: float = 0.0, end: float | None = None, flare: float = 0.6,
+               threshold: float = 0.85, tint: str = "#5fb4ff", length: float = 0.6, ease: float = 0.3,
+               max_width: int = 1080) -> str:
+    """The anamorphic lens look (Michael, 3 Dec: cinematic effects, as in cinematography): bright lights in
+    the shot (gym strip lights, the sun, a phone torch, chrome on the bar) throw thin horizontal streaks of
+    blue light across the frame, as a cinema lens does, easing in and out over `ease` seconds from `start` to
+    `end`. On horizontal footage pair it with letterbox bars (`letterbox` template, ratio 2.39) or a 16:9 strip (`wide-clip --fill
+    film`). `threshold` is how bright a light must be; `length` how far its streak reaches (share of width)."""
+    import subprocess
+
+    import numpy as np
+    if not 0.05 <= flare <= 1.5 or not 0.4 <= threshold < 1 or not 0.1 <= length <= 1.5:
+        raise EditError("anamorphic needs flare 0.05 to 1.5, threshold 0.4 to 0.99, length 0.1 to 1.5")
+    c = tint.lstrip("#")
+    if len(c) != 6:
+        raise EditError("tint is #rrggbb")
+    rgb = tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("anamorphic needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            a = min(max(0.0, (t - start) / max(ease, 1e-3)), max(0.0, (stop - t) / max(ease, 1e-3)), 1.0)
+            if a <= 0:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(flare_frame(f, flare * a, threshold, rgb, length).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the anamorphic clip")
+    return out
+
+
+def focus_frame(frame, matte, focus: float, blur: float = 0.012):
+    """One frame of a rack focus. `focus` 0 is the room sharp and him soft, 1 is him sharp and the room soft;
+    `matte` is his matte 0..1. The soft room is blurred with his shape held out (normalised), so his colours
+    do not bleed into it; `blur` is the strongest blur as a share of the width."""
+    import cv2
+    import numpy as np
+    focus = float(min(1.0, max(0.0, focus)))
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    m = np.asarray(matte, np.float32)
+    s_room, s_him = blur * w * focus, blur * w * (1 - focus)
+    if s_room > 0.3:
+        keep = 1 - m
+        num = cv2.GaussianBlur(f * keep[..., None], (0, 0), s_room)
+        den = cv2.GaussianBlur(keep, (0, 0), s_room)[..., None]
+        room = np.where(den > 1e-3, num / np.maximum(den, 1e-3), cv2.GaussianBlur(f, (0, 0), s_room))
+    else:
+        room = f
+    him = cv2.GaussianBlur(f, (0, 0), s_him) if s_him > 0.3 else f
+    edge = cv2.GaussianBlur(m, (0, 0), max(1.0, (s_him + 1) * 0.5))[..., None]   # his edge softens with him
+    return np.clip(him * edge + room * (1 - edge) + 0.5, 0, 255).astype(np.uint8)
+
+
+def rack_focus(src: str, out: str, start: float = 0.0, end: float | None = None, to: str = "subject",
+               pull: float = 0.8, blur: float = 0.012, max_width: int = 1080, matter=None) -> str:
+    """The rack focus (Michael, 3 Dec: cinematography): from `start` the focus sits on the room (him soft),
+    then over `pull` seconds it slides onto him and the room goes soft, as a focus puller would turn the
+    ring; held to `end`. `to` "room" pulls the other way (him sharp to the room sharp, for a reveal of the
+    gym or the crowd). His shape comes from MediaPipe's person matte; outside start to end the clip is
+    untouched. `blur` is the softest blur as a share of the width (0.012 is a fast prime at f/1.8)."""
+    import subprocess
+
+    import numpy as np
+    if to not in ("subject", "room"):
+        raise EditError("rack focus goes to subject or room")
+    if not 0.1 <= pull <= 4 or not 0.002 <= blur <= 0.04:
+        raise EditError("rack focus needs pull 0.1 to 4 s and blur 0.002 to 0.04 of the width")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("rack focus needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            p = min(1.0, max(0.0, (t - start) / pull))
+            p = p * p * (3 - 2 * p)                    # a focus puller eases the ring in and out
+            focus = p if to == "subject" else 1 - p
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(focus_frame(f, matter(f, n - 1), focus, blur).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the rack focus clip")
+    return out
+
+
+def clean_plate(frame, matte):
+    """The room with him painted out: his matte (grown a little) is inpainted at a quarter size and laid back
+    in, so a background moved behind him shows the room, not a ghost of him."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    m = np.asarray(matte, np.float32)
+    sw, sh = max(8, w // 4), max(8, h // 4)
+    small = cv2.resize(frame, (sw, sh), interpolation=cv2.INTER_AREA)
+    hole = cv2.dilate((cv2.resize(m, (sw, sh)) > 0.1).astype(np.uint8), np.ones((5, 5), np.uint8))
+    filled = cv2.inpaint(np.ascontiguousarray(small), hole, 4, cv2.INPAINT_TELEA)
+    filled = cv2.GaussianBlur(cv2.resize(filled, (w, h)).astype(np.float32), (0, 0), max(1.0, w * 0.004))
+    grow = cv2.GaussianBlur(cv2.resize(hole.astype(np.float32), (w, h)), (0, 0), max(1.0, w * 0.004))[..., None]
+    return frame.astype(np.float32) * (1 - grow) + filled * grow
+
+
+def dolly_frame(frame, matte, scale: float, centre=None, plate=None):
+    """One frame of a dolly zoom: the room is scaled by `scale` about `centre` (x, y in pixels; the middle by
+    default) while he stays the size he is, laid back over it by his matte. The room behind him comes from
+    `clean_plate`, so the gap he leaves is filled."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    m = np.asarray(matte, np.float32)
+    cx, cy = centre if centre is not None else (w / 2, h / 2)
+    room = clean_plate(frame, m) if plate is None else plate
+    M = np.float32([[scale, 0, cx - scale * cx], [0, scale, cy - scale * cy]])
+    room = cv2.warpAffine(np.asarray(room, np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REFLECT)
+    a = m[..., None]
+    return np.clip(frame.astype(np.float32) * a + room * (1 - a) + 0.5, 0, 255).astype(np.uint8)
+
+
+def dolly_zoom(src: str, out: str, start: float = 0.0, end: float | None = None, way: str = "in",
+               amount: float = 0.25, max_width: int = 1080, matter=None) -> str:
+    """The dolly zoom, or vertigo shot (Michael, 3 Dec: cinematography): from `start` to `end` he stays the
+    same size while the room behind him swells toward the camera (`way` "in", the room grows by `amount`)
+    or falls away from him ("out", the room starts `amount` bigger and settles back), as a camera tracking
+    in while the lens zooms out would do. Eased over the whole window; the room is scaled about his middle
+    at the start. Best on a locked-off shot of him standing still; "out" starts on a cut, as it jumps in.
+    His shape comes from MediaPipe's person matte; outside start to end the clip is untouched."""
+    import subprocess
+
+    import numpy as np
+    if way not in ("in", "out"):
+        raise EditError("dolly zoom way is in or out")
+    if not 0.05 <= amount <= 0.8:
+        raise EditError("dolly zoom amount is 0.05 to 0.8 (the room grows by that share)")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("dolly zoom needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n, centre = w * h * 3, 0, None
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            m = matter(f, n - 1)
+            if centre is None:                          # held still, so the room does not wobble with him
+                ys, xs = np.nonzero(np.asarray(m) > 0.5)
+                centre = (float(xs.mean()), float(ys.mean())) if len(xs) else (w / 2, h / 2)
+            p = (t - start) / (stop - start)
+            p = p * p * (3 - 2 * p)
+            scale = 1 + amount * (p if way == "in" else 1 - p)
+            enc.stdin.write(dolly_frame(f, m, scale, centre).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the dolly zoom clip")
+    return out
+
+
+def _warp(img, scale: float, centre, shift=(0.0, 0.0), border=None):
+    """`img` scaled by `scale` about `centre` and moved by `shift` (pixels), same size out."""
+    import cv2
+    import numpy as np
+    h, w = img.shape[:2]
+    cx, cy = centre
+    M = np.float32([[scale, 0, cx - scale * cx + shift[0]], [0, scale, cy - scale * cy + shift[1]]])
+    return cv2.warpAffine(np.asarray(img, np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REFLECT if border is None else border)
+
+
+def parallax_frame(image, matte, plate, p: float, push: float = 0.08, drift: float = 0.03,
+                   centre=None):
+    """One frame of the 2.5D photo move at progress `p` 0..1: the room (`plate`, him painted out) creeps in
+    and slides one way while he pushes in faster and slides the other, so a still photo gets depth like a
+    camera move past him. `push` is how much more he grows than the room; `drift` the slide, share of width."""
+    import cv2
+    import numpy as np
+    h, w = image.shape[:2]
+    m = np.asarray(matte, np.float32)
+    c = centre if centre is not None else (w / 2, h / 2)
+    side = drift * w * (p - 0.5)
+    room = _warp(plate, 1.04 + push * 0.3 * p, c, (-side, 0))
+    him = _warp(image, 1.04 + push * p, c, (side * 0.5, 0))
+    a = _warp(m, 1.04 + push * p, c, (side * 0.5, 0), border=cv2.BORDER_CONSTANT)[..., None]
+    return np.clip(him * a + room * (1 - a) + 0.5, 0, 255).astype(np.uint8)
+
+
+def parallax(photo: str, out: str, duration: float = 3.0, way: str = "in", push: float = 0.08,
+             drift: float = 0.03, fps: float = 30, width: int = 1080, matte=None) -> str:
+    """The 2.5D parallax move on a still (Michael, 3 Dec: cinematography): his photo becomes a clip of
+    `duration` seconds where he comes forward off the room, as if the camera tracked past him. `way` "in"
+    pushes toward him, "out" pulls back from him, "side" only slides (no push). His shape comes from
+    MediaPipe's person matte (pass `matte` 0..1 to skip it); the room behind him is painted in
+    (`clean_plate`). For photo dumps, a meet-day still or a physique shot between clips."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    if way not in ("in", "out", "side"):
+        raise EditError("parallax way is in, out or side")
+    if not 0.5 <= duration <= 15 or not 0 <= push <= 0.4 or not 0 <= drift <= 0.15:
+        raise EditError("parallax needs duration 0.5 to 15 s, push 0 to 0.4 and drift 0 to 0.15")
+    img = cv2.imread(str(photo), cv2.IMREAD_COLOR)
+    if img is None:
+        raise EditError(f"could not read the photo {photo}")
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    h0, w0 = img.shape[:2]
+    w = min(width, w0) // 2 * 2
+    h = int(round(h0 * w / w0 / 2) * 2)
+    img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+    if matte is None:
+        from .people import person_matte_raw
+        matte = person_matte_raw(img)
+    m = cv2.resize(np.asarray(matte, np.float32), (w, h))
+    m = cv2.GaussianBlur(np.clip((m - 0.35) / 0.3, 0, 1), (0, 0), max(1.0, w * 0.002))
+    ys, xs = np.nonzero(m > 0.5)
+    centre = (float(xs.mean()), float(ys.mean())) if len(xs) else (w / 2, h / 2)
+    plate = clean_plate(img, m)
+    if way == "side":
+        push = 0.0
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+                            "-r", f"{fps:g}", "-i", "-"] + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    frames = max(2, int(round(duration * fps)))
+    try:
+        for k in range(frames):
+            p = k / (frames - 1)
+            p = p * p * (3 - 2 * p) * 0.6 + p * 0.4      # eased, but never quite still
+            p = 1 - p if way == "out" else p
+            enc.stdin.write(parallax_frame(img, m, plate, p, push, drift, centre).tobytes())
+    finally:
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the parallax clip")
+    return out
+
+
+def silhouette_frame(frame, matte, amount: float = 0.85, rim: float = 0.8, width: float = 0.01):
+    """One frame of the backlit silhouette ("shoot the dark side"): him pulled down toward black by `amount`
+    while a rim of the room's own light wraps his edge (`rim` strength, `width` as a share of the frame
+    width), as if the light were behind him. The room is left as it is; no colour is added."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    m = np.clip((np.asarray(matte, np.float32) - 0.4) / 0.35, 0, 1)     # inside his edge, so no grey halo
+    m = cv2.GaussianBlur(m, (0, 0), max(1.0, w * 0.0025))
+    k = max(3, int(w * width) | 1)
+    inner = cv2.GaussianBlur(cv2.erode(m, np.ones((k, k), np.uint8)), (0, 0), k * 0.6)
+    edge = cv2.GaussianBlur(np.clip(m - inner, 0, 1) * m, (0, 0), max(1.0, k * 0.25))[..., None]
+    room = m[..., None]
+    glow = cv2.GaussianBlur(f * (1 - room), (0, 0), max(2.0, w * 0.02))
+    norm = cv2.GaussianBlur(1 - m, (0, 0), max(2.0, w * 0.02))[..., None]
+    light = np.maximum(glow / np.maximum(norm, 1e-3), 150)        # the light the room throws at his edge
+    dark = f * (1 - amount * room)
+    lit = 255 - (255 - dark) * (1 - np.clip(edge * rim * 1.2 * light / 255, 0, 1))   # screen
+    return np.clip(lit + 0.5, 0, 255).astype(np.uint8)
+
+
+def silhouette(src: str, out: str, start: float = 0.0, end: float | None = None, fade: float = 0.5,
+               amount: float = 0.85, rim: float = 0.8, max_width: int = 1080, matter=None) -> str:
+    """The backlit silhouette (doddsfilms, "shoot the dark side"; Michael, 3 Dec: cinematography): from
+    `start` he darkens to a silhouette over `fade` seconds with a rim of light on his edge, held to `end`,
+    where he snaps back. For an intro ("who is this"), a walk-out or a mood beat before the reveal. His
+    shape comes from MediaPipe's person matte; outside start to end the clip is untouched."""
+    import subprocess
+
+    import numpy as np
+    if not 0.2 <= amount <= 1 or not 0 <= rim <= 1.5 or not 0 <= fade <= 4:
+        raise EditError("silhouette needs amount 0.2 to 1, rim 0 to 1.5 and fade 0 to 4 s")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("silhouette needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            p = 1.0 if fade <= 0 else min(1.0, (t - start) / fade)
+            p = p * p * (3 - 2 * p)
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(silhouette_frame(f, matter(f, n - 1), amount * p, rim * p).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the silhouette clip")
+    return out
+
+
+def handheld_path(frames: int, fps: float, amount: float = 0.006, roll: float = 0.4, speed: float = 0.35,
+                  seed: int = 7):
+    """The slow drift of a camera held by hand or on a gimbal: per frame (dx, dy as a share of the width, roll
+    in degrees), each a sum of three slow sines at unrelated rates, so it never repeats or jerks. `speed` is
+    the main rate in Hz (0.35 is a breathing operator), `amount` the largest drift, `roll` the largest tilt."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    t = np.arange(frames) / fps
+    out = []
+    for size in (amount, amount * 0.8, roll):
+        rates = speed * np.array([1.0, 1.73, 2.91]) * rng.uniform(0.8, 1.2, 3)
+        phases = rng.uniform(0, 2 * np.pi, 3)
+        wave = sum(np.sin(2 * np.pi * r * t + p) * g for r, p, g in zip(rates, phases, (0.6, 0.3, 0.1)))
+        out.append(wave * size)
+    return np.stack(out, axis=1)
+
+
+def camera_float(src: str, out: str, start: float = 0.0, end: float | None = None, amount: float = 0.006,
+                 roll: float = 0.4, speed: float = 0.35, ease: float = 0.3, max_width: int = 1080,
+                 seed: int = 7) -> str:
+    """The cinematic handheld float (Michael, 3 Dec: cinematography): a locked-off or tripod shot gets the slow
+    drift and tilt of an operator breathing, from `start` to `end`, easing in and out over `ease` seconds so
+    the cut into it is clean. The frame is pushed in just enough that no edge shows. Use it on talking shots
+    and slow b-roll; not on a lift, where the bar path should stay still."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    if not 0.001 <= amount <= 0.03 or not 0 <= roll <= 3 or not 0.05 <= speed <= 2:
+        raise EditError("camera float needs amount 0.001 to 0.03, roll 0 to 3 degrees and speed 0.05 to 2 Hz")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("camera float needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    path = handheld_path(int((stop - start) * fps) + 2, fps, amount, roll, speed, seed)
+    # push in so the largest move and tilt never show an edge
+    zoom = 1 + 2 * amount * 1.1 + np.sin(np.radians(roll)) * (h / w + w / h) * 0.55
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n, k = w * h * 3, 0, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            e = 1.0 if ease <= 0 else min(1.0, (t - start) / ease, (stop - t) / ease)
+            e = e * e * (3 - 2 * e)
+            dx, dy, r = path[min(k, len(path) - 1)] * e
+            k += 1
+            M = cv2.getRotationMatrix2D((w / 2, h / 2), float(r), 1 + (zoom - 1) * e)
+            M[0, 2] += dx * w
+            M[1, 2] += dy * w
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR,
+                                           borderMode=cv2.BORDER_REFLECT).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the camera float clip")
+    return out
+
+
+def tilt_shift_frame(frame, focus: float = 0.6, band: float = 0.18, blur: float = 0.012, fall: float = 0.25):
+    """One frame through a tilt-shift lens: a level band of sharp focus at `focus` (share of the height from
+    the top, `band` tall) and the picture going soft above and below it over `fall` of the height, up to
+    `blur` of the width. Two blur levels blend, so the softness grows the way a tilted lens's does."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    soft = cv2.GaussianBlur(f, (0, 0), max(0.5, blur * w))
+    half = cv2.GaussianBlur(f, (0, 0), max(0.5, blur * w * 0.45))
+    y = (np.arange(h, dtype=np.float32) + 0.5) / h
+    d = np.clip((np.abs(y - focus) - band / 2) / max(fall, 1e-3), 0, 1)[:, None, None]
+    lo, hi = np.clip(d * 2, 0, 1), np.clip(d * 2 - 1, 0, 1)
+    out = f * (1 - lo) + half * lo
+    out = out * (1 - hi) + soft * hi
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+
+
+def tilt_shift(src: str, out: str, start: float = 0.0, end: float | None = None, focus: float = 0.6,
+               band: float = 0.18, blur: float = 0.012, fall: float = 0.25, max_width: int = 1080) -> str:
+    """The tilt-shift miniature (Michael, 3 Dec: cinematography): a wide shot seen through a tilted lens, one
+    level band sharp and the rest soft, so a gym floor, a meet hall or a street from above looks like a
+    model. From `start` to `end`; the rest is untouched. Works best looking down from high up; pair it
+    with a sped-up clip (`speed`) for the full miniature look. No colour is added."""
+    import subprocess
+
+    import numpy as np
+    if not 0 <= focus <= 1 or not 0.02 <= band <= 0.8 or not 0.002 <= blur <= 0.04 or not 0.05 <= fall <= 0.6:
+        raise EditError("tilt-shift needs focus 0 to 1, band 0.02 to 0.8, blur 0.002 to 0.04 and fall 0.05 to 0.6")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("tilt-shift needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(tilt_shift_frame(f, focus, band, blur, fall).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the tilt-shift clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

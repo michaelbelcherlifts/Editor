@@ -957,5 +957,152 @@
    "editorial"
   ],
   "about": "Michael asked for cinematic transitions (3 Dec). Warm orange-red light floods in from one edge, the picture softens and overexposes to near white on the cut, then the light drains off the next shot: the cross-cut of film, travel and documentary edits (and the burn inside anderson.taii's reel). Gentle and slow next to a whip: 8 frames a side for a scene change, a time jump or the walk-in to a big lift. Offer it; one or two a video."
+ },
+ {
+  "id": "tr-invert-glitch",
+  "kind": "cut",
+  "name": "Inverted glitch on the cut",
+  "how": [
+   "stylebrain transition --at {at} --kind invertglitch --frames 2"
+  ],
+  "beats": [
+   "turn",
+   "beat",
+   "lift",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [
+   "nunagnextdoor"
+  ],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "meme",
+   "editorial"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (nunagnextdoor's DaVinci Resolve tutorial, 6 days old; commenters asked for it slower, so it is in demand): the two frames on the cut go negative, jump sideways and split red from blue, the frames either side shake lightly. One hard hit on a beat drop or the bar leaving the floor. Offer it; once a video. --frames 3 for the slower version people asked for."
+ },
+ {
+  "id": "tr-incamera-head-turn",
+  "kind": "cut",
+  "name": "Head-turn match (in camera)",
+  "how": [
+   "film: talking to camera, turn your head fast toward where the next shot goes on; start the next shot moving the same way, still talking",
+   "edit: cut on the turn, mid-motion (no effect)"
+  ],
+  "beats": [
+   "setup",
+   "talk",
+   "chapter"
+  ],
+  "energy": 3,
+  "creators": [
+   "aur.eliamoon"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.05
+   }
+  ],
+  "looks": [
+   "field-report",
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (aur.eliamoon): a talking walk between gym stations or places with no edit effect at all; the turn of the head carries the cut. It is filmed, so it goes on the shoot list (stylebrain angles). Offer it when he talks to camera across places."
+ },
+ {
+  "id": "tr-incamera-move-match",
+  "kind": "cut",
+  "name": "Movement-matched cut (in camera)",
+  "how": [
+   "film: end shot A on a quick pan or push; start shot B in the new place with the same move, same direction and speed",
+   "edit: cut at the fastest point of the move; transition --kind whip --frames 2 hides any bump"
+  ],
+  "beats": [
+   "escalation",
+   "chapter",
+   "vibe"
+  ],
+  "energy": 4,
+  "creators": [
+   "joshmarumotovisuals",
+   "trebeller"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.05
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (joshmarumotovisuals, 5 days old; trebeller): the whip pan made in camera, so the motion is real. For a location jump or the energy lift into the lift. It is filmed, so it goes on the shoot list (stylebrain angles). Offer it."
+ },
+ {
+  "id": "tr-incamera-lens-block",
+  "kind": "cut",
+  "name": "Lens block (in camera)",
+  "how": [
+   "film: walk into the lens until your shirt or hand covers it; start the next shot covered and pull away",
+   "edit: cover-find finds the dark frames; cut on them"
+  ],
+  "beats": [
+   "chapter",
+   "turn",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "field-report",
+   "meme"
+  ],
+  "about": "Burner tricks report 3 Dec s3: the classic hidden cut, filmed. A change of place or outfit through one dark frame. It is filmed, so it goes on the shoot list (stylebrain angles); `cover-find` finds the dark frames in the footage. Offer it."
+ },
+ {
+  "id": "tr-frame-match",
+  "kind": "transition",
+  "name": "Frame match cut (found for you)",
+  "how": [
+   "stylebrain match-find CLIP_A CLIP_B --top 5 --sheet SHEET.jpg",
+   "cut out of A and into B at a listed pair; check the sheet's overlay column by eye first"
+  ],
+  "beats": [
+   "turn",
+   "escalation",
+   "chapter",
+   "payoff"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "Michael, 3 Dec: more cinematic transitions. A frame match cut: he sits in the same place and size in both shots, so only the world changes around him (gym to street, bulk to cut, day 1 to day 100). match-find scores every pair of moments across two clips by how well the light and edges line up and lists the best, with a sheet that lays the two frames over each other. Under 0.35 there is no real match. Best shot on purpose: same lens, same framing, mark his spot on the floor (see the in-camera transitions in `stylebrain angles`). Offer it."
  }
 ]

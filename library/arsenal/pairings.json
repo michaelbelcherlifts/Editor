@@ -132,21 +132,21 @@
   "kind": "pairing",
   "name": "Silence before the drop",
   "how": [
-   "Cut the music for 0.3 to 0.5 s before the payoff, then bring it back on the hit."
+   "Cut everything, voice and music, for 0.15 to 0.6 s (median 0.2 s) before the payoff, then bring it back on the hit."
   ],
   "beats": [
    "payoff",
    "turn"
   ],
   "energy": 4,
-  "creators": [],
+  "creators": ["Vince Wilkinson", "The Tren Twins", "Airrack"],
   "sfx": [
    {
     "tag": "hit",
     "at": 0.0
    }
   ],
-  "about": "The gap makes the hit feel bigger."
+  "about": "The gap makes the hit feel bigger. Measured rare (techniques/voice-music-gap.md, round 69): hard silence in 2 of 8 reference Shorts; Vince used it 10 times a minute between attempts in a challenge Short, the Tren Twins once (0.6 s) into a loud punchline. Use it on one or two beats, not as a habit."
  },
  {
   "id": "pair-scratch-freeze",

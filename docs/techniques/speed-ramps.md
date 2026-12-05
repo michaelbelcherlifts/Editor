@@ -88,13 +88,50 @@ cut (24 fps, shots 0.9 to 1.8 s), with no ramp inside them.
 The ramp lengths above still come from editing guides, not from measurement.
 The editor's defaults have not changed.
 
+## Ramps in labelled velocity edits (round 71, 5 Dec 2026)
+
+Round 25 could not tell a ramp from a move simply ending. This round ran
+`rampfind.js` on edits whose titles say they are speed ramp or velocity edits,
+and on two Shorts with no ramps as a control. Screenshots of the browser pane
+come back grey while it is hidden, so nothing here is checked by eye; the
+control stands in for that.
+
+| video | read | candidates | entered in 0.2 s or less |
+|---|---|---|---|
+| "INNER BEAST, GYM, #Speedramp" (`QRAI5GHqx_w`) | 36 s | 5 | 4 |
+| "Gym, Speedramp with Final Cut Pro" (`ThiZ6mGkuVI`) | 34 s | 2 | 2 |
+| Aaron Vaisagano, velocity gym edit (`sLH9FVQs24s`) | 34 s | 5 | 3 |
+| "Velocity style Jim" (`7byGDiK0P6g`) | 14 s | 1 | 0 |
+| "velocity edit with some effects" (`pkM9hLo72AY`) | 21 s | 3 | 1 |
+| control: Vince Wilkinson, "go to the gym" (`4G5xzjPOJvk`) | 36 s | 5 | 0 |
+| control: Ryan Trahan, "awww" (`k_bIJIvZZoQ`) | 36 s | 2 | 1 (a freeze at the end) |
+
+- **The slow-stretch test alone does not separate them:** the control had as
+  many candidates a minute as the ramp edits.
+- **How fast the picture slows does.** In the ramp edits, 10 of 16 candidates
+  fall from full motion to under 40% in 0.2 s or less (4.3 a minute). In the
+  controls, 1 of 7 does (0.8 a minute), and the natural ones take 0.25 to 1.2 s.
+  `rfana()` now flags these as `fastIn`.
+- **The fast-entry ramps:** in 0.04 to 0.19 s, median 0.12 s (about 4 frames at
+  30 fps); slowed to about a quarter of full motion (depth 0.19 to 0.35, median
+  0.26); held 0.26 to 2.6 s, median 0.35 s; and out again in 0 to 1.07 s, median
+  0.12 s (9 with a measured way out).
+
+So in velocity edits the way out is as sharp as the way in, unlike the guides'
+"gentle and long" return (round 5). Both shapes are real choices: snap out for
+a velocity edit cut to a beat, ease out for a single hit that should breathe.
+
+For the editor: `--ramp 0.12 --speed 0.25` matches the measured drop, and
+`--ramp-out 0.12` the velocity return. The pixel-look "critical hit" (in about
+0.15 s, out over about 0.5 s) stays as written; it is the breathing version.
+
+Caveats: 5 amateur edits, 25 to 30 fps uploads, not Michael's reference
+creators; depth is motion, which only roughly tracks speed.
+
 ## Next to measure
 
-- Ramp lengths in frames on reference Shorts. Frame differences alone failed
-  (round 25). Next, track one point, such as the bar end, through a lift with a
-  known natural speed, and see whether its speed drops faster than a real lift
-  slows. Or find Shorts whose description says "speed ramp" and step through
-  them frame by frame.
+- Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
+  pane is visible, and run `fastIn` on the reference creators' montages.
 - How often fitness creators ramp at all: Vince Wilkinson's montages and
   Dylan Turner's flex edits.
 

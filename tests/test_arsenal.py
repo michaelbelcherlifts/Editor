@@ -1437,3 +1437,198 @@ def test_round71_film_burn():
     assert "burn" in transitions.KINDS
     e = arsenal.get("tr-film-burn")
     assert "--kind burn" in e["how"][0] and "Offer it" in e["about"]
+
+
+def test_round72_invert_glitch_and_slowmo_flash():
+    import numpy as np
+    from stylebrain import transitions
+    frame = np.zeros((60, 80, 3), np.uint8)
+    frame[:, :40] = 200
+    hit = transitions.blur_frame(frame, 1.0, "invertglitch")
+    light = transitions.blur_frame(frame, 0.3, "invertglitch")
+    assert hit.mean() > 255 - frame.mean() - 30                  # negative on the cut: the dark half turns light
+    assert abs(light.mean() - frame.mean()) < 30                 # either side: shaken, not inverted
+    assert not (light == frame).all()
+    assert (transitions.blur_frame(frame, 0, "invertglitch") == frame).all()
+    assert "invertglitch" in transitions.KINDS
+    assert "--frames 2" in arsenal.get("tr-invert-glitch")["how"][0]
+    dip = arsenal.get("cut-flash-slowmo-dip")
+    assert "--speed 0.3" in dip["how"][0] and "maskflash" in dip["how"][1]
+
+
+def test_round73_anamorphic_streaks(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 200, 3), 20, np.uint8)
+    frame[58:62, 98:102] = 255                       # a small lamp: streaks sideways
+    frame[90:120, 0:200] = 250                       # a wide white surface: no streak
+    out = bake.flare_frame(frame, 1.0, threshold=0.85)
+    assert (out >= frame).all()
+    assert out[60, 60].astype(int).sum() > frame[60, 60].astype(int).sum() + 40      # the streak reaches sideways
+    assert out[40, 100].astype(int).sum() < out[60, 60].astype(int).sum() - 40        # thin: not up and down
+    assert out[60, 60, 2] > out[60, 60, 0] + 15                                       # blue by default
+    assert abs(int(out[75, 60].sum()) - int(frame[75, 60].sum())) < 15                # the white band does not throw one
+    assert (bake.flare_frame(frame, 0) == frame).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x141414:s=160x96:r=10:d=1", "-vf",
+               "drawbox=x=78:y=46:w=4:h=4:color=white:t=fill", str(clip)])
+    a = bake.anamorphic(str(clip), str(tmp_path / "a.mp4"), 0.2, 0.8, flare=1.0, ease=0.1)
+    assert media.info(a).duration > 0.8
+    with pytest.raises(EditError):
+        bake.anamorphic(str(clip), str(tmp_path / "x.mp4"), tint="blue")
+    assert "anamorphic" in arsenal.get("cut-anamorphic")["how"][0]
+    assert "--fill film" in arsenal.get("cut-widescreen-montage")["how"][0]
+
+
+def test_round75_rack_focus(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(3)
+    frame = rng.integers(0, 255, (80, 60, 3), dtype=np.uint8)          # detail everywhere
+    matte = np.zeros((80, 60), np.float32)
+    matte[20:60, 20:40] = 1.0
+    sharp = lambda f, ys, xs: float(np.abs(np.diff(f[ys, xs].astype(float), axis=1)).mean())
+    on_room = bake.focus_frame(frame, matte, 0.0, blur=0.05)
+    on_him = bake.focus_frame(frame, matte, 1.0, blur=0.05)
+    him, room = (slice(30, 50), slice(25, 35)), (slice(0, 15), slice(0, 60))
+    assert sharp(on_room, *room) > sharp(on_room, *him) * 2               # room sharp, him soft
+    assert sharp(on_him, *him) > sharp(on_him, *room) * 2                 # him sharp, room soft
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.rack_focus(str(clip), str(tmp_path / "r.mp4"), 0.5, 1.8, pull=0.5, blur=0.03, matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.rack_focus(str(clip), str(tmp_path / "x.mp4"), to="sky", matter=box)
+    assert "rack-focus" in arsenal.get("cut-rack-focus")["how"][0]
+
+
+def test_round76_dolly_zoom(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((80, 60, 3), np.uint8)
+    frame[:, :, 1] = np.arange(60, dtype=np.uint8)[None, :] * 4            # room: a left-to-right ramp
+    frame[30:50, 25:35] = (250, 0, 0)                                       # him: a red block
+    matte = np.zeros((80, 60), np.float32)
+    matte[30:50, 25:35] = 1.0
+    still = bake.dolly_frame(frame, matte, 1.0)
+    grown = bake.dolly_frame(frame, matte, 1.5)
+    assert (grown[30:50, 25:35] == frame[30:50, 25:35]).all()              # he keeps his size and place
+    assert abs(int(still[5, 5, 1]) - int(frame[5, 5, 1])) <= 1              # scale 1 leaves the room alone
+    assert int(grown[5, 5, 1]) > int(frame[5, 5, 1]) + 6                   # the room swells out from the middle
+    assert grown[40, 22, 0] < 120 and grown[40, 38, 0] < 120               # no red ghost of him beside him
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.dolly_zoom(str(clip), str(tmp_path / "d.mp4"), 0.5, 1.8, way="out", matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.dolly_zoom(str(clip), str(tmp_path / "x.mp4"), way="sideways", matter=box)
+    assert "dolly-zoom" in arsenal.get("cut-dolly-zoom")["how"][0]
+
+
+def test_round77_parallax(tmp_path):
+    import cv2
+    import numpy as np
+    from stylebrain import bake, media
+    img = np.zeros((120, 80, 3), np.uint8)
+    img[:, :, 1] = np.arange(80, dtype=np.uint8)[None, :] * 3              # room: a ramp
+    img[40:80, 30:50] = (250, 0, 0)                                         # him: a red block
+    matte = np.zeros((120, 80), np.float32)
+    matte[40:80, 30:50] = 1.0
+    plate = bake.clean_plate(img, matte)
+    a = bake.parallax_frame(img, matte, plate, 0.0, push=0.2, drift=0.1, centre=(40, 60))
+    b = bake.parallax_frame(img, matte, plate, 1.0, push=0.2, drift=0.1, centre=(40, 60))
+    red = lambda f: np.nonzero(f[:, :, 0] > 200)
+    assert len(red(b)[0]) > len(red(a)[0]) * 1.2                             # he comes forward
+    assert red(b)[1].mean() > red(a)[1].mean()                              # and slides right
+    assert int(b[5, 5, 1]) > int(a[5, 5, 1])                                # while the room slides left
+    photo = tmp_path / "p.png"
+    cv2.imwrite(str(photo), img)
+    out = bake.parallax(str(photo), str(tmp_path / "x.mp4"), duration=1, fps=10, matte=matte)
+    assert media.info(out).duration >= 0.9
+    with pytest.raises(EditError):
+        bake.parallax(str(photo), str(tmp_path / "y.mp4"), way="up", matte=matte)
+    assert "parallax" in arsenal.get("cut-parallax-photo")["how"][0]
+
+
+def test_round78_silhouette(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 80, 3), 200, np.uint8)                            # a bright room
+    frame[30:110, 25:55] = (180, 60, 60)                                    # him
+    matte = np.zeros((120, 80), np.float32)
+    matte[30:110, 25:55] = 1.0
+    out = bake.silhouette_frame(frame, matte, amount=0.9, rim=1.0)
+    assert out[70, 40].mean() < 40                                          # he goes dark
+    assert out[70, 26].mean() > out[70, 40].mean() + 30                     # with light on his edge
+    assert abs(int(out[5, 5, 0]) - 200) <= 1                                # the room is left alone
+    assert not (out[70, 2].astype(int) - 200).any()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.silhouette(str(clip), str(tmp_path / "s.mp4"), 0.5, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.silhouette(str(clip), str(tmp_path / "x.mp4"), amount=2, matter=box)
+    assert "silhouette" in arsenal.get("cut-silhouette")["how"][0]
+
+
+def test_round79_camera_float(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    path = bake.handheld_path(90, 30, amount=0.01, roll=0.5, speed=0.35)
+    assert path.shape == (90, 3)
+    assert np.abs(path[:, 0]).max() <= 0.01 + 1e-9 and np.abs(path[:, 2]).max() <= 0.5 + 1e-9
+    assert np.abs(np.diff(path[:, 0])).max() < 0.002                       # it drifts, never jerks
+    assert path[:, 0].std() > 0.001                                         # but it does move
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    out = bake.camera_float(str(clip), str(tmp_path / "f.mp4"), 0.2, 1.8)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.camera_float(str(clip), str(tmp_path / "x.mp4"), roll=10)
+    assert "camera-float" in arsenal.get("cut-camera-float")["how"][0]
+
+
+def test_round80_match_find(tmp_path):
+    import numpy as np
+    from stylebrain import cutflow, media
+    rng = np.random.default_rng(5)
+
+    def shot(x, y, bright=1.0):
+        f = np.full((64, 36), 40, np.float32)
+        f[y:y + 30, x:x + 10] = 220                                          # him: a bright block
+        return np.clip(f * bright + rng.normal(0, 4, f.shape), 0, 255).astype(np.uint8)
+
+    a = np.stack([shot(4, 10), shot(13, 20), shot(22, 5)])
+    b = np.stack([shot(22, 30), shot(13, 20, bright=0.7), shot(4, 30)])
+    found = cutflow.frame_matches("", "", step=0.5, top=2, gap=0.3, frames_a=a, frames_b=b)
+    assert (found[0].a, found[0].b) == (0.5, 0.5)                           # same place, darker shot, still matches
+    assert found[0].score > 0.8 and found[0].score > found[1].score
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    real = cutflow.frame_matches(str(clip), str(clip), step=0.5, top=2)
+    assert real and real[0].score > 0.95
+    sheet = cutflow.match_sheet(str(clip), str(clip), real, str(tmp_path / "s.jpg"), width=90)
+    assert (tmp_path / "s.jpg").exists() and sheet.endswith("s.jpg")
+    assert "match-find" in arsenal.get("tr-frame-match")["how"][0]
+
+
+def test_round81_tilt_shift(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(9)
+    frame = rng.integers(0, 255, (100, 60, 3), dtype=np.uint8)
+    out = bake.tilt_shift_frame(frame, focus=0.5, band=0.2, blur=0.05, fall=0.2)
+    sharp = lambda f, ys: float(np.abs(np.diff(f[ys].astype(float), axis=1)).mean())
+    assert (out[45:55] == frame[45:55]).all()                               # the band stays sharp
+    assert sharp(out, slice(0, 10)) < sharp(frame, slice(0, 10)) * 0.5      # the top goes soft
+    assert sharp(out, slice(90, 100)) < sharp(frame, slice(90, 100)) * 0.5  # and the bottom
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    res = bake.tilt_shift(str(clip), str(tmp_path / "t.mp4"), 0.5, 1.8)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.tilt_shift(str(clip), str(tmp_path / "x.mp4"), focus=2)
+    assert "tilt-shift" in arsenal.get("cut-tilt-shift")["how"][0]

@@ -18,6 +18,9 @@
 // frame for 1.0 s (0.5x): read as doubled from 1.89 s for 1.33 s (true 2.0 s for 1.0 s).
 // On real Shorts (round 25) most candidates were a missed cut into a calmer shot or a move simply ending, so
 // read every one by eye with rfstrip before counting it.
+// Round 71: a stretch entered in 0.2 s or less is flagged fastIn. On 5 edits labelled speed ramp or velocity
+// that was 10 of 16 candidates (4.3 a minute); on 2 Shorts with no ramps, 1 of 7 (0.8 a minute). A lifter
+// slowing down or a move ending takes 0.25 to 1.2 s to fall, so fastIn is the likely-real filter.
 window.rfstart = async function (maxSec) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   for (let i = 0; i < 50 && !v.videoHeight; i++) await new Promise(r => setTimeout(r, 100));
@@ -80,7 +83,7 @@ window.rfana = function (fr) {
       if (t1 - t0 >= 0.25 && entered) {
         const part = shot.slice(i, j), dup = part.filter(f => f[2] < 0.67).length / Math.max(1, part.length);
         slow.push({ at: +t0.toFixed(2), slowSec: +(t1 - t0).toFixed(2), rampIn: +(t0 - shot[k][0]).toFixed(2),
-          rampOut: e < m.length ? +(shot[e][0] - t1).toFixed(2) : null, depth: +(med(m.slice(i, j)) / hi).toFixed(2), dup: +dup.toFixed(2) });
+          rampOut: e < m.length ? +(shot[e][0] - t1).toFixed(2) : null, depth: +(med(m.slice(i, j)) / hi).toFixed(2), dup: +dup.toFixed(2), fastIn: t0 - shot[k][0] <= 0.2 });
       }
       lastEnd = j; i = Math.max(j, i + 1);
     }
@@ -98,7 +101,8 @@ window.rfana = function (fr) {
     } else i++;
   }
   const dur = fr[n - 1][0] - fr[0][0];
-  return { dur: +dur.toFixed(1), fps: +fps.toFixed(1), cuts: cutIdx.length, heldShare: +(held / n).toFixed(2), stalls, slow, doubled };
+  return { dur: +dur.toFixed(1), fps: +fps.toFixed(1), cuts: cutIdx.length, heldShare: +(held / n).toFixed(2), stalls, slow,
+    fastIn: slow.filter(q => q.fastIn).length, doubled };
 };
 window.rfrun = async function (maxSec) {
   await rfstart(maxSec); for (let i = 0; i < 38 && !__rf.done; i++) await new Promise(r => setTimeout(r, 1000));

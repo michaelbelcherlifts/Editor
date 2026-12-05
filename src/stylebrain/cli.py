@@ -678,6 +678,22 @@ def cmd_cut_motion(args) -> None:
     print(cutflow.text(cutflow.motion_at_cuts(edit), edit.fps))
 
 
+def cmd_match_find(args) -> None:
+    from . import cutflow
+    found = cutflow.frame_matches(args.a, args.b, args.step, args.top)
+    if not found:
+        print("no frames read from one of the clips")
+        return
+    print("Frame match cuts, best first (cut out of A at its time, into B at its time):")
+    for m in found:
+        print(f"  A {m.a:6.2f}s  ->  B {m.b:6.2f}s   match {m.score:.2f}")
+    if found[0].score < cutflow.MATCH_WEAK:
+        print(f"These two clips have no strong frame match (best under {cutflow.MATCH_WEAK}); a match cut would read "
+              "as a jump cut. Check the sheet by eye either way.")
+    if args.sheet:
+        print(f"wrote {cutflow.match_sheet(args.a, args.b, found, args.sheet)} (A, B, and both laid over each other)")
+
+
 def cmd_rep_check(args) -> None:
     from . import reps
     edit = _store(args).load()
@@ -1028,6 +1044,54 @@ def cmd_invert(args) -> None:
     out = invert(args.clip, args.out, hits, _secs(args.start), _secs(args.end) if args.end else None,
                  args.target, args.hold)
     print(f"wrote {out}; put it in with `broll` or `replace` (a hit or a bass note on each flash)")
+
+
+def cmd_anamorphic(args) -> None:
+    from .bake import anamorphic
+    out = anamorphic(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.flare,
+                     args.threshold, args.tint, args.length)
+    print(f"wrote {out}; put it in with `broll` or `replace` (add 2.39 bars with the letterbox template)")
+
+
+def cmd_rack_focus(args) -> None:
+    from .bake import rack_focus
+    out = rack_focus(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.to,
+                     args.pull, args.blur)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_dolly_zoom(args) -> None:
+    from .bake import dolly_zoom
+    out = dolly_zoom(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.way,
+                     args.amount)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_parallax(args) -> None:
+    from .bake import parallax
+    out = parallax(args.photo, args.out, args.duration, args.way, args.push, args.drift)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_silhouette(args) -> None:
+    from .bake import silhouette
+    out = silhouette(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.fade,
+                     args.amount, args.rim)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_camera_float(args) -> None:
+    from .bake import camera_float
+    out = camera_float(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.amount,
+                       args.roll, args.speed)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_tilt_shift(args) -> None:
+    from .bake import tilt_shift
+    out = tilt_shift(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.focus,
+                     args.band, args.blur, args.fall)
+    print(f"wrote {out}; put it in with `broll` or `replace` (speed it up with `speed` for the full miniature look)")
 
 
 def cmd_ghost_stack(args) -> None:
@@ -2800,6 +2864,16 @@ def cmd_shoot_list(args) -> None:
     print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl))
 
 
+def cmd_angles(args) -> None:
+    from .cinematography import coverage, format_library, library
+    if args.check:
+        print(json.dumps(coverage(args.check), indent=2))
+    elif args.json:
+        print(json.dumps(library(), indent=2))
+    else:
+        print(format_library())
+
+
 def cmd_bets(args) -> None:
     from .content import format_bets
     b = _plan().bets()
@@ -3398,6 +3472,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--person", type=int, default=0, help="follow the n-th biggest person at the start (0: the biggest)"),
         A("--json", action="store_true"))
     add("cut-motion", cmd_cut_motion, "how much the picture moves either side of each cut; lists cuts made on a still moment and cuts where the movement flips direction")
+    add("match-find", cmd_match_find, "the moments in two clips whose picture lines up best, for a frame match cut (him in the same place, the world changes)",
+        A("a"), A("b"), A("--step", type=float, default=0.2, help="seconds between moments compared (0.04 to 2)"),
+        A("--top", type=int, default=5, help="how many matches to list"),
+        A("--sheet", help="write a check picture here (.jpg): A, B and both laid over each other"))
     add("rep-check", cmd_rep_check, "check that no cut in the edit lands inside a measured rep, and list dead air after a lift")
     add("rep-trim", cmd_rep_trim, "end pieces just after the lockout of their last rep (cuts the re-rack and dead air)",
         A("--piece", type=int, help="only this piece (number from rep-check)"),
@@ -3631,6 +3709,9 @@ def main(argv: list[str] | None = None) -> None:
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
     add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
+    add("angles", cmd_angles, "camera angles and in-camera transitions for a shoot day (cinematography), or check shot lines for angle coverage",
+        A("--check", nargs="+", help="shot lines to check: which angles they cover and what to add"),
+        A("--json", action="store_true"))
     add("bets", cmd_bets, "score each post's bet against its results, and each hook type, topic and pace",
         A("--json", action="store_true"))
     add("week-report", cmd_week_report, "planned versus posted for a week, with results", week,
@@ -3780,6 +3861,42 @@ def main(argv: list[str] | None = None) -> None:
         A("--start", default="0"), A("--end"),
         A("--target", default="subject", choices=["subject", "background", "all"]),
         A("--hold", type=float, default=0.15, help="seconds each flash lasts (0.03 to 2)"))
+    add("anamorphic", cmd_anamorphic, "a copy of a clip with anamorphic lens streaks: bright lights throw thin horizontal blue streaks across the frame, for a stretch",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--flare", type=float, default=0.6, help="strength, 0.05 to 1.5"),
+        A("--threshold", type=float, default=0.85, help="how bright a light must be to streak, 0.4 to 0.99"),
+        A("--tint", default="#5fb4ff", help="streak colour (#rrggbb); #ffb070 for a warm streak"),
+        A("--length", type=float, default=0.6, help="how far streaks reach, share of the width"))
+    add("rack-focus", cmd_rack_focus, "a copy of a clip where the focus pulls from the room onto him (or from him to the room), as a focus puller would",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--to", default="subject", choices=["subject", "room"], help="where the focus lands"),
+        A("--pull", type=float, default=0.8, help="seconds the pull takes, 0.1 to 4"),
+        A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"))
+    add("dolly-zoom", cmd_dolly_zoom, "a copy of a clip with a dolly zoom (vertigo shot): he stays the same size while the room swells or falls away behind him",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--way", default="in", choices=["in", "out"], help="in: the room swells toward the camera; out: it falls away"),
+        A("--amount", type=float, default=0.25, help="how much the room grows, 0.05 to 0.8"))
+    add("parallax", cmd_parallax, "a clip made from a photo where he comes forward off the room (2.5D parallax), as if the camera tracked past him",
+        A("photo"), A("--out", required=True), A("--duration", type=float, default=3.0, help="seconds, 0.5 to 15"),
+        A("--way", default="in", choices=["in", "out", "side"], help="push in to him, pull out, or only slide"),
+        A("--push", type=float, default=0.08, help="how much more he grows than the room, 0 to 0.4"),
+        A("--drift", type=float, default=0.03, help="how far he and the room slide apart, share of the width"))
+    add("silhouette", cmd_silhouette, "a copy of a clip where he darkens to a backlit silhouette with a rim of light on his edge",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--fade", type=float, default=0.5, help="seconds he takes to go dark, 0 to 4"),
+        A("--amount", type=float, default=0.85, help="how dark he goes, 0.2 to 1"),
+        A("--rim", type=float, default=0.8, help="rim light strength, 0 to 1.5"))
+    add("camera-float", cmd_camera_float, "a copy of a clip with the slow drift and tilt of a handheld or gimbal camera (cinematic float)",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--amount", type=float, default=0.006, help="largest drift, share of the width (0.001 to 0.03)"),
+        A("--roll", type=float, default=0.4, help="largest tilt in degrees, 0 to 3"),
+        A("--speed", type=float, default=0.35, help="main drift rate in Hz, 0.05 to 2 (0.35 is a breathing operator)"))
+    add("tilt-shift", cmd_tilt_shift, "a copy of a clip through a tilt-shift lens: one level band sharp, the rest soft, so a wide shot looks like a model",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--focus", type=float, default=0.6, help="where the sharp band sits, share of the height from the top"),
+        A("--band", type=float, default=0.18, help="how tall the sharp band is, share of the height"),
+        A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"),
+        A("--fall", type=float, default=0.25, help="how far the softness takes to build, share of the height"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
@@ -3791,9 +3908,9 @@ def main(argv: list[str] | None = None) -> None:
         A("clip"), A("--out", required=True), A("--at", required=True, help="the hit, as a time in the clip"),
         A("--amount", type=float, default=0.08, help="how much bigger at the peak (0.01 to 0.3)"),
         A("--duration", type=float, default=0.5))
-    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles, pixel dissolve, band slice (slice) or film burn (burn) over a cut, baked into the frames on each side",
+    add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles, pixel dissolve, band slice (slice), film burn (burn) or inverted glitch (invertglitch) over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"))
     add("mask-glitch", cmd_mask_glitch, "the next shot's subject, cut out, blinks over the last frames before a cut (white shape, colour), then the cut",

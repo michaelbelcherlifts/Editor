@@ -867,5 +867,246 @@
    "editorial"
   ],
   "about": "Burner report 29 Nov s2 (t0mmayyy): his colours flip to a negative for a few frames while the room stays as it is, on the beat or the moment the bar moves. The person matte keeps the flip on people (everyone in frame, so spotters flip too; best on a shot of him alone). Two or three flashes at most, each on a beat or a hit. It changes the look of his clip, so offer it."
+ },
+ {
+  "id": "cut-flash-slowmo-dip",
+  "kind": "cut",
+  "name": "Slow-mo dip, then the cutout flash",
+  "how": [
+   "stylebrain speed --from {cut-0.5s} --to {cut} --speed 0.3 --smooth",
+   "stylebrain transition --at {cut} --kind maskflash --frames 4"
+  ],
+  "beats": [
+   "payoff",
+   "lift",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [
+   "xjedits7"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": -0.5
+   },
+   {
+    "tag": "impact",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (xjedits7's cutout flash, 47.7K likes; the commenter's key detail: drop the clip to 0.3x just before the flash). The last half second before the cut slows to 0.3x, then the room flashes white with him kept in frame and the next shot lands. Slow it on the moment before lockout or the reveal, not inside a rep you'd cut. Offer it; once a video."
+ },
+ {
+  "id": "cut-anamorphic",
+  "kind": "cut",
+  "name": "Anamorphic lens streaks",
+  "how": [
+   "stylebrain anamorphic CLIP --out OUT --start A --end B --flare 0.6",
+   "on a horizontal shot: wide-clip --fill film, or the letterbox template (--set ratio=2.39); on a vertical shot 2.39 bars leave too thin a strip, so use the streaks alone"
+  ],
+  "beats": [
+   "emotion",
+   "setup",
+   "payoff",
+   "vibe"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. Small bright lights in the shot (gym strip lights, the sun, a phone torch, a glint on the bar) throw thin horizontal blue streaks across the frame, as a cinema lens does; big white surfaces (a shirt, a wall) are left alone. Best on a dark or night shot with lamps in frame, with 2.39 bars. Run it before captions go on (burned-in text streaks). --tint #ffb070 for a warm streak at golden hour. Offer it."
+ },
+ {
+  "id": "cut-widescreen-montage",
+  "kind": "cut",
+  "name": "16:9 widescreen montage in a reel",
+  "how": [
+   "stylebrain wide-clip SRC --start A --end B --out OUT --share 1 --fill film  (each shot, ~2 s)",
+   "one plain white hook line centred over the first shot (text_fx, no box)"
+  ],
+  "beats": [
+   "vibe",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [
+   "fynnhieber",
+   "johnnbeier"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Burner tricks report 3 Dec s3 (fynnhieber and johnnbeier's week of hiking: 470K likes, 183K shares on a 32K account): horizontal footage kept whole as a 16:9 strip on black in the vertical frame, about 2 s a shot, shallow-focus faces at golden hour then big wides with one small figure. The hook is one plain white send-to-a-friend line. For Michael: a week of stat maxing (range, run, ruck, lift) shot wide, with a send-to-your-gym-bro line. Needs horizontal footage; offer it for a batch week."
+ },
+ {
+  "id": "cut-rack-focus",
+  "kind": "cut",
+  "name": "Rack focus onto him",
+  "how": [
+   "stylebrain rack-focus CLIP --out OUT --start A --end B --pull 0.8",
+   "--to room for the reverse (him sharp, then the gym or the crowd)"
+  ],
+  "beats": [
+   "setup",
+   "turn",
+   "emotion",
+   "hook"
+  ],
+  "energy": 2,
+  "creators": [
+   "doddsfilms"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "clean-teaching"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The focus starts on the room with him soft, then slides onto him as the room goes soft, as a focus puller turns the ring (eased, 0.8 s). Start it on the line he says or the moment he steps up to the bar; --to room reveals the platform or the crowd. His shape comes from the person matte (everyone in frame counts as subject). Fakes what doddsfilms gets in camera with 'over the shoulder, focus beyond'. Offer it."
+ },
+ {
+  "id": "cut-dolly-zoom",
+  "kind": "cut",
+  "name": "Dolly zoom (vertigo) on him",
+  "how": [
+   "stylebrain dolly-zoom CLIP --out OUT --start A --end B --way in --amount 0.25",
+   "--way out for the room falling away (start it on a cut, it jumps in)"
+  ],
+  "beats": [
+   "turn",
+   "stakes",
+   "emotion",
+   "hook"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The vertigo shot: he stays the same size while the room swells toward the camera (or falls away), as a camera tracking in while the lens zooms out does. For the moment the weight sinks in: the walk to the bar at a meet, the attempt being called, the realisation line. Best on a locked-off shot with him standing still; the room is scaled about where he stands at the start, and the gap behind him is painted in from the room. Everyone in frame counts as him (person matte). A low riser under it sells it. Offer it."
+ },
+ {
+  "id": "cut-parallax-photo",
+  "kind": "cut",
+  "name": "2.5D parallax on a photo",
+  "how": [
+   "stylebrain parallax PHOTO --out OUT --duration 3 --way in --push 0.08 --drift 0.03",
+   "--way out to pull back from him, --way side to only slide"
+  ],
+  "beats": [
+   "setup",
+   "payoff",
+   "emotion",
+   "vibe",
+   "chapter"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A still becomes a camera move: he comes forward off the room while the room slides the other way, as if the camera tracked past him. For photo dumps, a meet-day still, a physique shot or an old photo in a story (his first meet). His shape comes from the person matte and the room behind him is painted in, so keep the push small (0.05 to 0.12) or the painted part shows. Offer it."
+ },
+ {
+  "id": "cut-silhouette",
+  "kind": "cut",
+  "name": "Backlit silhouette with a rim light",
+  "how": [
+   "stylebrain silhouette CLIP --out OUT --start A --end B --fade 0.5 --amount 0.85 --rim 0.8"
+  ],
+  "beats": [
+   "hook",
+   "setup",
+   "emotion",
+   "turn"
+  ],
+  "energy": 2,
+  "creators": [
+   "doddsfilms"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. The doddsfilms rule 'shoot the dark side' faked in the edit: he fades to a dark silhouette with a thin rim of the room's own light on his edge, the room left as it is, then snaps back at the end (cut the reveal there: the lift, the face, the number). For an intro ('who is this'), a walk-out or the beat before a reveal. Reads best against a bright room or a window; up close the matte's edge can look cut out, so use it on wide and medium shots. Everyone in frame counts as him (person matte). No colour is added. Offer it."
+ },
+ {
+  "id": "cut-camera-float",
+  "kind": "cut",
+  "name": "Handheld camera float",
+  "how": [
+   "stylebrain camera-float CLIP --out OUT --start A --end B --amount 0.006 --roll 0.4 --speed 0.35"
+  ],
+  "beats": [
+   "talk",
+   "setup",
+   "emotion",
+   "vibe",
+   "value"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "field-report"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A tripod or phone-propped shot gets the slow drift and tilt of a camera held by an operator breathing (or a loose gimbal), eased in and out so the cut into it stays clean. The frame is pushed in just enough to hide the edges. For talking shots, b-roll and slow moments so a static camera stops feeling static; keep it off a lift, where the bar path should stay still, and off shots already handheld. Offer it."
+ },
+ {
+  "id": "cut-tilt-shift",
+  "kind": "cut",
+  "name": "Tilt-shift miniature",
+  "how": [
+   "stylebrain tilt-shift CLIP --out OUT --start A --end B --focus 0.6 --band 0.18 --blur 0.012",
+   "then speed it up 2 to 4x with `speed` for the full miniature look"
+  ],
+  "beats": [
+   "setup",
+   "chapter",
+   "vibe",
+   "joke"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial",
+   "field-report"
+  ],
+  "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A wide shot seen through a tilted lens: one level band sharp, the rest soft above and below, so the gym floor, a meet hall, the range or a street from above looks like a model. Works best looking down from high up (a balcony, a phone held high), weakest on a close shot of him; set --focus on the line where he stands. Sped up 2 to 4x it reads as a miniature world, a good chapter opener ('new area unlocked'). No colour is added. Offer it."
  }
 ]
