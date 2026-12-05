@@ -43,13 +43,14 @@
     const audio = lines.find((l) => l.includes(' · ') || l === 'Original audio') || '';
     const caption = lines.filter((l) => l !== audio && l !== 'Follow' && l !== 'and' && l !== 'Verified').join(' ');
     const [likes, comments, reposts, shares] = counts.slice(-4).length === 4 ? counts.slice(-4) : [counts[0] || '', '', '', ''];
-    return { id: location.pathname.split('/').filter(Boolean).pop(), creator, caption: caption.slice(0, 400), audio, likes, comments, reposts, shares };
+    return { id: (location.pathname.match(/\/reels?\/([^/]+)/) || [])[1] || '', creator, caption: caption.slice(0, 400), audio, likes, comments, reposts, shares };
   }
 
   async function next() {
     // A scripted click on "Navigate to next Reel" is ignored, and smooth scrolling stalls while the
     // pane is hidden, so jump the feed's scroller by one reel, which Instagram reads as a swipe.
-    // At the end of what has loaded, a small scroll back and a wheel turn make it load more.
+    // At the end of what has loaded, scroll the feed to its very bottom and turn the wheel there:
+    // that is what makes Instagram load more (tested 5 Dec 2026), then come back to where we were.
     let el = document.querySelector('video');
     while (el) {
       const st = getComputedStyle(el);
@@ -57,17 +58,17 @@
       el = el.parentElement;
     }
     if (!el) return false;
-    for (let tries = 0; tries < 3; tries++) {
-      const before = el.scrollTop;
-      el.scrollTop = before + el.clientHeight;
-      if (el.scrollTop > before) return true;
-      el.scrollTop = before - 300;
-      await sleep(800);
-      el.scrollTop = before;
-      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 400, bubbles: true }));
-      await sleep(rand(4000, 6000));
+    const before = el.scrollTop;
+    el.scrollTop = before + el.clientHeight;
+    if (el.scrollTop > before + 1) return true;
+    const height = el.scrollHeight;
+    for (let tries = 0; tries < 3 && el.scrollHeight <= height; tries++) {
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: 600, bubbles: true }));
+      el.scrollTop = el.scrollHeight;
+      await sleep(rand(3500, 5000));
     }
-    return false;
+    el.scrollTop = before + el.clientHeight;
+    return el.scrollTop > before + 1;
   }
 
   function warning() {
