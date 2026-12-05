@@ -97,9 +97,38 @@ House look: in a pixel RPG montage the "into motion" cut is the battle
 transition landing on the first frame of an attack; the lift-story cut is the
 victory jingle after the rep is done.
 
+## Vince Wilkinson on Instagram (round 76, 5 Dec 2026)
+
+`rfcut()` on his 5 latest Instagram reels (the first 36 s of each), to check
+round 6's "out of motion" against round 75's hype edits:
+
+| reel | length | cuts | on action | chance | still | into | out of |
+|---|---|---|---|---|---|---|---|
+| `DggArp6AlI4` (to music) | 39 s | 5 | 0 | 26% | 0 | 1 | 4 |
+| `DgfjP75R-jG` (to music) | 12 s | 4 | 0 | 3% | 0 | 4 | 0 |
+| `Dcg8jotszm_` "Day 57/100" | 77 s | 10 | 1 | 29% | 2 | 3 | 3 |
+| `DcobZBjsvAC` (a long carry) | 93 s | 11 | 0 | 25% | 0 | 4 | 5 |
+| `DcrfL5SRrdt` "Day 61/100" | 70 s | 6 | 0 | 30% | 0 | 3 | 1 |
+
+- **Vince almost never cuts on action:** 1 of 36 cuts (3%), where chance is
+  about 25%. Like Chris Bumstead (round 75), he cuts between moves.
+- **"Out of motion" isn't his rule after all:** 13 cuts out of motion and 15
+  into it, about even. Round 6's 6-of-13 came from one lifting montage that
+  ended each piece at lockout.
+- 2 of 36 cuts land on a still frame (round 75's montages had none). Both are
+  in a talking daily log, where a still frame is someone standing and talking.
+- His "Day N/100, drop your check in" daily logs run 70 to 77 s with a cut
+  every 7 s or so. That is the format Michael plans for his own 100 days.
+
+So the reference creators split in two. Story creators (Vince, Chris
+Bumstead) cut between moves at normal motion. Hype and velocity edits cut on
+the move, into the next action. The editor's default (cut at lockout, then
+the next piece) fits the story side. For a hype montage, `cut-motion` shows
+which cuts to slide into the next move.
+
 ## Next to measure
 
-- More lift-story montages (Vince on Instagram) to confirm "out of motion" on lifts against
-  round 75's hype edits, which cut into motion.
+- Retention on cut-on-action versus between-moves edits, once Michael's own trial reels
+  test the two styles.
 - Match cuts: the same shape or movement direction on both sides of a cut (left-right
   movement from optical flow).
