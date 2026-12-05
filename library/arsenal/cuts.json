@@ -1108,5 +1108,36 @@
    "field-report"
   ],
   "about": "Michael, 3 Dec: cinematic effects, as in cinematography. A wide shot seen through a tilted lens: one level band sharp, the rest soft above and below, so the gym floor, a meet hall, the range or a street from above looks like a model. Works best looking down from high up (a balcony, a phone held high), weakest on a close shot of him; set --focus on the line where he stands. Sped up 2 to 4x it reads as a miniature world, a good chapter opener ('new area unlocked'). No colour is added. Offer it."
+ },
+ {
+  "id": "cut-pop-out",
+  "kind": "cut",
+  "name": "Held cutout pop-out",
+  "how": [
+   "stylebrain pop-out CLIP --out OUT --start A --end B --zoom 1.12 --dy -0.02 --angle -4",
+   "--outline 0.008 for a white sticker edge"
+  ],
+  "beats": [
+   "hook",
+   "joke",
+   "setup",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [
+   "simonvollert"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "editorial",
+   "meme",
+   "clean-teaching"
+  ],
+  "about": "Burner report 5 Dec 2026 (simonvollert, Resolve: duplicate on V2, tracked polygon mask, alpha out, then shift, zoom or rotate the top copy). A cut-out copy of him lifts off the frame, a little bigger, tilted or moved, over a soft shadow, while the shot keeps playing under it, then settles back. Held as a look, unlike the mask glitch's blink. For a 'this guy' beat, an intro, a callout before a number; with --outline it reads as a sticker. Everyone in frame counts as him (person matte), so use it when he is alone or clearly in front. Offer it."
  }
 ]

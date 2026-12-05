@@ -1094,6 +1094,13 @@ def cmd_tilt_shift(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace` (speed it up with `speed` for the full miniature look)")
 
 
+def cmd_pop_out(args) -> None:
+    from .bake import pop_out
+    out = pop_out(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.zoom, args.dx,
+                  args.dy, args.angle, args.shadow, args.outline)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -3899,6 +3906,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--band", type=float, default=0.18, help="how tall the sharp band is, share of the height"),
         A("--blur", type=float, default=0.012, help="softest blur, share of the width (0.002 to 0.04)"),
         A("--fall", type=float, default=0.25, help="how far the softness takes to build, share of the height"))
+    add("pop-out", cmd_pop_out, "a copy of a clip where a cut-out copy of him lifts off the frame (bigger, moved or turned, with a shadow) while the shot plays under it",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--zoom", type=float, default=1.12, help="how much bigger the cut-out copy is, 1 to 1.6"),
+        A("--dx", type=float, default=0.0, help="move it sideways, share of the width (within 0.3)"),
+        A("--dy", type=float, default=-0.02, help="move it up (negative) or down, share of the width"),
+        A("--angle", type=float, default=0.0, help="turn it, degrees (within 30)"),
+        A("--shadow", type=float, default=0.5, help="drop shadow strength, 0 to 1"),
+        A("--outline", type=float, default=0.0, help="white sticker edge, share of the width (0 to 0.03)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
