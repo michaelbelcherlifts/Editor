@@ -93,8 +93,10 @@ comments or shares; do those by hand, within the limits.
    ends it. The pane must stay busy while it runs (a hidden, idle pane pauses
    timers): poll every 45 to 60 seconds with a short wait and a status check.
    About 4 reels a minute.
-4. At the end of what Instagram has loaded, the scout nudges the feed (a small
-   scroll back and a wheel turn) to load more. If it still stops with
+4. At the end of what Instagram has loaded, the scout scrolls the feed to its very
+   bottom and turns the wheel there, which loads more (the earlier small scroll back
+   did not, 5 Dec 2026). If Instagram has loaded only a couple of reels when you
+   start, do that by hand once before running it. If it still stops with
    `no more reels loaded`, wait a minute and run it again with `keep: true` to add
    to the same log. First tested 3 Dec 2026: 38 reels in about 12 minutes, one
    restart.
