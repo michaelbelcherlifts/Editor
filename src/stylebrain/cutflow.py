@@ -139,7 +139,8 @@ def text(found: list[CutMotion], fps: float) -> str:
     if flips:
         lines.append(f"Direction flips at cut {', '.join(map(str, flips))}: the picture travels one way, then the other. "
                      "In a lift montage or a walk that reads as a jump; a cutaway between, or a mirrored clip, smooths "
-                     "it. In a handheld skit it is normal (3 of 5 such cuts flipped in a Tren Twins skit; "
+                     "it. In a handheld skit it is normal (3 of 5 such cuts flipped in a Tren Twins skit), and in "
+                     "cinematic b-roll it is as common as carrying on (6 and 6 in 10 Blaze Kennedy reels, "
                      "docs/techniques/match-cuts.md).")
     return "\n".join(lines)
 
