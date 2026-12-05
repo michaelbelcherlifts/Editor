@@ -5,13 +5,18 @@
 // and moves to the next reel (scrolls the feed by one reel, as a swipe would). It never likes, follows, comments, shares or calls
 // Instagram's APIs. It stops by itself on any warning, sign-in or check page.
 //
-//   reelsScout({ reels: 30, minutes: 15 })   start (defaults shown below)
+//   reelsScout({ reels: 30, minutes: 15 })   start in the background (defaults shown below)
+//   await scoutStep(3)                        step 3 reels inside this call (about 40 s)
+//   scoutRead()                               log every reel already loaded, no scrolling
 //   window.__scout.log                        one entry per reel seen
 //   window.__scout.status                     running, done, stopped: <reason>
 //   window.__scout.stop()                     stop now
 //   reelsScout({ ..., keep: true })           start again, keeping the reels already logged
 //
-// The pane must stay busy while it runs: poll it every minute or so (a wait and a status check).
+// While the pane is hidden, the page's timers only run during a javascript call, so a background
+// run stalls (5 Dec 2026). Drive it with scoutStep(3) calls instead, one after another. A fresh
+// Reels tab loads only 2 reels and no scripted scroll loads more: do one real mouse-wheel scroll
+// (the browser tool's scroll action) first, and again whenever a step returns 'end of feed'.
 //
 // Copy window.__scout.log out with get_page_text or JSON.stringify and write the trend report from it.
 (function () {
@@ -43,7 +48,11 @@
     const audio = lines.find((l) => l.includes(' · ') || l === 'Original audio') || '';
     const caption = lines.filter((l) => l !== audio && l !== 'Follow' && l !== 'and' && l !== 'Verified').join(' ');
     const [likes, comments, reposts, shares] = counts.slice(-4).length === 4 ? counts.slice(-4) : [counts[0] || '', '', '', ''];
-    return { id: (location.pathname.match(/\/reels?\/([^/]+)/) || [])[1] || '', creator, caption: caption.slice(0, 400), audio, likes, comments, reposts, shares };
+    // The URL does not follow the feed any more, so take the id from a link inside the reel if
+    // there is one, and tell reels apart by creator and caption.
+    const link = [...el.querySelectorAll('a[href*="/reel"]')].map((a) => a.getAttribute('href'))
+      .find((h) => /\/reels?\/[A-Za-z0-9_-]{6,}/.test(h)) || '';
+    return { id: (link.match(/\/reels?\/([^/]+)/) || [])[1] || '', key: creator + '|' + caption.slice(0, 80), creator, caption: caption.slice(0, 400), audio, likes, comments, reposts, shares };
   }
 
   async function next() {
@@ -78,6 +87,55 @@
     return hit ? 'warning on page: "' + hit + '"' : null;
   }
 
+  function readEl(el) {
+    const lines = el.innerText.split('\n').map((x) => x.trim()).filter(Boolean);
+    const counts = [];
+    while (lines.length && NUM.test(lines[lines.length - 1])) counts.unshift(lines.pop());
+    const creator = lines.shift() || '';
+    const audio = lines.find((l) => l.includes(' · ') || l === 'Original audio') || '';
+    const caption = lines.filter((l) => l !== audio && l !== 'Follow' && l !== 'and' && l !== 'Verified').join(' ');
+    const [likes, comments, reposts, shares] = counts.slice(-4).length === 4 ? counts.slice(-4) : [counts[0] || '', '', '', ''];
+    const link = [...el.querySelectorAll('a[href*="/reel"]')].map((a) => a.getAttribute('href'))
+      .find((h) => /\/reels?\/[A-Za-z0-9_-]{6,}/.test(h)) || '';
+    return { id: (link.match(/\/reels?\/([^/]+)/) || [])[1] || '', key: creator + '|' + caption.slice(0, 80), creator,
+      caption: caption.slice(0, 400), audio, likes, comments, reposts, shares, seen: new Date().toISOString() };
+  }
+
+  function ensureLog() {
+    if (!window.__scout) window.__scout = { log: [], status: 'stepping', started: new Date().toISOString(), stop() { this.status = 'stopped: by hand'; } };
+    return window.__scout;
+  }
+
+  window.scoutRead = function () {
+    const s = ensureLog();
+    const w = warning();
+    if (w) { s.status = 'stopped: ' + w; return s.status; }
+    const done = new Set();
+    for (const v of document.querySelectorAll('video')) {
+      let el = v;
+      while (el && !el.querySelector('svg[aria-label="Like"], svg[aria-label="Unlike"]')) el = el.parentElement;
+      if (!el || done.has(el)) continue;
+      done.add(el);
+      const r = readEl(el);
+      if (r.creator && !s.log.some((x) => x.key === r.key)) s.log.push(r);
+    }
+    return s.log.length;
+  };
+
+  window.scoutStep = async function (n = 3, dwell = [6, 10]) {
+    const s = ensureLog();
+    for (let i = 0; i < n; i++) {
+      await sleep(rand(1500, 2500));
+      const w = warning();
+      if (w) { s.status = 'stopped: ' + w; return s.status; }
+      const r = currentReel();
+      if (r && r.creator && !s.log.some((x) => x.key === r.key)) { r.seen = new Date().toISOString(); s.log.push(r); }
+      await sleep(rand(dwell[0], dwell[1]) * 1000);
+      if (!(await next())) return 'end of feed (' + s.log.length + ' logged): do a real scroll';
+    }
+    return 'ok (' + s.log.length + ' logged)';
+  };
+
   window.reelsScout = async function ({ reels = 30, minutes = 15, dwell = [7, 18], keep = false } = {}) {
     if (window.__scout && window.__scout.status === 'running') return 'already running';
     const old = keep && window.__scout ? window.__scout.log : [];
@@ -89,7 +147,7 @@
       const w = warning();
       if (w) { s.status = 'stopped: ' + w; break; }
       const r = currentReel();
-      if (r && !s.log.some((x) => x.id === r.id)) { r.seen = new Date().toISOString(); s.log.push(r); }
+      if (r && !s.log.some((x) => x.key === r.key)) { r.seen = new Date().toISOString(); s.log.push(r); }
       await sleep(rand(dwell[0], dwell[1]) * 1000);
       if (Date.now() > end) { s.status = 'done: time limit'; break; }
       if (!(await next())) { s.status = 'stopped: no more reels loaded'; break; }

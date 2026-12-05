@@ -86,20 +86,18 @@ or time limit or on any warning, sign-in or check page. It never likes, follows,
 comments or shares; do those by hand, within the limits.
 
 1. Open https://www.instagram.com/reels/ in the pane (signed in as the burner).
-2. Paste the file into the page with `javascript_tool`, then run
-   `reelsScout({ reels: 40, minutes: 15 })`. It returns at once and keeps going.
-3. Check on it with `JSON.stringify(window.__scout)`: `status` says `running`,
-   `done: ...` or `stopped: <reason>`; `log` holds the reels. `window.__scout.stop()`
-   ends it. The pane must stay busy while it runs (a hidden, idle pane pauses
-   timers): poll every 45 to 60 seconds with a short wait and a status check.
-   About 4 reels a minute.
-4. At the end of what Instagram has loaded, the scout scrolls the feed to its very
-   bottom and turns the wheel there, which loads more (the earlier small scroll back
-   did not, 5 Dec 2026). If Instagram has loaded only a couple of reels when you
-   start, do that by hand once before running it. If it still stops with
-   `no more reels loaded`, wait a minute and run it again with `keep: true` to add
-   to the same log. First tested 3 Dec 2026: 38 reels in about 12 minutes, one
-   restart.
+2. Paste the file into the page with `javascript_tool`. Instagram loads only 2 reels
+   on a fresh tab, and no scripted scroll loads more, so do one real mouse-wheel scroll
+   first (the browser tool's `scroll` action over the reel).
+3. Drive it from your side: call `await scoutStep(3)` again and again (each call is
+   about 40 seconds, inside the tool's 45-second limit). While the pane is hidden the
+   page's timers only run during a call, so the background `reelsScout(...)` stalls
+   (tested 5 Dec 2026). When a step returns `end of feed`, do another real scroll and
+   go on. `scoutRead()` logs every reel already loaded at once, with no scrolling and no
+   watch time, if you're short of time.
+4. The reel id comes from a link inside the reel when there is one. Reels are told
+   apart by creator and caption, because the URL no longer follows the feed.
+   `JSON.stringify(window.__scout)` holds the log; `window.__scout.stop()` ends a run.
 5. If it stopped on a warning, follow the rule above (stop 48 hours, tell Michael).
 6. Write the report from the log: sort by shares and likes, open the few worth
    noting by hand, and count the in-niche share from the creators and captions.
