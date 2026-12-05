@@ -31,11 +31,11 @@ window.thstart = async function (maxSec) {
         let l = 0, rr = 0; for (let k = 1; k <= 3; k++) { if (L[j - k] < 80) l = 1; if (L[j + k] < 80) rr = 1; } if (l && rr) m.push(j); }
       gx.drawImage(v, 0, 0, 54, 96); const gd = gx.getImageData(0, 0, 54, 96).data, gr = new Float32Array(54 * 96);
       for (let i = 0; i < gr.length; i++) gr[i] = (gd[i * 4] * 3 + gd[i * 4 + 1] * 6 + gd[i * 4 + 2]) / 10;
-      let cut = 0;
-      if (pg) { let s = 0; for (let i = 0; i < gr.length; i++) s += Math.abs(gr[i] - pg[i]); s /= gr.length;
+      let cut = 0, dd = 0;
+      if (pg) { let s = 0; for (let i = 0; i < gr.length; i++) s += Math.abs(gr[i] - pg[i]); s /= gr.length; dd = s;
         const med = hist.length ? [...hist].sort((a, b) => a - b)[hist.length >> 1] : s;
         if (hist.length >= 5 && s >= 9 && s > 6 * med) cut = 1; hist.push(s); if (hist.length > 30) hist.shift(); }
-      pg = gr; __th.fr.push({ t: +t.toFixed(3), m, cut });
+      pg = gr; __th.fr.push({ t: +t.toFixed(3), m, cut, d: +dd.toFixed(2) });
     }
     if (t >= end || v.ended) { __th.done = true; v.pause(); return; }
     ch.port2.postMessage(0);
@@ -44,6 +44,15 @@ window.thstart = async function (maxSec) {
 };
 window.thana = function (minPix) {
   const fr = __th.fr, MIN = minPix || 40, W = 160;
+  // round 81: the rolling rule above over-counts when the page shows a frame more than once (Instagram:
+  // 152 "cuts" on a reel with 19). Re-mark cuts with the creator-study rule used by avsync and direction.js:
+  // a local peak of the picture change, above max(7, 6 x the median), at least 0.25 s after the last cut.
+  if (fr.length > 2 && fr[1].d !== undefined) {
+    const ds = fr.map(f => f.d).filter(d => d > 0.05).sort((a, b) => a - b), med = ds[ds.length >> 1] || 1, th = Math.max(7, med * 6);
+    let last = -1; fr.forEach(f => { f.cut = 0; });
+    for (let i = 1; i < fr.length - 1; i++)
+      if (fr[i].d > th && fr[i].d >= fr[i - 1].d && fr[i].d >= fr[i + 1].d && (last < 0 || fr[i].t - fr[last].t > 0.25)) { fr[i].cut = 1; last = i; }
+  }
   // keep only text pixels that were there (within 1 px) 1 and 2 frames earlier: drops moving prints and edges in the footage
   const raw = fr.map(f => new Set(f.m)); let j1 = 0, j2 = 0;
   const near = (s, j) => s.has(j) || s.has(j - 1) || s.has(j + 1) || s.has(j - W) || s.has(j + W);
