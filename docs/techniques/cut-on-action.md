@@ -58,8 +58,48 @@ frame goes on the peak of the move (the lockout or the plate slam), then the new
 scene opens on movement. A text box that pops on a still frame needs a sound to carry
 it, because nothing in the picture does.
 
+## Gym montages (round 75, 5 Dec 2026)
+
+The same measure as round 6 (motion over the 3 frames either side of each cut,
+against the video's median motion; "on action" when both sides are 1.5x or
+more, "still" when both are under 0.6x), read from `rampfind.js` frame rows in
+the browser pane, 36 s at most per video:
+
+| video | cuts | on action | chance | still | into motion | out of motion |
+|---|---|---|---|---|---|---|
+| Chris Bumstead, "harder to get jacked" (`YZ3VRRuEQvw`) | 2 | 0 | 13% | 0 | 0 | 2 |
+| Chris Bumstead, "Winter Arc" (`gxYvt0OHe5g`) | 10 | 0 | 3% | 0 | 4 | 2 |
+| Alex Eubank, "CHASE YOUR DREAMS" (`2XL40ctpfzk`) | 10 | 4 (40%) | 23% | 0 | 5 | 3 |
+| "INNER BEAST, #Speedramp" (`QRAI5GHqx_w`) | 17 | 4 (24%) | 33% | 0 | 9 | 6 |
+| "velocity edit with some effects" (`pkM9hLo72AY`) | 15 | 6 (40%) | 21% | 0 | 11 | 3 |
+| Aaron Vaisagano velocity edit (`sLH9FVQs24s`) | 10 | 7 (70%) | 17% | 0 | 4 | 2 |
+
+("into" and "out of": the side after the cut moves 1.3x more, or less, than the side before.)
+
+- **No montage cuts on a still frame:** 0 of 64 cuts, where chance would give
+  about 1 in 7. Every one of these editors avoids cutting on a held moment.
+- **Velocity and hype edits cut on action:** 21 of 52 cuts (40%) are moving on
+  both sides, about twice chance; and they cut **into** motion 2 to 1 (24 into,
+  11 out). The next shot starts mid-movement, often faster than the last.
+- **Chris Bumstead does not:** 0 of 12 cuts on action. His cuts land between
+  moves at about normal motion (median 0.9x before, 1.2x after), a calm,
+  cinematic cut that suits his slow-motion ramps (round 72).
+- Round 6 found Vince Wilkinson's lifting montage cutting **out of** motion
+  (at lockout). So there are two montage styles: hype (cut into the next move)
+  and lift-story (let the rep finish, then cut).
+
+For the editor: no change to the rules. A lift piece already ends at lockout
+(`rep-check`, `rep-trim`), which is the lift-story style. For a hype montage,
+`cut-motion` shows which cuts land on a still moment and which way each one
+travels, so a cut that sits still can be moved a few frames into the next move.
+
+House look: in a pixel RPG montage the "into motion" cut is the battle
+transition landing on the first frame of an attack; the lift-story cut is the
+victory jingle after the rep is done.
+
 ## Next to measure
 
-- More montage Shorts (Vince, Dylan Turner on Instagram) to confirm "out of motion" on lifts.
+- More lift-story montages (Vince on Instagram) to confirm "out of motion" on lifts against
+  round 75's hype edits, which cut into motion.
 - Match cuts: the same shape or movement direction on both sides of a cut (left-right
   movement from optical flow).

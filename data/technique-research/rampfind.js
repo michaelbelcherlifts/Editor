@@ -119,3 +119,25 @@ window.rfstrip = async function (t0, t1, n) {
   Object.assign(c.style, { position: 'fixed', left: '0', top: '0', zIndex: 99999, maxWidth: '100vw' }); document.body.appendChild(c);
   return 'drawn';
 };
+// rfcut(): cut on action from rfrun's frame rows (round 75), the same measure as cutmotion.js without avsync:
+// motion over the 3 new pictures either side of each cut against the median between cuts; onAction when both
+// sides are 1.5x or more, still when both are under 0.6x, into/outOf when one side is 1.3x the other.
+window.rfcut = function () {
+  const fr = __rf.fr, n = fr.length;
+  const med = a => { const s = [...a].sort((p, q) => p - q); return s[s.length >> 1] || 0; };
+  const cut = [];
+  for (let i = 0; i < n; i++) {
+    const w = fr.filter(f => Math.abs(f[0] - fr[i][0]) <= 0.5).map(f => f[1]);
+    if (fr[i][1] > 18 && fr[i][1] > 4 * med(w) && (!cut.length || fr[i][0] - fr[cut.at(-1)][0] > 0.2)) cut.push(i);
+  }
+  const isC = new Set(cut), m = med(fr.filter((f, i) => !isC.has(i)).map(f => f[1])) || 1;
+  const win = (i, d) => { const v = []; for (let k = 1; k <= 3; k++) { const j = i + d * k; if (fr[j] && !isC.has(j)) v.push(fr[j][1]); } return v.length ? v.reduce((a, b) => a + b, 0) / v.length / m : null; };
+  const rows = cut.map(i => ({ t: +fr[i][0].toFixed(2), b: win(i, -1), f: win(i, 1) })).filter(r => r.b !== null && r.f !== null);
+  const rnd = []; for (let i = 4; i < n - 4; i += 7) if (![...isC].some(c => Math.abs(c - i) < 6)) { const b = win(i, -1), f = win(i, 1); if (b && f) rnd.push([b, f]); }
+  const mv = (b, f) => b >= 1.5 && f >= 1.5, st = (b, f) => b < 0.6 && f < 0.6, r2 = x => +x.toFixed(2);
+  return { cuts: rows.length, onAction: rows.filter(r => mv(r.b, r.f)).length, still: rows.filter(r => st(r.b, r.f)).length,
+    into: rows.filter(r => r.f > r.b * 1.3).length, outOf: rows.filter(r => r.b > r.f * 1.3).length,
+    beforeMed: rows.length ? r2(med(rows.map(r => r.b))) : null, afterMed: rows.length ? r2(med(rows.map(r => r.f))) : null,
+    chanceOn: rnd.length ? r2(rnd.filter(r => mv(r[0], r[1])).length / rnd.length) : null,
+    chanceStill: rnd.length ? r2(rnd.filter(r => st(r[0], r[1])).length / rnd.length) : null };
+};
