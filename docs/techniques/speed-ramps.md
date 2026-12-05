@@ -128,12 +128,43 @@ For the editor: `--ramp 0.12 --speed 0.25` matches the measured drop, and
 Caveats: 5 amateur edits, 25 to 30 fps uploads, not Michael's reference
 creators; depth is motion, which only roughly tracks speed.
 
+## Do the reference creators ramp? (round 72, 5 Dec 2026)
+
+The round 71 `fastIn` test (motion falls to under 40% in 0.2 s or less) on 8
+Shorts from three of Michael's reference creators, 36 s read each at most:
+
+| creator | Shorts | seconds read | fastIn | a minute |
+|---|---|---|---|---|
+| Chris Bumstead (`YZ3VRRuEQvw`, `gxYvt0OHe5g`, `DrqOwpJEs0w`) | 3 | 85 | 5 | 3.5 |
+| Alex Eubank (`2XL40ctpfzk`, `z4BtkXmcxvs`, `-Xqzehm_sQ4`) | 3 | 81 | 0 | 0 |
+| Vince Wilkinson (`lZMthPkArhk`, `FaNQ3cC4hws`, plus `4G5xzjPOJvk` from round 71) | 3 | 85 | 0 | 0 |
+
+For comparison: velocity edits 4.3 a minute, the no-ramp controls 0.8.
+
+- **Only Chris Bumstead ramps**, at about the rate of a velocity edit. Alex
+  Eubank and Vince Wilkinson cut between shots at normal speed.
+- **His ramps are the cinematic shape:** in 0.10 to 0.17 s, to about a quarter
+  to a third of full motion (depth 0.20 to 0.35), held 0.3 to 1.1 s, and out
+  over 0 to 1.66 s, median 0.43 s. That is the guides' sharp-in, gentle-out
+  shape, where the velocity edits in round 71 snapped out in 0.12 s.
+- 3 of his 5 come with doubled frames (14 to 25% of new pictures held), the
+  mark of slow motion made from 30 fps footage, which backs them being real.
+  Still not checked by eye.
+
+So for Michael's reels the editor's present default holds: `--ramp 0.15
+--ramp-out 0.5` is the Bumstead shape for a single hit; `--ramp-out 0.12` is
+for a velocity montage cut to a beat. A talking or skit reel in the style of
+Vince or Alex needs no ramps at all.
+
+House look: the critical-hit beat (in about 0.15 s, out over about 0.5 s)
+matches the Bumstead shape, so it stays as written.
+
 ## Next to measure
 
 - Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
   pane is visible, and run `fastIn` on the reference creators' montages.
-- How often fitness creators ramp at all: Vince Wilkinson's montages and
-  Dylan Turner's flex edits.
+- Dylan Turner's flex edits and the Tren Twins' montages (Instagram, played at
+  1x), to add to round 72's three creators.
 
 ## Sources
 
