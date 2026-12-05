@@ -1111,8 +1111,10 @@ def cmd_transition(args) -> None:
     from . import transitions
     store = _store(args); edit = store.load()
     at = parse_time(args.at, edit.fps)
+    way = args.direction or ("left" if args.left else "right")
+    whip = {"axis": "y" if way in ("up", "down") else None, "distance": args.distance, "smear": args.smear}
     new, lines = transitions.apply(edit, at, args.kind, store.dir / "transitions", frames=args.frames,
-                                   direction=-1 if args.left else 1)
+                                   direction=-1 if way in ("left", "up") else 1, whip=whip)
     _save(store, edit, new, f"{args.kind} transition at {format_time(at, edit.fps)}")
     print("\n".join(lines))
 
@@ -3912,7 +3914,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
-        A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"))
+        A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"),
+        A("--direction", choices=["right", "left", "up", "down"], help="whip: which way the camera moves (up and down too)"),
+        A("--distance", type=float, help="whip: how far it throws the picture, 0 to 3 (1 is the default)"),
+        A("--smear", type=float, help="whip: how much it smears, 0.2 to 3 (1 is the default)"))
     add("mask-glitch", cmd_mask_glitch, "the next shot's subject, cut out, blinks over the last frames before a cut (white shape, colour), then the cut",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
         A("--frames", type=int, default=4, help="frames before the cut, 2 to 12"),

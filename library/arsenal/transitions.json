@@ -1104,5 +1104,35 @@
    "clean-teaching"
   ],
   "about": "Michael, 3 Dec: more cinematic transitions. A frame match cut: he sits in the same place and size in both shots, so only the world changes around him (gym to street, bulk to cut, day 1 to day 100). match-find scores every pair of moments across two clips by how well the light and edges line up and lists the best, with a sheet that lays the two frames over each other. Under 0.35 there is no real match. Best shot on purpose: same lens, same framing, mark his spot on the floor (see the in-camera transitions in `stylebrain angles`). Offer it."
+ },
+ {
+  "id": "tr-camera-whip",
+  "kind": "transition",
+  "name": "Camera whip with settings (direction, distance, smear)",
+  "how": [
+   "stylebrain transition --at CUT --kind whip --direction up --distance 1.5 --smear 1.2",
+   "--direction right|left|up|down; --distance how far it throws (1 = old whip); --smear how much it smears"
+  ],
+  "beats": [
+   "escalation",
+   "lift",
+   "beat",
+   "turn"
+  ],
+  "energy": 4,
+  "creators": [
+   "rooksportsdidit"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "field-report"
+  ],
+  "about": "Burner report 5 Dec 2026 (rooksportsdidit, sports edits: 1.7K likes, 885 shares): a whip built to copy a real camera whip, with three settings, direction, whip distance ('how far it throws') and whip blur ('how much it smears'). Ours now takes all three, including up and down for a tilt whip (a camera flicked up to the bar or down to the platform). Match the direction to the move in the next shot (docs/techniques/match-cuts.md). Offer it."
  }
 ]
