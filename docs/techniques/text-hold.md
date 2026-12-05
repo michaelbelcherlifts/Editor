@@ -112,9 +112,8 @@ What it shows:
   see below); the day count is written in the post caption ("Day 57/100, drop your check in!"). His other reel holds a few
   lines for 1.6 to 4.2 s, inside the 1.8 to 4.8 s statement range found on YouTube.
 - **The detector only sees white text with a dark edge**, so coloured or neon text is missed
-  (as `textmap.js` was in round 36), and its cut counter over-counts on Instagram's fast
-  footage (152 "cuts" on Day 57, where round 77 counted 19). Treat the end-on-cut column as
-  unreliable here, as on Noah's Short.
+  (as `textmap.js` was in round 36), and its cut counter over-counted on Instagram's fast
+  footage (152 "cuts" on Day 57, where round 77 counted 19); fixed in round 81, below.
 
 For his reels: on a talking reel, phrase captions of 2 to 4 words that hold about half a second
 match Dylan; a statement or title line still wants 2 to 5 s. On his 100-day log, the day count
@@ -124,9 +123,18 @@ second or two; both are used.
 House look: phrase captions fit the typing dialogue box, two to four words typed in over about
 0.4 s then held about 0.5 s, never the franchise's name or logo.
 
+## Cut counter fixed (round 81, 5 Dec 2026)
+
+`texthold.js` counted a cut whenever one frame's change beat 6 times the median of the last 30.
+When the page hands over the same picture more than once (Instagram, about 44 reads a second
+on 30 fps video), that median sits near zero and ordinary motion counts as a cut: 202 "cuts" on
+Vince's Day 57 reel. It now keeps each frame's change and, in `thana()`, re-marks cuts with the
+creator-study rule used by `avsync.js` and `direction.js` (a local peak above max(7, 6 x the
+median of real changes), at least 0.25 s after the last cut). On the same reel it finds 23 cuts,
+against 19 from `rfcut()` in round 77, with the first cut at 0.94 s (0.97 s there). The
+"ends on a cut" column can now be trusted on Instagram and on fast footage like Noah Anderson's.
+
 ## Next to measure
 
-- The cut counter in `texthold.js` misreads very fast footage. It could use
-  the creator study's cut rule instead.
 - Hold time against word count, using YouTube's caption track for the words.
 - Coloured and neon text on Instagram (a colour-agnostic text mask).
