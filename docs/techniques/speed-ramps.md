@@ -159,12 +159,35 @@ Vince or Alex needs no ramps at all.
 House look: the critical-hit beat (in about 0.15 s, out over about 0.5 s)
 matches the Bumstead shape, so it stays as written.
 
+## Instagram: Dylan Turner and Adam Yu (round 74, 5 Dec 2026)
+
+The same `fastIn` test on 6 Instagram reels, played at 1x in the browser pane:
+
+| reel | seconds | cuts | slow candidates | fastIn |
+|---|---|---|---|---|
+| Dylan Turner `DgedrZMzqRx` (glasses-camera POV) | 36 | 5 | 2 (in over 0.33 and 0.79 s) | 0 |
+| Dylan Turner `DgdPk1cBOvL` (to music) | 22 | 1 | 0 | 0 |
+| Dylan Turner `DgbxFvShG9U` (glasses-camera POV) | 36 | 1 | 2 (in over 0.55 and 0.93 s) | 0 |
+| Adam Yu `DgfblRlgwlY` (montage) | 13 | 12 | 0 | 0 |
+| Adam Yu `DfkVT1jAiIM` (montage) | 12 | 6 | 0 | 0 |
+| Adam Yu `DecvkXiOCsk` (montage) | 14 | 8 | 1 | 1 (in 0.08 s to 0.1 of full motion, held to the end of the shot: a freeze or a stop, not a ramp back out) |
+
+- **Neither ramps.** Dylan's slow stretches all fall over 0.3 to 0.9 s, the
+  natural slowing of a person moving (round 71's controls took 0.25 to 1.2 s).
+- **Adam Yu's montages cut too often to ramp:** shots of about a second, and
+  the test skips any shot under 1 s. His one fast drop is a stop at the end
+  of a shot with nothing after it.
+
+Across rounds 72 and 74, Chris Bumstead is the only one of five reference
+creators who speed ramps. Michael's montages can ramp for a single lift
+moment, and his talking or gym-moment reels need none.
+
 ## Next to measure
 
 - Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
   pane is visible, and run `fastIn` on the reference creators' montages.
-- Dylan Turner's flex edits and the Tren Twins' montages (Instagram, played at
-  1x), to add to round 72's three creators.
+- The Tren Twins' Instagram montages (their handle is not @thetrentwins, which
+  is a private placeholder; find the right one first).
 
 ## Sources
 
