@@ -68,7 +68,43 @@ moves is quick (the middle), then the final hit and the "level up" screen hold (
 payoff). Put battle transitions and pop-ups in the middle. Let the ending be one big
 moment with room around it, not a flurry.
 
+## A 100-day daily log: Vince Wilkinson's "Day N/100" (round 77, 5 Dec 2026)
+
+Michael plans a daily log for 100 days. Vince Wilkinson posts one on
+Instagram ("Day 57/100, drop your check in! #100daylockin"). Two were measured
+end to end in the browser pane with `rampfind.js` (cut times from its frame
+rows):
+
+| reel | length | cuts | a minute | median shot | longest shot | first cut |
+|---|---|---|---|---|---|---|
+| Day 57 (`Dcg8jotszm_`) | 76.5 s | 19 | 14.9 | 1.7 s | 13.5 s | 0.97 s |
+| Day 61 (`DcrfL5SRrdt`) | 70.4 s | 13 | 11.1 | 4.1 s | 15.8 s | 3.88 s |
+
+- **Long for a reel:** 70 to 77 s, where his other reels and the Shorts in
+  round 8 run 12 to 40 s. The daily log is a check-in his followers expect, so
+  it can run long.
+- **Bursts and holds:** quick runs of 1 to 2 s shots (day 57 opens with cuts
+  at 1.0 and 1.9 s), then a held talking shot of 13 to 16 s. The pattern is a
+  burst of b-roll, then a talk, then another burst.
+- **Thins in the middle, picks up at the end:** cuts by thirds were 8, 6, 5
+  (day 57) and 6, 2, 5 (day 61). That is round 8's busy-middle shape turned
+  over: the long talk sits in the middle, and the last third has a run of
+  short shots again.
+- Only 2 videos, so the shape is a lead, not a rule.
+
+For Michael's planned 20 s daily log the same shape scales down. Open on a
+burst of 2 or 3 short shots (under 2 s each), hold one talking shot for the
+day's point (6 to 10 s), and close on a short burst with the day count.
+`stylebrain series_header` already draws the "day {n} of ..." header.
+
+House look: the day counter is the level-up pop-up. Each day the counter
+rolls (`digit_roll`) over the opening burst, and the talking hold sits in a
+pixel text box.
+
 ## Next to measure
+
+- More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's
+  burst, hold, burst shape, and how retention holds across a long daily check-in.
 
 - The same shape on Michael's own Instagram insights (retention curve against cut rate).
 - Whether the eased-off ending also holds on Instagram Reels (Dylan Turner, Adam Yu).
