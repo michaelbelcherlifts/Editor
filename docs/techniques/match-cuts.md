@@ -108,10 +108,60 @@ So for his reels: steady shots for lifts and teaching, as his reference
 creators do; save direction matching for walk-ins and b-roll moves; don't
 "fix" flips in skits.
 
+## Cinematic b-roll on Instagram: Blaze Kennedy (round 78, 5 Dec 2026)
+
+The open question from round 14 was whether handheld "cool guy" b-roll, where the camera moves
+the most, matches screen direction across its cuts. Luc Bongiovanni's account could not be found
+on Instagram from the burner, so this round used Blaze Kennedy (@blazekennedy, West Point
+cinematic edits on a Sony A1/A7IV, studied in `docs/cinematic-editing.md`): 10 of his latest
+11 reels, 144 shots, 13 to 57 s each.
+
+Round 14's 3-frame window read almost every one of his shots as still: his moves are slow and
+smooth, under 1 px of a 72 px frame in 0.1 s. So `direction.js` gained `dirsum()`: for each whole
+shot it adds up the shift between frames two apart, with the peak placed between pixels, and
+keeps a step only when the profiles still match (correlation 0.9 or more). A shot is labelled
+by its speed in % of the frame a second: still under 3, else left, right, up or down; a shot
+where under half the steps match (skydiving, fast action) is left out.
+
+| what | count | chance (labels shuffled within each reel, 5,000 times) |
+|---|---|---|
+| shots measured | 112 of 144 | |
+| shots that move | 40 (36%): 17 right, 17 left, 5 down, 1 up | |
+| cuts between two still shots | 44 | 40 |
+| cuts between a still and a moving shot | 31 | 39 |
+| cuts with both shots moving | 15 | 11 |
+| of those: direction carries on | 6 | 4.4 |
+| flips | 6 | 4.3 |
+| at right angles | 3 | 2.7 |
+
+What it shows:
+
+- **Mostly held shots, with moves in short runs.** About two shots in three hold still
+  (locked off, or a push-in, which does not slide the picture). Moving shots sit next to each
+  other a little more often than chance (15 cuts against 11) and next to a still shot less
+  often (31 against 39): he groups his camera moves into a run of 2 to 4 shots ("RR", "LL",
+  "LR", "DRLRR"), then goes back to held shots.
+- **No direction rule, even here.** Inside a run, a move carries on as often as it reverses
+  (6 and 6), both a little above chance only because runs exist. Left and right are used
+  exactly equally (17 and 17). So even the camera-heavy cinematic edit does not keep screen
+  direction; the cut works because both shots move, not because they move the same way.
+- **The moves are quick when they come:** most moving shots cross 4 to 16% of the frame a
+  second, a few 18 to 23% (whip-like pans in the Arrakis tank edit).
+
+For his reels: hold most b-roll shots still and put the camera moves together in one run
+(a walk-in, a gear-up, the drive to the meet), rather than one moving shot here and there.
+Inside the run, carry or reverse freely; the energy comes from both shots moving. `cut-motion`
+now says flips are as common as carrying on in cinematic b-roll.
+
+House look: a run of moving shots is where a pixel overworld walk fits: his sprite walking
+left then right across a tile strip in step with the run, with held shots getting a still
+area sign or dialogue box, never the franchise's name or logo.
+
 ## Next to measure
 
-- Handheld b-roll and walk-in Shorts (Luc Bongiovanni, "cool guy" edits),
-  where the camera moves the most.
+- Push-ins: whether held shots in cinematic b-roll are really locked off or slow zooms
+  (needs a scale measure, not a slide).
+- Luc Bongiovanni, if his Instagram handle turns up.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
 
