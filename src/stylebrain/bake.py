@@ -1177,6 +1177,98 @@ def tilt_shift(src: str, out: str, start: float = 0.0, end: float | None = None,
     return out
 
 
+def pop_out_frame(frame, matte, zoom: float = 1.12, dx: float = 0.0, dy: float = -0.02, angle: float = 0.0,
+                  shadow: float = 0.5, outline: float = 0.0, centre=None):
+    """One frame of the cutout pop-out: a copy of him cut out by his matte, scaled by `zoom` about `centre`,
+    turned by `angle` degrees and moved by `dx`, `dy` (shares of the width), laid over the untouched frame
+    with a soft drop shadow (`shadow` 0..1) and, if `outline` > 0, a white sticker edge that many shares of
+    the width thick. The frame under it is left as it is."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    m = np.asarray(matte, np.float32)
+    cx, cy = centre if centre is not None else (w / 2, h / 2)
+    M = cv2.getRotationMatrix2D((cx, cy), float(angle), float(zoom))
+    M[0, 2] += dx * w
+    M[1, 2] += dy * w
+    him = cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    a = cv2.warpAffine(m, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    out = f
+    if shadow > 0:
+        s = cv2.GaussianBlur(np.roll(a, (int(w * 0.012), int(w * 0.006)), axis=(0, 1)), (0, 0), max(1.0, w * 0.012))
+        out = out * (1 - shadow * 0.7 * s[..., None])
+    if outline > 0:
+        k = max(3, int(w * outline) | 1)
+        ring = cv2.GaussianBlur(cv2.dilate(a, np.ones((k, k), np.uint8)), (0, 0), 1.0)[..., None]
+        out = out * (1 - ring) + 255 * ring
+    a = a[..., None]
+    return np.clip(him * a + out * (1 - a) + 0.5, 0, 255).astype(np.uint8)
+
+
+def pop_out(src: str, out: str, start: float = 0.0, end: float | None = None, zoom: float = 1.12,
+            dx: float = 0.0, dy: float = -0.02, angle: float = 0.0, shadow: float = 0.5, outline: float = 0.0,
+            ease: float = 0.15, max_width: int = 1080, matter=None) -> str:
+    """The held cutout pop-out (burner report 5 Dec, simonvollert): from `start` to `end` a copy of him, cut
+    out by his person matte, lifts off the frame (bigger by `zoom`, moved by `dx`/`dy`, turned by `angle`)
+    over a soft shadow, easing in and out over `ease` seconds, while the shot keeps playing under it. For a
+    "this guy" beat, an intro or a callout; with --outline it reads as a sticker. Everyone in frame counts
+    as him (person matte)."""
+    import subprocess
+
+    import numpy as np
+    if not 1 <= zoom <= 1.6 or abs(angle) > 30 or abs(dx) > 0.3 or abs(dy) > 0.3 or not 0 <= outline <= 0.03:
+        raise EditError("pop-out needs zoom 1 to 1.6, angle within 30, dx and dy within 0.3 and outline 0 to 0.03")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("pop-out needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            e = 1.0 if ease <= 0 else min(1.0, (t - start) / ease, (stop - t) / ease)
+            e = e * e * (3 - 2 * e)
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            m = np.asarray(matter(f, n - 1), np.float32)
+            ys, xs = np.nonzero(m > 0.5)
+            c = (float(xs.mean()), float(ys.mean())) if len(xs) else (w / 2, h / 2)
+            enc.stdin.write(pop_out_frame(f, m, 1 + (zoom - 1) * e, dx * e, dy * e, angle * e, shadow * e,
+                                          outline * e, c).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the pop-out clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
