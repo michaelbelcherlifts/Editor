@@ -1087,6 +1087,13 @@ def cmd_camera_float(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_slow_push(args) -> None:
+    from .bake import slow_push
+    out = slow_push(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.rate,
+                    args.way, args.x, args.y)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_tilt_shift(args) -> None:
     from .bake import tilt_shift
     out = tilt_shift(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.focus,
@@ -3900,6 +3907,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--amount", type=float, default=0.006, help="largest drift, share of the width (0.001 to 0.03)"),
         A("--roll", type=float, default=0.4, help="largest tilt in degrees, 0 to 3"),
         A("--speed", type=float, default=0.35, help="main drift rate in Hz, 0.05 to 2 (0.35 is a breathing operator)"))
+    add("slow-push", cmd_slow_push, "a copy of a clip with a slow cinematic push-in or pull-out, about 3% a second (docs/techniques/match-cuts.md)",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--rate", type=float, default=0.03, help="growth a second, 0.005 to 0.15 (0.03 is the cinematic median)"),
+        A("--way", default="in", choices=["in", "out"]), A("--x", type=float, default=0.5), A("--y", type=float, default=0.5))
     add("tilt-shift", cmd_tilt_shift, "a copy of a clip through a tilt-shift lens: one level band sharp, the rest soft, so a wide shot looks like a model",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--focus", type=float, default=0.6, help="where the sharp band sits, share of the height from the top"),
