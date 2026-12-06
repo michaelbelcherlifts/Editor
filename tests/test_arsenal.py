@@ -1661,6 +1661,27 @@ def test_round86_match_find_leaves_out_shared_bars():
     assert (v[:, :14] == 0).all()                                            # left-out pixels count as zero
 
 
+def test_round88_middle_vs_rim():
+    import numpy as np
+    from stylebrain import style
+    h, w = 128, 72
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx + 0.5 - w / 2) / (w / 2), (yy + 0.5 - h / 2) / (h / 2))
+    f = np.full((h, w, 3), 60, np.float32)
+    f[r < 0.5] = 120                                                        # a lit middle, one stop up
+    stops, sat = style.middle_vs_rim(f[None])
+    assert abs(stops - 1.0) < 0.05 and abs(sat) < 0.01
+    g = np.full((h, w, 3), 100, np.float32)
+    g[r < 0.5] = (150, 100, 80)                                             # skin in the middle, grey room
+    g[r > 0.9] = (70, 100, 120)                                             # cyan room light on the edges
+    tinted = style.middle_vs_rim(g[None])[1]
+    g[r > 0.9] = 100
+    grey = style.middle_vs_rim(g[None])[1]
+    assert grey > 0.4 and tinted < grey - 0.3                                # coloured edges take the pop away
+    barred = np.concatenate([np.zeros((30, w, 3)), f, np.zeros((30, w, 3))])
+    assert abs(style.middle_vs_rim(barred[None])[0] - 1.0) < 0.15           # black bars are left out of the rim
+
+
 def test_round81_tilt_shift(tmp_path):
     import numpy as np
     from stylebrain import bake, media

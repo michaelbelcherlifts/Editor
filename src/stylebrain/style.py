@@ -142,6 +142,41 @@ def speech(words: list[Word], duration: float | None = None) -> dict:
     }
 
 
+def middle_vs_rim(frames) -> tuple[float, float]:
+    """How much the middle of the frame stands out from its edges, over frames (n, h, w, 3, 0-255): the median
+    of log2(middle luma / rim luma) in code values (above 0, the middle is brighter, as with a vignette or a
+    relight) and of middle saturation minus rim saturation. The middle is an oval half way to the edges, the
+    rim past 90% (corners and edges); black bars (rows under 6/255 through the video) are left out, as in
+    data/technique-research/colpop.js. Round 88: 7 gym Shorts sat at -1.4 to +0.3 stops (median -0.15; a
+    dark lifter against a bright gym reads below 0) and +0.06 to +0.10 saturation in 6 of 7 (skin)."""
+    import numpy as np
+    f = np.asarray(frames, np.float32)
+    if f.ndim != 4 or not len(f):
+        return 0.0, 0.0
+    n, h, w, _ = f.shape
+    luma = f @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    mx, mn = f.max(axis=3), f.min(axis=3)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    rows = luma.mean(axis=(0, 2)) >= 6
+    kept = np.flatnonzero(rows)
+    if not len(kept):
+        return 0.0, 0.0
+    top, bot = kept[0], kept[-1]
+    cy, hy = (top + bot) / 2, (bot - top + 1) / 2
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx + 0.5 - w / 2) / (w / 2), (yy + 0.5 - cy) / hy)
+    middle, rim = (r < 0.5) & rows[:, None], (r > 0.9) & rows[:, None]
+    if not middle.any() or not rim.any():
+        return 0.0, 0.0
+    ym, yr = luma[:, middle].mean(axis=1), luma[:, rim].mean(axis=1)
+    ok = (ym > 4) & (yr > 4)
+    if not ok.any():
+        return 0.0, 0.0
+    stops = np.log2(ym[ok] / yr[ok])
+    sd = sat[:, middle].mean(axis=1)[ok] - sat[:, rim].mean(axis=1)[ok]
+    return round(float(np.median(stops)), 3), round(float(np.median(sd)), 3)
+
+
 def colour(video: str, samples: int = 24) -> dict:
     """How the picture is graded, from frames spread across the video. Needs numpy."""
     import numpy as np
@@ -162,6 +197,7 @@ def colour(video: str, samples: int = 24) -> dict:
         return [round(float(v), 3) for v in (m - m.mean())]
 
     mean = px.mean(axis=0)
+    pop_stops, pop_sat = middle_vs_rim(frames)
     return {
         "brightness": round(float(luma.mean()), 3),
         "black_point": round(float(np.percentile(luma, 1)), 3),
@@ -173,6 +209,8 @@ def colour(video: str, samples: int = 24) -> dict:
         "shadow_tint": tint(lo),
         "midtone_tint": tint(mid),
         "highlight_tint": tint(hi),
+        "pop_stops": pop_stops,
+        "pop_saturation": pop_sat,
     }
 
 
@@ -280,6 +318,9 @@ def summary(p: dict) -> str:
     warm = "warm" if c["warmth"] > 0.03 else "cool" if c["warmth"] < -0.03 else "neutral"
     lines.append(f"Picture: {bright}, {contrast} contrast, {sat} colour, {warm} balance. "
                  f"Blacks sit at {c['black_point'] * 100:.0f}%, whites at {c['white_point'] * 100:.0f}%.")
+    if "pop_stops" in c:
+        lines.append(f"Middle against edges: {c['pop_stops']:+.2f} stops, saturation {c['pop_saturation']:+.2f} "
+                     "(gym Shorts: -1.4 to +0.3 stops, +0.06 to +0.10 saturation from skin).")
     if a := p.get("audio"):
         if a["loudness_lufs"] is not None:
             lines.append(f"Sound: {a['loudness_lufs']:g} LUFS, quiet for {a['quiet_share'] * 100:.0f}% of the time.")

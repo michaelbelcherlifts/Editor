@@ -97,8 +97,49 @@ with the lifters. For a pose or physique reel, an Adam Yu style brighter,
 more colourful grade is a deliberate choice to offer him, not a default.
 Nothing in the editor changed.
 
+## Does the subject pop? Middle against edges (round 88, 6 Dec 2026)
+
+`data/technique-research/colpop.js` reads about 8 frames a second in the browser pane and compares the middle
+of the frame (an oval half way to the edges) with the rim (past 90%: corners and edges), black bars left out:
+brightness as log2 of the luma ratio in code values (above 0, the middle is brighter, as a vignette or a
+relight makes it) and HSV saturation, middle minus rim. Medians over the video:
+
+| Short | middle against rim, stops | saturation, middle minus rim | brightness |
+|---|---|---|---|
+| Chris Bumstead "Just Show Up" (CbR7cddS3EM) | -1.05 | +0.07 | 0.14 |
+| Chris Bumstead "Setting Standards" (bI0BXHgpEKw) | -0.77 | +0.06 | 0.29 |
+| Chris Bumstead talking steps (YZ3VRRuEQvw) | +0.32 | +0.10 | 0.34 |
+| Chris Bumstead winter arc start (DrqOwpJEs0w) | -1.44 | +0.09 | 0.23 |
+| Vince Wilkinson "Keep stacking Days" (hs7S5QZRAE0) | +0.12 | 0.00 | 0.29 |
+| Vince Wilkinson "Go to the gym" (4G5xzjPOJvk) | -0.01 | +0.09 | 0.48 |
+| Vince Wilkinson chest exercises (QfK0IWQ-6A8) | -0.15 | +0.06 | 0.35 |
+
+What it shows, from 7 Shorts (983 frames):
+
+- **No light pop.** The middle is not brighter than the edges: median -0.15 stops, and in 3 of Chris
+  Bumstead's 4 the middle is 0.8 to 1.4 stops *darker*: a lifter in dark clothes against lit gym walls and
+  ceiling lights. Only his talking-to-camera Short, with a lit face, sits above 0 (+0.32). Neither creator
+  vignettes or relights the room down in a way this can see.
+- **The pop is colour.** In 6 of 7 the middle is more colourful than the edges (+0.06 to +0.10), from skin
+  and his shirt against a grey gym. Vince's montage (hs7S5QZRAE0) is level.
+- **The `neon` finish works the other way on a grey room.** Its light mask on a flat frame gives the middle
+  +0.40 stops (`film` +0.28; ungraded footage 0) and, because the fallen room takes cyan on one side and
+  magenta on the other, the edges come out 0.10 more colourful than the middle (`film`: level). On real
+  footage his skin adds back roughly what the creators show, so a `neon` reel may end near level on colour,
+  where the creators sit at +0.06 to +0.10.
+
+What changed: `style.colour` (and so `style-measure`, `look` and every saved style) now reports `pop_stops` and
+`pop_saturation`, and the style summary prints them beside the gym range, so a finished reel can be checked
+against the creators. The grade itself is unchanged: `neon` and its room colour are his pick. If he wants him
+to stand out more on colour, the levers are less `room_colour` or a little more `subject_lift`, checked with
+this reading on his own footage.
+
+In the house pixel look the same holds: let the creature, the HP bar and his skin carry the colour, and keep
+the backdrop palette calmer than the sprites, as handheld battle screens do (a pale field, a coloured monster).
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.
+- `pop_stops` and `pop_saturation` on his own clips before and after `neon`, against the round 88 range.
 - The same reel downloaded and measured with `style.colour`, to tell the
   grade from Instagram's encoding in the black point.
