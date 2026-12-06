@@ -90,9 +90,43 @@ URL runs, so the tool is kept in `localStorage.__pincode` and loaded with a
 blob script on each reel. The browser is signed in to the burner, and
 `/reel/ID/` opens straight into the reels feed with that reel's video first.
 
+## Coaching talking reels: Jeff Nippard and Dr Mike Israetel (round 91, 6 Dec 2026)
+
+The talking-head coaching reels round 73 did not cover, measured the same way
+(`punchin.js`, Instagram blob load). A cut's `base` is how far the new frame is
+from the last one (0 to 255 grey): under 25 is the same framing (a jump cut that
+takes out a pause), 40 and up is a whole new picture (b-roll, a graphic, another
+place).
+
+| reel | kind | length | cuts | same framing | new picture | punch-ins |
+|---|---|---|---|---|---|---|
+| Jeff Nippard `Df0ODdDMiQj` | quiz with a guest | 59.7 s | 31 | - | - | 0 |
+| Jeff Nippard and MacroFactor `DfiImYMPEet` | food portions demo | 40.6 s | 35 | - | - | 0 |
+| Jeff Nippard `DfK1cmFstcB` | explainer (energy drinks) | 59.7 s | 28 | 7 | 21 | 0 |
+| Jeff Nippard `Dc_T_IZs3IG` | explainer (RIR) | 49.7 s | 8 | 2 | 6 | 0 |
+| Israetel account `DgnHIxxxMNE` | body scan clip | 19.1 s | 0 | - | - | - |
+| Israetel account (Pure Genius Gym collab) `DgjDJ_yy5a_` | one rule, one take | 42.0 s | 0 | - | - | - |
+| Dr Mike Israetel `Dgk8cGwzCVN` | can fast food fit | 24.7 s | 10 | 4 | 3 (3 in between) | 0 |
+
+- **No punch-ins in 112 cuts.** Even the coaching explainers, where the
+  "zoom in on every sentence" habit is most expected, never do it.
+- **Jeff cuts away, not in.** Three quarters of the cuts in his explainers go
+  to a new picture (21 of 28 and 6 of 8), the rest are jump cuts in the same
+  framing. His RIR explainer holds the talking shot about 4 s a cut (median gap
+  3.96 s); the busier reels cut every 1.1 to 1.3 s.
+- **A single take is fine for a short rule.** Two of the three Israetel-account
+  reels have no cut at all, one of them 42 s of one person talking.
+
+So `review`'s order stays right: b-roll or another angle first, then a graphic,
+and a punch-in only when he asks. For Michael's coaching reels (Mon one-cue,
+the value-add series), shoot b-roll of the cue to cut to, rather than planning
+zooms. Caveats: 7 reels, a newest-first pick from two accounts; collab posts
+come from the partner's edit; the detector misses a punch-in combined with a big
+move of the subject.
+
+House look: unchanged. The pixel snap-zoom stays a once-a-video battle beat.
+
 ## Next to measure
 
-- Punch-ins on Instagram talking-head reels from coaching accounts, which round 73
-  did not cover (Adam Yu posts music montages; Dylan Turner gym moments).
 - Anchor each punch-in on the face (MediaPipe) to tell a deliberate punch-in from a
   reframe.
