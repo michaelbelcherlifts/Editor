@@ -109,3 +109,37 @@ window.mcana = function () {
     all: sc.map(c => [c.t, +c.s.toFixed(2), +c.c.toFixed(2), c.k]),
   };
 };
+
+// Soft transitions (round 87): a change of place that happens over several frames instead of on one, such as
+// a dissolve, a whip, a mask wipe or a morph. Run after mcstart finishes: mcsoft(). A run of 3 to 15 frames
+// that each change more than max(3, 3x the median), where no one frame carries more than half of the run's
+// change (that would be a hard cut with motion around it), and the frame before and the frame after the run
+// are unlike each other (layout under 0.4), counts as one. `blend` says how well the
+// middle frame is a mix of the two ends (a dissolve is near 1; a whip or wipe is lower).
+window.mcsoft = function () {
+  const R = __mc.rows, ds = R.map(r => r.d).slice(1), med = [...ds].sort((a, b) => a - b)[ds.length >> 1] || 0;
+  const hard = Math.max(7, 6 * med), busy = Math.max(3, 3 * med), out = [];
+  let i = 1;
+  while (i < R.length - 1) {
+    if (R[i].d > busy) {
+      let j = i; while (j + 1 < R.length && R[j + 1].d > busy) j++;
+      const n = j - i + 1;
+      let tot = 0, top = 0; for (let k = i; k <= j; k++) { tot += R[k].d; top = Math.max(top, R[k].d); }
+      if (n >= 3 && n <= 15 && top <= 0.5 * tot && j + 1 < R.length) {
+        const s = mcdot(mclayout(R[i - 1].g), mclayout(R[j + 1].g));
+        if (s < 0.4) {
+          const A = R[i - 1].g, B = R[j + 1].g, M = R[(i + j) >> 1].g;
+          // least-squares mix M ~ a*A + (1-a)*B, reported as the correlation of M with the best mix
+          let num = 0, den = 0; for (let k = 0; k < A.length; k++) { const u = A[k] - B[k]; num += (M[k] - B[k]) * u; den += u * u; }
+          const a = Math.min(1, Math.max(0, num / (den + 1e-6)));
+          const mix = A.map((v, k) => a * v + (1 - a) * B[k]);
+          const mm = M.reduce((p, q) => p + q, 0) / M.length, xm = mix.reduce((p, q) => p + q, 0) / mix.length;
+          let c = 0, z1 = 0, z2 = 0; for (let k = 0; k < M.length; k++) { c += (M[k] - mm) * (mix[k] - xm); z1 += (M[k] - mm) ** 2; z2 += (mix[k] - xm) ** 2; }
+          out.push({ t: R[i].t, frames: n, secs: +(R[j + 1].t - R[i - 1].t).toFixed(2), layout: +s.toFixed(2), blend: +(c / Math.sqrt(z1 * z2 + 1e-6)).toFixed(2), a: +a.toFixed(2) });
+        }
+      }
+      i = j + 1;
+    } else i++;
+  }
+  return { dur: +(+__mc.dur).toFixed(1), busy: +busy.toFixed(1), hard: +hard.toFixed(1), soft: out.length, perMin: +(out.length / (R[R.length - 1].t / 60)).toFixed(1), list: out };
+};
