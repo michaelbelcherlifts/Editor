@@ -194,6 +194,33 @@ House look: in the pixel style, a held shot is a still overworld screen; a slow 
 battle-intro zoom on the sprite, kept just as small (a few pixels a second), never the
 franchise's name or logo.
 
+## A gym creator for comparison: Chris Bumstead's Shorts (round 83, 6 Dec 2026)
+
+The same two measures (`dirsum()` for slides, `dirzoom()` for push-ins) on 8 of Chris
+Bumstead's latest Shorts on YouTube (17 to 108 s, first 60 s of each; "Just Show Up",
+"Setting Standards", two "Winter Arc" Shorts, "The importance of having a why", the darkness
+retreat, "Dad strength loading" and a jacked-steps talk). On YouTube the scripts can now be
+fetched straight from the public repo in the pane (`fetch` of the raw GitHub file, then `eval`).
+
+| | Chris Bumstead (73 shots) | Blaze Kennedy (round 78/79) |
+|---|---|---|
+| shots that hold still sideways | 55 (75%) | 64% |
+| held shots that are also locked off (no push) | 48 of 51 (94%) | 77% |
+| moving shots: left, right, down | 9, 7, 2 | 17, 17, 6 |
+| moving shots that also zoom | 7 of 13 | 11 of 25 |
+
+- **The gym creator holds the camera even more still.** Three shots in four don't slide and
+  almost none of the held ones push in (3 of 51, all pull-outs). The cinematic military edit
+  uses about three times as many slow pushes on its held shots.
+- **His moves cluster at the start.** The first shot moves in 4 of the 8 Shorts; after that,
+  about one shot in five does. Small sample, but it fits the calm hook tenth found in
+  `pacing-shape.md` only if the move is slow: it is a gentle slide in, not a fast cut.
+- As with Blaze, left and right are used about equally, so there is no screen-direction rule.
+
+For his lifting and talking reels: lock the camera off (tripod or a still phone), as his gym
+references do; save `slow-push` for the odd cinematic b-roll shot, and consider one slow moving
+shot to open.
+
 ## Next to measure
 
 - Luc Bongiovanni, if his Instagram handle turns up.
