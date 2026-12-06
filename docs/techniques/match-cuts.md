@@ -218,8 +218,32 @@ fetched straight from the public repo in the pane (`fetch` of the raw GitHub fil
 - As with Blaze, left and right are used about equally, so there is no screen-direction rule.
 
 For his lifting and talking reels: lock the camera off (tripod or a still phone), as his gym
-references do; save `slow-push` for the odd cinematic b-roll shot, and consider one slow moving
-shot to open.
+references do; save `slow-push` for the odd cinematic b-roll shot. One slow moving shot to open
+is Chris Bumstead's habit; round 84 found Alex Eubank and Vince Wilkinson rarely do it.
+
+## Two more gym creators: Alex Eubank and Vince Wilkinson (round 84, 6 Dec 2026)
+
+The same measures on the latest Shorts of Alex Eubank (5 Shorts, 28 shots, first 32 s each) and
+Vince Wilkinson (5 Shorts, 38 shots, including "Keep stacking Days" and "Go to the gym").
+
+| | shots held sideways | held shots locked off (no push) | first shot moves |
+|---|---|---|---|
+| Chris Bumstead (round 83) | 75% | 94% | 4 of 8 |
+| Alex Eubank | 82% (23 of 28) | 83% (19 of 23) | 1 of 4 |
+| Vince Wilkinson | 92% (35 of 38) | 91% (32 of 35) | 0 of 5 |
+| gym creators pooled | 81% of 139 | 91% of 109 | 5 of 17 |
+| Blaze Kennedy, cinematic (rounds 78 and 79) | 64% | 77% | |
+
+- **Gym creators lock the camera off.** Four shots in five don't slide and nine in ten of those
+  don't push either. Vince is the stillest: in "Keep stacking Days" 15 locked shots run before a
+  short burst of three moving ones (right, left, up) with push-ins near the end.
+- **Opening on a moving shot is Chris Bumstead's habit, not a rule:** 4 of his 8 Shorts, 1 of 4
+  for Alex, none of 5 for Vince. Round 83's hint is withdrawn as a general rule.
+- **Where gym creators do move, they push as well as slide** (6 of 9 moving shots for Alex and
+  Vince also grow or shrink), as Blaze does: the moving shots are handheld walk-and-push b-roll.
+
+For his reels: the locked-off phone or tripod is the norm for lifting and talking; keep the
+moving shots for a short b-roll burst (Vince puts his near the end).
 
 ## Next to measure
 
