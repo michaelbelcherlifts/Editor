@@ -148,6 +148,8 @@ def text(found: list[CutMotion], fps: float) -> str:
 # --- frame match cuts (docs/techniques/match-cuts.md): two shots whose picture lines up -------------------
 MATCH_W, MATCH_H = 36, 64
 MATCH_WEAK = 0.35   # two different clean shots scored 0.17, the same shot 0.9
+STATIC_SPREAD = 8.0     # grey levels: a pixel that varies less than this through both clips is a fixed overlay
+MATCH_MIN_MOVING = 0.2  # masking needs at least a fifth of the frame moving, or nothing is left to compare
 MATCH_OVER = 0.10   # a real match must also stand this far above the 90th percentile of every pair of the two clips:
                     # round 85 measured 98 cuts in 8 finished Shorts and reels, and their layout scores sat at the
                     # level of random pairs from the same video (0.2 to 0.8, raised by letterbox bars, burned-in text
@@ -174,16 +176,20 @@ def _gray_frames(src: str, step: float, width: int = MATCH_W, height: int = MATC
     return np.frombuffer(raw[:n * width * height], np.uint8).reshape(n, height, width)
 
 
-def layout(gray):
+def layout(gray, keep=None):
     """A frame's layout as one vector: where the light sits and where the edges run, each evened out so a
-    brighter or darker shot of the same shape still matches."""
+    brighter or darker shot of the same shape still matches. `keep` (a True/False picture) scores only those
+    pixels, the rest count as zero."""
     import cv2
     import numpy as np
     g = cv2.GaussianBlur(np.asarray(gray, np.float32), (0, 0), 1.0)
     edges = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
     parts = []
     for p in (g, edges):
-        p = p - p.mean()
+        if keep is not None:
+            p = np.where(keep, p - p[keep].mean(), 0)
+        else:
+            p = p - p.mean()
         parts.append(p.ravel() / (np.linalg.norm(p) + 1e-6))
     return np.concatenate(parts) / np.sqrt(2)
 
@@ -200,8 +206,13 @@ def frame_matches(a: str, b: str, step: float = 0.2, top: int = 5, gap: float = 
     fb = frames_b if frames_b is not None else _gray_frames(b, step)
     if not len(fa) or not len(fb):
         return []
-    va = np.stack([layout(f) for f in fa])
-    vb = np.stack([layout(f) for f in fb])
+    # pixels that never change through both clips (letterbox bars, a burned-in title or logo they share) are
+    # left out: round 86 found they made any two moments of a barred reel score 0.79, 0.27 without them
+    both = np.concatenate([fa, fb]).astype(np.float32)
+    keep = both.std(axis=0) >= STATIC_SPREAD
+    keep = keep if MATCH_MIN_MOVING <= keep.mean() < 0.95 else None
+    va = np.stack([layout(f, keep) for f in fa])
+    vb = np.stack([layout(f, keep) for f in fb])
     scores = va @ vb.T
     base = float(np.percentile(scores, 90))
     found: list[FrameMatch] = []

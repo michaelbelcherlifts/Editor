@@ -286,12 +286,45 @@ moment (an object or pose lined up across two places, such as a plate in the gym
 clean, with no bars or burned-in text until after the cut is chosen. In the house look, a match cut can sit
 under the battle-transition flash so the lined-up shape carries across the flash.
 
+## Checking the meter on known match-cut edits (round 86, 6 Dec 2026)
+
+Round 85 found creators' cuts at chance. To be sure `matchcut.js` can see a match cut at all, it was run on
+Shorts that are made of them, and it now also scores with the static pixels left out (`__mc.mask = true`:
+pixels whose spread through the whole video is under 8 grey levels, so bars, held titles and logos).
+
+| Video | cuts | across a cut, median | chance, median | cuts above chance 90th pct |
+|---|---|---|---|---|
+| "Make your videos more cinematic with match cut transitions" (R0Xs_uPkj9U) | 22 | 0.23 | 0.08 | 8 (36%) |
+| "Try this CREATIVE match cut" (uLrEvKr6Y_E) | 12 | 0.28 | 0.03 | 4 (33%) |
+| "Match Cuts - Creative Video Transitions" (v2tz5BF-PwA) | 6 | 0.09 | 0.04 | 0 |
+| "The Art of Transition PT. 05" (fbRf0fLHSFM) | 2 found in 30 s | | | |
+
+- **It finds frame match cuts.** In the two edits built from lined-up frames, a third of the cuts beat their
+  video's 90th percentile of chance (10% by luck, 13% for the creators), and the median across a cut sits
+  0.15 to 0.25 above chance, where the creators sat within 0.06. The top ones score 0.68 to 0.94, and in most
+  of them the colours change (overlap 0.02 to 0.69): the shape carries, the place changes.
+- **It misses movement match cuts and smooth transitions.** v2tz5BF-PwA matches on motion (a move carried
+  across), which a still layout cannot see: that is `direction.js` and `cut-motion`'s job. The "Art of
+  Transition" edit hides its joins in masks and morphs, which the hard-cut rule does not count as cuts.
+- **Leaving out static pixels removes the bars.** On Blaze Kennedy's barred reel (Db01D04swa3), 69% of the
+  frame never changes; chance fell from 0.79 to 0.27 and the cuts from 0.79 to 0.29, still level with it, so
+  round 85's reading holds. On a Chris Bumstead Short with a held title (bI0BXHgpEKw, 22% static) chance
+  fell from 0.43 to 0.35. The same shot stays at 0.98 to 0.99 either way.
+
+What changed: `match-find` now leaves out pixels that never change through both clips (bars, a title or logo
+burned into both) before scoring, when at least a fifth of the frame moves and some of it is fixed. A real
+match hidden by shared bars now stands out again (new test). His raw clips are usually clean, so this only
+matters for footage that already has text or bars on it, such as screen recordings or reposted reels.
+
+For his reels: a frame match cut reads when the shape is the main thing in the frame and the colours change
+across the cut, as in those edits (a plate, a bar, his silhouette in a doorway), and it is a one-off accent:
+none of his reference creators use it as a habit. In the house look it fits a level-up or area-change beat,
+the lined-up shape carried through a short battle-transition flash.
+
 ## Next to measure
 
 - Luc Bongiovanni, if his Instagram handle turns up.
-- Frame match cuts with the static parts masked out (pixels that do not change through the whole video), so
-  bars and held titles stop raising chance; and an edit known to use match cuts (a transition edit) as a check
-  that `matchcut.js` finds them.
+- A smooth-transition finder (masks and morphs spread over several frames), which the hard-cut rule misses.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
 

@@ -7,7 +7,8 @@
 // product of the last frame before with the first frame after (and with the second, for a cut that lands
 // mid-frame; the higher counts). Chance: each cut's before-frame with every other cut's after-frame.
 // Same shot: two frames as far apart as a cut, inside one shot. Each cut is also sorted into jump (same setup),
-// match (layout lines up, colours change) or new (neither), see mcana.
+// match (layout lines up, colours change) or new (neither), see mcana. Set __mc.mask = true before mcana() to
+// leave out the pixels that never change (bars, held titles) and score only the moving picture.
 window.mcstart = async function (maxSec) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   window.__mc = { rows: [], done: false, err: null, dur: v.duration };
@@ -55,6 +56,18 @@ window.mclayout = function (g) {
   });
   return out;
 };
+// the same layout with the static parts of the video left out: `keep` is 1 where the pixel changes through the
+// video (its spread over all frames is at least 8 levels), 0 on letterbox bars, held titles, logos
+window.mcmask = function (lay, keep) {
+  const n = keep.length, out = new Float32Array(lay.length);
+  for (let k = 0; k < 2; k++) {
+    let m = 0, c = 0; for (let i = 0; i < n; i++) if (keep[i]) { m += lay[k * n + i]; c++; }
+    m /= Math.max(1, c); let z = 0;
+    for (let i = 0; i < n; i++) if (keep[i]) { const v = lay[k * n + i] - m; out[k * n + i] = v; z += v * v; }
+    z = Math.sqrt(z) + 1e-6; for (let i = 0; i < n; i++) out[k * n + i] /= z * Math.SQRT2;
+  }
+  return out;
+};
 window.mcdot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 // colour overlap of two frames (4x4x4 RGB histogram intersection, 0..1): a jump cut inside one setup keeps
 // its colours (~0.8+), a cut to a new place usually does not
@@ -66,7 +79,12 @@ window.mcana = function () {
     const d = R[i].d;
     if (d > thr && d >= R[i - 1].d && d >= R[i + 1].d && (!cuts.length || R[i].t - R[cuts[cuts.length - 1]].t >= 0.25)) cuts.push(i);
   }
-  const L = R.map(r => null), lay = i => L[i] || (L[i] = mclayout(R[i].g));
+  const N = R[0].g.length, mean = new Float32Array(N), sq = new Float32Array(N);
+  R.forEach(r => { for (let i = 0; i < N; i++) { mean[i] += r.g[i] / R.length; sq[i] += r.g[i] * r.g[i] / R.length; } });
+  const keep = new Uint8Array(N); let kept = 0;
+  for (let i = 0; i < N; i++) { keep[i] = Math.sqrt(Math.max(0, sq[i] - mean[i] * mean[i])) >= 8 ? 1 : 0; kept += keep[i]; }
+  const masked = !!__mc.mask;
+  const L = R.map(r => null), lay = i => L[i] || (L[i] = masked ? mcmask(mclayout(R[i].g), keep) : mclayout(R[i].g));
   const sc = cuts.map(i => ({ t: R[i].t, s: Math.max(mcdot(lay(i - 1), lay(i)), mcdot(lay(i - 1), lay(i + 1))),
     c: mchist(R[i - 1].h, R[i + 1].h) }));
   // kinds: a jump cut stays in one setup (layout >= 0.8 and colours >= 0.7); a frame match lines the layout
@@ -82,7 +100,7 @@ window.mcana = function () {
   sc.forEach(c => { c.k = c.s >= 0.8 && c.c >= 0.7 ? 'jump' : c.s >= 0.5 && c.s > c90 && c.c < 0.7 ? 'match' : 'new'; });
   const kinds = { jump: 0, match: 0, new: 0 }; sc.forEach(c => kinds[c.k]++);
   return {
-    dur: +(+__mc.dur).toFixed(1), frames: R.length, cuts: cuts.length, thr: +thr.toFixed(1),
+    masked, kept: +(kept / N).toFixed(2), dur: +(+__mc.dur).toFixed(1), frames: R.length, cuts: cuts.length, thr: +thr.toFixed(1),
     cut: { med: q(S, 0.5), p90: q(S, 0.9), max: q(S, 0.999), ge35: share(S, 0.35), ge50: share(S, 0.5) },
     chance: { med: q(chance, 0.5), p90: q(chance, 0.9), ge35: share(chance, 0.35), ge50: share(chance, 0.5) },
     same: { med: q(same, 0.5), p10: q(same, 0.1), n: same.length },
