@@ -325,6 +325,15 @@ the lined-up shape carried through a short battle-transition flash.
 
 - Luc Bongiovanni, if his Instagram handle turns up.
 - A smooth-transition finder (masks and morphs spread over several frames), which the hard-cut rule misses.
+  Round 87 tried `mcsoft()` in `matchcut.js` (a run of 3 to 15 busy frames with no single frame carrying half
+  the change, and unlike frames either side). It finds a synthetic dissolve and wipe and ignores a hard cut,
+  but it is not validated: every real transition edit tried (fbRf0fLHSFM, a travel edit E48tBjMo14A) moves
+  all the time (median frame change 8 to 15, against about 1 for a talking Short), so a threshold set from the
+  median sees nothing, and a body-transformation slideshow (wxDwSye1RKk) changes too little per photo. In the
+  travel edit the "transitions" were in-camera whips: 3 of its 11 hard cuts came right after 3 or more frames
+  of fast motion, 1 right before it, which is the cut into motion measured in rounds 75 and 76 (cut-on-action.md),
+  not a separate effect. Two Chris Bumstead Shorts showed no soft transition at all. Next try: a real
+  cross-dissolve control (a slideshow edit with fades) and a threshold from the still frames, not the median.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
 
