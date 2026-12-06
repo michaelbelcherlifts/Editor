@@ -110,7 +110,7 @@ window.mcana = function () {
   };
 };
 
-// Soft transitions (round 87): a change of place that happens over several frames instead of on one, such as
+// EXPERIMENTAL, not validated on real footage (round 87, see docs/techniques/match-cuts.md). Soft transitions: a change of place that happens over several frames instead of on one, such as
 // a dissolve, a whip, a mask wipe or a morph. Run after mcstart finishes: mcsoft(). A run of 3 to 15 frames
 // that each change more than max(3, 3x the median), where no one frame carries more than half of the run's
 // change (that would be a hard cut with motion around it), and the frame before and the frame after the run
