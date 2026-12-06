@@ -7,7 +7,9 @@
 // Runs: frames joined while the mask overlaps the last frame (IoU >= 0.75); runs under 0.07 s (2 frames) are noise.
 // Two runs belong to one block when the second keeps >= 80% of the first and adds to it (words popping in).
 // A block's build is the time until its last addition; its hold is the time it then stays whole.
-window.thstart = async function (maxSec) {
+// Round 82: thstart(maxSec, true) uses a colour-blind mask for coloured and neon text: any pixel brighter than 150
+// with a pixel at least 70 darker within 3 px on both sides (a bright stroke on a darker ground, whatever its hue).
+window.thstart = async function (maxSec, any) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   window.__th = { fr: [], done: false, dur: v.duration };
   const vw = v.videoWidth, vh = v.videoHeight, W = 160, H = Math.max(16, Math.round(160 * vh / vw));
@@ -25,10 +27,10 @@ window.thstart = async function (maxSec) {
       x.drawImage(v, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, n = W * H;
       const L = new Float32Array(n), ok = new Uint8Array(n);
       for (let i = 0, j = 0; j < n; i += 4, j++) { const r = d[i], gg = d[i + 1], b = d[i + 2]; L[j] = .2126 * r + .7152 * gg + .0722 * b;
-        ok[j] = (L[j] > 200 && Math.max(r, gg, b) - Math.min(r, gg, b) < 50) ? 1 : 0; }
+        ok[j] = any ? (L[j] > 150 ? 1 : 0) : (L[j] > 200 && Math.max(r, gg, b) - Math.min(r, gg, b) < 50) ? 1 : 0; }
       const m = [];
       for (let y = 0; y < H; y++) for (let xx = 3; xx < W - 3; xx++) { const j = y * W + xx; if (!ok[j]) continue;
-        let l = 0, rr = 0; for (let k = 1; k <= 3; k++) { if (L[j - k] < 80) l = 1; if (L[j + k] < 80) rr = 1; } if (l && rr) m.push(j); }
+        let l = 0, rr = 0; for (let k = 1; k <= 3; k++) { const lo = any ? L[j] - 70 : 80; if (L[j - k] < lo) l = 1; if (L[j + k] < lo) rr = 1; } if (l && rr) m.push(j); }
       gx.drawImage(v, 0, 0, 54, 96); const gd = gx.getImageData(0, 0, 54, 96).data, gr = new Float32Array(54 * 96);
       for (let i = 0; i < gr.length; i++) gr[i] = (gd[i * 4] * 3 + gd[i * 4 + 1] * 6 + gd[i * 4 + 2]) / 10;
       let cut = 0, dd = 0;
@@ -96,4 +98,17 @@ window.thana = function (minPix) {
   return { frames: fr.length, fps: +fps.toFixed(1), cuts: fr.filter(f => f.cut).length, blocks: out.length,
     built: out.filter(b => b.adds).length, holdMedian: q(0.5), holdP10: q(0.1), under5of6: holds.filter(h => h < 5 / 6).length,
     endsOnCut: done.filter(b => b.ends === 'cut').length, textShare: +(sets.filter(Boolean).length / fr.length).toFixed(2), list: out };
+};
+// Round 82: a title held through the reel. thheld(p) counts how often each text pixel is on and returns the
+// screen bands (top and bottom as % of the height, pixel count) where pixels are on in at least p of frames
+// (default 0.8). Needs a few cuts: on a single locked-off shot, bright edges in the room hold as long as a title.
+window.thheld = function (p) {
+  p = p || 0.8; const fr = __th.fr, W = 160, cnt = new Map();
+  fr.forEach(f => f.m.forEach(j => cnt.set(j, (cnt.get(j) || 0) + 1)));
+  const held = [...cnt].filter(([j, c]) => c >= p * fr.length).map(([j]) => j), rows = {};
+  held.forEach(j => { const y = Math.floor(j / W); rows[y] = (rows[y] || 0) + 1; });
+  const v = [...document.querySelectorAll('video')].find(x => x.duration > 0), H = Math.round(160 * v.videoHeight / v.videoWidth);
+  const bands = []; Object.keys(rows).map(Number).sort((a, b) => a - b).forEach(y => { const l = bands.at(-1); if (l && y - l[1] <= 3) l[1] = y; else bands.push([y, y]); });
+  return bands.map(b => [+(b[0] / H * 100).toFixed(1), +(b[1] / H * 100).toFixed(1),
+    held.filter(j => { const y = Math.floor(j / W); return y >= b[0] && y <= b[1]; }).length]).filter(b => b[2] >= 20);
 };
