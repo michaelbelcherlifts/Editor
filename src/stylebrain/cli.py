@@ -686,10 +686,14 @@ def cmd_match_find(args) -> None:
         return
     print("Frame match cuts, best first (cut out of A at its time, into B at its time):")
     for m in found:
-        print(f"  A {m.a:6.2f}s  ->  B {m.b:6.2f}s   match {m.score:.2f}")
+        print(f"  A {m.a:6.2f}s  ->  B {m.b:6.2f}s   match {m.score:.2f}  ({m.over:+.2f} over these clips' usual)")
     if found[0].score < cutflow.MATCH_WEAK:
         print(f"These two clips have no strong frame match (best under {cutflow.MATCH_WEAK}); a match cut would read "
               "as a jump cut. Check the sheet by eye either way.")
+    elif found[0].over < cutflow.MATCH_OVER:
+        print(f"The best match is barely above how alike any two moments of these clips are (under +{cutflow.MATCH_OVER}):"
+              " they share a layout (same room, bars or burned-in text), so the cut may not read as a match. "
+              "Check the sheet by eye.")
     if args.sheet:
         print(f"wrote {cutflow.match_sheet(args.a, args.b, found, args.sheet)} (A, B, and both laid over each other)")
 

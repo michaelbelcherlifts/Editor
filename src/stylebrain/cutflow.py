@@ -147,7 +147,11 @@ def text(found: list[CutMotion], fps: float) -> str:
 
 # --- frame match cuts (docs/techniques/match-cuts.md): two shots whose picture lines up -------------------
 MATCH_W, MATCH_H = 36, 64
-MATCH_WEAK = 0.35   # a first guess: two different shots scored 0.17, the same shot 0.9; not yet measured on real match cuts
+MATCH_WEAK = 0.35   # two different clean shots scored 0.17, the same shot 0.9
+MATCH_OVER = 0.10   # a real match must also stand this far above the 90th percentile of every pair of the two clips:
+                    # round 85 measured 98 cuts in 8 finished Shorts and reels, and their layout scores sat at the
+                    # level of random pairs from the same video (0.2 to 0.8, raised by letterbox bars, burned-in text
+                    # and one room), so a high score alone can just mean the clips share a frame layout
 
 
 @dataclass
@@ -155,6 +159,7 @@ class FrameMatch:
     a: float            # seconds into clip A (the cut goes out of A here)
     b: float            # seconds into clip B (and into B here)
     score: float        # -1..1: how closely the layout of light and edges lines up
+    over: float = 0.0   # score minus the 90th percentile of all pairs of the two clips (their shared background)
 
 
 def _gray_frames(src: str, step: float, width: int = MATCH_W, height: int = MATCH_H):
@@ -198,10 +203,12 @@ def frame_matches(a: str, b: str, step: float = 0.2, top: int = 5, gap: float = 
     va = np.stack([layout(f) for f in fa])
     vb = np.stack([layout(f) for f in fb])
     scores = va @ vb.T
+    base = float(np.percentile(scores, 90))
     found: list[FrameMatch] = []
     for flat in np.argsort(scores, axis=None)[::-1]:
         i, j = divmod(int(flat), scores.shape[1])
-        m = FrameMatch(round(i * step, 2), round(j * step, 2), round(float(scores[i, j]), 3))
+        m = FrameMatch(round(i * step, 2), round(j * step, 2), round(float(scores[i, j]), 3),
+                       round(float(scores[i, j]) - base, 3))
         if any(abs(m.a - f.a) < gap and abs(m.b - f.b) < gap for f in found):
             continue
         found.append(m)
