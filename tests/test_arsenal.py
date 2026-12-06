@@ -1634,6 +1634,33 @@ def test_round85_match_over_shared_layout():
     assert found[0].over < cutflow.MATCH_OVER                               # ... but not above every other pair
 
 
+def test_round86_match_find_leaves_out_shared_bars():
+    import numpy as np
+    from stylebrain import cutflow
+    rng = np.random.default_rng(3)
+
+    def barred(x, y):                                                       # bars and a title on every frame
+        f = rng.normal(90, 6, (64, 36)).astype(np.float32)
+        f[:14] = 0; f[50:] = 0; f[16:20, 4:32] = 255
+        f[y:y + 14, x:x + 8] = 220
+        return np.clip(f, 0, 255).astype(np.uint8)
+
+    a = np.stack([barred(x, 22) for x in range(0, 28, 3)])                   # him moving across a row
+    b = np.stack([barred(x, 34) for x in range(1, 28, 3)][:9] + [barred(12, 22)])  # lower, then once level
+    found = cutflow.frame_matches("", "", step=0.5, top=3, gap=0.3, frames_a=a, frames_b=b)
+    assert (found[0].a, found[0].b) == (2.0, 4.5)                           # the one place they line up
+    assert found[0].over > cutflow.MATCH_OVER
+    old, cutflow.MATCH_MIN_MOVING = cutflow.MATCH_MIN_MOVING, 2.0            # the same with nothing left out
+    try:
+        plain = cutflow.frame_matches("", "", step=0.5, top=1, gap=0.3, frames_a=a, frames_b=b)
+    finally:
+        cutflow.MATCH_MIN_MOVING = old
+    assert found[0].over > plain[0].over + 0.1                              # the bars were hiding the match
+    keep = np.ones((64, 36), bool); keep[:14] = False
+    v = cutflow.layout(a[0], keep).reshape(2, 64, 36)
+    assert (v[:, :14] == 0).all()                                            # left-out pixels count as zero
+
+
 def test_round81_tilt_shift(tmp_path):
     import numpy as np
     from stylebrain import bake, media
