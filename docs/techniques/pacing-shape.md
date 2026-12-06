@@ -47,6 +47,38 @@ Caveats: 83 clips, a correlation, not a test. A Short that builds to a montage f
 can still work. Treat it as a default, not a rule. Eight measures were tested, and the
 trend's p (0.004) survives that.
 
+## Instagram Reels: Jeff Nippard (round 92, 6 Dec 2026)
+
+Does round 8's shape (calm first tenth, eased-off last fifth) hold on Instagram? Cut
+times from `punchin.js` (browser pane, played once at 1x) on six of Jeff Nippard's
+recent talking and explainer reels (45 to 94 s, 16 to 34 cuts each), each tenth's cut
+rate as a share of the reel's own mean, as in round 8:
+
+| tenth | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Jeff, 6 IG reels (median) | 1.12 | 0.93 | 0.62 | 1.12 | 1.02 | 1.12 | 0.89 | 1.07 | 1.02 | 0.93 |
+| round 8, 163 Shorts | 0.54 | 1.18 | 1.00 | 1.14 | 1.10 | 0.88 | 1.00 | 1.06 | 0.64 | 0.61 |
+
+- **No eased-off ending.** His last fifth runs at 0.96x (0.53 to 1.25 by reel); only
+  one reel of six eases off the way the Shorts median does. The cutting is even from
+  start to end (last quarter against first half 1.1x median).
+- **No calm hook shot either**, on the explainers: 4 of 6 cut inside the first tenth,
+  3 with 1 to 3 cuts in the first 3 s (b-roll under the opening line). The exception is
+  a 90 s rebuttal that holds the talking shot for 27 s before its first cut.
+- Reels used: DfK1cmFstcB, Df0ODdDMiQj, DdrIvcZscoY, Dcv5u1rsr8W, DcMBZmIsEPy, DblKL6dMylk.
+  Three Chris Bumstead reels were no help: two are single shots (11 and 22 s), one a
+  documentary trailer.
+
+So round 8's shape is the Shorts median, not a law: a dense explainer can cut evenly to
+the end. Nothing in the editor changes. `review` only warns when the end is much busier
+than the start (1.5x), which would flag one of these six (the 90 s rebuttal, 1.6x, whose
+first cut comes late). Caveat: one creator, six reels, no reach numbers; whether the even
+shape costs or gains reach on Instagram is untested.
+
+House look: for an explainer in the pixel style, keep the menus and pop-ups coming at an
+even pace through the payoff rather than going quiet; save the held, calm ending for
+story reels.
+
 ## What the editor does
 
 New: `stylebrain review STYLE` warns when the cuts pile up at the end. It fires when the
@@ -107,4 +139,4 @@ pixel text box.
   burst, hold, burst shape, and how retention holds across a long daily check-in.
 
 - The same shape on Michael's own Instagram insights (retention curve against cut rate).
-- Whether the eased-off ending also holds on Instagram Reels (Dylan Turner, Adam Yu).
+- Whether the eased-off ending holds on story reels on Instagram (round 92 found none on Jeff Nippard's explainers), and whether the shape goes with reach there.
