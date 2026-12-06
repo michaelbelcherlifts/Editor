@@ -6,7 +6,8 @@
 // apart). Each cut is scored like cutflow.layout: blur, Sobel edges, light and edges each evened out, the dot
 // product of the last frame before with the first frame after (and with the second, for a cut that lands
 // mid-frame; the higher counts). Chance: each cut's before-frame with every other cut's after-frame.
-// Same shot: two frames as far apart as a cut, inside one shot.
+// Same shot: two frames as far apart as a cut, inside one shot. Each cut is also sorted into jump (same setup),
+// match (layout lines up, colours change) or new (neither), see mcana.
 window.mcstart = async function (maxSec) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   window.__mc = { rows: [], done: false, err: null, dur: v.duration };
@@ -22,10 +23,11 @@ window.mcstart = async function (maxSec) {
       if (t !== lastT) {
         x.drawImage(v, 0, 0, W, H); const p = x.getImageData(0, 0, W, H).data;
         const g = new Float32Array(W * H); for (let i = 0; i < W * H; i++) g[i] = (p[4 * i] + p[4 * i + 1] + p[4 * i + 2]) / 3;
+        const h = new Float32Array(64); for (let i = 0; i < W * H; i++) h[(p[4 * i] >> 6) * 16 + (p[4 * i + 1] >> 6) * 4 + (p[4 * i + 2] >> 6)] += 1 / (W * H);
         let d = 0; if (prev) { for (let i = 0; i < g.length; i++) d += Math.abs(g[i] - prev[i]); d /= g.length; }
         if (t < maxT - 1) { __mc.done = true; v.pause(); return; }
         maxT = Math.max(maxT, t); lastT = t;
-        if (!prev || d > 0.05) __mc.rows.push({ t: +t.toFixed(3), d, g });
+        if (!prev || d > 0.05) __mc.rows.push({ t: +t.toFixed(3), d, g, h });
         prev = g;
       }
     } catch (e) { __mc.err = String(e); }
@@ -54,6 +56,9 @@ window.mclayout = function (g) {
   return out;
 };
 window.mcdot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+// colour overlap of two frames (4x4x4 RGB histogram intersection, 0..1): a jump cut inside one setup keeps
+// its colours (~0.8+), a cut to a new place usually does not
+window.mchist = (a, b) => { let s = 0; for (let i = 0; i < 64; i++) s += Math.min(a[i], b[i]); return s; };
 window.mcana = function () {
   const R = __mc.rows, ds = R.map(r => r.d).slice(1), med = [...ds].sort((a, b) => a - b)[ds.length >> 1] || 0;
   const thr = Math.max(7, 6 * med), cuts = [];
@@ -62,7 +67,10 @@ window.mcana = function () {
     if (d > thr && d >= R[i - 1].d && d >= R[i + 1].d && (!cuts.length || R[i].t - R[cuts[cuts.length - 1]].t >= 0.25)) cuts.push(i);
   }
   const L = R.map(r => null), lay = i => L[i] || (L[i] = mclayout(R[i].g));
-  const sc = cuts.map(i => ({ t: R[i].t, s: Math.max(mcdot(lay(i - 1), lay(i)), mcdot(lay(i - 1), lay(i + 1))) }));
+  const sc = cuts.map(i => ({ t: R[i].t, s: Math.max(mcdot(lay(i - 1), lay(i)), mcdot(lay(i - 1), lay(i + 1))),
+    c: mchist(R[i - 1].h, R[i + 1].h) }));
+  // kinds: a jump cut stays in one setup (layout >= 0.8 and colours >= 0.7); a frame match lines the layout
+  // up (>= 0.5, above this video's chance p90) while the colours change (< 0.7), so the place changed
   const chance = [];
   for (const i of cuts) for (const j of cuts) if (i !== j) chance.push(mcdot(lay(i - 1), lay(j)));
   // same shot: frames 2 apart, away from any cut by at least 3 frames
@@ -70,13 +78,16 @@ window.mcana = function () {
   for (let i = 2; i < R.length; i += 5) if (!near.has(i) && !near.has(i - 2)) same.push(mcdot(lay(i - 2), lay(i)));
   const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(3) : null; };
   const share = (a, t) => a.length ? +(a.filter(x => x >= t).length / a.length).toFixed(3) : null;
-  const S = sc.map(c => c.s);
+  const S = sc.map(c => c.s), c90 = q(chance, 0.9);
+  sc.forEach(c => { c.k = c.s >= 0.8 && c.c >= 0.7 ? 'jump' : c.s >= 0.5 && c.s > c90 && c.c < 0.7 ? 'match' : 'new'; });
+  const kinds = { jump: 0, match: 0, new: 0 }; sc.forEach(c => kinds[c.k]++);
   return {
     dur: +(+__mc.dur).toFixed(1), frames: R.length, cuts: cuts.length, thr: +thr.toFixed(1),
     cut: { med: q(S, 0.5), p90: q(S, 0.9), max: q(S, 0.999), ge35: share(S, 0.35), ge50: share(S, 0.5) },
     chance: { med: q(chance, 0.5), p90: q(chance, 0.9), ge35: share(chance, 0.35), ge50: share(chance, 0.5) },
     same: { med: q(same, 0.5), p10: q(same, 0.1), n: same.length },
+    kinds, colour: { med: q(sc.map(c => c.c), 0.5) },
     top: [...sc].sort((a, b) => b.s - a.s).slice(0, 4).map(c => [c.t, +c.s.toFixed(3)]),
-    all: sc.map(c => [c.t, +c.s.toFixed(2)]),
+    all: sc.map(c => [c.t, +c.s.toFixed(2), +c.c.toFixed(2), c.k]),
   };
 };
