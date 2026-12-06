@@ -99,3 +99,16 @@ window.thana = function (minPix) {
     built: out.filter(b => b.adds).length, holdMedian: q(0.5), holdP10: q(0.1), under5of6: holds.filter(h => h < 5 / 6).length,
     endsOnCut: done.filter(b => b.ends === 'cut').length, textShare: +(sets.filter(Boolean).length / fr.length).toFixed(2), list: out };
 };
+// Round 82: a title held through the reel. thheld(p) counts how often each text pixel is on and returns the
+// screen bands (top and bottom as % of the height, pixel count) where pixels are on in at least p of frames
+// (default 0.8). Needs a few cuts: on a single locked-off shot, bright edges in the room hold as long as a title.
+window.thheld = function (p) {
+  p = p || 0.8; const fr = __th.fr, W = 160, cnt = new Map();
+  fr.forEach(f => f.m.forEach(j => cnt.set(j, (cnt.get(j) || 0) + 1)));
+  const held = [...cnt].filter(([j, c]) => c >= p * fr.length).map(([j]) => j), rows = {};
+  held.forEach(j => { const y = Math.floor(j / W); rows[y] = (rows[y] || 0) + 1; });
+  const v = [...document.querySelectorAll('video')].find(x => x.duration > 0), H = Math.round(160 * v.videoHeight / v.videoWidth);
+  const bands = []; Object.keys(rows).map(Number).sort((a, b) => a - b).forEach(y => { const l = bands.at(-1); if (l && y - l[1] <= 3) l[1] = y; else bands.push([y, y]); });
+  return bands.map(b => [+(b[0] / H * 100).toFixed(1), +(b[1] / H * 100).toFixed(1),
+    held.filter(j => { const y = Math.floor(j / W); return y >= b[0] && y <= b[1]; }).length]).filter(b => b[2] >= 20);
+};
