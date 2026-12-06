@@ -1606,6 +1606,7 @@ def test_round80_match_find(tmp_path):
     found = cutflow.frame_matches("", "", step=0.5, top=2, gap=0.3, frames_a=a, frames_b=b)
     assert (found[0].a, found[0].b) == (0.5, 0.5)                           # same place, darker shot, still matches
     assert found[0].score > 0.8 and found[0].score > found[1].score
+    assert found[0].over > cutflow.MATCH_OVER                               # stands out from the other pairs
     clip = tmp_path / "c.mp4"
     media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
     real = cutflow.frame_matches(str(clip), str(clip), step=0.5, top=2)
@@ -1613,6 +1614,24 @@ def test_round80_match_find(tmp_path):
     sheet = cutflow.match_sheet(str(clip), str(clip), real, str(tmp_path / "s.jpg"), width=90)
     assert (tmp_path / "s.jpg").exists() and sheet.endswith("s.jpg")
     assert "match-find" in arsenal.get("tr-frame-match")["how"][0]
+
+
+def test_round85_match_over_shared_layout():
+    import numpy as np
+    from stylebrain import cutflow
+    rng = np.random.default_rng(7)
+
+    def boxed(x):                                                           # heavy bars and a fixed title
+        f = np.full((64, 36), 90, np.float32)
+        f[:14] = 0; f[50:] = 0; f[16:20, 4:32] = 255
+        f[24:44, x:x + 6] = 200
+        return np.clip(f + rng.normal(0, 3, f.shape), 0, 255).astype(np.uint8)
+
+    a = np.stack([boxed(x) for x in (2, 8, 14, 20, 26)])
+    b = np.stack([boxed(x) for x in (5, 11, 17, 23, 29)])
+    found = cutflow.frame_matches("", "", step=0.5, top=3, gap=0.3, frames_a=a, frames_b=b)
+    assert found[0].score > cutflow.MATCH_WEAK                              # high on its own ...
+    assert found[0].over < cutflow.MATCH_OVER                               # ... but not above every other pair
 
 
 def test_round81_tilt_shift(tmp_path):

@@ -245,9 +245,53 @@ Vince Wilkinson (5 Shorts, 38 shots, including "Keep stacking Days" and "Go to t
 For his reels: the locked-off phone or tripod is the norm for lifting and talking; keep the
 moving shots for a short b-roll burst (Vince puts his near the end).
 
+## Frame match cuts in finished videos (round 85, 6 Dec 2026)
+
+`data/technique-research/matchcut.js` scores the layout across every cut in the browser pane with the same
+maths as `stylebrain match-find` (36 by 64 grey, light and edges each evened out; checked against the Python
+code on test pictures, within 0.02). It compares each score with chance (the frame before one cut against the
+frame after every other cut of the same video) and with the same shot (two frames inside one shot). It also
+reads the colour overlap across the cut (a 4x4x4 RGB histogram), since a jump cut keeps its colours.
+
+| Video | cuts | across a cut, median | chance, median | chance, 90th pct | cuts above that |
+|---|---|---|---|---|---|
+| Chris Bumstead "Just Show Up" (CbR7cddS3EM) | 5 | 0.31 | 0.22 | 0.55 | 1 |
+| Chris Bumstead "Setting Standards" (bI0BXHgpEKw) | 10 | 0.37 | 0.43 | 0.89 | 1 |
+| Chris Bumstead talking steps (YZ3VRRuEQvw) | 6 | 0.88 | 0.86 | 0.94 | 1 |
+| Chris Bumstead winter arc map (gxYvt0OHe5g) | 9 | 0.18 | 0.14 | 0.52 | 0 |
+| Chris Bumstead winter arc start (DrqOwpJEs0w) | 6 | 0.54 | 0.50 | 0.71 | 1 |
+| Blaze Kennedy reel DH9mYH0uQD9 | 5 | 0.00 | 0.00 | 0.42 | 1 |
+| Blaze Kennedy reel DffKxTTMVCr | 32 | 0.59 | 0.56 | 0.77 | 4 |
+| Blaze Kennedy reel Db01D04swa3 | 25 | 0.79 | 0.78 | 0.86 | 4 |
+
+(One more Blaze reel, DZNsEUfMG_k, had no cut the peak rule could find.) Inside one shot the score is 0.92
+to 0.99.
+
+What it shows, from 98 cuts in 8 videos:
+
+- **Neither creator lines frames up across cuts.** In every video the median across a cut sits within
+  0.06 of chance, and 13 of 98 cuts (13%) beat their video's 90th percentile of chance, where 10% would be
+  luck. Cinematic Blaze is no different from Chris Bumstead. Like motion match cuts (round 14), frame match
+  cuts are a rare accent, not a habit.
+- **Chance itself runs from 0 to 0.86, depending on the video.** Letterbox bars, a title held all reel, a
+  talking setup or one room make every pair of moments look alike. So a raw score cannot say "match": the
+  0.35 line only holds for clean clips of different shots.
+- The colour overlap separates a jump cut in one setup (layout 0.8 or more and colours 0.7 or more: 9 of
+  Blaze's 25 cuts in Db01D04swa3, his quick same-place trims) from a cut to a new place.
+
+What changed: `match-find` now also prints how far each match stands above the two clips' usual likeness
+(their 90th percentile over all pairs) and warns when the best one is under +0.10, because then the clips
+share a layout and the cut may not read as a match. For his reels, keep frame match cuts for one planned
+moment (an object or pose lined up across two places, such as a plate in the gym to a plate at home), shot
+clean, with no bars or burned-in text until after the cut is chosen. In the house look, a match cut can sit
+under the battle-transition flash so the lined-up shape carries across the flash.
+
 ## Next to measure
 
 - Luc Bongiovanni, if his Instagram handle turns up.
+- Frame match cuts with the static parts masked out (pixels that do not change through the whole video), so
+  bars and held titles stop raising chance; and an edit known to use match cuts (a transition edit) as a check
+  that `matchcut.js` finds them.
 - Subject-only direction for tripod shots, using the person matte from
   `people.py` so the measurement follows him instead of the whole picture.
 
