@@ -65,8 +65,10 @@ about a frame of error either way.
   clipping words) puts cuts on the beat; it trims to the beat at or before
   the cut, which matches point 1.
 - Voice: when Michael talks over cutaways, place the cutaway 3 frames before
-  the word it shows (`stylebrain` cut times are frames; take the word's start
-  from the transcript and subtract 3). Not yet automatic: see below.
+  the word it shows: `stylebrain broll FILE --on "four oh five" --transcript
+  WORDS.json --duration 3` finds the words on the timeline (after any cuts)
+  and starts the b-roll 3 frames ahead (`--lead N` to change it, `--which 2`
+  when the words come up twice). Round 89 made this automatic.
 - Sound effects: `stylebrain sfx-place TAG --at T` lands the hit on T;
   `sfx-auto` does the same for every cut, graphic and zoom.
 - J and L cuts: `stylebrain jcut` and `lcut` (arsenal `cut-j`, `cut-l`).
@@ -87,7 +89,6 @@ about a frame of error either way.
   Orhii (talking, documentary and gym-floor Shorts).
 - Caption timing against speech: how many frames before the word a caption
   appears.
-- Make the 3-frame cutaway lead automatic when cutting to a transcript.
 
 ## Sources
 

@@ -66,7 +66,9 @@ lead with that.
 - Another take or camera on the main track: `uv run stylebrain add-source FILE`
   (at the end), `--at TIME` to insert, `--from` / `--to` to use part of it.
   Everything after the insert moves later, with its graphics and sounds.
-- B-roll over the talking: `uv run stylebrain broll FILE --at TIME --duration 3`
+- B-roll over the talking: `uv run stylebrain broll FILE --at TIME --duration 3`, or on the words it shows:
+  `uv run stylebrain broll FILE --on "four oh five" --transcript WORDS.json --duration 3` (starts 3 frames
+  before he says them, as measured on reference Shorts; `--lead`, `--which`)
   (`--from` picks where in the b-roll to start). Picture only; his voice keeps
   playing underneath. It follows cuts like any overlay.
 - `uv run stylebrain sources` lists what the edit uses. Commands that take a

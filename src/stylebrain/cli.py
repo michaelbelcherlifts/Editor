@@ -191,10 +191,36 @@ def cmd_add_source(args) -> None:
     print(f"  length {format_time(edit.duration, edit.fps)} -> {format_time(new.duration, new.fps)}")
 
 
+CUTAWAY_LEAD = 3   # frames: the picture arrives this far before the word it shows (docs/techniques/sound-and-cut-timing.md,
+                   # Nippard: the next word starts a median 3 frames after the new picture, 13 of 17 cuts)
+
+
+def cutaway_frame(edit: EditList, source: str, words, phrase: str, lead: int = CUTAWAY_LEAD,
+                  which: int = 1) -> int:
+    """Where a cutaway over his voice goes: `lead` frames before the first word of `phrase` (the `which`-th
+    time it is said on the timeline), never before frame 0."""
+    ranges = _to_timeline(edit, source, tr.find_phrase(words, phrase))
+    if not ranges:
+        raise EditError(f"{phrase!r} is not on the timeline (never said, or already cut)")
+    starts = sorted(t0 for t0, _ in ranges)
+    if not 1 <= which <= len(starts):
+        raise EditError(f"{phrase!r} is said {len(starts)} time(s) on the timeline; --which 1 to {len(starts)}")
+    return max(0, starts[which - 1] - lead)
+
+
 def cmd_broll(args) -> None:
     store = _store(args); edit = store.load()
     path, lo, hi = _source_range(args, edit)
-    at = parse_time(args.at, edit.fps)
+    if args.on:
+        if not args.transcript:
+            raise EditError("--on needs --transcript (the word timings of the clip he is talking in)")
+        speaker = _source_for(edit, args.speaker)
+        at = cutaway_frame(edit, speaker, tr.load_words(args.transcript), args.on, args.lead, args.which)
+        args.at = format_time(at, edit.fps)
+    elif args.at:
+        at = parse_time(args.at, edit.fps)
+    else:
+        raise EditError("say where: --at TIME, or --on \"words\" with --transcript")
     length = min(hi - lo, edit.duration - at)
     if args.duration:
         length = min(length, parse_time(args.duration, edit.fps))
@@ -3256,7 +3282,12 @@ def main(argv: list[str] | None = None) -> None:
     add("add-source", cmd_add_source, "add another clip, or part of one, to the main track", *clip,
         A("--at", help="timeline position (default: the end)"), A("--note"))
     add("broll", cmd_broll, "cover part of the timeline with another clip (picture only), main audio keeps playing",
-        *clip, A("--at", required=True), A("--duration"), A("--track", type=int, default=2), A("--name"))
+        *clip, A("--at"), A("--duration"), A("--track", type=int, default=2), A("--name"),
+        A("--on", help="the words it shows: it starts --lead frames before he says them (needs --transcript)"),
+        A("--transcript", help="word timings of the clip he is talking in"),
+        A("--speaker", help="which source clip is talking, when the edit uses several"),
+        A("--lead", type=int, default=CUTAWAY_LEAD, help="frames before the word (default 3, as measured)"),
+        A("--which", type=int, default=1, help="when the words are said more than once, which time"))
     add("sources", cmd_sources, "list the clips this edit uses")
     add("overlay-remove", cmd_overlay_remove, "remove an overlay", A("name"))
     size = [A("--width", type=int, help="default: the edit's format, else the house rule for frame, else 1080"),
