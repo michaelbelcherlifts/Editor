@@ -108,8 +108,8 @@ What it shows:
   more (middle half 0.42 to 0.74 s once blips under 0.2 s are dropped). That sits between
   Noah Anderson's one-word captions (0.34 s) and the sentence captions on YouTube (3 to 5 s).
   It is the `caption-timing.md` rule (follow the voice), in short phrases.
-- **Vince's Day 57 log showed no white burned-in text at all** (coloured text would be missed,
-  see below); the day count is written in the post caption ("Day 57/100, drop your check in!"). His other reel holds a few
+- **Vince's Day 57 log showed no white burned-in text at all** (and none in any colour until its
+  last 1.6 s, round 82); the day count is written in the post caption ("Day 57/100, drop your check in!"). His other reel holds a few
   lines for 1.6 to 4.2 s, inside the 1.8 to 4.8 s statement range found on YouTube.
 - **The detector only sees white text with a dark edge**, so coloured or neon text is missed
   (as `textmap.js` was in round 36), and its cut counter over-counted on Instagram's fast
@@ -134,7 +134,30 @@ median of real changes), at least 0.25 s after the last cut). On the same reel i
 against 19 from `rfcut()` in round 77, with the first cut at 0.94 s (0.97 s there). The
 "ends on a cut" column can now be trusted on Instagram and on fast footage like Noah Anderson's.
 
+## Coloured and neon text (round 82, 6 Dec 2026)
+
+`thstart(maxSec, true)` swaps the white-only mask for a colour-blind one: any pixel brighter than
+150 with a pixel at least 70 darker within 3 px on both sides, a bright stroke on a darker ground
+whatever its hue. The same stability filter and block logic follow. To find a title held through
+a whole reel, count how often each text pixel is on and keep the screen bands where pixels are on
+in 80% or more of frames.
+
+- **Dylan Turner, quads cue (DglR5rQSk9A, 6 cuts):** text on screen in every frame (white-only:
+  65%). One band is held in 80% or more of frames, 13 to 21% down the frame: his neon title, held
+  the whole reel, as read by eye in round 36 (13 to 27%). Under it, phrase captions change about
+  every 1.4 s (median hold 1.38 s with title and caption measured together).
+- **Vince Wilkinson, Day 57/100 (Dcg8jotszm_, 20 cuts by the new counter):** text in only 3% of
+  frames, all in the last 1.6 s. So his daily log really has no on-screen text until the very
+  end, coloured or not; the day count is in the post caption.
+- **Limit:** on a reel that is one locked-off shot (Dylan's "8 plates", DgizLkkzcQt), bright edges
+  in the room (lights, plates) hold as long as a title does and fill six bands. The held-title read
+  needs a few cuts to change the background; treat it as unreliable on a single shot.
+
+For his reels: Dylan's pattern, a title held in the top band (13 to 21%) for the whole reel with
+short phrase captions under it, fits a cue or teaching reel; the `placement` 'title' slot covers
+the band. A daily log can run with no burned-in text, as Vince's does.
+
 ## Next to measure
 
 - Hold time against word count, using YouTube's caption track for the words.
-- Coloured and neon text on Instagram (a colour-agnostic text mask).
+- A held-title read that works on single-shot reels (needs the room masked out).
