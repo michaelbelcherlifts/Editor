@@ -303,6 +303,9 @@ def use(asset_id: str, video: str, how: str = "", *, at: float | None = None, wh
             return u
     row = {"id": asset_id, "kind": kind, "video": video, "date": when or dt.date.today().isoformat(), "how": how, "at": at}
     _write(root(base) / "uses.json", log + [row])
+    if kind == SONG and not any(u["id"] == asset_id and u["video"] == video for u in log):
+        from . import songs
+        songs.used(asset_id, base, row["date"])        # the song library's own count, so `song-list` offers other songs first
     return row
 
 
@@ -430,13 +433,16 @@ def _song(m: dict, base: str | Path) -> str:
 
 def export(base: str | Path = ".") -> dict:
     """The index and the use log as one bundle for another computer (`merge`). The media itself is not in it."""
-    return {"from": computer(), "made": dt.datetime.now().isoformat(timespec="seconds"), "assets": load(base), "uses": uses(base)}
+    from . import songs
+    used = {u["id"] for u in uses(base)}
+    return {"from": computer(), "made": dt.datetime.now().isoformat(timespec="seconds"), "assets": load(base), "uses": uses(base),
+            "songs": [s for s in songs.load(base) if s["id"] in used or s.get("found")]}
 
 
 def merge(bundle: dict, base: str | Path = ".") -> dict:
     """Take in another computer's index and use log. Rows are matched by file (sha1), then id; nothing here is lost."""
     items, log = load(base), uses(base)
-    new = renamed = 0
+    new = renamed = new_songs = 0
     ids: dict[str, str] = {}
     for theirs in bundle.get("assets") or []:
         mine = next((a for a in items if theirs.get("sha1") and a.get("sha1") == theirs["sha1"]), None) \
@@ -461,6 +467,21 @@ def merge(bundle: dict, base: str | Path = ".") -> dict:
         ids[theirs["id"]] = row["id"] = aid
         items.append(row)
         new += 1
+    from . import songs
+    mine_songs = songs.load(base)
+    for theirs in bundle.get("songs") or []:          # the links only: a song is downloaded when an edit here uses it
+        if not theirs.get("id") or not theirs.get("url"):
+            continue
+        match = next((s for s in mine_songs if s["url"] == theirs["url"]), None) or next((s for s in mine_songs if s["id"] == theirs["id"]), None)
+        if match:
+            ids[theirs["id"]] = match["id"]
+        else:
+            mine_songs.append({"source": songs.source_of(theirs["url"]), "title": theirs["id"], "artist": "", "tags": [], "looks": [], "energy": None,
+                               "use": "baked", "licence": "unknown", "brand_safe": False, "starts": {}, "found": "", "added": dt.date.today().isoformat(),
+                               "uses": 0, "last_used": None, **theirs})
+            new_songs += 1
+    if new_songs:
+        songs._save(mine_songs, base)
     seen = {(u["id"], u["video"], u.get("how", ""), u.get("at")) for u in log}
     more = 0
     for u in bundle.get("uses") or []:
@@ -472,7 +493,7 @@ def merge(bundle: dict, base: str | Path = ".") -> dict:
             more += 1
     _save(items, base)
     _write(root(base) / "uses.json", log)
-    return {"assets": new, "renamed": renamed, "uses": more}
+    return {"assets": new, "renamed": renamed, "uses": more, "songs": new_songs}
 
 
 def line(a: dict) -> str:

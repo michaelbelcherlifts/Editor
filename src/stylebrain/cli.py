@@ -2267,13 +2267,13 @@ def cmd_asset_export(args) -> None:
     from . import assets
     b = assets.export()
     Path(args.out).write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {args.out}: {len(b['assets'])} assets and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
+    print(f"wrote {args.out}: {len(b['assets'])} assets, {len(b['songs'])} songs and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
 
 
 def cmd_asset_merge(args) -> None:
     from . import assets
     r = assets.merge(json.loads(Path(args.bundle).read_text(encoding="utf-8")))
-    print(f"took in {r['assets']} new assets and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+    print(f"took in {r['assets']} new assets, {r['songs']} new songs and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
 
 
 def cmd_research_log(args) -> None:

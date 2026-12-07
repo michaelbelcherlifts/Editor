@@ -87,10 +87,10 @@ def test_another_computers_index_merges_without_losing_either(tmp_path):
     assets.use(a["id"], "height-boosters", "chart", when="2026-12-07", base=mac)
     assets.add(png(tmp_path / "other.png", b"\x05"), "still", "Shoes", base=pc, on="pc")          # another file under the same id
     r = assets.merge(json.loads(json.dumps(assets.export(mac))), pc)
-    assert r == {"assets": 1, "renamed": 1, "uses": 1}
+    assert r == {"assets": 1, "renamed": 1, "uses": 1, "songs": 0}
     assert {x["id"] for x in assets.load(pc)} == {"st-shoes", "st-shoes-2"}
     assert assets.uses(pc)[0]["id"] == "st-shoes-2"                    # the use follows the renamed asset
-    assert assets.merge(assets.export(mac), pc) == {"assets": 0, "renamed": 0, "uses": 0}
+    assert assets.merge(assets.export(mac), pc) == {"assets": 0, "renamed": 0, "uses": 0, "songs": 0}
     assets.add(shoe, "still", "Shoes", base=pc, on="pc")               # the PC gets the same file itself
     both = next(x for x in assets.load(pc) if x["id"] == "st-shoes-2")
     assert sorted(both["on"]) == ["mac", "pc"] and assets.file_of(both, pc).name == "st-shoes-2.png"
@@ -114,3 +114,15 @@ def test_commands(tmp_path, monkeypatch, capsys):
     assert "filed: st-red-plate" in out and "used 1x, last" in out and "spun in on the hit" in out
     main(["asset-export", "bundle.json"])
     assert len(json.loads((tmp_path / "bundle.json").read_text())["assets"]) == 1
+
+
+def test_a_songs_use_counts_in_the_song_library_and_songs_travel_in_the_bundle(tmp_path):
+    mac, pc = tmp_path / "mac", tmp_path / "pc"
+    song = songs.add("https://youtu.be/moog", "Moog City", base=mac)
+    assets.use(song["id"], "height-boosters", "first third", when="2026-12-07", base=mac)
+    assets.use(song["id"], "height-boosters", "again at the end", when="2026-12-07", base=mac)       # the same video counts once
+    got = songs.get_song(song["id"], mac)
+    assert got["uses"] == 1 and got["last_used"] == "2026-12-07"
+    assert assets.merge(json.loads(json.dumps(assets.export(mac))), pc) == {"assets": 0, "renamed": 0, "uses": 2, "songs": 1}
+    assert songs.get_song(song["id"], pc)["url"] == "https://youtu.be/moog"
+    assert assets.merge(assets.export(mac), pc)["songs"] == 0
