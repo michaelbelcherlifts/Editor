@@ -2097,3 +2097,47 @@ def test_effects95_emoji_captions():
     assert "🥩" not in html
     assert emoji_map({"only": True, "bench": "🛋️"}) == {"bench": "🛋️"}
     assert emoji_map({"protein": "🍳"})["protein"] == "🍳"
+
+
+def test_effects96_track_pin_follows_the_camera(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, track
+    import cv2
+    rng = np.random.default_rng(1)
+    wall = cv2.GaussianBlur((rng.random((480, 320, 3)) * 255).astype(np.uint8), (0, 0), 2)   # a textured wall
+    cv2.imwrite(str(tmp_path / "wall.png"), wall)
+    pan = tmp_path / "pan.mp4"                                           # the camera pans right: the wall moves left
+    media.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(tmp_path / "wall.png"), "-t", "2", "-r", "10", "-vf",
+               "crop=200:356:'t*40':40", "-pix_fmt", "yuv420p", str(pan)])
+    r = track.pin(str(pan), str(tmp_path / "pin.mp4"), "0.3,0.3,0.3,0.2", text="LVL 99")
+    first, last = r["path"][0], r["path"][-1]
+    assert last[1] < first[1] - 40                                       # the card moved left with the scene
+    with pytest.raises(EditError):
+        track.pin(str(pan), str(tmp_path / "x.mp4"), "0.3,0.3,0.3,0.2")  # needs --card or --text
+    with pytest.raises(EditError):
+        track._box("1,2,3")
+    out = track.remove(str(pan), str(tmp_path / "rm.mp4"), "0.4,0.4,0.2,0.2")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    assert len(np.frombuffer(raw, np.uint8)) == 200 * 356 * 3
+
+
+def test_effects96_montages_and_interrupts(tmp_path):
+    from stylebrain import media, montage, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=3", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "mandelbrot=s=90x160:r=30", "-t", "3", str(b)])
+    r = montage.rapid_montage([str(a), str(b)], str(tmp_path / "m.mp4"), beats=[0, 0.4, 0.8, 1.2, 1.6], size="90x160")
+    assert len(r["pieces"]) == 4 and abs(r["length"] - 1.6) < 0.05
+    assert {p["clip"] for p in r["pieces"]} == {str(a), str(b)}
+    r = montage.rapid_montage([str(a)], str(tmp_path / "f.mp4"), frames=4, count=3, size="90x160")
+    assert abs(r["length"] - 0.4) < 0.05                                 # 3 pieces of 4 frames
+    r = montage.crosscut(str(a), str(b), str(tmp_path / "c.mp4"), every=1.0, size="90x160")
+    assert r["pieces"] == 3 and abs(media.info(r["out"]).duration - 3.0) < 0.15
+    mv = montage.interrupts_move(12, every=3)
+    scales = [k[1] for k in mv["tracks"]["scale"]]
+    assert scales[0] == 1.0 and len(scales) >= 4 and all(x != y for x, y in zip(scales, scales[1:-1]))
+    moves.Plan(mv, 30)                                                   # a valid move for the engine

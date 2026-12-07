@@ -343,5 +343,148 @@
    "clean-teaching"
   ],
   "about": "Word-by-word captions with an emoji that pops after the words it fits (protein 🥩, PR 🏆, heavy 🪨), at most one a second. Offer it."
+ },
+ {
+  "id": "vfx-track-pin",
+  "kind": "vfx",
+  "name": "Tracked card on a wall",
+  "how": [
+   "stylebrain track-pin CLIP --out OUT --box 0.15,0.2,0.4,0.25 --text \"LVL UP\"",
+   "--card PICTURE for a picture or a PNG with alpha"
+  ],
+  "beats": [
+   "story",
+   "list",
+   "stat"
+  ],
+  "energy": 3,
+  "creators": [
+   "khan.ayan9"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "editorial"
+  ],
+  "about": "A card, picture or word pinned to the wall (or any flat surface) that stays put while the camera moves (DM reel #15). Offer it."
+ },
+ {
+  "id": "vfx-screen-replace",
+  "kind": "vfx",
+  "name": "Screen replacement",
+  "how": [
+   "stylebrain track-pin CLIP --out OUT --box 0.3,0.4,0.3,0.2 --card PHOTO --fit fill"
+  ],
+  "beats": [
+   "story",
+   "proof",
+   "stat"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Put a picture on a phone, laptop or gym screen and keep it locked on as the camera moves. Offer it."
+ },
+ {
+  "id": "vfx-paint-out",
+  "kind": "vfx",
+  "name": "Paint out",
+  "how": [
+   "stylebrain paint-out CLIP --out OUT --box 0.7,0.05,0.25,0.08",
+   "--track to follow the camera"
+  ],
+  "beats": [
+   "clean-up"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Erase a logo, sign or distraction from a box (filled from what is round it). Offer it."
+ },
+ {
+  "id": "cut-rapid-montage",
+  "kind": "cut",
+  "name": "Rapid-fire montage",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 4 --count 14",
+   "--music SONG cuts it on the song's beats"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "intro"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "3-5 frame pieces of the liveliest moments of each clip (lifts, flexes, food), cut on the song's beats. Offer it."
+ },
+ {
+  "id": "cut-variable-montage",
+  "kind": "cut",
+  "name": "Variable-speed montage",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 4 --count 12 --slow-every 4",
+   "--music SONG cuts it on the beats"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "The rapid montage with every fourth piece a slow-motion hold, so it breathes. Offer it."
+ },
+ {
+  "id": "cut-crosscut",
+  "kind": "cut",
+  "name": "Cross-cutting",
+  "how": [
+   "stylebrain crosscut CLIP CLIP --out OUT --every 1.5"
+  ],
+  "beats": [
+   "compare",
+   "story",
+   "tension"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Alternate between two scenes on one clock (twin A vs twin B, the lift and the crowd). Offer it."
+ },
+ {
+  "id": "cut-interrupts",
+  "kind": "cut",
+  "name": "Pattern interrupts",
+  "how": [
+   "stylebrain interrupts CLIP --out OUT --every 3"
+  ],
+  "beats": [
+   "talk",
+   "value",
+   "story"
+  ],
+  "energy": 3,
+  "creators": [
+   "gannonbreslin"
+  ],
+  "sfx": [],
+  "looks": [],
+  "about": "A change of framing every 2-4 s on a talking clip (punch in, back out, a small tilt), never two the same in a row. Offer it."
  }
 ]

@@ -1423,6 +1423,90 @@
   "about": "Into the next clip through a 3-frame white-out: the shot overexposes to white and the next shot comes out of it. Offer it."
  },
  {
+  "id": "mv-push-emotion",
+  "kind": "move",
+  "name": "Push emotion",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset push-emotion --at {at}",
+   "stylebrain keyframe-fusion --out push-emotion.setting --preset push-emotion --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "emotion",
+   "story",
+   "stakes"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "push-emotion",
+  "about": "Push in slowly on his face for an emotional line (100 to 118% over 2.5 s, locked on him). Offer it."
+ },
+ {
+  "id": "mv-crane-up",
+  "kind": "move",
+  "name": "Crane up",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset crane-up --at {at}",
+   "stylebrain keyframe-fusion --out crane-up.setting --preset crane-up --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "establish",
+   "reveal",
+   "ending"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "crane-up",
+  "about": "A crane-up feel: the frame rises and pulls back a touch over 3 s (an establishing reveal). Offer it."
+ },
+ {
+  "id": "mv-tilt-reveal",
+  "kind": "move",
+  "name": "Tilt reveal",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset tilt-reveal --at {at}",
+   "stylebrain keyframe-fusion --out tilt-reveal.setting --preset tilt-reveal --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "reveal",
+   "hook",
+   "establish"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "tilt-reveal",
+  "about": "Tilt down from the ceiling lights onto him over 2 s (a reveal). Offer it."
+ },
+ {
+  "id": "mv-orbit-fake",
+  "kind": "move",
+  "name": "Orbit fake",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset orbit-fake --at {at}",
+   "stylebrain keyframe-fusion --out orbit-fake.setting --preset orbit-fake --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "payoff",
+   "flex",
+   "hero"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "orbit-fake",
+  "about": "A hero-moment orbit feel: slow drift sideways with a gentle roll and push (4K or wide footage). Offer it."
+ },
+ {
   "id": "mv-timelapse",
   "kind": "move",
   "name": "Time-lapse",

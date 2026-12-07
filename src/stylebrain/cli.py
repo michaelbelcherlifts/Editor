@@ -1613,6 +1613,50 @@ def cmd_music_layers(args) -> None:
     print(f"wrote {audiofx.layers(args.stems, plan, args.out, args.fade)}")
 
 
+def cmd_track_pin(args) -> None:
+    from . import track
+    r = track.pin(args.clip, args.out, args.box, args.card, args.text, _secs(args.start), _secs(args.end) if args.end else None,
+                  args.fit, args.opacity, args.colour, perspective=args.perspective)
+    print(f"wrote {r['out']}: pinned for {len(r['path'])} frames")
+    if args.path:
+        Path(args.path).write_text(json.dumps(r["path"]))
+        print(f"wrote the surface's corners per frame to {args.path}")
+    print(f"in Resolve: {track.RESOLVE['pin']}")
+
+
+def cmd_paint_out(args) -> None:
+    from . import track
+    print(f"wrote {track.remove(args.clip, args.out, args.box, _secs(args.start), _secs(args.end) if args.end else None, args.track)}")
+    print(f"in Resolve: {track.RESOLVE['remove']}")
+
+
+def cmd_rapid_montage(args) -> None:
+    from . import montage
+    beats = [float(b) for b in args.beats.split(",")] if args.beats else None
+    r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
+                              args.slow, args.size, music_start=args.music_start, count=args.count)
+    slow = sum(1 for p in r["pieces"] if p["slow"])
+    print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
+
+
+def cmd_crosscut(args) -> None:
+    from . import montage
+    r = montage.crosscut(args.a, args.b, args.out, args.every, args.size, sound=args.sound)
+    print(f"wrote {r['out']}: {r['pieces']} pieces, {r['length']:.2f} s, cutting every {args.every:g} s")
+
+
+def cmd_interrupts(args) -> None:
+    from . import montage, moves
+    from .media import info
+    i = info(args.clip)
+    move = montage.interrupts_move(i.duration, args.every, _secs(args.start))
+    r = moves.bake(args.clip, args.out, move, _secs(args.start))
+    n = len(move["tracks"]["scale"]) - 1
+    print(f"wrote {r['out']}: {n} framing changes about every {args.every:g} s")
+    if args.fusion:
+        print(f"wrote {moves.fusion(move, args.fusion, i.fps or 30, _secs(args.start), size=(i.width, i.height))}")
+
+
 def cmd_checklist(args) -> None:
     """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
     from pathlib import Path as _P
@@ -4992,6 +5036,26 @@ def main(argv: list[str] | None = None) -> None:
     add("music-layers", cmd_music_layers, "dynamic music layering: stems switched on and off by section",
         A("stems", nargs="+"), A("--plan", required=True, help='[[0, [0]], [8, [0, 1]], [16, [0, 1, 2]], [24, []]]'),
         A("--out", required=True), A("--fade", type=float, default=0.5))
+    add("track-pin", cmd_track_pin, "pin a card, picture or text to a flat surface that moves with the camera (a wall, a screen, a poster)",
+        A("clip"), A("--out", required=True), A("--box", required=True, help="the surface on the first frame: x,y,w,h in shares"),
+        A("--card", help="a picture (PNG with alpha works)"), A("--text"), A("--start", default="0"), A("--end"),
+        A("--fit", choices=["contain", "fill"], default="contain", help="fill stretches it over the box (screen replacement)"),
+        A("--opacity", type=float, default=1.0), A("--colour", default="#ffffff"), A("--path", help="save the corners per frame (JSON)"),
+        A("--perspective", action="store_true", help="let it tilt in depth too (screens filmed at an angle)"))
+    add("paint-out", cmd_paint_out, "paint out a logo, sign or distraction in a box (held still, or --track with the camera)",
+        A("clip"), A("--out", required=True), A("--box", required=True), A("--start", default="0"), A("--end"),
+        A("--track", action="store_true"))
+    add("rapid-montage", cmd_rapid_montage, "a rapid-fire montage: the liveliest 3-5 frames of each clip, cut on the beats of a song",
+        A("clips", nargs="+"), A("--out", required=True), A("--music"), A("--music-start", type=float, default=0.0),
+        A("--beats", help="beat times instead of reading the song"), A("--frames", type=int, default=4),
+        A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
+        A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"))
+    add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
+        A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
+        A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))
+    add("interrupts", cmd_interrupts, "pattern interrupts: change the framing every 2-4 s on a talking clip (punch in, out, tilt)",
+        A("clip"), A("--out", required=True), A("--every", type=float, default=3.0), A("--start", default="0"),
+        A("--fusion", help="also write it as a Fusion .setting"))
     add("timelapse", cmd_timelapse, "a clip as a time-lapse (a workout or a meal prep compressed), the skipped frames smeared in",
         A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0),
         A("--blend", type=float, default=1.0, help="0 strobes (one frame in N), 1 smears all of them in"))

@@ -20,3 +20,17 @@
   every 1.2 s; a dict adds words, `{"only": true, ...}` uses only yours). Arsenal entry `cap-emoji-pop`.
 
 Checked on his bench footage (7 Dec 2026) for the look; sound tools checked by loudness and level only, not by ear.
+
+## Tracking, clean-up and montages (round 96)
+
+    uv run stylebrain track-pin CLIP --out OUT --box 0.15,0.2,0.4,0.25 --text "LVL 99"     (or --card PICTURE)
+    uv run stylebrain track-pin CLIP --out OUT --box 0.3,0.4,0.3,0.2 --card SCREEN.png --fit fill --perspective
+    uv run stylebrain paint-out CLIP --out OUT --box 0.7,0.05,0.25,0.08 [--track]
+    uv run stylebrain rapid-montage CLIP CLIP CLIP --out OUT --music SONG [--slow-every 4]
+    uv run stylebrain crosscut A B --out OUT --every 1.5 [--sound both]
+    uv run stylebrain interrupts CLIP --out OUT --every 3 [--fusion FILE.setting]
+
+`track-pin` follows corners on the surface (re-finding fresh ones as they run out) and fits shift, turn and scale
+each frame; `--perspective` fits a full homography for screens filmed at an angle. `--path FILE` saves the corners
+per frame. It is a 2D planar track, not a 3D camera solve. Keyframe presets push-emotion, crane-up, tilt-reveal and
+orbit-fake do DM reel #33's camera moves on footage already shot.

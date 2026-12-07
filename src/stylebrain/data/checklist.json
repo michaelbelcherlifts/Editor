@@ -41,8 +41,8 @@
    {
     "n": 7,
     "name": "Rapid-fire montage",
-    "state": "partial",
-    "where": "strip-collage; no 3-5 frame montage builder"
+    "state": "built",
+    "where": "rapid-montage --music SONG"
    },
    {
     "n": 8,
@@ -53,8 +53,8 @@
    {
     "n": 9,
     "name": "Pattern interrupts",
-    "state": "partial",
-    "where": "review flags pace; no automatic every-2-4 s change"
+    "state": "built",
+    "where": "interrupts --every 3"
    },
    {
     "n": 10,
@@ -65,8 +65,8 @@
    {
     "n": 11,
     "name": "Cross-cutting",
-    "state": "missing",
-    "where": "split only"
+    "state": "built",
+    "where": "crosscut A B --every 1.5"
    },
    {
     "n": 12,
@@ -136,8 +136,8 @@
    {
     "n": 10,
     "name": "Variable-speed montage",
-    "state": "partial",
-    "where": "speed per section by hand"
+    "state": "built",
+    "where": "rapid-montage --slow-every 4"
    }
   ]
  },
@@ -456,8 +456,8 @@
    {
     "n": 12,
     "name": "3D tracked text",
-    "state": "missing",
-    "where": "needs a tracker"
+    "state": "partial",
+    "where": "track-pin --text pins words to a wall (2D planar track, not a full 3D camera solve)"
    },
    {
     "n": 13,
@@ -539,14 +539,14 @@
    {
     "n": 10,
     "name": "Object removal",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "paint-out --box (--track)"
    },
    {
     "n": 11,
     "name": "Screen replacement",
-    "state": "partial",
-    "where": "screen-overlay, not tracked"
+    "state": "built",
+    "where": "track-pin --card PICTURE --fit fill (--perspective)"
    },
    {
     "n": 12,
@@ -558,7 +558,7 @@
     "n": 13,
     "name": "Camera tracking",
     "state": "partial",
-    "where": "body tracking only"
+    "where": "track-pin (planar), stabilise (camera path); no 3D camera solve"
    },
    {
     "n": 14,
