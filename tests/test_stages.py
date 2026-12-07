@@ -67,6 +67,21 @@ def test_stage_takes_builds_a_timeline_with_a_marker_on_every_line(reel, capsys)
     assert Store("boosters").head() == 1 and stages.built(Store("boosters"))[t.name]["stage"] == 1
 
 
+def test_stage_takes_builds_the_project_the_takes_command_made(reel, capsys):
+    main(["stage-takes", "plan.json", "--no-build", "--name", "made"])
+    store = Store("made")
+    (stages.stage_dir(store) / "lines.json").unlink()
+    # the marks `takes --new` writes: where each line is first heard, a J-cut's lead before its picture
+    marks = [{"frame": 0, "text": "one"}, {"frame": 55, "text": "two"}, {"frame": 100, "text": "three"},
+             {"frame": 162, "text": "four"}]
+    (store.dir / "lines.json").write_text(json.dumps(marks))
+    main(["stage-takes"])
+    assert "4 lines in 4 clips" in capsys.readouterr().out
+    t = reel.current
+    assert sorted(t.GetMarkers()) == [0, 60, 105, 165] and t.GetMarkers()[105]["note"] == "three"
+    assert t.name == "made v1 stage 1 raw takes"
+
+
 def test_stage_takes_can_skip_resolve(reel, capsys):
     main(["stage-takes", "plan.json", "--no-build", "--name", "other"])
     assert "not built in Resolve" in capsys.readouterr().out

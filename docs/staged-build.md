@@ -22,9 +22,15 @@ Not yet run against his real Resolve. Everything here is tested against the stan
 
 Every build is a new timeline. Nothing of his is renamed, replaced or deleted.
 
-## Stage 1: the takes plan
+## Stage 1: the raw takes
 
-`stage-takes` reads a plan and makes the project, the cut and the timeline in one go:
+The usual route: `stylebrain takes CLIPS --picks FILE --new NAME` makes the cut from his picked
+lines (it ends lines on silence and shortens long pauses, see `docs/talking-reel-tools.md`) and
+writes each line's place to `.stylebrain/NAME/lines.json`. Then `stylebrain stage-takes` with no
+plan builds that project in Resolve with a marker on every line.
+
+`stage-takes plan.json` is the other route, for a plan written by hand or by another tool. It reads
+the plan and makes the project, the cut and the timeline in one go:
 
 ```json
 {"name": "height-boosters", "fps": 29.97,
@@ -37,8 +43,7 @@ Every build is a new timeline. Nothing of his is renamed, replaced or deleted.
 ```
 
 - Times are seconds in the source clip (`in` and `out` are read as well as `start` and `end`). A
-  source without a folder is looked for beside the plan. This is the shape `stylebrain takes --out`
-  writes, so the plan normally comes from that command, not from hand.
+  source without a folder is looked for beside the plan.
 - J-cuts: the next line is heard 5 frames before the picture changes (`--jcut`), 3 frames when the
   piece carries on the same line (`"join": true`, `--jump`). Never more than the clip has before
   the line.

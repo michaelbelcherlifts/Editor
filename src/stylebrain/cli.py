@@ -812,20 +812,32 @@ def cmd_resolve_health(args) -> None:
 def cmd_stage_takes(args) -> None:
     from . import resolve_health as health
     from . import stages
-    plan = stages.read_plan(args.plan)
-    name = args.name or plan["name"]
-    args.name = name
-    store = Store(name)
-    fps = args.fps or plan["fps"] or (store.load().fps if store.exists() else None)
-    if not fps:
-        from .media import probe
-        fps = probe(plan["lines"][0]["source"])[0]
-    edit = stages.edit_from_plan(plan, float(fps), jcut=args.jcut, jump=args.jump, merge=args.merge)
-    version = store.commit(edit, f"raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines")
-    set_current_project(name)
+    if args.plan:
+        plan = stages.read_plan(args.plan)
+        name = args.name or plan["name"]
+        args.name = name
+        store = Store(name)
+        fps = args.fps or plan["fps"] or (store.load().fps if store.exists() else None)
+        if not fps:
+            from .media import probe
+            fps = probe(plan["lines"][0]["source"])[0]
+        edit = stages.edit_from_plan(plan, float(fps), jcut=args.jcut, jump=args.jump, merge=args.merge)
+        version = store.commit(edit, f"raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines")
+        set_current_project(name)
+        print(f"v{version}: raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines in "
+              f"{len(edit.segments)} clips, {format_time(edit.duration, edit.fps)} long")
+    else:                       # the project `stylebrain takes ... --new NAME` made, with its line marks
+        if args.name:
+            args.project = args.name
+        store = _store(args); edit = store.load()
+        marks = Path(store.dir) / "lines.json"
+        if not marks.exists():
+            raise EditError(f"{store.project!r} has no line marks ({marks}); make the cut with `stylebrain takes "
+                            "CLIPS --picks FILE --new NAME`, or give a takes plan")
+        plan = {"lines": stages.lines_from_marks(edit, json.loads(marks.read_text())), "unmatched": []}
+        print(f"{store.project} v{store.head()}: {len(plan['lines'])} lines in {len(edit.segments)} clips, "
+              f"{format_time(edit.duration, edit.fps)} long")
     stages.save_lines(store, plan)
-    print(f"v{version}: raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines in {len(edit.segments)} clips, "
-          f"{format_time(edit.duration, edit.fps)} long")
     for missing in plan["unmatched"]:
         print(f"  no clean take: {missing if isinstance(missing, str) else json.dumps(missing)}")
     words = None
@@ -1910,6 +1922,92 @@ def cmd_know(args) -> None:
     print(kb.brief(args.scope, args.intent, [d for d in rows if not args.state or d["state"] == args.state], quotes=args.quotes))
 
 
+def cmd_where(args) -> None:
+    from . import guide
+    print(guide.where(" ".join(args.keyword), limit=args.limit))
+
+
+def cmd_brief(args) -> None:
+    from . import guide
+    print(guide.brief(args.job, intent=args.intent) if args.job else guide.job_list())
+
+
+def cmd_finish(args) -> None:
+    """The chores after an edit is done, in order, stopping at the first that fails."""
+    from . import export, guide, recipes
+    from . import knowledge as kb
+    store = _store(args); edit = store.load()
+    lacks = guide.recipe_lacks(recipes.meta(store))
+    if lacks and not args.anyway:
+        print(f"1. recipe: not complete. Say what the edit list cannot know first:\n   stylebrain recipe-set {' '.join(f'{f} ...' for f in lacks)}"
+              "\n   (or pass --anyway to export without them)")
+        sys.exit(1)
+    print("1. recipe: complete" if not lacks else f"1. recipe: exported without {', '.join(lacks)}")
+    w, h = _wh(args.size, edit)
+    if args.file:
+        out = Path(args.file)
+        if not out.exists():
+            raise EditError(f"{out} is not there")
+        expect = args.seconds
+        print(f"2. file: {out} (rendered outside; the edit list was not exported)")
+    else:
+        out = Path(args.out or Path("exports") / f"{store.project}-v{store.head()}.mp4")
+        export.render(edit, out, w, h, args.fit, args.lufs, voice_chain=args.voice_chain)
+        expect = edit.duration / edit.fps
+        print(f"2. exported {out} ({format_time(edit.duration, edit.fps)})")
+        _rep_problems(edit)
+        _placement_lines(edit)
+    recipe_path = recipes.save(store, video=out)
+    breaks = []
+    for r in recipes.read(recipe_path):
+        breaks += kb.check_recipe(r)
+    c = export.check(out, expect, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"),
+                     talking=edit.music is not None and not args.file)
+    print("3. check: " + c.text().replace("\n", "\n   "))
+    if breaks:
+        print("   his rules: " + kb.format_breaks(breaks).strip().replace("\n", "\n   "))
+    if not c.ok:
+        print("Stopped: fix the problems above, then run `stylebrain finish` again. No record or preview was made.")
+        sys.exit(1)
+    print(f"4. record ({recipe_path}):")
+    try:
+        cmd_record_add(argparse.Namespace(recipe=str(recipe_path), intent=None, map=None, video=str(out), transcript=args.transcript,
+                                          seconds=None, judge=None))
+    except Exception as e:  # a record that cannot be measured must not lose the export
+        print(f"   not written: {type(e).__name__}: {e}. Run `stylebrain record-add {recipe_path}` by hand.")
+    if args.no_preview:
+        print("5. preview: skipped")
+    else:
+        small = guide.preview(out, args.preview_dir, seconds=c.facts["seconds"])
+        print(f"5. preview: {small} ({small.stat().st_size / 1e6:.1f} MB)")
+    print(f"Left for you: look at the frame sheet ({c.sheet or out.with_suffix('.frames.jpg')}) and say what you see; "
+          "`stylebrain ledger-recipes`; the five trial versions (`stylebrain brief trials`). Nothing was posted.")
+
+
+def cmd_research_kit(args) -> None:
+    from . import researchkit as research
+    names = [n for n in (args.tools or "").split(",") if n] or research.tools()
+    if args.out:
+        Path(args.out).write_text(research.bundle(names))
+        print(f"wrote {args.out}: the kit with {', '.join(names)}. Keep it in localStorage.__kitcode and add it with a blob-URL "
+              "script on pages that block the fetch (Instagram).")
+        return
+    print("Run this once on each YouTube page (it loads the kit and the tools from the repository):\n")
+    print(research.loader(names, args.sha or research.commit()))
+    print(f"\nThen: kit.start({json.dumps(names)}, 30)  and  kit.poll()  until it returns results. "
+          "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
+
+
+def cmd_research_digest(args) -> None:
+    from . import researchkit as research
+    text = research.digest(Path(args.file).read_text(), only=args.only, title=args.title or "")
+    if args.save:
+        out = Path(args.file).with_suffix(".digest.md")
+        out.write_text(text)
+        print(f"wrote {out}\n")
+    print(text, end="")
+
+
 def cmd_know_add(args) -> None:
     from . import knowledge as kb
     d = kb.add(args.rule, quote=args.quote or "", scope=args.scope or None, who=args.who, said=args.said, did=args.id,
@@ -2042,6 +2140,126 @@ def cmd_repost_done(args) -> None:
     p = dashboard.mark_reposted(led, args.post, args.date)
     ledger.save(led)
     print(f"{args.post} noted as reposted on {p['reposted'][-1]}; it rests {dashboard.rest_days()} days before it is listed again.")
+
+
+def cmd_asset_add(args) -> None:
+    from . import assets
+    a = assets.add(args.file, args.kind, args.title, type=args.type or "", tags=args.tags or "", people=args.people or "", url=args.url or "",
+                   credit=args.credit or "", note=args.note or "", found_for=args.video or "", move=args.move)
+    print(("already in the library: " if a.get("already") else "filed: ") + assets.line(a))
+    if args.video and args.how:
+        assets.use(a["id"], args.video, args.how, at=args.at)
+        print(f"  use logged: {args.video}: {args.how}")
+    elif not a.get("already"):
+        print(f"  when a video uses it: stylebrain asset-use {a['id']} VIDEO --how \"how it was used\"")
+
+
+def cmd_asset_find(args) -> None:
+    from . import assets
+    rows = assets.find(" ".join(args.words), kind=args.kind, type=args.type, tag=args.tag, person=args.person, unused=args.unused, video=args.video)
+    if args.json:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+        return
+    if not rows:
+        print("nothing in the library fits" if assets.load() else "the asset library is empty on this computer; `stylebrain asset-add FILE` files one")
+        return
+    print(f"{len(rows)} assets, least recently used first:")
+    for a in rows:
+        print("  " + assets.line(a))
+
+
+def cmd_asset_show(args) -> None:
+    from . import assets
+    a = assets.get(args.id)
+    f = assets.file_of(a)
+    print(assets.line({**a, "uses": assets.uses_of(args.id)}))
+    print(f"  file: {f.resolve() if f else 'not on this computer' + (' (on the ' + ', '.join(a['on']) + ': ' + a.get('origin', '') + ')' if a.get('on') else '')}")
+    for k in ("url", "credit", "note", "found_for", "added"):
+        if a.get(k):
+            print(f"  {k.replace('_', ' ')}: {a[k]}")
+    if a.get("people"):
+        print(f"  shows: {', '.join(a['people'])}")
+    for u in assets.uses_of(args.id):
+        at = f" at {u['at']:.1f} s" if u.get("at") is not None else ""
+        print(f"  used {u['date']} in {u['video']}{at}: {u.get('how') or '-'}")
+
+
+def cmd_asset_use(args) -> None:
+    from . import assets
+    u = assets.use(args.id, args.video, args.how or "", at=args.at, when=args.date)
+    print(f"logged: {u['video']} used {u['id']} ({u['kind']}) on {u['date']}" + (f": {u['how']}" if u["how"] else ""))
+
+
+def cmd_asset_set(args) -> None:
+    from . import assets
+    print(assets.line(assets.set_fields(args.id, title=args.title, type=args.type, tags=args.tags, people=args.people, url=args.url,
+                                        credit=args.credit, note=args.note)))
+
+
+def cmd_asset_import(args) -> None:
+    from . import assets
+    r = assets.import_manifest(json.loads(Path(args.manifest).read_text(encoding="utf-8")))
+    print(f"{r['video']}: {r['added']} assets filed, {r['already']} were already in the library, {r['uses']} uses logged")
+    for line in r["problems"]:
+        print(f"  problem: {line}")
+    if r["problems"]:
+        raise SystemExit(1)
+
+
+def cmd_asset_videos(args) -> None:
+    from . import assets
+    rows = [v for v in assets.videos() if not args.video or v["video"] == assets.slug(args.video)]
+    if not rows:
+        print("no use is logged yet; `stylebrain asset-use ID VIDEO --how \"...\"` logs one")
+    for v in rows:
+        print(f"{v['video']} ({v['date']}):")
+        for u in v["used"]:
+            at = f" at {u['at']:.1f} s" if u.get("at") is not None else ""
+            print(f"  {u['kind']:<10} {u['id']:<34} {u['title'][:40]}{at}" + (f": {u['how']}" if u.get("how") else ""))
+
+
+def cmd_asset_check(args) -> None:
+    from . import assets
+    rows = assets.check()
+    for r in rows:
+        print((r["id"] + ": " if r["id"] else "") + r["problem"])
+    n = assets.types()
+    print("; ".join(f"{k}: {sum(v.values())}" for k, v in n.items()) + f"; {len(assets.uses())} uses logged")
+    if rows:
+        raise SystemExit(1)
+
+
+def cmd_asset_export(args) -> None:
+    from . import assets
+    b = assets.export()
+    Path(args.out).write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {args.out}: {len(b['assets'])} assets and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
+
+
+def cmd_asset_merge(args) -> None:
+    from . import assets
+    r = assets.merge(json.loads(Path(args.bundle).read_text(encoding="utf-8")))
+    print(f"took in {r['assets']} new assets and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+
+
+def cmd_research_log(args) -> None:
+    from . import research
+    r = research.log(args.stream, args.summary, findings=args.finding or (), videos=args.video or (), report=args.report or "", at=args.at)
+    print(f"logged a {r['stream']} run at {r['at']}: {r['summary']}")
+
+
+def cmd_research_runs(args) -> None:
+    from . import research
+    for s in research.streams():
+        print(f"{s['name']}: " + (f"last ran {s['ago']} ({s['last']}), {s['runs']} runs known" if s["last"] else "no run recorded"))
+        for r in s["latest"][: args.last]:
+            print(f"    {r['at'][:16]}  {r['summary'][:110]}")
+
+
+def cmd_effect_previews(args) -> None:
+    from . import dashboard
+    n = dashboard.draw_effect_previews(".", only_missing=not args.all)
+    print(f"drew {n} effect pictures into library/dashboard/effects; the dashboard's Effects page shows them")
 
 
 def cmd_records(args) -> None:
@@ -3360,6 +3578,191 @@ def cmd_plan_intents(args) -> None:
     m = _plan().intent_mix(args.week)
     print(json.dumps(m, indent=2) if args.json else format_intent_mix(m))
 
+# ---- the talking-reel checks: where he looks, which take, a clean cut, his head across cuts, the matte ----
+
+def _words_file(source: str, folder: str | None = None) -> Path | None:
+    """The word-timing file of a clip: beside it (NAME.words.json), or in a transcripts folder."""
+    src = Path(source)
+    spots = [src.with_suffix(".words.json"), src.with_suffix(".json")]
+    for d in ([Path(folder)] if folder else []) + [Path(".stylebrain") / "transcripts"]:
+        spots = [d / (src.stem + ".words.json"), d / (src.stem + ".json")] + spots
+    return next((q for q in spots if q.exists()), None)
+
+
+def _edit_words(edit: EditList, folder: str | None = None) -> tuple[dict, list[str]]:
+    found, missing = {}, []
+    for src in edit.sources():
+        f = _words_file(src, folder)
+        if f:
+            found[src] = [w for w in tr.load_words(f) if w.text.strip()]
+        else:
+            missing.append(src)
+    return found, missing
+
+
+def _spoken(edit: EditList, words: dict) -> list[tuple[float, float]]:
+    """Timeline seconds where a word is being said."""
+    out, at = [], 0
+    for seg in edit.segments:
+        a, b = seg.src_in / edit.fps, seg.src_out / edit.fps
+        out += [(at / edit.fps + max(w.start, a) - a, at / edit.fps + min(w.end, b) - a)
+                for w in words.get(seg.source, []) if w.end > a and w.start < b]
+        at += seg.duration
+    return out
+
+
+def cmd_gaze(args) -> None:
+    from . import gaze
+    samples = gaze.load(args.video, fresh=args.fresh)
+    words = tr.load_words(args.transcript) if args.transcript else None
+    speech = [(w.start - 0.2, w.end + 0.2) for w in words] if words else None
+    usual = gaze.usual_gaze(samples, speech)
+    away = gaze.looks_away(samples, usual, limit=args.limit)
+    rows = gaze.by_line(words, samples, away) if words else None
+    if args.json:
+        print(json.dumps({"usual": usual, "on_camera": round(gaze.share_on_camera(samples, away), 3),
+                          "away": [{"start": w.start, "end": w.end, "kind": w.kind, "by": w.by} for w in away],
+                          "lines": rows}, indent=2))
+        return
+    print(gaze.text(args.video, samples, away, usual))
+    if rows:
+        print("By line (a take should end before his eyes leave):")
+        print(gaze.lines_text(rows))
+    if args.sheet and away:
+        print(f"check sheet (before, during and after each look-away): {gaze.sheet(args.video, away, args.sheet)}")
+
+
+def cmd_gaze_check(args) -> None:
+    from . import gaze
+    edit = _store(args).load()
+    rows = gaze.in_edit(edit, limit=args.limit)
+    print(json.dumps(rows, indent=2) if args.json else gaze.edit_text(rows))
+
+
+def cmd_gaze_trim(args) -> None:
+    from . import gaze
+    store = _store(args); edit = store.load()
+    words, missing = _edit_words(edit, args.transcripts)
+    if missing and not args.no_words:
+        raise EditError("no word timings for " + ", ".join(Path(m).name for m in missing) + "; run `stylebrain transcribe` "
+                        "on them so a trim cannot cut a word, or pass --no-words to trim on the look-away alone")
+    cut = gaze.trims(edit, gaze.in_edit(edit, limit=args.limit), _spoken(edit, words), tail=args.tail)
+    if not cut:
+        print("Nothing to trim: no piece starts or ends on a look-away that is clear of his words.")
+        return
+    for _, _, why in cut:
+        print(f"  trimmed: {why}")
+    _save(store, edit, edit.remove_ranges([(a, b) for a, b, _ in cut]), f"trim {len(cut)} look-away(s) off piece ends")
+
+
+def _source_sizes(edit: EditList) -> dict:
+    from .media import info
+    return {src: (info(src).width, info(src).height) for src in edit.sources()}
+
+
+def cmd_head_check(args) -> None:
+    from . import gaze
+    edit = _store(args).load()
+    w, h = _wh(args.size, edit)
+    rows = gaze.head_jumps(edit, _source_sizes(edit), w, h)
+    print(json.dumps(rows, indent=2) if args.json else gaze.jumps_text(rows))
+
+
+def cmd_head_match(args) -> None:
+    from . import gaze
+    store = _store(args); edit = store.load()
+    w, h = _wh(args.size, edit)
+    sizes = _source_sizes(edit)
+    at = (args.x if args.x is not None else 0.5, args.y) if args.y is not None else None
+    new, notes = gaze.head_match(edit, sizes, w, h, max_zoom=args.max_zoom, at=at, base_zoom=args.zoom)
+    for n in notes:
+        print(f"  note: {n}")
+    _save(store, edit, new, "frame every piece so his head stays in one place")
+    print(gaze.jumps_text(gaze.head_jumps(new, sizes, w, h)))
+
+
+def _take_clips(args):
+    from . import takes
+    from .transcribe import transcribe
+    pairs = []
+    for clip in args.clips:
+        f = _words_file(clip, args.transcripts)
+        if f is None:
+            f, _ = transcribe(clip, engine=getattr(args, "engine", None), model=getattr(args, "model", None))
+            print(f"transcribed {Path(clip).name} to {f}")
+        pairs.append((str(Path(clip).resolve()) if Path(clip).exists() else clip, str(f)))
+    return takes.load_clips(pairs)
+
+
+def cmd_transcript_doc(args) -> None:
+    from . import takes
+    text = takes.doc(_take_clips(args), args.title or "")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text)
+        print(f"{len(text.splitlines())} lines, saved to {args.out}")
+    else:
+        print(text)
+
+
+def cmd_takes(args) -> None:
+    from . import takes
+    clips = _take_clips(args)
+    if args.picks:
+        plan = takes.from_picks(Path(args.picks).read_text(), clips, tidy=not args.verbatim)
+    else:
+        plan = takes.propose(clips, Path(args.script).read_text() if args.script else "")
+    print(takes.sheet(plan))
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(plan, indent=2) + "\n")
+        print(f"plan saved to {args.out}")
+    if args.new:
+        store = Store(args.new)
+        if store.exists():
+            raise EditError(f"a project named {args.new!r} already exists")
+        from .media import probe
+        fps = args.fps or probe(clips[0].source)[0]
+        levels = None if args.no_sound else {c.source: takes.loudness(c.source) for c in clips if Path(c.source).exists()}
+        edit, marks = takes.to_edit(plan, clips, fps, levels, jcut=args.jcut)
+        store.commit(edit, f"takes from {'his picks' if args.picks else 'the first pick list'}: {len(plan['lines'])} lines")
+        set_current_project(args.new)
+        marks_file = Path(".stylebrain") / args.new / "lines.json"
+        marks_file.parent.mkdir(parents=True, exist_ok=True)
+        marks_file.write_text(json.dumps(marks, indent=2) + "\n")
+        print(f"project {args.new!r} started\n" + _summary(edit))
+        print(f"each line's place on the timeline (for markers and captions): {marks_file}")
+        words = {c.source: list(c.words) for c in clips}
+        from . import cutcheck
+        print(cutcheck.text(cutcheck.check(edit, words)))
+
+
+def cmd_cut_check(args) -> None:
+    from . import cutcheck
+    if args.transcript:
+        problems = cutcheck.check_words([w for w in tr.load_words(args.transcript) if w.text.strip()])
+    else:
+        edit = _store(args).load()
+        words, missing = _edit_words(edit, args.transcripts)
+        if missing:
+            print("  note: no word timings for " + ", ".join(Path(m).name for m in missing) + "; those pieces are not checked")
+        problems = cutcheck.check(edit, words)
+    print(json.dumps(problems, indent=2) if args.json else cutcheck.text(problems))
+
+
+def cmd_matte_scan(args) -> None:
+    from . import mattescan
+    cuts = [float(c) for c in args.cuts.split(",")] if args.cuts else None
+    if cuts is None and args.edit_cuts:
+        edit = _store(args).load()
+        at, cuts = 0, []
+        for seg in edit.segments[:-1]:
+            at += seg.duration
+            cuts.append(at / edit.fps)
+    fps, frames = mattescan.read(args.video)
+    found = mattescan.find(frames, fps, cuts)
+    print(json.dumps(found, indent=2) if args.json else mattescan.text(args.video, found, len(frames), fps))
+
 
 def cmd_footage_clear(args) -> None:
     from . import footage
@@ -3610,8 +4013,37 @@ def main(argv: list[str] | None = None) -> None:
         A("--version", help="the trial version id, when it is one"))
     add("record-result", cmd_record_result, "store a post's numbers at 24h, 72h or 7d", A("id"),
         A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
-    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar",
+    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar, effects, media library, research",
         A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
+    asset_kinds = A("--kind", choices=("still", "broll", "background", "sound"), help="still, broll, background or sound (guessed from the file when left out)")
+    asset_fields = [A("--title"), A("--type", help="the kind of thing within its kind, such as lifter, shoe, sticker, gym, minecraft"),
+                    A("--tags", help="comma-separated"), A("--people", help="who it shows, comma-separated"), A("--url", help="where it came from"),
+                    A("--credit"), A("--note")]
+    add("asset-add", cmd_asset_add, "file a still, B-roll clip, background video or sound in the media library, so it is never scraped twice",
+        A("file", nargs="?", help="the file; leave out with --url for something kept only as a link"), asset_kinds, *asset_fields,
+        A("--video", help="the video it was gathered for"), A("--how", help="with --video: how that video used it (logs the use)"),
+        A("--at", type=float, help="seconds into that video"), A("--move", action="store_true", help="move the file in rather than copy it"))
+    add("asset-find", cmd_asset_find, "search the media library before downloading anything: stills, B-roll, backgrounds, sounds",
+        A("words", nargs="*"), asset_kinds, A("--type"), A("--tag"), A("--person"), A("--video", help="only what this video used"),
+        A("--unused", action="store_true", help="only assets no video has used"), A("--json", action="store_true"))
+    add("asset-show", cmd_asset_show, "one asset: where its file is, where it came from, every use", A("id"))
+    add("asset-use", cmd_asset_use, "log that a video used an asset, a song (s-...) or an effect (arsenal id, or fx:NAME for a one-off), and how",
+        A("id"), A("video"), A("--how", help="one line: how the video used it"), A("--at", type=float, help="seconds into the video"),
+        A("--date", help="the day (default today)"))
+    add("asset-set", cmd_asset_set, "change what is written about an asset", A("id"), *asset_fields)
+    add("asset-import", cmd_asset_import, "file everything a finished video gathered, and how it used each, from a manifest (the backfill)",
+        A("manifest", help="JSON: video, date, assets [{kind, type, title, file, url, tags, people, how, at}], effects [{id, how, at}]"))
+    add("asset-videos", cmd_asset_videos, "what each video used: assets, songs and effects in order", A("video", nargs="?"))
+    add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
+    add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
+    add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
+        A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),
+        A("--finding", action="append", help="a further finding (repeat)"), A("--video", action="append", help="an idea or video id it speaks to (repeat)"),
+        A("--report", help="the report's name or link"), A("--at", help="when it ended, ISO time (default now)"))
+    add("research-runs", cmd_research_runs, "when each research stream last ran and its latest findings", A("--last", type=int, default=3))
+    add("effect-previews", cmd_effect_previews, "draw a small picture of every arsenal graphic for the dashboard's Effects page",
+        A("--all", action="store_true", help="redraw the ones already drawn"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
@@ -3630,6 +4062,16 @@ def main(argv: list[str] | None = None) -> None:
           "photo, ps2, calendar, distribution, trials, remix, templates, model, footage, longform, process, brand"),
         A("--intent"), A("--state", help="built, partial, recorded, gap or backlog"), A("--gaps", action="store_true",
           help="the rules the software does not hold yet"), A("--quotes", action="store_true"), A("--json", action="store_true"))
+    add("where", cmd_where, "which module, command, document or skill covers something (instead of reading the layout list)",
+        A("keyword", nargs="+"), A("--limit", type=int, default=8))
+    add("brief", cmd_brief, "one job's reading list, first commands, his rules and what is owed after (no job: the list of jobs)",
+        A("job", nargs="?"), A("--intent"))
+    add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
+        A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
+        A("--sha", help="the commit to load from (default: origin/main)"))
+    add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",
+        A("file"), A("--only", nargs="*", help="keep rows whose name holds one of these"), A("--title"),
+        A("--save", action="store_true", help="also write FILE.digest.md beside it"))
     add("know-add", cmd_know_add, "write down a rule, preference or finding the moment he gives it",
         A("rule", help="the rule in one line"), A("--quote", help="his words"), A("--scope", action="append"), A("--id"),
         A("--who", default="michael", help="michael, finding, research or house"), A("--said", help="the day, default today"),
@@ -3918,7 +4360,8 @@ def main(argv: list[str] | None = None) -> None:
     health = [A("--timeout", type=float, default=8.0, help="seconds to wait for Resolve to answer before giving up"),
               A("--work-timeout", type=float, default=120.0, help="seconds the build may take before it is stopped")]
     add("stage-takes", cmd_stage_takes, "stage 1: the raw takes from a takes plan as a Resolve timeline, J-cuts and a marker per line",
-        A("plan", help="takes plan JSON: lines with text, source, start and end in seconds"),
+        A("plan", nargs="?", help="takes plan JSON (lines with text, source, start and end in seconds); "
+                                  "left out, the current project made by `takes --new` is built"),
         A("--name", help="project name (default: the plan's name)"), A("--fps", type=float),
         A("--jcut", type=int, default=5, help="frames the next line is heard before the picture changes"),
         A("--jump", type=int, default=3, help="the same on a jump cut inside a line"),
@@ -4236,6 +4679,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--voice-chain", action="store_true",
           help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
+    add("finish", cmd_finish, "after an edit is done: recipe check, export, file check, record and a small preview, in one go",
+        A("out", nargs="?"), *out, A("--file", help="a file rendered in Resolve: check and record that instead of exporting"),
+        A("--seconds", type=float, help="how long a --file should be"),
+        A("--fit", default="fill", choices=["fill", "fit"]), A("--voice-chain", action="store_true"),
+        A("--transcript", help="word timings of the finished video, for the record's speech measures"),
+        A("--anyway", action="store_true", help="export even though the recipe is not complete"),
+        A("--no-preview", action="store_true"), A("--preview-dir", help="default: the project files previews folder, else exports/previews"))
     add("recipe-set", cmd_recipe_set, "say what the edit list cannot know about this video (goal, hook, look, what it tests)",
         A("--goal"), A("--intent", help="the lens it is judged by, such as reach or follows"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
         A("--grade"), A("--fonts", nargs="*"), A("--captions", help="the caption preset"), A("--hook-line"),
@@ -4310,6 +4760,39 @@ def main(argv: list[str] | None = None) -> None:
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",
         A("file"))
+    # the talking-reel checks, one block
+    add("gaze", cmd_gaze, "when he looks at the camera and when he looks away, in a clip (a local face model)",
+        A("video"), A("--transcript", help="word timings of the clip: eye contact is then given line by line"),
+        A("--sheet", help="save the frames before, during and after each look-away to this image"),
+        A("--limit", type=float, default=13.0, help="degrees off his usual gaze that count as away (default 13)"),
+        A("--fresh", action="store_true", help="read the clip again"), A("--json", action="store_true"))
+    add("gaze-check", cmd_gaze_check, "the look-aways inside each piece of the edit",
+        A("--limit", type=float, default=13.0), A("--json", action="store_true"))
+    add("gaze-trim", cmd_gaze_trim, "trim look-aways off the start and end of pieces, never into a word",
+        A("--limit", type=float, default=13.0), A("--tail", type=float, default=0.2, help="seconds kept after a last word"),
+        A("--transcripts", help="folder of word-timing files"), A("--no-words", action="store_true"))
+    add("head-check", cmd_head_check, "how far his head jumps across each cut", A("--size"), A("--json", action="store_true"))
+    add("head-match", cmd_head_match, "frame every piece so his head is the same size in the same place",
+        A("--size"), A("--max-zoom", type=float, default=1.35, help="the most any piece is punched in past the biggest head"),
+        A("--zoom", type=float, default=1.0, help="punch every piece in by this much first, to leave room to move the picture"),
+        A("--x", type=float), A("--y", type=float,
+        help="where his head goes down the frame, 0 to 1 (default: where it sits on average)"))
+    add("transcript-doc", cmd_transcript_doc, "the word-for-word transcript document of raw clips, a line per breath",
+        A("clips", nargs="+"), A("--out"), A("--title"), A("--transcripts", help="folder of word-timing files"),
+        A("--engine"), A("--model"))
+    add("takes", cmd_takes, "which take of each line to use: a first pick list, or his pasted picks found in the footage",
+        A("clips", nargs="+"), A("--script", help="the script, as a guide"), A("--picks", help="his pick list (a text file)"),
+        A("--verbatim", action="store_true", help="keep restarts and stutters inside his picks"),
+        A("--out", help="save the plan as JSON"), A("--new", metavar="NAME", help="start a project from the plan"),
+        A("--fps", type=float), A("--jcut", type=int, default=5, help="frames the voice leads the picture on each cut"),
+        A("--no-sound", action="store_true", help="do not read the sound to place line ends"),
+        A("--transcripts", help="folder of word-timing files"), A("--engine"), A("--model"))
+    add("cut-check", cmd_cut_check, "repeats, stutters, scraps, clipped words, rushed joins and dead space in the cut",
+        A("--transcript", help="word timings of a finished file, in place of the edit"),
+        A("--transcripts", help="folder of word-timing files"), A("--json", action="store_true"))
+    add("matte-scan", cmd_matte_scan, "drop-outs, flicker and jumps in a cut-out matte, frame by frame",
+        A("video"), A("--cuts", help="seconds where the picture cuts on purpose, separated by commas"),
+        A("--edit-cuts", action="store_true", help="take the cuts from the current edit"), A("--json", action="store_true"))
     add("build", cmd_build, "build the current edit in Resolve as a new timeline", A("--name"))
 
     args = p.parse_args(argv)
@@ -4318,7 +4801,7 @@ def main(argv: list[str] | None = None) -> None:
         target = args.name if args.command in ("new", "auto") else (args.project or current_project())
         before = Store(target).head() if target and Store(target).exists() else 0
         args.fn(args)
-        if args.command == "stage-takes":      # the project is named by the plan, known only once it is read
+        if args.command == "stage-takes" and args.plan:      # the project is named by the plan, known only once it is read
             before, target = (before if target == args.name else 0), args.name
         if target and Store(target).exists() and Store(target).head() != before:
             from . import recipes

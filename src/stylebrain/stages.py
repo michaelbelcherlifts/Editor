@@ -129,6 +129,31 @@ def edit_from_plan(plan: dict, fps: float, jcut: int = JCUT, jump: int = JUMP, m
     return EditList(fps=fps, segments=tuple(segments), format=plan.get("format") or "")
 
 
+def lines_from_marks(edit: EditList, marks: list[dict]) -> list[dict]:
+    """Lines for a project the `takes` command made: its marks ({"frame", "text"} per line) as source ranges.
+
+    A mark sits where the line is first heard, a few frames before its picture; the line runs from
+    the piece that starts there to the piece before the next line's.
+    """
+    pieces = edit.pieces()
+    firsts = []
+    for mk in marks:
+        f = int(mk["frame"])
+        near = [n for n, (start, _) in enumerate(pieces) if f <= start <= f + 8]
+        firsts.append(near[0] if near else max((n for n, (start, _) in enumerate(pieces) if start <= f), default=0))
+    out = []
+    for i, (mk, n) in enumerate(zip(marks, firsts)):
+        last = (firsts[i + 1] - 1) if i + 1 < len(firsts) else len(pieces) - 1
+        seg = pieces[n][1]
+        end = seg.src_out
+        for m in range(n + 1, max(n, last) + 1):
+            if pieces[m][1].source == seg.source and pieces[m][1].src_out > end:
+                end = pieces[m][1].src_out
+        out.append({"text": str(mk.get("text", "")), "source": seg.source, "start": seg.src_in / edit.fps,
+                    "end": end / edit.fps, "join": False, "section": str(mk.get("section", ""))})
+    return out
+
+
 def line_times(edit: EditList, lines: list[dict]) -> list[tuple[int, int] | None]:
     """Where each line now sits on the edit, in frames (None when it has been cut)."""
     out = []

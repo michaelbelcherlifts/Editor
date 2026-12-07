@@ -1972,6 +1972,350 @@
    "gap": "nothing reads this yet"
   },
   {
+   "id": "dashboard-game-theme",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is themed like the monster-RPG games and may use the real creature sprites and images, because it is for his personal use only (this is for the dashboard, not for videos)",
+   "state": "built",
+   "quote": "I want it to be Pokemon themed, and it can use sprites and images because it's just for personal use",
+   "held": [
+    "code:src/stylebrain/dashboard.py (CSS, MASCOTS, PARTY, fetch_sprites, static_file)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:MASCOTS./",
+     "equals": 25
+    },
+    {
+     "file": "docs/dashboard.md"
+    }
+   ],
+   "note": "The sprites are downloaded to library/dashboard/sprites on his computer and are not in the public repository. Videos keep the rule of never showing the franchise's name or logo."
+  },
+  {
+   "id": "dashboard-effects-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has a viewable effects library: every effect that exists and what past videos used, so he can see what there is to work with while planning a video",
+   "state": "built",
+   "quote": "I also want to add a viewable effects library so I can see what I've used in the past, what I have available, so that when I'm talking with you for building these projects, I can see what we're working with",
+   "held": [
+    "code:src/stylebrain/dashboard.py (effects_view, effect_uses, effects_page, draw_effect_previews)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.11.1",
+     "equals": "Effects"
+    },
+    {
+     "command": "effect-previews"
+    },
+    {
+     "command": "asset-use"
+    }
+   ],
+   "note": "A video made outside the editor shows its effects once they are logged with asset-use or asset-import."
+  },
+  {
+   "id": "dashboard-research-runs",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard shows when the Instagram auto-scroller and each research stream last ran, and what the research says about each video",
+   "state": "built",
+   "quote": "I also want to be able to see the last time that the auto scroller / research has been ran and what it's telling me about a video",
+   "held": [
+    "code:src/stylebrain/research.py (log, streams, by_video)",
+    "code:src/stylebrain/dashboard.py (research_view, research_page)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.13.1",
+     "equals": "Research"
+    },
+    {
+     "command": "research-log"
+    },
+    {
+     "command": "research-runs"
+    }
+   ],
+   "note": "Exact times need each research stream to call research-log when a run ends; older runs are read from trend reports, round commits and the plan."
+  },
+  {
+   "id": "asset-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "edit",
+    "process"
+   ],
+   "rule": "Every still, B-roll clip, background video, trending sound and song gathered for a video is filed in the media asset library with an index, and looked up there before anything is scraped again; each asset records when it was last used, which videos used it and how. Editing threads register every asset they download and every use (asset-add, asset-use)",
+   "state": "built",
+   "quote": "I also want a way to organize all of the stills that we accumulate over time ... So that way we're not continuously scraping the internet for these photos and videos. We should also have something for B-roll, different types of B-roll ... This also goes for trending sounds and then also songs ... these should have like a last used along with what videos used them and how they were used in the video. This goes for background videos as well",
+   "held": [
+    "code:src/stylebrain/assets.py (add, find, use, import_manifest, merge)",
+    "code:src/stylebrain/dashboard.py (assets_view, assets_page)",
+    "doc:docs/assets.md",
+    "doc:CLAUDE.md (look first, file every download, log every use)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.12.1",
+     "equals": "Media library"
+    },
+    {
+     "command": "asset-add"
+    },
+    {
+     "command": "asset-find"
+    },
+    {
+     "command": "asset-use"
+    },
+    {
+     "command": "asset-import"
+    },
+    {
+     "file": "docs/assets.md"
+    },
+    {
+     "attr": "stylebrain.assets:KINDS.background.1",
+     "equals": "backgrounds"
+    }
+   ],
+   "note": "Songs stay in the song library and share the use log."
+  },
+  {
+   "id": "dashboard-keep-existing",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "A dashboard change keeps every page and feature it already has and improves on them",
+   "state": "built",
+   "quote": "The dashboard should keep all of the existing functionality as well and improve upon it.",
+   "held": [
+    "check:tests/test_dashboard.py (test_every_page_from_before_is_still_there_with_the_new_ones_after)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.0.1",
+     "equals": "Next up"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.8.1",
+     "equals": "Upload"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.10.1",
+     "equals": "Notes to Claude"
+    }
+   ]
+  },
+  {
+   "id": "small-thread-reading",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "What every thread reads stays small and repeated chores are one command: CLAUDE.md is rules and an index, `where` and `brief JOB` print only what a job needs, `finish` runs the after-export chores, and research rounds use the kit and its digest.",
+   "quote": "make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/guide.py",
+    "code:src/stylebrain/researchkit.py",
+    "data:library/knowledge/jobs.json",
+    "doc:docs/layout.md",
+    "check:tests/test_guide.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.guide:CLAUDE_MD_MAX",
+     "at_most": 10000
+    },
+    {
+     "command": "where"
+    },
+    {
+     "command": "brief"
+    },
+    {
+     "command": "finish"
+    },
+    {
+     "command": "research-kit"
+    },
+    {
+     "command": "research-digest"
+    },
+    {
+     "file": "docs/layout.md"
+    },
+    {
+     "file": "data/technique-research/kit.js"
+    }
+   ]
+  },
+  {
+   "id": "cut-look-aways",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A take ends before his eyes leave the camera: look-aways at the start or end of a piece are found and trimmed, never by eye",
+   "state": "built",
+   "quote": "while we were editing the video, it couldn't tell that I was looking away. There could be a tool that automates when I'm looking at the camera and not",
+   "held": [
+    "code:src/stylebrain/gaze.py (`gaze CLIP` reads where he looks with a local face model; `gaze-check` lists look-aways in each piece of the edit; `gaze-trim` cuts them off piece ends, never into a word)",
+    "check:tests/test_talking_reel.py (test_look_aways_at_piece_ends_are_trimmed_but_never_into_a_word)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:LIMIT",
+     "equals": 13.0
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "never_into_a_word"
+    }
+   ],
+   "note": "On the height boosters v3 preview it found four look-aways left at take ends and none in the final he approved. Checked by eye on a frame sheet (`gaze --sheet`). Not yet run on his raw clips on the Mac."
+  },
+  {
+   "id": "clean-cut",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "No bad takes, glitches or repeated segments in a cut; line endings are not clipped, no stray noise at a cut, and pauses are not cut so tight that he sounds rushed",
+   "state": "built",
+   "quote": "there's bad takes still in there. There's glitches. There are repeated segments ... a lot of the clips are getting cut off early, and then there's some instances where there's extra noise. And then some of the pauses you cut out where it seems like I'm talking too fast",
+   "held": [
+    "code:src/stylebrain/cutcheck.py (`cut-check`: repeat, stutter, scrap, clipped, noise, tight, dead, from word timings and the edit; `takes --new` runs it on the cut it makes)",
+    "code:src/stylebrain/takes.py (lines end 0.2 s after the last word and on real silence; only pauses over 0.5 s are shortened, to 0.33 s)",
+    "check:tests/test_talking_reel.py (test_cut_check_finds_what_he_heard)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.takes:TAIL",
+     "equals": 0.2
+    },
+    {
+     "attr": "stylebrain.takes:PAUSE_OVER",
+     "equals": 0.5
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_cut_check_finds_what_he_heard"
+    }
+   ],
+   "note": "Word timings come from the speech tool; a verbatim transcript is needed (a small model tidies stutters away)."
+  },
+  {
+   "id": "takes-by-flow",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The script is a guide, not every word: takes are picked from word-for-word transcripts by what matches the script and flows in conversation, the last clean take of each idea, with ad-libs and bridges kept",
+   "state": "built",
+   "quote": "you should have looked at the transcripts of the videos I uploaded, figured out what pieces match closest to the script, and then also see how well that would have flowed in conversation, because I used the script as a guideline, not as every single word I'm going to hit",
+   "held": [
+    "code:src/stylebrain/takes.py (`transcript-doc` writes the word-for-word document; `takes` makes a first pick list: footage order, last clean take, false starts and 'nope' takes dropped, ad-libs kept, every drop listed; `takes --picks` finds his pasted list in the footage)",
+    "check:tests/test_talking_reel.py (test_first_pick_list_keeps_the_last_clean_take, test_his_pasted_picks_are_found_in_the_footage)"
+   ],
+   "verify": [
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_first_pick_list_keeps_the_last_clean_take"
+    },
+    {
+     "file": "src/stylebrain/takes.py",
+     "contains": "def from_picks"
+    }
+   ],
+   "note": "The first pick list is a draft for him to edit, not a final cut: on the height boosters footage it kept every line he picked but also takes of the side-track he cut. His pasted list is matched exactly."
+  },
+  {
+   "id": "head-stays-put",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "His head stays the same size in the same place across cuts in a talking reel",
+   "state": "built",
+   "quote": "you need to make sure my head position is the same in all of the clips because it looks like I'm jumping around",
+   "held": [
+    "code:src/stylebrain/gaze.py (`head-check` measures how far his head moves across each cut; `head-match` sets each piece's framing so it stays put)",
+    "check:tests/test_talking_reel.py (test_head_match_puts_his_head_in_one_place)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:JUMP",
+     "equals": 0.03
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_head_match_puts_his_head_in_one_place"
+    }
+   ],
+   "note": "Framing is by crop and punch-in only; a piece whose picture runs out is named in the notes."
+  },
+  {
+   "id": "matte-no-flicker",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A cut-out matte is scanned frame by frame for flicker and drop-outs before he sees it",
+   "state": "built",
+   "quote": "I'm fairly confident that there are going to be black flickers of me in the video where I cut out because there was glitches last time",
+   "held": [
+    "code:src/stylebrain/mattescan.py (`matte-scan FILE`: drop, flicker, jump, empty as frame ranges)",
+    "check:tests/test_talking_reel.py (test_matte_drop_outs_and_flicker_are_found)"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/mattescan.py",
+     "contains": "def find"
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_matte_drop_outs_and_flicker_are_found"
+    }
+   ],
+   "note": "Tested on drawn mattes only; not yet run on a real cut-out from the Mac."
+  },
+  {
+   "id": "automate-what-repeats",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Anything done by hand or by reading more than once becomes a script or tool, so the next time costs a command and not tokens",
+   "state": "gap",
+   "quote": "audit everything that we've developed and try and make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "gap": "No count of hand steps per video; each thread turns its repeated steps into commands as it meets them"
+  },
+  {
    "id": "resolve-staged-timelines",
    "said": "2026-12-06",
    "who": "michael",
