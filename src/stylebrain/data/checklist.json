@@ -100,14 +100,14 @@
    {
     "n": 4,
     "name": "Time-lapse",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "timelapse (frame blend)"
    },
    {
     "n": 5,
     "name": "Hyperlapse",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "hyperlapse (stabilise, then time-lapse)"
    },
    {
     "n": 6,
@@ -201,8 +201,8 @@
    {
     "n": 10,
     "name": "Stabilisation",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "stabilise --mode smooth|lock"
    },
    {
     "n": 11,
@@ -255,7 +255,7 @@
     "n": 6,
     "name": "Flash / white-out",
     "state": "built",
-    "where": "flash"
+    "where": "keyframe --preset flash-cut --next; flash-frame"
    },
    {
     "n": 7,
@@ -266,14 +266,14 @@
    {
     "n": 8,
     "name": "Mask / shape reveal",
-    "state": "partial",
-    "where": "maskflash, mask-glitch; no shape reveal"
+    "state": "built",
+    "where": "keyframe --preset iris-circle/star-reveal/heart-reveal/person-reveal --next; mask-glitch"
    },
    {
     "n": 9,
     "name": "Shake transition",
-    "state": "partial",
-    "where": "keyframe impact-shake/shake-rotate on the cut; no two-clip shake blend yet"
+    "state": "built",
+    "where": "keyframe --preset shake-blend --next"
    },
    {
     "n": 10,
@@ -290,8 +290,8 @@
    {
     "n": 12,
     "name": "Luma fade",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset luma-fade --next"
    }
   ]
  },
@@ -909,8 +909,8 @@
    {
     "n": 1,
     "name": "Mask wipe reveal",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset wipe-left/right/up, clock-wipe, blinds --next"
    },
    {
     "n": 2,
@@ -927,8 +927,8 @@
    {
     "n": 4,
     "name": "Split-screen slide",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset split-slide --next"
    },
    {
     "n": 5,

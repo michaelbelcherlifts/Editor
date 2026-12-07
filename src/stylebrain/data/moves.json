@@ -1364,5 +1364,394 @@
     ]
    ]
   }
+ },
+ "luma-fade": {
+  "about": "Luma fade into the next clip: the brightest parts of the shot dissolve first (lights, windows, white shirt), the shadows last.",
+  "beats": [
+   "transition",
+   "calm",
+   "dream"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.6,
+     1
+    ]
+   ]
+  },
+  "shape": "luma",
+  "needs": "next",
+  "resolve": "Fusion transition: a Dissolve with a Luma Keyer on clip A as the mask, Low/High keyed over the length; or Edit page Additive Dissolve as the nearest built-in."
+ },
+ "iris-circle": {
+  "about": "A circle opens from him (tracked) onto the next clip.",
+  "beats": [
+   "transition",
+   "reveal"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "circle",
+  "needs": "next",
+  "resolve": "Edit page > Video Transitions > Iris > Oval Iris (move its centre onto him).",
+  "follow": true
+ },
+ "iris-diamond": {
+  "about": "A diamond opens from the centre onto the next clip.",
+  "beats": [
+   "transition",
+   "reveal",
+   "list"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "diamond",
+  "needs": "next",
+  "resolve": "Video Transitions > Iris > Diamond Iris."
+ },
+ "star-reveal": {
+  "about": "A five-point star opens onto the next clip (a level-up, a PR).",
+  "beats": [
+   "transition",
+   "payoff",
+   "joke"
+  ],
+  "energy": 4,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.45,
+     1
+    ]
+   ]
+  },
+  "shape": "star",
+  "needs": "next",
+  "resolve": "Video Transitions > Shape > Star."
+ },
+ "heart-reveal": {
+  "about": "A heart opens onto the next clip (a joke about loving a lift or a meal).",
+  "beats": [
+   "transition",
+   "joke"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.45,
+     1
+    ]
+   ]
+  },
+  "shape": "heart",
+  "needs": "next",
+  "resolve": "Video Transitions > Shape > Heart."
+ },
+ "wipe-left": {
+  "about": "A soft-edged wipe sweeping right to left onto the next clip.",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "left",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 180)."
+ },
+ "wipe-right": {
+  "about": "A soft-edged wipe sweeping left to right onto the next clip.",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "right",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe."
+ },
+ "wipe-up": {
+  "about": "A wipe rising from the bottom onto the next clip.",
+  "beats": [
+   "transition",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "up",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 90)."
+ },
+ "clock-wipe": {
+  "about": "A clock-hand wipe round the frame onto the next clip (time passing, rest timer).",
+  "beats": [
+   "transition",
+   "time-skip"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "linear"
+    ],
+    [
+     0.6,
+     1
+    ]
+   ]
+  },
+  "shape": "clock",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Clock Wipe."
+ },
+ "blinds": {
+  "about": "Venetian blinds: eight bands open onto the next clip.",
+  "beats": [
+   "transition",
+   "list"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "bars",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Venetian Blind Wipe (8 bands)."
+ },
+ "person-reveal": {
+  "about": "The next shot shows through his body first, then spreads out from his edge (mask transition through a body).",
+  "beats": [
+   "transition",
+   "reveal",
+   "hype"
+  ],
+  "energy": 4,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.5,
+     1
+    ]
+   ]
+  },
+  "shape": "person",
+  "needs": "next",
+  "resolve": "Magic Mask him on clip A (colour page), feed the mask's alpha to a Fusion Dissolve as the mask, grow it with an Erode/Dilate keyed over the transition."
+ },
+ "split-slide": {
+  "about": "Split screen: the next clip slides in from the right behind a white divider, stops at half and holds 2 s (before/after, two angles, twin A vs B). Then cut.",
+  "beats": [
+   "compare",
+   "before-after",
+   "story"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "out"
+    ],
+    [
+     0.35,
+     0.5,
+     "hold"
+    ],
+    [
+     2.35,
+     0.5
+    ]
+   ]
+  },
+  "shape": "split",
+  "line": "white",
+  "needs": "next",
+  "resolve": "Two tracks; crop the top clip's left with Inspector > Cropping > Crop Right keyed 0 to half, plus a 4 px white solid as the divider keyed with it."
+ },
+ "shake-blend": {
+  "about": "Shake transition: a hard decaying shake while it dissolves fast into the next clip.",
+  "beats": [
+   "transition",
+   "impact",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "opacity": [
+    [
+     0,
+     1,
+     "in"
+    ],
+    [
+     "6f",
+     0
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1.1
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     0.6
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "to": "10f",
+    "amp": 0.05,
+    "rot": 2.0,
+    "freq": 24,
+    "decay": true,
+    "seed": 17
+   }
+  ],
+  "needs": "next",
+  "resolve": "Key Transform position and rotation jitters on both sides of a 6-frame Cross Dissolve (or Fusion: a Shake tool before the Dissolve)."
+ },
+ "flash-cut": {
+  "about": "Into the next clip through a 3-frame white-out: the shot overexposes to white and the next shot comes out of it.",
+  "beats": [
+   "transition",
+   "impact",
+   "payoff"
+  ],
+  "energy": 5,
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "3f",
+     1,
+     "out"
+    ],
+    [
+     "8f",
+     0
+    ]
+   ],
+   "wipe": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     1
+    ]
+   ]
+  },
+  "shape": "left",
+  "needs": "next",
+  "resolve": "Video Transitions > Dissolve > Dip To Color Dissolve, white, 6 frames."
  }
 }

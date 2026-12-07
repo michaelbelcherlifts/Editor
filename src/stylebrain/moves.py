@@ -11,6 +11,9 @@ in seconds (or "4f" for frames) from the move's start:
     glow      bloom on the highlights        flash     0..1 toward white      opacity   0..1 over the background
     spot      0..1 darkness round a soft spotlight (on him with `follow`)    spot_r  its radius
     echo      0..1 ghost trails of the frames before    speed  playback speed: 0 freezes, -1 plays backwards
+    wipe      0..1 how much of the next clip is revealed, through `"shape"`: luma (bright parts first), circle,
+              diamond, star, heart, left, right, up, down, clock, bars, split (a hard divider with a line), or
+              person (the next shot shows through his body first, then spreads out from him)
 
 Eases: linear, in, out, inout, back (overshoots and settles), hold (keeps the value, then jumps), and
 "bezier:x1,y1,x2,y2" (the curve handles, as in Resolve's curve editor or CSS).
@@ -39,9 +42,10 @@ DATA = Path(__file__).parent / "data" / "moves.json"
 
 DEFAULTS = {"scale": 1.0, "x": 0.0, "y": 0.0, "rot": 0.0, "anchor_x": 0.5, "anchor_y": 0.5, "lock": 0.0,
             "mblur": 0.0, "blur": 0.0, "rgb": 0.0, "exposure": 0.0, "sat": 1.0, "glow": 0.0, "flash": 0.0,
-            "opacity": 1.0, "spot": 0.0, "spot_r": 0.38, "echo": 0.0, "speed": 1.0}
+            "opacity": 1.0, "spot": 0.0, "spot_r": 0.38, "echo": 0.0, "speed": 1.0, "wipe": 0.0}
 TRACKS = tuple(DEFAULTS)
 EASES = ("linear", "in", "out", "inout", "back", "hold")
+SHAPES = ("luma", "circle", "diamond", "star", "heart", "left", "right", "up", "down", "clock", "bars", "split", "person")
 
 
 # Time and easing ---------------------------------------------------------------------------------------------
@@ -302,6 +306,7 @@ class Tracker:
 
     def __init__(self, smooth: float = 0.85):
         self.smooth, self.pos, self.seg, self.mp, self.ms = smooth, None, None, None, 0
+        self.matte = None
 
     def __call__(self, frame, fps: float):
         import cv2
@@ -319,6 +324,7 @@ class Tracker:
             r = self.seg.segment_for_video(self.mp.Image(image_format=self.mp.ImageFormat.SRGB,
                                                          data=np.ascontiguousarray(small)), self.ms)
             m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
+            self.matte = cv2.resize(m, (frame.shape[1], frame.shape[0]))
             if m.mean() > 0.01:
                 ys, xs = np.mgrid[0:m.shape[0], 0:m.shape[1]]
                 wsum = m.sum()
@@ -339,8 +345,65 @@ class Tracker:
             self.seg.close()
 
 
+def wipe_mask(p: float, shape: str, h: int, w: int, soft: float = 0.12, top=None, matte=None, cx: float = 0.5,
+              cy: float = 0.5):
+    """How much of the next clip shows at each pixel (0..1) when a wipe of `shape` is `p` of the way through."""
+    import numpy as np
+    if shape not in SHAPES:
+        raise EditError(f"wipe shape is one of {', '.join(SHAPES)}")
+    if p <= 0:
+        return np.zeros((h, w), np.float32)
+    if p >= 1:
+        return np.ones((h, w), np.float32)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    u, v = xs / w, ys / h
+    dx, dy = (xs - cx * w) / max(w, h), (ys - cy * h) / max(w, h)
+    if shape == "luma":
+        lum = (top[..., 0] * 0.2126 + top[..., 1] * 0.7152 + top[..., 2] * 0.0722).astype(np.float32) / 255
+        d = 1 - lum                                          # the brightest parts go first
+    elif shape == "circle":
+        d = np.sqrt(dx ** 2 + dy ** 2)
+    elif shape == "diamond":
+        d = np.abs(dx) + np.abs(dy)
+    elif shape in ("star", "heart"):
+        ang = np.arctan2(dy, dx)
+        r = np.sqrt(dx ** 2 + dy ** 2)
+        if shape == "star":
+            d = r / (0.62 + 0.38 * np.cos(5 * (ang + np.pi / 2)))
+        else:                                                 # a heart: the polar cardioid, point down
+            a = ang + np.pi / 2
+            d = r / np.maximum(0.15, 0.55 * (1 - np.sin(a)) * 0.6 + 0.35 * np.abs(np.cos(a)) + 0.12)
+    elif shape == "left":
+        d = 1 - u
+    elif shape == "right":
+        d = u
+    elif shape == "up":
+        d = 1 - v
+    elif shape == "down":
+        d = v
+    elif shape == "clock":
+        d = (np.arctan2(dx, -dy) % (2 * np.pi)) / (2 * np.pi)
+    elif shape == "bars":
+        d = (v * 8) % 1.0
+    elif shape == "split":
+        d, soft = 1 - u, 0.002
+    else:                                                     # person: inside him first, then out from his edge
+        import cv2
+        m = (matte if matte is not None else np.zeros((h, w), np.float32)) > 0.5
+        if m.any():
+            dist = cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 3) / max(w, h)
+            d = np.where(m, 0.0, 0.05 + dist)
+        else:
+            d = np.sqrt(dx ** 2 + dy ** 2)
+    d = d.astype(np.float32)
+    lo, hi = float(d.min()), float(d.max())
+    d = (d - lo) / max(1e-6, hi - lo)
+    return np.clip((p * (1 + soft) - d) / max(1e-4, soft), 0, 1).astype(np.float32)
+
+
 def render_frame(top, p: dict, ax: float, ay: float, prev_p: dict | None = None, under=None, edge: str = "mirror",
-                 history=None, spot_at=None, n: int = 0, fps: float = 30.0):
+                 history=None, spot_at=None, n: int = 0, fps: float = 30.0, shape: str = "circle", matte=None,
+                 line: str | None = None):
     """One frame (uint8 H x W x 3) through the parameters. `under` is what shows where the moved layer does not
     cover (the next clip); without it the edges are mirrored or black."""
     import cv2
@@ -398,8 +461,6 @@ def render_frame(top, p: dict, ax: float, ay: float, prev_p: dict | None = None,
         d = np.sqrt(((xs - cx * w) / 0.8) ** 2 + (ys - cy * h) ** 2) / r
         light = np.clip(1.4 - d, 0, 1) ** 1.5
         f = f * (1 - p["spot"] * (1 - light))[..., None]
-    if p["flash"] > 1e-3:
-        f = f + (1 - f) * p["flash"]
     base = None
     if under is not None:
         base = under.astype(np.float32) / 255
@@ -413,7 +474,22 @@ def render_frame(top, p: dict, ax: float, ay: float, prev_p: dict | None = None,
         if alpha is not None and under is not None:
             f = np.where(alpha[..., None] > 1e-4, f / np.maximum(alpha[..., None], 1e-4), 0)   # un-premultiply
         f = base + (f - base) * a[..., None]
+    if p["wipe"] > 1e-4 and under is not None:
+        c = spot_at or (0.5, 0.5)
+        m = wipe_mask(p["wipe"], shape, h, w, top=top, matte=matte, cx=c[0], cy=c[1])
+        f = f + (under.astype(np.float32) / 255 - f) * m[..., None]
+        if line and 0 < p["wipe"] < 1:                           # the divider of a split screen
+            x = int(round((1 - p["wipe"]) * w))
+            f[:, max(0, x - 2):x + 2] = _line_colour(line)
+    if p["flash"] > 1e-3:
+        f = f + (1 - f) * p["flash"]
     return (np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+def _line_colour(c: str):
+    import numpy as np
+    c = c.lstrip("#") if c.startswith("#") else {"white": "ffffff", "black": "000000"}.get(c, "ffffff")
+    return np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)], np.float32)
 
 
 # Baking ----------------------------------------------------------------------------------------------------
@@ -463,6 +539,11 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
     if at > i.duration:
         raise EditError(f"--at {at:g} is past the end of the clip ({i.duration:.2f} s)")
     layer_next = move.get("layer") == "next"
+    if "wipe" in move.get("tracks", {}) and not next_clip:
+        raise EditError("a wipe reveals the next clip: give --next CLIP")
+    shape = move.get("shape", "circle")
+    if shape not in SHAPES:
+        raise EditError(f"wipe shape is one of {', '.join(SHAPES)}")
     if layer_next and not next_clip:
         raise EditError("this move brings the next clip in: give --next CLIP")
     nxt = None
@@ -481,8 +562,7 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
     else:
         total = int(round(i.duration * fps))
     if nxt is not None:                       # a transition ends on the next clip: it plays on after the move
-        a_frames = int(math.ceil((at + plan.span) * fps)) + 1
-        total = min(total, a_frames) + int(round(ni.duration * fps)) - int(round(plan.span * fps)) - 1
+        total = int(math.ceil(at * fps - 0.5)) + int(round(ni.duration * fps))
     dec = None
     if frames is None:
         dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
@@ -491,7 +571,7 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
     tmp_video = str(Path(out).with_suffix(".video.mp4"))
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                             "-r", f"{fps:g}", "-i", "-"] + _VIDEO_OUT + [tmp_video], stdin=subprocess.PIPE)
-    tracker = Tracker() if plan.follow else None
+    tracker = Tracker() if plan.follow or (shape == "person" and "wipe" in plan.tracks) else None
     history: deque = deque(maxlen=int(move.get("echo_frames", 4)))
     echo_gap = int(move.get("echo_gap", 2))
     recent: deque = deque(maxlen=max(1, echo_gap * history.maxlen + 1))
@@ -545,15 +625,18 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
             ax, ay = p["anchor_x"], p["anchor_y"]
             spot = None
             if tracker is not None:
-                ax, ay = tracker(top, fps)
-                spot = (ax, ay)
+                tx, ty = tracker(top, fps)
+                if plan.follow:
+                    ax, ay = tx, ty
+                spot = (tx, ty)
                 path.append([round(t, 4), round(ax, 4), round(ay, 4)])
             if p["echo"] > 0.001:
                 history.clear()
                 for k in range(echo_gap, len(recent) + 1, echo_gap):
                     if len(history) < history.maxlen:
                         history.appendleft(recent[-k])
-            frame = render_frame(top, p, ax, ay, prev_p, under, edge, list(history), spot, n, fps)
+            frame = render_frame(top, p, ax, ay, prev_p, under, edge, list(history), spot, n, fps, shape,
+                                 tracker.matte if tracker is not None else None, move.get("line"))
             recent.append(top)
             enc.stdin.write(frame.tobytes())
             written += 1
@@ -669,6 +752,8 @@ def fusion(move: dict, out: str, fps: float = 30.0, at: float = 0.0, beats=None,
             k = min(len(path) - 1, bisect_left(ts, fr / fps))
             p["anchor_x"], p["anchor_y"] = path[k][1], path[k][2]
         rows.append((fr, p))
+    if "wipe" in used:
+        raise EditError("a shaped reveal has no Fusion paste here; in Resolve: " + (move.get("resolve") or "use the Edit page's Iris, Shape and Wipe transitions"))
     tools, splines = [], []
     src = "MediaIn1"
 

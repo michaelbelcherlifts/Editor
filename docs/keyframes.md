@@ -35,6 +35,24 @@ never a saturation boost, the engine refuses one), `glow`, `flash`, `opacity`, `
 Generators: `shake` (amp, rot, freq, decay, from, to), `pulse` (track, amount, len, on the beats or `every`),
 `stutter` (from, to, chunk, times).
 
+## Shaped reveals into the next clip (round 94)
+
+The `wipe` track (0..1) reveals the next clip through a `shape`: `luma` (brightest parts first), `circle` (from him
+with `follow`), `diamond`, `star`, `heart`, `left`, `right`, `up`, `down`, `clock`, `bars`, `split` (a hard
+divider with a `line` colour) or `person` (through his body first, then out from his edge). Presets: luma-fade,
+iris-circle, iris-diamond, star-reveal, heart-reveal, wipe-left/right/up, clock-wipe, blinds, person-reveal,
+split-slide, plus shake-blend (a decaying shake while it dissolves) and flash-cut (out of a white-out). They all
+need `--next`. They have no Fusion paste: each preset's `resolve` names the Edit page transition that matches.
+
+## Time-lapse and stabilising
+
+    uv run stylebrain timelapse CLIP --out OUT --speed 8 [--blend 0..1]
+    uv run stylebrain stabilise CLIP --out OUT [--mode lock] [--smooth 1.0] [--max-zoom 1.25]
+    uv run stylebrain hyperlapse CLIP --out OUT --speed 8
+
+Stabilising finds each shot (a cut starts a new one) and steadies it on its own, zoomed only as far as it must
+(up to `--max-zoom`; past that the edges are mirrored and it says so).
+
 ## In DaVinci
 
 `--fusion FILE.setting` (or `keyframe-fusion --preset ... --at ...` without a clip) writes the same keys as Fusion

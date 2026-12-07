@@ -1964,7 +1964,57 @@ def test_effects93_fusion_and_arsenal(tmp_path):
     moves.fusion(moves.load("freeze-hold"), str(t), 30, at=1.0)
     assert "TimeStretcher" in t.read_text()
     ids = {e["id"] for e in arsenal.load() if e["kind"] == "move"}
-    assert ids == {f"mv-{name}" for name in moves.presets()} and len(ids) >= 40
+    assert {f"mv-{name}" for name in moves.presets()} <= ids and len(ids) >= 40
     for e in arsenal.load():
         if e["kind"] == "move":
-            assert e["about"].endswith("Offer it.") and e["how"][0].startswith("stylebrain keyframe CLIP --out OUT")
+            assert e["about"].endswith("Offer it.") and e["how"][0].startswith("stylebrain ") and " CLIP --out OUT" in e["how"][0]
+
+
+def test_effects94_shaped_reveals_into_the_next_clip(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, moves
+    m = moves.wipe_mask(0.3, "circle", 100, 60)
+    assert m[50, 30] == 1.0 and m[0, 0] == 0.0                          # opens from the middle
+    top = np.zeros((100, 60, 3), np.uint8)
+    top[:, :30] = 255
+    m = moves.wipe_mask(0.4, "luma", 100, 60, top=top)
+    assert m[:, :30].mean() > 0.9 and m[:, 30:].mean() < 0.1             # the bright half goes first
+    matte = np.zeros((100, 60), np.float32)
+    matte[30:70, 20:40] = 1
+    m = moves.wipe_mask(0.12, "person", 100, 60, matte=matte)
+    assert m[50, 30] == 1.0 and m[5, 5] == 0.0                           # through his body first
+    for shape in moves.SHAPES:
+        assert moves.wipe_mask(0.5, shape, 40, 24, top=top[:40, :24], matte=matte[:40, :24]).shape == (40, 24)
+    with pytest.raises(EditError):
+        moves.wipe_mask(0.5, "hexagon", 10, 10)
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x112:r=10:d=2", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=64x112:r=10:d=2", str(b)])
+    out = tmp_path / "split.mp4"
+    moves.bake(str(a), str(out), moves.load("split-slide"), at=0.5, next_clip=str(b))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(out), "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(112, 64)
+    assert px[:, :28].mean() < 40 and px[:, 36:].mean() > 215              # half and half, held
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("iris-circle"), at=0.5)
+    with pytest.raises(EditError):
+        moves.fusion(moves.load("iris-circle"), str(tmp_path / "x.setting"))      # says what to use in Resolve
+
+
+def test_effects94_timelapse_and_stabilise(tmp_path):
+    from stylebrain import lapse, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=200x356:r=20:d=4", str(clip)])
+    r = lapse.timelapse(str(clip), str(tmp_path / "tl.mp4"), speed=4)
+    assert abs(r["length"] - 1.0) < 0.15 and not media.has_audio(str(tmp_path / "tl.mp4"))
+    shaky = tmp_path / "shaky.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=240x420:r=20:d=3", "-vf",
+               "crop=200:356:'20+12*sin(t*9)':'20+10*sin(t*7+1)'", str(shaky)])
+    r = lapse.stabilise(str(shaky), str(tmp_path / "st.mp4"), "lock")
+    assert r["shake_after"] < r["shake_before"] * 0.3 and 1.0 <= r["zoom"] <= 1.25
+    with pytest.raises(EditError):
+        lapse.timelapse(str(clip), str(tmp_path / "x.mp4"), speed=1.2)

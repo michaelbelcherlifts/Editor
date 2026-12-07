@@ -1084,5 +1084,415 @@
   ],
   "move": "drop-hit",
   "about": "On every beat: a scale pulse and a glow pulse together (--beats). Offer it."
+ },
+ {
+  "id": "mv-luma-fade",
+  "kind": "move",
+  "name": "Luma fade",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset luma-fade --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "calm",
+   "dream"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "luma-fade",
+  "resolve": "Fusion transition: a Dissolve with a Luma Keyer on clip A as the mask, Low/High keyed over the length; or Edit page Additive Dissolve as the nearest built-in.",
+  "about": "Luma fade into the next clip: the brightest parts of the shot dissolve first (lights, windows, white shirt), the shadows last. Offer it."
+ },
+ {
+  "id": "mv-iris-circle",
+  "kind": "move",
+  "name": "Iris circle",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset iris-circle --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "reveal"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "iris-circle",
+  "resolve": "Edit page > Video Transitions > Iris > Oval Iris (move its centre onto him).",
+  "about": "A circle opens from him (tracked) onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-iris-diamond",
+  "kind": "move",
+  "name": "Iris diamond",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset iris-diamond --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "reveal",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "iris-diamond",
+  "resolve": "Video Transitions > Iris > Diamond Iris.",
+  "about": "A diamond opens from the centre onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-star-reveal",
+  "kind": "move",
+  "name": "Star reveal",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset star-reveal --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "payoff",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "chime",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "star-reveal",
+  "resolve": "Video Transitions > Shape > Star.",
+  "about": "A five-point star opens onto the next clip (a level-up, a PR). Offer it."
+ },
+ {
+  "id": "mv-heart-reveal",
+  "kind": "move",
+  "name": "Heart reveal",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset heart-reveal --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "heart-reveal",
+  "resolve": "Video Transitions > Shape > Heart.",
+  "about": "A heart opens onto the next clip (a joke about loving a lift or a meal). Offer it."
+ },
+ {
+  "id": "mv-wipe-left",
+  "kind": "move",
+  "name": "Wipe left",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset wipe-left --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "wipe-left",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 180).",
+  "about": "A soft-edged wipe sweeping right to left onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-wipe-right",
+  "kind": "move",
+  "name": "Wipe right",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset wipe-right --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "wipe-right",
+  "resolve": "Video Transitions > Wipe > Edge Wipe.",
+  "about": "A soft-edged wipe sweeping left to right onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-wipe-up",
+  "kind": "move",
+  "name": "Wipe up",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset wipe-up --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "next"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "wipe-up",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 90).",
+  "about": "A wipe rising from the bottom onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-clock-wipe",
+  "kind": "move",
+  "name": "Clock wipe",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset clock-wipe --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "time-skip"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "clock-wipe",
+  "resolve": "Video Transitions > Wipe > Clock Wipe.",
+  "about": "A clock-hand wipe round the frame onto the next clip (time passing, rest timer). Offer it."
+ },
+ {
+  "id": "mv-blinds",
+  "kind": "move",
+  "name": "Blinds",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset blinds --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "shutter",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "blinds",
+  "resolve": "Video Transitions > Wipe > Venetian Blind Wipe (8 bands).",
+  "about": "Venetian blinds: eight bands open onto the next clip. Offer it."
+ },
+ {
+  "id": "mv-person-reveal",
+  "kind": "move",
+  "name": "Person reveal",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset person-reveal --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "reveal",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "person-reveal",
+  "resolve": "Magic Mask him on clip A (colour page), feed the mask's alpha to a Fusion Dissolve as the mask, grow it with an Erode/Dilate keyed over the transition.",
+  "about": "The next shot shows through his body first, then spreads out from his edge (mask transition through a body). Offer it."
+ },
+ {
+  "id": "mv-split-slide",
+  "kind": "move",
+  "name": "Split slide",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset split-slide --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "compare",
+   "before-after",
+   "story"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "split-slide",
+  "resolve": "Two tracks; crop the top clip's left with Inspector > Cropping > Crop Right keyed 0 to half, plus a 4 px white solid as the divider keyed with it.",
+  "about": "Split screen: the next clip slides in from the right behind a white divider, stops at half and holds 2 s (before/after, two angles, twin A vs B). Then cut. Offer it."
+ },
+ {
+  "id": "mv-shake-blend",
+  "kind": "move",
+  "name": "Shake blend",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset shake-blend --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out shake-blend.setting --preset shake-blend --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "impact",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "shake-blend",
+  "resolve": "Key Transform position and rotation jitters on both sides of a 6-frame Cross Dissolve (or Fusion: a Shake tool before the Dissolve).",
+  "about": "Shake transition: a hard decaying shake while it dissolves fast into the next clip. Offer it."
+ },
+ {
+  "id": "mv-flash-cut",
+  "kind": "move",
+  "name": "Flash cut",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset flash-cut --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "impact",
+   "payoff"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "flash",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "flash-cut",
+  "resolve": "Video Transitions > Dissolve > Dip To Color Dissolve, white, 6 frames.",
+  "about": "Into the next clip through a 3-frame white-out: the shot overexposes to white and the next shot comes out of it. Offer it."
+ },
+ {
+  "id": "mv-timelapse",
+  "kind": "move",
+  "name": "Time-lapse",
+  "how": [
+   "stylebrain timelapse CLIP --out OUT --speed 8",
+   "--blend 0 strobes, 1 smears the skipped frames in"
+  ],
+  "beats": [
+   "time-skip",
+   "montage",
+   "prep"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "resolve": "Inspector > Speed Change 800%, Retime Process Frame Blend.",
+  "about": "A whole workout or meal prep compressed, the frames in between smeared in so it flows. Offer it."
+ },
+ {
+  "id": "mv-hyperlapse",
+  "kind": "move",
+  "name": "Hyperlapse",
+  "how": [
+   "stylebrain hyperlapse CLIP --out OUT --speed 8"
+  ],
+  "beats": [
+   "time-skip",
+   "establish",
+   "walk-in"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "resolve": "Stabilize (Similarity, Smooth 0.8), then Speed Change 800-1600% with Frame Blend.",
+  "about": "A moving time-lapse through the gym: steadied first, then sped up so it glides. Offer it."
+ },
+ {
+  "id": "mv-stabilise",
+  "kind": "move",
+  "name": "Stabilise",
+  "how": [
+   "stylebrain stabilise CLIP --out OUT",
+   "--mode lock for a tripod look"
+  ],
+  "beats": [
+   "story",
+   "lift",
+   "vlog"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "resolve": "Inspector > Stabilization, Similarity, Smooth 0.3-0.6; Camera Lock for a tripod look.",
+  "about": "Clean up handheld footage: keeps the camera's journey and takes out the shake (or locks it still). Offer it."
  }
 ]

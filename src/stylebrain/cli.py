@@ -1537,6 +1537,29 @@ def cmd_keyframe_list(args) -> None:
     print(moves.list_text())
 
 
+def cmd_timelapse(args) -> None:
+    from . import lapse
+    r = lapse.timelapse(args.clip, args.out, args.speed, args.blend)
+    print(f"wrote {r['out']}: {r['length']:.2f} s at {r['speed']:g}x, silent (put music or a riser under it)")
+    print(f"in Resolve: {lapse.RESOLVE['timelapse']}")
+
+
+def cmd_stabilise(args) -> None:
+    from . import lapse
+    r = lapse.stabilise(args.clip, args.out, args.mode, args.smooth, args.max_zoom)
+    more = "" if r["zoom"] >= r["wanted"] else f" (it wanted {r['wanted']:.2f}x to hide every edge; the rest are mirrored)"
+    print(f"wrote {r['out']}: steadied ({args.mode}, {r['shots']} shot{'s' if r['shots'] != 1 else ''}), zoomed {r['zoom']:.2f}x{more}; camera shake per frame "
+          f"{r['shake_before']:.2f} -> {r['shake_after']:.2f} (thousandths of the width)")
+    print(f"in Resolve: {lapse.RESOLVE['stabilise']}")
+
+
+def cmd_hyperlapse(args) -> None:
+    from . import lapse
+    r = lapse.hyperlapse(args.clip, args.out, args.speed, args.smooth, args.blend)
+    print(f"wrote {r['out']}: {r['length']:.2f} s at {r['speed']:g}x, steadied (zoom {r['zoom']:.2f}x), silent")
+    print(f"in Resolve: {lapse.RESOLVE['hyperlapse']}")
+
+
 def cmd_checklist(args) -> None:
     """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
     from pathlib import Path as _P
@@ -4897,6 +4920,16 @@ def main(argv: list[str] | None = None) -> None:
     add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
         A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
     add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
+    add("timelapse", cmd_timelapse, "a clip as a time-lapse (a workout or a meal prep compressed), the skipped frames smeared in",
+        A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0),
+        A("--blend", type=float, default=1.0, help="0 strobes (one frame in N), 1 smears all of them in"))
+    add("stabilise", cmd_stabilise, "steady handheld footage: smooth keeps the walk and takes out the shake, lock holds it like a tripod",
+        A("clip"), A("--out", required=True), A("--mode", choices=["smooth", "lock"], default="smooth"),
+        A("--smooth", type=float, default=1.0, help="seconds the camera path is smoothed over"),
+        A("--max-zoom", type=float, default=1.25, help="the most it may zoom in to hide the edges"))
+    add("hyperlapse", cmd_hyperlapse, "a moving time-lapse: steadied, then sped up (a walk through the gym)",
+        A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0), A("--smooth", type=float, default=2.0),
+        A("--blend", type=float, default=0.5))
     add("checklist", cmd_checklist, "Michael's 150-item effects checklist: built, partly built or missing, by section",
         A("--detail", action="store_true", help="list the items not built yet"), A("--all", action="store_true", help="with --detail, list every item"))
     add("grade-list", cmd_grade_list, "the colour grades, each written out node by node")
