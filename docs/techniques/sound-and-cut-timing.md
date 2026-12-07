@@ -183,6 +183,14 @@ Put together with rounds 93 to 95: the 3-frame lead belongs to a cutaway under a
 talking voice (`broll --on`); a cut inside a filmed scene with live sound needs no lead,
 and a cut to music goes on the hit. Nothing in the editor changes.
 
+## Skits: The Tren Twins (round 104, 7 Dec 2026)
+
+`avsync.js` on six Tren Twins Shorts (48 cuts, table in `pacing-shape.md`): the nearest
+sound onset is a median 0 ms from the cut, 11 just before and 11 just after within 3
+frames. No lead, as with MekLuvin's challenges (round 101): in a filmed scene with live
+dialogue the cut goes where the line or the reaction starts, not a few frames ahead of it.
+The 3-frame lead stays for cutaways under a talking voice.
+
 ## Next to measure
 
 - Whether the 3-frame lead holds for Dylan Turner (documentary Shorts). Noah Anderson: about 2 frames
