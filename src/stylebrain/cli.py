@@ -2276,6 +2276,12 @@ def cmd_asset_merge(args) -> None:
     print(f"took in {r['assets']} new assets, {r['songs']} new songs and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
 
 
+def cmd_asset_thumbs(args) -> None:
+    from . import assets
+    made = assets.fetch_thumbs()
+    print(f"fetched {len(made)} pictures from source links for assets whose file is on another computer" + (": " + ", ".join(made) if made else ""))
+
+
 def cmd_research_log(args) -> None:
     from . import research
     r = research.log(args.stream, args.summary, findings=args.finding or (), videos=args.video or (), report=args.report or "", at=args.at)
@@ -4071,6 +4077,7 @@ def main(argv: list[str] | None = None) -> None:
     add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
     add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
     add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("asset-thumbs", cmd_asset_thumbs, "fetch pictures from source links for assets whose file is on another computer (after asset-merge)")
     add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
         A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),
         A("--finding", action="append", help="a further finding (repeat)"), A("--video", action="append", help="an idea or video id it speaks to (repeat)"),

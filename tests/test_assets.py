@@ -126,3 +126,20 @@ def test_a_songs_use_counts_in_the_song_library_and_songs_travel_in_the_bundle(t
     assert assets.merge(json.loads(json.dumps(assets.export(mac))), pc) == {"assets": 0, "renamed": 0, "uses": 2, "songs": 1}
     assert songs.get_song(song["id"], pc)["url"] == "https://youtu.be/moog"
     assert assets.merge(assets.export(mac), pc)["songs"] == 0
+
+
+def test_pictures_come_from_source_links_when_the_file_is_elsewhere(tmp_path):
+    import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    import subprocess
+    pic = tmp_path / "p.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=64x64", "-frames:v", "1", str(pic)], check=True)
+    assets.add(None, "background", "Snow biome", url="https://www.youtube.com/watch?v=bqjAJvIOyKY", origin="/Users/m/s.mp4", on="mac", base=tmp_path)
+    assets.add(None, "still", "A lifter", url="https://x.test/a/lifter.jpg?v=2", origin="/Users/m/l.jpg", on="mac", base=tmp_path)
+    assets.add(None, "still", "His own photo", origin="/Users/m/own.jpg", on="mac", base=tmp_path)
+    asked = []
+    made = assets.fetch_thumbs(tmp_path, lambda url: (asked.append(url), pic.read_bytes())[1])
+    assert asked == ["https://i.ytimg.com/vi/bqjAJvIOyKY/hqdefault.jpg", "https://x.test/a/lifter.jpg?v=2"]
+    assert made == ["bg-snow-biome", "st-a-lifter"] and assets.thumb_of(assets.get("st-a-lifter", tmp_path), tmp_path).exists()
+    assert assets.fetch_thumbs(tmp_path, lambda url: pic.read_bytes()) == []

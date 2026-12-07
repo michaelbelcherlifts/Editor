@@ -378,6 +378,42 @@ def check(base: str | Path = ".") -> list[dict]:
     return out
 
 
+def _picture_link(asset: dict) -> str:
+    """A link that gives a picture of the asset: a still's own source file, or a YouTube video's cover."""
+    url = asset.get("url") or ""
+    m = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{6,})", url)
+    if m:
+        return f"https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg"
+    return url if asset["kind"] == "still" and re.search(r"\.(jpe?g|png|webp)(\?|$)", url, re.I) else ""
+
+
+def fetch_thumbs(base: str | Path = ".", get=None) -> list[str]:
+    """Pictures for assets whose file is on another computer, fetched from their source links. Returns the ids filled."""
+    import tempfile
+    import urllib.request
+    items, made = load(base), []
+    for a in items:
+        link = _picture_link(a)
+        if thumb_of(a, base) or not link:
+            continue
+        try:
+            req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0"})
+            data = get(link) if get else urllib.request.urlopen(req, timeout=20).read()      # noqa: S310
+        except Exception:
+            continue
+        ext = ".png" if data[:4] == b"\x89PNG" else ".webp" if data[8:12] == b"WEBP" else ".jpg"
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / f"picture{ext}"
+            src.write_bytes(data)
+            thumb = Path("thumbs") / f"{a['id']}.jpg"
+            if make_thumb(src, root(base) / thumb):
+                a["thumb"] = thumb.as_posix()
+                made.append(a["id"])
+    if made:
+        _save(items, base)
+    return made
+
+
 def import_manifest(manifest: dict, base: str | Path = ".") -> dict:
     """File everything one video gathered and log how it used each: the backfill for a finished video.
 

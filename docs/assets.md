@@ -44,7 +44,9 @@ The same file added twice is one asset (matched by its contents), and its tags a
 The original files stay on the computer that filed them (`on: mac` or `pc`). The index, the use log and the thumbnails
 are small: `asset-export bundle.json` on one computer and `asset-merge bundle.json` on the other bring the lists
 together. An asset whose file is on the other computer shows as "file on the mac"; adding the same file here makes it
-held on both.
+held on both. `asset-thumbs` then fetches a picture for each such asset from its source link (a still's own
+link, a YouTube video's cover), so the page is not blank on the computer that lacks the files. The bundle carries the
+songs that have uses too.
 
 ## A manifest
 
