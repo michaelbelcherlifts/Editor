@@ -205,6 +205,8 @@ Round 89 (DM study 7 Dec, temasever666): `lyric_captions` style `bigword` puts o
 
 Round 90 (DM study 7 Dec, thisiszohair): `stylebrain card FACE CARD --out OUT` is the breakdown layout (him talking full frame, dimmed, a screen card over the lower middle, his sound kept), and the `drawn_marks` template draws white hand-drawn arrows, circles and underlines on over it (`--set marks='arrow 0.2,0.4 0.4,0.6 @0.5;circle 0.6,0.65 0.12 @1.4'`). Entries `cut-breakdown-card`, `gx-drawn-marks`.
 
+Round 91 (burner report 5 Dec, themotionpulse): `transition --kind vortex` twists the picture round the centre into the cut (hardest in the middle, the edges hardly moving) and untwists out of it. Entry `tr-vortex`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
