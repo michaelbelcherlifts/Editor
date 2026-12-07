@@ -2435,6 +2435,18 @@
    "note": "On the height boosters reel the v1 timeline pointed at files a later render overwrote, so v1 showed v3's layers."
   },
   {
+   "id": "the-effects-library-must-be",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The effects library must be a professional editing suite (thousands of effects): transitions, halation, glow, masking, light leaks, film looks and full colour grades with every node step, not mostly text effects. Every reel he sends gets its effects built or an honest reason. Effects are scripts a thread runs (in DaVinci or ffmpeg/Python) and every one registers in the arsenal so the dashboard shows it.",
+   "state": "gap",
+   "quote": "this should be a professional editing suite with thousands of different editing effects, photo effects, visual guides, color grades, with all the steps for all the color grades",
+   "gap": "nothing reads this yet"
+  },
+  {
    "id": "dashboard-effect-hover-preview",
    "said": "2026-12-07",
    "who": "michael",

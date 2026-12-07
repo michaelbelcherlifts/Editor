@@ -1,0 +1,2283 @@
+{
+ "teal-orange-subtle": {
+  "title": "Teal and orange, subtle",
+  "about": "The blockbuster split, kept gentle: skin warm, shadows cool, greys protected.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.12,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.12
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#2f7f8c",
+     "highlights": "#e8a060",
+     "amount": 0.06,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": 40,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards teal"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "teal-orange-strong": {
+  "title": "Teal and orange, strong",
+  "about": "A stronger teal-orange split for trailers and hype edits; still no saturation boost.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.2,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.92
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.18
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#1f7f95",
+     "highlights": "#f09a50",
+     "amount": 0.12,
+     "protect": 0.4
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": 55,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards teal"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 45,
+     "shift": -10,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "yellows towards orange"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.78,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "bleach-bypass": {
+  "title": "Bleach bypass",
+  "about": "Silver-retained print: hard contrast, colour drained, gritty. War films and heavy lifts.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Bleach",
+    "op": "bleach",
+    "set": {
+     "amount": 0.6
+    },
+    "why": "a black-and-white copy laid over the colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.15,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.6
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.75,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "warm-print": {
+  "title": "Warm print film",
+  "about": "A warm motion-picture print: rich warm mids, dense reds, soft shoulder.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.15,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.25
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.2
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.92
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#3a4a5a",
+     "highlights": "#f0b070",
+     "amount": 0.05,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "cool-print": {
+  "title": "Cool print film",
+  "about": "A cool, green-leaning print with soft greens and clean skin.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.12,
+     "tint": -0.05
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.2
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": 20,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards cyan"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "tungsten-night": {
+  "title": "Tungsten night film",
+  "about": "Night film balanced for tungsten: cool cyan lights, warm practicals, deep blacks; pair with fx halation-cinestill.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.25,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.18,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.92
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#2a6f8a",
+     "highlights": "#e89060",
+     "amount": 0.08,
+     "protect": 0.5
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.78,
+     "shadows": 0.12
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "matte-fade": {
+  "title": "Matte fade",
+  "about": "Lifted blacks, soft contrast, slightly drained: lifestyle and photo-dump feel.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.92,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.07,
+     "tint": "#808080"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.85
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "moody-gym": {
+  "title": "Moody gym",
+  "about": "Dark and dense: room down, contrast up, colour held back, warm skin.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.05,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": -0.4
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.22,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.2
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.85
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#28323c",
+     "highlights": "#d8a070",
+     "amount": 0.05,
+     "protect": 0.8
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.12
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "clean-commercial": {
+  "title": "Clean commercial",
+  "about": "Bright, neutral, crisp: product and teaching videos.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": 0.15
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.18
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.98
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.88,
+     "shadows": 0.05
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "golden-hour": {
+  "title": "Golden hour",
+  "about": "Warm low sun: gold highlights, soft warm shadows.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.3,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#5a4030",
+     "highlights": "#ffc060",
+     "amount": 0.08,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "blue-hour": {
+  "title": "Blue hour",
+  "about": "Dusk blue: cool shadows and mids, warm lights kept.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.3,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": -0.3
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#2a4a8a",
+     "highlights": "#e0b080",
+     "amount": 0.08,
+     "protect": 0.5
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "day-for-night": {
+  "title": "Day for night",
+  "about": "Daylight shot made into moonlit night: down about two stops, drained, cool, skies darker (burner report 5 Dec, colorcon9).",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.2,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Night",
+    "op": "night",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "the night transform: exposure down, colour drained, moonlight blue"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.1,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.7,
+     "shadows": 0.15
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "desert": {
+  "title": "Desert heat",
+  "about": "Hot, dusty, yellow-orange: dry contrast, cyan skies pushed towards teal.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.25,
+     "tint": 0.05
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.12,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 200,
+     "shift": -15,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "sky towards teal"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 50,
+     "shift": -12,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "yellows towards orange"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.03,
+     "tint": "#a08060"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "nordic-cold": {
+  "title": "Nordic cold",
+  "about": "Cold, pale and quiet: blue-grey mids, low colour, soft contrast.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.25,
+     "tint": 0.02
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.95,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.7
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#40546a",
+     "highlights": "#c8d4dc",
+     "amount": 0.06,
+     "protect": 0.3
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.03,
+     "tint": "#7090a0"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "noir": {
+  "title": "Noir black and white",
+  "about": "Hard black and white: deep blacks, bright highlights.",
+  "nodes": [
+   {
+    "name": "Mono",
+    "op": "mono",
+    "set": {
+     "amount": 1.0
+    },
+    "why": "black and white"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.35,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.3
+    },
+    "why": "soft toe and shoulder, like film"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "silver-bw": {
+  "title": "Silver black and white",
+  "about": "Soft silver black and white with a little lift in the blacks.",
+  "nodes": [
+   {
+    "name": "Mono",
+    "op": "mono",
+    "set": {
+     "amount": 1.0
+    },
+    "why": "black and white"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.04,
+     "tint": "#808080"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "sepia": {
+  "title": "Sepia",
+  "about": "Warm brown monochrome: old photos and flashbacks.",
+  "nodes": [
+   {
+    "name": "Mono",
+    "op": "mono",
+    "set": {
+     "tint": "#c09060",
+     "amount": 1.0
+    },
+    "why": "sepia-toned monochrome"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.05,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.05,
+     "tint": "#806040"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "cyanotype": {
+  "title": "Cyanotype",
+  "about": "Blue monochrome, like a blueprint print.",
+  "nodes": [
+   {
+    "name": "Mono",
+    "op": "mono",
+    "set": {
+     "tint": "#5a86b8",
+     "amount": 1.0
+    },
+    "why": "cyan-blue monochrome"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.1,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.04,
+     "tint": "#304a70"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "cross-process": {
+  "title": "Cross process",
+  "about": "Slide film in negative chemistry: cyan shadows, yellow highlights, punchy contrast (colour held at unity).",
+  "nodes": [
+   {
+    "name": "CDL",
+    "op": "cdl",
+    "set": {
+     "slope": [
+      0.98,
+      1.01,
+      0.95
+     ],
+     "offset": [
+      0.0,
+      0.005,
+      0.02
+     ],
+     "power": [
+      1.03,
+      0.98,
+      1.08
+     ]
+    },
+    "why": "per-channel curves: blue crushed in highlights, lifted in shadows"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.15,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "vintage-70s": {
+  "title": "Vintage 70s",
+  "about": "Warm, faded, brown-orange print with soft greens.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.2,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.06,
+     "tint": "#806040"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.95,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": -25,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards olive"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.1
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "camcorder-90s": {
+  "title": "90s camcorder",
+  "about": "Home-video colour: magenta-leaning, low contrast, soft blacks. Pair with fx grain-8mm-heavy.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.05,
+     "tint": 0.12
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.9,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.05,
+     "tint": "#806080"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.85
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.75,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "broadcast-sports": {
+  "title": "Broadcast sports",
+  "about": "Punchy broadcast contrast with clean whites; colour at unity, contrast does the work.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.2,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 1.0
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.9,
+     "shadows": 0.04
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "olive-field": {
+  "title": "Olive field",
+  "about": "Documentary olive and sand: greens to olive, warm-dry highlights.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.1,
+     "tint": -0.05
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.1,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": -20,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards olive"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#3a4030",
+     "highlights": "#d8c090",
+     "amount": 0.05,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "cyber-calm": {
+  "title": "Cyber calm",
+  "about": "A calm, subtle cyberpunk: cyan shadows, a whisper of magenta in the highlights, skin left alone.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.08,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.1,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#1f6a80",
+     "highlights": "#c870b0",
+     "amount": 0.05,
+     "protect": 0.8
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "pastel": {
+  "title": "Pastel",
+  "about": "Soft and light: lifted blacks, gentle colour.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.05,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": 0.2
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.85,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.08,
+     "tint": "#a08090"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.75
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.75,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "high-key": {
+  "title": "High key",
+  "about": "Bright and airy: whites open, shadows lifted.",
+  "nodes": [
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": 0.4
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.9,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.04,
+     "tint": "#808080"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.85,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "low-key": {
+  "title": "Low key",
+  "about": "Dark and dramatic: most of the frame in shadow, highlights on him.",
+  "nodes": [
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": -0.6
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.3,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.15
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "sunset-fire": {
+  "title": "Sunset fire",
+  "about": "Red-orange sky and warm skin, held dense.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.35,
+     "tint": 0.05
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.1,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.2
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#4a2a40",
+     "highlights": "#ff9050",
+     "amount": 0.08,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "winter-blue": {
+  "title": "Winter blue",
+  "about": "Cold white-blue snow light.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.3,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": 0.1
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.05,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#304a70",
+     "highlights": "#e0ecf8",
+     "amount": 0.06,
+     "protect": 0.3
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.85,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "forest-green": {
+  "title": "Forest",
+  "about": "Deep greens held dense, warm skin.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.05,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.12,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 80,
+     "shift": 10,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "yellow-greens towards green"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.92
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "muted-doc": {
+  "title": "Muted documentary",
+  "about": "Natural but held back: everyday documentary.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.05,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "rich-skin": {
+  "title": "Rich skin",
+  "about": "Warm, dense skin with everything else calmed.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.08,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.15
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 25,
+     "shift": 0,
+     "width": 30,
+     "sat": 0.95
+    },
+    "why": "skin band held, nothing else boosted"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.1
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "cold-steel": {
+  "title": "Cold steel",
+  "about": "Steel blue-grey: metal, plates and concrete.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.15,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.18,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.7
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#344a5a",
+     "highlights": "#b8c8d0",
+     "amount": 0.05,
+     "protect": 0.4
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "gold-trophy": {
+  "title": "Gold trophy",
+  "about": "Warm gold mids and highlights for wins and PRs.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.2,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.12,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#3a3020",
+     "highlights": "#ffd070",
+     "amount": 0.07,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.12
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.82,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "faded-film": {
+  "title": "Faded film",
+  "about": "An old print: lifted blacks, warm fade, soft greens.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.1,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.08,
+     "tint": "#907060"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.9,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.75
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Hue vs hue",
+    "op": "hue",
+    "set": {
+     "centre": 110,
+     "shift": -15,
+     "width": 40,
+     "sat": 1.0
+    },
+    "why": "greens towards olive"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.78,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "hard-contrast": {
+  "title": "Hard contrast",
+  "about": "Crunchy contrast for hype edits, colour at unity.",
+  "nodes": [
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.35,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.2
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 1.0
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.85,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "dream-wash": {
+  "title": "Dream wash",
+  "about": "Soft, bright and a little washed: dream and memory scenes.",
+  "nodes": [
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": 0.25
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 0.85,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Matte blacks",
+    "op": "fade",
+    "set": {
+     "lift": 0.06,
+     "tint": "#c0a0b0"
+    },
+    "why": "lift the black point for a faded, printed feel"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.8
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.75,
+     "shadows": 0.08
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "noir-red": {
+  "title": "Noir with red",
+  "about": "Black and white except reds (plates, a shirt): Sin City style colour pick.",
+  "nodes": [
+   {
+    "name": "Mono except red",
+    "op": "hue",
+    "set": {
+     "centre": 200,
+     "width": 170,
+     "shift": 0,
+     "sat": 0.0
+    },
+    "why": "every hue but red drained (Hue vs Sat at 0 outside the reds)"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.3,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "print-2383-style": {
+  "title": "Classic print emulation",
+  "about": "A generic cinema print curve: dense reds, warm skin, deep cyan-leaning blacks, soft shoulder.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0.05,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "S-curve",
+    "op": "scurve",
+    "set": {
+     "amount": 0.3
+    },
+    "why": "soft toe and shoulder, like film"
+   },
+   {
+    "name": "Density",
+    "op": "density",
+    "set": {
+     "amount": 0.25
+    },
+    "why": "strong colours get darker, not brighter, like print film"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#1f3a45",
+     "highlights": "#f0c090",
+     "amount": 0.05,
+     "protect": 0.5
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.9
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.78,
+     "shadows": 0.1
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 0.7,
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "night-street": {
+  "title": "Night street",
+  "about": "City night: cool streets, warm signs, deep blacks.",
+  "nodes": [
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": -0.15,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the look sits on clean colour"
+   },
+   {
+    "name": "Exposure",
+    "op": "exposure",
+    "set": {
+     "stops": -0.2
+    },
+    "why": "set the key: where his face and the mid-tones sit"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.2,
+     "pivot": 0.43
+    },
+    "why": "tonal shape on luminance only, so colours don't gain saturation"
+   },
+   {
+    "name": "Split tone",
+    "op": "split",
+    "set": {
+     "shadows": "#203a5a",
+     "highlights": "#f0a060",
+     "amount": 0.08,
+     "protect": 0.6
+    },
+    "why": "the look's colour: one tint in the shadows, one in the highlights"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.92
+    },
+    "why": "colour level, never above unity"
+   },
+   {
+    "name": "Roll-off",
+    "op": "rolloff",
+    "set": {
+     "knee": 0.8,
+     "shadows": 0.12
+    },
+    "why": "colour fades out towards white and black (no neon highlights)"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
+ }
+}

@@ -1,0 +1,1253 @@
+[
+ {
+  "id": "look-teal-orange-subtle",
+  "kind": "look",
+  "name": "Teal and orange, subtle",
+  "grade": "teal-orange-subtle",
+  "how": [
+   "stylebrain grade-export teal-orange-subtle && stylebrain look-use teal-orange-subtle",
+   "stylebrain grade-apply teal-orange-subtle   (in Resolve, node by node)",
+   "stylebrain grade-steps teal-orange-subtle   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP teal-orange-subtle --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Density",
+   "Split tone",
+   "Hue vs hue",
+   "Roll-off"
+  ],
+  "about": "The blockbuster split, kept gentle: skin warm, shadows cool, greys protected. 7 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-teal-orange-strong",
+  "kind": "look",
+  "name": "Teal and orange, strong",
+  "grade": "teal-orange-strong",
+  "how": [
+   "stylebrain grade-export teal-orange-strong && stylebrain look-use teal-orange-strong",
+   "stylebrain grade-apply teal-orange-strong   (in Resolve, node by node)",
+   "stylebrain grade-steps teal-orange-strong   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP teal-orange-strong --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Density",
+   "Split tone",
+   "Hue vs hue",
+   "Hue vs hue",
+   "Roll-off"
+  ],
+  "about": "A stronger teal-orange split for trailers and hype edits; still no saturation boost. 8 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-bleach-bypass",
+  "kind": "look",
+  "name": "Bleach bypass",
+  "grade": "bleach-bypass",
+  "how": [
+   "stylebrain grade-export bleach-bypass && stylebrain look-use bleach-bypass",
+   "stylebrain grade-apply bleach-bypass   (in Resolve, node by node)",
+   "stylebrain grade-steps bleach-bypass   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP bleach-bypass --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Bleach",
+   "Contrast",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Silver-retained print: hard contrast, colour drained, gritty. War films and heavy lifts. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-warm-print",
+  "kind": "look",
+  "name": "Warm print film",
+  "grade": "warm-print",
+  "how": [
+   "stylebrain grade-export warm-print && stylebrain look-use warm-print",
+   "stylebrain grade-apply warm-print   (in Resolve, node by node)",
+   "stylebrain grade-steps warm-print   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP warm-print --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "S-curve",
+   "Density",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "A warm motion-picture print: rich warm mids, dense reds, soft shoulder. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-cool-print",
+  "kind": "look",
+  "name": "Cool print film",
+  "grade": "cool-print",
+  "how": [
+   "stylebrain grade-export cool-print && stylebrain look-use cool-print",
+   "stylebrain grade-apply cool-print   (in Resolve, node by node)",
+   "stylebrain grade-steps cool-print   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP cool-print --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "S-curve",
+   "Density",
+   "Saturation",
+   "Hue vs hue",
+   "Roll-off"
+  ],
+  "about": "A cool, green-leaning print with soft greens and clean skin. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-tungsten-night",
+  "kind": "look",
+  "name": "Tungsten night film",
+  "grade": "tungsten-night",
+  "how": [
+   "stylebrain grade-export tungsten-night && stylebrain look-use tungsten-night",
+   "stylebrain grade-apply tungsten-night   (in Resolve, node by node)",
+   "stylebrain grade-steps tungsten-night   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP tungsten-night --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Density",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "Night film balanced for tungsten: cool cyan lights, warm practicals, deep blacks; pair with fx halation-cinestill. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-matte-fade",
+  "kind": "look",
+  "name": "Matte fade",
+  "grade": "matte-fade",
+  "how": [
+   "stylebrain grade-export matte-fade && stylebrain look-use matte-fade",
+   "stylebrain grade-apply matte-fade   (in Resolve, node by node)",
+   "stylebrain grade-steps matte-fade   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP matte-fade --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Matte blacks",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Lifted blacks, soft contrast, slightly drained: lifestyle and photo-dump feel. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-moody-gym",
+  "kind": "look",
+  "name": "Moody gym",
+  "grade": "moody-gym",
+  "how": [
+   "stylebrain grade-export moody-gym && stylebrain look-use moody-gym",
+   "stylebrain grade-apply moody-gym   (in Resolve, node by node)",
+   "stylebrain grade-steps moody-gym   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP moody-gym --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "Contrast",
+   "Density",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "Dark and dense: room down, contrast up, colour held back, warm skin. 7 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-clean-commercial",
+  "kind": "look",
+  "name": "Clean commercial",
+  "grade": "clean-commercial",
+  "how": [
+   "stylebrain grade-export clean-commercial && stylebrain look-use clean-commercial",
+   "stylebrain grade-apply clean-commercial   (in Resolve, node by node)",
+   "stylebrain grade-steps clean-commercial   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP clean-commercial --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "S-curve",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Bright, neutral, crisp: product and teaching videos. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-golden-hour",
+  "kind": "look",
+  "name": "Golden hour",
+  "grade": "golden-hour",
+  "how": [
+   "stylebrain grade-export golden-hour && stylebrain look-use golden-hour",
+   "stylebrain grade-apply golden-hour   (in Resolve, node by node)",
+   "stylebrain grade-steps golden-hour   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP golden-hour --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "S-curve",
+   "Split tone",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Warm low sun: gold highlights, soft warm shadows. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-blue-hour",
+  "kind": "look",
+  "name": "Blue hour",
+  "grade": "blue-hour",
+  "how": [
+   "stylebrain grade-export blue-hour && stylebrain look-use blue-hour",
+   "stylebrain grade-apply blue-hour   (in Resolve, node by node)",
+   "stylebrain grade-steps blue-hour   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP blue-hour --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "Split tone",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Dusk blue: cool shadows and mids, warm lights kept. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-day-for-night",
+  "kind": "look",
+  "name": "Day for night",
+  "grade": "day-for-night",
+  "how": [
+   "stylebrain grade-export day-for-night && stylebrain look-use day-for-night",
+   "stylebrain grade-apply day-for-night   (in Resolve, node by node)",
+   "stylebrain grade-steps day-for-night   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP day-for-night --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [
+   "colorcon9"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Night",
+   "Contrast",
+   "Roll-off"
+  ],
+  "about": "Daylight shot made into moonlit night: down about two stops, drained, cool, skies darker (burner report 5 Dec, colorcon9). 4 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-desert",
+  "kind": "look",
+  "name": "Desert heat",
+  "grade": "desert",
+  "how": [
+   "stylebrain grade-export desert && stylebrain look-use desert",
+   "stylebrain grade-apply desert   (in Resolve, node by node)",
+   "stylebrain grade-steps desert   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP desert --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Hue vs hue",
+   "Hue vs hue",
+   "Saturation",
+   "Matte blacks",
+   "Roll-off"
+  ],
+  "about": "Hot, dusty, yellow-orange: dry contrast, cyan skies pushed towards teal. 7 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-nordic-cold",
+  "kind": "look",
+  "name": "Nordic cold",
+  "grade": "nordic-cold",
+  "how": [
+   "stylebrain grade-export nordic-cold && stylebrain look-use nordic-cold",
+   "stylebrain grade-apply nordic-cold   (in Resolve, node by node)",
+   "stylebrain grade-steps nordic-cold   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP nordic-cold --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Split tone",
+   "Matte blacks",
+   "Roll-off"
+  ],
+  "about": "Cold, pale and quiet: blue-grey mids, low colour, soft contrast. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-noir",
+  "kind": "look",
+  "name": "Noir black and white",
+  "grade": "noir",
+  "how": [
+   "stylebrain grade-export noir && stylebrain look-use noir",
+   "stylebrain grade-apply noir   (in Resolve, node by node)",
+   "stylebrain grade-steps noir   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP noir --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Mono",
+   "Contrast",
+   "S-curve"
+  ],
+  "about": "Hard black and white: deep blacks, bright highlights. 3 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-silver-bw",
+  "kind": "look",
+  "name": "Silver black and white",
+  "grade": "silver-bw",
+  "how": [
+   "stylebrain grade-export silver-bw && stylebrain look-use silver-bw",
+   "stylebrain grade-apply silver-bw   (in Resolve, node by node)",
+   "stylebrain grade-steps silver-bw   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP silver-bw --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Mono",
+   "S-curve",
+   "Matte blacks"
+  ],
+  "about": "Soft silver black and white with a little lift in the blacks. 3 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-sepia",
+  "kind": "look",
+  "name": "Sepia",
+  "grade": "sepia",
+  "how": [
+   "stylebrain grade-export sepia && stylebrain look-use sepia",
+   "stylebrain grade-apply sepia   (in Resolve, node by node)",
+   "stylebrain grade-steps sepia   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP sepia --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Mono",
+   "Contrast",
+   "Matte blacks"
+  ],
+  "about": "Warm brown monochrome: old photos and flashbacks. 3 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-cyanotype",
+  "kind": "look",
+  "name": "Cyanotype",
+  "grade": "cyanotype",
+  "how": [
+   "stylebrain grade-export cyanotype && stylebrain look-use cyanotype",
+   "stylebrain grade-apply cyanotype   (in Resolve, node by node)",
+   "stylebrain grade-steps cyanotype   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP cyanotype --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Mono",
+   "Contrast",
+   "Matte blacks"
+  ],
+  "about": "Blue monochrome, like a blueprint print. 3 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-cross-process",
+  "kind": "look",
+  "name": "Cross process",
+  "grade": "cross-process",
+  "how": [
+   "stylebrain grade-export cross-process && stylebrain look-use cross-process",
+   "stylebrain grade-apply cross-process   (in Resolve, node by node)",
+   "stylebrain grade-steps cross-process   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP cross-process --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "CDL",
+   "Contrast",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Slide film in negative chemistry: cyan shadows, yellow highlights, punchy contrast (colour held at unity). 4 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-vintage-70s",
+  "kind": "look",
+  "name": "Vintage 70s",
+  "grade": "vintage-70s",
+  "how": [
+   "stylebrain grade-export vintage-70s && stylebrain look-use vintage-70s",
+   "stylebrain grade-apply vintage-70s   (in Resolve, node by node)",
+   "stylebrain grade-steps vintage-70s   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP vintage-70s --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Matte blacks",
+   "Contrast",
+   "Hue vs hue",
+   "Saturation",
+   "Density",
+   "Roll-off"
+  ],
+  "about": "Warm, faded, brown-orange print with soft greens. 7 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-camcorder-90s",
+  "kind": "look",
+  "name": "90s camcorder",
+  "grade": "camcorder-90s",
+  "how": [
+   "stylebrain grade-export camcorder-90s && stylebrain look-use camcorder-90s",
+   "stylebrain grade-apply camcorder-90s   (in Resolve, node by node)",
+   "stylebrain grade-steps camcorder-90s   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP camcorder-90s --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Matte blacks",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Home-video colour: magenta-leaning, low contrast, soft blacks. Pair with fx grain-8mm-heavy. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-broadcast-sports",
+  "kind": "look",
+  "name": "Broadcast sports",
+  "grade": "broadcast-sports",
+  "how": [
+   "stylebrain grade-export broadcast-sports && stylebrain look-use broadcast-sports",
+   "stylebrain grade-apply broadcast-sports   (in Resolve, node by node)",
+   "stylebrain grade-steps broadcast-sports   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP broadcast-sports --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "S-curve",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Punchy broadcast contrast with clean whites; colour at unity, contrast does the work. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-olive-field",
+  "kind": "look",
+  "name": "Olive field",
+  "grade": "olive-field",
+  "how": [
+   "stylebrain grade-export olive-field && stylebrain look-use olive-field",
+   "stylebrain grade-apply olive-field   (in Resolve, node by node)",
+   "stylebrain grade-steps olive-field   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP olive-field --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Hue vs hue",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "Documentary olive and sand: greens to olive, warm-dry highlights. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-cyber-calm",
+  "kind": "look",
+  "name": "Cyber calm",
+  "grade": "cyber-calm",
+  "how": [
+   "stylebrain grade-export cyber-calm && stylebrain look-use cyber-calm",
+   "stylebrain grade-apply cyber-calm   (in Resolve, node by node)",
+   "stylebrain grade-steps cyber-calm   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP cyber-calm --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "A calm, subtle cyberpunk: cyan shadows, a whisper of magenta in the highlights, skin left alone. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-pastel",
+  "kind": "look",
+  "name": "Pastel",
+  "grade": "pastel",
+  "how": [
+   "stylebrain grade-export pastel && stylebrain look-use pastel",
+   "stylebrain grade-apply pastel   (in Resolve, node by node)",
+   "stylebrain grade-steps pastel   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP pastel --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "Contrast",
+   "Matte blacks",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Soft and light: lifted blacks, gentle colour. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-high-key",
+  "kind": "look",
+  "name": "High key",
+  "grade": "high-key",
+  "how": [
+   "stylebrain grade-export high-key && stylebrain look-use high-key",
+   "stylebrain grade-apply high-key   (in Resolve, node by node)",
+   "stylebrain grade-steps high-key   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP high-key --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Exposure",
+   "Contrast",
+   "Matte blacks",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Bright and airy: whites open, shadows lifted. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-low-key",
+  "kind": "look",
+  "name": "Low key",
+  "grade": "low-key",
+  "how": [
+   "stylebrain grade-export low-key && stylebrain look-use low-key",
+   "stylebrain grade-apply low-key   (in Resolve, node by node)",
+   "stylebrain grade-steps low-key   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP low-key --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Exposure",
+   "Contrast",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Dark and dramatic: most of the frame in shadow, highlights on him. 4 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-sunset-fire",
+  "kind": "look",
+  "name": "Sunset fire",
+  "grade": "sunset-fire",
+  "how": [
+   "stylebrain grade-export sunset-fire && stylebrain look-use sunset-fire",
+   "stylebrain grade-apply sunset-fire   (in Resolve, node by node)",
+   "stylebrain grade-steps sunset-fire   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP sunset-fire --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Density",
+   "Split tone",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Red-orange sky and warm skin, held dense. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-winter-blue",
+  "kind": "look",
+  "name": "Winter blue",
+  "grade": "winter-blue",
+  "how": [
+   "stylebrain grade-export winter-blue && stylebrain look-use winter-blue",
+   "stylebrain grade-apply winter-blue   (in Resolve, node by node)",
+   "stylebrain grade-steps winter-blue   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP winter-blue --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "Contrast",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "Cold white-blue snow light. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-forest-green",
+  "kind": "look",
+  "name": "Forest",
+  "grade": "forest-green",
+  "how": [
+   "stylebrain grade-export forest-green && stylebrain look-use forest-green",
+   "stylebrain grade-apply forest-green   (in Resolve, node by node)",
+   "stylebrain grade-steps forest-green   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP forest-green --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Density",
+   "Hue vs hue",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Deep greens held dense, warm skin. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-muted-doc",
+  "kind": "look",
+  "name": "Muted documentary",
+  "grade": "muted-doc",
+  "how": [
+   "stylebrain grade-export muted-doc && stylebrain look-use muted-doc",
+   "stylebrain grade-apply muted-doc   (in Resolve, node by node)",
+   "stylebrain grade-steps muted-doc   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP muted-doc --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Natural but held back: everyday documentary. 4 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-rich-skin",
+  "kind": "look",
+  "name": "Rich skin",
+  "grade": "rich-skin",
+  "how": [
+   "stylebrain grade-export rich-skin && stylebrain look-use rich-skin",
+   "stylebrain grade-apply rich-skin   (in Resolve, node by node)",
+   "stylebrain grade-steps rich-skin   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP rich-skin --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "S-curve",
+   "Hue vs hue",
+   "Density",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Warm, dense skin with everything else calmed. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-cold-steel",
+  "kind": "look",
+  "name": "Cold steel",
+  "grade": "cold-steel",
+  "how": [
+   "stylebrain grade-export cold-steel && stylebrain look-use cold-steel",
+   "stylebrain grade-apply cold-steel   (in Resolve, node by node)",
+   "stylebrain grade-steps cold-steel   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP cold-steel --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Split tone",
+   "Roll-off"
+  ],
+  "about": "Steel blue-grey: metal, plates and concrete. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-gold-trophy",
+  "kind": "look",
+  "name": "Gold trophy",
+  "grade": "gold-trophy",
+  "how": [
+   "stylebrain grade-export gold-trophy && stylebrain look-use gold-trophy",
+   "stylebrain grade-apply gold-trophy   (in Resolve, node by node)",
+   "stylebrain grade-steps gold-trophy   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP gold-trophy --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Contrast",
+   "Split tone",
+   "Density",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Warm gold mids and highlights for wins and PRs. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-faded-film",
+  "kind": "look",
+  "name": "Faded film",
+  "grade": "faded-film",
+  "how": [
+   "stylebrain grade-export faded-film && stylebrain look-use faded-film",
+   "stylebrain grade-apply faded-film   (in Resolve, node by node)",
+   "stylebrain grade-steps faded-film   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP faded-film --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Matte blacks",
+   "Contrast",
+   "Saturation",
+   "Hue vs hue",
+   "Roll-off"
+  ],
+  "about": "An old print: lifted blacks, warm fade, soft greens. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-hard-contrast",
+  "kind": "look",
+  "name": "Hard contrast",
+  "grade": "hard-contrast",
+  "how": [
+   "stylebrain grade-export hard-contrast && stylebrain look-use hard-contrast",
+   "stylebrain grade-apply hard-contrast   (in Resolve, node by node)",
+   "stylebrain grade-steps hard-contrast   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP hard-contrast --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Contrast",
+   "S-curve",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Crunchy contrast for hype edits, colour at unity. 4 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-dream-wash",
+  "kind": "look",
+  "name": "Dream wash",
+  "grade": "dream-wash",
+  "how": [
+   "stylebrain grade-export dream-wash && stylebrain look-use dream-wash",
+   "stylebrain grade-apply dream-wash   (in Resolve, node by node)",
+   "stylebrain grade-steps dream-wash   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP dream-wash --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Exposure",
+   "Contrast",
+   "Matte blacks",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "Soft, bright and a little washed: dream and memory scenes. 5 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-noir-red",
+  "kind": "look",
+  "name": "Noir with red",
+  "grade": "noir-red",
+  "how": [
+   "stylebrain grade-export noir-red && stylebrain look-use noir-red",
+   "stylebrain grade-apply noir-red   (in Resolve, node by node)",
+   "stylebrain grade-steps noir-red   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP noir-red --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Mono except red",
+   "Contrast"
+  ],
+  "about": "Black and white except reds (plates, a shirt): Sin City style colour pick. 2 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-print-2383-style",
+  "kind": "look",
+  "name": "Classic print emulation",
+  "grade": "print-2383-style",
+  "how": [
+   "stylebrain grade-export print-2383-style && stylebrain look-use print-2383-style",
+   "stylebrain grade-apply print-2383-style   (in Resolve, node by node)",
+   "stylebrain grade-steps print-2383-style   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP print-2383-style --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "S-curve",
+   "Density",
+   "Split tone",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "A generic cinema print curve: dense reds, warm skin, deep cyan-leaning blacks, soft shoulder. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-night-street",
+  "kind": "look",
+  "name": "Night street",
+  "grade": "night-street",
+  "how": [
+   "stylebrain grade-export night-street && stylebrain look-use night-street",
+   "stylebrain grade-apply night-street   (in Resolve, node by node)",
+   "stylebrain grade-steps night-street   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP night-street --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Balance",
+   "Exposure",
+   "Contrast",
+   "Split tone",
+   "Saturation",
+   "Roll-off"
+  ],
+  "about": "City night: cool streets, warm signs, deep blacks. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ }
+]
