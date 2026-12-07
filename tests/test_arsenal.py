@@ -1760,3 +1760,30 @@ def test_round84_blast_off():
     assert "blastoff" in T.KINDS
     assert "--kind blastoff" in arsenal.get("tr-blast-off")["how"][0]
     assert "rocket" not in json.dumps(arsenal.get("tr-blast-off")).lower()
+
+
+def test_effects85_clone_and_mirror(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((60, 100, 3), 30, np.uint8)
+    frame[20:50, 45:55] = (240, 20, 20)
+    m = np.zeros((60, 100), np.float32)
+    m[20:50, 45:55] = 1.0
+    out = bake.clone_frame(frame, [m, m, m], [0.0, 0.3, -0.3])
+    assert out[30, 80, 0] > 200 and out[30, 20, 0] > 200                   # a clone either side
+    assert (out[30, 45:55] == frame[30, 45:55]).all()                       # he stays where he is
+    assert out[5, 5, 0] == 30                                               # the room is left alone
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 32), np.float32), ((56, 56), (48, 48)))
+    res = bake.clone(str(clip), str(tmp_path / "k.mp4"), 0.2, 1.8, delay=0.3, matter=box)
+    assert media.info(res).duration > 1.8
+    mir = bake.mirror(str(clip), str(tmp_path / "m.mp4"), 0.5, 1.5)
+    import subprocess
+    g = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.0", "-i", mir, "-frames:v", "1", "-f", "rawvideo",
+                        "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    img = np.frombuffer(g, np.uint8)[:128 * 224].reshape(224, 128).astype(int)
+    assert np.abs(img[:, :60] - img[:, ::-1][:, :60]).mean() < 12          # left and right halves reflect
+    with pytest.raises(EditError):
+        bake.clone(str(clip), str(tmp_path / "x.mp4"), copies=9, matter=box)
+    assert "clone" in arsenal.get("cut-clone")["how"][0] and "mirror" in arsenal.get("cut-mirror")["how"][0]

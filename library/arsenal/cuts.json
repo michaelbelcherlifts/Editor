@@ -1139,5 +1139,62 @@
    "clean-teaching"
   ],
   "about": "Burner report 5 Dec 2026 (simonvollert, Resolve: duplicate on V2, tracked polygon mask, alpha out, then shift, zoom or rotate the top copy). A cut-out copy of him lifts off the frame, a little bigger, tilted or moved, over a soft shadow, while the shot keeps playing under it, then settles back. Held as a look, unlike the mask glitch's blink. For a 'this guy' beat, an intro, a callout before a number; with --outline it reads as a sticker. Everyone in frame counts as him (person matte), so use it when he is alone or clearly in front. Offer it."
+ },
+ {
+  "id": "cut-clone",
+  "kind": "cut",
+  "name": "Clone effect (copies of him beside him)",
+  "how": [
+   "stylebrain clone CLIP --out OUT --start A --end B --copies 2 --spacing 0.3 --delay 0.25",
+   "--delay 0 for clones in step; 0.2 to 0.4 for a canon through the rep"
+  ],
+  "beats": [
+   "hook",
+   "joke",
+   "escalation",
+   "beat"
+  ],
+  "energy": 4,
+  "creators": [
+   "simon__saad"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "editorial",
+   "meme",
+   "field-report"
+  ],
+  "about": "DM study 7 Dec 2026 (simon__saad's 'viral effects, gym edition'): copies of him stand beside him, cut out by the person matte; with a delay each plays a beat behind, so the reps ripple across the line like a canon. For 'me vs me', the training split ('push me, pull me, leg-day me'), or a set where every clone is a different stat. Best on a locked-off wide shot with room either side; anyone else in frame gets cloned too. Offer it."
+ },
+ {
+  "id": "cut-mirror",
+  "kind": "cut",
+  "name": "Mirror effect (half the frame reflected)",
+  "how": [
+   "stylebrain mirror CLIP --out OUT --start A --end B --keep left",
+   "--keep right|top|bottom for the other halves"
+  ],
+  "beats": [
+   "vibe",
+   "turn",
+   "joke",
+   "emotion"
+  ],
+  "energy": 3,
+  "creators": [
+   "simon__saad"
+  ],
+  "sfx": [],
+  "looks": [
+   "editorial",
+   "meme",
+   "cinematic"
+  ],
+  "about": "DM study 7 Dec 2026 (simon__saad): one half of the frame reflected onto the other. With him off to one side he faces himself (a talk with past or future him); with him in the middle the gym folds into a symmetric hall and he becomes a figure on the line, so frame for it. --keep top or bottom flips the floor into a ceiling. Offer it."
  }
 ]

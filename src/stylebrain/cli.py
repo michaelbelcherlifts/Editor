@@ -1138,6 +1138,19 @@ def cmd_pop_out(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_clone(args) -> None:
+    from .bake import clone
+    out = clone(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.copies,
+                args.spacing, args.delay)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_mirror(args) -> None:
+    from .bake import mirror
+    out = mirror(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.keep)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -4390,6 +4403,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--angle", type=float, default=0.0, help="turn it, degrees (within 30)"),
         A("--shadow", type=float, default=0.5, help="drop shadow strength, 0 to 1"),
         A("--outline", type=float, default=0.0, help="white sticker edge, share of the width (0 to 0.03)"))
+    add("clone", cmd_clone, "a copy of a clip with copies of him standing beside him (the clone effect), optionally a beat behind",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--copies", type=int, default=2, help="how many clones, 1 to 4 (half each side)"),
+        A("--spacing", type=float, default=0.3, help="gap between clones, share of the width"),
+        A("--delay", type=float, default=0.0, help="each clone plays this many seconds behind (0 to 1.5)"))
+    add("mirror", cmd_mirror, "a copy of a clip with one half of the frame reflected onto the other (the mirror effect)",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--keep", default="left", choices=["left", "right", "top", "bottom"], help="the half that is kept"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

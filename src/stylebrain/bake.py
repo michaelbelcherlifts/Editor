@@ -1293,6 +1293,121 @@ def pop_out(src: str, out: str, start: float = 0.0, end: float | None = None, zo
     return out
 
 
+def clone_frame(frame, mattes, offsets, fade: float = 1.0, sources=None):
+    """One frame of the clone effect: for each offset (dx as a share of the width) a copy of him, cut out by
+    the matching matte in `mattes` (and taken from the matching picture in `sources`, for a delay), slid
+    sideways and laid over the frame behind the real him, at `fade` opacity. The first matte is the current
+    frame's; he stays on top."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32)
+    out = f.copy()
+    sources = sources or [frame] * len(offsets)
+    for dx, m, src in sorted(zip(offsets, mattes, sources), key=lambda z: -abs(z[0])):
+        M = np.float32([[1, 0, dx * w], [0, 1, 0]])
+        pic = cv2.warpAffine(np.asarray(src, np.float32), M, (w, h), flags=cv2.INTER_LINEAR,
+                             borderMode=cv2.BORDER_REFLECT)
+        a = cv2.warpAffine(np.asarray(m, np.float32), M, (w, h), flags=cv2.INTER_LINEAR)[..., None] * fade
+        out = pic * a + out * (1 - a)
+    me = np.asarray(mattes[0], np.float32)[..., None]
+    return np.clip(f * me + out * (1 - me) + 0.5, 0, 255).astype(np.uint8)
+
+
+def clone(src: str, out: str, start: float = 0.0, end: float | None = None, copies: int = 2,
+          spacing: float = 0.3, delay: float = 0.0, fade: float = 0.25, max_width: int = 1080, matter=None) -> str:
+    """The clone effect (DM study 7 Dec, simon__saad's gym effects): from `start` to `end`, copies of him
+    (`copies`, 1 to 4, half to each side) stand beside him `spacing` of the width apart, cut out by his person
+    matte. With `delay` > 0 each copy plays that many seconds behind the last, so the clones follow him
+    through the rep like a canon. They fade in over `fade` seconds. Best on a locked-off wide shot with
+    room either side of him."""
+    import subprocess
+    from collections import deque
+
+    import numpy as np
+    if not 1 <= copies <= 4 or not 0.08 <= spacing <= 0.5 or not 0 <= delay <= 1.5:
+        raise EditError("clone needs copies 1 to 4, spacing 0.08 to 0.5 and delay 0 to 1.5 s")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("clone needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    offsets = [spacing * (k // 2 + 1) * (1 if k % 2 == 0 else -1) for k in range(copies)]
+    lag = [int(round(delay * fps * (k // 2 + 1))) for k in range(copies)]
+    keep = deque(maxlen=max(lag) + 1)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            m = np.asarray(matter(f, n - 1), np.float32)
+            keep.append((f, m))
+            past = [keep[max(0, len(keep) - 1 - d)] for d in lag]
+            e = 1.0 if fade <= 0 else min(1.0, (t - start) / fade)
+            enc.stdin.write(clone_frame(f, [m] + [p[1] for p in past], [0.0] + offsets, e,
+                                        [f] + [p[0] for p in past]).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the clone clip")
+    return out
+
+
+def mirror(src: str, out: str, start: float = 0.0, end: float | None = None, keep: str = "left") -> str:
+    """The mirror effect (DM study 7 Dec, simon__saad): from `start` to `end` one half of the frame is
+    reflected onto the other (`keep` "left", "right", "top" or "bottom" is the half kept), so he faces
+    himself or the gym folds into a symmetric hall. Plain ffmpeg; audio is kept."""
+    if keep not in ("left", "right", "top", "bottom"):
+        raise EditError("mirror keeps the left, right, top or bottom half")
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("mirror needs end after start")
+    flip, horiz = ("hflip", True) if keep in ("left", "right") else ("vflip", False)
+    half = "iw/2:ih:0:0" if keep == "left" else "iw/2:ih:iw/2:0" if keep == "right" else \
+        "iw:ih/2:0:0" if keep == "top" else "iw:ih/2:0:ih/2"
+    a, b = ("[h]", "[f]") if keep in ("left", "top") else ("[f]", "[h]")
+    stack = "hstack" if horiz else "vstack"
+    graph = (f"[0:v]split[o][c];[c]crop={half},split[h][x];[x]{flip}[f];{a}{b}{stack},"
+             f"scale={i.width - i.width % 2}:{i.height - i.height % 2},setsar=1[m];"
+             f"[o][m]overlay=enable='between(t,{start:g},{stop:g})'[v]")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", graph, "-map", "[v]"]
+    if has_audio(src):
+        cmd += ["-map", "0:a", "-c:a", "copy"]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    import subprocess
+    r = subprocess.run(cmd + _VIDEO_OUT + [out], capture_output=True)
+    if r.returncode != 0:
+        raise EditError("could not write the mirror clip: " + r.stderr.decode(errors="replace")[-300:])
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
