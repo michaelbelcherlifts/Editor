@@ -218,6 +218,28 @@ House look: during the attempt, a single pixel label box (the weight, like a mov
 battle) holds still for the whole shot; the typing dialogue box goes back to word by word
 after the lockout.
 
+## Skits: The Tren Twins (round 105, 7 Dec 2026)
+
+`texthold.js` on the same four skits (first 30 s; raw numbers in
+`data/technique-research/rounds/r105.json`):
+
+| Short | text blocks | median hold | text on screen |
+|---|---|---|---|
+| "Natty days" (8IctMS6njg0) | 6 | 0.18 s | 22% |
+| "When someone asks who's the stronger twin" (rTq4jw24fHo) | 7 | 0.29 s | 15% |
+| "Deep stuff" (eaG-1yOTyNU) | 43 | 0.18 s | 46% |
+| "Manic mike Protein hack" (Mwo1C4VVeUE) | 9 | 0.83 s (6 build up) | 100% |
+
+- **The big skits barely caption**: text on screen 15 to 22% of the time, against 84 to 94%
+  for MekLuvin's challenges (round 102). The acting carries them; a few words flash up.
+- The one talking bit ("Deep stuff") captions word by word, about half the time.
+- The 8 s "hack" Short keeps phrase captions up the whole time, building a line over
+  0.8 s holds. (Its frame count is high, 51 a second on a looping 8 s Short, so treat its
+  numbers as rough.)
+
+For the editor: captions stay his choice per video. For a skit, the reference is few or no
+captions on the acted lines; word-by-word captions fit the talking and challenge formats.
+
 ## Next to measure
 
 - Hold time against word count, using YouTube's caption track for the words.
