@@ -2433,6 +2433,38 @@
     }
    ],
    "note": "On the height boosters reel the v1 timeline pointed at files a later render overwrote, so v1 showed v3's layers."
+  },
+  {
+   "id": "script-before-looking",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "A render is checked by script before anyone looks at frames, and a re-render is compared with the last version so only what changed is looked at; the plan is read as a brief and changed by small commands, never opened whole",
+   "state": "built",
+   "quote": "Many of those should be scripts that let you automate that and reduce token usage",
+   "held": [
+    "code:src/stylebrain/glance.py (`glance VIDEO`, `glance NEW --against OLD`)",
+    "code:src/stylebrain/plansync.py (`plan-brief`, `idea-find`, `plan-sync pull|push|pack`)",
+    "setting:library/knowledge/jobs.json (the export, edit, calendar and growth-research briefs name these commands)",
+    "check:tests/test_token_savers.py"
+   ],
+   "verify": [
+    {
+     "file": "tests/test_token_savers.py",
+     "contains": "test_only_the_changed_stretch_is_named"
+    },
+    {
+     "file": "library/knowledge/jobs.json",
+     "contains": "plan-sync push"
+    },
+    {
+     "attr": "stylebrain.plansync:ZIP",
+     "equals": "plan-backups.zip"
+    }
+   ],
+   "note": "The research rounds were also moved from hourly to every 6 hours on 7 Dec 2026 (his pick). On the height boosters previews, glance v4 against the final named the three stretches he had changed, 4% of the video."
   }
  ]
 }
