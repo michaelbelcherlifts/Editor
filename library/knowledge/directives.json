@@ -2435,6 +2435,60 @@
    "note": "On the height boosters reel the v1 timeline pointed at files a later render overwrote, so v1 showed v3's layers."
   },
   {
+   "id": "dashboard-effect-hover-preview",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "On the dashboard's Effects page, hovering an effect plays the actual effect as a small moving preview over example footage; a still is not enough",
+   "state": "built",
+   "quote": "when I hover over an effect, I want to see the actual effect. It can just be a tiny preview with some example footage, but stills don't really help me",
+   "held": [
+    "check: `effect-previews` renders each effect over example footage into library/dashboard/effects/ID.mp4 and the Effects page plays it on hover (tests/test_dashboard.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:draw_effect_clips"
+    },
+    {
+     "attr": "stylebrain.dashboard:HOVER_JS"
+    },
+    {
+     "command": "effect-previews"
+    },
+    {
+     "file": "tests/test_dashboard.py"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-analytics",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has an Analytics page: charts of his own reels against trending videos from creators in his niche and near it only",
+   "state": "built",
+   "quote": "when am I going to be able to see analytics, all those graphs of other people's trending videos versus mine? I'm talking about solely in my niche or tangential to my niche. On my dashboard.",
+   "held": [
+    "check: the dashboard's /analytics page (src/stylebrain/analytics.py) charts the ledger against the creator study, niche and near-niche creators only (tests/test_analytics.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.14.1",
+     "equals": "Analytics"
+    },
+    {
+     "attr": "stylebrain.analytics:view"
+    },
+    {
+     "file": "tests/test_analytics.py"
+    }
+   ]
+  },
+  {
    "id": "script-before-looking",
    "said": "2026-12-07",
    "who": "michael",

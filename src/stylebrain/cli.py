@@ -2267,13 +2267,19 @@ def cmd_asset_export(args) -> None:
     from . import assets
     b = assets.export()
     Path(args.out).write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {args.out}: {len(b['assets'])} assets and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
+    print(f"wrote {args.out}: {len(b['assets'])} assets, {len(b['songs'])} songs and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
 
 
 def cmd_asset_merge(args) -> None:
     from . import assets
     r = assets.merge(json.loads(Path(args.bundle).read_text(encoding="utf-8")))
-    print(f"took in {r['assets']} new assets and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+    print(f"took in {r['assets']} new assets, {r['songs']} new songs and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+
+
+def cmd_asset_thumbs(args) -> None:
+    from . import assets
+    made = assets.fetch_thumbs()
+    print(f"fetched {len(made)} pictures from source links for assets whose file is on another computer" + (": " + ", ".join(made) if made else ""))
 
 
 def cmd_research_log(args) -> None:
@@ -2292,8 +2298,13 @@ def cmd_research_runs(args) -> None:
 
 def cmd_effect_previews(args) -> None:
     from . import dashboard
-    n = dashboard.draw_effect_previews(".", only_missing=not args.all)
-    print(f"drew {n} effect pictures into library/dashboard/effects; the dashboard's Effects page shows them")
+    if not args.clips_only:
+        n = dashboard.draw_effect_previews(".", only_missing=not args.all)
+        print(f"drew {n} effect pictures into library/dashboard/effects")
+    r = dashboard.draw_effect_clips(".", only_missing=not args.all, only=set(args.only) if args.only else None)
+    print(f"rendered {r['made']} moving previews over the example footage (library/dashboard/example-a.mp4, example-b.mp4); "
+          f"{len(r['failed'])} would not render; {r['skipped']} effects are cutting moves with nothing to render. "
+          "The dashboard's Effects page plays them on hover.")
 
 
 def cmd_records(args) -> None:
@@ -4100,13 +4111,15 @@ def main(argv: list[str] | None = None) -> None:
     add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
     add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
     add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("asset-thumbs", cmd_asset_thumbs, "fetch pictures from source links for assets whose file is on another computer (after asset-merge)")
     add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
         A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),
         A("--finding", action="append", help="a further finding (repeat)"), A("--video", action="append", help="an idea or video id it speaks to (repeat)"),
         A("--report", help="the report's name or link"), A("--at", help="when it ended, ISO time (default now)"))
     add("research-runs", cmd_research_runs, "when each research stream last ran and its latest findings", A("--last", type=int, default=3))
-    add("effect-previews", cmd_effect_previews, "draw a small picture of every arsenal graphic for the dashboard's Effects page",
-        A("--all", action="store_true", help="redraw the ones already drawn"))
+    add("effect-previews", cmd_effect_previews, "render a picture and a small moving preview of every effect over example footage, for the dashboard's Effects page",
+        A("--all", action="store_true", help="redo the ones already made"), A("--clips-only", action="store_true", help="skip the still pictures"),
+        A("--only", action="append", help="just this effect id (repeat)"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",

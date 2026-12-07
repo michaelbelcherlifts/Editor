@@ -87,10 +87,10 @@ def test_another_computers_index_merges_without_losing_either(tmp_path):
     assets.use(a["id"], "height-boosters", "chart", when="2026-12-07", base=mac)
     assets.add(png(tmp_path / "other.png", b"\x05"), "still", "Shoes", base=pc, on="pc")          # another file under the same id
     r = assets.merge(json.loads(json.dumps(assets.export(mac))), pc)
-    assert r == {"assets": 1, "renamed": 1, "uses": 1}
+    assert r == {"assets": 1, "renamed": 1, "uses": 1, "songs": 0}
     assert {x["id"] for x in assets.load(pc)} == {"st-shoes", "st-shoes-2"}
     assert assets.uses(pc)[0]["id"] == "st-shoes-2"                    # the use follows the renamed asset
-    assert assets.merge(assets.export(mac), pc) == {"assets": 0, "renamed": 0, "uses": 0}
+    assert assets.merge(assets.export(mac), pc) == {"assets": 0, "renamed": 0, "uses": 0, "songs": 0}
     assets.add(shoe, "still", "Shoes", base=pc, on="pc")               # the PC gets the same file itself
     both = next(x for x in assets.load(pc) if x["id"] == "st-shoes-2")
     assert sorted(both["on"]) == ["mac", "pc"] and assets.file_of(both, pc).name == "st-shoes-2.png"
@@ -114,3 +114,32 @@ def test_commands(tmp_path, monkeypatch, capsys):
     assert "filed: st-red-plate" in out and "used 1x, last" in out and "spun in on the hit" in out
     main(["asset-export", "bundle.json"])
     assert len(json.loads((tmp_path / "bundle.json").read_text())["assets"]) == 1
+
+
+def test_a_songs_use_counts_in_the_song_library_and_songs_travel_in_the_bundle(tmp_path):
+    mac, pc = tmp_path / "mac", tmp_path / "pc"
+    song = songs.add("https://youtu.be/moog", "Moog City", base=mac)
+    assets.use(song["id"], "height-boosters", "first third", when="2026-12-07", base=mac)
+    assets.use(song["id"], "height-boosters", "again at the end", when="2026-12-07", base=mac)       # the same video counts once
+    got = songs.get_song(song["id"], mac)
+    assert got["uses"] == 1 and got["last_used"] == "2026-12-07"
+    assert assets.merge(json.loads(json.dumps(assets.export(mac))), pc) == {"assets": 0, "renamed": 0, "uses": 2, "songs": 1}
+    assert songs.get_song(song["id"], pc)["url"] == "https://youtu.be/moog"
+    assert assets.merge(assets.export(mac), pc)["songs"] == 0
+
+
+def test_pictures_come_from_source_links_when_the_file_is_elsewhere(tmp_path):
+    import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("needs ffmpeg")
+    import subprocess
+    pic = tmp_path / "p.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=64x64", "-frames:v", "1", str(pic)], check=True)
+    assets.add(None, "background", "Snow biome", url="https://www.youtube.com/watch?v=bqjAJvIOyKY", origin="/Users/m/s.mp4", on="mac", base=tmp_path)
+    assets.add(None, "still", "A lifter", url="https://x.test/a/lifter.jpg?v=2", origin="/Users/m/l.jpg", on="mac", base=tmp_path)
+    assets.add(None, "still", "His own photo", origin="/Users/m/own.jpg", on="mac", base=tmp_path)
+    asked = []
+    made = assets.fetch_thumbs(tmp_path, lambda url: (asked.append(url), pic.read_bytes())[1])
+    assert asked == ["https://i.ytimg.com/vi/bqjAJvIOyKY/hqdefault.jpg", "https://x.test/a/lifter.jpg?v=2"]
+    assert made == ["bg-snow-biome", "st-a-lifter"] and assets.thumb_of(assets.get("st-a-lifter", tmp_path), tmp_path).exists()
+    assert assets.fetch_thumbs(tmp_path, lambda url: pic.read_bytes()) == []
