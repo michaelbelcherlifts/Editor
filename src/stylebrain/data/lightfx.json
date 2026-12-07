@@ -1,0 +1,1115 @@
+{
+ "halation-subtle": {
+  "about": "Halation, barely there: only the brightest lights catch a red rim.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.2,
+     "threshold": 0.88,
+     "colour": "#ff5a1e"
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Halation (Studio): put it on a timeline-level node after the look and before the output transform; Threshold high so only lamps, windows and speculars catch it, Spread small, Strength 0.2; or the Film Look Creator halation. Never let skin feed it.",
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ]
+ },
+ "halation-classic": {
+  "about": "Halation, the film halation look: red-orange rims round lights and windows.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.35,
+     "threshold": 0.82,
+     "colour": "#ff5a1e"
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Halation (Studio): put it on a timeline-level node after the look and before the output transform; Threshold high so only lamps, windows and speculars catch it, Spread small, Strength 0.35; or the Film Look Creator halation. Never let skin feed it.",
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ]
+ },
+ "halation-heavy": {
+  "about": "Halation, strong glow round every light, for night shots and neon.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.6,
+     "threshold": 0.76,
+     "colour": "#ff4a14"
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Halation (Studio): put it on a timeline-level node after the look and before the output transform; Threshold high so only lamps, windows and speculars catch it, Spread small, Strength 0.6; or the Film Look Creator halation. Never let skin feed it.",
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ]
+ },
+ "halation-cinestill": {
+  "about": "Halation, red halos like CineStill 800T at night.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.7,
+     "threshold": 0.72,
+     "colour": "#ff2a10"
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Halation (Studio): put it on a timeline-level node after the look and before the output transform; Threshold high so only lamps, windows and speculars catch it, Spread small, Strength 0.7; or the Film Look Creator halation. Never let skin feed it.",
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ]
+ },
+ "bloom-soft": {
+  "about": "Bloom, a soft white glow round highlights.",
+  "steps": [
+   [
+    "bloom",
+    {
+     "strength": 0.25,
+     "radius": 0.03,
+     "threshold": 0.7
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Glow: Shine Threshold 0.7, Spread 0.03, Gain 0.25, Glow colour neutral, Composite Type Screen; on a node after contrast.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "bloom-dreamy": {
+  "about": "Bloom, big soft glow, dream or memory scenes.",
+  "steps": [
+   [
+    "bloom",
+    {
+     "strength": 0.5,
+     "radius": 0.05,
+     "threshold": 0.55
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Glow: Shine Threshold 0.55, Spread 0.05, Gain 0.5, Glow colour neutral, Composite Type Screen; on a node after contrast.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "bloom-tight": {
+  "about": "Bloom, tight sparkle round speculars and chrome.",
+  "steps": [
+   [
+    "bloom",
+    {
+     "strength": 0.3,
+     "radius": 0.012,
+     "threshold": 0.78
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Glow: Shine Threshold 0.78, Spread 0.012, Gain 0.3, Glow colour neutral, Composite Type Screen; on a node after contrast.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "mist-eighth": {
+  "about": "Diffusion filter, 1/8 Pro-Mist: highlights soften, skin smooths a touch.",
+  "steps": [
+   [
+    "diffusion",
+    {
+     "strength": 0.15,
+     "black": 0
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Mist (Studio): Strength 0.15, Scale 0.015; a real 1/8 or 1/4 Pro-Mist filter on the lens does it in camera.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "mist-quarter": {
+  "about": "Diffusion filter, 1/4 Pro-Mist: a filmic softness.",
+  "steps": [
+   [
+    "diffusion",
+    {
+     "strength": 0.28,
+     "black": 0
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Mist (Studio): Strength 0.28, Scale 0.015; a real 1/8 or 1/4 Pro-Mist filter on the lens does it in camera.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "mist-half": {
+  "about": "Diffusion filter, 1/2 Pro-Mist: heavy haze, music-video soft.",
+  "steps": [
+   [
+    "diffusion",
+    {
+     "strength": 0.45,
+     "black": 0
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Mist (Studio): Strength 0.45, Scale 0.015; a real 1/8 or 1/4 Pro-Mist filter on the lens does it in camera.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "mist-black-quarter": {
+  "about": "Diffusion filter, 1/4 Black Pro-Mist: soft highlights, blacks kept down.",
+  "steps": [
+   [
+    "diffusion",
+    {
+     "strength": 0.28,
+     "black": 1
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Mist (Studio): Strength 0.28, Scale 0.015; a real 1/8 or 1/4 Pro-Mist filter on the lens does it in camera.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-amber-left": {
+  "about": "Light leak, amber, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff8a3d",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in amber, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-amber-right": {
+  "about": "Light leak, amber, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff8a3d",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in amber, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-amber-corner": {
+  "about": "Light leak, amber, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff8a3d",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in amber, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-gold-left": {
+  "about": "Light leak, gold, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ffc35a",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in gold, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-gold-right": {
+  "about": "Light leak, gold, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ffc35a",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in gold, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-gold-corner": {
+  "about": "Light leak, gold, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ffc35a",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in gold, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-red-left": {
+  "about": "Light leak, red, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff3b2a",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in red, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-red-right": {
+  "about": "Light leak, red, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff3b2a",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in red, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-red-corner": {
+  "about": "Light leak, red, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff3b2a",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in red, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-magenta-left": {
+  "about": "Light leak, magenta, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff4fa8",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in magenta, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-magenta-right": {
+  "about": "Light leak, magenta, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff4fa8",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in magenta, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-magenta-corner": {
+  "about": "Light leak, magenta, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#ff4fa8",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in magenta, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-teal-left": {
+  "about": "Light leak, teal, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#3fd0d0",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in teal, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-teal-right": {
+  "about": "Light leak, teal, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#3fd0d0",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in teal, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-teal-corner": {
+  "about": "Light leak, teal, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#3fd0d0",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in teal, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-blue-left": {
+  "about": "Light leak, blue, drifting in from the left.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#5a8bff",
+     "edge": "left"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in blue, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-blue-right": {
+  "about": "Light leak, blue, drifting in from the right.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#5a8bff",
+     "edge": "right"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in blue, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "leak-blue-corner": {
+  "about": "Light leak, blue, drifting in from the corner.",
+  "steps": [
+   [
+    "light_leak",
+    {
+     "colour": "#5a8bff",
+     "edge": "corner"
+    }
+   ]
+  ],
+  "resolve": "Lay a light-leak clip on V2 above the shot with Composite Mode Screen at 40 to 60% opacity, or a ResolveFX Light Rays / colour window: a large soft circle off-frame, Gain lifted in blue, keyframed to drift.",
+  "looks": [
+   "cinematic",
+   "dream"
+  ]
+ },
+ "grain-8mm-light": {
+  "about": "Film grain, 8mm size, light: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "8mm",
+     "strength": 0.04
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 8mm, Grain Strength about 16, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-8mm-heavy": {
+  "about": "Film grain, 8mm size, heavy: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "8mm",
+     "strength": 0.09
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 8mm, Grain Strength about 36, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-16mm-light": {
+  "about": "Film grain, 16mm size, light: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "16mm",
+     "strength": 0.04
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 16mm, Grain Strength about 16, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-16mm-heavy": {
+  "about": "Film grain, 16mm size, heavy: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "16mm",
+     "strength": 0.09
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 16mm, Grain Strength about 36, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-35mm-light": {
+  "about": "Film grain, 35mm size, light: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "35mm",
+     "strength": 0.04
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 35mm, Grain Strength about 16, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-35mm-heavy": {
+  "about": "Film grain, 35mm size, heavy: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "35mm",
+     "strength": 0.09
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 35mm, Grain Strength about 36, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-65mm-light": {
+  "about": "Film grain, 65mm size, light: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "65mm",
+     "strength": 0.04
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 65mm, Grain Strength about 16, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "grain-65mm-heavy": {
+  "about": "Film grain, 65mm size, heavy: luminance only, strongest in the mid-tones.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "65mm",
+     "strength": 0.09
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Grain (Studio): preset 65mm, Grain Strength about 36, Saturation 0 (monochrome grain), on the last node before output.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "weave": {
+  "about": "Gate weave: the frame drifts a little like film in a projector.",
+  "steps": [
+   [
+    "gate_weave",
+    {}
+   ]
+  ],
+  "resolve": "ResolveFX Film Damage: only Gate Weave on, small; or Transform keyframes with Smooth on.",
+  "looks": [
+   "film"
+  ]
+ },
+ "flicker": {
+  "about": "Exposure flicker frame to frame, like an old projector.",
+  "steps": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "resolve": "ResolveFX Film Damage with only Flicker on, kept small.",
+  "looks": [
+   "film"
+  ]
+ },
+ "vignette-light": {
+  "about": "Vignette, a gentle fall-off.",
+  "steps": [
+   [
+    "vignette",
+    {
+     "strength": 0.25,
+     "roundness": 0.6
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Vignette or a soft circle window with an Outside Node: Gain down 0.25 (on a linear-gamma node so it falls off stop for stop).",
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "vignette-heavy": {
+  "about": "Vignette, a strong, moody fall-off.",
+  "steps": [
+   [
+    "vignette",
+    {
+     "strength": 0.5,
+     "roundness": 0.6
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Vignette or a soft circle window with an Outside Node: Gain down 0.5 (on a linear-gamma node so it falls off stop for stop).",
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "vignette-oval": {
+  "about": "Vignette, an oval that follows the frame.",
+  "steps": [
+   [
+    "vignette",
+    {
+     "strength": 0.4,
+     "roundness": 0.2
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Vignette or a soft circle window with an Outside Node: Gain down 0.4 (on a linear-gamma node so it falls off stop for stop).",
+  "looks": [
+   "cinematic"
+  ]
+ },
+ "aberration-subtle": {
+  "about": "Chromatic aberration, subtle: red and blue fringes towards the edges.",
+  "steps": [
+   [
+    "aberration",
+    {
+     "amount": 0.003
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Chromatic Aberration (Studio) with the red and blue offsets small; or scale the red and blue channels apart in Fusion.",
+  "looks": [
+   "neon-night",
+   "vintage"
+  ]
+ },
+ "aberration-heavy": {
+  "about": "Chromatic aberration, heavy: red and blue fringes towards the edges.",
+  "steps": [
+   [
+    "aberration",
+    {
+     "amount": 0.009
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Chromatic Aberration (Studio) with the red and blue offsets small; or scale the red and blue channels apart in Fusion.",
+  "looks": [
+   "neon-night",
+   "vintage"
+  ]
+ },
+ "lens-barrel": {
+  "about": "Lens distortion, a wide-lens bulge.",
+  "steps": [
+   [
+    "lens_distort",
+    {
+     "amount": 0.08
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Lens Distortion: Distortion 0.08; negative for pincushion.",
+  "looks": [
+   "vintage"
+  ]
+ },
+ "lens-fisheye-lite": {
+  "about": "Lens distortion, a light fisheye bulge.",
+  "steps": [
+   [
+    "lens_distort",
+    {
+     "amount": 0.22
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Lens Distortion: Distortion 0.22; negative for pincushion.",
+  "looks": [
+   "vintage"
+  ]
+ },
+ "lens-pincushion": {
+  "about": "Lens distortion, edges pulled in.",
+  "steps": [
+   [
+    "lens_distort",
+    {
+     "amount": -0.06
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Lens Distortion: Distortion -0.06; negative for pincushion.",
+  "looks": [
+   "vintage"
+  ]
+ },
+ "dust-light": {
+  "about": "Dust and scratches, light, different every frame.",
+  "steps": [
+   [
+    "dust",
+    {
+     "amount": 0.4
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Damage: Dirt and Scratches on, density low.",
+  "looks": [
+   "film",
+   "vintage"
+  ]
+ },
+ "dust-heavy": {
+  "about": "Dust and scratches, heavy, different every frame.",
+  "steps": [
+   [
+    "dust",
+    {
+     "amount": 1.2
+    }
+   ]
+  ],
+  "resolve": "ResolveFX Film Damage: Dirt and Scratches on, density low.",
+  "looks": [
+   "film",
+   "vintage"
+  ]
+ },
+ "super8": {
+  "about": "Super 8 home movie: 8mm grain, weave, flicker, heavy vignette, warm leak, dust.",
+  "steps": [
+   [
+    "grain",
+    {
+     "stock": "8mm",
+     "strength": 0.09
+    }
+   ],
+   [
+    "gate_weave",
+    {
+     "amount": 0.003
+    }
+   ],
+   [
+    "flicker",
+    {
+     "amount": 0.05
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.5
+    }
+   ],
+   [
+    "light_leak",
+    {
+     "colour": "#ff8a3d",
+     "strength": 0.35
+    }
+   ],
+   [
+    "dust",
+    {
+     "amount": 1.0
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: grain, gate_weave, flicker, vignette, light_leak, dust. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "doc-16mm": {
+  "about": "16mm documentary: halation on the lights, 16mm grain, light weave, soft vignette.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.3
+    }
+   ],
+   [
+    "grain",
+    {
+     "stock": "16mm",
+     "strength": 0.06
+    }
+   ],
+   [
+    "gate_weave",
+    {
+     "amount": 0.001
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.25
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: halation, grain, gate_weave, vignette. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "cinema-35": {
+  "about": "35mm cinema finish: subtle halation, 1/8 mist, fine grain, light vignette.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.22,
+     "threshold": 0.8
+    }
+   ],
+   [
+    "diffusion",
+    {
+     "strength": 0.12
+    }
+   ],
+   [
+    "grain",
+    {
+     "stock": "35mm",
+     "strength": 0.04
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.2
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: halation, diffusion, grain, vignette. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "night-neon-glow": {
+  "about": "Night gym glow: heavy halation, tight bloom, subtle aberration.",
+  "steps": [
+   [
+    "halation",
+    {
+     "strength": 0.6,
+     "threshold": 0.7
+    }
+   ],
+   [
+    "bloom",
+    {
+     "strength": 0.25,
+     "radius": 0.012,
+     "threshold": 0.78
+    }
+   ],
+   [
+    "aberration",
+    {
+     "amount": 0.003
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: halation, bloom, aberration. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "dream-memory": {
+  "about": "Dream or memory: big bloom, half mist, gold leak, soft vignette.",
+  "steps": [
+   [
+    "bloom",
+    {
+     "strength": 0.5,
+     "radius": 0.05,
+     "threshold": 0.55
+    }
+   ],
+   [
+    "diffusion",
+    {
+     "strength": 0.4
+    }
+   ],
+   [
+    "light_leak",
+    {
+     "colour": "#ffc35a",
+     "strength": 0.4
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.3
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: bloom, diffusion, light_leak, vignette. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "old-projector": {
+  "about": "Old projector: flicker, weave, dust and scratches, heavy grain.",
+  "steps": [
+   [
+    "flicker",
+    {
+     "amount": 0.08
+    }
+   ],
+   [
+    "gate_weave",
+    {
+     "amount": 0.004,
+     "rotate": 0.15
+    }
+   ],
+   [
+    "dust",
+    {
+     "amount": 1.5
+    }
+   ],
+   [
+    "grain",
+    {
+     "stock": "16mm",
+     "strength": 0.1
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.45
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: flicker, gate_weave, dust, grain, vignette. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "vintage-lens": {
+  "about": "Vintage lens character: barrel, aberration, bloom, vignette.",
+  "steps": [
+   [
+    "lens_distort",
+    {
+     "amount": 0.06
+    }
+   ],
+   [
+    "aberration",
+    {
+     "amount": 0.005
+    }
+   ],
+   [
+    "bloom",
+    {
+     "strength": 0.2
+    }
+   ],
+   [
+    "vignette",
+    {
+     "strength": 0.35
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: lens_distort, aberration, bloom, vignette. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ },
+ "music-video-haze": {
+  "about": "Music-video haze: black mist, bloom, magenta leak from the corner.",
+  "steps": [
+   [
+    "diffusion",
+    {
+     "strength": 0.3,
+     "black": 1
+    }
+   ],
+   [
+    "bloom",
+    {
+     "strength": 0.3
+    }
+   ],
+   [
+    "light_leak",
+    {
+     "colour": "#ff4fa8",
+     "edge": "corner",
+     "strength": 0.35
+    }
+   ]
+  ],
+  "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: diffusion, bloom, light_leak. See each single preset for its ResolveFX.",
+  "looks": [
+   "cinematic",
+   "film"
+  ]
+ }
+}

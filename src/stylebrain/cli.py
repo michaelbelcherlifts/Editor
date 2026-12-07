@@ -1477,6 +1477,94 @@ def cmd_summon(args) -> None:
     print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
 
 
+def _fx_settings(pairs) -> dict:
+    out = {}
+    for p in pairs or []:
+        if "=" not in p:
+            raise EditError("--set takes key=value")
+        k, v = p.split("=", 1)
+        try:
+            out[k] = json.loads(v)
+        except ValueError:
+            out[k] = v
+    return out
+
+
+def cmd_fx(args) -> None:
+    from . import lightfx
+    steps = lightfx.steps_for(args.preset, args.effect, _fx_settings(args.set))
+    out = lightfx.bake_fx(args.clip, args.out, steps, _secs(args.start), _secs(args.end) if args.end else None,
+                          args.fade)
+    print(f"wrote {out} ({' + '.join(s[0] for s in steps)}); put it in with `broll` or `replace`")
+
+
+def cmd_fx_still(args) -> None:
+    from . import lightfx
+    steps = lightfx.steps_for(args.preset, args.effect, _fx_settings(args.set))
+    print(f"wrote {lightfx.still_fx(args.photo, args.out, steps)}")
+
+
+def cmd_fx_list(args) -> None:
+    from . import lightfx
+    print(lightfx.list_text())
+
+
+def cmd_checklist(args) -> None:
+    """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
+    from pathlib import Path as _P
+    data = json.loads((_P(__file__).parent / "data" / "checklist.json").read_text())
+    tot = {"built": 0, "partial": 0, "missing": 0}
+    for sec in data:
+        c = {"built": 0, "partial": 0, "missing": 0}
+        for it in sec["items"]:
+            c[it["state"]] += 1
+            tot[it["state"]] += 1
+        print(f"{sec['section']}: {c['built']}/{len(sec['items'])} built, {c['partial']} partial, {c['missing']} missing")
+        if args.detail:
+            for it in sec["items"]:
+                if it["state"] != "built" or args.all:
+                    print(f"  {it['state']:<8} {it['name']}" + (f"  ({it['where']})" if it["where"] else ""))
+    print(f"total: {tot['built']} built, {tot['partial']} partial, {tot['missing']} missing of {sum(tot.values())}")
+
+
+def cmd_grade_list(args) -> None:
+    from . import grades
+    print(grades.list_text())
+
+
+def cmd_grade_steps(args) -> None:
+    from . import grades
+    print(grades.step_sheet(args.name), end="")
+
+
+def cmd_grade_export(args) -> None:
+    from . import grades
+    names = list(grades.library()) if args.name == "all" else [args.name]
+    for n in names:
+        p = grades.export(n)
+        print(f"{n}: {p['look']} (use with `look-use {n}`), {len(p['nodes'])} node LUTs and {p['sheet']}")
+
+
+def cmd_grade_apply(args) -> None:
+    from . import grades
+    from .resolve_builder import connect
+    for line in grades.apply_in_resolve(connect(), args.name):
+        print(line)
+
+
+def cmd_grade_preview(args) -> None:
+    from . import grades
+    names = args.names.split(",") if args.names else None
+    print(f"wrote {grades.preview_sheet(args.photo, args.out, names)}")
+
+
+def cmd_grade_clip(args) -> None:
+    from . import grades
+    from .look import apply_to_file
+    p = grades.export(args.name)
+    print(f"wrote {apply_to_file(args.clip, p['look'], args.out)} with {args.name}")
+
+
 def cmd_card(args) -> None:
     from . import people
     out = people.card_clip(args.face, args.card, args.out, y=args.y, size=args.size, dim=args.dim,
@@ -2292,6 +2380,12 @@ def cmd_research_runs(args) -> None:
 
 def cmd_effect_previews(args) -> None:
     from . import dashboard
+    if args.photo:
+        from . import lightfx
+        n = lightfx.draw_previews(args.photo, dashboard.home(".") / "effects", only_missing=not args.all)
+        print(f"drew {n} light, lens and grade pictures from {args.photo}")
+        if args.photo_only:
+            return
     n = dashboard.draw_effect_previews(".", only_missing=not args.all)
     print(f"drew {n} effect pictures into library/dashboard/effects; the dashboard's Effects page shows them")
 
@@ -3870,7 +3964,7 @@ def main(argv: list[str] | None = None) -> None:
             A("--height", type=int, help="default: as for --width, else 1920")]
     sets = A("--set", action="append", metavar="KEY=VALUE", help="change one setting (repeatable)")
     add("templates", cmd_templates, "list animation templates")
-    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing"]), A("--beat"),
+    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
             A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
@@ -4077,7 +4171,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--report", help="the report's name or link"), A("--at", help="when it ended, ISO time (default now)"))
     add("research-runs", cmd_research_runs, "when each research stream last ran and its latest findings", A("--last", type=int, default=3))
     add("effect-previews", cmd_effect_previews, "draw a small picture of every arsenal graphic for the dashboard's Effects page",
-        A("--all", action="store_true", help="redraw the ones already drawn"))
+        A("--all", action="store_true", help="redraw the ones already drawn"),
+        A("--photo", help="one of his stills: also draws every light, lens and grade preset on it"),
+        A("--photo-only", action="store_true", help="with --photo, skip the graphics (no playwright needed)"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
@@ -4711,6 +4807,22 @@ def main(argv: list[str] | None = None) -> None:
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
+    add("fx", cmd_fx, "light, lens and film effects on a clip: halation, bloom, mist, light leaks, grain, weave, flicker, vignette, aberration, lens, dust (presets in fx-list)",
+        A("clip"), A("--out", required=True), A("--preset", help="a preset from fx-list, such as halation-classic or super8"),
+        A("--effect", help="one effect by name instead of a preset"), A("--set", action="append", help="a setting, key=value (repeatable)"),
+        A("--start", default="0"), A("--end"), A("--fade", type=float, default=0.0, help="seconds to fade the effect in and out"))
+    add("fx-still", cmd_fx_still, "the same light, lens and film effects on a photo",
+        A("photo"), A("--out", required=True), A("--preset"), A("--effect"), A("--set", action="append"))
+    add("fx-list", cmd_fx_list, "the light, lens and film presets")
+    add("checklist", cmd_checklist, "Michael's 150-item effects checklist: built, partly built or missing, by section",
+        A("--detail", action="store_true", help="list the items not built yet"), A("--all", action="store_true", help="with --detail, list every item"))
+    add("grade-list", cmd_grade_list, "the colour grades, each written out node by node")
+    add("grade-steps", cmd_grade_steps, "how to build one grade by hand in DaVinci Resolve, node by node", A("name"))
+    add("grade-export", cmd_grade_export, "write a grade's LUT (for look-use), one LUT per node and its step sheet", A("name", help="a grade, or all"))
+    add("grade-apply", cmd_grade_apply, "put a grade on the open Resolve timeline's clips, node by node where the clips have the nodes", A("name"))
+    add("grade-preview", cmd_grade_preview, "one still through many grades, labelled, to pick from",
+        A("photo"), A("--out", required=True), A("--names", help="grades, comma separated (default all)"))
+    add("grade-clip", cmd_grade_clip, "a copy of a clip with a grade baked in", A("clip"), A("name"), A("--out", required=True))
     add("card", cmd_card, "the breakdown layout: you talking full frame, dimmed, with a screen card over the lower middle",
         A("face", help="you talking"), A("card", help="the screen recording, chart or clip to explain"), A("--out", required=True),
         A("--y", type=float, default=0.64, help="the card's centre as a share of the height (0.3 to 0.8)"),

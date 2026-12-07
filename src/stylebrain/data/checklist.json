@@ -1,0 +1,987 @@
+[
+ {
+  "section": "Cuts",
+  "items": [
+   {
+    "n": 1,
+    "name": "Jump cuts",
+    "state": "built",
+    "where": "tighten, retakes, autopilot"
+   },
+   {
+    "n": 2,
+    "name": "J-cuts",
+    "state": "built",
+    "where": "jcut"
+   },
+   {
+    "n": 3,
+    "name": "L-cuts",
+    "state": "built",
+    "where": "lcut"
+   },
+   {
+    "n": 4,
+    "name": "Match cuts",
+    "state": "built",
+    "where": "match-find"
+   },
+   {
+    "n": 5,
+    "name": "Smash cuts",
+    "state": "built",
+    "where": "cut-smash"
+   },
+   {
+    "n": 6,
+    "name": "Beat-synced cuts",
+    "state": "built",
+    "where": "music-snap"
+   },
+   {
+    "n": 7,
+    "name": "Rapid-fire montage",
+    "state": "partial",
+    "where": "strip-collage; no 3-5 frame montage builder"
+   },
+   {
+    "n": 8,
+    "name": "Cutaway B-roll",
+    "state": "built",
+    "where": "broll"
+   },
+   {
+    "n": 9,
+    "name": "Pattern interrupts",
+    "state": "partial",
+    "where": "review flags pace; no automatic every-2-4 s change"
+   },
+   {
+    "n": 10,
+    "name": "Cut on action",
+    "state": "built",
+    "where": "cut-motion"
+   },
+   {
+    "n": 11,
+    "name": "Cross-cutting",
+    "state": "missing",
+    "where": "split only"
+   },
+   {
+    "n": 12,
+    "name": "Freeze-frame cuts",
+    "state": "partial",
+    "where": "pixel freeze graphic; no real frame freeze"
+   }
+  ]
+ },
+ {
+  "section": "Speed and time",
+  "items": [
+   {
+    "n": 1,
+    "name": "Speed ramping",
+    "state": "built",
+    "where": "speed --ramp"
+   },
+   {
+    "n": 2,
+    "name": "Slow-motion hero shots",
+    "state": "built",
+    "where": "speed --smooth"
+   },
+   {
+    "n": 3,
+    "name": "Bezier time curves",
+    "state": "partial",
+    "where": "eased ramps, no curve shapes"
+   },
+   {
+    "n": 4,
+    "name": "Time-lapse",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 5,
+    "name": "Hyperlapse",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 6,
+    "name": "Reverse playback",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 7,
+    "name": "Freeze frame with zoom",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 8,
+    "name": "Stutter / frame hold",
+    "state": "partial",
+    "where": "pixel stutter text only"
+   },
+   {
+    "n": 9,
+    "name": "Flash-frame inserts",
+    "state": "built",
+    "where": "transition flash"
+   },
+   {
+    "n": 10,
+    "name": "Variable-speed montage",
+    "state": "partial",
+    "where": "speed per section by hand"
+   }
+  ]
+ },
+ {
+  "section": "Zooms and camera",
+  "items": [
+   {
+    "n": 1,
+    "name": "Punch-in zooms",
+    "state": "built",
+    "where": "reframe zoom, bounce"
+   },
+   {
+    "n": 2,
+    "name": "Slow push-in",
+    "state": "built",
+    "where": "slow-push"
+   },
+   {
+    "n": 3,
+    "name": "Dolly zoom",
+    "state": "built",
+    "where": "dolly-zoom"
+   },
+   {
+    "n": 4,
+    "name": "Whip pans",
+    "state": "built",
+    "where": "transition whip"
+   },
+   {
+    "n": 5,
+    "name": "Digital shake",
+    "state": "built",
+    "where": "camera-float"
+   },
+   {
+    "n": 6,
+    "name": "Impact shake",
+    "state": "built",
+    "where": "shake"
+   },
+   {
+    "n": 7,
+    "name": "Parallax 2.5D",
+    "state": "built",
+    "where": "parallax"
+   },
+   {
+    "n": 8,
+    "name": "Crash zoom",
+    "state": "partial",
+    "where": "zoom transition; no 100-300% crash"
+   },
+   {
+    "n": 9,
+    "name": "Auto-reframe",
+    "state": "built",
+    "where": "reframe, wide-clip"
+   },
+   {
+    "n": 10,
+    "name": "Stabilisation",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 11,
+    "name": "Virtual camera moves",
+    "state": "partial",
+    "where": "reframe per clip, not keyframed pans"
+   },
+   {
+    "n": 12,
+    "name": "Tracking zoom",
+    "state": "partial",
+    "where": "follow-label tracks him; zoom not locked on"
+   }
+  ]
+ },
+ {
+  "section": "Transitions",
+  "items": [
+   {
+    "n": 1,
+    "name": "Whip",
+    "state": "built",
+    "where": "whip"
+   },
+   {
+    "n": 2,
+    "name": "Zoom",
+    "state": "built",
+    "where": "zoom"
+   },
+   {
+    "n": 3,
+    "name": "Spin",
+    "state": "built",
+    "where": "spin"
+   },
+   {
+    "n": 4,
+    "name": "Glitch",
+    "state": "built",
+    "where": "glitch"
+   },
+   {
+    "n": 5,
+    "name": "Light leak",
+    "state": "partial",
+    "where": "leak fx, not yet a transition"
+   },
+   {
+    "n": 6,
+    "name": "Flash / white-out",
+    "state": "built",
+    "where": "flash"
+   },
+   {
+    "n": 7,
+    "name": "Object wipe",
+    "state": "partial",
+    "where": "cover-find finds blackouts only"
+   },
+   {
+    "n": 8,
+    "name": "Mask / shape reveal",
+    "state": "partial",
+    "where": "maskflash, mask-glitch; no shape reveal"
+   },
+   {
+    "n": 9,
+    "name": "Shake transition",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 10,
+    "name": "Film burn",
+    "state": "built",
+    "where": "burn"
+   },
+   {
+    "n": 11,
+    "name": "Sound-bridged",
+    "state": "built",
+    "where": "pairings, sfx-auto"
+   },
+   {
+    "n": 12,
+    "name": "Luma fade",
+    "state": "missing",
+    "where": ""
+   }
+  ]
+ },
+ {
+  "section": "Colour and look",
+  "items": [
+   {
+    "n": 1,
+    "name": "Cinematic grade",
+    "state": "built",
+    "where": "grades"
+   },
+   {
+    "n": 2,
+    "name": "Teal and orange",
+    "state": "built",
+    "where": "look-teal-orange-*"
+   },
+   {
+    "n": 3,
+    "name": "Desaturated gritty",
+    "state": "built",
+    "where": "bleach-bypass, moody-gym"
+   },
+   {
+    "n": 4,
+    "name": "LUTs",
+    "state": "built",
+    "where": "look-use"
+   },
+   {
+    "n": 5,
+    "name": "Selective colour",
+    "state": "built",
+    "where": "noir-red"
+   },
+   {
+    "n": 6,
+    "name": "Skin isolation",
+    "state": "partial",
+    "where": "skin kept in signature grades; no secondary tool"
+   },
+   {
+    "n": 7,
+    "name": "Vignette",
+    "state": "built",
+    "where": "fx vignette"
+   },
+   {
+    "n": 8,
+    "name": "Film grain",
+    "state": "built",
+    "where": "fx grain"
+   },
+   {
+    "n": 9,
+    "name": "Bloom / glow",
+    "state": "built",
+    "where": "fx bloom"
+   },
+   {
+    "n": 10,
+    "name": "Muscle definition contrast",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 11,
+    "name": "Colour matching cameras",
+    "state": "partial",
+    "where": "look-make from a reference"
+   },
+   {
+    "n": 12,
+    "name": "Day to night / mood shifts",
+    "state": "built",
+    "where": "day-for-night"
+   },
+   {
+    "n": 13,
+    "name": "B&W flashbacks",
+    "state": "built",
+    "where": "noir, silver-bw"
+   },
+   {
+    "n": 14,
+    "name": "Chromatic aberration",
+    "state": "built",
+    "where": "fx aberration"
+   }
+  ]
+ },
+ {
+  "section": "Text and motion design",
+  "items": [
+   {
+    "n": 1,
+    "name": "Kinetic typography",
+    "state": "built",
+    "where": "kinetic"
+   },
+   {
+    "n": 2,
+    "name": "Word-by-word captions",
+    "state": "built",
+    "where": "caption_style"
+   },
+   {
+    "n": 3,
+    "name": "Captions with emoji",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Lower thirds",
+    "state": "built",
+    "where": "lower_third"
+   },
+   {
+    "n": 5,
+    "name": "Stat overlays",
+    "state": "built",
+    "where": "stats_card"
+   },
+   {
+    "n": 6,
+    "name": "Progress bars and counters",
+    "state": "built",
+    "where": "counters"
+   },
+   {
+    "n": 7,
+    "name": "Pop-up memes / reactions",
+    "state": "partial",
+    "where": "meme text only"
+   },
+   {
+    "n": 8,
+    "name": "Callout arrows and circles",
+    "state": "built",
+    "where": "drawn_marks"
+   },
+   {
+    "n": 9,
+    "name": "Logos and stingers",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 10,
+    "name": "Title cards",
+    "state": "built",
+    "where": "title-card-box"
+   },
+   {
+    "n": 11,
+    "name": "Text behind subject",
+    "state": "built",
+    "where": "behind"
+   },
+   {
+    "n": 12,
+    "name": "3D tracked text",
+    "state": "missing",
+    "where": "needs a tracker"
+   },
+   {
+    "n": 13,
+    "name": "Charts and graphs",
+    "state": "built",
+    "where": "explainers"
+   },
+   {
+    "n": 14,
+    "name": "Countdown timers",
+    "state": "built",
+    "where": "countdown"
+   },
+   {
+    "n": 15,
+    "name": "Meme stickers",
+    "state": "partial",
+    "where": "meme-tilt"
+   }
+  ]
+ },
+ {
+  "section": "Compositing and VFX",
+  "items": [
+   {
+    "n": 1,
+    "name": "Rotoscoping",
+    "state": "partial",
+    "where": "person matte per frame"
+   },
+   {
+    "n": 2,
+    "name": "AI subject isolation",
+    "state": "built",
+    "where": "MediaPipe matte"
+   },
+   {
+    "n": 3,
+    "name": "Green screen keying",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Split screen",
+    "state": "built",
+    "where": "split"
+   },
+   {
+    "n": 5,
+    "name": "Picture-in-picture",
+    "state": "built",
+    "where": "react"
+   },
+   {
+    "n": 6,
+    "name": "Clone",
+    "state": "built",
+    "where": "clone"
+   },
+   {
+    "n": 7,
+    "name": "Ghost trails / echo",
+    "state": "partial",
+    "where": "ghost-stack; no motion echo"
+   },
+   {
+    "n": 8,
+    "name": "Lightning / energy",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 9,
+    "name": "Muscle glow / pump",
+    "state": "partial",
+    "where": "flicker, silhouette rim"
+   },
+   {
+    "n": 10,
+    "name": "Object removal",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 11,
+    "name": "Screen replacement",
+    "state": "partial",
+    "where": "screen-overlay, not tracked"
+   },
+   {
+    "n": 12,
+    "name": "Freeze with outline glow",
+    "state": "partial",
+    "where": "pop-out outline"
+   },
+   {
+    "n": 13,
+    "name": "Camera tracking",
+    "state": "partial",
+    "where": "body tracking only"
+   },
+   {
+    "n": 14,
+    "name": "Particles (sparks, chalk)",
+    "state": "partial",
+    "where": "particles transition only"
+   },
+   {
+    "n": 15,
+    "name": "Smoke / fire / flare overlays",
+    "state": "partial",
+    "where": "light leaks now; smoke and fire missing"
+   }
+  ]
+ },
+ {
+  "section": "Audio",
+  "items": [
+   {
+    "n": 1,
+    "name": "Bass-drop sync",
+    "state": "built",
+    "where": "sfx on beats"
+   },
+   {
+    "n": 2,
+    "name": "Whoosh and riser",
+    "state": "built",
+    "where": "sfx"
+   },
+   {
+    "n": 3,
+    "name": "Impact hits",
+    "state": "built",
+    "where": "sfx"
+   },
+   {
+    "n": 4,
+    "name": "Ducking",
+    "state": "built",
+    "where": "music bed under speech"
+   },
+   {
+    "n": 5,
+    "name": "Vocal cleanup",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 6,
+    "name": "Meme sound effects",
+    "state": "partial",
+    "where": "library by tag, sounds to fetch"
+   },
+   {
+    "n": 7,
+    "name": "Dynamic music layering",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 8,
+    "name": "Silence for effect",
+    "state": "partial",
+    "where": "muffle, blackout"
+   },
+   {
+    "n": 9,
+    "name": "Gym ambience enhancement",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 10,
+    "name": "Sidechain pump",
+    "state": "partial",
+    "where": "ducking only"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: scale and zoom",
+  "items": [
+   {
+    "n": 1,
+    "name": "Punch-in and hold",
+    "state": "built",
+    "where": "bounce, reframe"
+   },
+   {
+    "n": 2,
+    "name": "Zoom-out reset",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 3,
+    "name": "Slow push 100-108%",
+    "state": "built",
+    "where": "slow-push"
+   },
+   {
+    "n": 4,
+    "name": "Beat pulse",
+    "state": "partial",
+    "where": "bounce at one time"
+   },
+   {
+    "n": 5,
+    "name": "Ease-out zoom",
+    "state": "partial",
+    "where": ""
+   },
+   {
+    "n": 6,
+    "name": "Overshoot zoom",
+    "state": "built",
+    "where": "bounce"
+   },
+   {
+    "n": 7,
+    "name": "Crash zoom with blur",
+    "state": "partial",
+    "where": "zoom transition"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: position",
+  "items": [
+   {
+    "n": 1,
+    "name": "Virtual pan across 4K",
+    "state": "partial",
+    "where": "reframe"
+   },
+   {
+    "n": 2,
+    "name": "Reframe between two people",
+    "state": "partial",
+    "where": "wide-clip"
+   },
+   {
+    "n": 3,
+    "name": "Fake handheld",
+    "state": "built",
+    "where": "camera-float"
+   },
+   {
+    "n": 4,
+    "name": "Impact shake decay",
+    "state": "built",
+    "where": "shake"
+   },
+   {
+    "n": 5,
+    "name": "Whip slide",
+    "state": "built",
+    "where": "whip"
+   },
+   {
+    "n": 6,
+    "name": "Slide-in transitions",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 7,
+    "name": "Parallax layering",
+    "state": "built",
+    "where": "parallax"
+   },
+   {
+    "n": 8,
+    "name": "Manual subject tracking",
+    "state": "partial",
+    "where": "follow-label"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: rotation",
+  "items": [
+   {
+    "n": 1,
+    "name": "Dutch tilt",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 2,
+    "name": "Spin with scale bump",
+    "state": "built",
+    "where": "spin"
+   },
+   {
+    "n": 3,
+    "name": "Shake-rotate",
+    "state": "built",
+    "where": "camera-float roll"
+   },
+   {
+    "n": 4,
+    "name": "Rotating stickers",
+    "state": "partial",
+    "where": "meme-tilt"
+   },
+   {
+    "n": 5,
+    "name": "Camera roll",
+    "state": "missing",
+    "where": ""
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: opacity",
+  "items": [
+   {
+    "n": 1,
+    "name": "Flash frames",
+    "state": "built",
+    "where": "flash"
+   },
+   {
+    "n": 2,
+    "name": "Cross-dissolve control",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 3,
+    "name": "Ghost echo",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Text fades",
+    "state": "built",
+    "where": "text_fx"
+   },
+   {
+    "n": 5,
+    "name": "Overlay intensity ramps",
+    "state": "built",
+    "where": "fx --fade"
+   },
+   {
+    "n": 6,
+    "name": "Flicker",
+    "state": "built",
+    "where": "flicker"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: speed",
+  "items": [
+   {
+    "n": 1,
+    "name": "Ramp into lockout",
+    "state": "built",
+    "where": "speed --ramp"
+   },
+   {
+    "n": 2,
+    "name": "Ramp into a whip",
+    "state": "partial",
+    "where": ""
+   },
+   {
+    "n": 3,
+    "name": "Bezier time curves",
+    "state": "partial",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Freeze-hold",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 5,
+    "name": "Reverse then forward",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 6,
+    "name": "Slow-mo snap to real time",
+    "state": "partial",
+    "where": "--ramp-out"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: text",
+  "items": [
+   {
+    "n": 1,
+    "name": "Word pop-in overshoot",
+    "state": "built",
+    "where": "text_fx pop"
+   },
+   {
+    "n": 2,
+    "name": "Active word highlight",
+    "state": "built",
+    "where": "caption_style"
+   },
+   {
+    "n": 3,
+    "name": "Bouncing captions",
+    "state": "partial",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Kinetic slides",
+    "state": "built",
+    "where": "kinetic"
+   },
+   {
+    "n": 5,
+    "name": "Text shake",
+    "state": "built",
+    "where": "shake-alarm"
+   },
+   {
+    "n": 6,
+    "name": "Counters",
+    "state": "built",
+    "where": "counters"
+   },
+   {
+    "n": 7,
+    "name": "Typewriter",
+    "state": "built",
+    "where": "typewriter"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: masks",
+  "items": [
+   {
+    "n": 1,
+    "name": "Mask wipe reveal",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 2,
+    "name": "Text-behind reveal",
+    "state": "built",
+    "where": "behind"
+   },
+   {
+    "n": 3,
+    "name": "Spotlight following him",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Split-screen slide",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 5,
+    "name": "Shape reveals on stats",
+    "state": "partial",
+    "where": "charts"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: effect parameters",
+  "items": [
+   {
+    "n": 1,
+    "name": "RGB split ramp",
+    "state": "partial",
+    "where": "glitch transition"
+   },
+   {
+    "n": 2,
+    "name": "Blur ramps",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 3,
+    "name": "Glow pulses",
+    "state": "missing",
+    "where": ""
+   },
+   {
+    "n": 4,
+    "name": "Grade shifts mid-clip",
+    "state": "missing",
+    "where": ""
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: audio",
+  "items": [
+   {
+    "n": 1,
+    "name": "Manual ducking",
+    "state": "built",
+    "where": "music"
+   },
+   {
+    "n": 2,
+    "name": "Volume swells and drops",
+    "state": "partial",
+    "where": ""
+   }
+  ]
+ }
+]

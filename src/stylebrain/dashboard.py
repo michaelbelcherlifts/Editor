@@ -625,7 +625,8 @@ def reply_note(base: str | Path, note_id: str, text: str, now: dt.datetime | Non
 # The effects library ---------------------------------------------------------------------------
 
 EFFECT_KINDS = {"text": "Text entrances", "caption": "Caption styles", "graphic": "Graphics", "transition": "Transitions",
-                "cut": "Cuts", "pairing": "Sound pairings", "saved": "Saved effects"}
+                "cut": "Cuts", "pairing": "Sound pairings", "light": "Light, lens and film", "look": "Colour grades",
+                "saved": "Saved effects"}
 
 
 def _arsenal(repo: str | Path | None = None, base: str | Path = ".") -> list[dict]:
