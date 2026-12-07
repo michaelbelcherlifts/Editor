@@ -153,3 +153,26 @@ of the existing functionality as well and improve upon it."
   findings, and what research says about each video in the plan (its evidence note and any run that named it),
   scheduled videos first. The home page carries "Research last ran" and a count of what is in the libraries.
 - Every page from before is still there, in the same order, with the new three after them.
+
+## Moving effect previews and Analytics (built 7 Dec 2026)
+
+- **Hover plays the effect.** "when I hover over an effect, I want to see the actual effect ... stills don't really
+  help me". `uv run stylebrain effect-previews` now also renders each effect as a small silent clip
+  (`library/dashboard/effects/ID.mp4`, 270 by 480, 12 frames a second, about 4 s) over two example clips,
+  `library/dashboard/example-a.mp4` and `example-b.mp4` (any two vertical clips of a few seconds; a test picture
+  stands in when they are missing). A graphic is drawn frame by frame over the footage; a graphic with a cut point
+  changes shot on it; a baked transition (`transition --kind K`) and a one-command effect (`stylebrain X CLIP --out`)
+  are run for real on the example clips. `--clips-only` skips the stills, `--only ID` renders one, `--all` renders
+  again what is already there. The page fetches a clip only when the pointer is on its picture (a click or tap
+  toggles it), and the server answers byte ranges so the video can loop. Clips are not committed; render them on
+  the computer the dashboard runs on, or copy the folder there.
+- **Analytics** (`/analytics`, `src/stylebrain/analytics.py`). "all those graphs of other people's trending videos
+  versus mine ... solely in my niche or tangential to my niche". His side is the hook ledger (the Instagram
+  insights export); the other side is the creator study (`data/creator-study/clips.csv`, YouTube Shorts) kept to
+  the creators in `analytics.CREATORS`, each marked `niche` or `near`. `library/dashboard/niche.json`
+  (`{"slug": ["Name", "niche"]}`) adds or moves one. Charts: views per video by creator (middle video and middle
+  half, his row in red), views per follower, length against views for every video, share of videos by length, his
+  reels over the year against the niche's middle Short, his middle reel by month, what niche hits have in common,
+  and the niche reels the trend reports noted. The last card lists what the charts cannot show yet. Nothing is
+  fetched: the page reads what is on the computer. Their numbers are YouTube views and his are Instagram views,
+  and the page says so.

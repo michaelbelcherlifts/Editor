@@ -270,7 +270,7 @@ def test_every_page_from_before_is_still_there_with_the_new_ones_after():
     names = [n for _, n in dash.PAGES]
     assert names[:11] == ["Next up", "Idea board", "Work in progress", "Calendar", "Stats", "Going viral", "Sounds", "Sprite styles",
                           "Upload", "Resolve", "Notes to Claude"]
-    assert names[11:] == ["Effects", "Media library", "Research"]
+    assert names[11:] == ["Effects", "Media library", "Research", "Analytics"]
 
 
 def test_effects_page_shows_the_library_and_what_past_videos_used(tmp_path):
@@ -338,3 +338,32 @@ def test_sprites_are_fetched_once_and_served_only_from_their_folder(tmp_path):
     body = dash.respond(tmp_path, "GET", "/effects")[1]
     assert '/sprite/132.png' in body and "/sprite/poke-ball.png" in body
     assert dash.fetch_sprites(tmp_path / "offline", lambda url: (_ for _ in ()).throw(OSError("offline"))) == 0
+
+
+def test_hovering_an_effect_plays_its_clip(tmp_path):
+    fx = dash.home(tmp_path) / "effects"
+    fx.mkdir(parents=True)
+    rows = dash.effects_view(tmp_path)["rows"]
+    eid = rows[0]["id"]
+    assert rows[0]["clip"] is None and dash.effect_clips(tmp_path) == set()
+    (fx / f"{eid}.mp4").write_bytes(b"\x00" * 64)
+    (fx / "_stand-in-example-a.mp4").write_bytes(b"\x00" * 8)
+    assert eid in dash.effect_clips(tmp_path)
+    body = dash.respond(tmp_path, "GET", "/effects")[1]
+    assert f'data-clip="/fx/{eid}.mp4"' in body and "mouseenter" in body         # the clip is fetched and played only on hover
+    assert dash.static_file(tmp_path, f"/fx/{eid}.mp4")[0] == "video/mp4"
+    assert dash.static_file(tmp_path, "/fx/_stand-in-example-a.mp4") is None
+
+
+def test_a_video_can_be_asked_for_in_pieces():
+    assert dash.byte_range(None, 100) == (0, 99) and dash.byte_range("bytes=0-", 100) == (0, 99)
+    assert dash.byte_range("bytes=10-19", 100) == (10, 19) and dash.byte_range("bytes=90-500", 100) == (90, 99)
+    assert dash.byte_range("bytes=-10", 100) == (90, 99) and dash.byte_range("nonsense", 100) == (0, 99)
+
+
+def test_the_blank_frame_is_a_real_picture():
+    import struct
+    import zlib
+    png = dash._BLANK_PNG
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and png[12:16] == b"IHDR"
+    assert struct.unpack(">I", png[29:33])[0] == zlib.crc32(png[12:29])
