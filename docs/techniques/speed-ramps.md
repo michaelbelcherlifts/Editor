@@ -217,6 +217,22 @@ five Shorts, 2.2 minutes read.
 House look: a PR stays plain footage under the pixel HUD (HP bar, level-up after the
 lockout); the critical-hit ramp belongs to the montage hits, not the PR rep.
 
+## Gym-challenge Shorts: MekLuvin (round 100, 7 Dec 2026)
+
+`rampfind` on five MekLuvin stranger-challenge Shorts (first 60 s each, 4.1 minutes in
+all; raw numbers in `data/technique-research/rounds/r100.json`):
+
+- **5 fast-in candidates in 4.1 minutes** (about 1.2 a minute; 0, 0, 1, 1 and 3 per
+  Short), against Chris Bumstead's 3.5 a minute (round 72). Not checked by eye; round 71
+  found about 1 in 7 fast-in candidates on a no-ramp control is false. So at most a
+  light ramp on a lift now and then, which fits round 74's finding that story
+  creators barely ramp.
+- **Three of the five (the 2.6M, 1M and 496K ones) repeat one frame in five** (held
+  share 0.20 to 0.21, a doubled frame every 0.4 to 0.9 s through the whole Short). That
+  is footage shot at 24 fps placed on a 30 fps timeline, not slow motion; the other
+  two are a clean 30 fps. Don't read a steady 20% held share as a ramp: `rfana` now
+  says so (`pulldown`).
+
 ## Next to measure
 
 - Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
