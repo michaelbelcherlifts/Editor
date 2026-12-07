@@ -182,6 +182,41 @@ Across rounds 72 and 74, Chris Bumstead is the only one of five reference
 creators who speed ramps. Michael's montages can ramp for a single lift
 moment, and his talking or gym-moment reels need none.
 
+## A powerlifter: Russel Orhii (round 96, 7 Dec 2026)
+
+Does an elite powerlifter, the closest reference to Michael, slow his lifts down? The
+`fastIn` test (`rampfind.js`, first 36 s) on five of Russel Orhii's latest lift Shorts:
+
+| Short | kind | shots | fastIn | a minute | other slow stretches |
+|---|---|---|---|---|---|
+| "ALL TIME SQUAT PR!" (P6Yla6ymPNM, 37K) | one PR squat | 1 | 0 | 0 | 1, entered over 1.25 s (setup, the lifter pausing) |
+| "Idk if 771lbs has ever moved this fast" (XkWSxLeX4lU, 45K) | one heavy squat | 1 | 0 | 0 | 1, entered over 0.95 s |
+| "Pull game still strong" (hfzdcCferpY, 12K) | one deadlift | 1 | 0 | 0 | 1, entered over 0.42 s (lockout) |
+| "Deadlift feels good again" (6IHdpgVpABo, 75K) | deadlift day montage | 16 | 5 | 8.4 | 2 |
+| "Back on it!!" (5AHrs1yEQnY, 15K) | squat day montage | 17 | 2 | 3.3 | 1 |
+
+For scale: velocity edits 4.3 a minute, Chris Bumstead 3.5, the no-ramp controls 0.8.
+
+- **The PR itself plays at true speed, in one take.** None of the three single-lift
+  Shorts slows down: the bar speed is the point ("has ever moved this fast"), and a
+  slowed PR would hide it. Their slow stretches fall over 0.4 to 1.25 s, which is the
+  lifter pausing or locking out, not a ramp.
+- **The training-day montages ramp**, at or above velocity-edit rates. The candidates
+  snap in (0.05 to 0.17 s) and mostly snap back out (0.08 s in 4 of 5 on the deadlift
+  montage), the velocity shape of round 71, not the Bumstead cinematic ease-out. No
+  doubled frames, so if real they were filmed at 60 fps or more. Not checked by eye
+  (the pane draws grey while hidden), so read the montage numbers as candidates.
+- A deadlift lockout did not trip `fastIn` (0.42 s fall), so the test is not simply
+  catching bars stopping.
+
+For the editor and Michael's reels: show a PR or a max attempt whole and at real speed
+(the house rule already says a lift is shown whole); keep ramps for the training-day
+montage around it, `--ramp 0.15 --ramp-out 0.12` for the snap shape. Caveat: one creator,
+five Shorts, 2.2 minutes read.
+
+House look: a PR stays plain footage under the pixel HUD (HP bar, level-up after the
+lockout); the critical-hit ramp belongs to the montage hits, not the PR rep.
+
 ## Next to measure
 
 - Check the round 71 `fastIn` candidates by eye (rfstrip) once the browser
