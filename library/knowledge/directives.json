@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-03",
+ "updated": "2026-12-07",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1970,6 +1970,125 @@
    "state": "gap",
    "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "resolve-staged-timelines",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "process"
+   ],
+   "rule": "Every video is edited as Resolve timelines he can watch being built, one new timeline per stage (raw takes, then background and cut-out, then graphics and captions), with every layer on its own named track. No long opaque renders before the final.",
+   "state": "built",
+   "quote": "That's how you should be doing all of these videos",
+   "held": [
+    "code:src/stylebrain/stages.py (`stage-takes`, `stage-build 2`, `stage-build 3`; track names in `TRACKS`)",
+    "doc:docs/staged-build.md"
+   ],
+   "verify": [
+    {
+     "command": "stage-takes"
+    },
+    {
+     "command": "stage-build"
+    },
+    {
+     "attr": "stylebrain.stages:TRACKS.3.3",
+     "equals": "Michael cut out"
+    }
+   ]
+  },
+  {
+   "id": "j-cuts-on-talking-cuts",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Talking cuts are J-cuts: the next line is heard 5 frames before the picture changes, 3 frames on a jump cut inside a line.",
+   "state": "built",
+   "quote": "Use J-cuts for retention",
+   "held": [
+    "code:src/stylebrain/stages.py (`edit_from_plan`: JCUT and JUMP)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.stages:JCUT",
+     "equals": 5
+    },
+    {
+     "attr": "stylebrain.stages:JUMP",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "id": "fixes-come-as-markers",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "process"
+   ],
+   "rule": "He gives fixes as Resolve markers with notes. Read them back as a fix list tied to the line and source moment, and when a marker covers a range use its in and out points exactly, with no automatic trim.",
+   "state": "built",
+   "quote": "From the markers that I've inputted and had you work with",
+   "held": [
+    "code:src/stylebrain/stages.py (`read_fixes`, `stage-fixes`: timeline and clip markers, `exact` for a marked range)"
+   ],
+   "verify": [
+    {
+     "command": "stage-fixes"
+    }
+   ]
+  },
+  {
+   "id": "resolve-calls-time-limited",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process",
+    "edit"
+   ],
+   "rule": "Every call to Resolve is time-limited. Resolve hangs scripted calls while it sits on the Deliver page, so check its health first, move it to the Edit page, and say straight away when a call stalls.",
+   "state": "built",
+   "quote": "when I clicked off the render page, the script was hung",
+   "held": [
+    "code:src/stylebrain/resolve_health.py (`check` from a child process, `guard` before build, markers and every stage command, `watchdog`)"
+   ],
+   "verify": [
+    {
+     "command": "resolve-health"
+    },
+    {
+     "attr": "stylebrain.resolve_health:TIMEOUT",
+     "equals": 8.0
+    }
+   ]
+  },
+  {
+   "id": "layer-files-per-version",
+   "said": "2026-12-07",
+   "who": "finding",
+   "scope": [
+    "process",
+    "edit"
+   ],
+   "rule": "Each version of a video keeps its layer files in its own folder, and a file a built timeline uses is never overwritten: a changed layer starts the next version.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/stages.py (`add_layer` copies into stages/v<N>/ read-only and starts a new version once one is built; `layer_problems` stops a build on a changed file)"
+   ],
+   "verify": [
+    {
+     "command": "stage-layer"
+    },
+    {
+     "command": "stage-status"
+    }
+   ],
+   "note": "On the height boosters reel the v1 timeline pointed at files a later render overwrote, so v1 showed v3's layers."
   }
  ]
 }

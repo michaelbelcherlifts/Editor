@@ -46,6 +46,15 @@ class Item:
     def GetStart(self):
         return self.start
 
+    def GetMarkers(self):
+        return dict(getattr(self, "markers", {}))
+
+    def GetLeftOffset(self):
+        return getattr(self, "left", 0)
+
+    def GetName(self):
+        return getattr(self, "name", "")
+
     def GetDuration(self):
         return self.duration
 
@@ -87,6 +96,15 @@ class Timeline:
     def _kind(self, kind):
         return self.audio if kind == "audio" else self.tracks
 
+    def SetTrackName(self, kind, index, name):
+        if index not in self._kind(kind):
+            return False
+        self.__dict__.setdefault("track_names", {})[(kind, index)] = name
+        return True
+
+    def GetTrackName(self, kind, index):
+        return self.__dict__.get("track_names", {}).get((kind, index), "")
+
     def GetTrackCount(self, kind):
         return len(self._kind(kind))
 
@@ -127,6 +145,7 @@ class MediaPool:
         for i in infos:
             length = i["endFrame"] - i["startFrame"] + (1 if self.end_inclusive else 0)
             item = Item(i["recordFrame"], length)
+            item.left, item.name = i["startFrame"], str(getattr(i["mediaPoolItem"], "path", "")).rsplit("/", 1)[-1]
             if i.get("mediaType") == 2:
                 # Like Resolve, sound does not land on a track that already holds something there.
                 if any(o.start < item.start + length and item.start < o.start + o.duration
@@ -178,6 +197,12 @@ class Project:
     def GetCurrentTimeline(self):
         return self.current
 
+    def GetName(self):
+        return getattr(self, "name", "Fake project")
+
+    def IsRenderingInProgress(self):
+        return getattr(self, "rendering", False)
+
     def GetTimelineCount(self):
         return len(self.timelines)
 
@@ -197,4 +222,14 @@ class Resolve:
 
     def SaveProject(self):
         self.saves += 1
+        return True
+
+    def GetVersionString(self):
+        return "21.2.0"
+
+    def GetCurrentPage(self):
+        return getattr(self, "page", "edit")
+
+    def OpenPage(self, page):
+        self.page = page
         return True
