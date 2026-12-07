@@ -19,18 +19,21 @@ import datetime as dt
 import html
 import re
 import secrets
+import shutil
+import threading
 import statistics
 import http.server
 import json
 import urllib.parse
 from pathlib import Path
 
-from . import clipindex, content, knowledge as kb, ledger, record as rec
+from . import assets, clipindex, content, knowledge as kb, ledger, record as rec, research
 from .edl import EditError
 
 PAGES = (("/", "Next up"), ("/ideas", "Idea board"), ("/work", "Work in progress"), ("/calendar", "Calendar"),
          ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"),
-         ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"))
+         ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"),
+         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"))
 PLATFORMS = ("instagram", "youtube", "tiktok", "facebook")
 COUNTS = ("reach", "views", "likes", "comments", "shares", "saves", "follows")
 REPORTS_SHOWN = 6     # trend reports the viral and sounds pages read, newest first
@@ -135,7 +138,17 @@ def next_up(base: str | Path = ".", today: dt.date | None = None) -> dict:
             "post": by_status(plan, READY) + unposted,
             "read": [d for r in records for d in rec.due(r, dt.datetime.combine(today, dt.time(23, 59)))],
             "repost": repost_due(ledger.load(base), today),
-            "stats": stat_sheet()}
+            "stats": stat_sheet(),
+            "research": [{"name": r["name"], "ago": r["ago"]} for r in research.streams(base)],
+            "library": library_counts(base)}
+
+
+def library_counts(base: str | Path = ".") -> dict:
+    """How much there is to work with: effects, and each kind of media asset."""
+    from . import songs
+    items = assets.load(base)
+    return {"effects": len(_arsenal(base=base)), "song": len(songs.load(base)),
+            **{k: sum(1 for a in items if a["kind"] == k) for k in assets.KINDS}}
 
 
 def idea_rows(plan: content.Plan, who: str | None = None, pillar: str | None = None, series: str | None = None,
@@ -609,37 +622,338 @@ def reply_note(base: str | Path, note_id: str, text: str, now: dt.datetime | Non
     r.write_text(json.dumps(replies, indent=1, ensure_ascii=False) + "\n")
     return replies[note_id]
 
+# The effects library ---------------------------------------------------------------------------
+
+EFFECT_KINDS = {"text": "Text entrances", "caption": "Caption styles", "graphic": "Graphics", "transition": "Transitions",
+                "cut": "Cuts", "pairing": "Sound pairings", "saved": "Saved effects"}
+
+
+def _arsenal(repo: str | Path | None = None, base: str | Path = ".") -> list[dict]:
+    """Every arsenal entry and saved effect, read from the repository this code is in and the working folder."""
+    from . import arsenal
+    entries, seen = [], set()
+    for folder in (Path(repo or REPO) / "library" / "arsenal", Path(base) / "library" / "arsenal"):
+        try:
+            found = arsenal.load(folder) if folder.is_dir() else []
+        except (EditError, ValueError):
+            found = []
+        for x in found:
+            if x["id"] not in seen:
+                seen.add(x["id"])
+                entries.append(x)
+    for folder in (Path(repo or REPO) / "library" / "effects", Path(base) / "library" / "effects"):
+        for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            try:
+                x = json.loads(p.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            if p.stem not in seen:
+                seen.add(p.stem)
+                entries.append({"id": p.stem, "kind": "saved", "name": p.stem.replace("-", " "), "about": x.get("about", ""), "beats": [],
+                                "energy": None, "creators": [], "template": x.get("template"), "how": [f"stylebrain effect-place {p.stem} --at TIME"],
+                                "reference": x.get("reference", "")})
+    return entries
+
+
+def effect_uses(base: str | Path = ".", entries: list[dict] | None = None) -> dict[str, list[dict]]:
+    """Which videos used each effect: the use log (`asset-use`), and what the video records' recipes placed."""
+    entries = entries if entries is not None else _arsenal(base=base)
+    by_kind = {}
+    for x in entries:         # "transition --kind slice" in a recipe's steps is the arsenal entry that says so in its `how`
+        for how in x.get("how") or []:
+            m = re.search(r"transition\b.*--kind\s+([\w-]+)", how)
+            if m:
+                by_kind.setdefault(m.group(1), x["id"])
+    out: dict[str, list[dict]] = {}
+
+    def note(fx: str, video: str, date: str | None, how: str, at=None) -> None:
+        rows = out.setdefault(fx, [])
+        if not any(r["video"] == video and r["how"] == how and r["at"] == at for r in rows):
+            rows.append({"video": video, "date": date or "", "how": how, "at": at})
+
+    for u in assets.uses(base):
+        if u.get("kind") == "effect":
+            note(u["id"], u["video"], u["date"], u.get("how", ""), u.get("at"))
+    for r in rec.load_all(base):
+        recipe = r.get("recipe") or {}
+        video, made = assets.slug(str(recipe.get("project") or r["id"])), r.get("made")
+        for fx in recipe.get("effects") or []:
+            note(str(fx.get("id") or "").split("@")[0], video, made, "placed on the timeline", fx.get("at"))
+        for step in recipe.get("steps") or []:
+            words = [str(w) for w in step]
+            if len(words) > 1 and words[0] == "effect-place":
+                note(words[1], video, made, "placed on the timeline")
+            elif words and words[0] == "transition" and "--kind" in words[:-1]:
+                kind = words[words.index("--kind") + 1]
+                note(by_kind.get(kind, f"fx:{kind}-transition"), video, made, "over a cut")
+    return {k: sorted(v, key=lambda r: r["date"], reverse=True) for k, v in out.items() if k}
+
+
+def effects_view(base: str | Path = ".", repo: str | Path | None = None, kind: str = "", q: str = "", used: bool = False) -> dict:
+    """The effects library: what exists, by kind, and what past videos used."""
+    entries = _arsenal(repo, base)
+    uses = effect_uses(base, entries)
+    known = {x["id"] for x in entries}
+    pics = effect_pictures(base)
+    words = [w for w in q.lower().split() if w]
+    rows = []
+    for x in entries:
+        hay = " ".join([x["id"], x["name"], x.get("about", ""), x.get("style") or "", " ".join(x.get("beats") or []),
+                        " ".join(x.get("creators") or []), " ".join(x.get("looks") or []), str(x.get("template") or "")]).lower()
+        mine = uses.get(x["id"], [])
+        if (kind and x["kind"] != kind) or (used and not mine) or not all(w in hay for w in words):
+            continue
+        rows.append({"id": x["id"], "kind": x["kind"], "name": x["name"], "about": x.get("about", ""), "beats": x.get("beats") or [],
+                     "energy": x.get("energy"), "creators": x.get("creators") or [], "looks": x.get("looks") or [], "style": x.get("style"),
+                     "template": x.get("template"), "how": x.get("how") or ([f"stylebrain effect-place {x['id']} --at TIME"] if x.get("template") else []),
+                     "sfx": [s.get("tag") for s in x.get("sfx") or [] if s.get("tag")], "uses": mine, "picture": x["id"] in pics})
+    rows.sort(key=lambda r: (not r["uses"], -(len(r["uses"])), list(EFFECT_KINDS).index(r["kind"]) if r["kind"] in EFFECT_KINDS else 99, r["name"].lower()))
+    counts: dict[str, int] = {}
+    for x in entries:
+        counts[x["kind"]] = counts.get(x["kind"], 0) + 1
+    videos: dict[str, dict] = {}
+    names = {x["id"]: x["name"] for x in entries}
+    for fx, us in uses.items():
+        for u in us:
+            v = videos.setdefault(u["video"], {"video": u["video"], "date": u["date"], "used": []})
+            v["date"] = max(v["date"], u["date"])
+            v["used"].append({"id": fx, "name": names.get(fx, fx.removeprefix("fx:").replace("-", " ")), "how": u["how"], "at": u["at"],
+                              "in_library": fx in known})
+    for v in videos.values():
+        v["used"].sort(key=lambda u: (u["at"] is None, u["at"] or 0.0, u["name"]))
+    return {"total": len(entries), "counts": counts, "used": sum(1 for x in entries if uses.get(x["id"])), "rows": rows,
+            "videos": sorted(videos.values(), key=lambda v: v["date"], reverse=True), "kind": kind, "q": q, "only_used": used}
+
+
+def effect_pictures(base: str | Path = ".") -> set[str]:
+    """Effects that have a preview picture on this computer (`stylebrain effect-previews` draws them)."""
+    folder = home(base) / "effects"
+    return {p.stem for p in folder.glob("*.jpg")} if folder.is_dir() else set()
+
+
+def draw_effect_previews(base: str | Path = ".", repo: str | Path | None = None, only_missing: bool = True,
+                         width: int = 270, height: int = 480, log=print) -> int:
+    """A small picture of every arsenal graphic at the moment it is fullest, for the effects page. Needs playwright."""
+    from .render import _SEEK, _browser
+    from .templates import build
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise EditError("drawing previews needs playwright; run `uv sync --all-extras`") from None
+    folder = home(base) / "effects"
+    folder.mkdir(parents=True, exist_ok=True)
+    todo = [x for x in _arsenal(repo, base) if x.get("template") and x["kind"] != "saved" and not (only_missing and (folder / f"{x['id']}.jpg").exists())]
+    made = 0
+    with sync_playwright() as p:
+        browser = _browser(p)
+        page_ = browser.new_page(viewport={"width": 540, "height": 960})
+        for x in todo:
+            try:
+                params = {**x.get("params", {})}
+                if x["template"] != "html":
+                    params.update(width=540, height=960)
+                doc, duration = build(x["template"], params)
+                page_.set_content(doc, wait_until="load")
+                page_.evaluate("document.fonts.ready")
+                peak = duration * (0.3 if x["kind"] == "transition" else 0.62) * 1000.0
+                for k in range(1, 11):         # walked there in steps: typed text and counters build on the frames before
+                    page_.evaluate(_SEEK, peak * k / 10)
+                page_.add_style_tag(content="html{background:linear-gradient(160deg,#3a4658,#1c2230)!important}")
+                page_.screenshot(path=str(folder / f"{x['id']}.jpg"), type="jpeg", quality=70, scale="css",
+                                 clip={"x": 0, "y": 0, "width": 540, "height": 960})
+                made += 1
+            except Exception as err:      # one entry that will not draw must not stop the rest
+                log(f"  {x['id']}: {type(err).__name__}: {str(err)[:120]}")
+        browser.close()
+    return made
+
+
+# The media library ----------------------------------------------------------------------------
+
+ASSET_KINDS = {"still": "Stills", "broll": "B-roll", "background": "Backgrounds", "sound": "Sounds", "song": "Songs"}
+
+
+def assets_view(base: str | Path = ".", kind: str = "", type_: str = "", q: str = "", unused: bool = False) -> dict:
+    """The media asset library as the page shows it: counts, the assets that fit, songs, and what each video used."""
+    from . import songs
+    log = assets.uses(base)
+    song_rows = []
+    for s in songs.load(base):
+        mine = sorted((u for u in log if u["id"] == s["id"]), key=lambda u: u["date"], reverse=True)
+        last = mine[0]["date"] if mine else (s.get("last_used") or "")[:10] or None
+        song_rows.append({"id": s["id"], "kind": "song", "type": s.get("source") or "link", "title": s.get("title") or s["id"],
+                          "artist": s.get("artist") or "", "tags": s.get("tags") or [], "people": [], "url": s.get("url") or "",
+                          "energy": s.get("energy"), "uses": mine, "count": max(len(mine), s.get("uses") or 0), "last_used": last,
+                          "seconds": s.get("seconds"), "file": None, "thumb": False, "on": [], "note": s.get("found") or ""})
+    words = [w for w in q.lower().split() if w]
+    if words or unused:
+        song_rows = [s for s in song_rows if all(w in f'{s["id"]} {s["title"]} {s["artist"]} {" ".join(s["tags"])}'.lower() for w in words)
+                     and not (unused and s["count"])]
+    everything = assets.load(base)
+    counts = {k: sum(1 for a in everything if a["kind"] == k) for k in assets.KINDS}
+    counts["song"] = len(songs.load(base))
+    rows = [] if kind == "song" else assets.find(q, kind=kind or None, type=type_ or None, unused=unused, base=base)
+    for a in rows:
+        a["thumb"] = assets.thumb_of(a, base) is not None
+        a["here"] = assets.file_of(a, base) is not None
+        a["count"] = len(a["uses"])
+    rows.sort(key=lambda a: (list(ASSET_KINDS).index(a["kind"]), a["type"], a["title"].lower()))
+    return {"counts": counts, "total": len(everything), "types": assets.types(base), "rows": rows,
+            "songs": song_rows if kind in ("", "song") else [], "videos": assets.videos(base), "kind": kind, "type": type_, "q": q,
+            "unused": unused, "problems": assets.check(base), "computer": assets.computer()}
+
+
+def asset_file(base: str | Path, asset_id: str, thumb: bool) -> Path | None:
+    """The picture or the file of an asset by id: only something the index names, inside the library folder."""
+    try:
+        a = assets.get(urllib.parse.unquote(asset_id), base)
+    except EditError:
+        return None
+    return assets.thumb_of(a, base) if thumb else assets.file_of(a, base)
+
+
+# Research ------------------------------------------------------------------------------------
+
+def research_view(base: str | Path = ".", repo: str | Path | None = None, today: dt.date | None = None) -> dict:
+    """When each research stream last ran, its latest runs, and what research says about each video."""
+    return {"streams": research.streams(base, repo), "videos": research.by_video(content.Plan(base), base, repo, today),
+            "scout": next((r for r in research.runs(base, repo) if r["stream"] == "burner"), None)}
+
+
+# The game look: sprites and fonts ---------------------------------------------------------------
+
+SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/{n}.png"
+ITEM_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/{name}.png"
+MASCOTS = {"/": 25, "/ideas": 54, "/work": 66, "/calendar": 251, "/stats": 68, "/viral": 78, "/sounds": 39, "/styles": 235,
+           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164}
+PARTY = (68, 78, 9, 94, 142, 149, 6, 130)          # one partner beside each line of the stat sheet, in order
+ITEMS = ("poke-ball", "great-ball", "ultra-ball", "master-ball", "tm-normal", "town-map", "vs-seeker", "fame-checker", "pokedex")
+FONTS = {"PixelifySans.ttf", "PressStart2P.ttf"}
+
+
+def sprites_dir(base: str | Path = ".") -> Path:
+    """Where the game's sprites are kept on this computer. Not committed: they are downloaded for his own use."""
+    return home(base) / "sprites"
+
+
+def fetch_sprites(base: str | Path = ".", get=None) -> int:
+    """Download any sprite the pages use that is not here yet. Quiet when offline: the pages work without them."""
+    import urllib.request
+    folder = sprites_dir(base)
+    wanted = {f"{n}.png": SPRITE_URL.format(n=n) for n in {*MASCOTS.values(), *PARTY}}
+    wanted.update({f"{name}.png": ITEM_URL.format(name=name) for name in ITEMS})
+    made = 0
+    for name, url in sorted(wanted.items()):
+        if (folder / name).exists():
+            continue
+        try:
+            data = get(url) if get else urllib.request.urlopen(url, timeout=15).read()      # noqa: S310
+        except Exception:
+            continue
+        if data[:4] == b"\x89PNG":
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(data)
+            made += 1
+    return made
+
+
+def static_file(base: str | Path, path: str) -> tuple[str, Path] | None:
+    """A picture, sprite, font or asset a page asks for: (content type, file), or None. Nothing outside the named folders."""
+    path = path.split("?")[0]
+    kind, _, name = path.strip("/").partition("/")
+    name = urllib.parse.unquote(name)
+    if not name or "/" in name or "\\" in name or name.startswith("."):
+        return None
+    if kind == "sprite" and re.fullmatch(r"[a-z0-9-]+\.png", name):
+        p = sprites_dir(base) / name
+    elif kind == "font" and name in FONTS:
+        p = Path(__file__).parent / "fonts" / name
+    elif kind == "fx" and re.fullmatch(r"[\w:.-]+\.jpg", name):
+        p = home(base) / "effects" / name
+    elif kind in ("thumb", "file"):
+        p = asset_file(base, name, kind == "thumb")
+        if p is None:
+            return None
+    else:
+        return None
+    if not p.is_file():
+        return None
+    ext = p.suffix.lower()
+    ctype = {**PREVIEW_TYPES, ".gif": "image/gif", ".ttf": "font/ttf", ".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
+             ".m4v": "video/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4"}.get(ext, "application/octet-stream")
+    return ctype, p
 
 
 CSS = """
-:root{--bg:#12141a;--card:#1b1e27;--line:#2a2f3c;--ink:#e8eaf0;--dim:#8a91a3;--hi:#7bd88f;--warn:#f0b35a}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
-nav a{color:var(--dim);text-decoration:none;padding:6px 12px;border-radius:6px}nav a.on{color:var(--bg);background:var(--hi);font-weight:600}
-nav b{margin-right:14px;padding:6px 0;letter-spacing:.08em}
-main{padding:20px;max-width:1280px;margin:auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+@font-face{font-family:Pixelify;src:url(/font/PixelifySans.ttf)}@font-face{font-family:Press;src:url(/font/PressStart2P.ttf)}
+:root{--bg:#f8f8f0;--card:#fff;--line:#d0d8e0;--ink:#404850;--dim:#78808c;--hi:#d03830;--warn:#c87800;--frame:#506880;--frame2:#a8d0e8;
+--sky:#b8dce8;--grass:#88c070;--hp:#48c868;--blue:#3068b0}
+*{box-sizing:border-box}img.px{image-rendering:pixelated}
+body{margin:0;font:17px/1.4 Pixelify,system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--sky);
+background-image:linear-gradient(rgba(255,255,255,.35) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.35) 2px,transparent 2px);background-size:32px 32px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px 18px;position:sticky;top:0;z-index:5;
+background:linear-gradient(#e85040,#c02820);border-bottom:4px solid #701810;box-shadow:0 4px 0 rgba(64,72,80,.25)}
+nav a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;border:2px solid transparent;text-shadow:1px 1px 0 #701810;white-space:nowrap}
+nav a:hover{border-color:#f8b0a0}nav a.on{color:var(--ink);background:#fff;border-color:#701810;text-shadow:none;font-weight:700}
+nav a.on::before{content:"\\25B6";font-size:11px;margin-right:6px;color:var(--hi)}
+nav b{display:flex;align-items:center;gap:8px;margin-right:12px;font:11px Press,monospace;color:#fff;text-shadow:2px 2px 0 #701810;letter-spacing:.04em}
+nav b img{width:30px;height:30px}
+main{padding:20px;max-width:1320px;margin:auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:6px}.top img{width:96px;height:96px;margin:-18px 0 -10px;animation:hop 1.6s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-4px)}}
+h1{font:18px/1.5 Press,monospace;margin:0 0 6px;color:var(--ink);text-shadow:2px 2px 0 #fff}
+h2{font:10px/1.6 Press,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
+p.dim{margin:0 0 14px;color:#506070}
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
-.n{float:right;color:var(--bg);background:var(--hi);border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}.n.z{background:var(--line);color:var(--dim)}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:12px;border-top:0}
-.dim{color:var(--dim)}.small{font-size:12px}.empty{color:var(--dim);font-style:italic}.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--dim);white-space:nowrap}
-.tag.his{color:var(--hi);border-color:var(--hi)}.warn{color:var(--warn)}
-.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden;margin:3px 0 10px}.bar i{display:block;height:100%;background:var(--hi)}
-.sk{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em}.lock{opacity:.45}
-form.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,button{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
-input[type=text]{flex:1;min-width:200px}button{background:var(--hi);color:var(--bg);border:0;font-weight:600;cursor:pointer}
-code{background:var(--bg);padding:1px 4px;border-radius:3px;font-size:12px}
-.tag.bad{color:var(--warn);border-color:var(--warn)}.btns form{display:inline-block;margin:0 4px 4px 0}button.quiet{background:var(--line);color:var(--ink)}
-td a{color:var(--hi)}a.tag{color:var(--dim)}a.tag{text-decoration:none}.card.go{border-color:var(--hi)}.note{border-top:1px solid var(--line);padding:10px 0}.reply{margin:8px 0 0 18px;padding-left:10px;border-left:2px solid var(--hi)}
-.msg{padding:8px 12px;border-radius:6px;margin-bottom:12px;background:var(--card);border:1px solid var(--warn)}
+.card{background:var(--card);border:3px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 3px var(--frame2),4px 4px 0 rgba(64,72,80,.22);padding:16px 18px;margin-bottom:16px;overflow-wrap:anywhere}
+.n{float:right;color:#fff;background:var(--hi);border-radius:4px;padding:1px 8px;font:10px/1.8 Press,monospace}.n::before{content:"Lv"}.n.z{background:var(--line);color:var(--dim)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:2px dotted var(--line);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:13px;border-top:0}
+.dim{color:var(--dim)}.small{font-size:14px}.empty{color:var(--dim);font-style:italic}
+.tag{display:inline-block;font-size:12px;border:2px solid var(--line);border-radius:4px;padding:0 6px;color:var(--dim);white-space:nowrap;background:#fff}
+.tag.his{color:#fff;background:var(--hp);border-color:#288848}.warn{color:var(--warn)}.tag.bad{color:#fff;background:var(--warn);border-color:#905800}
+.bar{height:12px;background:#506058;border:2px solid #404850;border-radius:6px;overflow:hidden;margin:3px 0 10px}.bar i{display:block;height:100%;background:var(--hp);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.bar i.mid{background:#f0c830}.bar i.low{background:#e85038}
+.sk{display:flex;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.04em}.lock{opacity:.45}
+.mon{display:flex;gap:8px;align-items:center}.mon>img{width:48px;height:48px;flex:none;margin:-6px 0}.mon>div{flex:1;min-width:0}
+form.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,button,textarea{font:inherit;background:#fff;color:var(--ink);border:2px solid var(--frame);border-radius:6px;padding:5px 10px}
+input[type=text],input[type=search]{flex:1;min-width:200px}button{background:var(--hi);color:#fff;border-color:#701810;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #701810}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #701810}button.quiet{background:#e8eef2;color:var(--ink);border-color:var(--frame);box-shadow:0 3px 0 var(--frame)}
+code{background:#eef2f4;padding:1px 4px;border-radius:3px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.btns form{display:inline-block;margin:0 4px 4px 0}td a,p a,.card a{color:var(--blue)}a.tag{color:var(--dim);text-decoration:none}
+.card.go{border-color:var(--hi)}.note{border-top:2px dotted var(--line);padding:10px 0}.reply{margin:8px 0 0 18px;padding-left:10px;border-left:3px solid var(--hp)}
+.msg{padding:10px 14px;border-radius:8px;margin-bottom:12px;background:#fff;border:3px solid var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chip{text-decoration:none;color:var(--ink)!important;background:#fff;border:2px solid var(--frame);border-radius:14px;padding:1px 12px;font-size:15px}
+.chip.on{background:var(--blue);color:#fff!important;border-color:#184078}.chip small{opacity:.7}
+.tiles{margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{background:#fff;border:2px solid var(--frame);border-radius:8px;padding:10px 12px;box-shadow:3px 3px 0 rgba(64,72,80,.18);overflow-wrap:anywhere}
+.tile.used{border-color:#288848;box-shadow:inset 0 0 0 2px #b8e8c0,3px 3px 0 rgba(64,72,80,.18)}
+.tile h3{margin:0 0 2px;font-size:17px}.tile .pic{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:5px;border:2px solid var(--line);background:#283040;margin-bottom:8px}
+.tile .pic.tall{aspect-ratio:9/16;max-height:320px;object-fit:contain;background:#2a3344}.tile .pic.none{display:flex;align-items:center;justify-content:center;color:#a8b8c8;font:10px Press,monospace;text-align:center}
+.tile ul{margin:6px 0 0;padding-left:16px;font-size:14px}.pips{color:var(--hi);letter-spacing:2px;font-size:11px}
+.ty{display:inline-block;font:9px/1.9 Press,monospace;color:#fff;border-radius:4px;padding:0 6px;text-transform:uppercase;text-shadow:1px 1px 0 rgba(0,0,0,.3);white-space:nowrap}
+.ty.text,.ty.still{background:#f08030}.ty.caption,.ty.sound{background:#f85888}.ty.graphic,.ty.broll{background:#78c850}.ty.transition,.ty.background{background:#6890f0}
+.ty.cut{background:#c03028}.ty.pairing,.ty.song{background:#a040a0}.ty.saved{background:#b8a038}.ty.burner{background:#f85888}.ty.growth{background:#78c850}.ty.technique{background:#6890f0}.ty.effects{background:#f08030}
 """
+
+
+def _sprite(name, cls: str = "px", alt: str = "") -> str:
+    """A sprite by dex number or item name. It takes itself off the page when the picture is not on this computer."""
+    return f'<img class="{cls}" src="/sprite/{name}.png" alt="{e(alt)}" onerror="this.remove()">'
 
 
 def page(title: str, here: str, body: str) -> str:
     nav = "".join(f'<a href="{u}"{" class=on" if u == here else ""}>{e(n)}</a>' for u, n in PAGES)
+    mascot = _sprite(MASCOTS[here]) if here in MASCOTS else ""
+    if mascot and "<h1>" in body:        # the page's partner sits beside its heading
+        head, _, rest = body.partition("</h1>")
+        more = ""
+        if rest.startswith("<p"):
+            more, _, rest = rest.partition("</p>")
+            more += "</p>"
+        body = f'<div class="top"><div>{head}</h1>{more}</div>{mascot}</div>{rest}'
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{e(title)} · Style Brain</title>'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><style>{CSS}</style></head>'
-            f'<body><nav><b>STAT MAXING</b>{nav}</nav><main>{body}</main></body></html>')
+            f'<body><nav><b>{_sprite("poke-ball")}STAT MAXING</b>{nav}</nav><main>{body}</main></body></html>')
 
 
 def _count(n: int) -> str:
@@ -675,16 +989,28 @@ def home_page(d: dict) -> str:
     clips = (f'<div class="dim small" style="margin-top:8px">{d["unused_clips"]} clips no video has used yet, see '
              f'<a href="/work" style="color:var(--hi)">work in progress</a>.</div>') if d["unused_clips"] else ""
     stats = "".join(
-        f'<div class="sk lock"><span>{e(s["label"])}</span><span>LOCKED</span></div><div class="bar"></div>' if s.get("locked") else
-        f'<div class="sk"><span>{e(s["label"])}</span><span>{e(s["level"])}</span></div><div class="dim small">{e(s["text"])}</div>'
-        f'<div class="bar"><i style="width:{s["share"] * 100:.0f}%"></i></div>' for s in d["stats"])
+        f'<div class="mon lock">{_sprite(PARTY[k % len(PARTY)])}<div><div class="sk"><span>{e(s["label"])}</span><span>LOCKED</span></div><div class="bar"></div></div></div>'
+        if s.get("locked") else
+        f'<div class="mon">{_sprite(PARTY[k % len(PARTY)])}<div><div class="sk"><span>{e(s["label"])}</span><span>{e(s["level"])}</span></div>'
+        f'<div class="dim small">{e(s["text"])}</div>'
+        f'<div class="bar"><i class="{"low" if s["share"] < 0.2 else "mid" if s["share"] < 0.5 else ""}" style="width:{s["share"] * 100:.0f}%"></i></div></div></div>'
+        for k, s in enumerate(d["stats"]))
     left = (_section("Film", film, "Nothing to film in this week's or next week's plan. `stylebrain plan-week` proposes one.")
             + _section("Edit", edit, "No filmed idea is waiting for a cut. Mark one filmed with `stylebrain idea-set ID --status recorded`.", foot=clips)
             + _section("Post", post, "No finished video is waiting. After an export, `stylebrain record-add RECIPE` puts it here.")
             + _section("Read", read, "No readings owed. A posted video shows here at 24 hours, 72 hours and 7 days.")
             + _section("Repost", repost, "No old hit has rested long enough, or no results are imported yet (`stylebrain ledger-import EXPORT.csv`).",
                        head='<tr><th>Reel</th><th>Reach</th><th>Size</th><th>Pull</th></tr>', limit=None))
-    right = f'<div class="card"><h2>Stat sheet</h2>{stats}</div>'
+    ran = "".join(f'<tr><td class="small">{e(r["name"])}</td><td class="small" style="text-align:right">{e(r["ago"] or "no run yet")}</td></tr>'
+                  for r in d.get("research") or [])
+    lib = d.get("library") or {}
+    bag = "".join(f'<tr><td class="small"><a href="{u}">{e(n)}</a></td><td class="small" style="text-align:right">{c}</td></tr>' for u, n, c in (
+        ("/effects", "Effects to work with", lib.get("effects", 0)), ("/assets?kind=still", "Stills", lib.get("still", 0)),
+        ("/assets?kind=broll", "B-roll clips", lib.get("broll", 0)), ("/assets?kind=background", "Background videos", lib.get("background", 0)),
+        ("/assets?kind=sound", "Sounds", lib.get("sound", 0)), ("/assets?kind=song", "Songs", lib.get("song", 0))))
+    right = (f'<div class="card"><h2>Stat sheet</h2>{stats}</div>'
+             f'<div class="card"><h2>Research last ran</h2><table>{ran}</table><div class="small" style="margin-top:6px"><a href="/research">What it found</a></div></div>'
+             f'<div class="card"><h2>Bag</h2><table>{bag}</table></div>')
     return page("Next up", "/", f'<h1>Next up</h1><p class="dim">{_day(d["today"])}. Top to bottom is the order to work in.</p>'
                                 f'<div class="grid"><div>{left}</div><div>{right}</div></div>')
 
@@ -775,7 +1101,7 @@ def _change(now: float, before: float) -> str:
 def stats_page(d: dict) -> str:
     body = ""
     for p in d["platforms"]:
-        name = p["name"].capitalize()
+        name = {"youtube": "YouTube", "tiktok": "TikTok"}.get(p["name"], p["name"].capitalize())
         fol = p["followers"]
         follow = ""
         if fol:
@@ -887,6 +1213,169 @@ def preview(base: str | Path, name: str) -> tuple[str, bytes] | None:
     return PREVIEW_TYPES[p.suffix.lower()], p.read_bytes()
 
 
+def _chips(path: str, key: str, now: str, options: list[tuple[str, str, int | None]], keep: dict | None = None) -> str:
+    """A row of filter links: (value, label, count)."""
+    keep = {k: v for k, v in (keep or {}).items() if v and k != key}
+    out = ""
+    for value, label, count in options:
+        q = urllib.parse.urlencode({**keep, **({key: value} if value else {})})
+        out += (f'<a class="chip{" on" if value == now else ""}" href="{path}{"?" + q if q else ""}">{e(label)}'
+                + (f' <small>{count}</small>' if count is not None else "") + "</a>")
+    return f'<div class="chips">{out}</div>'
+
+
+def _at(seconds) -> str:
+    return "" if seconds is None else f" at {int(seconds // 60)}:{seconds % 60:04.1f}"
+
+
+def _uses(uses: list[dict], limit: int = 4) -> str:
+    if not uses:
+        return '<div class="dim small">Never used.</div>'
+    items = "".join(f'<li><b>{e(u["video"])}</b>{e(_at(u.get("at")))}, {_day(u["date"][:10]) if u["date"] else "-"}'
+                    + (f': {e(u["how"])}' if u.get("how") else "") + "</li>" for u in uses[:limit])
+    more = f'<li class="dim">and {len(uses) - limit} more</li>' if len(uses) > limit else ""
+    return f'<div class="small" style="margin-top:6px">Used {len(uses)}x, last {_day(uses[0]["date"][:10]) if uses[0]["date"] else "-"}</div><ul>{items}{more}</ul>'
+
+
+def effects_page(d: dict) -> str:
+    keep = {"kind": d["kind"], "q": d["q"], "used": "1" if d["only_used"] else ""}
+    kinds = [("", "All", d["total"])] + [(k, n, d["counts"].get(k, 0)) for k, n in EFFECT_KINDS.items() if d["counts"].get(k)]
+    search = (f'<form class="f" method="get"><input type="search" name="q" value="{e(d["q"])}" placeholder="Search: a word, a beat (hook, payoff), a creator, a look">'
+              + "".join(f'<input type="hidden" name="{k}" value="{e(v)}">' for k, v in keep.items() if v and k != "q") + "<button>Search</button></form>")
+    used_chip = _chips("/effects", "used", "1" if d["only_used"] else "", [("", "Everything", None), ("1", "Only what I have used", d["used"])], keep)
+    tiles = ""
+    for r in d["rows"]:
+        pic = (f'<img class="pic tall" loading="lazy" src="/fx/{urllib.parse.quote(r["id"])}.jpg" alt="">' if r["picture"] else "")
+        pips = "" if r["energy"] is None else f'<span class="pips" title="energy {r["energy"]} of 5">{"&#9679;" * int(r["energy"])}{"&#9675;" * (5 - int(r["energy"]))}</span>'
+        tags = "".join(f'<span class="tag">{e(b)}</span> ' for b in r["beats"])
+        looks = f'<div class="dim small">Looks: {e(", ".join(r["looks"]))}</div>' if r["looks"] else ""
+        seen = f'<div class="dim small">Seen on: {e(", ".join(r["creators"]))}</div>' if r["creators"] else ""
+        sfx = f'<div class="dim small">Sound: {e(", ".join(r["sfx"]))}</div>' if r["sfx"] else ""
+        how = f'<div class="small" style="margin-top:6px"><code>{e(r["how"][0])}</code></div>' if r["how"] else ""
+        tiles += (f'<div class="tile{" used" if r["uses"] else ""}">{pic}<span class="ty {e(r["kind"])}">{e(r["kind"])}</span> {pips}'
+                  f'<h3>{e(r["name"])}</h3><div class="dim small">{e(r["id"])}</div><div class="small" style="margin:6px 0">{e(r["about"])}</div>'
+                  f'{tags}{looks}{seen}{sfx}{how}{_uses(r["uses"])}</div>')
+    vids = ""
+    for v in d["videos"]:
+        items = "".join(f'<li><b>{e(u["name"])}</b>{e(_at(u["at"]))}' + (f': {e(u["how"])}' if u["how"] else "")
+                        + ("" if u["in_library"] else ' <span class="tag">made for this video</span>') + "</li>" for u in v["used"])
+        vids += f'<tr><td><b>{e(v["video"])}</b><div class="dim small">{_day(v["date"][:10]) if v["date"] else "-"}</div></td><td><ul style="margin:0;padding-left:16px">{items}</ul></td></tr>'
+    past = _card("What past videos used", f"<table><tr><th>Video</th><th>Effects, in order</th></tr>{vids}</table>" if vids else "",
+                 "No video has its effects written down yet. `stylebrain asset-use EFFECT_ID VIDEO --how \"...\"` logs one; exports made by the editor are read from their recipes.",
+                 len(d["videos"]))
+    grid = f'<div class="tiles">{tiles}</div>' if tiles else '<div class="card"><div class="empty">Nothing fits that search.</div></div>'
+    return page("Effects", "/effects", f'<h1>Effects library</h1><p class="dim">{d["total"]} effects to work with, {d["used"]} used so far. '
+                'The ones you have used come first, with a green frame.</p>'
+                f'{past}{_chips("/effects", "kind", d["kind"], kinds, keep)}{used_chip}{search}'
+                f'<p class="dim">{len(d["rows"])} shown.</p>{grid}')
+
+
+def _where(a: dict, computer: str) -> str:
+    if a.get("here"):
+        return ""
+    if a["kind"] == "song" or not a.get("on"):
+        return '<span class="tag">link</span>'
+    return f'<span class="tag bad">file on the {e(", ".join(a["on"]))}</span>'
+
+
+def _asset_tile(a: dict, computer: str) -> str:
+    if a.get("thumb"):
+        tall = a.get("height") and a.get("width") and a["height"] > a["width"]
+        img = f'<img class="pic{" tall" if tall else ""}" loading="lazy" src="/thumb/{urllib.parse.quote(a["id"])}" alt="">'
+        pic = f'<a href="/file/{urllib.parse.quote(a["id"])}" target="_blank">{img}</a>' if a.get("here") else img
+    elif a["kind"] in ("song", "sound"):
+        pic = ""
+    else:
+        pic = f'<div class="pic none">NO PICTURE<br>ON THIS COMPUTER</div>'
+    size = " · ".join(x for x in (f'{a["width"]}x{a["height"]}' if a.get("width") else "", f'{a["seconds"]:.0f} s' if a.get("seconds") else "",
+                                  f'energy {a["energy"]}' if a.get("energy") else "") if x)
+    tags = "".join(f'<span class="tag">{e(t)}</span> ' for t in a.get("tags") or [])
+    people = f'<div class="small">Shows: {e(", ".join(a["people"]))}</div>' if a.get("people") else ""
+    source = f'<div class="small">{_link(a["url"], "source")}</div>' if a.get("url", "").startswith("http") else ""
+    note = f'<div class="dim small">{e(a["note"])}</div>' if a.get("note") else ""
+    artist = f'<div class="small">{e(a["artist"])}</div>' if a.get("artist") else ""
+    return (f'<div class="tile{" used" if a["uses"] else ""}">{pic}<span class="ty {e(a["kind"])}">{e(ASSET_KINDS.get(a["kind"], a["kind"]))}</span> '
+            f'<span class="tag">{e(a["type"])}</span> {_where(a, computer)}<h3>{e(a["title"])}</h3>{artist}<div class="dim small">{e(a["id"])}'
+            f'{" · " + e(size) if size else ""}</div>{people}{tags}{note}{source}{_uses(a["uses"])}</div>')
+
+
+def assets_page(d: dict) -> str:
+    keep = {"kind": d["kind"], "type": d["type"], "q": d["q"], "unused": "1" if d["unused"] else ""}
+    kinds = [("", "Everything", d["total"] + d["counts"]["song"])] + [(k, n, d["counts"].get(k, 0)) for k, n in ASSET_KINDS.items()]
+    chips = _chips("/assets", "kind", d["kind"], kinds, {**keep, "type": ""})
+    if d["kind"] and d["types"].get(d["kind"]):
+        chips += _chips("/assets", "type", d["type"], [("", "all types", None)] + [(t, t, n) for t, n in d["types"][d["kind"]].items()], keep)
+    chips += _chips("/assets", "unused", "1" if d["unused"] else "", [("", "Used or not", None), ("1", "Never used", None)], keep)
+    search = (f'<form class="f" method="get"><input type="search" name="q" value="{e(d["q"])}" placeholder="Search: a name, a tag, a person, a video">'
+              + "".join(f'<input type="hidden" name="{k}" value="{e(v)}">' for k, v in keep.items() if v and k != "q") + "<button>Search</button></form>")
+    tiles = "".join(_asset_tile(a, d["computer"]) for a in d["rows"]) + "".join(_asset_tile(s, d["computer"]) for s in d["songs"])
+    empty = ("Nothing fits that search." if d["total"] or d["counts"]["song"] else
+             "The library is empty on this computer. `stylebrain asset-add FILE --kind still --type lifter --title \"...\"` files one; "
+             "`stylebrain asset-import MANIFEST.json` files everything a finished video gathered.")
+    grid = f'<div class="tiles">{tiles}</div>' if tiles else f'<div class="card"><div class="empty">{e(empty)}</div></div>'
+    vids = ""
+    for v in d["videos"]:
+        items = "".join(f'<li><span class="ty {e(u["kind"])}">{e(u["kind"])}</span> <b>{e(u["title"])}</b>{e(_at(u.get("at")))}'
+                        + (f': {e(u["how"])}' if u.get("how") else "") + "</li>" for u in v["used"])
+        vids += (f'<tr><td><b>{e(v["video"])}</b><div class="dim small">{_day(v["date"][:10])}</div><div class="small">'
+                 f'<a href="/assets?q={urllib.parse.quote(v["video"])}">show its files</a></div></td>'
+                 f'<td><ul style="margin:0;padding-left:16px;list-style:none">{items}</ul></td></tr>')
+    by_video = _card("What each video used", f"<table><tr><th>Video</th><th>Assets, songs and effects, in order</th></tr>{vids}</table>" if vids else "",
+                     "No use is written down yet. `stylebrain asset-use ID VIDEO --how \"...\"` logs one.", len(d["videos"]))
+    wrong = ""
+    if d["problems"]:
+        wrong = '<div class="msg">' + "<br>".join(e((p["id"] + ": " if p["id"] else "") + p["problem"]) for p in d["problems"][:8]) + "</div>"
+    return page("Media library", "/assets", '<h1>Media library</h1><p class="dim">Every still, B-roll clip, background video, sound and song gathered so far, '
+                'so nothing is scraped twice. Each one shows when it was last used, in which video and how.</p>'
+                f'{wrong}{chips}{search}<p class="dim">{len(d["rows"]) + len(d["songs"])} shown.</p>{grid}{by_video}')
+
+
+def _local(at: str) -> str:
+    """A run's time on this computer's clock: "Sat 05 Dec, 11:07 AM"."""
+    if len(at) <= 10:
+        return _day(at)
+    try:
+        return dt.datetime.fromisoformat(at).astimezone().strftime("%a %d %b, %I:%M %p")
+    except ValueError:
+        return at
+
+
+def research_page(d: dict) -> str:
+    cards = ""
+    for s in d["streams"]:
+        runs = "".join(f'<tr><td class="small dim" style="white-space:nowrap">{e(_local(r["at"]))}</td><td class="small">'
+                       + (f'<b>Round {r["round"]}.</b> ' if r.get("round") else "") + _md(r["summary"])
+                       + "".join(f'<div class="dim">{_md(f)}</div>' for f in r.get("findings") or [])
+                       + (f'<div class="dim">About: {e(", ".join(r["videos"]))}</div>' if r.get("videos") and not r.get("derived") else "") + "</td></tr>" for r in s["latest"])
+        last = (f'<div style="font-size:20px"><b>{e(s["ago"])}</b></div><div class="dim small">{e(_local(s["last"]))} · {s["runs"]} runs known</div>'
+                if s["last"] else '<div class="empty">No run is recorded on this computer yet.</div>')
+        cards += (f'<div class="card"><span class="ty {e(s["stream"])}">{e(s["stream"])}</span><h2 style="margin-top:8px">{e(s["name"])}</h2>'
+                  f'<div class="dim small">{e(s["about"])}</div><div class="dim small" style="margin-top:8px">LAST RAN</div>{last}'
+                  + (f'<table style="margin-top:8px">{runs}</table>' if runs else "") + "</div>")
+    scout = ""
+    if d["scout"]:
+        r = d["scout"]
+        ideas = "".join(f"<li>{_md(x)}</li>" for x in r.get("ideas") or [])
+        scout = (f'<div class="card go"><h2>The auto-scroller\'s last run</h2><div><b>{e(_local(r["at"]))}</b>'
+                 + (f' · {r["reels"]} reels noted' if r.get("reels") else "") + f'</div><div style="margin:6px 0">{_md(r["summary"])}</div>'
+                 + "".join(f'<div class="small dim">{_md(f)}</div>' for f in r.get("findings") or [])
+                 + (f'<div class="small" style="margin-top:8px">Ideas it gave:</div><ol class="small" style="margin:0;padding-left:20px">{ideas}</ol>' if ideas else "")
+                 + '<div class="small" style="margin-top:8px"><a href="/viral">The reels it noted</a> · <a href="/sounds">the sounds</a></div></div>')
+    rows = ""
+    for v in d["videos"]:
+        said = "".join(f'<div class="small"><span class="ty {e(r["stream"])}">{e(r["stream"])}</span> {e(_local(r["at"]))}: {_md(r["summary"])}</div>' for r in v["runs"])
+        rows += (f'<tr><td><b>{e(v["title"])}</b><div class="dim small">{e(v["hook"] or "")}</div><div class="dim small">{e(v["id"])} · {e(v["status"] or "")}'
+                 f'{" · one-off" if v["one_off"] else ""}</div></td>'
+                 f'<td class="small" style="white-space:nowrap">{("posts " + _day(v["post_on"])) if v["post_on"] else "not dated"}<div class="dim">from {e(v["source"] or "-")}, {_day(v["added"])}</div></td>'
+                 f'<td class="small">{_md(v["note"])}{said}</td></tr>')
+    per_video = _card("What research says about each video",
+                      f'<table><tr><th>Video</th><th>When</th><th>What the research found</th></tr>{rows}</table>' if rows else "",
+                      "No idea in the plan carries research notes yet.", len(d["videos"]))
+    return page("Research", "/research", '<h1>Research</h1><p class="dim">When the Instagram auto-scroller and each research stream last ran, '
+                'what the last runs found, and what they say about each video. Scheduled videos come first.</p>'
+                f'{scout}<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start">{cards}</div>{per_video}')
+
+
 # The server ---------------------------------------------------------------------------------
 
 STATE_CLASS = {"ready": "tag his", "posted": "tag", "needs fixes": "tag bad", "not connected": "tag bad"}
@@ -994,6 +1483,13 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         return 200, sounds_page(sounds(base))
     if url.path == "/styles":
         return 200, styles_page(styles(base))
+    one = lambda k: (q.get(k) or [""])[0].strip()      # noqa: E731
+    if url.path == "/effects":
+        return 200, effects_page(effects_view(base, kind=one("kind"), q=one("q"), used=bool(one("used"))))
+    if url.path == "/assets":
+        return 200, assets_page(assets_view(base, one("kind"), one("type"), one("q"), bool(one("unused"))))
+    if url.path == "/research":
+        return 200, research_page(research_view(base, today=today))
     form = form or {}
     field = lambda k: (form.get(k) or [""])[0]      # noqa: E731
     if method == "POST" and url.path in ("/upload", "/chat") and field("token") != TOKEN:
@@ -1035,6 +1531,21 @@ def serve(base: str | Path = ".", port: int = 8760, open_browser: bool = True) -
                 self.end_headers()
                 self.wfile.write(got[1] if got else b"")
                 return
+            if method == "GET" and self.path.split("/")[1] in ("sprite", "font", "fx", "thumb", "file"):
+                found = static_file(base, self.path)
+                self.send_response(200 if found else 404)
+                self.send_header("Content-Type", found[0] if found else "text/plain")
+                self.send_header("Content-Length", str(found[1].stat().st_size if found else 0))
+                if found and self.path.split("/")[1] in ("sprite", "font", "fx"):
+                    self.send_header("Cache-Control", "max-age=86400")
+                self.end_headers()
+                if found:
+                    with open(found[1], "rb") as f:
+                        try:
+                            shutil.copyfileobj(f, self.wfile)
+                        except (BrokenPipeError, ConnectionError):
+                            pass
+                return
             form = None
             if method == "POST":
                 form = urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8"))
@@ -1061,6 +1572,7 @@ def serve(base: str | Path = ".", port: int = 8760, open_browser: bool = True) -
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)      # this computer only
     url = f"http://127.0.0.1:{port}/"
     print(f"Dashboard at {url} (Ctrl+C stops it). It reads the library each time a page loads.")
+    threading.Thread(target=fetch_sprites, args=(base,), daemon=True).start()      # the game sprites, once, for his own use
     if open_browser:
         import webbrowser
         webbrowser.open(url)

@@ -135,6 +135,11 @@ For each noted reel, record what the page shows (do not infer):
 - the joke or trend, if it is one, and how old it seems
 - why it works, in one line, and a niche spin for Michael
 
+When the report is saved, log the run so the dashboard's Research page shows when the scroller last ran and what it
+found: `uv run stylebrain research-log burner "the headline finding" --finding "..." --video IDEA_ID --report
+YYYY-MM-DD-sN` (in the folder the dashboard reads, or hand the line to whoever refreshes it). A trending sound worth
+keeping is filed with `uv run stylebrain asset-add --kind sound --title "..." --url LINK` (`docs/assets.md`).
+
 ## Trend report
 
 Saved after every session as

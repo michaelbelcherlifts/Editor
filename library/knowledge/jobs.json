@@ -384,7 +384,8 @@
     "in the pane: kit.start(['avsync','rampfind'], 30), then kit.poll() until it returns results, on each video; kit.dump() once at the end"
    ],
    "after": [
-    "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)"
+    "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)",
+    "stylebrain research-log technique \"what it found\""
    ]
   },
   "growth-research": {
@@ -404,7 +405,8 @@
    ],
    "after": [
     "stylebrain know-check \"IDEA TEXT\" --context idea",
-    "stylebrain idea-add"
+    "stylebrain idea-add",
+    "stylebrain research-log growth \"what it found\""
    ]
   },
   "trend-scout": {
@@ -421,7 +423,8 @@
     "data/trend-scout/reels_scout.js in the pane"
    ],
    "after": [
-    "write the trend report into library/trends/"
+    "write the trend report into library/trends/",
+    "stylebrain research-log scroller \"what it found\""
    ]
   },
   "dashboard": {

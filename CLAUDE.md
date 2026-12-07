@@ -14,6 +14,7 @@ sound, music, reframing, export, house rules, the content calendar, social posts
 `docs/template-plan.md` is the plan for templates (a proven formula saved with blanks), recipes (one video's filled-in variables, saved beside every output), the proof rule and the virality projection. Read it before building anything that mass-produces videos.
 `docs/creature-photos-playbook.md` is the template for creature photos (every step and rule as a script would follow it; his grades in `data/creature-photos/grades.json`): read it before making one, and log each grade he gives.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
+`docs/assets.md` is the media asset library (stills, B-roll, background videos, trending sounds, songs): before downloading any photo, clip, background or sound run `uv run stylebrain asset-find WORDS`; file every download the same turn with `asset-add`; when a video is finished log what it used and how with `asset-use ID VIDEO --how "..."` (assets, songs and effects) or `asset-import MANIFEST.json`. A research run ends with `uv run stylebrain research-log STREAM "what it found"` so the dashboard shows when it last ran.
 
 Do not read these whole to find something. Two commands print only what a job needs:
 

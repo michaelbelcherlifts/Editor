@@ -4,7 +4,7 @@ import shutil
 
 import pytest
 
-from stylebrain import guide, knowledge as kb, research
+from stylebrain import guide, knowledge as kb, researchkit as research
 from stylebrain.cli import main
 from stylebrain.edl import EditError
 
