@@ -31,6 +31,10 @@ drains away off the incoming shot. The cinematic cross-cut of film and travel ed
 invertglitch: the inverted glitch (nunagnextdoor's Resolve tutorial, Dec 2026): the frames right at the cut
 turn negative, jump sideways and split red from blue; the frames either side get a lighter shake. Best at
 2 frames a side.
+blastoff: the villain-team blast-off (Michael, 7 Dec: the cartoon villains' exit): the outgoing picture
+spins away, shrinking, up into a deep evening sky trailed by speed lines, and leaves a twinkle star on the
+cut; the next shot opens out of a spinning crest (our own star badge, no show's emblem). Give it 12 to 16
+frames a side so the flight reads.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -45,7 +49,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch", "blastoff")
 SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
@@ -78,6 +82,8 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return burn_frame(frame, amount, direction, outgoing)
     if kind == "invertglitch":
         return invert_glitch(frame, amount, direction, outgoing)
+    if kind == "blastoff":
+        return blast_off(frame, amount, direction, outgoing)
     if kind in ("flip", "glitch", "displace", "particles"):
         return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
@@ -199,6 +205,90 @@ def invert_glitch(frame, amount: float, direction: int = 1, outgoing: bool = Tru
     if amount >= 0.6:
         out = 255 - out
     return out
+
+
+BLAST_SKY = ((22, 18, 70), (110, 60, 150))      # evening sky, top to bottom (RGB)
+BLAST_CREST = ((235, 60, 80), (255, 236, 120))  # the crest's red and its gold rim
+
+
+def _sky(h: int, w: int):
+    import numpy as np
+    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+    top, bot = (np.array(c, np.float32) for c in BLAST_SKY)
+    return np.broadcast_to(top * (1 - t) + bot * t, (h, w, 3)).copy()
+
+
+def _star(points: int, cx: float, cy: float, r: float, inner: float, turn: float):
+    """The corners of a star polygon (int32 for cv2)."""
+    import numpy as np
+    a = turn + np.arange(points * 2) * np.pi / points
+    rr = np.where(np.arange(points * 2) % 2 == 0, r, r * inner)
+    return np.stack([cx + rr * np.sin(a), cy - rr * np.cos(a)], 1).astype(np.int32)
+
+
+def twinkle(img, cx: float, cy: float, size: float, shine: float = 1.0):
+    """A four-point twinkle star (thin cross with a soft glow) drawn in place on a float image."""
+    import cv2
+    import numpy as np
+    h, w = img.shape[:2]
+    layer = np.zeros((h, w), np.float32)
+    s = max(2.0, size)
+    cv2.fillPoly(layer, [_star(4, cx, cy, s, 0.12, 0)], 1.0, lineType=cv2.LINE_AA)
+    cv2.fillPoly(layer, [_star(4, cx, cy, s * 0.45, 0.2, np.pi / 4)], 1.0, lineType=cv2.LINE_AA)
+    glow = cv2.GaussianBlur(layer, (0, 0), max(1.0, s * 0.35))
+    a = np.clip(layer + glow * 1.5, 0, 1)[..., None] * shine
+    img[:] = img * (1 - a) + 255 * a
+    return img
+
+
+def blast_off(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the villain-team blast-off. Outgoing (amount rising to 1 at the cut): the picture
+    shrinks and spins away up into an evening sky (`direction` 1 up to the right, -1 up to the left) with
+    speed lines behind it, and a twinkle star where it vanishes. Incoming (amount falling from 1): a spinning
+    crest (our own star badge) fills the frame and shrinks away as the new shot opens out of a growing
+    circle round it."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    a = float(min(1.0, amount))
+    out = _sky(h, w)
+    f = frame.astype(np.float32)
+    if outgoing:
+        e = a ** 1.6
+        tx, ty = w / 2 + direction * e * w * 0.32, h / 2 - e * h * 0.38
+        scale = max(0.004, 1 - 0.985 * e)
+        rng = np.random.default_rng(3)
+        for _ in range(14):                                    # speed lines, streaming away from the flight
+            x0, y0 = rng.uniform(0, w), rng.uniform(0, h)
+            ln = (0.08 + 0.2 * rng.random()) * h * e
+            cv2.line(out, (int(x0), int(y0)), (int(x0 - direction * ln * 0.55), int(y0 + ln)),
+                     (255, 255, 255), max(1, w // 400), cv2.LINE_AA)
+        out = out * (1 - 0.25 * e) + _sky(h, w) * 0.25 * e
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), -direction * e * 540, scale)
+        M[0, 2] += tx - w / 2
+        M[1, 2] += ty - h / 2
+        pic = cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        m = cv2.warpAffine(np.ones((h, w), np.float32), M, (w, h), flags=cv2.INTER_LINEAR)[..., None]
+        out = pic * m + out * (1 - m)
+        if a > 0.7:                                            # the twinkle where they vanish
+            twinkle(out, tx, ty, w * 0.09 * ((a - 0.7) / 0.3) ** 0.7)
+        return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+    # incoming: the crest spins and shrinks while the shot opens in a growing circle round it
+    r_open = (1 - a) * np.hypot(w, h) * 0.55
+    ys, xs = np.mgrid[0:h, 0:w]
+    hole = np.clip((r_open - np.hypot(xs - w / 2, ys - h / 2)) / max(2.0, w * 0.01), 0, 1)[..., None]
+    out = f * hole + out * (1 - hole)
+    r = w * (0.08 + 0.5 * a)
+    turn = (1 - a) * np.pi * 1.5 * direction
+    red, gold = BLAST_CREST
+    cv2.fillPoly(out, [_star(5, w / 2, h / 2, r * 1.12, 0.5, turn)], gold, lineType=cv2.LINE_AA)
+    cv2.fillPoly(out, [_star(5, w / 2, h / 2, r, 0.5, turn)], red, lineType=cv2.LINE_AA)
+    cv2.circle(out, (w // 2, h // 2), int(r * 0.32), gold, max(2, int(r * 0.07)), cv2.LINE_AA)
+    k = max(0.0, (a - 0.15) / 0.85)                           # the crest fades as it shrinks to nothing
+    out = out * k + (f * hole + _sky(h, w) * (1 - hole)) * (1 - k) if a < 0.15 else out
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
 def _backdrop(frame):
@@ -423,5 +513,5 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
                 baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'inverted glitch' if kind == 'invertglitch' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'inverted glitch' if kind == 'invertglitch' else 'blast-off' if kind == 'blastoff' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines

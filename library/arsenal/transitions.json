@@ -1134,5 +1134,36 @@
    "field-report"
   ],
   "about": "Burner report 5 Dec 2026 (rooksportsdidit, sports edits: 1.7K likes, 885 shares): a whip built to copy a real camera whip, with three settings, direction, whip distance ('how far it throws') and whip blur ('how much it smears'). Ours now takes all three, including up and down for a tilt whip (a camera flicked up to the bar or down to the platform). Match the direction to the move in the next shot (docs/techniques/match-cuts.md). Offer it."
+ },
+ {
+  "id": "tr-blast-off",
+  "kind": "transition",
+  "name": "Villain blast-off (spin away to a twinkle)",
+  "how": [
+   "stylebrain transition --at CUT --kind blastoff --frames 14",
+   "--left to fly off up to the left; keep 12 to 16 frames a side so the flight reads"
+  ],
+  "beats": [
+   "joke",
+   "turn",
+   "payoff",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.4
+   },
+   {
+    "tag": "chime",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "meme"
+  ],
+  "about": "Michael, 7 Dec 2026: a transition in the style of the cartoon villain trio's exit, for the library (not for a current video). The outgoing shot shrinks and spins away up into an evening sky with speed lines, a twinkle star pings where it vanishes on the cut, and the next shot opens out of a spinning crest. The crest is our own red-and-gold star badge; never the show's emblem, letter or the team's name on screen. For a fail, a roast or 'see you never' after a bad take; a whoosh into it and a chime on the twinkle. Offer it."
  }
 ]
