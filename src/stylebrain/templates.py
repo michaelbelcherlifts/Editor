@@ -271,6 +271,12 @@ TEMPLATES.update({"series_header": series_header, "digit_roll": digit_roll})
 from .statcard import stats_card  # noqa: E402
 
 TEMPLATES.update({"stats_card": stats_card})
+from .camcorder import camcorder  # noqa: E402
+
+TEMPLATES.update({"camcorder": camcorder})
+from .marks import drawn_marks  # noqa: E402
+
+TEMPLATES.update({"drawn_marks": drawn_marks})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 

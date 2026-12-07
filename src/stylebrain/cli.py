@@ -1326,6 +1326,14 @@ def cmd_summon(args) -> None:
     print("Personal posts only: characters are other people's art. Crop to a post size with `social photo`.")
 
 
+def cmd_card(args) -> None:
+    from . import people
+    out = people.card_clip(args.face, args.card, args.out, y=args.y, size=args.size, dim=args.dim,
+                           face_start=args.face_start, card_start=args.card_start, duration=args.duration)
+    print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle. Point at it with the "
+          "`drawn_marks` template (arrows and circles), then `add-source` or `broll` it in.")
+
+
 def cmd_react(args) -> None:
     from . import people
     out = people.react_clip(args.clip, args.face, args.out, corner=args.corner, size=args.size,
@@ -4523,6 +4531,12 @@ def main(argv: list[str] | None = None) -> None:
                                          "no partner your size fits), none, or a share of the width such as 0.4"))
     add("summon-pick", cmd_summon_pick, "which real creatures suit a photo's colours best",
         A("photo"), A("--mask"), A("--count", type=int, default=5))
+    add("card", cmd_card, "the breakdown layout: you talking full frame, dimmed, with a screen card over the lower middle",
+        A("face", help="you talking"), A("card", help="the screen recording, chart or clip to explain"), A("--out", required=True),
+        A("--y", type=float, default=0.64, help="the card's centre as a share of the height (0.3 to 0.8)"),
+        A("--size", type=float, default=0.9, help="card width as a share of the frame width (0.4 to 1)"),
+        A("--dim", type=float, default=0.7, help="how bright the room stays behind the card (0.2 to 1)"),
+        A("--face-start", type=float, default=0.0), A("--card-start", type=float, default=0.0), A("--duration", type=float))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),

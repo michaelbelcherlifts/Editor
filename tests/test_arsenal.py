@@ -1115,7 +1115,7 @@ def test_round51_lyric_captions_follow_the_song(tmp_path):
     assert lyrics.lrc_from_words(words) == "[00:00.00] one two\n[00:01.60] three\n"
     for style in lyrics.STYLES:
         html, d = build("lyric_captions", {"lrc": lrc, "start": 11.0, "style": style, "duration": 8})
-        assert "chorus line" in html.lower() and d == 8
+        assert ("chorus" if style == "bigword" else "chorus line") in html.lower() and d == 8   # bigword: a word at a time
     with pytest.raises(EditError):
         build("lyric_captions", {"lrc": lrc, "style": "scroll"})
     html, _ = build("pixel_lyrics", {"lines": [[0, "Go up"]], "duration": 3})
@@ -1833,3 +1833,53 @@ def test_effects87_strip_collage(tmp_path):
     with pytest.raises(EditError):
         bake.strip_collage(clips[:1], str(tmp_path / "x.mp4"))
     assert "strip-collage" in arsenal.get("tr-strip-collage")["how"][0]
+
+
+def test_effects88_camcorder():
+    from stylebrain import templates
+    from stylebrain.camcorder import camcorder
+    page, d = camcorder(label="Clone effect", start_tc="00:12:04", grain=True, duration=5)
+    assert d == 5.0 and "REC" in page and "Clone effect" in page and "T0=724" in page
+    assert page.count("class='c'") == 4 and "class='scan'" in page and "window.seek" in page
+    for bad in (dict(tag="SONY ZV-E1"), dict(start_tc="12:04"), dict(battery=5), dict(top=0.8, bottom=0.7),
+                dict(family="nope")):
+        with pytest.raises(EditError):
+            camcorder(**bad)
+    e = arsenal.get("gx-camcorder")
+    assert templates.TEMPLATES[e["template"]] is camcorder
+    camcorder(**e["params"])
+
+
+def test_effects89_bigword_lyrics():
+    from stylebrain.lyrics import lyric_captions
+    page, d = lyric_captions(lines=[[0.0, "save me"], [1.0, "monster"]], style="bigword", uppercase=True,
+                             duration=3.0)
+    assert page.count("class='bw") == 3 and page.count("bw soft") == 1      # word by word, every third soft
+    assert "MONSTER" in page and '"at": 0.5' in page                         # a line's words share its time
+    e = arsenal.get("cap-lyrics-bigword")
+    assert e["params"]["style"] == "bigword"
+    lyric_captions(**e["params"])
+
+
+def test_effects90_breakdown_card_and_drawn_marks(tmp_path):
+    from stylebrain import media, people, templates
+    from stylebrain.marks import drawn_marks, parse_marks
+    ms = parse_marks("arrow 0.2,0.3 0.5,0.6 @0.5; circle 0.5,0.6 0.1 @1; underline 0.1,0.8 0.4 @2")
+    assert [m["kind"] for m in ms] == ["arrow", "circle", "underline"] and ms[1]["at"] == 1.0
+    page, d = drawn_marks("arrow 0.2,0.3 0.5,0.6 @0.5;circle 0.5,0.6 0.1 @1", duration=3)
+    assert page.count("<path") == 4 and "getTotalLength" in page               # shaft, two head strokes, loop
+    for bad in ("star 0.1,0.1 @1", "arrow 0.1,0.1 @1", "circle 5,5 0.1 @1", ""):
+        with pytest.raises(EditError):
+            parse_marks(bad)
+    assert templates.TEMPLATES["drawn_marks"] is drawn_marks
+    drawn_marks(**arsenal.get("gx-drawn-marks")["params"])
+    assert "overlay=(W-w)/2:0.64*H-h/2" in people.card_filter()
+    with pytest.raises(EditError):
+        people.card_filter(size=1.5)
+    face, card = tmp_path / "f.mp4", tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=108x192:r=10:d=1", str(face)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "smptebars=s=160x90:r=10:d=1", str(card)])
+    res = people.card_clip(str(face), str(card), str(tmp_path / "o.mp4"), fps=10)
+    i = media.info(str(res))
+    assert (i.width, i.height) == (1080, 1920) and i.duration > 0.8
+    assert "stylebrain card" in arsenal.get("cut-breakdown-card")["how"][0]
