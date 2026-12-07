@@ -2167,6 +2167,153 @@
      "file": "data/technique-research/kit.js"
     }
    ]
+  },
+  {
+   "id": "cut-look-aways",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A take ends before his eyes leave the camera: look-aways at the start or end of a piece are found and trimmed, never by eye",
+   "state": "built",
+   "quote": "while we were editing the video, it couldn't tell that I was looking away. There could be a tool that automates when I'm looking at the camera and not",
+   "held": [
+    "code:src/stylebrain/gaze.py (`gaze CLIP` reads where he looks with a local face model; `gaze-check` lists look-aways in each piece of the edit; `gaze-trim` cuts them off piece ends, never into a word)",
+    "check:tests/test_talking_reel.py (test_look_aways_at_piece_ends_are_trimmed_but_never_into_a_word)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:LIMIT",
+     "equals": 13.0
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "never_into_a_word"
+    }
+   ],
+   "note": "On the height boosters v3 preview it found four look-aways left at take ends and none in the final he approved. Checked by eye on a frame sheet (`gaze --sheet`). Not yet run on his raw clips on the Mac."
+  },
+  {
+   "id": "clean-cut",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "No bad takes, glitches or repeated segments in a cut; line endings are not clipped, no stray noise at a cut, and pauses are not cut so tight that he sounds rushed",
+   "state": "built",
+   "quote": "there's bad takes still in there. There's glitches. There are repeated segments ... a lot of the clips are getting cut off early, and then there's some instances where there's extra noise. And then some of the pauses you cut out where it seems like I'm talking too fast",
+   "held": [
+    "code:src/stylebrain/cutcheck.py (`cut-check`: repeat, stutter, scrap, clipped, noise, tight, dead, from word timings and the edit; `takes --new` runs it on the cut it makes)",
+    "code:src/stylebrain/takes.py (lines end 0.2 s after the last word and on real silence; only pauses over 0.5 s are shortened, to 0.33 s)",
+    "check:tests/test_talking_reel.py (test_cut_check_finds_what_he_heard)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.takes:TAIL",
+     "equals": 0.2
+    },
+    {
+     "attr": "stylebrain.takes:PAUSE_OVER",
+     "equals": 0.5
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_cut_check_finds_what_he_heard"
+    }
+   ],
+   "note": "Word timings come from the speech tool; a verbatim transcript is needed (a small model tidies stutters away)."
+  },
+  {
+   "id": "takes-by-flow",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The script is a guide, not every word: takes are picked from word-for-word transcripts by what matches the script and flows in conversation, the last clean take of each idea, with ad-libs and bridges kept",
+   "state": "built",
+   "quote": "you should have looked at the transcripts of the videos I uploaded, figured out what pieces match closest to the script, and then also see how well that would have flowed in conversation, because I used the script as a guideline, not as every single word I'm going to hit",
+   "held": [
+    "code:src/stylebrain/takes.py (`transcript-doc` writes the word-for-word document; `takes` makes a first pick list: footage order, last clean take, false starts and 'nope' takes dropped, ad-libs kept, every drop listed; `takes --picks` finds his pasted list in the footage)",
+    "check:tests/test_talking_reel.py (test_first_pick_list_keeps_the_last_clean_take, test_his_pasted_picks_are_found_in_the_footage)"
+   ],
+   "verify": [
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_first_pick_list_keeps_the_last_clean_take"
+    },
+    {
+     "file": "src/stylebrain/takes.py",
+     "contains": "def from_picks"
+    }
+   ],
+   "note": "The first pick list is a draft for him to edit, not a final cut: on the height boosters footage it kept every line he picked but also takes of the side-track he cut. His pasted list is matched exactly."
+  },
+  {
+   "id": "head-stays-put",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "His head stays the same size in the same place across cuts in a talking reel",
+   "state": "built",
+   "quote": "you need to make sure my head position is the same in all of the clips because it looks like I'm jumping around",
+   "held": [
+    "code:src/stylebrain/gaze.py (`head-check` measures how far his head moves across each cut; `head-match` sets each piece's framing so it stays put)",
+    "check:tests/test_talking_reel.py (test_head_match_puts_his_head_in_one_place)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:JUMP",
+     "equals": 0.03
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_head_match_puts_his_head_in_one_place"
+    }
+   ],
+   "note": "Framing is by crop and punch-in only; a piece whose picture runs out is named in the notes."
+  },
+  {
+   "id": "matte-no-flicker",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A cut-out matte is scanned frame by frame for flicker and drop-outs before he sees it",
+   "state": "built",
+   "quote": "I'm fairly confident that there are going to be black flickers of me in the video where I cut out because there was glitches last time",
+   "held": [
+    "code:src/stylebrain/mattescan.py (`matte-scan FILE`: drop, flicker, jump, empty as frame ranges)",
+    "check:tests/test_talking_reel.py (test_matte_drop_outs_and_flicker_are_found)"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/mattescan.py",
+     "contains": "def find"
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_matte_drop_outs_and_flicker_are_found"
+    }
+   ],
+   "note": "Tested on drawn mattes only; not yet run on a real cut-out from the Mac."
+  },
+  {
+   "id": "automate-what-repeats",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Anything done by hand or by reading more than once becomes a script or tool, so the next time costs a command and not tokens",
+   "state": "gap",
+   "quote": "audit everything that we've developed and try and make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "gap": "No count of hand steps per video; each thread turns its repeated steps into commands as it meets them"
   }
  ]
 }

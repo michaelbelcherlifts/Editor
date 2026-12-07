@@ -3427,6 +3427,191 @@ def cmd_plan_intents(args) -> None:
     m = _plan().intent_mix(args.week)
     print(json.dumps(m, indent=2) if args.json else format_intent_mix(m))
 
+# ---- the talking-reel checks: where he looks, which take, a clean cut, his head across cuts, the matte ----
+
+def _words_file(source: str, folder: str | None = None) -> Path | None:
+    """The word-timing file of a clip: beside it (NAME.words.json), or in a transcripts folder."""
+    src = Path(source)
+    spots = [src.with_suffix(".words.json"), src.with_suffix(".json")]
+    for d in ([Path(folder)] if folder else []) + [Path(".stylebrain") / "transcripts"]:
+        spots = [d / (src.stem + ".words.json"), d / (src.stem + ".json")] + spots
+    return next((q for q in spots if q.exists()), None)
+
+
+def _edit_words(edit: EditList, folder: str | None = None) -> tuple[dict, list[str]]:
+    found, missing = {}, []
+    for src in edit.sources():
+        f = _words_file(src, folder)
+        if f:
+            found[src] = [w for w in tr.load_words(f) if w.text.strip()]
+        else:
+            missing.append(src)
+    return found, missing
+
+
+def _spoken(edit: EditList, words: dict) -> list[tuple[float, float]]:
+    """Timeline seconds where a word is being said."""
+    out, at = [], 0
+    for seg in edit.segments:
+        a, b = seg.src_in / edit.fps, seg.src_out / edit.fps
+        out += [(at / edit.fps + max(w.start, a) - a, at / edit.fps + min(w.end, b) - a)
+                for w in words.get(seg.source, []) if w.end > a and w.start < b]
+        at += seg.duration
+    return out
+
+
+def cmd_gaze(args) -> None:
+    from . import gaze
+    samples = gaze.load(args.video, fresh=args.fresh)
+    words = tr.load_words(args.transcript) if args.transcript else None
+    speech = [(w.start - 0.2, w.end + 0.2) for w in words] if words else None
+    usual = gaze.usual_gaze(samples, speech)
+    away = gaze.looks_away(samples, usual, limit=args.limit)
+    rows = gaze.by_line(words, samples, away) if words else None
+    if args.json:
+        print(json.dumps({"usual": usual, "on_camera": round(gaze.share_on_camera(samples, away), 3),
+                          "away": [{"start": w.start, "end": w.end, "kind": w.kind, "by": w.by} for w in away],
+                          "lines": rows}, indent=2))
+        return
+    print(gaze.text(args.video, samples, away, usual))
+    if rows:
+        print("By line (a take should end before his eyes leave):")
+        print(gaze.lines_text(rows))
+    if args.sheet and away:
+        print(f"check sheet (before, during and after each look-away): {gaze.sheet(args.video, away, args.sheet)}")
+
+
+def cmd_gaze_check(args) -> None:
+    from . import gaze
+    edit = _store(args).load()
+    rows = gaze.in_edit(edit, limit=args.limit)
+    print(json.dumps(rows, indent=2) if args.json else gaze.edit_text(rows))
+
+
+def cmd_gaze_trim(args) -> None:
+    from . import gaze
+    store = _store(args); edit = store.load()
+    words, missing = _edit_words(edit, args.transcripts)
+    if missing and not args.no_words:
+        raise EditError("no word timings for " + ", ".join(Path(m).name for m in missing) + "; run `stylebrain transcribe` "
+                        "on them so a trim cannot cut a word, or pass --no-words to trim on the look-away alone")
+    cut = gaze.trims(edit, gaze.in_edit(edit, limit=args.limit), _spoken(edit, words), tail=args.tail)
+    if not cut:
+        print("Nothing to trim: no piece starts or ends on a look-away that is clear of his words.")
+        return
+    for _, _, why in cut:
+        print(f"  trimmed: {why}")
+    _save(store, edit, edit.remove_ranges([(a, b) for a, b, _ in cut]), f"trim {len(cut)} look-away(s) off piece ends")
+
+
+def _source_sizes(edit: EditList) -> dict:
+    from .media import info
+    return {src: (info(src).width, info(src).height) for src in edit.sources()}
+
+
+def cmd_head_check(args) -> None:
+    from . import gaze
+    edit = _store(args).load()
+    w, h = _wh(args.size, edit)
+    rows = gaze.head_jumps(edit, _source_sizes(edit), w, h)
+    print(json.dumps(rows, indent=2) if args.json else gaze.jumps_text(rows))
+
+
+def cmd_head_match(args) -> None:
+    from . import gaze
+    store = _store(args); edit = store.load()
+    w, h = _wh(args.size, edit)
+    sizes = _source_sizes(edit)
+    at = (args.x if args.x is not None else 0.5, args.y) if args.y is not None else None
+    new, notes = gaze.head_match(edit, sizes, w, h, max_zoom=args.max_zoom, at=at, base_zoom=args.zoom)
+    for n in notes:
+        print(f"  note: {n}")
+    _save(store, edit, new, "frame every piece so his head stays in one place")
+    print(gaze.jumps_text(gaze.head_jumps(new, sizes, w, h)))
+
+
+def _take_clips(args):
+    from . import takes
+    from .transcribe import transcribe
+    pairs = []
+    for clip in args.clips:
+        f = _words_file(clip, args.transcripts)
+        if f is None:
+            f, _ = transcribe(clip, engine=getattr(args, "engine", None), model=getattr(args, "model", None))
+            print(f"transcribed {Path(clip).name} to {f}")
+        pairs.append((str(Path(clip).resolve()) if Path(clip).exists() else clip, str(f)))
+    return takes.load_clips(pairs)
+
+
+def cmd_transcript_doc(args) -> None:
+    from . import takes
+    text = takes.doc(_take_clips(args), args.title or "")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text)
+        print(f"{len(text.splitlines())} lines, saved to {args.out}")
+    else:
+        print(text)
+
+
+def cmd_takes(args) -> None:
+    from . import takes
+    clips = _take_clips(args)
+    if args.picks:
+        plan = takes.from_picks(Path(args.picks).read_text(), clips, tidy=not args.verbatim)
+    else:
+        plan = takes.propose(clips, Path(args.script).read_text() if args.script else "")
+    print(takes.sheet(plan))
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(plan, indent=2) + "\n")
+        print(f"plan saved to {args.out}")
+    if args.new:
+        store = Store(args.new)
+        if store.exists():
+            raise EditError(f"a project named {args.new!r} already exists")
+        from .media import probe
+        fps = args.fps or probe(clips[0].source)[0]
+        levels = None if args.no_sound else {c.source: takes.loudness(c.source) for c in clips if Path(c.source).exists()}
+        edit, marks = takes.to_edit(plan, clips, fps, levels, jcut=args.jcut)
+        store.commit(edit, f"takes from {'his picks' if args.picks else 'the first pick list'}: {len(plan['lines'])} lines")
+        set_current_project(args.new)
+        marks_file = Path(".stylebrain") / args.new / "lines.json"
+        marks_file.parent.mkdir(parents=True, exist_ok=True)
+        marks_file.write_text(json.dumps(marks, indent=2) + "\n")
+        print(f"project {args.new!r} started\n" + _summary(edit))
+        print(f"each line's place on the timeline (for markers and captions): {marks_file}")
+        words = {c.source: list(c.words) for c in clips}
+        from . import cutcheck
+        print(cutcheck.text(cutcheck.check(edit, words)))
+
+
+def cmd_cut_check(args) -> None:
+    from . import cutcheck
+    if args.transcript:
+        problems = cutcheck.check_words([w for w in tr.load_words(args.transcript) if w.text.strip()])
+    else:
+        edit = _store(args).load()
+        words, missing = _edit_words(edit, args.transcripts)
+        if missing:
+            print("  note: no word timings for " + ", ".join(Path(m).name for m in missing) + "; those pieces are not checked")
+        problems = cutcheck.check(edit, words)
+    print(json.dumps(problems, indent=2) if args.json else cutcheck.text(problems))
+
+
+def cmd_matte_scan(args) -> None:
+    from . import mattescan
+    cuts = [float(c) for c in args.cuts.split(",")] if args.cuts else None
+    if cuts is None and args.edit_cuts:
+        edit = _store(args).load()
+        at, cuts = 0, []
+        for seg in edit.segments[:-1]:
+            at += seg.duration
+            cuts.append(at / edit.fps)
+    fps, frames = mattescan.read(args.video)
+    found = mattescan.find(frames, fps, cuts)
+    print(json.dumps(found, indent=2) if args.json else mattescan.text(args.video, found, len(frames), fps))
+
 
 def cmd_footage_clear(args) -> None:
     from . import footage
@@ -4395,6 +4580,39 @@ def main(argv: list[str] | None = None) -> None:
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",
         A("file"))
+    # the talking-reel checks, one block
+    add("gaze", cmd_gaze, "when he looks at the camera and when he looks away, in a clip (a local face model)",
+        A("video"), A("--transcript", help="word timings of the clip: eye contact is then given line by line"),
+        A("--sheet", help="save the frames before, during and after each look-away to this image"),
+        A("--limit", type=float, default=13.0, help="degrees off his usual gaze that count as away (default 13)"),
+        A("--fresh", action="store_true", help="read the clip again"), A("--json", action="store_true"))
+    add("gaze-check", cmd_gaze_check, "the look-aways inside each piece of the edit",
+        A("--limit", type=float, default=13.0), A("--json", action="store_true"))
+    add("gaze-trim", cmd_gaze_trim, "trim look-aways off the start and end of pieces, never into a word",
+        A("--limit", type=float, default=13.0), A("--tail", type=float, default=0.2, help="seconds kept after a last word"),
+        A("--transcripts", help="folder of word-timing files"), A("--no-words", action="store_true"))
+    add("head-check", cmd_head_check, "how far his head jumps across each cut", A("--size"), A("--json", action="store_true"))
+    add("head-match", cmd_head_match, "frame every piece so his head is the same size in the same place",
+        A("--size"), A("--max-zoom", type=float, default=1.35, help="the most any piece is punched in past the biggest head"),
+        A("--zoom", type=float, default=1.0, help="punch every piece in by this much first, to leave room to move the picture"),
+        A("--x", type=float), A("--y", type=float,
+        help="where his head goes down the frame, 0 to 1 (default: where it sits on average)"))
+    add("transcript-doc", cmd_transcript_doc, "the word-for-word transcript document of raw clips, a line per breath",
+        A("clips", nargs="+"), A("--out"), A("--title"), A("--transcripts", help="folder of word-timing files"),
+        A("--engine"), A("--model"))
+    add("takes", cmd_takes, "which take of each line to use: a first pick list, or his pasted picks found in the footage",
+        A("clips", nargs="+"), A("--script", help="the script, as a guide"), A("--picks", help="his pick list (a text file)"),
+        A("--verbatim", action="store_true", help="keep restarts and stutters inside his picks"),
+        A("--out", help="save the plan as JSON"), A("--new", metavar="NAME", help="start a project from the plan"),
+        A("--fps", type=float), A("--jcut", type=int, default=5, help="frames the voice leads the picture on each cut"),
+        A("--no-sound", action="store_true", help="do not read the sound to place line ends"),
+        A("--transcripts", help="folder of word-timing files"), A("--engine"), A("--model"))
+    add("cut-check", cmd_cut_check, "repeats, stutters, scraps, clipped words, rushed joins and dead space in the cut",
+        A("--transcript", help="word timings of a finished file, in place of the edit"),
+        A("--transcripts", help="folder of word-timing files"), A("--json", action="store_true"))
+    add("matte-scan", cmd_matte_scan, "drop-outs, flicker and jumps in a cut-out matte, frame by frame",
+        A("video"), A("--cuts", help="seconds where the picture cuts on purpose, separated by commas"),
+        A("--edit-cuts", action="store_true", help="take the cuts from the current edit"), A("--json", action="store_true"))
     add("build", cmd_build, "build the current edit in Resolve as a new timeline", A("--name"))
 
     args = p.parse_args(argv)
