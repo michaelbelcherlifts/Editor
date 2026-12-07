@@ -1948,5 +1948,161 @@
   },
   "edge": "black",
   "needs": "next"
+ },
+ "leak-transition": {
+  "about": "A warm film light leak blooms over the cut and burns out to the next clip (a dreamy, nostalgic join) (--next).",
+  "beats": [
+   "transition",
+   "story",
+   "memory"
+  ],
+  "energy": 2,
+  "tracks": {
+   "leak": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     "10f",
+     1.0,
+     "inout"
+    ],
+    [
+     "22f",
+     0
+    ]
+   ],
+   "opacity": [
+    [
+     0,
+     1,
+     "hold"
+    ],
+    [
+     "8f",
+     1,
+     "inout"
+    ],
+    [
+     "13f",
+     0
+    ]
+   ]
+  },
+  "leak_colour": "#ff8a3d",
+  "leak_edge": "corner",
+  "needs": "next"
+ },
+ "leak-flash": {
+  "about": "A quick red-orange leak flares across the shot on a beat and fades (no cut, just film catching light).",
+  "beats": [
+   "hype",
+   "memory",
+   "beat"
+  ],
+  "energy": 3,
+  "tracks": {
+   "leak": [
+    [
+     0,
+     0,
+     "out"
+    ],
+    [
+     "4f",
+     0.8,
+     "inout"
+    ],
+    [
+     "18f",
+     0
+    ]
+   ]
+  },
+  "leak_colour": "#ff5a1e",
+  "leak_edge": "right"
+ },
+ "leak-fade-in": {
+  "about": "Open the video out of a white-hot film leak that cools off to show the first shot.",
+  "beats": [
+   "opener",
+   "memory"
+  ],
+  "energy": 2,
+  "tracks": {
+   "leak": [
+    [
+     0,
+     1.0,
+     "out"
+    ],
+    [
+     "20f",
+     0
+    ]
+   ]
+  },
+  "leak_colour": "#ffb070",
+  "leak_edge": "corner"
+ },
+ "reframe-two": {
+  "about": "A two-shot reframed punched in on whoever is talking: left, then right, then out wide on both (--who sets the switches).",
+  "beats": [
+   "story",
+   "talk",
+   "duo"
+  ],
+  "energy": 2,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.6,
+     "hold"
+    ],
+    [
+     4,
+     1.6,
+     "inout"
+    ],
+    [
+     4.6,
+     1.0
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     1.0,
+     "hold"
+    ],
+    [
+     4,
+     1.0,
+     "inout"
+    ],
+    [
+     4.6,
+     0
+    ]
+   ]
+  },
+  "follow": true,
+  "who": [
+   [
+    0,
+    "left"
+   ],
+   [
+    2,
+    "right"
+   ],
+   [
+    4,
+    "both"
+   ]
+  ]
  }
 }

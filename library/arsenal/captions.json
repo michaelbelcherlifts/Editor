@@ -1377,7 +1377,7 @@
    "text": "the bar does not care how you feel today",
    "second": [
     "a la barra no le importa",
-    "cómo te sientes hoy"
+    "c\u00f3mo te sientes hoy"
    ],
    "style": "stack",
    "lang": "ES",
@@ -1408,7 +1408,7 @@
    "text": "the bar does not care how you feel today",
    "second": [
     "a la barra no le importa",
-    "cómo te sientes hoy"
+    "c\u00f3mo te sientes hoy"
    ],
    "style": "edits",
    "max_words": 5,
@@ -1438,7 +1438,7 @@
    "text": "the bar does not care how you feel today",
    "second": [
     "a la barra no le importa",
-    "cómo te sientes hoy"
+    "c\u00f3mo te sientes hoy"
    ],
    "style": "subtitle",
    "max_words": 5,
@@ -1512,5 +1512,143 @@
    "cinematic"
   ],
   "about": "DM study 7 Dec (temasever666's gym edit, 14.4K): one huge, widely spaced dark-red word over the lifter on each beat of the song, every third word soft and see-through. Strong on a slow-motion or low-angle heavy single, no talking. Give the song's words with --set lrc=song.lrc and --set start=S (each line's words are spread across its time, so one word per .lrc line lands exactly on its beat). A one-frame blackout on a beat (`blackout`) goes with it. The demo words are placeholders, not a song's lyrics. Offer it."
+ },
+ {
+  "id": "cap-bounce-words",
+  "kind": "caption",
+  "name": "Bouncing words",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "this",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "how",
+     "start": 0.8400000000000001,
+     "end": 1.12
+    },
+    {
+     "word": "you",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "add",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "sixty",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "pounds",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "to",
+     "start": 2.4400000000000004,
+     "end": 2.72
+    },
+    {
+     "word": "your",
+     "start": 2.7600000000000002,
+     "end": 3.04
+    },
+    {
+     "word": "squat",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ],
+   "style": "bounce_words"
+  },
+  "beats": [
+   "talk",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "Each word drops in as he says it with a squash-and-stretch bounce and stays on the line (the bouncing captions look). Offer it."
+ },
+ {
+  "id": "cap-wobble",
+  "kind": "caption",
+  "name": "Wobble active word",
+  "template": "caption_style",
+  "params": {
+   "words": [
+    {
+     "word": "this",
+     "start": 0.2,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.52,
+     "end": 0.8
+    },
+    {
+     "word": "how",
+     "start": 0.8400000000000001,
+     "end": 1.12
+    },
+    {
+     "word": "you",
+     "start": 1.16,
+     "end": 1.44
+    },
+    {
+     "word": "add",
+     "start": 1.48,
+     "end": 1.76
+    },
+    {
+     "word": "sixty",
+     "start": 1.8,
+     "end": 2.08
+    },
+    {
+     "word": "pounds",
+     "start": 2.12,
+     "end": 2.4
+    },
+    {
+     "word": "to",
+     "start": 2.4400000000000004,
+     "end": 2.72
+    },
+    {
+     "word": "your",
+     "start": 2.7600000000000002,
+     "end": 3.04
+    },
+    {
+     "word": "squat",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ],
+   "style": "wobble_active"
+  },
+  "beats": [
+   "talk",
+   "joke"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "about": "The spoken word rocks side to side in the accent colour like a sticker. Offer it."
  }
 ]

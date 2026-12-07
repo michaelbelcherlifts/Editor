@@ -42,7 +42,8 @@ DATA = Path(__file__).parent / "data" / "moves.json"
 
 DEFAULTS = {"scale": 1.0, "x": 0.0, "y": 0.0, "rot": 0.0, "anchor_x": 0.5, "anchor_y": 0.5, "lock": 0.0,
             "mblur": 0.0, "blur": 0.0, "rgb": 0.0, "exposure": 0.0, "sat": 1.0, "glow": 0.0, "flash": 0.0,
-            "opacity": 1.0, "spot": 0.0, "spot_r": 0.38, "echo": 0.0, "speed": 1.0, "wipe": 0.0}
+            "opacity": 1.0, "spot": 0.0, "spot_r": 0.38, "echo": 0.0, "speed": 1.0, "wipe": 0.0,
+            "leak": 0.0}
 TRACKS = tuple(DEFAULTS)
 EASES = ("linear", "in", "out", "inout", "back", "hold")
 SHAPES = ("luma", "circle", "diamond", "star", "heart", "left", "right", "up", "down", "clock", "bars", "split", "person")
@@ -304,11 +305,19 @@ def _moving(p: dict) -> bool:
 class Tracker:
     """Where he is in each frame (the centre of the person mask, a little above it for the chest), smoothed."""
 
-    def __init__(self, smooth: float = 0.85):
+    def __init__(self, smooth: float = 0.85, who=None):
         self.smooth, self.pos, self.seg, self.mp, self.ms = smooth, None, None, None, 0
         self.matte = None
+        self.who = sorted(who or [], key=lambda k: k[0])     # [[t, "left" | "right" | "both"]]: who to frame when
 
-    def __call__(self, frame, fps: float):
+    def _target(self, t: float) -> str:
+        pick = "both"
+        for at, name in self.who:
+            if t + 1e-6 >= at:
+                pick = name
+        return pick
+
+    def __call__(self, frame, fps: float, t: float = 0.0):
         import cv2
         import numpy as np
         if self.seg is None:
@@ -325,6 +334,8 @@ class Tracker:
                                                          data=np.ascontiguousarray(small)), self.ms)
             m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
             self.matte = cv2.resize(m, (frame.shape[1], frame.shape[0]))
+            if self.who and m.mean() > 0.01:
+                m = pick_person(m, self._target(t))
             if m.mean() > 0.01:
                 ys, xs = np.mgrid[0:m.shape[0], 0:m.shape[1]]
                 wsum = m.sum()
@@ -343,6 +354,43 @@ class Tracker:
     def close(self):
         if self.seg:
             self.seg.close()
+
+
+WHO = ("left", "right", "both")
+
+
+def pick_person(m, who: str):
+    """The part of a person mask that is one person: `left` or `right` is the biggest blob on that side of the
+    two biggest (a two-shot), `both` the whole mask. With only one person in frame it is that person."""
+    import cv2
+    import numpy as np
+    if who not in WHO:
+        raise EditError(f"who is one of {', '.join(WHO)}")
+    if who == "both":
+        return m
+    n, labels, stats, cents = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
+    blobs = sorted(range(1, n), key=lambda k: -stats[k, cv2.CC_STAT_AREA])[:2]
+    blobs = [k for k in blobs if stats[k, cv2.CC_STAT_AREA] > 0.08 * m.size * max(0.01, float((m > 0.5).mean()))]
+    if len(blobs) < 2:
+        return m
+    k = min(blobs, key=lambda b: cents[b][0]) if who == "left" else max(blobs, key=lambda b: cents[b][0])
+    return m * (labels == k)
+
+
+def parse_who(text: str | None) -> list:
+    """'0:left,2.5:right' -> [[0.0, 'left'], [2.5, 'right']]."""
+    out = []
+    for part in (text or "").split(","):
+        if not part.strip():
+            continue
+        if ":" not in part:
+            raise EditError("--who is TIME:left|right|both, comma separated, e.g. 0:left,2.5:right")
+        t, name = part.split(":", 1)
+        name = name.strip()
+        if name not in WHO:
+            raise EditError(f"who is one of {', '.join(WHO)}")
+        out.append([float(t), name])
+    return out
 
 
 def wipe_mask(p: float, shape: str, h: int, w: int, soft: float = 0.12, top=None, matte=None, cx: float = 0.5,
@@ -403,7 +451,7 @@ def wipe_mask(p: float, shape: str, h: int, w: int, soft: float = 0.12, top=None
 
 def render_frame(top, p: dict, ax: float, ay: float, prev_p: dict | None = None, under=None, edge: str = "mirror",
                  history=None, spot_at=None, n: int = 0, fps: float = 30.0, shape: str = "circle", matte=None,
-                 line: str | None = None):
+                 line: str | None = None, leak: tuple | None = None):
     """One frame (uint8 H x W x 3) through the parameters. `under` is what shows where the moved layer does not
     cover (the next clip); without it the edges are mirrored or black."""
     import cv2
@@ -483,6 +531,12 @@ def render_frame(top, p: dict, ax: float, ay: float, prev_p: dict | None = None,
             f[:, max(0, x - 2):x + 2] = _line_colour(line)
     if p["flash"] > 1e-3:
         f = f + (1 - f) * p["flash"]
+    if p["leak"] > 1e-3:                                     # warm film leak screened over the cut
+        from .lightfx import light_leak
+        colour, side = leak or ("#ff8a3d", "left")
+        f = light_leak(np.clip(f, 0, 1), n, fps, colour=colour, edge=side, strength=min(1.0, p["leak"]),
+                       speed=2.5, size=0.55 + 0.6 * p["leak"])
+        f = f + (1 - f) * max(0.0, p["leak"] - 0.75) * 1.6   # at its peak the leak burns out to near white
     return (np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
@@ -571,7 +625,7 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
     tmp_video = str(Path(out).with_suffix(".video.mp4"))
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                             "-r", f"{fps:g}", "-i", "-"] + _VIDEO_OUT + [tmp_video], stdin=subprocess.PIPE)
-    tracker = Tracker() if plan.follow or (shape == "person" and "wipe" in plan.tracks) else None
+    tracker = Tracker(who=move.get("who")) if plan.follow or (shape == "person" and "wipe" in plan.tracks) else None
     history: deque = deque(maxlen=int(move.get("echo_frames", 4)))
     echo_gap = int(move.get("echo_gap", 2))
     recent: deque = deque(maxlen=max(1, echo_gap * history.maxlen + 1))
@@ -625,7 +679,7 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
             ax, ay = p["anchor_x"], p["anchor_y"]
             spot = None
             if tracker is not None:
-                tx, ty = tracker(top, fps)
+                tx, ty = tracker(top, fps, max(0.0, t - at))
                 if plan.follow:
                     ax, ay = tx, ty
                 spot = (tx, ty)
@@ -636,7 +690,8 @@ def bake(src: str, out: str, move: dict, at: float = 0.0, beats=None, next_clip:
                     if len(history) < history.maxlen:
                         history.appendleft(recent[-k])
             frame = render_frame(top, p, ax, ay, prev_p, under, edge, list(history), spot, n, fps, shape,
-                                 tracker.matte if tracker is not None else None, move.get("line"))
+                                 tracker.matte if tracker is not None else None, move.get("line"),
+                                 (move.get("leak_colour", "#ff8a3d"), move.get("leak_edge", "left")))
             recent.append(top)
             enc.stdin.write(frame.tobytes())
             written += 1
@@ -752,6 +807,9 @@ def fusion(move: dict, out: str, fps: float = 30.0, at: float = 0.0, beats=None,
             k = min(len(path) - 1, bisect_left(ts, fr / fps))
             p["anchor_x"], p["anchor_y"] = path[k][1], path[k][2]
         rows.append((fr, p))
+    if "leak" in used:
+        raise EditError("a light-leak transition has no Fusion paste here; in Resolve: put a Light Leak "
+                        "(Film Look Creator or a leak clip in Screen mode) over the cut and fade it")
     if "wipe" in used:
         raise EditError("a shaped reveal has no Fusion paste here; in Resolve: " + (move.get("resolve") or "use the Edit page's Iris, Shape and Wipe transitions"))
     tools, splines = [], []
