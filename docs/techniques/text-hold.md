@@ -157,6 +157,37 @@ For his reels: Dylan's pattern, a title held in the top band (13 to 21%) for the
 short phrase captions under it, fits a cue or teaching reel; the `placement` 'title' slot covers
 the band. A daily log can run with no burned-in text, as Vince's does.
 
+## A powerlifter's talking Shorts, and a meter fix (round 99, 7 Dec 2026)
+
+**Fix first.** On youtube.com the page moves `currentTime` between video frames, so
+`texthold.js` stored the same picture up to ten times over (it reported 243 "frames" a
+second on a 30 fps Short). Its noise filter, "text that held still for 2 frames", then meant
+a few milliseconds. It now keeps a row only for a new picture (or every 1/30 s on a truly
+still one): the same Short reads 32 frames a second. This is the likely cause of the 622
+"cuts" on Noah Anderson's Short in the first table above; Instagram plays frame by frame
+and was not affected.
+
+**Russel Orhii**, three of his talking Shorts, first 30 s each (raw numbers in
+`data/technique-research/rounds/r99.json`):
+
+| Short | text blocks | median hold | text on screen |
+|---|---|---|---|
+| "-20 aura" gym skit (IaWEJw3lryI) | 21 | 0.22 s | 45% of the time |
+| enough protein (rkNVPrWkM_4) | 39 | 0.29 s | 57% |
+| camera gear (jUtn_AqPbCA) | 40 | 0.16 s | 38% |
+
+- **He captions speech word by word**, like Noah Anderson (0.34 s): blocks hold 0.16 to
+  0.29 s, up to 40 in 30 s, which is a word at a time at a fast talking pace. None of the
+  statement-line text of round 20 (holds of 2 to 5 s) shows up.
+- Text is on screen 38 to 57% of the time, so the captions come and go with the speech
+  rather than sitting under every frame.
+
+For the editor: the word-by-word house captions are the right default for a talking lift
+Short; nothing changes. Caveat: three Shorts, white-text detector only, not checked by eye.
+
+House look: word-by-word captions in the pixel style type in one word at a time, which the
+typing dialogue box can do as well.
+
 ## Next to measure
 
 - Hold time against word count, using YouTube's caption track for the words.
