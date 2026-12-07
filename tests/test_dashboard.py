@@ -158,7 +158,7 @@ def test_stats_show_official_numbers_with_our_measures(tmp_path):
     assert ig["top"][0]["id"] == "r03" and ig["hits"] >= 1 and ig["followers"][-1]["followers"] == 18250
     assert d["platforms"][1]["posts"] == 0
     body = dash.respond(tmp_path, "GET", "/stats", today=TODAY)[1]
-    assert "18,250" in body and "+250 since" in body and "No post results imported for Youtube" in body
+    assert "18,250" in body and "+250 since" in body and "No post results imported for YouTube" in body
     with pytest.raises(EditError):
         dash.set_account(tmp_path, "myspace", 1)
 
@@ -256,3 +256,85 @@ def test_notes_to_claude_and_the_answer(tmp_path, monkeypatch):
     assert "Done, it is bigger now." in dash.respond(tmp_path, "GET", "/chat")[1]
     with pytest.raises(EditError):
         dash.reply_note(tmp_path, "n9", "x")
+
+
+# Effects, media library, research and the game look (7 Dec 2026) ------------------------------------
+
+def _png(path, fill=b"\x00"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + fill * 40)
+    return path
+
+
+def test_every_page_from_before_is_still_there_with_the_new_ones_after():
+    names = [n for _, n in dash.PAGES]
+    assert names[:11] == ["Next up", "Idea board", "Work in progress", "Calendar", "Stats", "Going viral", "Sounds", "Sprite styles",
+                          "Upload", "Resolve", "Notes to Claude"]
+    assert names[11:] == ["Effects", "Media library", "Research"]
+
+
+def test_effects_page_shows_the_library_and_what_past_videos_used(tmp_path):
+    from stylebrain import assets
+    assets.use("hook-slam", "height-boosters", "the hook line", at=0.0, when="2026-12-07", base=tmp_path)
+    assets.use("fx:typing-captions", "height-boosters", "captions that re-centre", when="2026-12-07", base=tmp_path)
+    recipe = {"id": "squat-v3", "made": "2026-12-01", "project": "squat", "effects": [{"id": "px-fainted@3.0", "at": 3.0}],
+              "steps": [["transition", "--at", "5", "--kind", "slice"], ["effect-place", "hook-slam", "--at", "0"]]}
+    rec.save(rec.from_recipe(recipe, base=tmp_path), tmp_path)
+    d = dash.effects_view(tmp_path)
+    assert d["total"] > 400 and d["counts"]["transition"] > 50 and d["used"] == 3
+    assert d["rows"][0]["id"] == "hook-slam" and [u["video"] for u in d["rows"][0]["uses"]] == ["height-boosters", "squat"]
+    assert {u["id"] for v in d["videos"] for u in v["used"]} == {"hook-slam", "fx:typing-captions", "px-fainted", "tr-band-slice"}
+    only = dash.effects_view(tmp_path, kind="transition", q="swipe")
+    assert only["rows"] and all(r["kind"] == "transition" for r in only["rows"])
+    status, body = dash.respond(tmp_path, "GET", "/effects?used=1")
+    assert status == 200 and "What past videos used" in body and "made for this video" in body and "Hook slam" in body
+
+
+def test_media_library_page_lists_assets_songs_and_uses(tmp_path):
+    from stylebrain import assets, songs
+    a = assets.add(_png(tmp_path / "dl" / "shoe.png"), "still", "Booster shoes", type="shoe", base=tmp_path)
+    assets.add(None, "background", "Snow biome", type="minecraft", origin="/Users/michael/snow.mp4", on="mac", base=tmp_path)
+    s = songs.add("https://youtu.be/moog", "Moog City", base=tmp_path)
+    assets.use(a["id"], "height-boosters", "beside the chart", at=9.0, when="2026-12-07", base=tmp_path)
+    assets.use(s["id"], "height-boosters", "first third", when="2026-12-07", base=tmp_path)
+    d = dash.assets_view(tmp_path)
+    assert d["counts"] == {"still": 1, "broll": 0, "background": 1, "sound": 0, "song": 1}
+    assert d["songs"][0]["last_used"] == "2026-12-07" and d["videos"][0]["video"] == "height-boosters"
+    status, body = dash.respond(tmp_path, "GET", "/assets")
+    assert status == 200 and "Booster shoes" in body and "beside the chart" in body and "file on the mac" in body and "Moog City" in body
+    assert "<h3>Booster shoes</h3>" not in dash.respond(tmp_path, "GET", "/assets?kind=background")[1]
+    assert "<h3>Booster shoes</h3>" not in dash.respond(tmp_path, "GET", "/assets?unused=1")[1]
+    kind, path = dash.static_file(tmp_path, f"/thumb/{a['id']}")           # a still is its own picture when no thumbnail was made
+    assert kind in ("image/png", "image/jpeg") and path.exists()
+    assert dash.static_file(tmp_path, "/file/st-nothing") is None and dash.static_file(tmp_path, "/thumb/..%2F..%2Fx") is None
+
+
+def test_research_page_says_when_each_stream_last_ran(tmp_path):
+    from stylebrain import research
+    plan_with(tmp_path)
+    research.log("burner", "38 reels, 33 in niche", videos=["i2"], at="2026-11-30T15:00+00:00", base=tmp_path)
+    d = dash.research_view(tmp_path, repo=tmp_path, today=TODAY)
+    assert next(s for s in d["streams"] if s["stream"] == "burner")["runs"] == 1
+    assert [v["id"] for v in d["videos"]] == ["i2"] and d["scout"]["summary"] == "38 reels, 33 in niche"
+    status, body = dash.respond(tmp_path, "GET", "/research")
+    assert status == 200 and "Instagram auto-scroller" in body and "38 reels, 33 in niche" in body and "Lock picking LV 1" in body
+    home = dash.respond(tmp_path, "GET", "/", today=TODAY)[1]
+    assert "Research last ran" in home and "Bag" in home
+
+
+def test_sprites_are_fetched_once_and_served_only_from_their_folder(tmp_path):
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return b"\x89PNG\r\n\x1a\n" + b"\x00" * 20
+    made = dash.fetch_sprites(tmp_path, get)
+    assert made == len(asked) == len({*dash.MASCOTS.values(), *dash.PARTY}) + len(dash.ITEMS)
+    assert dash.fetch_sprites(tmp_path, get) == 0 and (dash.sprites_dir(tmp_path) / "25.png").exists()
+    assert dash.static_file(tmp_path, "/sprite/25.png")[0] == "image/png"
+    assert dash.static_file(tmp_path, "/sprite/..%2Faccounts.json") is None and dash.static_file(tmp_path, "/font/Inter.ttf") is None
+    assert dash.static_file(tmp_path, "/font/PressStart2P.ttf")[0] == "font/ttf"
+    assert set(dash.MASCOTS) == {u for u, _ in dash.PAGES}                # every page has its partner
+    body = dash.respond(tmp_path, "GET", "/effects")[1]
+    assert '/sprite/132.png' in body and "/sprite/poke-ball.png" in body
+    assert dash.fetch_sprites(tmp_path / "offline", lambda url: (_ for _ in ()).throw(OSError("offline"))) == 0

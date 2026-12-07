@@ -1905,6 +1905,126 @@ def cmd_repost_done(args) -> None:
     print(f"{args.post} noted as reposted on {p['reposted'][-1]}; it rests {dashboard.rest_days()} days before it is listed again.")
 
 
+def cmd_asset_add(args) -> None:
+    from . import assets
+    a = assets.add(args.file, args.kind, args.title, type=args.type or "", tags=args.tags or "", people=args.people or "", url=args.url or "",
+                   credit=args.credit or "", note=args.note or "", found_for=args.video or "", move=args.move)
+    print(("already in the library: " if a.get("already") else "filed: ") + assets.line(a))
+    if args.video and args.how:
+        assets.use(a["id"], args.video, args.how, at=args.at)
+        print(f"  use logged: {args.video}: {args.how}")
+    elif not a.get("already"):
+        print(f"  when a video uses it: stylebrain asset-use {a['id']} VIDEO --how \"how it was used\"")
+
+
+def cmd_asset_find(args) -> None:
+    from . import assets
+    rows = assets.find(" ".join(args.words), kind=args.kind, type=args.type, tag=args.tag, person=args.person, unused=args.unused, video=args.video)
+    if args.json:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+        return
+    if not rows:
+        print("nothing in the library fits" if assets.load() else "the asset library is empty on this computer; `stylebrain asset-add FILE` files one")
+        return
+    print(f"{len(rows)} assets, least recently used first:")
+    for a in rows:
+        print("  " + assets.line(a))
+
+
+def cmd_asset_show(args) -> None:
+    from . import assets
+    a = assets.get(args.id)
+    f = assets.file_of(a)
+    print(assets.line({**a, "uses": assets.uses_of(args.id)}))
+    print(f"  file: {f.resolve() if f else 'not on this computer' + (' (on the ' + ', '.join(a['on']) + ': ' + a.get('origin', '') + ')' if a.get('on') else '')}")
+    for k in ("url", "credit", "note", "found_for", "added"):
+        if a.get(k):
+            print(f"  {k.replace('_', ' ')}: {a[k]}")
+    if a.get("people"):
+        print(f"  shows: {', '.join(a['people'])}")
+    for u in assets.uses_of(args.id):
+        at = f" at {u['at']:.1f} s" if u.get("at") is not None else ""
+        print(f"  used {u['date']} in {u['video']}{at}: {u.get('how') or '-'}")
+
+
+def cmd_asset_use(args) -> None:
+    from . import assets
+    u = assets.use(args.id, args.video, args.how or "", at=args.at, when=args.date)
+    print(f"logged: {u['video']} used {u['id']} ({u['kind']}) on {u['date']}" + (f": {u['how']}" if u["how"] else ""))
+
+
+def cmd_asset_set(args) -> None:
+    from . import assets
+    print(assets.line(assets.set_fields(args.id, title=args.title, type=args.type, tags=args.tags, people=args.people, url=args.url,
+                                        credit=args.credit, note=args.note)))
+
+
+def cmd_asset_import(args) -> None:
+    from . import assets
+    r = assets.import_manifest(json.loads(Path(args.manifest).read_text(encoding="utf-8")))
+    print(f"{r['video']}: {r['added']} assets filed, {r['already']} were already in the library, {r['uses']} uses logged")
+    for line in r["problems"]:
+        print(f"  problem: {line}")
+    if r["problems"]:
+        raise SystemExit(1)
+
+
+def cmd_asset_videos(args) -> None:
+    from . import assets
+    rows = [v for v in assets.videos() if not args.video or v["video"] == assets.slug(args.video)]
+    if not rows:
+        print("no use is logged yet; `stylebrain asset-use ID VIDEO --how \"...\"` logs one")
+    for v in rows:
+        print(f"{v['video']} ({v['date']}):")
+        for u in v["used"]:
+            at = f" at {u['at']:.1f} s" if u.get("at") is not None else ""
+            print(f"  {u['kind']:<10} {u['id']:<34} {u['title'][:40]}{at}" + (f": {u['how']}" if u.get("how") else ""))
+
+
+def cmd_asset_check(args) -> None:
+    from . import assets
+    rows = assets.check()
+    for r in rows:
+        print((r["id"] + ": " if r["id"] else "") + r["problem"])
+    n = assets.types()
+    print("; ".join(f"{k}: {sum(v.values())}" for k, v in n.items()) + f"; {len(assets.uses())} uses logged")
+    if rows:
+        raise SystemExit(1)
+
+
+def cmd_asset_export(args) -> None:
+    from . import assets
+    b = assets.export()
+    Path(args.out).write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {args.out}: {len(b['assets'])} assets and {len(b['uses'])} uses (no media), for `asset-merge` on another computer")
+
+
+def cmd_asset_merge(args) -> None:
+    from . import assets
+    r = assets.merge(json.loads(Path(args.bundle).read_text(encoding="utf-8")))
+    print(f"took in {r['assets']} new assets and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+
+
+def cmd_research_log(args) -> None:
+    from . import research
+    r = research.log(args.stream, args.summary, findings=args.finding or (), videos=args.video or (), report=args.report or "", at=args.at)
+    print(f"logged a {r['stream']} run at {r['at']}: {r['summary']}")
+
+
+def cmd_research_runs(args) -> None:
+    from . import research
+    for s in research.streams():
+        print(f"{s['name']}: " + (f"last ran {s['ago']} ({s['last']}), {s['runs']} runs known" if s["last"] else "no run recorded"))
+        for r in s["latest"][: args.last]:
+            print(f"    {r['at'][:16]}  {r['summary'][:110]}")
+
+
+def cmd_effect_previews(args) -> None:
+    from . import dashboard
+    n = dashboard.draw_effect_previews(".", only_missing=not args.all)
+    print(f"drew {n} effect pictures into library/dashboard/effects; the dashboard's Effects page shows them")
+
+
 def cmd_records(args) -> None:
     from . import record as rec
     rows = rec.load_all()
@@ -3656,8 +3776,37 @@ def main(argv: list[str] | None = None) -> None:
         A("--version", help="the trial version id, when it is one"))
     add("record-result", cmd_record_result, "store a post's numbers at 24h, 72h or 7d", A("id"),
         A("--age", default="latest", help="24h, 72h, 7d or latest"), A("--post", help="which post: a link, shortcode or platform"), *nums)
-    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar",
+    add("dashboard", cmd_dashboard, "open the dashboard: what to film, edit, post, read and repost next, ideas, work in progress, calendar, effects, media library, research",
         A("--port", type=int, default=8760), A("--no-open", action="store_true", help="do not open the browser"))
+    asset_kinds = A("--kind", choices=("still", "broll", "background", "sound"), help="still, broll, background or sound (guessed from the file when left out)")
+    asset_fields = [A("--title"), A("--type", help="the kind of thing within its kind, such as lifter, shoe, sticker, gym, minecraft"),
+                    A("--tags", help="comma-separated"), A("--people", help="who it shows, comma-separated"), A("--url", help="where it came from"),
+                    A("--credit"), A("--note")]
+    add("asset-add", cmd_asset_add, "file a still, B-roll clip, background video or sound in the media library, so it is never scraped twice",
+        A("file", nargs="?", help="the file; leave out with --url for something kept only as a link"), asset_kinds, *asset_fields,
+        A("--video", help="the video it was gathered for"), A("--how", help="with --video: how that video used it (logs the use)"),
+        A("--at", type=float, help="seconds into that video"), A("--move", action="store_true", help="move the file in rather than copy it"))
+    add("asset-find", cmd_asset_find, "search the media library before downloading anything: stills, B-roll, backgrounds, sounds",
+        A("words", nargs="*"), asset_kinds, A("--type"), A("--tag"), A("--person"), A("--video", help="only what this video used"),
+        A("--unused", action="store_true", help="only assets no video has used"), A("--json", action="store_true"))
+    add("asset-show", cmd_asset_show, "one asset: where its file is, where it came from, every use", A("id"))
+    add("asset-use", cmd_asset_use, "log that a video used an asset, a song (s-...) or an effect (arsenal id, or fx:NAME for a one-off), and how",
+        A("id"), A("video"), A("--how", help="one line: how the video used it"), A("--at", type=float, help="seconds into the video"),
+        A("--date", help="the day (default today)"))
+    add("asset-set", cmd_asset_set, "change what is written about an asset", A("id"), *asset_fields)
+    add("asset-import", cmd_asset_import, "file everything a finished video gathered, and how it used each, from a manifest (the backfill)",
+        A("manifest", help="JSON: video, date, assets [{kind, type, title, file, url, tags, people, how, at}], effects [{id, how, at}]"))
+    add("asset-videos", cmd_asset_videos, "what each video used: assets, songs and effects in order", A("video", nargs="?"))
+    add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
+    add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
+    add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
+        A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),
+        A("--finding", action="append", help="a further finding (repeat)"), A("--video", action="append", help="an idea or video id it speaks to (repeat)"),
+        A("--report", help="the report's name or link"), A("--at", help="when it ended, ISO time (default now)"))
+    add("research-runs", cmd_research_runs, "when each research stream last ran and its latest findings", A("--last", type=int, default=3))
+    add("effect-previews", cmd_effect_previews, "draw a small picture of every arsenal graphic for the dashboard's Effects page",
+        A("--all", action="store_true", help="redraw the ones already drawn"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
