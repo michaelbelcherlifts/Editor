@@ -560,9 +560,29 @@
   "energy": 2,
   "creators": [],
   "sfx": [],
-  "about": "Each line sits on a dark rounded box. Readable over busy footage.",
+  "about": "Each line sits on a dark rounded box. Readable over busy footage. One effect, your words: 2 examples kept as variants (arsenal-show cap-boxed-line); any old id still works.",
   "looks": [
    "clean-teaching"
+  ],
+  "variants": [
+   {
+    "id": "cap-value-boxed",
+    "name": "Teaching line on a dark band",
+    "params": {
+     "text": "Brace first then breathe into your belt",
+     "accent": "#9bd17a",
+     "accent_words": [
+      "brace",
+      "belt"
+     ],
+     "size": 80
+    },
+    "unset": [
+     "words",
+     "uppercase"
+    ],
+    "about": "His teaching line on a dark band, key words in sage. Calm and readable for how-to reels."
+   }
   ]
  },
  {
@@ -1046,34 +1066,6 @@
    "editorial",
    "neon-night"
   ]
- },
- {
-  "id": "cap-value-boxed",
-  "kind": "caption",
-  "name": "Teaching line on a dark band",
-  "template": "caption_style",
-  "params": {
-   "text": "Brace first then breathe into your belt",
-   "style": "boxed_line",
-   "family": "clean",
-   "accent": "#9bd17a",
-   "accent_words": [
-    "brace",
-    "belt"
-   ],
-   "size": 80
-  },
-  "beats": [
-   "value",
-   "talk"
-  ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "clean-teaching"
-  ],
-  "about": "His teaching line on a dark band, key words in sage. Calm and readable for how-to reels."
  },
  {
   "id": "cap-cine-subtitle",

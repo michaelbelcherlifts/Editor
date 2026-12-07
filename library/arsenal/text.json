@@ -918,9 +918,10 @@
   },
   "beats": [
    "title",
-   "emotion"
+   "emotion",
+   "stakes"
   ],
-  "energy": 2,
+  "energy": 3,
   "creators": [],
   "sfx": [
    {
@@ -928,7 +929,23 @@
     "at": -0.5
    }
   ],
-  "about": "Tall, wide-spaced capitals fading in, as in cinematic military and gym edits."
+  "about": "Tall, wide-spaced capitals fading in, as in cinematic military and gym edits. One effect, your words: 2 examples kept as variants (arsenal-show look-cinematic-title); any old id still works.",
+  "looks": [
+   "editorial",
+   "cinematic"
+  ],
+  "variants": [
+   {
+    "id": "tx-ed-stakes",
+    "name": "Spaced title for the stakes",
+    "params": {
+     "text": "LAST ATTEMPT",
+     "size": 140,
+     "y": 0.3
+    },
+    "about": "Two words in wide-spaced Bebas over the walk-up, magazine style. Only when it is truly the last attempt."
+   }
+  ]
  },
  {
   "id": "weight-tag",
@@ -1142,14 +1159,79 @@
   },
   "beats": [
    "stakes",
-   "emotion"
+   "emotion",
+   "loop",
+   "cta",
+   "joke",
+   "value",
+   "list",
+   "payoff",
+   "number"
   ],
   "energy": 3,
   "creators": [],
   "sfx": [],
-  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones.",
+  "about": "A cinematic, film-title style line in a warm off-white serif, fading in over the walk-up. For moody, cinematic edits rather than loud ones. One effect, your words: 6 examples kept as variants (arsenal-show tx-stakes-serif); any old id still works.",
   "looks": [
-   "cinematic"
+   "cinematic",
+   "editorial"
+  ],
+  "variants": [
+   {
+    "id": "tx-cine-loop",
+    "name": "To be continued, in serif",
+    "params": {
+     "text": "To be continued.",
+     "size": 80,
+     "duration": 2.2
+    },
+    "about": "A quiet film-style end line for a series episode, fading in on the last shot. The next part is the call to action."
+   },
+   {
+    "id": "tx-cine-joke",
+    "name": "Deadpan serif aside",
+    "params": {
+     "text": "It was not fine.",
+     "size": 80,
+     "duration": 1.6
+    },
+    "about": "A dry narrator line fading in after the setup, in the same serif as the rest of the film. The calm is the joke; no sound."
+   },
+   {
+    "id": "tx-cine-value",
+    "name": "Lesson card",
+    "params": {
+     "text": "Lesson one: brace before you breathe.",
+     "size": 72,
+     "accent": "#d9b26f",
+     "accent_words": [
+      "brace"
+     ],
+     "y": 0.28,
+     "duration": 2.6
+    },
+    "about": "A teaching point written like a title card in a documentary, with the key word in muted gold."
+   },
+   {
+    "id": "tx-cine-cta",
+    "name": "Follow the journey",
+    "params": {
+     "text": "Follow the journey.",
+     "size": 80,
+     "duration": 2.2
+    },
+    "about": "The follow ask as a quiet end card line, for a meet-prep or series film. One ask, last shot."
+   },
+   {
+    "id": "tx-serif-payoff",
+    "name": "Serif payoff",
+    "params": {
+     "text": "Six hundred.",
+     "size": 130,
+     "duration": 2.2
+    },
+    "about": "The number written out in DM Serif Display, quiet and big, after the lift lands. Lets the moment breathe."
+   }
   ]
  },
  {
@@ -1216,35 +1298,6 @@
   ]
  },
  {
-  "id": "tx-cine-loop",
-  "kind": "text",
-  "name": "To be continued, in serif",
-  "template": "text_fx",
-  "params": {
-   "text": "To be continued.",
-   "entry": "fade",
-   "exit": "fade",
-   "look": "shadow",
-   "family": "serif",
-   "size": 80,
-   "uppercase": false,
-   "color": "#f2e8d5",
-   "y": 0.3,
-   "duration": 2.2
-  },
-  "beats": [
-   "loop",
-   "cta"
-  ],
-  "energy": 1,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "A quiet film-style end line for a series episode, fading in on the last shot. The next part is the call to action."
- },
- {
   "id": "tx-neon-follow",
   "kind": "text",
   "name": "Follow for part 2, magenta neon",
@@ -1270,29 +1323,6 @@
    "neon-night"
   ],
   "about": "The follow ask flickers on like a neon sign in magenta. Night and neon edits; series reels only."
- },
- {
-  "id": "tx-ed-stakes",
-  "kind": "text",
-  "name": "Spaced title for the stakes",
-  "template": "spaced_title",
-  "params": {
-   "text": "LAST ATTEMPT",
-   "size": 140,
-   "y": 0.3
-  },
-  "beats": [
-   "stakes",
-   "title"
-  ],
-  "energy": 3,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "editorial",
-   "cinematic"
-  ],
-  "about": "Two words in wide-spaced Bebas over the walk-up, magazine style. Only when it is truly the last attempt."
  },
  {
   "id": "tx-ed-cta-box",
@@ -1377,95 +1407,6 @@
    "editorial"
   ],
   "about": "The lift's name in wide Bebas letters over the set-up, like a chapter card, gone before the first rep."
- },
- {
-  "id": "tx-cine-joke",
-  "kind": "text",
-  "name": "Deadpan serif aside",
-  "template": "text_fx",
-  "params": {
-   "text": "It was not fine.",
-   "entry": "fade",
-   "exit": "fade",
-   "look": "shadow",
-   "family": "serif",
-   "size": 80,
-   "uppercase": false,
-   "color": "#f2e8d5",
-   "y": 0.3,
-   "duration": 1.6
-  },
-  "beats": [
-   "joke"
-  ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "A dry narrator line fading in after the setup, in the same serif as the rest of the film. The calm is the joke; no sound."
- },
- {
-  "id": "tx-cine-value",
-  "kind": "text",
-  "name": "Lesson card",
-  "template": "text_fx",
-  "params": {
-   "text": "Lesson one: brace before you breathe.",
-   "entry": "fade",
-   "exit": "fade",
-   "look": "shadow",
-   "family": "serif",
-   "size": 72,
-   "uppercase": false,
-   "color": "#f2e8d5",
-   "accent": "#d9b26f",
-   "accent_words": [
-    "brace"
-   ],
-   "y": 0.28,
-   "duration": 2.6
-  },
-  "beats": [
-   "value",
-   "list"
-  ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "A teaching point written like a title card in a documentary, with the key word in muted gold."
- },
- {
-  "id": "tx-cine-cta",
-  "kind": "text",
-  "name": "Follow the journey",
-  "template": "text_fx",
-  "params": {
-   "text": "Follow the journey.",
-   "entry": "fade",
-   "exit": "fade",
-   "look": "shadow",
-   "family": "serif",
-   "size": 80,
-   "uppercase": false,
-   "color": "#f2e8d5",
-   "y": 0.3,
-   "duration": 2.2
-  },
-  "beats": [
-   "cta"
-  ],
-  "energy": 1,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "The follow ask as a quiet end card line, for a meet-prep or series film. One ask, last shot."
  },
  {
   "id": "tx-neon-hook",
@@ -1575,7 +1516,9 @@
   },
   "beats": [
    "hook",
-   "setup"
+   "setup",
+   "value",
+   "list"
   ],
   "energy": 3,
   "creators": [],
@@ -1583,7 +1526,19 @@
   "looks": [
    "field-report"
   ],
-  "about": "A typed day and time stamp on frame 1, like a field log. For series and early-morning training; real day count only."
+  "about": "A typed day and time stamp on frame 1, like a field log. For series and early-morning training; real day count only. One effect, your words: 2 examples kept as variants (arsenal-show tx-field-hook); any old id still works.",
+  "variants": [
+   {
+    "id": "tx-field-value",
+    "name": "Numbered step, typed",
+    "params": {
+     "text": "STEP 1: BRACE",
+     "size": 72,
+     "color": "#c9b37e"
+    },
+    "about": "Each teaching step typed like a field manual line. For the AFT and ruck how-tos especially."
+   }
+  ]
  },
  {
   "id": "tx-field-stakes",
@@ -1704,34 +1659,6 @@
    "field-report"
   ],
   "about": "A dry typed aside after something improvised or ridiculous. Quiet, no sound."
- },
- {
-  "id": "tx-field-value",
-  "kind": "text",
-  "name": "Numbered step, typed",
-  "template": "text_fx",
-  "params": {
-   "text": "STEP 1: BRACE",
-   "entry": "typewriter",
-   "exit": "fade",
-   "look": "box",
-   "family": "mono",
-   "size": 72,
-   "color": "#c9b37e",
-   "box": "#1b1f14",
-   "y": 0.22
-  },
-  "beats": [
-   "value",
-   "list"
-  ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "field-report"
-  ],
-  "about": "Each teaching step typed like a field manual line. For the AFT and ruck how-tos especially."
  },
  {
   "id": "tx-field-low",
@@ -1970,36 +1897,6 @@
    "neon-night"
   ],
   "about": "Barlow Condensed fits a long stakes line on one row without shrinking it. Numbers stay readable."
- },
- {
-  "id": "tx-serif-payoff",
-  "kind": "text",
-  "name": "Serif payoff",
-  "template": "text_fx",
-  "params": {
-   "text": "Six hundred.",
-   "entry": "fade",
-   "exit": "fade",
-   "look": "shadow",
-   "family": "serif",
-   "size": 130,
-   "uppercase": false,
-   "color": "#f2e8d5",
-   "y": 0.3,
-   "duration": 2.2
-  },
-  "beats": [
-   "payoff",
-   "number"
-  ],
-  "energy": 3,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic",
-   "editorial"
-  ],
-  "about": "The number written out in DM Serif Display, quiet and big, after the lift lands. Lets the moment breathe."
  },
  {
   "id": "tx-round-value",

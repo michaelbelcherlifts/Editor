@@ -278,7 +278,7 @@ def effect_ids(repo: str | Path | None = None) -> set[str]:
     for folder in (repo / "library" / "arsenal", Path("library/arsenal")):
         if folder.is_dir():
             try:
-                ids |= {e["id"] for e in arsenal.load(folder)}
+                ids |= arsenal.known_ids(folder)
             except (EditError, ValueError):
                 pass
     for folder in (repo / "library" / "effects", Path("library/effects")):
