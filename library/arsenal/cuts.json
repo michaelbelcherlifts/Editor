@@ -1227,5 +1227,29 @@
    "editorial"
   ],
   "about": "DM study 7 Dec 2026 (filianospyre's 'FLICKR', a Resolve gym-effects pack): the room goes dark and his shape becomes a glowing white figure that flickers on and off like a failing tube light, ending lit. Under a beat build into a drop, behind an intro title, or a 'something switched on' moment. His shape comes from the person matte (everyone in frame lights up). No saturation added; --colour only if the look calls for it. Offer it."
+ },
+ {
+  "id": "cut-breakdown-card",
+  "kind": "cut",
+  "name": "Breakdown layout: him talking, a screen card below",
+  "how": [
+   "stylebrain card FACE CARD --out OUT --y 0.64 --size 0.9 --dim 0.7",
+   "then the drawn_marks template over it to point at the card"
+  ],
+  "beats": [
+   "value",
+   "explain",
+   "coaching"
+  ],
+  "energy": 2,
+  "creators": [
+   "thisiszohair"
+  ],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "DM study 7 Dec (thisiszohair, 64.2K, a 78 s talking breakdown): him talking full frame in a dimmed room with a screen card over the lower middle (a timeline recording, his program sheet, a chart, a lift clip) and hand-drawn arrows and circles pointing at it. For coaching and 'how I did this' value reels. His sound is kept; the card stays above the caption band. Offer it."
  }
 ]

@@ -1455,5 +1455,62 @@
    "field-report"
   ],
   "about": "Quiet sentence-case subtitles like a foreign film: his words in white, the translation in yellow italics under them. For a calm story or documentary reel. Give his words with --set words=... (a transcript slice) and the second line with --set second=[\"line\", ...] (one per group), [[seconds, \"line\"]] or a translated .srt. Claude can write the translation for free; have a speaker check it before posting. Demo is Spanish."
+ },
+ {
+  "kind": "caption",
+  "creators": [
+   "temasever666"
+  ],
+  "sfx": [],
+  "id": "cap-lyrics-bigword",
+  "name": "One huge lyric word per beat over the lift",
+  "template": "lyric_captions",
+  "params": {
+   "lines": [
+    [
+     10.0,
+     "rise"
+    ],
+    [
+     10.6,
+     "iron"
+    ],
+    [
+     11.2,
+     "never"
+    ],
+    [
+     11.8,
+     "again"
+    ],
+    [
+     12.6,
+     "monster"
+    ],
+    [
+     13.4,
+     "awake"
+    ]
+   ],
+   "start": 10.0,
+   "style": "bigword",
+   "family": "oswald",
+   "color": "#9b0f12",
+   "uppercase": true,
+   "dim": 0.5,
+   "duration": 4.5
+  },
+  "beats": [
+   "lift",
+   "emotion",
+   "vibe",
+   "payoff"
+  ],
+  "energy": 4,
+  "looks": [
+   "dark",
+   "cinematic"
+  ],
+  "about": "DM study 7 Dec (temasever666's gym edit, 14.4K): one huge, widely spaced dark-red word over the lifter on each beat of the song, every third word soft and see-through. Strong on a slow-motion or low-angle heavy single, no talking. Give the song's words with --set lrc=song.lrc and --set start=S (each line's words are spread across its time, so one word per .lrc line lands exactly on its beat). A one-frame blackout on a beat (`blackout`) goes with it. The demo words are placeholders, not a song's lyrics. Offer it."
  }
 ]

@@ -608,5 +608,66 @@
    "field-report"
   ],
   "about": "Burner report 29 Nov s3 (Hybrid TG's 50-mile finish with his run stats over the finish line, 209K views): an app-style activity card over the last lift or the walk-off, rows landing one after another and every number counting up; the highlight stat (Total or DOTS) big in the accent. For a meet result, a PR session or a run. style glass, dark or light; it sits above the caption and buttons and grows upward."
+ },
+ {
+  "id": "gx-camcorder",
+  "kind": "graphic",
+  "name": "Camcorder HUD (REC, timecode, corner brackets)",
+  "template": "camcorder",
+  "params": {
+   "label": "",
+   "tag": "4K 60",
+   "lens": "24mm",
+   "start_tc": "00:00:00",
+   "duration": 6.0
+  },
+  "beats": [
+   "opener",
+   "montage",
+   "behind-the-scenes",
+   "reveal"
+  ],
+  "energy": 3,
+  "creators": [
+   "simon__saad"
+  ],
+  "sfx": [],
+  "looks": [
+   "raw",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "DM study 7 Dec (simon__saad's gym effects reel): a camera viewfinder over every shot so the footage reads as raw tape: a blinking REC dot, a running timecode, corner brackets, a battery, a format tag and lens, and an optional label naming the effect or the moment (he named each effect this way). Our own generic design: never a camera maker's name or model (the template refuses them). Sits clear of the status bar, caption and buttons; `grain` adds faint scan lines. For a training montage, a 'day in the life' or an effects showcase. Offer it."
+ },
+ {
+  "id": "gx-drawn-marks",
+  "kind": "graphic",
+  "name": "Hand-drawn arrows and circles (draw themselves on)",
+  "template": "drawn_marks",
+  "params": {
+   "marks": "arrow 0.25,0.42 0.45,0.62 @0.4;circle 0.55,0.66 0.12 @1.2",
+   "duration": 4.0
+  },
+  "beats": [
+   "value",
+   "explain",
+   "number",
+   "reveal"
+  ],
+  "energy": 2,
+  "creators": [
+   "thisiszohair"
+  ],
+  "sfx": [
+   {
+    "tag": "pen",
+    "at": 0.4
+   }
+  ],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "DM study 7 Dec (thisiszohair's editing breakdown, 64.2K): white pen strokes that draw themselves on to point at what he is explaining: 'arrow X1,Y1 X2,Y2 @T', 'circle X,Y R @T', 'underline X,Y LENGTH @T' (shares of the frame). Each stroke wobbles a little so it reads as hand-drawn. Over the breakdown layout (`stylebrain card`), a form check, a program sheet or a chart. Offer it."
  }
 ]

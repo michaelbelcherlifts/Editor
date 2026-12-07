@@ -199,6 +199,12 @@ Round 86 (DM study 7 Dec, filianospyre): `stylebrain flicker CLIP --out OUT --st
 
 Round 87 (DM study 7 Dec, cal1star): `stylebrain strip-collage CLIP1 ... FINAL --out OUT --duration 3 --strips 6` is a montage opener: the clips arrive as tall strips, wide bands slide in over them, then the last clip takes over band by band and plays on for `--tail`. Sound is the last clip's. Entry `tr-strip-collage`.
 
+Round 88 (DM study 7 Dec, simon__saad): the `camcorder` template is a camera viewfinder over a clip (blinking REC, running timecode from `start_tc`, corner brackets, battery, `tag` and `lens`, optional `label` naming the effect or moment, `grain` scan lines). Generic only: it refuses a camera maker's name or model. Entry `gx-camcorder`.
+
+Round 89 (DM study 7 Dec, temasever666): `lyric_captions` style `bigword` puts one huge, widely spaced word on screen at a time on its beat, over the lifter (`y` 0.42), every third word soft and see-through. Entry `cap-lyrics-bigword` (dark red, Oswald). One word per .lrc line lands each word exactly on its beat.
+
+Round 90 (DM study 7 Dec, thisiszohair): `stylebrain card FACE CARD --out OUT` is the breakdown layout (him talking full frame, dimmed, a screen card over the lower middle, his sound kept), and the `drawn_marks` template draws white hand-drawn arrows, circles and underlines on over it (`--set marks='arrow 0.2,0.4 0.4,0.6 @0.5;circle 0.6,0.65 0.12 @1.4'`). Entries `cut-breakdown-card`, `gx-drawn-marks`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

@@ -120,6 +120,38 @@ def react_clip(clip: str, face: str, out: str, corner: str = "bottom-left", size
     return Path(out)
 
 
+def card_filter(y: float = 0.64, size: float = 0.9, border: int = 4, dim: float = 0.7, width: int = W,
+                height: int = H, fps: float = 30.0) -> str:
+    """The ffmpeg filter for `card_clip`: input 0 (him talking) fills the frame, darkened to `dim`; input 1
+    (the screen card: a timeline recording, a chart, a phone screen) is scaled to `size` of the width with a
+    thin white `border` and centred at `y` of the height. The card's bottom must stay above the apps' caption
+    band."""
+    if not 0.4 <= size <= 1.0 or not 0.3 <= y <= 0.8 or not 0 <= border <= 20 or not 0.2 <= dim <= 1:
+        raise EditError("card size 0.4 to 1, y 0.3 to 0.8, border 0 to 20 px and dim 0.2 to 1")
+    cw = round(width * size) // 2 * 2 - 2 * border
+    return (f"[0:v]fps={fps:g},scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+            f"setsar=1,colorchannelmixer=rr={dim}:gg={dim}:bb={dim}[bg];"
+            f"[1:v]fps={fps:g},scale={cw}:-2,setsar=1,pad=iw+{2 * border}:ih+{2 * border}:{border}:{border}:white[card];"
+            f"[bg][card]overlay=(W-w)/2:{y}*H-h/2:shortest=1[v]")
+
+
+def card_clip(face: str, card: str, out: str, y: float = 0.64, size: float = 0.9, border: int = 4, dim: float = 0.7,
+              face_start: float = 0.0, card_start: float = 0.0, duration: float | None = None,
+              fps: float = 30.0) -> Path:
+    """The breakdown layout (DM study 7 Dec, thisiszohair's editing breakdown, 64.2K): him talking full frame
+    in a dimmed room with a screen card (`card`: a screen recording, chart or still clip) laid over the lower
+    middle. His sound is kept. Point at the card with `drawn_marks` (hand-drawn arrows and circles)."""
+    if duration is not None and duration <= 0:
+        raise EditError("duration must be positive")
+    graph = card_filter(y, size, border, dim, fps=fps)
+    length = ["-t", f"{duration}"] if duration else []
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{face_start}", "-i", face, "-ss", f"{card_start}", "-i", card,
+         *length, "-filter_complex", graph, "-map", "[v]", "-map", "0:a?",
+         "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", out])
+    return Path(out)
+
+
 LAYOUTS = ("stack", "side")
 
 
