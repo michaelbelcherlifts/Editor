@@ -194,6 +194,40 @@ both" and lifter-humour skits: one shot for the setup, then speed up into the pu
 House look: hold the setup as one dialogue-box exchange, then fire the punchline as rapid
 battle-menu cuts; no slow fade at the end.
 
+## Motivational Shorts: Alex Eubank (round 106, 7 Dec 2026)
+
+Six of Alex Eubank's latest YouTube Shorts (@officialalexeubank), `avsync.js` through the
+research kit, whole Shorts (raw numbers in `data/technique-research/rounds/r106.json`):
+
+| Short | views | length | cuts | a minute | fifths 1 to 5 | cuts on a sound onset (chance) |
+|---|---|---|---|---|---|---|
+| "Looked just as good without it" (ciMu8nM4UOA) | 27K | 10 s | 7 | 42 | 0.71, 1.43, 1.43, 0.71, 0.71 | 57% (14%) |
+| "Married?" (Lvm2DcOw7Qw) | 19K | 16 s | 11 | 41 | 0.45, 1.36, 1.36, 1.36, 0.45 | 9% (20%) |
+| "Dear Bruce condo" (LJl41pLrXvY) | 18K | 25 s | 9 | 22 | 1.11, 0.56, 1.67, 0.56, 1.11 | 33% (20%) |
+| "Cool feature but make sure you're locking in irl too" (-Xqzehm_sQ4) | 15K | 21 s | 0 | 0 | one take | - |
+| "Vision is everything" (ol20oitXS1A) | 13K | 40 s | 15 | 23 | 0, 0.33, 0.33, 0.67, **3.67** | 67% (26%) |
+| "CHASE YOUR DREAMS" (2XL40ctpfzk) | 12K | 29 s | 11 | 23 | 0.45, 0, 1.82, 1.36, 1.36 | 36% (25%) |
+
+- **His music Shorts cut on the sound**: pooled, 41% of 53 cuts land within a frame of an
+  onset against 22% by chance, a median of about 30 ms (one frame) before it. The talking
+  one ("Married?") does not, like the skits and challenges (rounds 101, 104).
+- **A crescendo ending.** "Vision is everything" talks for 29 s over three shots, then cuts
+  every 0.6 s, then every 0.3 s into the last frame (11 cuts in the last 6 s, last fifth
+  3.67x), every one on an onset. "CHASE YOUR DREAMS" also holds two long opening shots (4 s and
+  10 s), then cuts every 0.3 to 2 s to the end. This is the motivational-edit shape: talk, then a montage that speeds
+  up into the end, the opposite of round 8's eased-off ending.
+- The others are the usual even shape; the one take is a 21 s talk.
+
+New in the editor: `rapid-montage --build-up` cuts four beats a shot over the first
+quarter, then two, then one, then two cuts a beat over the last 15%
+(`montage.build_up_lengths`), so a montage can speed up into the end on the song's beats.
+For Michael: a motivational close (the 900 kg quest, Day N of the log) can end on a
+build-up montage after the talking part; `review`'s end-heavy warning will fire on it, which
+is expected for this shape.
+
+House look: the build-up is the level-up moment: each cut a flash of the next frame, the last
+half-beat cuts landing on the "LEVEL UP" card.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's
