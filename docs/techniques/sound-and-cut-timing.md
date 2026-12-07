@@ -83,10 +83,35 @@ about a frame of error either way.
   first syllable of that line (point 2 says the picture of the box can come
   up to 3 frames early).
 
+## Noah Anderson (round 93, 7 Dec 2026)
+
+Does the 3-frame lead under a voice hold beyond Jeff Nippard? `avsync.js` on five of
+Noah Anderson's latest Shorts (@noahanderson14), first 60 s of each, the same way:
+
+| Short | kind | cuts a min | median shot | cuts with a sound within 0.2 s | cut to nearest onset (median) |
+|---|---|---|---|---|---|
+| "Can I eat 5,000 calories in one day?" (kbPSLwYUln8) | talking vlog over cutaways | 20 | 2.1 s | 9 of 20 | +58 ms |
+| "Getting Back Into My Routine" (h6oo50Mhcdk) | talking vlog over cutaways | 21 | 2.4 s | 10 of 21 | +90 ms |
+| "You're Only Limiting Your Own Potential" (kkczHKzkltw) | fast montage under a voice | 42 | 0.3 s | 32 of 42 | +10 ms, spread -180 to +190 |
+| "Can I defend my Turkey Trot Title?" (pdK0bM6GxpU) | running, handheld | 2 | - | - | - |
+| "An aggressively mid 5k incoming" (qWfVhx6QuwQ) | running, one take | 0 | - | - | - |
+
+- **The lead holds on his talking vlogs.** Pooled, the next sound starts a median of
+  77 ms after the cut (14 of 19 after it), about 2 frames at 30 fps, against Nippard's
+  3. So the picture comes first under a voice for both creators, by 2 to 3 frames.
+- **A fast montage under a voice has no lead.** At a cut every 0.3 s the offsets
+  spread evenly around zero, and cuts land on an onset no more often than chance
+  (17% against 20%). The cuts follow their own rhythm, not the words.
+- His running Shorts are long handheld takes: no cut to measure.
+
+So `broll --on` keeps its 3-frame lead (`CUTAWAY_LEAD`); `--lead 2` is just as close to
+what Noah does. Caveat: two talking Shorts, 19 cuts with a sound nearby, a frame of
+measuring error either way.
+
 ## Next to measure
 
-- Whether the 3-frame lead holds for Noah Anderson, Dylan Turner and Russel
-  Orhii (talking, documentary and gym-floor Shorts).
+- Whether the 3-frame lead holds for Dylan Turner and Russel
+  Orhii (documentary and gym-floor Shorts). Noah Anderson: yes, about 2 frames (round 93).
 - Caption timing against speech: how many frames before the word a caption
   appears.
 
