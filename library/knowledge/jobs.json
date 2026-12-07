@@ -17,7 +17,8 @@
     "stylebrain show"
    ],
    "after": [
-    "stylebrain build  (relay the report; say the new length in one line)"
+    "stylebrain build  (relay the report; say the new length in one line)",
+    "after a re-render: stylebrain glance NEW --against OLD, and look only at what changed"
    ]
   },
   "first-cut": {
@@ -200,7 +201,7 @@
     "stylebrain finish"
    ],
    "after": [
-    "look at the frame sheet and say what you see",
+    "stylebrain glance FILE  (script check and one small picture; `--against LAST_VERSION` shows only what changed). Look at that picture, not at separate frames",
     "stylebrain ledger-recipes",
     "the five trial versions (brief trials)"
    ]
@@ -216,13 +217,16 @@
     ".claude/skills/content-calendar/SKILL.md"
    ],
    "first": [
+    "stylebrain plan-sync pull",
+    "stylebrain plan-brief",
     "stylebrain calendar",
-    "stylebrain idea-list",
+    "stylebrain idea-find WORDS  (in place of idea-list, which prints every idea)",
     "stylebrain plan-intents WEEK"
    ],
    "after": [
     "stylebrain know-check \"IDEA TEXT\" --context idea",
-    "stylebrain shoot-list"
+    "stylebrain shoot-list",
+    "stylebrain plan-sync push --label \"what changed\""
    ]
   },
   "trials": {
@@ -371,7 +375,7 @@
    ]
   },
   "technique-research": {
-   "about": "an hourly how-to-edit research round in the browser pane",
+   "about": "a how-to-edit research round (every 6 hours) in the browser pane",
    "scopes": [
     "model"
    ],
@@ -389,7 +393,7 @@
    ]
   },
   "growth-research": {
-   "about": "an hourly growth research round feeding the calendar",
+   "about": "a growth research round (every 6 hours) feeding the calendar",
    "scopes": [
     "calendar",
     "brand",
@@ -400,12 +404,16 @@
     ".claude/skills/content-calendar/SKILL.md"
    ],
    "first": [
+    "stylebrain plan-sync pull",
+    "stylebrain plan-brief  (never open plan.json)",
     "in the pane, after the kit loader: kit.scout(['query one','query two'], 'week'), then kit.poll(), then kit.dump()",
     "stylebrain research-digest SCOUT.json --save"
    ],
    "after": [
     "stylebrain know-check \"IDEA TEXT\" --context idea",
+    "stylebrain idea-find WORDS  (a duplicate? change it with idea-set)",
     "stylebrain idea-add",
+    "stylebrain plan-sync push --label \"growth rN\"  (backs up into one zip; no plan.before files)",
     "stylebrain research-log growth \"what it found\""
    ]
   },

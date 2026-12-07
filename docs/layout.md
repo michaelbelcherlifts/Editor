@@ -38,6 +38,8 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/cutcheck.py`: the cut check (`cut-check`): repeats, stutters, scraps, clipped words, stray noise, rushed joins and dead space, from word timings and the edit
 - `src/stylebrain/gaze.py`: where he looks (`gaze`, `gaze-check`, `gaze-trim`: eye contact with the camera from a local face model, look-aways trimmed off piece ends) and his head in one place across cuts (`head-check`, `head-match`)
 - `src/stylebrain/mattescan.py`: flicker, drop-outs and jumps in a cut-out matte, frame by frame (`matte-scan`)
+- `src/stylebrain/glance.py`: a render looked at by script first (`glance VIDEO`: file check, shots, dark stretches and one small picture with a frame per shot; `--against OLD` lists and shows only the stretches that changed since the last version). Use it before pulling any frames to look at
+- `src/stylebrain/plansync.py`: the content plan without the whole file (`plan-brief` in a screenful, `idea-find WORDS` for duplicates, `plan-sync pull|push|pack`: the shared copy fetched and sent back with a changed-by-someone-else guard and one zip of backups)
 - `src/stylebrain/autopilot.py`: first cut in one command (retakes, pauses, look, captions, build, review)
 - `src/stylebrain/presets.py`: ready-made first-cut styles (caption treatment and pause length under one name) and their previews
 - `src/stylebrain/autoclip.py`: auto-clipping a long recording into scored 9:16 reel candidates (`clip-find`, then judging, then `clip-cut` with a review sheet); read `.claude/skills/auto-clip/SKILL.md` first
