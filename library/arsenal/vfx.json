@@ -1,0 +1,544 @@
+[
+ {
+  "id": "vfx-lightning",
+  "kind": "vfx",
+  "name": "Lightning round him",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect lightning --at {at} --set strikes=3",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "hype",
+   "lift",
+   "power-up"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "Electric arcs crackle out from his outline and flicker (a heavy set, a power-up). Offer it."
+ },
+ {
+  "id": "vfx-lightning-sky",
+  "kind": "vfx",
+  "name": "Lightning from the sky",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect lightning --at {at} --set source=\"sky\"",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "hype",
+   "drop",
+   "villain"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "bass",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "Bolts strike down from the top of the frame with a room flash. Offer it."
+ },
+ {
+  "id": "vfx-sparks",
+  "kind": "vfx",
+  "name": "Spark shower",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect sparks --at {at} --set x=0.5 --set y=0.6",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "impact",
+   "lift",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "A burst of sparks with streaks and glow from a point (bar into the pins, a plate slam). Offer it."
+ },
+ {
+  "id": "vfx-chalk",
+  "kind": "vfx",
+  "name": "Chalk clap",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect chalk --at {at} --set x=0.5 --set y=0.5",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "setup",
+   "lift",
+   "stakes"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A soft white chalk puff billows from his hands and drifts away. Offer it."
+ },
+ {
+  "id": "vfx-smoke",
+  "kind": "vfx",
+  "name": "Drifting smoke",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect smoke",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "vibe",
+   "night",
+   "villain"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "about": "Smoke or haze wisps rising through the frame, thicker low down. Offer it."
+ },
+ {
+  "id": "vfx-embers",
+  "kind": "vfx",
+  "name": "Embers",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect embers",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "vibe",
+   "hype",
+   "night"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "Glowing embers rising and swaying (a fire's sparks without the fire). Offer it."
+ },
+ {
+  "id": "vfx-pump",
+  "kind": "vfx",
+  "name": "Muscle pump glow",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect pump --set pulse=0.8",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "flex",
+   "physique",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "A warm sheen on his highlights and a soft rim of light, only on him (--set pulse=1 breathes with the flexes). Offer it."
+ },
+ {
+  "id": "vfx-definition",
+  "kind": "vfx",
+  "name": "Muscle definition",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect definition",
+   "--dur S for how long, --set key=value (vfx-list)"
+  ],
+  "beats": [
+   "flex",
+   "physique",
+   "before-after"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "about": "Local contrast and deeper shadows on him only so cuts and striations read; the room is untouched, no colour added. Offer it."
+ },
+ {
+  "id": "vfx-greenscreen",
+  "kind": "vfx",
+  "name": "Green screen key",
+  "how": [
+   "stylebrain greenscreen CLIP --bg PHOTO --out OUT",
+   "--colour blue for a blue screen; --bg can be a clip"
+  ],
+  "beats": [
+   "story",
+   "skit",
+   "setting"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Key out a green or blue screen with despill and soft edges and put him in a new place (a picture or a clip). Offer it."
+ },
+ {
+  "id": "audio-voice-clean",
+  "kind": "audio",
+  "name": "Vocal cleanup",
+  "how": [
+   "stylebrain voice-clean CLIP --out OUT"
+  ],
+  "beats": [
+   "talk",
+   "story",
+   "value"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Crisp gym dialogue: rumble, hiss and room noise out, presence up, esses softened, compressed, -14 LUFS. Offer it."
+ },
+ {
+  "id": "audio-gym-sound",
+  "kind": "audio",
+  "name": "Gym sound bigger",
+  "how": [
+   "stylebrain gym-sound CLIP --out OUT"
+  ],
+  "beats": [
+   "lift",
+   "hype",
+   "raw"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Clanks and plate thuds come forward and the room is lifted a little. Offer it."
+ },
+ {
+  "id": "audio-sidechain",
+  "kind": "audio",
+  "name": "Sidechain pump",
+  "how": [
+   "stylebrain sidechain MUSIC VOICE --out OUT"
+  ],
+  "beats": [
+   "talk",
+   "music"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "The music pumps around the voice: ducks on every word, swells back in the gaps. Offer it."
+ },
+ {
+  "id": "audio-swell-drop",
+  "kind": "audio",
+  "name": "Swell then silence",
+  "how": [
+   "stylebrain volume-keys CLIP --out OUT --keys swell-drop --at {at}"
+  ],
+  "beats": [
+   "stakes",
+   "lift",
+   "drop"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Music builds for 3 s, cuts to silence for the attempt, comes back after. Offer it."
+ },
+ {
+  "id": "audio-silence-before",
+  "kind": "audio",
+  "name": "Silence before the lift",
+  "how": [
+   "stylebrain volume-keys CLIP --out OUT --keys silence-before --at {at}"
+  ],
+  "beats": [
+   "stakes",
+   "tension"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "All sound cut for 1.5 s right before the big moment. Offer it."
+ },
+ {
+  "id": "audio-layers",
+  "kind": "audio",
+  "name": "Dynamic music layering",
+  "how": [
+   "stylebrain music-layers DRUMS BASS MELODY --plan '[[0,[0]],[8,[0,1]],[16,[0,1,2]],[24,[]]]' --out OUT"
+  ],
+  "beats": [
+   "music",
+   "build",
+   "story"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Stems switched on and off by section so the music grows with the story. Offer it."
+ },
+ {
+  "id": "cap-emoji-pop",
+  "kind": "caption",
+  "name": "Captions with emoji",
+  "template": "caption_style",
+  "params": {
+   "style": "box_active",
+   "emoji": true,
+   "max_words": 3,
+   "size": 84,
+   "y": 0.66,
+   "text": "this protein shake hit different then I lifted heavy and set a PR",
+   "duration": 4
+  },
+  "beats": [
+   "talk",
+   "value",
+   "joke"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "clean-teaching"
+  ],
+  "about": "Word-by-word captions with an emoji that pops after the words it fits (protein 🥩, PR 🏆, heavy 🪨), at most one a second. Offer it."
+ },
+ {
+  "id": "vfx-track-pin",
+  "kind": "vfx",
+  "name": "Tracked card on a wall",
+  "how": [
+   "stylebrain track-pin CLIP --out OUT --box 0.15,0.2,0.4,0.25 --text \"LVL UP\"",
+   "--card PICTURE for a picture or a PNG with alpha"
+  ],
+  "beats": [
+   "story",
+   "list",
+   "stat"
+  ],
+  "energy": 3,
+  "creators": [
+   "khan.ayan9"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "editorial"
+  ],
+  "about": "A card, picture or word pinned to the wall (or any flat surface) that stays put while the camera moves (DM reel #15). Offer it."
+ },
+ {
+  "id": "vfx-screen-replace",
+  "kind": "vfx",
+  "name": "Screen replacement",
+  "how": [
+   "stylebrain track-pin CLIP --out OUT --box 0.3,0.4,0.3,0.2 --card PHOTO --fit fill"
+  ],
+  "beats": [
+   "story",
+   "proof",
+   "stat"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Put a picture on a phone, laptop or gym screen and keep it locked on as the camera moves. Offer it."
+ },
+ {
+  "id": "vfx-paint-out",
+  "kind": "vfx",
+  "name": "Paint out",
+  "how": [
+   "stylebrain paint-out CLIP --out OUT --box 0.7,0.05,0.25,0.08",
+   "--track to follow the camera"
+  ],
+  "beats": [
+   "clean-up"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Erase a logo, sign or distraction from a box (filled from what is round it). Offer it."
+ },
+ {
+  "id": "cut-rapid-montage",
+  "kind": "cut",
+  "name": "Rapid-fire montage",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 4 --count 14",
+   "--music SONG cuts it on the song's beats"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "intro"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "about": "3-5 frame pieces of the liveliest moments of each clip (lifts, flexes, food), cut on the song's beats. Offer it."
+ },
+ {
+  "id": "cut-variable-montage",
+  "kind": "cut",
+  "name": "Variable-speed montage",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 4 --count 12 --slow-every 4",
+   "--music SONG cuts it on the beats"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "payoff"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "about": "The rapid montage with every fourth piece a slow-motion hold, so it breathes. Offer it."
+ },
+ {
+  "id": "cut-crosscut",
+  "kind": "cut",
+  "name": "Cross-cutting",
+  "how": [
+   "stylebrain crosscut CLIP CLIP --out OUT --every 1.5"
+  ],
+  "beats": [
+   "compare",
+   "story",
+   "tension"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "about": "Alternate between two scenes on one clock (twin A vs twin B, the lift and the crowd). Offer it."
+ },
+ {
+  "id": "cut-interrupts",
+  "kind": "cut",
+  "name": "Pattern interrupts",
+  "how": [
+   "stylebrain interrupts CLIP --out OUT --every 3"
+  ],
+  "beats": [
+   "talk",
+   "value",
+   "story"
+  ],
+  "energy": 3,
+  "creators": [
+   "gannonbreslin"
+  ],
+  "sfx": [],
+  "looks": [],
+  "about": "A change of framing every 2-4 s on a talking clip (punch in, back out, a small tilt), never two the same in a row. Offer it."
+ },
+ {
+  "id": "vfx-depthflash",
+  "kind": "vfx",
+  "name": "Depth-map flash",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect depthflash --set every=0.5",
+   "--set tint=\"#ff7ac8\" pink, \"#ff8a2a\" orange; --set beats=[0,0.5,1.2] for the song's beats"
+  ],
+  "beats": [
+   "music",
+   "hype",
+   "reveal"
+  ],
+  "energy": 4,
+  "creators": [
+   "_logans_lens"
+  ],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The shot flips into its own tinted depth map (him bright, the room dark) for a few frames on each beat. Offer it."
+ },
+ {
+  "id": "cut-zoomout-cuts",
+  "kind": "cut",
+  "name": "Zoom-out from 3-frame cuts",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 3 --count 16 --zoom-out 1.5"
+  ],
+  "beats": [
+   "montage",
+   "intro",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [
+   "miracampschool"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "Many 3-frame cuts with one smooth zoom-out running across all of them, so it feels like one move. Offer it."
+ }
+]

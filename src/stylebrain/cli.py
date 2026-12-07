@@ -1509,6 +1509,155 @@ def cmd_fx_list(args) -> None:
     print(lightfx.list_text())
 
 
+def cmd_keyframe(args) -> None:
+    from . import moves
+    move = moves.load(args.preset, args.keys)
+    r = moves.bake(args.clip, args.out, move, _secs(args.at), args.beats, args.next, args.stretch, args.strength)
+    extra = " (re-timed: silent through the move, sound back in sync after)" if r["retimed"] else ""
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the move runs {r['span']:.2f} s from {_secs(args.at):g}{extra}")
+    if args.fusion:
+        from .media import info
+        i = info(args.clip)
+        f = moves.fusion(move, args.fusion, i.fps or 30, _secs(args.at), r["beats"], args.stretch, args.strength,
+                         (i.width, i.height), r["path"] or None)
+        print(f"wrote {f}: paste it on the clip's Fusion page in DaVinci (Ctrl+V), then wire MediaIn1 into the first "
+              "Move node and the last one into MediaOut1")
+
+
+def cmd_keyframe_fusion(args) -> None:
+    from . import moves
+    move = moves.load(args.preset, args.keys)
+    size = tuple(int(v) for v in args.size.split("x"))
+    print(f"wrote {moves.fusion(move, args.out, args.fps, _secs(args.at), args.beats, args.stretch, args.strength, size)}: "
+          "paste it on the clip's Fusion page (Ctrl+V) between MediaIn1 and MediaOut1")
+
+
+def cmd_keyframe_list(args) -> None:
+    from . import moves
+    print(moves.list_text())
+
+
+def cmd_timelapse(args) -> None:
+    from . import lapse
+    r = lapse.timelapse(args.clip, args.out, args.speed, args.blend)
+    print(f"wrote {r['out']}: {r['length']:.2f} s at {r['speed']:g}x, silent (put music or a riser under it)")
+    print(f"in Resolve: {lapse.RESOLVE['timelapse']}")
+
+
+def cmd_stabilise(args) -> None:
+    from . import lapse
+    r = lapse.stabilise(args.clip, args.out, args.mode, args.smooth, args.max_zoom)
+    more = "" if r["zoom"] >= r["wanted"] else f" (it wanted {r['wanted']:.2f}x to hide every edge; the rest are mirrored)"
+    print(f"wrote {r['out']}: steadied ({args.mode}, {r['shots']} shot{'s' if r['shots'] != 1 else ''}), zoomed {r['zoom']:.2f}x{more}; camera shake per frame "
+          f"{r['shake_before']:.2f} -> {r['shake_after']:.2f} (thousandths of the width)")
+    print(f"in Resolve: {lapse.RESOLVE['stabilise']}")
+
+
+def cmd_hyperlapse(args) -> None:
+    from . import lapse
+    r = lapse.hyperlapse(args.clip, args.out, args.speed, args.smooth, args.blend)
+    print(f"wrote {r['out']}: {r['length']:.2f} s at {r['speed']:g}x, steadied (zoom {r['zoom']:.2f}x), silent")
+    print(f"in Resolve: {lapse.RESOLVE['hyperlapse']}")
+
+
+def cmd_vfx(args) -> None:
+    from . import vfx
+    out = vfx.bake(args.clip, args.out, args.effect, _secs(args.at), float(args.dur) if args.dur else None, args.fade,
+                   _fx_settings(args.set))
+    print(f"wrote {out} ({args.effect} from {_secs(args.at):g} s)")
+    print(f"in Resolve: {vfx.RESOLVE[args.effect]}")
+
+
+def cmd_vfx_list(args) -> None:
+    import inspect
+
+    from . import vfx
+    for name, fn in vfx.EFFECTS.items():
+        doc = (fn.__doc__ or "").split("\n")[0]
+        sig = ", ".join(f"{k}={v.default}" for k, v in inspect.signature(fn).parameters.items() if v.default is not inspect._empty)
+        print(f"{name:<11} {doc}\n{'':<11} --set {sig}")
+
+
+def cmd_greenscreen(args) -> None:
+    from . import vfx
+    print(f"wrote {vfx.key(args.clip, args.bg, args.out, args.colour, args.tolerance, args.soft, args.shrink)}")
+    print(f"in Resolve: {vfx.RESOLVE['key']}")
+
+
+def cmd_voice_clean(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.voice_clean(args.clip, args.out, args.strength, args.loudness)}")
+    print(f"in Resolve: {audiofx.RESOLVE['voice']}")
+
+
+def cmd_gym_sound(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.ambience(args.clip, args.out, args.punch, args.room)}")
+    print(f"in Resolve: {audiofx.RESOLVE['ambience']}")
+
+
+def cmd_sidechain(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.sidechain(args.music, args.voice, args.out, args.depth, args.release)}")
+    print(f"in Resolve: {audiofx.RESOLVE['sidechain']}")
+
+
+def cmd_volume_keys(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.volume(args.clip, args.out, args.keys, _secs(args.at))}")
+
+
+def cmd_music_layers(args) -> None:
+    from . import audiofx
+    plan = json.loads(args.plan)
+    print(f"wrote {audiofx.layers(args.stems, plan, args.out, args.fade)}")
+
+
+def cmd_track_pin(args) -> None:
+    from . import track
+    r = track.pin(args.clip, args.out, args.box, args.card, args.text, _secs(args.start), _secs(args.end) if args.end else None,
+                  args.fit, args.opacity, args.colour, perspective=args.perspective)
+    print(f"wrote {r['out']}: pinned for {len(r['path'])} frames")
+    if args.path:
+        Path(args.path).write_text(json.dumps(r["path"]))
+        print(f"wrote the surface's corners per frame to {args.path}")
+    print(f"in Resolve: {track.RESOLVE['pin']}")
+
+
+def cmd_paint_out(args) -> None:
+    from . import track
+    print(f"wrote {track.remove(args.clip, args.out, args.box, _secs(args.start), _secs(args.end) if args.end else None, args.track)}")
+    print(f"in Resolve: {track.RESOLVE['remove']}")
+
+
+def cmd_rapid_montage(args) -> None:
+    from . import montage
+    beats = [float(b) for b in args.beats.split(",")] if args.beats else None
+    r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
+                              args.slow, args.size, music_start=args.music_start, count=args.count,
+                              zoom_out=args.zoom_out)
+    slow = sum(1 for p in r["pieces"] if p["slow"])
+    print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
+
+
+def cmd_crosscut(args) -> None:
+    from . import montage
+    r = montage.crosscut(args.a, args.b, args.out, args.every, args.size, sound=args.sound)
+    print(f"wrote {r['out']}: {r['pieces']} pieces, {r['length']:.2f} s, cutting every {args.every:g} s")
+
+
+def cmd_interrupts(args) -> None:
+    from . import montage, moves
+    from .media import info
+    i = info(args.clip)
+    move = montage.interrupts_move(i.duration, args.every, _secs(args.start))
+    r = moves.bake(args.clip, args.out, move, _secs(args.start))
+    n = len(move["tracks"]["scale"]) - 1
+    print(f"wrote {r['out']}: {n} framing changes about every {args.every:g} s")
+    if args.fusion:
+        print(f"wrote {moves.fusion(move, args.fusion, i.fps or 30, _secs(args.start), size=(i.width, i.height))}")
+
+
 def cmd_checklist(args) -> None:
     """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
     from pathlib import Path as _P
@@ -4004,7 +4153,7 @@ def main(argv: list[str] | None = None) -> None:
             A("--height", type=int, help="default: as for --width, else 1920")]
     sets = A("--set", action="append", metavar="KEY=VALUE", help="change one setting (repeatable)")
     add("templates", cmd_templates, "list animation templates")
-    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look"]), A("--beat"),
+    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look", "move", "vfx", "audio"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
             A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
@@ -4856,6 +5005,69 @@ def main(argv: list[str] | None = None) -> None:
     add("fx-still", cmd_fx_still, "the same light, lens and film effects on a photo",
         A("photo"), A("--out", required=True), A("--preset"), A("--effect"), A("--set", action="append"))
     add("fx-list", cmd_fx_list, "the light, lens and film presets")
+    mv = [A("--preset", help="a move from keyframe-list, such as crash-zoom or freeze-hold"),
+          A("--keys", help="keyframes as JSON (text or a .json file): {\"scale\": [[0, 1, \"out\"], [\"4f\", 1.2]]}; laid over --preset"),
+          A("--at", default="0", help="when the move starts in the clip"),
+          A("--beats", help="beat times 1.0,1.5,... or auto (read from the clip's sound) for the moves that pulse"),
+          A("--stretch", type=float, default=1.0, help="stretch the move's timing (2 = twice as long)"),
+          A("--strength", type=float, default=1.0, help="scale how far it goes (0.5 = half the zoom, shake or tilt)")]
+    add("keyframe", cmd_keyframe, "keyframed moves on a clip: zooms, crash zooms, shakes, whips, slides, tilts, spins, freezes, reverses, speed ramps, "
+        "ghost echo, spotlight that follows him, blur, glow, grade and RGB ramps (presets in move-list; any keys with --keys)",
+        A("clip"), A("--out", required=True), *mv, A("--next", help="the next clip, for a move that is a transition"),
+        A("--fusion", help="also write the move as a Fusion .setting for DaVinci"))
+    add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
+        A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
+    add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
+    add("vfx", cmd_vfx, "VFX on a clip: lightning round him, sparks, a chalk clap, drifting smoke, embers, a muscle pump glow, "
+        "muscle definition (vfx-list for the settings)",
+        A("clip"), A("--out", required=True), A("--effect", required=True), A("--at", default="0"), A("--dur"),
+        A("--fade", type=float, default=0.15), A("--set", action="append", help="a setting, key=value"))
+    add("vfx-list", cmd_vfx_list, "the VFX and their settings")
+    add("greenscreen", cmd_greenscreen, "key out a green (or blue) screen and put him over a picture or a clip",
+        A("clip"), A("--bg", required=True), A("--out", required=True), A("--colour", choices=["green", "blue"], default="green"),
+        A("--tolerance", type=float, default=0.35), A("--soft", type=float, default=0.12), A("--shrink", type=int, default=1))
+    add("voice-clean", cmd_voice_clean, "clean gym dialogue: rumble, hiss and room noise out, presence up, esses softened, compressed, -14 LUFS",
+        A("clip"), A("--out", required=True), A("--strength", type=float, default=0.6), A("--loudness", type=float, default=-14.0))
+    add("gym-sound", cmd_gym_sound, "make the gym sound bigger: clanks and plate thuds forward, the room lifted a little",
+        A("clip"), A("--out", required=True), A("--punch", type=float, default=0.6), A("--room", type=float, default=0.4))
+    add("sidechain", cmd_sidechain, "mix music that pumps around the voice (ducks on every word, swells back in the gaps)",
+        A("music"), A("voice"), A("--out", required=True), A("--depth", type=float, default=0.7), A("--release", type=float, default=0.2))
+    add("volume-keys", cmd_volume_keys, "volume keyframes on a clip's sound: [[t, dB], ...] or swell-drop, silence-before, fade-in, fade-out, duck-talk",
+        A("clip"), A("--out", required=True), A("--keys", required=True), A("--at", default="0"))
+    add("music-layers", cmd_music_layers, "dynamic music layering: stems switched on and off by section",
+        A("stems", nargs="+"), A("--plan", required=True, help='[[0, [0]], [8, [0, 1]], [16, [0, 1, 2]], [24, []]]'),
+        A("--out", required=True), A("--fade", type=float, default=0.5))
+    add("track-pin", cmd_track_pin, "pin a card, picture or text to a flat surface that moves with the camera (a wall, a screen, a poster)",
+        A("clip"), A("--out", required=True), A("--box", required=True, help="the surface on the first frame: x,y,w,h in shares"),
+        A("--card", help="a picture (PNG with alpha works)"), A("--text"), A("--start", default="0"), A("--end"),
+        A("--fit", choices=["contain", "fill"], default="contain", help="fill stretches it over the box (screen replacement)"),
+        A("--opacity", type=float, default=1.0), A("--colour", default="#ffffff"), A("--path", help="save the corners per frame (JSON)"),
+        A("--perspective", action="store_true", help="let it tilt in depth too (screens filmed at an angle)"))
+    add("paint-out", cmd_paint_out, "paint out a logo, sign or distraction in a box (held still, or --track with the camera)",
+        A("clip"), A("--out", required=True), A("--box", required=True), A("--start", default="0"), A("--end"),
+        A("--track", action="store_true"))
+    add("rapid-montage", cmd_rapid_montage, "a rapid-fire montage: the liveliest 3-5 frames of each clip, cut on the beats of a song",
+        A("clips", nargs="+"), A("--out", required=True), A("--music"), A("--music-start", type=float, default=0.0),
+        A("--beats", help="beat times instead of reading the song"), A("--frames", type=int, default=4),
+        A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
+        A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"),
+        A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"))
+    add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
+        A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
+        A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))
+    add("interrupts", cmd_interrupts, "pattern interrupts: change the framing every 2-4 s on a talking clip (punch in, out, tilt)",
+        A("clip"), A("--out", required=True), A("--every", type=float, default=3.0), A("--start", default="0"),
+        A("--fusion", help="also write it as a Fusion .setting"))
+    add("timelapse", cmd_timelapse, "a clip as a time-lapse (a workout or a meal prep compressed), the skipped frames smeared in",
+        A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0),
+        A("--blend", type=float, default=1.0, help="0 strobes (one frame in N), 1 smears all of them in"))
+    add("stabilise", cmd_stabilise, "steady handheld footage: smooth keeps the walk and takes out the shake, lock holds it like a tripod",
+        A("clip"), A("--out", required=True), A("--mode", choices=["smooth", "lock"], default="smooth"),
+        A("--smooth", type=float, default=1.0, help="seconds the camera path is smoothed over"),
+        A("--max-zoom", type=float, default=1.25, help="the most it may zoom in to hide the edges"))
+    add("hyperlapse", cmd_hyperlapse, "a moving time-lapse: steadied, then sped up (a walk through the gym)",
+        A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0), A("--smooth", type=float, default=2.0),
+        A("--blend", type=float, default=0.5))
     add("checklist", cmd_checklist, "Michael's 150-item effects checklist: built, partly built or missing, by section",
         A("--detail", action="store_true", help="list the items not built yet"), A("--all", action="store_true", help="with --detail, list every item"))
     add("grade-list", cmd_grade_list, "the colour grades, each written out node by node")

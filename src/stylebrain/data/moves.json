@@ -1,0 +1,1952 @@
+{
+ "punch-snap": {
+  "about": "Punch in 100 to 120% over 4 frames and hold, for a punchline.",
+  "beats": [
+   "joke",
+   "punchline",
+   "emphasis"
+  ],
+  "energy": 4,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     "4f",
+     1.2
+    ]
+   ]
+  }
+ },
+ "zoom-out-reset": {
+  "about": "Pop to 120%, hold, then snap back to 100% on the next beat (stretch the hold with --stretch).",
+  "beats": [
+   "joke",
+   "beat",
+   "emphasis"
+  ],
+  "energy": 4,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     "3f",
+     1.2,
+     "hold"
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ]
+  }
+ },
+ "slow-push": {
+  "about": "Creep from 100 to 108% across a story stretch for tension (6 s; --stretch to fit).",
+  "beats": [
+   "story",
+   "stakes",
+   "tension"
+  ],
+  "energy": 1,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     6,
+     1.08
+    ]
+   ]
+  }
+ },
+ "beat-pulse": {
+  "about": "Scale bumps 4% on every kick and falls back (give --beats or --beats auto).",
+  "beats": [
+   "music",
+   "montage",
+   "hype"
+  ],
+  "energy": 4,
+  "pulse": [
+   {
+    "track": "scale",
+    "amount": 0.04,
+    "len": 0.16
+   }
+  ],
+  "needs": "beats",
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ]
+   ]
+  }
+ },
+ "ease-out-zoom": {
+  "about": "Zoom to 125% with a fast start and a soft landing (bezier handles .05,.9,.2,1).",
+  "beats": [
+   "reveal",
+   "emphasis"
+  ],
+  "energy": 3,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "bezier:0.05,0.9,0.2,1"
+    ],
+    [
+     0.5,
+     1.25
+    ]
+   ]
+  }
+ },
+ "overshoot-zoom": {
+  "about": "Zoom past 120%, then settle back onto it: a bouncy landing.",
+  "beats": [
+   "joke",
+   "reveal"
+  ],
+  "energy": 4,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "back"
+    ],
+    [
+     0.35,
+     1.2
+    ]
+   ]
+  }
+ },
+ "crash-zoom": {
+  "about": "Crash 100 to 300% in 4 frames with motion blur keyed on (end of a clip, or into a cut).",
+  "beats": [
+   "transition",
+   "hype",
+   "impact"
+  ],
+  "energy": 5,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "in"
+    ],
+    [
+     "4f",
+     3.0
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     1.0
+    ]
+   ]
+  }
+ },
+ "crash-zoom-face": {
+  "about": "Crash zoom onto him (tracked), 100 to 220% in 5 frames with blur.",
+  "beats": [
+   "reaction",
+   "joke",
+   "impact"
+  ],
+  "energy": 5,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "in"
+    ],
+    [
+     "5f",
+     2.2
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "5f",
+     0.8
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     1.0
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "virtual-pan": {
+  "about": "Pan across a wide or 4K shot at 135% from right to left over 3 s.",
+  "beats": [
+   "setup",
+   "establish",
+   "story"
+  ],
+  "energy": 2,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.35
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0.12,
+     "inout"
+    ],
+    [
+     3,
+     -0.12
+    ]
+   ]
+  }
+ },
+ "track-zoom": {
+  "about": "Zoom to 150% locked onto him as he moves (tracking zoom).",
+  "beats": [
+   "lift",
+   "reaction",
+   "emphasis"
+  ],
+  "energy": 3,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     0.8,
+     1.5
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.8,
+     1.0
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "reframe-follow": {
+  "about": "Hold 140% and glide the frame to keep him centred (reframe a wide shot, chase the bar path).",
+  "beats": [
+   "lift",
+   "story"
+  ],
+  "energy": 2,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.4
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     1.0
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "handheld": {
+  "about": "Slow floating handheld drift, 106% so the edges never show (whole clip).",
+  "beats": [
+   "story",
+   "vlog",
+   "calm"
+  ],
+  "energy": 1,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.06
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "amp": 0.008,
+    "rot": 0.5,
+    "freq": 1.3,
+    "seed": 3
+   }
+  ]
+ },
+ "impact-shake": {
+  "about": "Big jolts that die away over 8 frames on a heavy hit or a bass drop.",
+  "beats": [
+   "impact",
+   "lift",
+   "drop"
+  ],
+  "energy": 5,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.08
+    ],
+    [
+     0.3,
+     1.08,
+     "out"
+    ],
+    [
+     0.45,
+     1.0
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "to": "8f",
+    "amp": 0.045,
+    "rot": 1.5,
+    "freq": 22,
+    "decay": true,
+    "seed": 5
+   }
+  ]
+ },
+ "shake-rotate": {
+  "about": "Position shake with tiny rotation wobbles layered on, fading over half a second.",
+  "beats": [
+   "impact",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.1
+    ],
+    [
+     0.5,
+     1.1,
+     "out"
+    ],
+    [
+     0.6,
+     1.0
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "to": 0.5,
+    "amp": 0.02,
+    "rot": 2.5,
+    "freq": 11,
+    "decay": true,
+    "seed": 9
+   }
+  ]
+ },
+ "whip-out-left": {
+  "about": "Whip the shot off to the left with directional blur into the next clip (--next).",
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "x": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "6f",
+     -1.05
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     1.2
+    ]
+   ]
+  },
+  "edge": "black",
+  "needs": "next"
+ },
+ "whip-in-right": {
+  "about": "The next clip whips in from the right with blur (--next).",
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "x": [
+    [
+     0,
+     1.05,
+     "out"
+    ],
+    [
+     "6f",
+     0
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     1.2
+    ]
+   ]
+  },
+  "edge": "black",
+  "layer": "next",
+  "needs": "next"
+ },
+ "slide-in-left": {
+  "about": "The next clip slides in from the left with an eased landing (--next).",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "tracks": {
+   "x": [
+    [
+     0,
+     -1,
+     "out"
+    ],
+    [
+     0.35,
+     0
+    ]
+   ]
+  },
+  "edge": "black",
+  "layer": "next",
+  "needs": "next"
+ },
+ "slide-in-right": {
+  "about": "The next clip slides in from the right with an eased landing (--next).",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "tracks": {
+   "x": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     0.35,
+     0
+    ]
+   ]
+  },
+  "edge": "black",
+  "layer": "next",
+  "needs": "next"
+ },
+ "slide-in-up": {
+  "about": "The next clip slides in from the bottom with an eased landing (--next).",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "tracks": {
+   "y": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     0.35,
+     0
+    ]
+   ]
+  },
+  "edge": "black",
+  "layer": "next",
+  "needs": "next"
+ },
+ "slide-in-down": {
+  "about": "The next clip slides in from the top with an eased landing (--next).",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "tracks": {
+   "y": [
+    [
+     0,
+     -1,
+     "out"
+    ],
+    [
+     0.35,
+     0
+    ]
+   ]
+  },
+  "edge": "black",
+  "layer": "next",
+  "needs": "next"
+ },
+ "dutch-tilt": {
+  "about": "Tip the frame 4 degrees on a punchline, hold, and come back level after a second.",
+  "beats": [
+   "joke",
+   "chaos",
+   "emphasis"
+  ],
+  "energy": 3,
+  "tracks": {
+   "rot": [
+    [
+     0,
+     0,
+     "back"
+    ],
+    [
+     "5f",
+     4,
+     "hold"
+    ],
+    [
+     1.2,
+     4,
+     "out"
+    ],
+    [
+     1.4,
+     0
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1.0,
+     "out"
+    ],
+    [
+     "5f",
+     1.12,
+     "hold"
+    ],
+    [
+     1.2,
+     1.12,
+     "out"
+    ],
+    [
+     1.4,
+     1.0
+    ]
+   ]
+  }
+ },
+ "spin": {
+  "about": "One full spin with a scale bump and blur, as a transition (--next to land on the next clip).",
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "rot": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     360
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     0.2,
+     1.3,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     1.0
+    ]
+   ]
+  }
+ },
+ "camera-roll": {
+  "about": "A slow roll from -3 to +3 degrees over 4 s for a dramatic reveal.",
+  "beats": [
+   "reveal",
+   "story",
+   "tension"
+  ],
+  "energy": 2,
+  "tracks": {
+   "rot": [
+    [
+     0,
+     -3,
+     "inout"
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1.12
+    ]
+   ]
+  }
+ },
+ "flash-frame": {
+  "about": "One-frame white strobe hit (0 to 100 to 0 over 2 frames).",
+  "beats": [
+   "impact",
+   "cut",
+   "beat"
+  ],
+  "energy": 5,
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0
+    ],
+    [
+     "1f",
+     1
+    ],
+    [
+     "2f",
+     0
+    ]
+   ]
+  }
+ },
+ "strobe-beats": {
+  "about": "A 2-frame white flash on every beat (--beats).",
+  "beats": [
+   "montage",
+   "hype",
+   "music"
+  ],
+  "energy": 5,
+  "pulse": [
+   {
+    "track": "flash",
+    "amount": 0.85,
+    "len": "2f",
+    "shape": "square"
+   }
+  ],
+  "needs": "beats",
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     0
+    ]
+   ]
+  }
+ },
+ "cross-dissolve": {
+  "about": "Dissolve into the next clip over half a second with an ease (--next): your own timing, not the default.",
+  "beats": [
+   "transition",
+   "calm",
+   "time-skip"
+  ],
+  "energy": 1,
+  "tracks": {
+   "opacity": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     0.5,
+     0
+    ]
+   ]
+  },
+  "needs": "next"
+ },
+ "dip-to-black": {
+  "about": "Fade to black over a third of a second and hold there (the next clip cuts in from black).",
+  "beats": [
+   "ending",
+   "time-skip",
+   "tension"
+  ],
+  "energy": 1,
+  "tracks": {
+   "opacity": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     0.33,
+     0
+    ]
+   ]
+  }
+ },
+ "ghost-echo": {
+  "about": "Ghost trails: the last frames stack behind him at falling opacity for 2 s.",
+  "beats": [
+   "lift",
+   "dream",
+   "hype"
+  ],
+  "energy": 4,
+  "tracks": {
+   "echo": [
+    [
+     0,
+     0,
+     "out"
+    ],
+    [
+     0.2,
+     0.75,
+     "hold"
+    ],
+    [
+     1.8,
+     0.75,
+     "in"
+    ],
+    [
+     2.0,
+     0
+    ]
+   ]
+  }
+ },
+ "freeze-hold": {
+  "about": "Freeze on the peak (a face, a flex, lockout) for 1 s, then play on.",
+  "beats": [
+   "payoff",
+   "reaction",
+   "peak"
+  ],
+  "energy": 4,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     1.0,
+     1
+    ]
+   ]
+  }
+ },
+ "freeze-zoom": {
+  "about": "Freeze with a white hit and punch in on him, hold 1.2 s, then play on.",
+  "beats": [
+   "payoff",
+   "reaction",
+   "peak"
+  ],
+  "energy": 5,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     1.2,
+     1
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     "4f",
+     1.3,
+     "hold"
+    ],
+    [
+     1.2,
+     1.3,
+     "hold"
+    ],
+    [
+     "37f",
+     1.0
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     0,
+     "out"
+    ],
+    [
+     "4f",
+     0.6,
+     "hold"
+    ],
+    [
+     1.2,
+     0.6,
+     "hold"
+    ],
+    [
+     "37f",
+     0
+    ]
+   ],
+   "flash": [
+    [
+     0,
+     0.9
+    ],
+    [
+     "3f",
+     0
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "reverse": {
+  "about": "Play 1.5 s backwards (rewind a rep or the plates going on).",
+  "beats": [
+   "joke",
+   "rewind",
+   "setup"
+  ],
+  "energy": 3,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     -1,
+     "hold"
+    ],
+    [
+     1.5,
+     1
+    ]
+   ]
+  }
+ },
+ "rewind-replay": {
+  "about": "Rewind 0.8 s at double speed, then play it again normally.",
+  "beats": [
+   "joke",
+   "replay",
+   "peak"
+  ],
+  "energy": 4,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     -2,
+     "hold"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  }
+ },
+ "slowmo-snap": {
+  "about": "30% slow motion for 1.5 s, then an instant snap back to real time on the beat.",
+  "beats": [
+   "lift",
+   "peak",
+   "drop"
+  ],
+  "energy": 3,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     0.3,
+     "hold"
+    ],
+    [
+     1.5,
+     1
+    ]
+   ]
+  }
+ },
+ "ramp-lockout": {
+  "about": "Ease down to 25% at the top of the rep, hold through lockout, ease back to 100%.",
+  "beats": [
+   "lift",
+   "peak",
+   "payoff"
+  ],
+  "energy": 3,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     0.3,
+     0.25,
+     "hold"
+    ],
+    [
+     1.0,
+     0.25,
+     "inout"
+    ],
+    [
+     1.3,
+     1
+    ]
+   ]
+  }
+ },
+ "ramp-into-whip": {
+  "about": "Speed up to 300% and whip off into the next clip (--next).",
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     1,
+     "in"
+    ],
+    [
+     0.4,
+     3,
+     "hold"
+    ],
+    [
+     0.6,
+     3
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     0.4,
+     0,
+     "in"
+    ],
+    [
+     0.6,
+     -1.05
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     0.4,
+     1.2
+    ]
+   ]
+  },
+  "edge": "black",
+  "needs": "next"
+ },
+ "bezier-speed": {
+  "about": "Smooth bezier speed curve: 100% down to 20% and back, no sudden jumps.",
+  "beats": [
+   "lift",
+   "peak"
+  ],
+  "energy": 3,
+  "tracks": {
+   "speed": [
+    [
+     0,
+     1,
+     "bezier:0.6,0,0.4,1"
+    ],
+    [
+     0.5,
+     0.2,
+     "hold"
+    ],
+    [
+     1.2,
+     0.2,
+     "bezier:0.6,0,0.4,1"
+    ],
+    [
+     1.7,
+     1
+    ]
+   ]
+  }
+ },
+ "stutter": {
+  "about": "Each 3-frame chunk plays twice for 0.8 s: a glitchy stutter hit.",
+  "beats": [
+   "impact",
+   "glitch",
+   "hype"
+  ],
+  "energy": 5,
+  "stutter": {
+   "from": 0,
+   "to": 0.8,
+   "chunk": "3f",
+   "times": 2
+  }
+ },
+ "spotlight-follow": {
+  "about": "A soft spotlight that follows him and darkens the rest of the frame.",
+  "beats": [
+   "story",
+   "focus",
+   "reveal"
+  ],
+  "energy": 2,
+  "tracks": {
+   "spot": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     0.65
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "blur-ramp": {
+  "about": "Gaussian blur rising to a peak mid-transition and clearing (cut at the peak).",
+  "beats": [
+   "transition",
+   "dream"
+  ],
+  "energy": 2,
+  "tracks": {
+   "blur": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     0.25,
+     0.02,
+     "out"
+    ],
+    [
+     0.5,
+     0
+    ]
+   ]
+  }
+ },
+ "glow-pulse": {
+  "about": "Bloom on the highlights pulses on every beat or flex (--beats).",
+  "beats": [
+   "flex",
+   "music",
+   "hype"
+  ],
+  "energy": 3,
+  "pulse": [
+   {
+    "track": "glow",
+    "amount": 0.6,
+    "len": 0.3
+   }
+  ],
+  "needs": "beats",
+  "tracks": {
+   "glow": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     0
+    ]
+   ]
+  }
+ },
+ "drain-to-bw": {
+  "about": "Grade shift: colour drains to black and white and a third of a stop darker over 1 s (mood turn, flashback).",
+  "beats": [
+   "turn",
+   "flashback",
+   "sad"
+  ],
+  "energy": 2,
+  "tracks": {
+   "sat": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "exposure": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     1,
+     -0.33
+    ]
+   ]
+  }
+ },
+ "bw-flashback": {
+  "about": "Black and white with a soft vignette for past footage, from the first frame.",
+  "beats": [
+   "flashback",
+   "origin",
+   "story"
+  ],
+  "energy": 2,
+  "tracks": {
+   "sat": [
+    [
+     0,
+     0
+    ]
+   ],
+   "spot": [
+    [
+     0,
+     0.35
+    ]
+   ],
+   "spot_r": [
+    [
+     0,
+     0.55
+    ]
+   ]
+  }
+ },
+ "rgb-split-ramp": {
+  "about": "Red/blue split keyed up on the cut and back down over 8 frames.",
+  "beats": [
+   "glitch",
+   "cut",
+   "impact"
+  ],
+  "energy": 4,
+  "tracks": {
+   "rgb": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "3f",
+     0.012,
+     "out"
+    ],
+    [
+     "8f",
+     0
+    ]
+   ]
+  }
+ },
+ "heavy-hit": {
+  "about": "Punch in, white flash, RGB split and a decaying shake all on one hit.",
+  "beats": [
+   "impact",
+   "lift",
+   "drop"
+  ],
+  "energy": 5,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "out"
+    ],
+    [
+     "3f",
+     1.15,
+     "hold"
+    ],
+    [
+     0.4,
+     1.15,
+     "out"
+    ],
+    [
+     0.6,
+     1.0
+    ]
+   ],
+   "flash": [
+    [
+     0,
+     0.8
+    ],
+    [
+     "2f",
+     0
+    ]
+   ],
+   "rgb": [
+    [
+     0,
+     0.01,
+     "out"
+    ],
+    [
+     "6f",
+     0
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "to": "10f",
+    "amp": 0.035,
+    "rot": 1.2,
+    "freq": 20,
+    "decay": true,
+    "seed": 13
+   }
+  ]
+ },
+ "drop-hit": {
+  "about": "On every beat: a scale pulse and a glow pulse together (--beats).",
+  "beats": [
+   "music",
+   "drop",
+   "hype"
+  ],
+  "energy": 5,
+  "pulse": [
+   {
+    "track": "scale",
+    "amount": 0.05,
+    "len": 0.2
+   },
+   {
+    "track": "glow",
+    "amount": 0.5,
+    "len": 0.25
+   }
+  ],
+  "needs": "beats",
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ]
+   ]
+  }
+ },
+ "luma-fade": {
+  "about": "Luma fade into the next clip: the brightest parts of the shot dissolve first (lights, windows, white shirt), the shadows last.",
+  "beats": [
+   "transition",
+   "calm",
+   "dream"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.6,
+     1
+    ]
+   ]
+  },
+  "shape": "luma",
+  "needs": "next",
+  "resolve": "Fusion transition: a Dissolve with a Luma Keyer on clip A as the mask, Low/High keyed over the length; or Edit page Additive Dissolve as the nearest built-in."
+ },
+ "iris-circle": {
+  "about": "A circle opens from him (tracked) onto the next clip.",
+  "beats": [
+   "transition",
+   "reveal"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "circle",
+  "needs": "next",
+  "resolve": "Edit page > Video Transitions > Iris > Oval Iris (move its centre onto him).",
+  "follow": true
+ },
+ "iris-diamond": {
+  "about": "A diamond opens from the centre onto the next clip.",
+  "beats": [
+   "transition",
+   "reveal",
+   "list"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "diamond",
+  "needs": "next",
+  "resolve": "Video Transitions > Iris > Diamond Iris."
+ },
+ "star-reveal": {
+  "about": "A five-point star opens onto the next clip (a level-up, a PR).",
+  "beats": [
+   "transition",
+   "payoff",
+   "joke"
+  ],
+  "energy": 4,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.45,
+     1
+    ]
+   ]
+  },
+  "shape": "star",
+  "needs": "next",
+  "resolve": "Video Transitions > Shape > Star."
+ },
+ "heart-reveal": {
+  "about": "A heart opens onto the next clip (a joke about loving a lift or a meal).",
+  "beats": [
+   "transition",
+   "joke"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.45,
+     1
+    ]
+   ]
+  },
+  "shape": "heart",
+  "needs": "next",
+  "resolve": "Video Transitions > Shape > Heart."
+ },
+ "wipe-left": {
+  "about": "A soft-edged wipe sweeping right to left onto the next clip.",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "left",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 180)."
+ },
+ "wipe-right": {
+  "about": "A soft-edged wipe sweeping left to right onto the next clip.",
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "right",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe."
+ },
+ "wipe-up": {
+  "about": "A wipe rising from the bottom onto the next clip.",
+  "beats": [
+   "transition",
+   "next"
+  ],
+  "energy": 2,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "shape": "up",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Edge Wipe (angle 90)."
+ },
+ "clock-wipe": {
+  "about": "A clock-hand wipe round the frame onto the next clip (time passing, rest timer).",
+  "beats": [
+   "transition",
+   "time-skip"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "linear"
+    ],
+    [
+     0.6,
+     1
+    ]
+   ]
+  },
+  "shape": "clock",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Clock Wipe."
+ },
+ "blinds": {
+  "about": "Venetian blinds: eight bands open onto the next clip.",
+  "beats": [
+   "transition",
+   "list"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.4,
+     1
+    ]
+   ]
+  },
+  "shape": "bars",
+  "needs": "next",
+  "resolve": "Video Transitions > Wipe > Venetian Blind Wipe (8 bands)."
+ },
+ "person-reveal": {
+  "about": "The next shot shows through his body first, then spreads out from his edge (mask transition through a body).",
+  "beats": [
+   "transition",
+   "reveal",
+   "hype"
+  ],
+  "energy": 4,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     0.5,
+     1
+    ]
+   ]
+  },
+  "shape": "person",
+  "needs": "next",
+  "resolve": "Magic Mask him on clip A (colour page), feed the mask's alpha to a Fusion Dissolve as the mask, grow it with an Erode/Dilate keyed over the transition."
+ },
+ "split-slide": {
+  "about": "Split screen: the next clip slides in from the right behind a white divider, stops at half and holds 2 s (before/after, two angles, twin A vs B). Then cut.",
+  "beats": [
+   "compare",
+   "before-after",
+   "story"
+  ],
+  "energy": 3,
+  "tracks": {
+   "wipe": [
+    [
+     0,
+     0,
+     "out"
+    ],
+    [
+     0.35,
+     0.5,
+     "hold"
+    ],
+    [
+     2.35,
+     0.5
+    ]
+   ]
+  },
+  "shape": "split",
+  "line": "white",
+  "needs": "next",
+  "resolve": "Two tracks; crop the top clip's left with Inspector > Cropping > Crop Right keyed 0 to half, plus a 4 px white solid as the divider keyed with it."
+ },
+ "shake-blend": {
+  "about": "Shake transition: a hard decaying shake while it dissolves fast into the next clip.",
+  "beats": [
+   "transition",
+   "impact",
+   "hype"
+  ],
+  "energy": 5,
+  "tracks": {
+   "opacity": [
+    [
+     0,
+     1,
+     "in"
+    ],
+    [
+     "6f",
+     0
+    ]
+   ],
+   "scale": [
+    [
+     0,
+     1.1
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     0.6
+    ]
+   ]
+  },
+  "shake": [
+   {
+    "to": "10f",
+    "amp": 0.05,
+    "rot": 2.0,
+    "freq": 24,
+    "decay": true,
+    "seed": 17
+   }
+  ],
+  "needs": "next",
+  "resolve": "Key Transform position and rotation jitters on both sides of a 6-frame Cross Dissolve (or Fusion: a Shake tool before the Dissolve)."
+ },
+ "flash-cut": {
+  "about": "Into the next clip through a 3-frame white-out: the shot overexposes to white and the next shot comes out of it.",
+  "beats": [
+   "transition",
+   "impact",
+   "payoff"
+  ],
+  "energy": 5,
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "3f",
+     1,
+     "out"
+    ],
+    [
+     "8f",
+     0
+    ]
+   ],
+   "wipe": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     1
+    ]
+   ]
+  },
+  "shape": "left",
+  "needs": "next",
+  "resolve": "Video Transitions > Dissolve > Dip To Color Dissolve, white, 6 frames."
+ },
+ "push-emotion": {
+  "about": "Push in slowly on his face for an emotional line (100 to 118% over 2.5 s, locked on him).",
+  "beats": [
+   "emotion",
+   "story",
+   "stakes"
+  ],
+  "energy": 2,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1,
+     "inout"
+    ],
+    [
+     2.5,
+     1.18
+    ]
+   ],
+   "lock": [
+    [
+     0,
+     0,
+     "inout"
+    ],
+    [
+     2.5,
+     0.5
+    ]
+   ]
+  },
+  "follow": true
+ },
+ "crane-up": {
+  "about": "A crane-up feel: the frame rises and pulls back a touch over 3 s (an establishing reveal).",
+  "beats": [
+   "establish",
+   "reveal",
+   "ending"
+  ],
+  "energy": 2,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.25,
+     "inout"
+    ],
+    [
+     3,
+     1.1
+    ]
+   ],
+   "y": [
+    [
+     0,
+     -0.09,
+     "inout"
+    ],
+    [
+     3,
+     0.06
+    ]
+   ]
+  }
+ },
+ "tilt-reveal": {
+  "about": "Tilt down from the ceiling lights onto him over 2 s (a reveal).",
+  "beats": [
+   "reveal",
+   "hook",
+   "establish"
+  ],
+  "energy": 3,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.3
+    ]
+   ],
+   "y": [
+    [
+     0,
+     0.11,
+     "out"
+    ],
+    [
+     2,
+     -0.02
+    ]
+   ]
+  }
+ },
+ "orbit-fake": {
+  "about": "A hero-moment orbit feel: slow drift sideways with a gentle roll and push (4K or wide footage).",
+  "beats": [
+   "payoff",
+   "flex",
+   "hero"
+  ],
+  "energy": 3,
+  "tracks": {
+   "scale": [
+    [
+     0,
+     1.2,
+     "inout"
+    ],
+    [
+     3,
+     1.3
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0.07,
+     "inout"
+    ],
+    [
+     3,
+     -0.07
+    ]
+   ],
+   "rot": [
+    [
+     0,
+     -2,
+     "inout"
+    ],
+    [
+     3,
+     2
+    ]
+   ]
+  }
+ },
+ "flash-whip": {
+  "about": "A white flash on the shot right before it whips off into the next clip (studioznaak) (--next).",
+  "beats": [
+   "transition",
+   "hype",
+   "impact"
+  ],
+  "energy": 5,
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "2f",
+     0.9,
+     "out"
+    ],
+    [
+     "4f",
+     0.2
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     0,
+     "in"
+    ],
+    [
+     "9f",
+     -1.05
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     1.2
+    ]
+   ]
+  },
+  "edge": "black",
+  "needs": "next"
+ }
+}

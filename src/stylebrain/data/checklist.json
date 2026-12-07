@@ -41,8 +41,8 @@
    {
     "n": 7,
     "name": "Rapid-fire montage",
-    "state": "partial",
-    "where": "strip-collage; no 3-5 frame montage builder"
+    "state": "built",
+    "where": "rapid-montage --music SONG"
    },
    {
     "n": 8,
@@ -53,8 +53,8 @@
    {
     "n": 9,
     "name": "Pattern interrupts",
-    "state": "partial",
-    "where": "review flags pace; no automatic every-2-4 s change"
+    "state": "built",
+    "where": "interrupts --every 3"
    },
    {
     "n": 10,
@@ -65,14 +65,14 @@
    {
     "n": 11,
     "name": "Cross-cutting",
-    "state": "missing",
-    "where": "split only"
+    "state": "built",
+    "where": "crosscut A B --every 1.5"
    },
    {
     "n": 12,
     "name": "Freeze-frame cuts",
-    "state": "partial",
-    "where": "pixel freeze graphic; no real frame freeze"
+    "state": "built",
+    "where": "keyframe --preset freeze-hold / freeze-zoom"
    }
   ]
  },
@@ -94,38 +94,38 @@
    {
     "n": 3,
     "name": "Bezier time curves",
-    "state": "partial",
-    "where": "eased ramps, no curve shapes"
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
    },
    {
     "n": 4,
     "name": "Time-lapse",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "timelapse (frame blend)"
    },
    {
     "n": 5,
     "name": "Hyperlapse",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "hyperlapse (stabilise, then time-lapse)"
    },
    {
     "n": 6,
     "name": "Reverse playback",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset reverse / rewind-replay"
    },
    {
     "n": 7,
     "name": "Freeze frame with zoom",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset freeze-zoom (punches in on him)"
    },
    {
     "n": 8,
     "name": "Stutter / frame hold",
-    "state": "partial",
-    "where": "pixel stutter text only"
+    "state": "built",
+    "where": "keyframe --preset stutter"
    },
    {
     "n": 9,
@@ -136,8 +136,8 @@
    {
     "n": 10,
     "name": "Variable-speed montage",
-    "state": "partial",
-    "where": "speed per section by hand"
+    "state": "built",
+    "where": "rapid-montage --slow-every 4"
    }
   ]
  },
@@ -189,8 +189,8 @@
    {
     "n": 8,
     "name": "Crash zoom",
-    "state": "partial",
-    "where": "zoom transition; no 100-300% crash"
+    "state": "built",
+    "where": "keyframe --preset crash-zoom / crash-zoom-face"
    },
    {
     "n": 9,
@@ -201,20 +201,20 @@
    {
     "n": 10,
     "name": "Stabilisation",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "stabilise --mode smooth|lock"
    },
    {
     "n": 11,
     "name": "Virtual camera moves",
-    "state": "partial",
-    "where": "reframe per clip, not keyframed pans"
+    "state": "built",
+    "where": "keyframe --preset virtual-pan / reframe-follow"
    },
    {
     "n": 12,
     "name": "Tracking zoom",
-    "state": "partial",
-    "where": "follow-label tracks him; zoom not locked on"
+    "state": "built",
+    "where": "keyframe --preset track-zoom (locked on him)"
    }
   ]
  },
@@ -255,7 +255,7 @@
     "n": 6,
     "name": "Flash / white-out",
     "state": "built",
-    "where": "flash"
+    "where": "keyframe --preset flash-cut --next; flash-frame"
    },
    {
     "n": 7,
@@ -266,14 +266,14 @@
    {
     "n": 8,
     "name": "Mask / shape reveal",
-    "state": "partial",
-    "where": "maskflash, mask-glitch; no shape reveal"
+    "state": "built",
+    "where": "keyframe --preset iris-circle/star-reveal/heart-reveal/person-reveal --next; mask-glitch"
    },
    {
     "n": 9,
     "name": "Shake transition",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset shake-blend --next"
    },
    {
     "n": 10,
@@ -290,8 +290,8 @@
    {
     "n": 12,
     "name": "Luma fade",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset luma-fade --next"
    }
   ]
  },
@@ -355,8 +355,8 @@
    {
     "n": 10,
     "name": "Muscle definition contrast",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "vfx --effect definition"
    },
    {
     "n": 11,
@@ -402,8 +402,8 @@
    {
     "n": 3,
     "name": "Captions with emoji",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "caption_style emoji=True (arsenal cap-emoji-pop)"
    },
    {
     "n": 4,
@@ -456,8 +456,8 @@
    {
     "n": 12,
     "name": "3D tracked text",
-    "state": "missing",
-    "where": "needs a tracker"
+    "state": "partial",
+    "where": "track-pin --text pins words to a wall (2D planar track, not a full 3D camera solve)"
    },
    {
     "n": 13,
@@ -497,8 +497,8 @@
    {
     "n": 3,
     "name": "Green screen keying",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "greenscreen"
    },
    {
     "n": 4,
@@ -521,32 +521,32 @@
    {
     "n": 7,
     "name": "Ghost trails / echo",
-    "state": "partial",
-    "where": "ghost-stack; no motion echo"
+    "state": "built",
+    "where": "keyframe --preset ghost-echo; ghost-stack"
    },
    {
     "n": 8,
     "name": "Lightning / energy",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "vfx --effect lightning (round him or from the sky)"
    },
    {
     "n": 9,
     "name": "Muscle glow / pump",
-    "state": "partial",
-    "where": "flicker, silhouette rim"
+    "state": "built",
+    "where": "vfx --effect pump"
    },
    {
     "n": 10,
     "name": "Object removal",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "paint-out --box (--track)"
    },
    {
     "n": 11,
     "name": "Screen replacement",
-    "state": "partial",
-    "where": "screen-overlay, not tracked"
+    "state": "built",
+    "where": "track-pin --card PICTURE --fit fill (--perspective)"
    },
    {
     "n": 12,
@@ -558,19 +558,19 @@
     "n": 13,
     "name": "Camera tracking",
     "state": "partial",
-    "where": "body tracking only"
+    "where": "track-pin (planar), stabilise (camera path); no 3D camera solve"
    },
    {
     "n": 14,
     "name": "Particles (sparks, chalk)",
-    "state": "partial",
-    "where": "particles transition only"
+    "state": "built",
+    "where": "vfx --effect sparks / chalk / embers"
    },
    {
     "n": 15,
     "name": "Smoke / fire / flare overlays",
-    "state": "partial",
-    "where": "light leaks now; smoke and fire missing"
+    "state": "built",
+    "where": "vfx --effect smoke / embers; fx light leaks and flares"
    }
   ]
  },
@@ -604,8 +604,8 @@
    {
     "n": 5,
     "name": "Vocal cleanup",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "voice-clean"
    },
    {
     "n": 6,
@@ -616,26 +616,26 @@
    {
     "n": 7,
     "name": "Dynamic music layering",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "music-layers"
    },
    {
     "n": 8,
     "name": "Silence for effect",
-    "state": "partial",
-    "where": "muffle, blackout"
+    "state": "built",
+    "where": "volume-keys --keys silence-before; muffle, blackout"
    },
    {
     "n": 9,
     "name": "Gym ambience enhancement",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "gym-sound"
    },
    {
     "n": 10,
     "name": "Sidechain pump",
-    "state": "partial",
-    "where": "ducking only"
+    "state": "built",
+    "where": "sidechain"
    }
   ]
  },
@@ -651,8 +651,8 @@
    {
     "n": 2,
     "name": "Zoom-out reset",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset zoom-out-reset"
    },
    {
     "n": 3,
@@ -663,14 +663,14 @@
    {
     "n": 4,
     "name": "Beat pulse",
-    "state": "partial",
-    "where": "bounce at one time"
+    "state": "built",
+    "where": "keyframe --preset beat-pulse --beats auto"
    },
    {
     "n": 5,
     "name": "Ease-out zoom",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ease-out-zoom"
    },
    {
     "n": 6,
@@ -681,8 +681,8 @@
    {
     "n": 7,
     "name": "Crash zoom with blur",
-    "state": "partial",
-    "where": "zoom transition"
+    "state": "built",
+    "where": "keyframe --preset crash-zoom"
    }
   ]
  },
@@ -692,14 +692,14 @@
    {
     "n": 1,
     "name": "Virtual pan across 4K",
-    "state": "partial",
-    "where": "reframe"
+    "state": "built",
+    "where": "keyframe --preset virtual-pan"
    },
    {
     "n": 2,
     "name": "Reframe between two people",
     "state": "partial",
-    "where": "wide-clip"
+    "where": "keyframe reframe-follow follows the person mask's centre; no switch between two people yet"
    },
    {
     "n": 3,
@@ -722,8 +722,8 @@
    {
     "n": 6,
     "name": "Slide-in transitions",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset slide-in-left/right/up/down --next"
    },
    {
     "n": 7,
@@ -734,8 +734,8 @@
    {
     "n": 8,
     "name": "Manual subject tracking",
-    "state": "partial",
-    "where": "follow-label"
+    "state": "built",
+    "where": "keyframe --preset reframe-follow; follow-label"
    }
   ]
  },
@@ -745,8 +745,8 @@
    {
     "n": 1,
     "name": "Dutch tilt",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset dutch-tilt"
    },
    {
     "n": 2,
@@ -769,8 +769,8 @@
    {
     "n": 5,
     "name": "Camera roll",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset camera-roll"
    }
   ]
  },
@@ -786,14 +786,14 @@
    {
     "n": 2,
     "name": "Cross-dissolve control",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset cross-dissolve --next (own timing and ease)"
    },
    {
     "n": 3,
     "name": "Ghost echo",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ghost-echo"
    },
    {
     "n": 4,
@@ -827,32 +827,32 @@
    {
     "n": 2,
     "name": "Ramp into a whip",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ramp-into-whip --next"
    },
    {
     "n": 3,
     "name": "Bezier time curves",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
    },
    {
     "n": 4,
     "name": "Freeze-hold",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset freeze-hold"
    },
    {
     "n": 5,
     "name": "Reverse then forward",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset rewind-replay"
    },
    {
     "n": 6,
     "name": "Slow-mo snap to real time",
-    "state": "partial",
-    "where": "--ramp-out"
+    "state": "built",
+    "where": "keyframe --preset slowmo-snap"
    }
   ]
  },
@@ -909,8 +909,8 @@
    {
     "n": 1,
     "name": "Mask wipe reveal",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset wipe-left/right/up, clock-wipe, blinds --next"
    },
    {
     "n": 2,
@@ -921,14 +921,14 @@
    {
     "n": 3,
     "name": "Spotlight following him",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset spotlight-follow"
    },
    {
     "n": 4,
     "name": "Split-screen slide",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset split-slide --next"
    },
    {
     "n": 5,
@@ -944,26 +944,26 @@
    {
     "n": 1,
     "name": "RGB split ramp",
-    "state": "partial",
-    "where": "glitch transition"
+    "state": "built",
+    "where": "keyframe --preset rgb-split-ramp"
    },
    {
     "n": 2,
     "name": "Blur ramps",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset blur-ramp"
    },
    {
     "n": 3,
     "name": "Glow pulses",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset glow-pulse --beats"
    },
    {
     "n": 4,
     "name": "Grade shifts mid-clip",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset drain-to-bw; any exposure/sat keys"
    }
   ]
  },
@@ -979,8 +979,8 @@
    {
     "n": 2,
     "name": "Volume swells and drops",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "volume-keys --keys swell-drop"
    }
   ]
  }

@@ -1894,3 +1894,272 @@ def test_effects91_vortex():
     assert out[50:110, :36].max() > 60                                      # the middle twists the bar round
     assert out[2, 38:56].max() > 200 and out[2, :10].max() < 30              # the edges hardly move
     assert "vortex" in T.KINDS and "--kind vortex" in arsenal.get("tr-vortex")["how"][0]
+
+
+def test_effects93_keyframe_engine_eases_and_tracks():
+    from stylebrain import moves
+    assert moves.ease("out", 0.5) > 0.5 > moves.ease("in", 0.5)
+    assert moves.ease("hold", 0.99) == 0 and moves.ease("hold", 1) == 1
+    assert max(moves.ease("back", u / 20) for u in range(21)) > 1.0          # overshoots, then settles on 1
+    assert abs(moves.ease("bezier:0.25,0.1,0.25,1", 0.5) - 0.8) < 0.05      # CSS "ease" at its middle
+    assert moves.secs("4f", 30) == 4 / 30
+    keys = [[0, 1.0, "linear"], [1, 2.0, "linear"]]
+    assert moves.sample(keys, 0.5) == 1.5 and moves.sample(keys, 3) == 2.0
+    with pytest.raises(EditError):
+        moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}') and moves.Plan(moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}'), 30)
+    with pytest.raises(EditError):
+        moves.load(keys='{"wobble": [[0, 1]]}')
+    with pytest.raises(EditError):
+        moves.Plan(moves.load("beat-pulse"), 30)                         # pulses need beats
+    p = moves.Plan(moves.load("beat-pulse"), 30, beats=[1.0], at=0.5)
+    assert p.params(0.5)["scale"] > 1.03 and p.params(0.2)["scale"] == 1.0
+    shake = moves.Plan(moves.load("impact-shake"), 30)
+    assert abs(shake.params(0.05)["x"]) > 0 and shake.params(1.0)["x"] == 0
+
+
+def test_effects93_retiming_freeze_reverse_stutter():
+    from stylebrain import moves
+    freeze = moves.Plan(moves.load("freeze-hold"), 30, at=1.0)
+    t = freeze.source_times(3.0, 90)
+    assert len(t) == 120 and t[30] == t[55] == 1.0 and abs(t[-1] - (3.0 - 1 / 30)) < 0.02
+    rev = moves.Plan(moves.load("reverse"), 30, at=1.0)
+    t = rev.source_times(3.0, 90)
+    assert t[45] < t[30] and min(t) == 0.0
+    st = moves.Plan(moves.load("stutter"), 30, at=0.5)
+    t = st.source_times(2.0, 60)
+    assert len(t) > 60 and t[15] == t[18]                                  # each 3-frame chunk plays twice
+
+
+def test_effects93_bake_moves_and_transitions(tmp_path):
+    import numpy as np
+
+    from stylebrain import media, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=96x160:r=10:d=2", "-f", "lavfi", "-i",
+               "sine=f=440:d=2", "-shortest", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=96x160:r=10:d=2", str(b)])
+    r = moves.bake(str(a), str(tmp_path / "crash.mp4"), moves.load("crash-zoom"), at=0.5)
+    assert r["frames"] == 20 and not r["retimed"]
+    r = moves.bake(str(a), str(tmp_path / "freeze.mp4"), moves.load("freeze-hold"), at=0.5)
+    assert r["retimed"] and abs(r["length"] - 3.0) < 0.15
+    assert abs(media.info(str(tmp_path / "freeze.mp4")).duration - r["length"]) < 0.15    # the sound fills the frozen second
+    r = moves.bake(str(a), str(tmp_path / "slide.mp4"), moves.load("slide-in-left"), at=1.0, next_clip=str(b))
+    assert abs(r["length"] - 3.0) < 0.15                                   # 1 s of a, then all of b
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.5", "-i", str(tmp_path / "slide.mp4"), "-frames:v", "1",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(160, 96, 3)
+    assert px[..., 0].mean() > 180 and px[..., 1].mean() < 60              # the next clip carries on after the move
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("whip-in-right"), at=1.0)     # needs --next
+
+
+def test_effects93_fusion_and_arsenal(tmp_path):
+    from stylebrain import moves
+    f = moves.fusion(moves.load("crash-zoom"), str(tmp_path / "c.setting"), 30, at=1.0)
+    text = (tmp_path / "c.setting").read_text()
+    assert text.startswith("{") and "MoveTransform = Transform" in text and "MotionBlur" in text
+    assert text.count("{") == text.count("}") and "[30] = { 1," in text and "[34] = { 3," in text
+    t = (tmp_path / "t.setting")
+    moves.fusion(moves.load("freeze-hold"), str(t), 30, at=1.0)
+    assert "TimeStretcher" in t.read_text()
+    ids = {e["id"] for e in arsenal.load() if e["kind"] == "move"}
+    assert {f"mv-{name}" for name in moves.presets()} <= ids and len(ids) >= 40
+    for e in arsenal.load():
+        if e["kind"] == "move":
+            assert e["about"].endswith("Offer it.") and e["how"][0].startswith("stylebrain ") and " CLIP --out OUT" in e["how"][0]
+
+
+def test_effects94_shaped_reveals_into_the_next_clip(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, moves
+    m = moves.wipe_mask(0.3, "circle", 100, 60)
+    assert m[50, 30] == 1.0 and m[0, 0] == 0.0                          # opens from the middle
+    top = np.zeros((100, 60, 3), np.uint8)
+    top[:, :30] = 255
+    m = moves.wipe_mask(0.4, "luma", 100, 60, top=top)
+    assert m[:, :30].mean() > 0.9 and m[:, 30:].mean() < 0.1             # the bright half goes first
+    matte = np.zeros((100, 60), np.float32)
+    matte[30:70, 20:40] = 1
+    m = moves.wipe_mask(0.12, "person", 100, 60, matte=matte)
+    assert m[50, 30] == 1.0 and m[5, 5] == 0.0                           # through his body first
+    for shape in moves.SHAPES:
+        assert moves.wipe_mask(0.5, shape, 40, 24, top=top[:40, :24], matte=matte[:40, :24]).shape == (40, 24)
+    with pytest.raises(EditError):
+        moves.wipe_mask(0.5, "hexagon", 10, 10)
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x112:r=10:d=2", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=64x112:r=10:d=2", str(b)])
+    out = tmp_path / "split.mp4"
+    moves.bake(str(a), str(out), moves.load("split-slide"), at=0.5, next_clip=str(b))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(out), "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(112, 64)
+    assert px[:, :28].mean() < 40 and px[:, 36:].mean() > 215              # half and half, held
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("iris-circle"), at=0.5)
+    with pytest.raises(EditError):
+        moves.fusion(moves.load("iris-circle"), str(tmp_path / "x.setting"))      # says what to use in Resolve
+
+
+def test_effects94_timelapse_and_stabilise(tmp_path):
+    from stylebrain import lapse, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=200x356:r=20:d=4", str(clip)])
+    r = lapse.timelapse(str(clip), str(tmp_path / "tl.mp4"), speed=4)
+    assert abs(r["length"] - 1.0) < 0.15 and not media.has_audio(str(tmp_path / "tl.mp4"))
+    shaky = tmp_path / "shaky.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=240x420:r=20:d=3", "-vf",
+               "crop=200:356:'20+12*sin(t*9)':'20+10*sin(t*7+1)'", str(shaky)])
+    r = lapse.stabilise(str(shaky), str(tmp_path / "st.mp4"), "lock")
+    assert r["shake_after"] < r["shake_before"] * 0.3 and 1.0 <= r["zoom"] <= 1.25
+    with pytest.raises(EditError):
+        lapse.timelapse(str(clip), str(tmp_path / "x.mp4"), speed=1.2)
+
+
+def test_effects95_vfx_on_frames():
+    import numpy as np
+
+    from stylebrain import vfx
+    f = np.full((160, 90, 3), 0.3, np.float32)
+    ctx = vfx.Context(30)
+    sky = vfx.lightning(f, 3, 30, ctx, source="sky")
+    assert sky.max() > 0.9 and sky.shape == f.shape                     # a bright bolt
+    assert (vfx.lightning(f, 3, 30, ctx, source="sky") == sky).all()   # seeded: the same frame twice
+    ctx.burst = None
+    sp = vfx.sparks(f, 6, 30, ctx, x=0.5, y=0.5)
+    assert sp.max() > 0.8
+    ctx.burst = None
+    ch = vfx.chalk(f, 8, 30, ctx)
+    assert ch.mean() > f.mean()
+    sm = vfx.smoke(f, 10, 30, ctx)
+    assert sm.mean() > f.mean() and (sm >= f - 1e-6).all()              # screen: only ever lighter
+    em = vfx.embers(f, 10, 30, ctx)
+    assert em.max() > 0.6
+    for name in vfx.EFFECTS:
+        assert name in vfx.RESOLVE
+
+
+def test_effects95_green_screen_key():
+    import numpy as np
+
+    from stylebrain import vfx
+    fg = np.zeros((40, 40, 3), np.uint8)
+    fg[:] = (20, 220, 30)                                                 # the screen
+    fg[10:30, 10:30] = (200, 150, 130)                                    # him
+    bg = np.full((40, 40, 3), (10, 10, 200), np.uint8)
+    out = vfx.key_frame(fg, bg)
+    assert tuple(out[2, 2]) == (10, 10, 200)                              # the screen is gone
+    assert abs(int(out[20, 20, 0]) - 200) < 8                             # he stays
+    with pytest.raises(EditError):
+        vfx.key_matte(fg, "red")
+
+
+def test_effects95_sound_tools(tmp_path):
+    import re
+    import subprocess
+
+    from stylebrain import audiofx, media
+    expr = audiofx.volume_expr([[0, -20], [1, 0]])
+    assert expr.startswith("if(lt(t,0)") and "pow(10" in expr
+    voice, music = tmp_path / "v.wav", tmp_path / "m.wav"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=3", "-af", "volume=0.4", str(voice)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=120:d=3", str(music)])
+
+    def length(f):
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                                    capture_output=True, text=True).stdout)
+
+    def level(f, start, dur):
+        err = subprocess.run(["ffmpeg", "-ss", str(start), "-t", str(dur), "-i", f, "-af", "volumedetect", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        m = re.search(r"mean_volume: (-?[\d.]+)", err)
+        return float(m.group(1)) if m else -120.0
+    for out in (audiofx.voice_clean(str(voice), str(tmp_path / "c.m4a")), audiofx.ambience(str(voice), str(tmp_path / "g.m4a")),
+                audiofx.sidechain(str(music), str(voice), str(tmp_path / "s.m4a")),
+                audiofx.volume(str(music), str(tmp_path / "k.m4a"), "silence-before", at=1.0),
+                audiofx.layers([str(music), str(voice)], [[0, [0]], [1.5, [0, 1]]], str(tmp_path / "l.m4a"))):
+        assert abs(length(out) - 3.0) < 0.2
+    k = str(tmp_path / "k.m4a")
+    assert level(k, 0.2, 0.6) - level(k, 1.5, 0.8) > 30                  # silent before the moment
+    with pytest.raises(EditError):
+        audiofx.volume(str(music), str(tmp_path / "x.m4a"), "louder")
+
+
+def test_effects95_emoji_captions():
+    from stylebrain.textfx import caption_style, emoji_map
+    html, _ = caption_style(text="protein then a heavy PR", duration=3, emoji=True, emoji_every=0.1)
+    assert "🥩" in html and "🏆" in html and "Noto Color Emoji" in html
+    html, _ = caption_style(text="protein then a heavy PR", duration=3)
+    assert "🥩" not in html
+    assert emoji_map({"only": True, "bench": "🛋️"}) == {"bench": "🛋️"}
+    assert emoji_map({"protein": "🍳"})["protein"] == "🍳"
+
+
+def test_effects96_track_pin_follows_the_camera(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, track
+    import cv2
+    rng = np.random.default_rng(1)
+    wall = cv2.GaussianBlur((rng.random((480, 320, 3)) * 255).astype(np.uint8), (0, 0), 2)   # a textured wall
+    cv2.imwrite(str(tmp_path / "wall.png"), wall)
+    pan = tmp_path / "pan.mp4"                                           # the camera pans right: the wall moves left
+    media.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(tmp_path / "wall.png"), "-t", "2", "-r", "10", "-vf",
+               "crop=200:356:'t*40':40", "-pix_fmt", "yuv420p", str(pan)])
+    r = track.pin(str(pan), str(tmp_path / "pin.mp4"), "0.3,0.3,0.3,0.2", text="LVL 99")
+    first, last = r["path"][0], r["path"][-1]
+    assert last[1] < first[1] - 40                                       # the card moved left with the scene
+    with pytest.raises(EditError):
+        track.pin(str(pan), str(tmp_path / "x.mp4"), "0.3,0.3,0.3,0.2")  # needs --card or --text
+    with pytest.raises(EditError):
+        track._box("1,2,3")
+    out = track.remove(str(pan), str(tmp_path / "rm.mp4"), "0.4,0.4,0.2,0.2")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    assert len(np.frombuffer(raw, np.uint8)) == 200 * 356 * 3
+
+
+def test_effects96_montages_and_interrupts(tmp_path):
+    from stylebrain import media, montage, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=3", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "mandelbrot=s=90x160:r=30", "-t", "3", str(b)])
+    r = montage.rapid_montage([str(a), str(b)], str(tmp_path / "m.mp4"), beats=[0, 0.4, 0.8, 1.2, 1.6], size="90x160")
+    assert len(r["pieces"]) == 4 and abs(r["length"] - 1.6) < 0.05
+    assert {p["clip"] for p in r["pieces"]} == {str(a), str(b)}
+    r = montage.rapid_montage([str(a)], str(tmp_path / "f.mp4"), frames=4, count=3, size="90x160")
+    assert abs(r["length"] - 0.4) < 0.05                                 # 3 pieces of 4 frames
+    r = montage.crosscut(str(a), str(b), str(tmp_path / "c.mp4"), every=1.0, size="90x160")
+    assert r["pieces"] == 3 and abs(media.info(r["out"]).duration - 3.0) < 0.15
+    mv = montage.interrupts_move(12, every=3)
+    scales = [k[1] for k in mv["tracks"]["scale"]]
+    assert scales[0] == 1.0 and len(scales) >= 4 and all(x != y for x, y in zip(scales, scales[1:-1]))
+    moves.Plan(mv, 30)                                                   # a valid move for the engine
+
+
+def test_effects97_burner_tricks(tmp_path):
+    import numpy as np
+
+    from stylebrain import lightfx, media, montage, moves, vfx
+    f = np.full((80, 45, 3), 0.4, np.float32)
+    f[:20] = 0.9
+    ctx = vfx.Context(30)
+    on = vfx.depthflash(f, 0, 30, ctx, every=0.5, hold=0.1)
+    off = vfx.depthflash(f, 6, 30, ctx, every=0.5, hold=0.1)
+    assert (off == f).all() and not np.allclose(on, f)                 # flips on the beat only
+    assert on[-1].mean() > on[0].mean()                                   # the bottom of the frame reads nearer
+    ctx.close()
+    frame = (np.random.default_rng(0).random((60, 40, 3)) * 255).astype(np.uint8)
+    bw = lightfx.apply_frame(frame, lightfx.steps_for("bw-halation"))
+    assert np.abs(bw[..., 0].astype(int) - bw[..., 2]).max() <= 2        # black and white
+    assert "flash-whip" in moves.presets()
+    a = tmp_path / "a.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=2", str(a)])
+    r = montage.rapid_montage([str(a)], str(tmp_path / "z.mp4"), frames=3, count=8, size="90x160", zoom_out=1.5)
+    assert abs(media.info(r["out"]).duration - 0.8) < 0.1

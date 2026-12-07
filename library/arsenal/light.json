@@ -2127,5 +2127,54 @@
   ],
   "resolve": "In Resolve: one node per step, in this order, on the timeline level after the look and before the output transform: diffusion, bloom, light_leak. See each single preset for its ResolveFX.",
   "about": "Music-video haze: black mist, bloom, magenta leak from the corner. Offer it."
+ },
+ {
+  "id": "fx-bw-halation",
+  "kind": "light",
+  "name": "Black and white halation",
+  "how": [
+   "stylebrain fx CLIP --out OUT --preset bw-halation",
+   "stylebrain fx-still PHOTO --out OUT --preset bw-halation"
+  ],
+  "beats": [
+   "vibe",
+   "flashback",
+   "night"
+  ],
+  "energy": 2,
+  "creators": [
+   "canyonahika"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "editorial"
+  ],
+  "preset": "bw-halation",
+  "steps": [
+   [
+    "mono",
+    {
+     "contrast": 1.2
+    }
+   ],
+   [
+    "halation",
+    {
+     "strength": 0.6,
+     "threshold": 0.72,
+     "colour": "#ffffff"
+    }
+   ],
+   [
+    "soften",
+    {
+     "radius": 0.003,
+     "mix": 0.45
+    }
+   ]
+  ],
+  "resolve": "Colour page: a B&W node (Saturation 0 or the RGB Mixer's Monochrome), then ResolveFX Halation with Threshold lowered so every lamp blooms, then a Blur node at a small radius mixed in with Key Output Gain 0.4.",
+  "about": "Black and white with strong halation round every light, then softened, so it looks like old film. Offer it."
  }
 ]

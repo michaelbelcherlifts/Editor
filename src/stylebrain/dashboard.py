@@ -625,7 +625,7 @@ def reply_note(base: str | Path, note_id: str, text: str, now: dt.datetime | Non
 # The effects library ---------------------------------------------------------------------------
 
 EFFECT_KINDS = {"text": "Text entrances", "caption": "Caption styles", "graphic": "Graphics", "transition": "Transitions",
-                "cut": "Cuts", "pairing": "Sound pairings", "light": "Light, lens and film", "look": "Colour grades",
+                "cut": "Cuts", "pairing": "Sound pairings", "light": "Light, lens and film", "look": "Colour grades", "move": "Keyframed moves", "vfx": "VFX", "audio": "Sound tools",
                 "saved": "Saved effects"}
 
 
