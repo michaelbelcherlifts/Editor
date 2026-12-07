@@ -2018,3 +2018,82 @@ def test_effects94_timelapse_and_stabilise(tmp_path):
     assert r["shake_after"] < r["shake_before"] * 0.3 and 1.0 <= r["zoom"] <= 1.25
     with pytest.raises(EditError):
         lapse.timelapse(str(clip), str(tmp_path / "x.mp4"), speed=1.2)
+
+
+def test_effects95_vfx_on_frames():
+    import numpy as np
+
+    from stylebrain import vfx
+    f = np.full((160, 90, 3), 0.3, np.float32)
+    ctx = vfx.Context(30)
+    sky = vfx.lightning(f, 3, 30, ctx, source="sky")
+    assert sky.max() > 0.9 and sky.shape == f.shape                     # a bright bolt
+    assert (vfx.lightning(f, 3, 30, ctx, source="sky") == sky).all()   # seeded: the same frame twice
+    ctx.burst = None
+    sp = vfx.sparks(f, 6, 30, ctx, x=0.5, y=0.5)
+    assert sp.max() > 0.8
+    ctx.burst = None
+    ch = vfx.chalk(f, 8, 30, ctx)
+    assert ch.mean() > f.mean()
+    sm = vfx.smoke(f, 10, 30, ctx)
+    assert sm.mean() > f.mean() and (sm >= f - 1e-6).all()              # screen: only ever lighter
+    em = vfx.embers(f, 10, 30, ctx)
+    assert em.max() > 0.6
+    for name in vfx.EFFECTS:
+        assert name in vfx.RESOLVE
+
+
+def test_effects95_green_screen_key():
+    import numpy as np
+
+    from stylebrain import vfx
+    fg = np.zeros((40, 40, 3), np.uint8)
+    fg[:] = (20, 220, 30)                                                 # the screen
+    fg[10:30, 10:30] = (200, 150, 130)                                    # him
+    bg = np.full((40, 40, 3), (10, 10, 200), np.uint8)
+    out = vfx.key_frame(fg, bg)
+    assert tuple(out[2, 2]) == (10, 10, 200)                              # the screen is gone
+    assert abs(int(out[20, 20, 0]) - 200) < 8                             # he stays
+    with pytest.raises(EditError):
+        vfx.key_matte(fg, "red")
+
+
+def test_effects95_sound_tools(tmp_path):
+    import re
+    import subprocess
+
+    from stylebrain import audiofx, media
+    expr = audiofx.volume_expr([[0, -20], [1, 0]])
+    assert expr.startswith("if(lt(t,0)") and "pow(10" in expr
+    voice, music = tmp_path / "v.wav", tmp_path / "m.wav"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=3", "-af", "volume=0.4", str(voice)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=120:d=3", str(music)])
+
+    def length(f):
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                                    capture_output=True, text=True).stdout)
+
+    def level(f, start, dur):
+        err = subprocess.run(["ffmpeg", "-ss", str(start), "-t", str(dur), "-i", f, "-af", "volumedetect", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        m = re.search(r"mean_volume: (-?[\d.]+)", err)
+        return float(m.group(1)) if m else -120.0
+    for out in (audiofx.voice_clean(str(voice), str(tmp_path / "c.m4a")), audiofx.ambience(str(voice), str(tmp_path / "g.m4a")),
+                audiofx.sidechain(str(music), str(voice), str(tmp_path / "s.m4a")),
+                audiofx.volume(str(music), str(tmp_path / "k.m4a"), "silence-before", at=1.0),
+                audiofx.layers([str(music), str(voice)], [[0, [0]], [1.5, [0, 1]]], str(tmp_path / "l.m4a"))):
+        assert abs(length(out) - 3.0) < 0.2
+    k = str(tmp_path / "k.m4a")
+    assert level(k, 0.2, 0.6) - level(k, 1.5, 0.8) > 30                  # silent before the moment
+    with pytest.raises(EditError):
+        audiofx.volume(str(music), str(tmp_path / "x.m4a"), "louder")
+
+
+def test_effects95_emoji_captions():
+    from stylebrain.textfx import caption_style, emoji_map
+    html, _ = caption_style(text="protein then a heavy PR", duration=3, emoji=True, emoji_every=0.1)
+    assert "🥩" in html and "🏆" in html and "Noto Color Emoji" in html
+    html, _ = caption_style(text="protein then a heavy PR", duration=3)
+    assert "🥩" not in html
+    assert emoji_map({"only": True, "bench": "🛋️"}) == {"bench": "🛋️"}
+    assert emoji_map({"protein": "🍳"})["protein"] == "🍳"

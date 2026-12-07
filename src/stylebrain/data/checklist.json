@@ -355,8 +355,8 @@
    {
     "n": 10,
     "name": "Muscle definition contrast",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "vfx --effect definition"
    },
    {
     "n": 11,
@@ -402,8 +402,8 @@
    {
     "n": 3,
     "name": "Captions with emoji",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "caption_style emoji=True (arsenal cap-emoji-pop)"
    },
    {
     "n": 4,
@@ -497,8 +497,8 @@
    {
     "n": 3,
     "name": "Green screen keying",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "greenscreen"
    },
    {
     "n": 4,
@@ -527,14 +527,14 @@
    {
     "n": 8,
     "name": "Lightning / energy",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "vfx --effect lightning (round him or from the sky)"
    },
    {
     "n": 9,
     "name": "Muscle glow / pump",
-    "state": "partial",
-    "where": "flicker, silhouette rim"
+    "state": "built",
+    "where": "vfx --effect pump"
    },
    {
     "n": 10,
@@ -563,14 +563,14 @@
    {
     "n": 14,
     "name": "Particles (sparks, chalk)",
-    "state": "partial",
-    "where": "particles transition only"
+    "state": "built",
+    "where": "vfx --effect sparks / chalk / embers"
    },
    {
     "n": 15,
     "name": "Smoke / fire / flare overlays",
-    "state": "partial",
-    "where": "light leaks now; smoke and fire missing"
+    "state": "built",
+    "where": "vfx --effect smoke / embers; fx light leaks and flares"
    }
   ]
  },
@@ -604,8 +604,8 @@
    {
     "n": 5,
     "name": "Vocal cleanup",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "voice-clean"
    },
    {
     "n": 6,
@@ -616,26 +616,26 @@
    {
     "n": 7,
     "name": "Dynamic music layering",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "music-layers"
    },
    {
     "n": 8,
     "name": "Silence for effect",
-    "state": "partial",
-    "where": "muffle, blackout"
+    "state": "built",
+    "where": "volume-keys --keys silence-before; muffle, blackout"
    },
    {
     "n": 9,
     "name": "Gym ambience enhancement",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "gym-sound"
    },
    {
     "n": 10,
     "name": "Sidechain pump",
-    "state": "partial",
-    "where": "ducking only"
+    "state": "built",
+    "where": "sidechain"
    }
   ]
  },
@@ -979,8 +979,8 @@
    {
     "n": 2,
     "name": "Volume swells and drops",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "volume-keys --keys swell-drop"
    }
   ]
  }

@@ -1560,6 +1560,59 @@ def cmd_hyperlapse(args) -> None:
     print(f"in Resolve: {lapse.RESOLVE['hyperlapse']}")
 
 
+def cmd_vfx(args) -> None:
+    from . import vfx
+    out = vfx.bake(args.clip, args.out, args.effect, _secs(args.at), float(args.dur) if args.dur else None, args.fade,
+                   _fx_settings(args.set))
+    print(f"wrote {out} ({args.effect} from {_secs(args.at):g} s)")
+    print(f"in Resolve: {vfx.RESOLVE[args.effect]}")
+
+
+def cmd_vfx_list(args) -> None:
+    import inspect
+
+    from . import vfx
+    for name, fn in vfx.EFFECTS.items():
+        doc = (fn.__doc__ or "").split("\n")[0]
+        sig = ", ".join(f"{k}={v.default}" for k, v in inspect.signature(fn).parameters.items() if v.default is not inspect._empty)
+        print(f"{name:<11} {doc}\n{'':<11} --set {sig}")
+
+
+def cmd_greenscreen(args) -> None:
+    from . import vfx
+    print(f"wrote {vfx.key(args.clip, args.bg, args.out, args.colour, args.tolerance, args.soft, args.shrink)}")
+    print(f"in Resolve: {vfx.RESOLVE['key']}")
+
+
+def cmd_voice_clean(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.voice_clean(args.clip, args.out, args.strength, args.loudness)}")
+    print(f"in Resolve: {audiofx.RESOLVE['voice']}")
+
+
+def cmd_gym_sound(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.ambience(args.clip, args.out, args.punch, args.room)}")
+    print(f"in Resolve: {audiofx.RESOLVE['ambience']}")
+
+
+def cmd_sidechain(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.sidechain(args.music, args.voice, args.out, args.depth, args.release)}")
+    print(f"in Resolve: {audiofx.RESOLVE['sidechain']}")
+
+
+def cmd_volume_keys(args) -> None:
+    from . import audiofx
+    print(f"wrote {audiofx.volume(args.clip, args.out, args.keys, _secs(args.at))}")
+
+
+def cmd_music_layers(args) -> None:
+    from . import audiofx
+    plan = json.loads(args.plan)
+    print(f"wrote {audiofx.layers(args.stems, plan, args.out, args.fade)}")
+
+
 def cmd_checklist(args) -> None:
     """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
     from pathlib import Path as _P
@@ -4055,7 +4108,7 @@ def main(argv: list[str] | None = None) -> None:
             A("--height", type=int, help="default: as for --width, else 1920")]
     sets = A("--set", action="append", metavar="KEY=VALUE", help="change one setting (repeatable)")
     add("templates", cmd_templates, "list animation templates")
-    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look", "move"]), A("--beat"),
+    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look", "move", "vfx", "audio"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
             A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
@@ -4920,6 +4973,25 @@ def main(argv: list[str] | None = None) -> None:
     add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
         A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
     add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
+    add("vfx", cmd_vfx, "VFX on a clip: lightning round him, sparks, a chalk clap, drifting smoke, embers, a muscle pump glow, "
+        "muscle definition (vfx-list for the settings)",
+        A("clip"), A("--out", required=True), A("--effect", required=True), A("--at", default="0"), A("--dur"),
+        A("--fade", type=float, default=0.15), A("--set", action="append", help="a setting, key=value"))
+    add("vfx-list", cmd_vfx_list, "the VFX and their settings")
+    add("greenscreen", cmd_greenscreen, "key out a green (or blue) screen and put him over a picture or a clip",
+        A("clip"), A("--bg", required=True), A("--out", required=True), A("--colour", choices=["green", "blue"], default="green"),
+        A("--tolerance", type=float, default=0.35), A("--soft", type=float, default=0.12), A("--shrink", type=int, default=1))
+    add("voice-clean", cmd_voice_clean, "clean gym dialogue: rumble, hiss and room noise out, presence up, esses softened, compressed, -14 LUFS",
+        A("clip"), A("--out", required=True), A("--strength", type=float, default=0.6), A("--loudness", type=float, default=-14.0))
+    add("gym-sound", cmd_gym_sound, "make the gym sound bigger: clanks and plate thuds forward, the room lifted a little",
+        A("clip"), A("--out", required=True), A("--punch", type=float, default=0.6), A("--room", type=float, default=0.4))
+    add("sidechain", cmd_sidechain, "mix music that pumps around the voice (ducks on every word, swells back in the gaps)",
+        A("music"), A("voice"), A("--out", required=True), A("--depth", type=float, default=0.7), A("--release", type=float, default=0.2))
+    add("volume-keys", cmd_volume_keys, "volume keyframes on a clip's sound: [[t, dB], ...] or swell-drop, silence-before, fade-in, fade-out, duck-talk",
+        A("clip"), A("--out", required=True), A("--keys", required=True), A("--at", default="0"))
+    add("music-layers", cmd_music_layers, "dynamic music layering: stems switched on and off by section",
+        A("stems", nargs="+"), A("--plan", required=True, help='[[0, [0]], [8, [0, 1]], [16, [0, 1, 2]], [24, []]]'),
+        A("--out", required=True), A("--fade", type=float, default=0.5))
     add("timelapse", cmd_timelapse, "a clip as a time-lapse (a workout or a meal prep compressed), the skipped frames smeared in",
         A("clip"), A("--out", required=True), A("--speed", type=float, default=8.0),
         A("--blend", type=float, default=1.0, help="0 strobes (one frame in N), 1 smears all of them in"))
