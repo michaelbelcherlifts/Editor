@@ -2124,6 +2124,51 @@
    ]
   },
   {
+   "id": "small-thread-reading",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "What every thread reads stays small and repeated chores are one command: CLAUDE.md is rules and an index, `where` and `brief JOB` print only what a job needs, `finish` runs the after-export chores, and research rounds use the kit and its digest.",
+   "quote": "make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/guide.py",
+    "code:src/stylebrain/researchkit.py",
+    "data:library/knowledge/jobs.json",
+    "doc:docs/layout.md",
+    "check:tests/test_guide.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.guide:CLAUDE_MD_MAX",
+     "at_most": 10000
+    },
+    {
+     "command": "where"
+    },
+    {
+     "command": "brief"
+    },
+    {
+     "command": "finish"
+    },
+    {
+     "command": "research-kit"
+    },
+    {
+     "command": "research-digest"
+    },
+    {
+     "file": "docs/layout.md"
+    },
+    {
+     "file": "data/technique-research/kit.js"
+    }
+   ]
+  },
+  {
    "id": "cut-look-aways",
    "said": "2026-12-07",
    "who": "michael",
