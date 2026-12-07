@@ -1787,3 +1787,25 @@ def test_effects85_clone_and_mirror(tmp_path):
     with pytest.raises(EditError):
         bake.clone(str(clip), str(tmp_path / "x.mp4"), copies=9, matter=box)
     assert "clone" in arsenal.get("cut-clone")["how"][0] and "mirror" in arsenal.get("cut-mirror")["how"][0]
+
+
+def test_effects86_flicker(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((80, 60, 3), 120, np.uint8)
+    m = np.zeros((80, 60), np.float32)
+    m[30:70, 25:35] = 1.0
+    lit = bake.glow_frame(frame, m, 1.0, room=0.5)
+    dark = bake.glow_frame(frame, m, 0.0, room=0.5)
+    assert lit[50, 30].min() > 240 and dark[50, 30].max() < 70             # he lights up, or not
+    assert lit[5, 5].max() < 70                                             # the room goes dark
+    pat = bake.flicker_pattern(60, 30, rate=8)
+    assert len(pat) == 60 and pat[-1] == 1.0 and 0.0 in pat and 1.0 in pat[:-3]
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.flicker_silhouette(str(clip), str(tmp_path / "f.mp4"), 0.3, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.flicker_silhouette(str(clip), str(tmp_path / "x.mp4"), colour="red", matter=box)
+    assert "flicker" in arsenal.get("cut-flicker-silhouette")["how"][0]

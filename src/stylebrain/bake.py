@@ -1408,6 +1408,102 @@ def mirror(src: str, out: str, start: float = 0.0, end: float | None = None, kee
     return out
 
 
+def glow_frame(frame, matte, on: float = 1.0, room: float = 0.55, glow: float = 0.03, colour=(255, 255, 255)):
+    """One frame of the flicker silhouette: the room pulled darker by `room` (0 leaves it, 1 is black) and
+    his shape filled with a bright `colour` and a soft glow `glow` of the width wide, at strength `on`
+    (0 is the plain frame with the room darkened, 1 is fully lit)."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    f = frame.astype(np.float32) * (1 - room)
+    m = np.asarray(matte, np.float32)
+    if on <= 0:
+        return np.clip(f + 0.5, 0, 255).astype(np.uint8)
+    halo = cv2.GaussianBlur(m, (0, 0), max(1.0, glow * w))
+    a = np.clip(np.maximum(m, halo * 1.4) * on, 0, 1)[..., None]
+    lit = np.array(colour, np.float32) * (0.85 + 0.15 * m[..., None])
+    return np.clip(f * (1 - a) + lit * a + 0.5, 0, 255).astype(np.uint8)
+
+
+def flicker_pattern(frames: int, fps: float, rate: float = 8.0, seed: int = 11):
+    """On/off strengths for the flicker: bursts of a few frames lit and dark at about `rate` changes a
+    second, irregular like a failing tube, starting dark and ending lit."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    out, k, state = [], 0, 0.0
+    while k < frames:
+        run = max(1, int(round(rng.exponential(fps / rate))))
+        level = 1.0 if state == 0 else float(rng.choice([0.0, 0.0, 0.35]))
+        out += [level] * run
+        state, k = level, k + run
+    out = out[:frames]
+    if frames > 3:
+        out[-3:] = [1.0, 1.0, 1.0]
+    return out
+
+
+def flicker_silhouette(src: str, out: str, start: float = 0.0, end: float | None = None, rate: float = 8.0,
+                       room: float = 0.55, colour: str = "#ffffff", max_width: int = 1080, matter=None) -> str:
+    """The flicker silhouette (DM study 7 Dec, filianospyre's "FLICKR"): from `start` to `end` the room goes
+    dark and his shape lights up as a glowing white figure that flickers on and off like a failing light,
+    about `rate` times a second, ending lit; the clip is untouched outside. Good under a beat drop or an
+    intro title. His shape comes from the person matte (everyone in frame lights up)."""
+    import subprocess
+
+    import numpy as np
+    if not 1 <= rate <= 20 or not 0 <= room <= 1:
+        raise EditError("flicker needs rate 1 to 20 a second and room 0 to 1")
+    c = colour.lstrip("#")
+    if len(c) != 6:
+        raise EditError("colour is #rrggbb")
+    rgb = tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+    i = info(src)
+    stop = end if end is not None else i.duration
+    if stop <= start:
+        raise EditError("flicker needs end after start")
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    pattern = flicker_pattern(int((stop - start) * fps) + 2, fps, rate)
+    if matter is None:
+        matter = _mediapipe_matter(fps)
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n, k = w * h * 3, 0, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if not start <= t <= stop:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            on = pattern[min(k, len(pattern) - 1)]
+            k += 1
+            enc.stdin.write(glow_frame(f, matter(f, n - 1), on, room, colour=rgb).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+        if hasattr(matter, "close"):
+            matter.close()
+    if enc.returncode != 0:
+        raise EditError("could not write the flicker clip")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands
