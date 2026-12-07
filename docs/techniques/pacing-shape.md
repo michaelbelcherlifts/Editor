@@ -162,6 +162,38 @@ rep) and `review`'s end-heavy warning, so nothing changes.
 House look: the battle-intro wipe and menus fit the fast setup; during the attempt, keep
 only a small HP-style bar or counter on screen, no cuts or pop-ups.
 
+## Skits: The Tren Twins (round 104, 7 Dec 2026)
+
+Six of The Tren Twins' latest YouTube Shorts (@TheTrenTwins), cut times from `avsync.js`
+through the research kit, whole Shorts (raw numbers in
+`data/technique-research/rounds/r104.json`):
+
+| Short | views | length | cuts | a minute | first cut | longest shot | last fifth |
+|---|---|---|---|---|---|---|---|
+| "Natty days" (8IctMS6njg0) | 6.6M | 10 s | 3 | 17 | 4.2 s (40% in) | 4.2 s | 1.67x |
+| "When someone asks who's the stronger twin" (rTq4jw24fHo) | 2.1M | 26 s | 16 | 38 | 5.3 s (21% in) | 5.3 s | 1.25x |
+| "Manic mike Protein hack" (Mwo1C4VVeUE) | 314K | 8 s | 0 | 0 | none | 8.4 s | - |
+| "Deep stuff" (eaG-1yOTyNU) | 77K | 27 s | 5 | 11 | 1.3 s | 10.9 s | 0 |
+| a highlight from a longer video (tcD0nj6cfv4) | - | 20 s | 5 | 15 | 0.6 s | 14.0 s | 0 |
+| a sponsored Short (lHsRzZfMz7Q) | - | 47 s | 19 | 24 | 2.2 s | 8.9 s | 1.32x |
+
+- **The two big skits hold the opening shot 4 to 5 s**, the whole setup line in one
+  shot, then cut fast (38 a minute on the 2.1M one) through the escalation.
+- **They end busier, not calmer**: 1.67x and 1.25x in the last fifth, where round 8's
+  Shorts median eases off to 0.6x. A skit's punchline is a quick run of reaction shots,
+  not a held payoff. This is the opposite shape to the lift and challenge Shorts
+  (rounds 8 and 101).
+- **Short**: 8 to 27 s for the skits, the shortest format measured so far.
+- The weaker ones hold one shot for 11 to 14 s, a talking bit or a clip of a longer video.
+
+For the editor: `review`'s end-heavy warning (last quarter 1.5x the first half) did not
+fire on these: the 2.1M one is 1.4x and "Natty days" is under its 15 s floor. So it
+leaves a skit's fast punchline alone and nothing changes. For Michael's Tuesday "mid at
+both" and lifter-humour skits: one shot for the setup, then speed up into the punchline.
+
+House look: hold the setup as one dialogue-box exchange, then fire the punchline as rapid
+battle-menu cuts; no slow fade at the end.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's
