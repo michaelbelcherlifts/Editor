@@ -188,6 +188,36 @@ Short; nothing changes. Caveat: three Shorts, white-text detector only, not chec
 House look: word-by-word captions in the pixel style type in one word at a time, which the
 typing dialogue box can do as well.
 
+## Gym-challenge Shorts: MekLuvin (round 102, 7 Dec 2026)
+
+`texthold.js` (research kit) on three of MekLuvin's stranger challenges, first 30 s
+each (summaries, and block starts and holds for the first two, in `data/technique-research/rounds/r102.json`):
+
+| Short | text blocks | a second | median hold | text on screen | holds over 1.5 s |
+|---|---|---|---|---|---|
+| "I Got HUSTLED at The Gym" (k_826GiBQO4) | 58 | 1.9 | 0.21 s | 88% | 3.8 s at 11.2 s, 5.9 s at 23.4 s |
+| "Testing Blue Collar Strength" (2GCS-43TmwQ) | 85 | 2.8 | 0.22 s | 84% | 3.5 s at 18.9 s |
+| "How Much Can The Average Man Deadlift?" (NghlacaDQs4) | 114 | 3.8 | 0.18 s | 94% | none |
+
+- **Word-by-word captions nearly all the time.** Holds of 0.18 to 0.22 s, the same as
+  Russel Orhii (round 99) and Noah Anderson, but on screen 84 to 94% of the time against
+  Russel's 38 to 57%: someone is always talking (him, the stranger, the bet), and the
+  captions carry both sides of the conversation.
+- **The long holds sit on the long shots.** Each hold over 1.5 s starts within 0.15 s of a
+  cut into a shot of about 4 s or more (11.1 to 15.0 s, 23.2 to 29.2 s, 18.9 to 22.8 s),
+  the longest shots in these Shorts; round 101 found the attempts are where he holds a
+  shot. So on a held shot the word-by-word stream stops and one block stays up. Not checked by eye: it may be a label (the weight, the bet) or the
+  last word left up while nobody talks.
+- No title held through the Short (`thheld` found none on two of them).
+
+For the editor: house captions already go word by word. One gap the numbers suggest: during
+a held attempt, keep one short label up (the weight or the stake) instead of a caption
+stream. That is a creative choice for Michael, so it is noted here, not built.
+
+House look: during the attempt, a single pixel label box (the weight, like a move name in a
+battle) holds still for the whole shot; the typing dialogue box goes back to word by word
+after the lockout.
+
 ## Next to measure
 
 - Hold time against word count, using YouTube's caption track for the words.
