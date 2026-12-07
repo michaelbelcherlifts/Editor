@@ -108,10 +108,35 @@ So `broll --on` keeps its 3-frame lead (`CUTAWAY_LEAD`); `--lead 2` is just as c
 what Noah does. Caveat: two talking Shorts, 19 cuts with a sound nearby, a frame of
 measuring error either way.
 
+## Russel Orhii (round 94, 7 Dec 2026)
+
+The same check on three of Russel Orhii's latest Shorts (@RusselOrhii), the gym-floor
+powerlifter closest to Michael's own content:
+
+| Short | kind | cuts a min | median shot | cuts on an onset (chance) | cut to nearest onset (median) |
+|---|---|---|---|---|---|
+| camera gear (jUtn_AqPbCA) | talking over cutaways | 31 | 1.5 s | 16% (17%) | +41 ms, 10 of 17 after the cut |
+| enough protein (rkNVPrWkM_4) | voice over fast b-roll | 38 | 0.75 s | 10% (15%) | -80 ms, 5 of 12 after |
+| "the curse of discipline" GRWM (8xB9mUJHleA) | lifting day to music | 57 | 0.44 s | 42% (16%) | +29 ms, 15 of 22 within 50 ms |
+
+- **To music he cuts on the beat**, like Vince Wilkinson: 42% of cuts within a frame
+  of a hit, 2.6x chance, the offsets packed inside about 1.5 frames.
+- **Under a voice the lead is weaker than Nippard's or Noah's**: about 1 frame on the
+  talking Short, and none on the fast b-roll one.
+- Put with round 93: the picture-first lead belongs to cutaways at a talking pace
+  (shots of about 1.5 to 2.5 s). Once the b-roll under a voice runs faster than a cut
+  a second (Noah's 0.3 s montage, Russel's 0.75 s protein Short) the cuts keep their
+  own rhythm and land anywhere against the words.
+
+For the editor: `broll --on` is a cutaway at talking pace, so 3 frames stays the
+default; for a fast b-roll run under a voice there is no word to lead, and cutting
+to the music's beats (`music` skill, cuts moved onto the beat) is what Russel does.
+Caveat: three Shorts, one creator, a frame of error either way.
+
 ## Next to measure
 
-- Whether the 3-frame lead holds for Dylan Turner and Russel
-  Orhii (documentary and gym-floor Shorts). Noah Anderson: yes, about 2 frames (round 93).
+- Whether the 3-frame lead holds for Dylan Turner (documentary Shorts). Noah Anderson: about 2 frames
+  (round 93); Russel Orhii: about 1 frame on talking, none on fast b-roll (round 94).
 - Caption timing against speech: how many frames before the word a caption
   appears.
 
