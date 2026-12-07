@@ -37,7 +37,11 @@ window.thstart = async function (maxSec, any) {
       if (pg) { let s = 0; for (let i = 0; i < gr.length; i++) s += Math.abs(gr[i] - pg[i]); s /= gr.length; dd = s;
         const med = hist.length ? [...hist].sort((a, b) => a - b)[hist.length >> 1] : s;
         if (hist.length >= 5 && s >= 9 && s > 6 * med) cut = 1; hist.push(s); if (hist.length > 30) hist.shift(); }
-      pg = gr; __th.fr.push({ t: +t.toFixed(3), m, cut, d: +dd.toFixed(2) });
+      // round 99: YouTube moves currentTime between frames, so the same picture came back up to ten times
+      // ("fps" 243) and the 2-frame stillness test meant a few milliseconds. Keep a row only for a new
+      // picture, or every 1/30 s when the picture is truly still.
+      if (pg && dd < 0.05 && t - (__th.lastKept || 0) < 1 / 30) { ch.port2.postMessage(0); return; }
+      __th.lastKept = t; pg = gr; __th.fr.push({ t: +t.toFixed(3), m, cut, d: +dd.toFixed(2) });
     }
     if (t >= end || v.ended) { __th.done = true; v.pause(); return; }
     ch.port2.postMessage(0);
