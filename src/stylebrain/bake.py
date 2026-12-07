@@ -1504,6 +1504,119 @@ def flicker_silhouette(src: str, out: str, start: float = 0.0, end: float | None
     return out
 
 
+def _ease(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def _place(canvas, src, x0: int, x1: int, y0: int, y1: int, dx: int = 0, dy: int = 0) -> None:
+    """Copy src[y0:y1, x0:x1] into canvas moved by (dx, dy), clipped to the frame."""
+    h, w = canvas.shape[:2]
+    ty0, ty1, tx0, tx1 = y0 + dy, y1 + dy, x0 + dx, x1 + dx
+    cy0, cy1, cx0, cx1 = max(0, ty0), min(h, ty1), max(0, tx0), min(w, tx1)
+    if cy1 <= cy0 or cx1 <= cx0:
+        return
+    canvas[cy0:cy1, cx0:cx1] = src[cy0 - dy:cy1 - dy, cx0 - dx:cx1 - dx]
+
+
+def strip_frame(frames, final, p: float, strips: int = 6, gap: int = 8):
+    """One frame of the strip collage at progress `p` (0 to 1). `frames` are the montage clips' current
+    frames, `final` the closing shot's. Up to 0.4: tall strips slide in from above and below, each showing its
+    own clip; 0.4 to 0.7: wide bands slide in from the sides over them; 0.7 to 1: band by band the
+    closing shot takes over and the gaps close, so p = 1 is the closing shot whole."""
+    import numpy as np
+    h, w = final.shape[:2]
+    canvas = np.zeros_like(final)
+    m = len(frames)
+    if p < 0.7:
+        sw = w / strips
+        for i in range(strips):
+            x0, x1 = int(i * sw + gap / 2), int((i + 1) * sw - gap / 2)
+            e = _ease((p - i * 0.035) / 0.16)
+            dy = int(round((1 - e) * h * (1 if i % 2 else -1)))
+            _place(canvas, frames[i % m], x0, x1, 0, h, 0, dy)
+        if p < 0.4:
+            return canvas
+    bh = h / strips
+    close = 0.0 if p < 0.7 else _ease((p - 0.7) / 0.3)
+    g = gap * (1 - close)
+    for j in range(strips):
+        y0, y1 = int(round(j * bh + g / 2)), int(round((j + 1) * bh - g / 2))
+        if p < 0.7:
+            e = _ease((p - 0.4 - j * 0.025) / 0.14)
+            dx = int(round((1 - e) * w * (1 if j % 2 else -1)))
+            _place(canvas, frames[(j + 1) % m], 0, w, y0, y1, dx, 0)
+        else:
+            take = p >= 0.7 + j * 0.035
+            _place(canvas, final if take else frames[(j + 1) % m], 0, w, y0, y1)
+    return canvas
+
+
+def strip_collage(clips: list[str], out: str, duration: float = 3.0, strips: int = 6, tail: float = 1.5,
+                  max_width: int = 1080) -> str:
+    """The strip collage opener (DM study 7 Dec, cal1star): the montage clips (all but the last of `clips`)
+    play as tall strips side by side, reshuffle into wide bands, then the last clip takes over band by band
+    and plays on whole for `tail` seconds. Every clip is cropped to the last clip's frame and starts from its
+    beginning; the sound is the last clip's. About 3 s is the reference's length."""
+    import subprocess
+
+    import numpy as np
+    if len(clips) < 2 or len(clips) > 9:
+        raise EditError("strip collage needs 2 to 9 clips (the last is the shot it settles on)")
+    if not 1.0 <= duration <= 8.0 or not 3 <= strips <= 12 or not 0 <= tail <= 10:
+        raise EditError("strip collage needs duration 1 to 8 s, strips 3 to 12 and tail 0 to 10 s")
+    last = info(clips[-1])
+    w, h = last.width, last.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = last.fps or 30
+    total = duration + tail
+    fit = f"fps={fps:g},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
+
+    def decoder(path: str, length: float):
+        return subprocess.Popen(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", path, "-t", f"{length:.3f}",
+                                 "-vf", fit, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+
+    decs = [decoder(c, duration) for c in clips[:-1]]
+    fin = subprocess.Popen(["ffmpeg", "-v", "error", "-i", clips[-1], "-t", f"{total:.3f}", "-vf", fit, "-f",
+                            "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(clips[-1]):
+        cmd += ["-i", clips[-1], "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-t", f"{total:.3f}"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    held = [np.zeros((h, w, 3), np.uint8) for _ in decs]
+    try:
+        while True:
+            buf = fin.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            if t >= duration:
+                enc.stdin.write(buf)
+                continue
+            for k, d in enumerate(decs):
+                b = d.stdout.read(size)
+                if len(b) == size:
+                    held[k] = np.frombuffer(b, np.uint8).reshape(h, w, 3)
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(strip_frame(held, f, t / duration, strips).tobytes())
+    finally:
+        for d in decs + [fin]:
+            d.stdout.close()
+            d.kill()
+            d.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the strip collage")
+    return out
+
+
 def stack_filter(width: int = 1080, height: int = 1920, band: float = 0.3, fade: float = 0.8,
                  opacity: float = 0.85, colour: bool = False) -> str:
     """The ffmpeg graph for ghost_stack: input 0 fills the frame in colour; inputs 1 and 2 become bands

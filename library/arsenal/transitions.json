@@ -1165,5 +1165,42 @@
    "meme"
   ],
   "about": "Michael, 7 Dec 2026: a transition in the style of the cartoon villain trio's exit, for the library (not for a current video). The outgoing shot shrinks and spins away up into an evening sky with speed lines, a twinkle star pings where it vanishes on the cut, and the next shot opens out of a spinning crest. The crest is our own red-and-gold star badge; never the show's emblem, letter or the team's name on screen. For a fail, a roast or 'see you never' after a bad take; a whoosh into it and a chime on the twinkle. Offer it."
+ },
+ {
+  "id": "tr-strip-collage",
+  "kind": "transition",
+  "name": "Strip collage opener (strips to bands to one shot)",
+  "how": [
+   "stylebrain strip-collage CLIP1 CLIP2 ... FINAL --out OUT --duration 3 --strips 6",
+   "the last clip is the shot it settles on; 4 to 6 montage clips with different colours read best"
+  ],
+  "beats": [
+   "opener",
+   "montage",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [
+   "cal1star"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.3
+   },
+   {
+    "tag": "whoosh",
+    "at": 1.2
+   },
+   {
+    "tag": "hit",
+    "at": 3.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "house"
+  ],
+  "about": "DM study 7 Dec (cal1star, 25.4K): many clips arrive as tall strips side by side, wide bands slide in over them, then the closing shot takes over band by band and the gaps close, about 3 s. A montage opener for a week recap, a training block or a chapter start. Every clip is cropped to the closing shot's frame; the sound is the closing shot's, so lay the song over it. Offer it."
  }
 ]
