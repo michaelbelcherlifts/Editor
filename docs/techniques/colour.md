@@ -198,6 +198,34 @@ the work; the grade stays his `neon` pick and nothing in the editor changes.
 House look: when a stranger is the subject, give them the coloured name plate (as a wild
 encounter's name box) and keep his own HUD grey, so the colour follows whoever is lifting.
 
+## Skits: The Tren Twins (round 105, 7 Dec 2026)
+
+`colpop.js` (research kit) on four Tren Twins skit Shorts, first 30 s each (raw numbers in
+`data/technique-research/rounds/r105.json`):
+
+| Short | views | middle against edges (stops) | middle more colourful by | overall brightness |
+|---|---|---|---|---|
+| "Natty days" (8IctMS6njg0) | 6.6M | -0.34 | +0.06 | 0.45 |
+| "When someone asks who's the stronger twin" (rTq4jw24fHo) | 2.1M | +0.70 | +0.01 | 0.26 |
+| "Manic mike Protein hack" (Mwo1C4VVeUE) | 314K | +0.28 | +0.09 | 0.13 |
+| "Deep stuff" (eaG-1yOTyNU) | 77K | +1.32 | -0.05 | 0.08 |
+
+- **Unlike the 16 gym Shorts, three of four skits pop by light**: the middle is 0.3 to 1.3
+  stops brighter than the edges, and barely more colourful (median +0.04). These are
+  staged scenes: a lit face against a dark room, with "Deep stuff" at 0.08 overall, a
+  near-black frame with one pool of light.
+- The one shot in an ordinary bright room ("Natty days") behaves like the gym Shorts.
+- So the subject pop follows how the scene is shot. Run-and-gun gym footage pops by
+  colour (rounds 88, 98, 103); a staged skit can use a light on the face and let the room
+  fall dark.
+
+For the editor: nothing to change in the grade (`neon` stays his pick). For a staged skit,
+a light on his face and a darker room does what these do; that is a filming note, not a
+grade.
+
+House look: a skit in the pixel style can mimic the pool of light with a dark vignette and
+the dialogue box lit, like a night scene in an overworld.
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.

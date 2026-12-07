@@ -1,0 +1,136 @@
+{
+ "videos": {
+  "rTq4jw24fHo": {
+   "url": "https://www.youtube.com/shorts/rTq4jw24fHo",
+   "seconds": 25.6,
+   "texthold": {
+    "frames": 749,
+    "fps": 29.3,
+    "cuts": 16,
+    "blocks": 7,
+    "built": 0,
+    "holdMedian": 0.29,
+    "holdP10": 0.07,
+    "under5of6": 5,
+    "endsOnCut": 2,
+    "textShare": 0.15
+   },
+   "colpop": {
+    "dur": 25.6,
+    "frames": 167,
+    "used": 167,
+    "barRows": 0,
+    "stops": {
+     "med": 0.704,
+     "p25": 0.19,
+     "p75": 1.663
+    },
+    "satDiff": {
+     "med": 0.011,
+     "p25": -0.026,
+     "p75": 0.204
+    },
+    "brightness": 0.256
+   }
+  },
+  "8IctMS6njg0": {
+   "url": "https://www.youtube.com/shorts/8IctMS6njg0",
+   "seconds": 10.4,
+   "texthold": {
+    "frames": 293,
+    "fps": 28.3,
+    "cuts": 4,
+    "blocks": 6,
+    "built": 0,
+    "holdMedian": 0.18,
+    "holdP10": 0.14,
+    "under5of6": 6,
+    "endsOnCut": 0,
+    "textShare": 0.22
+   },
+   "colpop": {
+    "dur": 10.4,
+    "frames": 69,
+    "used": 67,
+    "barRows": 0,
+    "stops": {
+     "med": -0.342,
+     "p25": -0.478,
+     "p75": -0.199
+    },
+    "satDiff": {
+     "med": 0.062,
+     "p25": -0.006,
+     "p75": 0.195
+    },
+    "brightness": 0.45
+   }
+  },
+  "eaG-1yOTyNU": {
+   "url": "https://www.youtube.com/shorts/eaG-1yOTyNU",
+   "seconds": 27.5,
+   "texthold": {
+    "frames": 815,
+    "fps": 29.6,
+    "cuts": 0,
+    "blocks": 43,
+    "built": 3,
+    "holdMedian": 0.18,
+    "holdP10": 0.07,
+    "under5of6": 42,
+    "endsOnCut": 0,
+    "textShare": 0.46
+   },
+   "colpop": {
+    "dur": 27.5,
+    "frames": 180,
+    "used": 180,
+    "barRows": 0,
+    "stops": {
+     "med": 1.317,
+     "p25": 1.027,
+     "p75": 2.249
+    },
+    "satDiff": {
+     "med": -0.047,
+     "p25": -0.097,
+     "p75": 0.034
+    },
+    "brightness": 0.077
+   }
+  },
+  "Mwo1C4VVeUE": {
+   "url": "https://www.youtube.com/shorts/Mwo1C4VVeUE",
+   "seconds": 8.4,
+   "texthold": {
+    "frames": 425,
+    "fps": 50.8,
+    "cuts": 1,
+    "blocks": 9,
+    "built": 6,
+    "holdMedian": 0.83,
+    "holdP10": 0.43,
+    "under5of6": 5,
+    "endsOnCut": 1,
+    "textShare": 1
+   },
+   "colpop": {
+    "dur": 8.4,
+    "frames": 56,
+    "used": 56,
+    "barRows": 0,
+    "stops": {
+     "med": 0.277,
+     "p25": -0.71,
+     "p75": 0.554
+    },
+    "satDiff": {
+     "med": 0.094,
+     "p25": 0.074,
+     "p75": 0.107
+    },
+    "brightness": 0.125
+   }
+  }
+ }
+}
