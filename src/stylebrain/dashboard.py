@@ -27,13 +27,13 @@ import json
 import urllib.parse
 from pathlib import Path
 
-from . import assets, clipindex, content, knowledge as kb, ledger, record as rec, research
+from . import analytics, assets, clipindex, content, knowledge as kb, ledger, record as rec, research
 from .edl import EditError
 
 PAGES = (("/", "Next up"), ("/ideas", "Idea board"), ("/work", "Work in progress"), ("/calendar", "Calendar"),
          ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"),
          ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"),
-         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"))
+         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"), ("/analytics", "Analytics"))
 PLATFORMS = ("instagram", "youtube", "tiktok", "facebook")
 COUNTS = ("reach", "views", "likes", "comments", "shares", "saves", "follows")
 REPORTS_SHOWN = 6     # trend reports the viral and sounds pages read, newest first
@@ -694,7 +694,7 @@ def effects_view(base: str | Path = ".", repo: str | Path | None = None, kind: s
     entries = _arsenal(repo, base)
     uses = effect_uses(base, entries)
     known = {x["id"] for x in entries}
-    pics = effect_pictures(base)
+    pics, clips = effect_pictures(base), effect_clips(base)
     words = [w for w in q.lower().split() if w]
     rows = []
     for x in entries:
@@ -706,7 +706,7 @@ def effects_view(base: str | Path = ".", repo: str | Path | None = None, kind: s
         rows.append({"id": x["id"], "kind": x["kind"], "name": x["name"], "about": x.get("about", ""), "beats": x.get("beats") or [],
                      "energy": x.get("energy"), "creators": x.get("creators") or [], "looks": x.get("looks") or [], "style": x.get("style"),
                      "template": x.get("template"), "how": x.get("how") or ([f"stylebrain effect-place {x['id']} --at TIME"] if x.get("template") else []),
-                     "sfx": [s.get("tag") for s in x.get("sfx") or [] if s.get("tag")], "uses": mine, "picture": x["id"] in pics})
+                     "sfx": [s.get("tag") for s in x.get("sfx") or [] if s.get("tag")], "uses": mine, "picture": x["id"] in pics, "clip": _clip_for(x, clips)})
     rows.sort(key=lambda r: (not r["uses"], -(len(r["uses"])), list(EFFECT_KINDS).index(r["kind"]) if r["kind"] in EFFECT_KINDS else 99, r["name"].lower()))
     counts: dict[str, int] = {}
     for x in entries:
@@ -723,6 +723,17 @@ def effects_view(base: str | Path = ".", repo: str | Path | None = None, kind: s
         v["used"].sort(key=lambda u: (u["at"] is None, u["at"] or 0.0, u["name"]))
     return {"total": len(entries), "counts": counts, "used": sum(1 for x in entries if uses.get(x["id"])), "rows": rows,
             "videos": sorted(videos.values(), key=lambda v: v["date"], reverse=True), "kind": kind, "q": q, "only_used": used}
+
+
+def _clip_for(x: dict, clips: set[str]) -> str | None:
+    """The moving preview an effect plays: its own, or for a sound pairing the clip of the effect it places."""
+    if x["id"] in clips:
+        return x["id"]
+    for how in x.get("how") or []:
+        m = re.search(r"effect-place\s+([\w-]+)", how)
+        if m and m.group(1) in clips:
+            return m.group(1)
+    return None
 
 
 def effect_pictures(base: str | Path = ".") -> set[str]:
@@ -766,6 +777,229 @@ def draw_effect_previews(base: str | Path = ".", repo: str | Path | None = None,
                 log(f"  {x['id']}: {type(err).__name__}: {str(err)[:120]}")
         browser.close()
     return made
+
+
+# Moving previews: each effect as a small looping clip over example footage ---------------------------
+
+CLIP_SIZE = (270, 480)
+CLIP_FPS = 12
+CLIP_MAX = 4.0        # seconds of an effect a preview shows at most
+def _blank_png() -> bytes:
+    """A see-through 1 by 1 picture: the frames of a preview where the effect is not on screen."""
+    import struct
+    import zlib
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\x00")) + chunk(b"IEND", b""))
+
+
+_BLANK_PNG = _blank_png()
+
+
+def effect_clips(base: str | Path = ".") -> set[str]:
+    """Effects that have a moving preview on this computer (`stylebrain effect-previews --clips` renders them)."""
+    folder = home(base) / "effects"
+    return {p.stem for p in folder.glob("*.mp4")} if folder.is_dir() else set()
+
+
+def example_footage(base: str | Path = ".") -> tuple[Path, Path]:
+    """The two example clips the previews play over (`library/dashboard/example-a.mp4`, `example-b.mp4`: any two
+    vertical clips of a few seconds). Where one is missing a plain moving test picture stands in, so previews still render."""
+    from .media import run
+    out = []
+    for name, src in (("example-a.mp4", "testsrc2=s=540x960:r=24:d=6"), ("example-b.mp4", "smptehdbars=s=540x960:r=24:d=6")):
+        p = home(base) / name
+        if not p.exists():
+            p = home(base) / "effects" / f"_stand-in-{name}"
+            if not p.exists():
+                p.parent.mkdir(parents=True, exist_ok=True)
+                run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", src, "-c:v", "libx264", "-pix_fmt", "yuv420p", str(p)])
+        out.append(p.resolve())
+    return out[0], out[1]
+
+
+def _small(src: Path, out: Path, start: float = 0.0, length: float = CLIP_MAX) -> None:
+    """Any clip as a small silent preview file, and a still of its middle beside it when none is there."""
+    from .media import run
+    w, h = CLIP_SIZE
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(src), "-an", "-vf",
+         f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={CLIP_FPS}", "-c:v", "libx264", "-crf", "29", "-preset", "veryfast",
+         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)])
+    still = out.with_suffix(".jpg")
+    if not still.exists():
+        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{length * 0.5:.3f}", "-i", str(out), "-frames:v", "1", "-q:v", "5", str(still)])
+
+
+def _overlay_clip(x: dict, page_, a: Path, b: Path, out: Path) -> None:
+    """A template's graphic drawn frame by frame over the example footage; one with a cut point changes shot on it."""
+    import subprocess
+    from .render import _SEEK
+    from .templates import build
+    params = {**x.get("params", {})}
+    if x["template"] != "html":
+        params.update(width=540, height=960)
+    doc, duration = build(x["template"], params)
+    shown = min(float(duration), CLIP_MAX)
+    cut = x.get("cut_at", 0.5 if x["kind"] == "transition" else None)
+    lead, tail = (0.6, 0.9) if cut is not None else (0.0, 0.5)       # a transition gets a moment of each shot around it
+    w, h = CLIP_SIZE
+    inputs = ["-stream_loop", "-1", "-i", str(a)]
+    back = f"[0:v]scale={w}:{h},fps={CLIP_FPS}[bg]"
+    if cut is not None:
+        inputs += ["-stream_loop", "-1", "-i", str(b)]
+        back = (f"[0:v]scale={w}:{h},fps={CLIP_FPS}[a];[1:v]scale={w}:{h},fps={CLIP_FPS}[b];"
+                f"[a][b]overlay=enable='gte(t,{lead + float(cut) * duration:.3f})'[bg]")
+    n_in = 2 if cut is not None else 1
+    total = round((lead + shown + tail) * CLIP_FPS) / CLIP_FPS       # looped footage never ends by itself, so the length is set here
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", *inputs, "-f", "image2pipe", "-framerate", str(CLIP_FPS), "-c:v", "png", "-i", "-",
+                           "-filter_complex", f"{back};[{n_in}:v]scale={w}:{h}[fx];[bg][fx]overlay=format=auto:eof_action=pass", "-an", "-t", f"{total:.3f}",
+                           "-c:v", "libx264", "-crf", "29", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)],
+                          stdin=subprocess.PIPE, stderr=open(out.with_suffix(".log"), "wb"))
+    try:
+        page_.set_content(doc, wait_until="load")
+        page_.evaluate("document.fonts.ready")
+        for k in range(round((lead + shown + tail) * CLIP_FPS)):
+            t = k / CLIP_FPS - lead
+            if t < 0 or (cut is not None and t > shown):
+                ff.stdin.write(_BLANK_PNG)
+                continue
+            page_.evaluate(_SEEK, min(t, shown) * 1000.0)
+            ff.stdin.write(page_.screenshot(omit_background=True, type="png"))
+        ff.stdin.close()
+    except BrokenPipeError:
+        pass
+    try:
+        code = ff.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        ff.kill()
+        raise EditError("ffmpeg did not finish the preview")
+    if code != 0 or not out.exists():
+        said = out.with_suffix(".log").read_text(errors="replace").strip()[-200:]
+        out.with_suffix(".log").unlink(missing_ok=True)
+        raise EditError(f"ffmpeg could not make the preview: {said}")
+    out.with_suffix(".log").unlink(missing_ok=True)
+
+
+def _transition_clip(how: str, a: Path, b: Path, out: Path, tmp: Path) -> None:
+    """A baked transition (`transition --kind K`) made for real on a cut from one example shot to the other."""
+    from . import transitions
+    from .media import run
+    words = how.split()
+    kind = words[words.index("--kind") + 1]
+    frames = int(words[words.index("--frames") + 1]) if "--frames" in words else 6
+    direction = -1 if "--direction" in words and words[words.index("--direction") + 1] in ("left", "up", "-1") else 1
+    whip = {}
+    if "--direction" in words and words[words.index("--direction") + 1] in ("up", "down"):
+        whip["axis"] = "y"
+    for flag in ("distance", "smear"):
+        if f"--{flag}" in words:
+            whip[flag] = float(words[words.index(f"--{flag}") + 1])
+    fps, lead = 24.0, 1.0
+    parts = [tmp / "pre.mp4", tmp / "out.mp4", tmp / "in.mp4", tmp / "post.mp4"]
+    cut = ["-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", "-an", "-r", "24"]
+    run(["ffmpeg", "-v", "error", "-y", "-ss", "0.5", "-t", f"{lead}", "-i", str(a), *cut, str(parts[0])])
+    transitions.bake(str(a), 0.5 + lead, frames, parts[1], fps, kind, True, direction, whip=whip or None)
+    transitions.bake(str(b), 1.0, frames, parts[2], fps, kind, False, direction, whip=whip or None)
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{1.0 + frames / fps:.3f}", "-t", "1.2", "-i", str(b), *cut, str(parts[3])])
+    joined = tmp / "joined.mp4"
+    run(["ffmpeg", "-v", "error", "-y", *[v for p in parts for v in ("-i", str(p))], "-filter_complex",
+         "".join(f"[{k}:v]scale=540:960,setsar=1,fps=24[v{k}];" for k in range(4)) + "[v0][v1][v2][v3]concat=n=4:v=1[v]", "-map", "[v]", *cut, str(joined)])
+    _small(joined, out, 0.0, lead + 2 * frames / fps + 1.2)
+
+
+_ON_A_CLIP = re.compile(r"^(?:uv run )?stylebrain ([\w-]+) (?:CLIP|PHOTO) .*--out \S+")
+_STANDS_FOR = {"{at}": "1.0", "A": "1.0", "S": "1.0", "{end}": "2.8", "B": "2.8", "E": "2.8", "T": "1.6", "{beats}": "1.0,1.8,2.6"}
+
+
+def _command_clip(how: str, a: Path, out: Path, tmp: Path) -> None:
+    """An effect that is one command on a clip (`stylebrain dream CLIP --out OUT ...`), run for real on the example shot."""
+    import shlex
+    from .cli import main
+    from .media import run
+    how = re.sub(r"\{(beat|impact) times\}", "1.0,1.8,2.6", how.split("  (")[0].split(" (")[0])
+    words = shlex.split(how)
+    words = words[words.index("stylebrain") + 1:]
+    made = tmp / "made.mp4"
+    photo = tmp / "photo.png"
+    args, k = [], 0
+    while k < len(words):
+        w = words[k]
+        if w == "--out":
+            args += ["--out", str(made)]
+            k += 2
+            continue
+        if w == "PHOTO":
+            run(["ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", str(a), "-frames:v", "1", str(photo)])
+        args.append(str(a) if w == "CLIP" else str(photo) if w == "PHOTO" else _STANDS_FOR.get(w, w))
+        k += 1
+    import contextlib
+    import io
+    import os
+    here = os.getcwd()
+    os.chdir(tmp)                         # anything the command writes beside itself stays in the scratch folder
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(args)
+    except SystemExit as stop:
+        raise EditError(f"the command stopped ({stop.code})") from None
+    finally:
+        os.chdir(here)
+    if not made.exists():
+        raise EditError("the command wrote no file")
+    _small(made, out, 0.3, 3.4)
+
+
+def draw_effect_clips(base: str | Path = ".", repo: str | Path | None = None, only_missing: bool = True, only: set[str] | None = None,
+                      log=print) -> dict:
+    """A small looping clip of every effect over the example footage, for the Effects page to play on hover.
+
+    Graphics are drawn from their templates, baked transitions and one-command effects are made for real on the
+    example shots. Each is rendered once and kept (`library/dashboard/effects/ID.mp4`); `only_missing=False` redraws."""
+    import tempfile
+    folder = home(base) / "effects"
+    folder.mkdir(parents=True, exist_ok=True)
+    a, b = example_footage(base)
+    todo = [x for x in _arsenal(repo, base) if x["kind"] != "saved" and (only is None or x["id"] in only)
+            and not (only_missing and (folder / f"{x['id']}.mp4").exists())]
+    drawn = [x for x in todo if x.get("template")]
+    baked = [x for x in todo if not x.get("template") and re.search(r"stylebrain transition\b.*--kind\s+\w+", (x.get("how") or [""])[0])]
+    commands = [x for x in todo if not x.get("template") and _ON_A_CLIP.match((x.get("how") or [""])[0])]
+    made, failed = 0, []
+
+    def attempt(x: dict, job) -> None:
+        nonlocal made
+        out = folder / f"{x['id']}.mp4"
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                job(out, Path(tmp))
+            if not out.with_suffix(".jpg").exists():
+                _small(out, folder / "_still.mp4")
+                (folder / "_still.jpg").replace(out.with_suffix(".jpg"))
+                (folder / "_still.mp4").unlink()
+            made += 1
+        except Exception as err:      # one effect that will not render must not stop the rest
+            out.unlink(missing_ok=True)
+            failed.append(x["id"])
+            log(f"  {x['id']}: {type(err).__name__}: {str(err)[:160]}")
+
+    if drawn:
+        from .render import _browser
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise EditError("drawing previews needs playwright; run `uv sync --all-extras`") from None
+        with sync_playwright() as p:
+            browser = _browser(p)
+            page_ = browser.new_page(viewport={"width": 540, "height": 960}, device_scale_factor=0.5)
+            for x in drawn:
+                attempt(x, lambda out, tmp, x=x: _overlay_clip(x, page_, a, b, out))
+            browser.close()
+    for x in baked:
+        attempt(x, lambda out, tmp, x=x: _transition_clip(x["how"][0], a, b, out, tmp))
+    for x in commands:
+        attempt(x, lambda out, tmp, x=x: _command_clip(x["how"][0], a, out, tmp))
+    return {"made": made, "failed": failed, "skipped": len(todo) - len(drawn) - len(baked) - len(commands)}
 
 
 # The media library ----------------------------------------------------------------------------
@@ -825,7 +1059,7 @@ def research_view(base: str | Path = ".", repo: str | Path | None = None, today:
 SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/{n}.png"
 ITEM_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/{name}.png"
 MASCOTS = {"/": 25, "/ideas": 54, "/work": 66, "/calendar": 251, "/stats": 68, "/viral": 78, "/sounds": 39, "/styles": 235,
-           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164}
+           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164, "/analytics": 65}
 PARTY = (68, 78, 9, 94, 142, 149, 6, 130)          # one partner beside each line of the stat sheet, in order
 ITEMS = ("poke-ball", "great-ball", "ultra-ball", "master-ball", "tm-normal", "town-map", "vs-seeker", "fame-checker", "pokedex")
 FONTS = {"PixelifySans.ttf", "PressStart2P.ttf"}
@@ -857,6 +1091,17 @@ def fetch_sprites(base: str | Path = ".", get=None) -> int:
     return made
 
 
+def byte_range(header: str | None, size: int) -> tuple[int, int]:
+    """The first and last byte a request asks for ("bytes=100-", "bytes=0-499"); the whole file when it asks for none."""
+    m = re.fullmatch(r"bytes=(\d*)-(\d*)", (header or "").strip())
+    if not m or size <= 0 or not (m.group(1) or m.group(2)):
+        return 0, max(size - 1, 0)
+    if not m.group(1):                       # the last N bytes
+        return max(size - int(m.group(2)), 0), size - 1
+    first = min(int(m.group(1)), size - 1)
+    return first, min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+
+
 def static_file(base: str | Path, path: str) -> tuple[str, Path] | None:
     """A picture, sprite, font or asset a page asks for: (content type, file), or None. Nothing outside the named folders."""
     path = path.split("?")[0]
@@ -868,7 +1113,7 @@ def static_file(base: str | Path, path: str) -> tuple[str, Path] | None:
         p = sprites_dir(base) / name
     elif kind == "font" and name in FONTS:
         p = Path(__file__).parent / "fonts" / name
-    elif kind == "fx" and re.fullmatch(r"[\w:.-]+\.jpg", name):
+    elif kind == "fx" and re.fullmatch(r"[\w:.-]+\.(jpg|mp4)", name) and not name.startswith("_"):
         p = home(base) / "effects" / name
     elif kind in ("thumb", "file"):
         p = asset_file(base, name, kind == "thumb")
@@ -905,6 +1150,11 @@ h1{font:18px/1.5 Press,monospace;margin:0 0 6px;color:var(--ink);text-shadow:2px
 h2{font:10px/1.6 Press,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
 p.dim{margin:0 0 14px;color:#506070}
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 10px;font-size:13px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.chart text{font-family:inherit}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tiles .card{margin:0}.tiles b{display:block;font-size:26px;line-height:1.2}
 .card{background:var(--card);border:3px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 3px var(--frame2),4px 4px 0 rgba(64,72,80,.22);padding:16px 18px;margin-bottom:16px;overflow-wrap:anywhere}
 .n{float:right;color:#fff;background:var(--hi);border-radius:4px;padding:1px 8px;font:10px/1.8 Press,monospace}.n::before{content:"Lv"}.n.z{background:var(--line);color:var(--dim)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:2px dotted var(--line);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:13px;border-top:0}
@@ -929,6 +1179,8 @@ code{background:#eef2f4;padding:1px 4px;border-radius:3px;font-size:13px;font-fa
 .tile.used{border-color:#288848;box-shadow:inset 0 0 0 2px #b8e8c0,3px 3px 0 rgba(64,72,80,.18)}
 .tile h3{margin:0 0 2px;font-size:17px}.tile .pic{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:5px;border:2px solid var(--line);background:#283040;margin-bottom:8px}
 .tile .pic.tall{aspect-ratio:9/16;max-height:320px;object-fit:contain;background:#2a3344}.tile .pic.none{display:flex;align-items:center;justify-content:center;color:#a8b8c8;font:10px Press,monospace;text-align:center}
+.pv{position:relative;cursor:pointer}.pv video{position:absolute;inset:0;width:100%;height:100%;margin:0}.pv.on img{visibility:hidden}
+.pv span{position:absolute;left:8px;bottom:16px;font:8px Press,monospace;color:#fff;background:rgba(32,40,56,.75);padding:4px 6px;border-radius:4px}.pv.on span{display:none}
 .tile ul{margin:6px 0 0;padding-left:16px;font-size:14px}.pips{color:var(--hi);letter-spacing:2px;font-size:11px}
 .ty{display:inline-block;font:9px/1.9 Press,monospace;color:#fff;border-radius:4px;padding:0 6px;text-transform:uppercase;text-shadow:1px 1px 0 rgba(0,0,0,.3);white-space:nowrap}
 .ty.text,.ty.still{background:#f08030}.ty.caption,.ty.sound{background:#f85888}.ty.graphic,.ty.broll{background:#78c850}.ty.transition,.ty.background{background:#6890f0}
@@ -1237,6 +1489,21 @@ def _uses(uses: list[dict], limit: int = 4) -> str:
     return f'<div class="small" style="margin-top:6px">Used {len(uses)}x, last {_day(uses[0]["date"][:10]) if uses[0]["date"] else "-"}</div><ul>{items}{more}</ul>'
 
 
+HOVER_JS = """<script>
+document.querySelectorAll('.pv').forEach(function (box) {
+  function play() {
+    if (box.querySelector('video')) return;
+    var v = document.createElement('video');
+    v.src = box.dataset.clip; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.className = 'pic tall';
+    box.appendChild(v); box.classList.add('on'); v.play().catch(function () {});
+  }
+  function stop() { var v = box.querySelector('video'); if (v) { v.pause(); v.remove(); } box.classList.remove('on'); }
+  box.addEventListener('mouseenter', play); box.addEventListener('mouseleave', stop);
+  box.addEventListener('click', function () { box.querySelector('video') ? stop() : play(); });
+});
+</script>"""
+
+
 def effects_page(d: dict) -> str:
     keep = {"kind": d["kind"], "q": d["q"], "used": "1" if d["only_used"] else ""}
     kinds = [("", "All", d["total"])] + [(k, n, d["counts"].get(k, 0)) for k, n in EFFECT_KINDS.items() if d["counts"].get(k)]
@@ -1245,7 +1512,13 @@ def effects_page(d: dict) -> str:
     used_chip = _chips("/effects", "used", "1" if d["only_used"] else "", [("", "Everything", None), ("1", "Only what I have used", d["used"])], keep)
     tiles = ""
     for r in d["rows"]:
-        pic = (f'<img class="pic tall" loading="lazy" src="/fx/{urllib.parse.quote(r["id"])}.jpg" alt="">' if r["picture"] else "")
+        still = r["id"] if r["picture"] else r["clip"]
+        pic = ""
+        if r["clip"]:
+            pic = (f'<div class="pv" data-clip="/fx/{urllib.parse.quote(r["clip"])}.mp4"><img class="pic tall" loading="lazy" '
+                   f'src="/fx/{urllib.parse.quote(still)}.jpg" alt=""><span>&#9654; hover to play</span></div>')
+        elif r["picture"]:
+            pic = f'<img class="pic tall" loading="lazy" src="/fx/{urllib.parse.quote(r["id"])}.jpg" alt="">'
         pips = "" if r["energy"] is None else f'<span class="pips" title="energy {r["energy"]} of 5">{"&#9679;" * int(r["energy"])}{"&#9675;" * (5 - int(r["energy"]))}</span>'
         tags = "".join(f'<span class="tag">{e(b)}</span> ' for b in r["beats"])
         looks = f'<div class="dim small">Looks: {e(", ".join(r["looks"]))}</div>' if r["looks"] else ""
@@ -1267,7 +1540,7 @@ def effects_page(d: dict) -> str:
     return page("Effects", "/effects", f'<h1>Effects library</h1><p class="dim">{d["total"]} effects to work with, {d["used"]} used so far. '
                 'The ones you have used come first, with a green frame.</p>'
                 f'{past}{_chips("/effects", "kind", d["kind"], kinds, keep)}{used_chip}{search}'
-                f'<p class="dim">{len(d["rows"])} shown.</p>{grid}')
+                f'<p class="dim">{len(d["rows"])} shown. Hold the pointer over a picture to play the effect on example footage.</p>{grid}{HOVER_JS}')
 
 
 def _where(a: dict, computer: str) -> str:
@@ -1338,6 +1611,76 @@ def _local(at: str) -> str:
         return dt.datetime.fromisoformat(at).astimezone().strftime("%a %d %b, %I:%M %p")
     except ValueError:
         return at
+
+
+def analytics_page(d: dict) -> str:
+    """His reels against creators in his niche and near it: tiles, charts and what is still missing."""
+    a, me, rows = analytics, d["mine"], d["creators"]
+    if not me and not d["theirs"]:
+        return page("Analytics", "/analytics", '<h1>Analytics</h1><div class="card"><div class="empty">Nothing to chart on this computer yet: no reel results '
+                    'in the ledger and no creator study.</div></div>')
+    you = next((r for r in rows if r["group"] == "you"), None)
+    niche = [r for r in rows if r["group"] == "niche"]
+    tiles = ""
+    if you:
+        ahead = sum(r["median"] < you["median"] for r in rows if r["group"] != "you")
+        tiles += (f'<div class="card"><span class="dim small">Your middle reel</span><b>{a.short(you["median"])}</b><span class="dim small">views, over {you["n"]} reels</span></div>'
+                  f'<div class="card"><span class="dim small">Your best reel</span><b>{a.short(you["best"])}</b><span class="dim small">views</span></div>')
+        if d["niche_median"]:
+            gap = d["niche_median"] / you["median"]
+            tiles += (f'<div class="card"><span class="dim small">Niche middle Short</span><b>{a.short(d["niche_median"])}</b>'
+                      f'<span class="dim small">{gap:.0f} times yours</span></div>' if gap >= 1.5 else
+                      f'<div class="card"><span class="dim small">Niche middle Short</span><b>{a.short(d["niche_median"])}</b><span class="dim small">views</span></div>')
+        tiles += (f'<div class="card"><span class="dim small">Creators your middle reel beats</span><b>{ahead} of {len(rows) - 1}</b>'
+                  f'<span class="dim small">in and near your niche</span></div>')
+    body = f'<div class="tiles">{tiles}</div>' if tiles else ""
+    groups = tuple(g for g in ("you", "niche", "near") if any(r["group"] == g for r in rows))
+    table = "".join(f'<tr><td>{e(r["name"])}</td><td>{e(a.GROUPS[r["group"]][0])}</td><td>{r["n"]}</td><td>{a.short(r["p25"])}</td><td>{a.short(r["median"])}</td>'
+                    f'<td>{a.short(r["p75"])}</td><td>{a.short(r["best"])}</td></tr>' for r in rows)
+    body += (f'<div class="card"><h2>Views per video: you against each creator</h2>'
+             f'<p class="dim small">The dot is the middle video, the bar covers the middle half of them. Each step on the scale is ten times the last.</p>'
+             f'{a.legend(groups)}{a.range_chart(rows)}'
+             f'<details><summary class="dim small">The same as a table</summary><table><tr><th>Creator</th><th>Group</th><th>Videos</th><th>Lower quarter</th>'
+             f'<th>Middle</th><th>Upper quarter</th><th>Best</th></tr>{table}</table></details></div>')
+    per = [r for r in rows if r.get("per_follower")]
+    if per:
+        note = "" if any(r["group"] == "you" for r in per) else ' Your row appears once your follower count is set.'
+        body += (f'<div class="card"><h2>Views per follower: who gets seen beyond their own audience</h2>'
+                 f'<p class="dim small">The middle video\'s views divided by followers (subscribers on YouTube). Above 1, the usual video reaches more people than follow the account.{note}</p>'
+                 f'{a.legend(tuple(g for g in groups if any(r["group"] == g for r in per)))}{a.range_chart(per, "per_follower", None, None, "views per follower")}</div>')
+    chart = a.scatter_chart(me, d["theirs"])
+    if chart:
+        body += (f'<div class="card"><h2>Length against views, every video</h2><p class="dim small">Each dot is one video. Hover a dot for its title.</p>'
+                 f'{a.legend(groups)}{chart}</div>')
+    chart = a.bucket_chart(d["buckets"])
+    if chart:
+        body += (f'<div class="card"><h2>How long the videos are: your reels against niche Shorts</h2>'
+                 f'<p class="dim small">Bar height is the share of videos at that length. The number on a bar is the middle video\'s views at that length.</p>'
+                 f'{a.legend(("you", "niche"))}{chart}</div>')
+    chart = a.timeline_chart(me, d["niche_median"])
+    if chart:
+        body += (f'<div class="card"><h2>Your reels over the year</h2><p class="dim small">Each dot is a reel; the line follows the middle of each run of nine.</p>{chart}</div>')
+    chart = a.month_chart(d["months"])
+    if chart:
+        body += f'<div class="card"><h2>Your middle reel, month by month</h2>{chart}</div>'
+    if d["hits"]:
+        num = lambda v, u: "-" if v is None else f"{v:.1f}".rstrip("0").rstrip(".") + (f" {u}" if u else "")      # noqa: E731
+        trs = "".join(f'<tr><td>{e(t["what"])}</td><td>{num(t["hits"], t["unit"])}</td><td>{num(t["rest"], t["unit"])}</td>'
+                      f'<td>{num(t["you"], t["unit"]) if t["you"] is not None else '<span class="dim">not measured yet</span>'}</td></tr>' for t in d["traits"])
+        body += (f'<div class="card"><h2>What niche hits have in common</h2><p class="dim small">A hit is a Short in the top quarter against its own creator\'s usual views '
+                 f'({d["hits"]} hits, {d["rest"]} others). Middle values.</p><table><tr><th></th><th>Niche hits</th><th>Other niche Shorts</th><th>Your reels</th></tr>{trs}</table></div>')
+    if d["trending"]:
+        best = max((m for m in me), key=lambda m: m["day"], default=None)
+        trs = "".join(f'<tr><td>{_link(r["link"], r["creator"] or "reel")}<div class="dim small">seen {_day(r["seen"])}</div></td><td>{e(r["numbers"])}</td>'
+                      f'<td>{e(r["hook"])}</td></tr>' for r in d["trending"][:12])
+        last = (f'<p class="dim small">Your newest reel here: {e(best["title"])}, {a.short(best["views"])} views, {a.short(best["likes"])} likes, '
+                f'{a.short(best["shares"])} shares.</p>') if best else ""
+        body += (f'<div class="card"><h2>Trending on Instagram now, from the scouting sessions</h2>{last}<table><tr><th>Creator</th><th>Numbers</th><th>Hook</th></tr>{trs}</table>'
+                 f'<p class="dim small">More on the <a href="/viral" style="color:var(--hi)">Going viral</a> page.</p></div>')
+    if d["missing"]:
+        body += ('<div class="card"><h2>What these charts cannot show yet</h2><ul style="margin:0;padding-left:18px">'
+                 + "".join(f'<li style="margin-bottom:6px">{e(x)}</li>' for x in d["missing"]) + "</ul></div>")
+    return page("Analytics", "/analytics", '<h1>Analytics</h1><p class="dim">Your reels beside videos from creators in your niche and near it.</p>' + body)
 
 
 def research_page(d: dict) -> str:
@@ -1490,6 +1833,8 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         return 200, assets_page(assets_view(base, one("kind"), one("type"), one("q"), bool(one("unused"))))
     if url.path == "/research":
         return 200, research_page(research_view(base, today=today))
+    if url.path == "/analytics":
+        return 200, analytics_page(analytics.view(base, trending=viral(base)["reels"], today=today))
     form = form or {}
     field = lambda k: (form.get(k) or [""])[0]      # noqa: E731
     if method == "POST" and url.path in ("/upload", "/chat") and field("token") != TOKEN:
@@ -1533,16 +1878,23 @@ def serve(base: str | Path = ".", port: int = 8760, open_browser: bool = True) -
                 return
             if method == "GET" and self.path.split("/")[1] in ("sprite", "font", "fx", "thumb", "file"):
                 found = static_file(base, self.path)
-                self.send_response(200 if found else 404)
+                size = found[1].stat().st_size if found else 0
+                first, last = byte_range(self.headers.get("Range"), size)
+                self.send_response(404 if not found else 206 if (first, last) != (0, size - 1) else 200)
                 self.send_header("Content-Type", found[0] if found else "text/plain")
-                self.send_header("Content-Length", str(found[1].stat().st_size if found else 0))
-                if found and self.path.split("/")[1] in ("sprite", "font", "fx"):
+                self.send_header("Content-Length", str(last - first + 1 if found else 0))
+                if found:
+                    self.send_header("Accept-Ranges", "bytes")           # a video seeks and loops by asking for parts
+                    if (first, last) != (0, size - 1):
+                        self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+                if found and self.path.split("/")[1] in ("sprite", "font"):
                     self.send_header("Cache-Control", "max-age=86400")
                 self.end_headers()
                 if found:
                     with open(found[1], "rb") as f:
+                        f.seek(first)
                         try:
-                            shutil.copyfileobj(f, self.wfile)
+                            self.wfile.write(f.read(last - first + 1)) if last - first < (64 << 20) else shutil.copyfileobj(f, self.wfile)
                         except (BrokenPipeError, ConnectionError):
                             pass
                 return

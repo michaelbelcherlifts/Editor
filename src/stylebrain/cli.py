@@ -2298,8 +2298,13 @@ def cmd_research_runs(args) -> None:
 
 def cmd_effect_previews(args) -> None:
     from . import dashboard
-    n = dashboard.draw_effect_previews(".", only_missing=not args.all)
-    print(f"drew {n} effect pictures into library/dashboard/effects; the dashboard's Effects page shows them")
+    if not args.clips_only:
+        n = dashboard.draw_effect_previews(".", only_missing=not args.all)
+        print(f"drew {n} effect pictures into library/dashboard/effects")
+    r = dashboard.draw_effect_clips(".", only_missing=not args.all, only=set(args.only) if args.only else None)
+    print(f"rendered {r['made']} moving previews over the example footage (library/dashboard/example-a.mp4, example-b.mp4); "
+          f"{len(r['failed'])} would not render; {r['skipped']} effects are cutting moves with nothing to render. "
+          "The dashboard's Effects page plays them on hover.")
 
 
 def cmd_records(args) -> None:
@@ -4083,8 +4088,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--finding", action="append", help="a further finding (repeat)"), A("--video", action="append", help="an idea or video id it speaks to (repeat)"),
         A("--report", help="the report's name or link"), A("--at", help="when it ended, ISO time (default now)"))
     add("research-runs", cmd_research_runs, "when each research stream last ran and its latest findings", A("--last", type=int, default=3))
-    add("effect-previews", cmd_effect_previews, "draw a small picture of every arsenal graphic for the dashboard's Effects page",
-        A("--all", action="store_true", help="redraw the ones already drawn"))
+    add("effect-previews", cmd_effect_previews, "render a picture and a small moving preview of every effect over example footage, for the dashboard's Effects page",
+        A("--all", action="store_true", help="redo the ones already made"), A("--clips-only", action="store_true", help="skip the still pictures"),
+        A("--only", action="append", help="just this effect id (repeat)"))
     add("idea-inbox", cmd_idea_inbox, "ideas he typed on the dashboard that the plan has not taken in yet",
         A("--import", dest="do_import", action="store_true", help="move them into the plan"))
     add("stats-set", cmd_stats_set, "his follower count on a platform, for the dashboard's stats page",
