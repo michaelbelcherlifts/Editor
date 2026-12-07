@@ -126,6 +126,36 @@ the move, into the next action. The editor's default (cut at lockout, then
 the next piece) fits the story side. For a hype montage, `cut-motion` shows
 which cuts to slide into the next move.
 
+## A powerlifter's montages: Russel Orhii (round 97, 7 Dec 2026)
+
+The same measure on five of Russel Orhii's latest Shorts (first 36 s each, via the new
+research kit; raw numbers in `data/technique-research/rounds/r97.json`):
+
+| Short | kind | cuts | on action (chance) | still (chance) | into | out of |
+|---|---|---|---|---|---|---|
+| "Deadlift feels good again" (6IHdpgVpABo, 75K) | deadlift day montage | 14 | 3, 21% (22%) | 1 (26%) | 7 | 6 |
+| "Back on it!!" (5AHrs1yEQnY) | squat day montage | 16 | 4, 25% (8%) | 0 (12%) | 6 | 7 |
+| "the curse of discipline" GRWM (8xB9mUJHleA) | day-in-the-life to music | 37 | 0 (13%) | 3, 8% (10%) | 20 | 15 |
+| "2 rest days after this one" (tI6CsnpMZ6w) | one long set | 2 | - | - | - | - |
+| "crazy off season" (zZyM4PowqaE) | one long set | 1 | - | - | - | - |
+
+- **His lift montages sit between the two styles of round 75.** About a quarter of the
+  cuts land on action (7 of 30), at or above chance, and they go into motion as often
+  as out of it (13 into, 13 out). Only 1 of 30 cuts on a still frame. So: never on a
+  held moment, sometimes mid-rep, no strong lean either way.
+- **His day-in-the-life montage cuts on the beat between calm shots**: none on action,
+  motion a little under normal either side (0.7x before, 0.95x after), a cut every
+  0.9 s. The beat carries it (round 94: 42% of cuts on a hit), not the movement.
+- Two of five are one long set with a cut or two, as round 96 found for his PR Shorts.
+
+For the editor: nothing changes. The rule that holds across every creator measured is
+"no cut on a still frame" (`cut-motion` flags those). Whether to cut into the next move
+(hype) or after lockout (lift story) is a style choice; Russel mixes them in a training-day
+montage, and his single lifts stay whole.
+
+House look: the training-day montage can mix both cuts: the battle transition into the
+first frame of a move, and the victory jingle after a lockout.
+
 ## Next to measure
 
 - Retention on cut-on-action versus between-moves edits, once Michael's own trial reels
