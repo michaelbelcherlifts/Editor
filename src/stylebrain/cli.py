@@ -3891,6 +3891,35 @@ def cmd_matte_scan(args) -> None:
     found = mattescan.find(frames, fps, cuts)
     print(json.dumps(found, indent=2) if args.json else mattescan.text(args.video, found, len(frames), fps))
 
+# ---- the biggest token costs: a render looked at by script first, the plan without the whole file ----
+
+def cmd_glance(args) -> None:
+    from . import glance
+    r = glance.report(args.video, args.against, args.out, check=not args.no_check)
+    print(json.dumps(r, indent=2) if args.json else glance.text(r))
+
+
+def cmd_plan_brief(args) -> None:
+    from . import plansync
+    print(plansync.brief(_plan()))
+
+
+def cmd_idea_find(args) -> None:
+    from . import plansync
+    print(plansync.find_text(_plan(), " ".join(args.words), args.top))
+
+
+def cmd_plan_sync(args) -> None:
+    from . import plansync
+    shared = Path(args.shared) if args.shared else plansync.SHARED
+    local = _plan().path
+    if args.action == "pull":
+        print(plansync.pull(local, shared))
+    elif args.action == "push":
+        print(plansync.push(local, shared, label=args.label or "", force=args.force))
+    else:
+        print(plansync.pack(shared, remove=not args.keep_files))
+
 
 def cmd_footage_clear(args) -> None:
     from . import footage
@@ -4964,6 +4993,18 @@ def main(argv: list[str] | None = None) -> None:
     add("matte-scan", cmd_matte_scan, "drop-outs, flicker and jumps in a cut-out matte, frame by frame",
         A("video"), A("--cuts", help="seconds where the picture cuts on purpose, separated by commas"),
         A("--edit-cuts", action="store_true", help="take the cuts from the current edit"), A("--json", action="store_true"))
+    add("glance", cmd_glance, "look at a render by script first: checks, shots and one small picture; --against OLD shows only what changed",
+        A("video"), A("--against", metavar="OLD", help="the version before: only the stretches that differ are listed and shown"),
+        A("--out", help="where the picture goes (default .stylebrain/glance/NAME.jpg)"),
+        A("--no-check", action="store_true", help="skip the loudness and black-frame check"), A("--json", action="store_true"))
+    add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
+    add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
+        A("words", nargs="+"), A("--top", type=int, default=8))
+    add("plan-sync", cmd_plan_sync, "fetch the shared plan, send it back (refused if someone else changed it), or pack old backups into one zip",
+        A("action", choices=["pull", "push", "pack"]), A("--label", help="what this push was for, kept with its backup"),
+        A("--shared", help="the shared folder (default /mnt/project-files/content-calendar)"),
+        A("--force", action="store_true", help="push over a shared plan that changed since the pull"),
+        A("--keep-files", action="store_true", help="pack: copy into the zip but leave the loose files"))
     add("build", cmd_build, "build the current edit in Resolve as a new timeline", A("--name"))
 
     args = p.parse_args(argv)
