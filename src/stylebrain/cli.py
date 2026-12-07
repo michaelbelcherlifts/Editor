@@ -1151,6 +1151,13 @@ def cmd_mirror(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_flicker(args) -> None:
+    from .bake import flicker_silhouette
+    out = flicker_silhouette(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None,
+                             args.rate, args.room, args.colour)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -4411,6 +4418,11 @@ def main(argv: list[str] | None = None) -> None:
     add("mirror", cmd_mirror, "a copy of a clip with one half of the frame reflected onto the other (the mirror effect)",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--keep", default="left", choices=["left", "right", "top", "bottom"], help="the half that is kept"))
+    add("flicker", cmd_flicker, "a copy of a clip where the room goes dark and he flickers as a glowing white silhouette, like a failing light",
+        A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
+        A("--rate", type=float, default=8.0, help="flicker changes a second, 1 to 20"),
+        A("--room", type=float, default=0.55, help="how much darker the room goes, 0 to 1"),
+        A("--colour", default="#ffffff", help="the glow colour (#rrggbb)"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),

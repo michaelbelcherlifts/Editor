@@ -1196,5 +1196,36 @@
    "cinematic"
   ],
   "about": "DM study 7 Dec 2026 (simon__saad): one half of the frame reflected onto the other. With him off to one side he faces himself (a talk with past or future him); with him in the middle the gym folds into a symmetric hall and he becomes a figure on the line, so frame for it. --keep top or bottom flips the floor into a ceiling. Offer it."
+ },
+ {
+  "id": "cut-flicker-silhouette",
+  "kind": "cut",
+  "name": "Flicker silhouette (glowing figure, failing light)",
+  "how": [
+   "stylebrain flicker CLIP --out OUT --start A --end B --rate 8 --room 0.55",
+   "--colour #ff3b3b for a red figure; end it on the drop or the title"
+  ],
+  "beats": [
+   "hook",
+   "beat",
+   "emotion",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [
+   "filianospyre"
+  ],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "neon-night",
+   "editorial"
+  ],
+  "about": "DM study 7 Dec 2026 (filianospyre's 'FLICKR', a Resolve gym-effects pack): the room goes dark and his shape becomes a glowing white figure that flickers on and off like a failing tube light, ending lit. Under a beat build into a drop, behind an intro title, or a 'something switched on' moment. His shape comes from the person matte (everyone in frame lights up). No saturation added; --colour only if the look calls for it. Offer it."
  }
 ]
