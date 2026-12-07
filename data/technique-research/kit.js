@@ -85,7 +85,8 @@ K.start = (names, maxSec, opts) => {
         if (state && window[state].err) throw new Error(window[state].err);
         K.full[n] = ana(answer); run.out[n] = K.slim(K.full[n]);
       } catch (e) { run.out[n] = { error: String(e && e.message || e) }; }
-      const v = document.querySelector('video');
+      // YouTube keeps several <video> elements on a Shorts page; the first one is often an empty preload
+      const v = [...document.querySelectorAll('video')].find(x => x.duration > 0) || document.querySelector('video');
       K.keep('videos', run.id, Object.assign({ url: location.href.split('?')[0], seconds: v && isFinite(v.duration) ? +v.duration.toFixed(1) : undefined, [n]: run.out[n] }, (opts && opts.tags) || {}));
     }
     run.done = true;
