@@ -525,6 +525,7 @@ def cmd_build(args) -> None:
         bed = music.bed(edit, renders / f"{store.project}-v{store.head()}-music.wav", voice=key)
         mixed = (mixed or []) + [("music", str(bed.resolve()), 1)]
     from . import resolve_notes as notes
+    _health_guard()
     resolve = connect()
     project = resolve.GetProjectManager().GetCurrentProject()
     if project is not None:
@@ -750,6 +751,7 @@ def _resolve_timeline(store, edit):
     """The current Resolve timeline, with a warning line when it is not the latest build of this edit."""
     from . import resolve_notes as notes
     from .resolve_builder import connect
+    _health_guard()
     _, timeline = notes.current(connect())
     name = timeline.GetName()
     warn = ""
@@ -787,6 +789,155 @@ def cmd_markers(args) -> None:
         length = f" for {format_time(m['frames'], edit.fps)}" if m["frames"] > 1 else ""
         text = " ".join(x for x in (m["name"], m["note"]) if x and not x.startswith("Marker "))
         print(f"  {format_time(m['frame'], edit.fps):>10}{length}  {m['colour']:<8} {text}")
+
+
+# ---- the staged build: one Resolve timeline per stage of a talking reel (stages.py) ----
+
+def _health_guard(args=None) -> None:
+    """Ask Resolve if it is answering before any call that could hang; says what it fixed."""
+    from . import resolve_health as health
+    found = health.guard(getattr(args, "timeout", None) or health.TIMEOUT)
+    for line in found.get("fixed", []):
+        print(f"note: {line}")
+
+
+def cmd_resolve_health(args) -> None:
+    from . import resolve_health as health
+    found = health.check(args.timeout, fix=args.fix)
+    print(json.dumps(found, indent=2) if args.json else health.text(found))
+    if found.get("state") != "ok":
+        sys.exit(1)
+
+
+def cmd_stage_takes(args) -> None:
+    from . import resolve_health as health
+    from . import stages
+    if args.plan:
+        plan = stages.read_plan(args.plan)
+        name = args.name or plan["name"]
+        args.name = name
+        store = Store(name)
+        fps = args.fps or plan["fps"] or (store.load().fps if store.exists() else None)
+        if not fps:
+            from .media import probe
+            fps = probe(plan["lines"][0]["source"])[0]
+        edit = stages.edit_from_plan(plan, float(fps), jcut=args.jcut, jump=args.jump, merge=args.merge)
+        version = store.commit(edit, f"raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines")
+        set_current_project(name)
+        print(f"v{version}: raw takes from {Path(args.plan).name}: {len(plan['lines'])} lines in "
+              f"{len(edit.segments)} clips, {format_time(edit.duration, edit.fps)} long")
+    else:                       # the project `stylebrain takes ... --new NAME` made, with its line marks
+        if args.name:
+            args.project = args.name
+        store = _store(args); edit = store.load()
+        marks = Path(store.dir) / "lines.json"
+        if not marks.exists():
+            raise EditError(f"{store.project!r} has no line marks ({marks}); make the cut with `stylebrain takes "
+                            "CLIPS --picks FILE --new NAME`, or give a takes plan")
+        plan = {"lines": stages.lines_from_marks(edit, json.loads(marks.read_text())), "unmatched": []}
+        print(f"{store.project} v{store.head()}: {len(plan['lines'])} lines in {len(edit.segments)} clips, "
+              f"{format_time(edit.duration, edit.fps)} long")
+    stages.save_lines(store, plan)
+    for missing in plan["unmatched"]:
+        print(f"  no clean take: {missing if isinstance(missing, str) else json.dumps(missing)}")
+    words = None
+    if args.words:
+        words = {str(k): v for k, v in json.loads(Path(args.words).read_text()).items()}
+    checks, said = stages.peer_checks(edit, words)
+    for at, kind, why in checks:
+        print(f"  check {format_time(round(at * edit.fps), edit.fps)}  {kind}: {why}")
+    for line in said:
+        print(f"  note: {line}")
+    if args.no_build:
+        print("not built in Resolve (--no-build); run `stylebrain stage-takes` again without it, or `stylebrain build`")
+        return
+    from .resolve_builder import connect
+    _health_guard(args)
+    with health.watchdog(args.work_timeout, "the raw takes build"):
+        report = stages.build_takes(connect(), store, edit, plan["lines"], args.timeline, checks)
+    print(report.text())
+    if not report.ok:
+        sys.exit(1)
+
+
+def cmd_stage_layer(args) -> None:
+    from . import stages
+    store = _store(args); edit = store.load()
+    if args.remove:
+        if not args.file:
+            raise EditError("say which layer to take off: stage-layer TRACK NAME --remove")
+        print("\n".join(stages.remove_layer(store, args.track, args.file)))
+        return
+    if not args.file:
+        raise EditError("give the layer's file: stage-layer TRACK FILE")
+    if args.line and args.at:
+        raise EditError("give --line or --at, not both")
+    at = parse_time(args.at, edit.fps) if args.at else None
+    src_in = parse_time(args.start, edit.fps) if args.start else 0
+    frames = parse_time(args.length, edit.fps) if args.length else None
+    layer, said = stages.add_layer(store, args.track, args.file, edit.fps, name=args.layer_name, at=at, line=args.line,
+                                   src_in=src_in, frames=frames)
+    print("\n".join(said))
+    if layer["track"] == "michael" and not args.no_scan:
+        for line in stages.matte_check(stages.stage_dir(store) / layer["file"]):
+            print(f"  {line}")
+
+
+def cmd_stage_build(args) -> None:
+    from . import resolve_health as health
+    from . import stages
+    store = _store(args); edit = store.load()
+    stage = stages.STAGES.get(str(args.stage).lower())
+    if stage is None:
+        raise EditError("say which stage: 2 (background and cut-out) or 3 (graphics and captions)")
+    from .resolve_builder import connect
+    _health_guard(args)
+    with health.watchdog(args.work_timeout, f"the stage {stage} build"):
+        report = stages.build_stage(connect(), store, edit, stage, args.name, args.version)
+    print(report.text())
+    cut_reps = _rep_problems(edit)
+    if not report.ok or cut_reps:
+        sys.exit(1)
+
+
+def cmd_stage_status(args) -> None:
+    from . import stages
+    store = _store(args); edit = store.load()
+    print(f"{store.project}: cut v{store.head()}, {format_time(edit.duration, edit.fps)}, "
+          f"{len(stages.load_lines(store))} lines")
+    for name, row in stages.built(store).items():
+        print(f"  stage {row['stage']} timeline {name!r} (cut v{row['edit']}"
+              + (f", layers v{row['version']}" if row.get("version") else "") + f", {row['time']})")
+    print(stages.status(store, edit.fps))
+
+
+def cmd_stage_fixes(args) -> None:
+    from . import resolve_notes as notes
+    from . import stages
+    from .resolve_builder import connect
+    store = _store(args)
+    _health_guard(args)
+    project, timeline = notes.current(connect())
+    if args.timeline:
+        timeline = notes.find_timeline(project, args.timeline)
+        if timeline is None:
+            raise EditError(f"there is no timeline named {args.timeline!r} in the open project")
+    name = timeline.GetName()
+    row = stages.built(store).get(name)
+    edit = store.load(row["edit"]) if row else store.load()
+    fixes = stages.read_fixes(timeline, edit, stages.load_lines(store))
+    path = stages.save_fixes(store, name, fixes)
+    if args.json:
+        print(json.dumps({"timeline": name, "known": bool(row), "fixes": fixes}, indent=2))
+        return
+    if not row:
+        print(f"note: {name!r} is not a stage timeline of {store.project!r}, so lines and source times are read "
+              f"against the current cut (v{store.head()}) and may be off")
+    elif row["edit"] != store.head():
+        print(f"note: {name!r} was built from v{row['edit']} of the cut; the cut is now v{store.head()}. "
+              "Times below are on the timeline he marked.")
+    print(stages.fixes_text(fixes, name))
+    print(f"saved to {path}")
 
 
 def cmd_music_add(args) -> None:
@@ -4237,6 +4388,35 @@ def main(argv: list[str] | None = None) -> None:
     out = [A("--size", help="default: the house rule for frame, else 1080x1920"), A("--lufs", type=float, default=-14.0, help="target loudness")]
     add("resolve-api", cmd_resolve_api, "which newer Resolve scripting calls (speed, fades, transitions) his Resolve has",
         A("--json", action="store_true"))
+    add("resolve-health", cmd_resolve_health, "ask Resolve if it is answering, with a time limit (a stuck Resolve costs seconds)",
+        A("--fix", action="store_true", help="move Resolve off the Deliver page, where scripted calls hang"),
+        A("--timeout", type=float, default=8.0, help="seconds to wait for an answer"), A("--json", action="store_true"))
+    health = [A("--timeout", type=float, default=8.0, help="seconds to wait for Resolve to answer before giving up"),
+              A("--work-timeout", type=float, default=120.0, help="seconds the build may take before it is stopped")]
+    add("stage-takes", cmd_stage_takes, "stage 1: the raw takes from a takes plan as a Resolve timeline, J-cuts and a marker per line",
+        A("plan", nargs="?", help="takes plan JSON (lines with text, source, start and end in seconds); "
+                                  "left out, the current project made by `takes --new` is built"),
+        A("--name", help="project name (default: the plan's name)"), A("--fps", type=float),
+        A("--jcut", type=int, default=5, help="frames the next line is heard before the picture changes"),
+        A("--jump", type=int, default=3, help="the same on a jump cut inside a line"),
+        A("--merge", type=float, default=1.0, help="pieces of one clip closer than this many seconds play as one clip"),
+        A("--words", help="word timings by source clip (JSON), so joins are checked for repeats and stutters"),
+        A("--timeline", help="name for the Resolve timeline"),
+        A("--no-build", action="store_true", help="make the cut but do not touch Resolve"), *health)
+    add("stage-layer", cmd_stage_layer, "put a rendered layer file on one track of the staged build, kept in its version's own folder",
+        A("track", help="background, panels, behind, cutout, shade, cards, graphics, captions, transitions, sfx or music"),
+        A("file", nargs="?", help="the layer file (with --remove: the layer's name)"),
+        A("--name", dest="layer_name", help="layer name (default: the file's name); the same name replaces"),
+        A("--at", help="where it starts on the timeline (default: the start)"),
+        A("--line", type=int, help="start it on this line of the takes plan instead"),
+        A("--from", dest="start", help="start this far into the file"), A("--length", help="how long it shows"),
+        A("--remove", action="store_true"), A("--no-scan", action="store_true", help="skip the cut-out flicker scan"))
+    add("stage-build", cmd_stage_build, "stages 2 and 3: a new Resolve timeline with every layer on its own named track",
+        A("stage", help="2 (background and cut-out) or 3 (graphics, captions, sound)"), A("--name"),
+        A("--version", type=int, help="build an older layer version"), *health)
+    add("stage-status", cmd_stage_status, "the staged build so far: layer versions, their files and the timelines built")
+    add("stage-fixes", cmd_stage_fixes, "his marker notes on a stage timeline as a numbered fix list, by line and source time",
+        A("--timeline", help="a timeline by name (default: the open one)"), A("--json", action="store_true"), *health)
     add("markers", cmd_markers, "read his markers and playhead from the open Resolve timeline",
         A("--all", action="store_true", help="include review markers written by this tool"),
         A("--clear", action="store_true", help="remove the review markers this tool wrote"),
@@ -4680,6 +4860,8 @@ def main(argv: list[str] | None = None) -> None:
         target = args.name if args.command in ("new", "auto") else (args.project or current_project())
         before = Store(target).head() if target and Store(target).exists() else 0
         args.fn(args)
+        if args.command == "stage-takes" and args.plan:      # the project is named by the plan, known only once it is read
+            before, target = (before if target == args.name else 0), args.name
         if target and Store(target).exists() and Store(target).head() != before:
             from . import recipes
             recipes.journal(Store(target), list(argv if argv is not None else sys.argv[1:]), before, Store(target).head())

@@ -10,6 +10,7 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/store.py`: saved versions and undo
 - `src/stylebrain/resolve_builder.py`: builds and verifies a Resolve timeline
 - `src/stylebrain/resolve_notes.py`: his markers and playhead read as edit times, review notes written as markers, and the check for hand-made changes before a rebuild
+- `src/stylebrain/stages.py`, `resolve_health.py`: a talking reel built in Resolve one stage at a time, each a new timeline with named tracks: `stage-takes [PLAN]` (raw takes from the `takes` project or a takes plan, J-cuts, a marker per line), `stage-layer TRACK FILE` (a layer file copied into its version's own folder, never overwritten once built), `stage-build 2|3` (background and cut-out, then graphics, captions and sound), `stage-fixes` (his marker notes as a fix list by line and source time), `stage-status`; `resolve-health` asks Resolve with a time limit and moves it off the Deliver page, and `build`, `markers` and the stage commands ask it first. Read `docs/staged-build.md` before building a talking reel in Resolve
 - `src/stylebrain/render.py`: HTML animation to transparent video
 - `src/stylebrain/templates.py`, `anatomy.py`: animation templates and the body figure
 - `src/stylebrain/kinetic.py`, `explainers.py`, `pagekit.py`: type templates (kinetic type, mid captions, counters, end cards, clipper), lift explainers (lift presets, form cues, tempo, charts), and the shared stage and caption safe zone
