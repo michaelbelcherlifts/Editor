@@ -133,6 +133,35 @@ House look: the day counter is the level-up pop-up. Each day the counter
 rolls (`digit_roll`) over the opening burst, and the talking hold sits in a
 pixel text box.
 
+## Gym-challenge Shorts: MekLuvin (round 101, 7 Dec 2026)
+
+Cut times from `avsync.js` (research kit, whole Short) on four of MekLuvin's stranger
+challenges, each fifth's cut rate as a share of the Short's own mean (raw numbers in
+`data/technique-research/rounds/r101.json`):
+
+| Short | length | cuts | a minute | first cut | fifths 1 to 5 |
+|---|---|---|---|---|---|
+| "I Got HUSTLED at The Gym" (k_826GiBQO4) | 46 s | 23 | 30 | 1.2 s | 1.52, 1.52, 0.22, 1.09, 0.65 |
+| "Testing Blue Collar Strength" (2GCS-43TmwQ) | 48 s | 14 | 17 | 3.8 s | 1.07, 1.07, 1.43, 1.43, 0.00 |
+| "How Much Can The Average Man Deadlift?" (NghlacaDQs4) | 31 s | 19 | 36 | 4.7 s | 0.53, 1.58, 1.05, 1.05, 0.79 |
+| "I Tested If Gym Bros Lie" (7T7iwpfIDy8) | 46 s | 5 | 6.5 | 2.3 s | 4.0, 0, 0, 1.0, 0 |
+
+- **The ending eases off, as in round 8.** The last fifth runs at 0.65x, 0 and 0.79x on
+  the three busy ones (round 8 median 0.6x). The result and the reaction get room.
+- **The hook holds 1 to 5 s before the first cut**: the stranger and the bet on one shot.
+- **The test itself is often one take.** "I Tested If Gym Bros Lie" cuts four times in the
+  first 7 s, then holds one shot for 26 s (6.9 to 33.2 s) while the stranger lifts; round
+  10's "Testing if Gymbros Lie" had 7 cuts in all. "Blue Collar Strength" holds 6 s
+  (30.6 to 36.8 s) for its last attempt. The proof is uncut, as with lifts everywhere
+  (`rep-check`'s rule).
+
+For Michael's stranger moments: cut the setup fast, hold the attempt whole, then give the
+reaction a beat. The editor already does this through `rep-check` (never cut inside a
+rep) and `review`'s end-heavy warning, so nothing changes.
+
+House look: the battle-intro wipe and menus fit the fast setup; during the attempt, keep
+only a small HP-style bar or counter on screen, no cuts or pop-ups.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's

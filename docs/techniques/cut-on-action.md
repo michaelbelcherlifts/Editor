@@ -171,7 +171,10 @@ kit (`rampfind` and `punchin`; raw numbers in `data/technique-research/rounds/r1
 | "I Got HUSTLED at The Gym" (k_826GiBQO4) | 253K | 46 s | 17 | 1 (33%) | 1 (15%) | 9 | 7 |
 | "How Much Can The Average Man Deadlift?" (NghlacaDQs4) | 21K | 31 s | 19 | 1 (22%) | 0 (10%) | 7 | 7 |
 
-- **He almost never cuts on action**: 7 of 103 cuts (7%), where chance is about 23%.
+- **He rarely cuts on action**: 7 of 103 cuts (7%), where chance is about 23%.
+  (Round 101 check: `cutmotion` in `avsync.js`, a second detector on four of these
+  Shorts, puts 12 of 61 cuts on action against 12 by chance. So at chance or under,
+  never above it as in the hype edits.)
   Like Vince Wilkinson (round 76, 3%) and Chris Bumstead (round 75, 0%), a story
   creator cuts between moves, not through them. The lift itself plays out.
 - **More cuts go into motion than out of it**: 46 into, 30 out of. The usual cut ends
