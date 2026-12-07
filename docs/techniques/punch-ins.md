@@ -126,6 +126,16 @@ move of the subject.
 
 House look: unchanged. The pixel snap-zoom stays a once-a-video battle beat.
 
+## Gym-challenge Shorts: MekLuvin (round 100, 7 Dec 2026)
+
+Five MekLuvin stranger-challenge Shorts on YouTube (2.6M, 1M, 496K, 253K, 21K views;
+`punchin.js` through the research kit, whole Shorts; table in `cut-on-action.md`):
+**0 punch-ins in 96 cuts**, median gap between cuts 1.15 to 1.75 s. Round 10 had one
+possible +1.7x on his "Testing if Gymbros Lie"; on five more it never shows. His
+coverage is handheld, a new angle or a new person each cut. With rounds 73 and 91 that
+is 0 punch-ins in 258 cuts across Instagram coaching, montage, story and challenge
+formats. The punch-in stays something the editor offers only when Michael asks.
+
 ## Next to measure
 
 - Anchor each punch-in on the face (MediaPipe) to tell a deliberate punch-in from a

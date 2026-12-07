@@ -101,8 +101,13 @@ window.rfana = function (fr) {
     } else i++;
   }
   const dur = fr[n - 1][0] - fr[0][0];
+  // round 100: footage shot at 24 fps on a 30 fps timeline repeats one frame in five through the whole video
+  // (held share ~0.2 in every fifth of it). That is not slow motion, so the doubled runs it makes are dropped.
+  const fifths = [0, 1, 2, 3, 4].map(k => fr.filter(f => f[0] >= fr[0][0] + dur * k / 5 && f[0] < fr[0][0] + dur * (k + 1) / 5));
+  const pulldown = fifths.every(p => p.length >= 10 && (s => s >= 0.12 && s <= 0.3)(p.filter(f => f[2] < 0.67).length / p.length));
   return { dur: +dur.toFixed(1), fps: +fps.toFixed(1), cuts: cutIdx.length, heldShare: +(held / n).toFixed(2), stalls, slow,
-    fastIn: slow.filter(q => q.fastIn).length, doubled };
+    fastIn: slow.filter(q => q.fastIn).length, pulldown, doubled: pulldown ? [] : doubled,
+    ...(pulldown ? { note: `24 fps footage on a 30 fps timeline: ${doubled.length} doubled-frame runs are its pulldown, not slow motion` } : {}) };
 };
 window.rfrun = async function (maxSec) {
   await rfstart(maxSec); for (let i = 0; i < 38 && !__rf.done; i++) await new Promise(r => setTimeout(r, 1000));

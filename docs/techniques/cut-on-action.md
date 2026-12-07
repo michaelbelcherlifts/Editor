@@ -156,6 +156,38 @@ montage, and his single lifts stay whole.
 House look: the training-day montage can mix both cuts: the battle transition into the
 first frame of a move, and the victory jingle after a lockout.
 
+## Gym-challenge Shorts: MekLuvin (round 100, 7 Dec 2026)
+
+MekLuvin (Laith Mekdad) films strangers in a commercial gym: "testing if gym bros
+lie", bench battles, paying people to break their PRs. It is the closest format to
+Michael's stranger-moment reels. Five of his Shorts, first 60 s each, via the research
+kit (`rampfind` and `punchin`; raw numbers in `data/technique-research/rounds/r100.json`):
+
+| Short | views | length | cuts (60 s) | on action (chance) | still (chance) | into | out of |
+|---|---|---|---|---|---|---|---|
+| "The Most INSANE Bench Challenge on YouTube" (aao73NjQTdk) | 2.6M | 134 s | 31 | 1 (30%) | 5 (14%) | 11 | 10 |
+| "Paying Gymbros $200 to break their PR's" (_0COOleW_wE) | 1M | 98 s | 21 | 1 (11%) | 1 (7%) | 10 | 4 |
+| "Testing Blue Collar Strength" (2GCS-43TmwQ) | 496K | 48 s | 15 | 3 (18%) | 1 (5%) | 9 | 2 |
+| "I Got HUSTLED at The Gym" (k_826GiBQO4) | 253K | 46 s | 17 | 1 (33%) | 1 (15%) | 9 | 7 |
+| "How Much Can The Average Man Deadlift?" (NghlacaDQs4) | 21K | 31 s | 19 | 1 (22%) | 0 (10%) | 7 | 7 |
+
+- **He almost never cuts on action**: 7 of 103 cuts (7%), where chance is about 23%.
+  Like Vince Wilkinson (round 76, 3%) and Chris Bumstead (round 75, 0%), a story
+  creator cuts between moves, not through them. The lift itself plays out.
+- **More cuts go into motion than out of it**: 46 into, 30 out of. The usual cut ends
+  a calm beat (the bet, the setup, someone talking) and opens on the next thing moving:
+  the bar leaving the rack, the reaction.
+- **Fast all the same**: a cut every 1.2 to 1.8 s (median gap per Short), 19 to 37
+  cuts a minute, even on the 2.6M one that runs over two minutes.
+- No punch-ins in 96 cuts (`punch-ins.md`), and no clear speed ramps (`speed-ramps.md`).
+
+For the editor: nothing changes. `cut-motion` already flags cuts on a still frame, and
+for a lift or a stranger moment the rule is the same one his lifts follow: let the
+move finish, cut on the calm beat after it, and open the next shot on movement.
+
+House look: the battle transition covers the cut into the challenge (calm setup into
+the first frame of the lift); the result screen comes after lockout, never mid-rep.
+
 ## Next to measure
 
 - Retention on cut-on-action versus between-moves edits, once Michael's own trial reels
