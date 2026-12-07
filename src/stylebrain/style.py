@@ -148,7 +148,8 @@ def middle_vs_rim(frames) -> tuple[float, float]:
     relight) and of middle saturation minus rim saturation. The middle is an oval half way to the edges, the
     rim past 90% (corners and edges); black bars (rows under 6/255 through the video) are left out, as in
     data/technique-research/colpop.js. Round 88: 7 gym Shorts sat at -1.4 to +0.3 stops (median -0.15; a
-    dark lifter against a bright gym reads below 0) and +0.06 to +0.10 saturation in 6 of 7 (skin)."""
+    dark lifter against a bright gym reads below 0) and +0.06 to +0.10 saturation in 6 of 7 (skin). Round 98 added
+    5 of Russel Orhii's lift Shorts: -0.62 to -0.03 stops, +0.07 to +0.20 saturation."""
     import numpy as np
     f = np.asarray(frames, np.float32)
     if f.ndim != 4 or not len(f):
@@ -320,7 +321,7 @@ def summary(p: dict) -> str:
                  f"Blacks sit at {c['black_point'] * 100:.0f}%, whites at {c['white_point'] * 100:.0f}%.")
     if "pop_stops" in c:
         lines.append(f"Middle against edges: {c['pop_stops']:+.2f} stops, saturation {c['pop_saturation']:+.2f} "
-                     "(gym Shorts: -1.4 to +0.3 stops, +0.06 to +0.10 saturation from skin).")
+                     "(gym Shorts: -1.4 to +0.3 stops, +0.06 to +0.20 saturation from skin).")
     if a := p.get("audio"):
         if a["loudness_lufs"] is not None:
             lines.append(f"Sound: {a['loudness_lufs']:g} LUFS, quiet for {a['quiet_share'] * 100:.0f}% of the time.")
