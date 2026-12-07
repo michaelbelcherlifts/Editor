@@ -2176,5 +2176,111 @@
   ],
   "resolve": "Colour page: a B&W node (Saturation 0 or the RGB Mixer's Monochrome), then ResolveFX Halation with Threshold lowered so every lamp blooms, then a Blur node at a small radius mixed in with Key Output Gain 0.4.",
   "about": "Black and white with strong halation round every light, then softened, so it looks like old film. Offer it."
+ },
+ {
+  "id": "fx-skin-even",
+  "kind": "light",
+  "name": "Skin evened out",
+  "how": [
+   "stylebrain fx CLIP --out OUT --preset skin-even",
+   "stylebrain fx-still PHOTO --out OUT --preset skin-even",
+   "--effect skin --set show=true paints the skin mask white to check it"
+  ],
+  "beats": [
+   "talk",
+   "close-up",
+   "clean"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "cinematic"
+  ],
+  "preset": "skin-even",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.5,
+     "smooth": 0.25
+    }
+   ]
+  ],
+  "resolve": "Colour page: a parallel node with the Qualifier's skin pick (or Face Refinement on the face), Hue vs Hue to pull reds toward the skin line, Midtone Detail down a little; key output softened.",
+  "about": "His skin evened out on its own: blotchy reds pulled to his own tone and texture softened a touch, while the room is left alone. Offer it."
+ },
+ {
+  "id": "fx-skin-warm",
+  "kind": "light",
+  "name": "Skin warmed and lifted",
+  "how": [
+   "stylebrain fx CLIP --out OUT --preset skin-warm",
+   "stylebrain fx-still PHOTO --out OUT --preset skin-warm",
+   "--effect skin --set show=true paints the skin mask white to check it"
+  ],
+  "beats": [
+   "talk",
+   "hook",
+   "physique"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "clean-teaching",
+   "neon-night"
+  ],
+  "preset": "skin-warm",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.35,
+     "smooth": 0.15,
+     "warmth": 0.5,
+     "exposure": 0.3
+    }
+   ]
+  ],
+  "resolve": "Colour page: a node keyed on skin with the Qualifier (or a person mask from Magic Mask), Offset a hair toward orange, Gain up a third of a stop, skin-tone line checked on the vectorscope.",
+  "about": "His skin a little warmer and a third of a stop brighter, with the background untouched, so he pops without a tint. Offer it."
+ },
+ {
+  "id": "fx-skin-cool-bg",
+  "kind": "light",
+  "name": "Skin kept, room cooled",
+  "how": [
+   "stylebrain fx CLIP --out OUT --preset skin-cool-bg",
+   "stylebrain fx-still PHOTO --out OUT --preset skin-cool-bg",
+   "--effect skin --set show=true paints the skin mask white to check it"
+  ],
+  "beats": [
+   "story",
+   "cinematic",
+   "talk"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ],
+  "preset": "skin-cool-bg",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.3,
+     "smooth": 0.1,
+     "bg_cool": 0.5,
+     "bg_exposure": -0.25
+    }
+   ]
+  ],
+  "resolve": "Colour page: a skin Qualifier node, Invert the key into a second node and pull its temperature cooler and Gain down; skin node untouched.",
+  "about": "His skin kept natural while everything else cools and darkens a touch, separating him from the room. Offer it."
  }
 ]

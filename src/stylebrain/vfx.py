@@ -391,8 +391,7 @@ def outline(f, n, fps, ctx, colour="#7fd3ff", width=0.006, glow=0.9, dim=0.35, d
     ring = cv2.dilate(hard, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px + 1, 2 * px + 1))) - hard
     ring = ring.astype(np.float32)
     if draw > 0:
-        t = (n - ctx.start_n) / fps if getattr(ctx, "start_n", None) is not None else n / fps
-        v = min(1.0, max(0.0, t / draw))
+        v = min(1.0, max(0.0, n / fps / draw))               # n counts from the effect's start
         if v < 1:                                            # sweeps round him clockwise from the top
             ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
             cy, cx = (ys * m).sum() / m.sum(), (xs * m).sum() / m.sum()
