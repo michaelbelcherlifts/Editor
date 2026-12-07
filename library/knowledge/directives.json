@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-03",
+ "updated": "2026-12-07",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1970,6 +1970,203 @@
    "state": "gap",
    "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-game-theme",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is themed like the monster-RPG games and may use the real creature sprites and images, because it is for his personal use only (this is for the dashboard, not for videos)",
+   "state": "built",
+   "quote": "I want it to be Pokemon themed, and it can use sprites and images because it's just for personal use",
+   "held": [
+    "code:src/stylebrain/dashboard.py (CSS, MASCOTS, PARTY, fetch_sprites, static_file)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:MASCOTS./",
+     "equals": 25
+    },
+    {
+     "file": "docs/dashboard.md"
+    }
+   ],
+   "note": "The sprites are downloaded to library/dashboard/sprites on his computer and are not in the public repository. Videos keep the rule of never showing the franchise's name or logo."
+  },
+  {
+   "id": "dashboard-effects-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has a viewable effects library: every effect that exists and what past videos used, so he can see what there is to work with while planning a video",
+   "state": "built",
+   "quote": "I also want to add a viewable effects library so I can see what I've used in the past, what I have available, so that when I'm talking with you for building these projects, I can see what we're working with",
+   "held": [
+    "code:src/stylebrain/dashboard.py (effects_view, effect_uses, effects_page, draw_effect_previews)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.11.1",
+     "equals": "Effects"
+    },
+    {
+     "command": "effect-previews"
+    },
+    {
+     "command": "asset-use"
+    }
+   ],
+   "note": "A video made outside the editor shows its effects once they are logged with asset-use or asset-import."
+  },
+  {
+   "id": "dashboard-research-runs",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard shows when the Instagram auto-scroller and each research stream last ran, and what the research says about each video",
+   "state": "built",
+   "quote": "I also want to be able to see the last time that the auto scroller / research has been ran and what it's telling me about a video",
+   "held": [
+    "code:src/stylebrain/research.py (log, streams, by_video)",
+    "code:src/stylebrain/dashboard.py (research_view, research_page)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.13.1",
+     "equals": "Research"
+    },
+    {
+     "command": "research-log"
+    },
+    {
+     "command": "research-runs"
+    }
+   ],
+   "note": "Exact times need each research stream to call research-log when a run ends; older runs are read from trend reports, round commits and the plan."
+  },
+  {
+   "id": "asset-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "edit",
+    "process"
+   ],
+   "rule": "Every still, B-roll clip, background video, trending sound and song gathered for a video is filed in the media asset library with an index, and looked up there before anything is scraped again; each asset records when it was last used, which videos used it and how. Editing threads register every asset they download and every use (asset-add, asset-use)",
+   "state": "built",
+   "quote": "I also want a way to organize all of the stills that we accumulate over time ... So that way we're not continuously scraping the internet for these photos and videos. We should also have something for B-roll, different types of B-roll ... This also goes for trending sounds and then also songs ... these should have like a last used along with what videos used them and how they were used in the video. This goes for background videos as well",
+   "held": [
+    "code:src/stylebrain/assets.py (add, find, use, import_manifest, merge)",
+    "code:src/stylebrain/dashboard.py (assets_view, assets_page)",
+    "doc:docs/assets.md",
+    "doc:CLAUDE.md (look first, file every download, log every use)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.12.1",
+     "equals": "Media library"
+    },
+    {
+     "command": "asset-add"
+    },
+    {
+     "command": "asset-find"
+    },
+    {
+     "command": "asset-use"
+    },
+    {
+     "command": "asset-import"
+    },
+    {
+     "file": "docs/assets.md"
+    },
+    {
+     "attr": "stylebrain.assets:KINDS.background.1",
+     "equals": "backgrounds"
+    }
+   ],
+   "note": "Songs stay in the song library and share the use log."
+  },
+  {
+   "id": "dashboard-keep-existing",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "A dashboard change keeps every page and feature it already has and improves on them",
+   "state": "built",
+   "quote": "The dashboard should keep all of the existing functionality as well and improve upon it.",
+   "held": [
+    "check:tests/test_dashboard.py (test_every_page_from_before_is_still_there_with_the_new_ones_after)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.0.1",
+     "equals": "Next up"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.8.1",
+     "equals": "Upload"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.10.1",
+     "equals": "Notes to Claude"
+    }
+   ]
+  },
+  {
+   "id": "small-thread-reading",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "What every thread reads stays small and repeated chores are one command: CLAUDE.md is rules and an index, `where` and `brief JOB` print only what a job needs, `finish` runs the after-export chores, and research rounds use the kit and its digest.",
+   "quote": "make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/guide.py",
+    "code:src/stylebrain/researchkit.py",
+    "data:library/knowledge/jobs.json",
+    "doc:docs/layout.md",
+    "check:tests/test_guide.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.guide:CLAUDE_MD_MAX",
+     "at_most": 10000
+    },
+    {
+     "command": "where"
+    },
+    {
+     "command": "brief"
+    },
+    {
+     "command": "finish"
+    },
+    {
+     "command": "research-kit"
+    },
+    {
+     "command": "research-digest"
+    },
+    {
+     "file": "docs/layout.md"
+    },
+    {
+     "file": "data/technique-research/kit.js"
+    }
+   ]
   }
  ]
 }
