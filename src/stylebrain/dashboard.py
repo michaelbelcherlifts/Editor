@@ -957,7 +957,7 @@ def draw_effect_clips(base: str | Path = ".", repo: str | Path | None = None, on
     Graphics are drawn from their templates, baked transitions and one-command effects are made for real on the
     example shots. Each is rendered once and kept (`library/dashboard/effects/ID.mp4`); `only_missing=False` redraws."""
     import tempfile
-    folder = home(base) / "effects"
+    folder = (home(base) / "effects").resolve()
     folder.mkdir(parents=True, exist_ok=True)
     a, b = example_footage(base)
     todo = [x for x in _arsenal(repo, base) if x["kind"] != "saved" and (only is None or x["id"] in only)
@@ -974,9 +974,8 @@ def draw_effect_clips(base: str | Path = ".", repo: str | Path | None = None, on
             with tempfile.TemporaryDirectory() as tmp:
                 job(out, Path(tmp))
             if not out.with_suffix(".jpg").exists():
-                _small(out, folder / "_still.mp4")
-                (folder / "_still.jpg").replace(out.with_suffix(".jpg"))
-                (folder / "_still.mp4").unlink()
+                from .media import run
+                run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", str(out), "-frames:v", "1", str(out.with_suffix(".jpg"))])
             made += 1
         except Exception as err:      # one effect that will not render must not stop the rest
             out.unlink(missing_ok=True)
