@@ -1883,3 +1883,14 @@ def test_effects90_breakdown_card_and_drawn_marks(tmp_path):
     i = media.info(str(res))
     assert (i.width, i.height) == (1080, 1920) and i.duration > 0.8
     assert "stylebrain card" in arsenal.get("cut-breakdown-card")["how"][0]
+
+
+def test_effects91_vortex():
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.zeros((160, 90, 3), np.uint8)
+    frame[:, 40:50] = 255                                                   # a vertical white bar
+    out = T.blur_frame(frame, 1.0, "vortex")
+    assert out[50:110, :36].max() > 60                                      # the middle twists the bar round
+    assert out[2, 38:56].max() > 200 and out[2, :10].max() < 30              # the edges hardly move
+    assert "vortex" in T.KINDS and "--kind vortex" in arsenal.get("tr-vortex")["how"][0]

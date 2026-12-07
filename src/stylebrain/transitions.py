@@ -49,7 +49,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch", "blastoff")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch", "blastoff", "vortex")
 SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
@@ -111,7 +111,7 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
             ys = np.clip((ys0 / s + h / 2).astype(int), 0, h - 1)
             xs = np.clip((xs0 / s + w / 2).astype(int), 0, w - 1)
             acc += frame[ys][:, xs]
-    elif kind in ("spin", "stretch", "ripple"):
+    elif kind in ("spin", "stretch", "ripple", "vortex"):
         samples = 7 if kind != "ripple" else 1
         ys0, xs0 = np.mgrid[0:h, 0:w].astype(np.float32)
         ys0 -= h / 2
@@ -122,6 +122,15 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
                 a = -direction * f * np.pi / 2
                 c, si = np.cos(a), np.sin(a)
                 z = abs(c) + abs(si) * max(w, h) / min(w, h)   # just enough zoom that no corner shows
+                xs = (c * xs0 - si * ys0) / z
+                ys = (si * xs0 + c * ys0) / z
+            elif kind == "vortex":
+                # vortex blur (burner report 5 Dec, themotionpulse): the picture twists round the centre,
+                # hardest in the middle and fading to the edges, smeared along the turn, with a small push in
+                r = np.sqrt(xs0 ** 2 + ys0 ** 2) / (0.5 * np.hypot(w, h))
+                a = -direction * f * np.pi * 1.6 * np.clip(1 - r, 0, 1) ** 2
+                c, si = np.cos(a), np.sin(a)
+                z = 1 + 0.12 * f
                 xs = (c * xs0 - si * ys0) / z
                 ys = (si * xs0 + c * ys0) / z
             elif kind == "stretch":

@@ -1202,5 +1202,39 @@
    "house"
   ],
   "about": "DM study 7 Dec (cal1star, 25.4K): many clips arrive as tall strips side by side, wide bands slide in over them, then the closing shot takes over band by band and the gaps close, about 3 s. A montage opener for a week recap, a training block or a chapter start. Every clip is cropped to the closing shot's frame; the sound is the closing shot's, so lay the song over it. Offer it."
+ },
+ {
+  "id": "tr-vortex",
+  "kind": "transition",
+  "name": "Vortex blur (twist round the centre)",
+  "how": [
+   "stylebrain transition --at CUT --kind vortex --frames 8",
+   "--left to twist the other way"
+  ],
+  "beats": [
+   "turn",
+   "montage",
+   "reveal",
+   "drop"
+  ],
+  "energy": 5,
+  "creators": [
+   "themotionpulse"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": -0.25
+   },
+   {
+    "tag": "hit",
+    "at": 0.0
+   }
+  ],
+  "looks": [
+   "cinematic",
+   "hype"
+  ],
+  "about": "Burner report 5 Dec (themotionpulse): the picture twists round the centre into the cut, hardest in the middle and fading to the edges, smeared along the turn with a small push in, then untwists out of it on the next shot. Stronger than spin for a beat drop or a montage turn; keep the subject near the centre. A whoosh into it, a hit on the cut. Offer it."
  }
 ]
