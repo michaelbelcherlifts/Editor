@@ -18,6 +18,9 @@ from pathlib import Path
 from .edl import EditError
 
 RESOLVE = {
+    "depthflash": "Colour page: ResolveFX Depth Map (Studio) on a node, Output Depth Map, then a Colorize or a 2-point "
+                  "gradient map (Curves) to sepia, pink or orange; turn the node on for 3-4 frames on each beat (keyframe "
+                  "its Key Output Gain 0/1).",
     "key": "Colour page: a 3D Keyer node (pick the screen, Despill on, Clean Black/White to taste) with an alpha output; "
            "or Fusion: Delta Keyer > Merge over the background.",
     "lightning": "Fusion: a Lightning-style macro (Paint strokes or the free Reactor 'Lightning' fuse) over a SoftGlow, "
@@ -342,7 +345,35 @@ def definition(f, n, fps, ctx, amount=0.6, shadows=0.25, radius=0.012):
     return f * gain[..., None]
 
 
-EFFECTS = {"lightning": lightning, "sparks": sparks, "chalk": chalk, "smoke": smoke, "embers": embers, "pump": pump,
+def depth(f, ctx):
+    """A rough depth map (1 near, 0 far) without a depth model: him (the person mask) nearest, then the floor and
+    lower frame nearer than the top, with the picture's own shading for texture."""
+    import numpy as np
+    h, w = f.shape[:2]
+    ramp = np.linspace(0.15, 0.75, h, dtype=np.float32)[:, None].repeat(w, 1)
+    lum = f[..., 0] * 0.2126 + f[..., 1] * 0.7152 + f[..., 2] * 0.0722
+    d = ramp * 0.8 + _glow(lum, 0.004 * w) * 0.2
+    m = ctx.matte(f)
+    if m is not None and m.mean() > 0.005:
+        d = d * (1 - m) + (0.85 + 0.15 * lum) * m
+    return np.clip(d, 0, 1)
+
+
+def depthflash(f, n, fps, ctx, beats=None, every=0.5, hold=0.12, tint="#ffb36b", far="#120a06"):
+    """The shot flips into its own tinted depth map (near bright, far dark) for `hold` seconds on each beat
+    (_logans_lens): sepia by default, tint="#ff7ac8" pink or "#ff8a2a" orange. Beats are times from the effect's
+    start; without them it flips every `every` seconds."""
+    import numpy as np
+    t = n / fps
+    hits = beats if beats else [k * every for k in range(int(t / max(every, 1e-3)) + 2)]
+    if not any(b <= t < b + hold for b in hits):
+        return f
+    d = depth(f, ctx)[..., None]
+    near, back = np.array(_hex(tint), np.float32), np.array(_hex(far), np.float32)
+    return back + (near - back) * d ** 1.2
+
+
+EFFECTS = {"depthflash": depthflash, "lightning": lightning, "sparks": sparks, "chalk": chalk, "smoke": smoke, "embers": embers, "pump": pump,
            "definition": definition}
 
 

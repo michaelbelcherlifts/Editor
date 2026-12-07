@@ -62,9 +62,11 @@ def _concat(parts: list[Path], out: str, music: str | None, music_start: float, 
 
 def rapid_montage(clips: list[str], out: str, music: str | None = None, beats: list[float] | None = None,
                   frames: int = 4, per_beat: int = 1, slow_every: int = 0, slow: float = 2.5, size: str = "1080x1920",
-                  fps: float = 30.0, music_start: float = 0.0, count: int | None = None) -> dict:
+                  fps: float = 30.0, music_start: float = 0.0, count: int | None = None, zoom_out: float = 0.0) -> dict:
     """Short pieces of the clips, each from its liveliest moments, cut on the beats (or `frames` long without a song).
-    `per_beat` pieces share each beat; `slow_every` N makes every Nth piece a slow-motion hold of a whole beat."""
+    `per_beat` pieces share each beat; `slow_every` N makes every Nth piece a slow-motion hold of a whole beat.
+    `zoom_out` 1.5 runs one smooth zoom from 150% to 100% across all the cuts (miracampschool's zoom-out made of
+    3-frame cuts: give --frames 3)."""
     if not clips:
         raise EditError("give the clips")
     w, h = (int(v) for v in size.split("x"))
@@ -108,7 +110,13 @@ def rapid_montage(clips: list[str], out: str, music: str | None = None, beats: l
             parts.append(p)
             plan.append({"clip": c, "at": round(t, 2), "length": round(ln, 3), "slow": bool(hold)})
         total = sum(lengths)
-        _concat(parts, out, music, music_start, total)
+        if zoom_out and zoom_out > 1:
+            from . import moves
+            flat = str(Path(tmp) / "flat.mp4")
+            _concat(parts, flat, music, music_start, total)
+            moves.bake(flat, out, {"tracks": {"scale": [[0, zoom_out, "out"], [total, 1.0]]}})
+        else:
+            _concat(parts, out, music, music_start, total)
     return {"out": out, "pieces": plan, "length": round(total, 2)}
 
 

@@ -1634,7 +1634,8 @@ def cmd_rapid_montage(args) -> None:
     from . import montage
     beats = [float(b) for b in args.beats.split(",")] if args.beats else None
     r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
-                              args.slow, args.size, music_start=args.music_start, count=args.count)
+                              args.slow, args.size, music_start=args.music_start, count=args.count,
+                              zoom_out=args.zoom_out)
     slow = sum(1 for p in r["pieces"] if p["slow"])
     print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
 
@@ -5049,7 +5050,8 @@ def main(argv: list[str] | None = None) -> None:
         A("clips", nargs="+"), A("--out", required=True), A("--music"), A("--music-start", type=float, default=0.0),
         A("--beats", help="beat times instead of reading the song"), A("--frames", type=int, default=4),
         A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
-        A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"))
+        A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"),
+        A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"))
     add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
         A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
         A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))

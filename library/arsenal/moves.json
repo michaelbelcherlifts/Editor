@@ -1507,6 +1507,27 @@
   "about": "A hero-moment orbit feel: slow drift sideways with a gentle roll and push (4K or wide footage). Offer it."
  },
  {
+  "id": "mv-flash-whip",
+  "kind": "move",
+  "name": "Flash whip",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset flash-whip --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out flash-whip.setting --preset flash-whip --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype",
+   "impact"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "flash-whip",
+  "about": "A white flash on the shot right before it whips off into the next clip (studioznaak) (--next). Offer it."
+ },
+ {
   "id": "mv-timelapse",
   "kind": "move",
   "name": "Time-lapse",

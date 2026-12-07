@@ -1892,5 +1892,61 @@
     ]
    ]
   }
+ },
+ "flash-whip": {
+  "about": "A white flash on the shot right before it whips off into the next clip (studioznaak) (--next).",
+  "beats": [
+   "transition",
+   "hype",
+   "impact"
+  ],
+  "energy": 5,
+  "tracks": {
+   "flash": [
+    [
+     0,
+     0,
+     "in"
+    ],
+    [
+     "2f",
+     0.9,
+     "out"
+    ],
+    [
+     "4f",
+     0.2
+    ]
+   ],
+   "x": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     0,
+     "in"
+    ],
+    [
+     "9f",
+     -1.05
+    ]
+   ],
+   "mblur": [
+    [
+     0,
+     0,
+     "hold"
+    ],
+    [
+     "3f",
+     1.2
+    ]
+   ]
+  },
+  "edge": "black",
+  "needs": "next"
  }
 }

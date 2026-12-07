@@ -1111,5 +1111,36 @@
    "cinematic",
    "film"
   ]
+ },
+ "bw-halation": {
+  "about": "Black and white with strong halation on the lights, then softened (canyonahika's look).",
+  "steps": [
+   [
+    "mono",
+    {
+     "contrast": 1.2
+    }
+   ],
+   [
+    "halation",
+    {
+     "strength": 0.6,
+     "threshold": 0.72,
+     "colour": "#ffffff"
+    }
+   ],
+   [
+    "soften",
+    {
+     "radius": 0.003,
+     "mix": 0.45
+    }
+   ]
+  ],
+  "resolve": "Colour page: a B&W node (Saturation 0 or the RGB Mixer's Monochrome), then ResolveFX Halation with Threshold lowered so every lamp blooms, then a Blur node at a small radius mixed in with Key Output Gain 0.4.",
+  "looks": [
+   "cinematic",
+   "editorial"
+  ]
  }
 }

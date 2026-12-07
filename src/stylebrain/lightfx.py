@@ -234,7 +234,21 @@ def dust(f, n, fps, amount=0.5, scratches=True, seed=13):
     return out
 
 
-EFFECTS = {"halation": halation, "bloom": bloom, "diffusion": diffusion, "light_leak": light_leak, "grain": grain,
+def mono(f, n, fps, contrast=1.15, tone="#ffffff"):
+    """Black and white (luma only), a touch more contrast, an optional faint paper tone."""
+    import numpy as np
+    lum = _luma(f)[..., None]
+    lum = np.clip((lum - 0.5) * contrast + 0.5, 0, 1)
+    return lum * np.array(_hex(tone), np.float32)
+
+
+def soften(f, n, fps, radius=0.004, mix=0.5):
+    """A light overall blur mixed in (a dreamy, out-of-focus finish)."""
+    h, w = f.shape[:2]
+    return f + (_blur(f, radius * max(h, w)) - f) * mix
+
+
+EFFECTS = {"mono": mono, "soften": soften, "halation": halation, "bloom": bloom, "diffusion": diffusion, "light_leak": light_leak, "grain": grain,
            "gate_weave": gate_weave, "flicker": flicker, "vignette": vignette, "aberration": aberration,
            "lens_distort": lens_distort, "dust": dust}
 

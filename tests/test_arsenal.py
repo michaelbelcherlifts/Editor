@@ -2141,3 +2141,25 @@ def test_effects96_montages_and_interrupts(tmp_path):
     scales = [k[1] for k in mv["tracks"]["scale"]]
     assert scales[0] == 1.0 and len(scales) >= 4 and all(x != y for x, y in zip(scales, scales[1:-1]))
     moves.Plan(mv, 30)                                                   # a valid move for the engine
+
+
+def test_effects97_burner_tricks(tmp_path):
+    import numpy as np
+
+    from stylebrain import lightfx, media, montage, moves, vfx
+    f = np.full((80, 45, 3), 0.4, np.float32)
+    f[:20] = 0.9
+    ctx = vfx.Context(30)
+    on = vfx.depthflash(f, 0, 30, ctx, every=0.5, hold=0.1)
+    off = vfx.depthflash(f, 6, 30, ctx, every=0.5, hold=0.1)
+    assert (off == f).all() and not np.allclose(on, f)                 # flips on the beat only
+    assert on[-1].mean() > on[0].mean()                                   # the bottom of the frame reads nearer
+    ctx.close()
+    frame = (np.random.default_rng(0).random((60, 40, 3)) * 255).astype(np.uint8)
+    bw = lightfx.apply_frame(frame, lightfx.steps_for("bw-halation"))
+    assert np.abs(bw[..., 0].astype(int) - bw[..., 2]).max() <= 2        # black and white
+    assert "flash-whip" in moves.presets()
+    a = tmp_path / "a.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=2", str(a)])
+    r = montage.rapid_montage([str(a)], str(tmp_path / "z.mp4"), frames=3, count=8, size="90x160", zoom_out=1.5)
+    assert abs(media.info(r["out"]).duration - 0.8) < 0.1

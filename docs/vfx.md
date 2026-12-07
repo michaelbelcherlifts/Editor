@@ -34,3 +34,12 @@ Checked on his bench footage (7 Dec 2026) for the look; sound tools checked by l
 each frame; `--perspective` fits a full homography for screens filmed at an angle. `--path FILE` saves the corners
 per frame. It is a 2D planar track, not a 3D camera solve. Keyframe presets push-emotion, crane-up, tilt-reveal and
 orbit-fake do DM reel #33's camera moves on footage already shot.
+
+## From the burner (round 97)
+
+- `vfx --effect depthflash` (_logans_lens): the shot flips into a tinted depth map on the beat. There is no depth
+  model here: the map is him (person mask) nearest, then lower frame nearer than the top. Resolve's Depth Map
+  (Studio) is the real one; the printed recipe says how.
+- `fx --preset bw-halation` (canyonahika): black and white, strong halation, softened.
+- `keyframe --preset flash-whip --next B` (studioznaak): a white flash right before the whip.
+- `rapid-montage --frames 3 --zoom-out 1.5` (miracampschool): one smooth zoom-out across many 3-frame cuts.

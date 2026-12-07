@@ -486,5 +486,59 @@
   "sfx": [],
   "looks": [],
   "about": "A change of framing every 2-4 s on a talking clip (punch in, back out, a small tilt), never two the same in a row. Offer it."
+ },
+ {
+  "id": "vfx-depthflash",
+  "kind": "vfx",
+  "name": "Depth-map flash",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect depthflash --set every=0.5",
+   "--set tint=\"#ff7ac8\" pink, \"#ff8a2a\" orange; --set beats=[0,0.5,1.2] for the song's beats"
+  ],
+  "beats": [
+   "music",
+   "hype",
+   "reveal"
+  ],
+  "energy": 4,
+  "creators": [
+   "_logans_lens"
+  ],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night",
+   "editorial"
+  ],
+  "about": "The shot flips into its own tinted depth map (him bright, the room dark) for a few frames on each beat. Offer it."
+ },
+ {
+  "id": "cut-zoomout-cuts",
+  "kind": "cut",
+  "name": "Zoom-out from 3-frame cuts",
+  "how": [
+   "stylebrain rapid-montage CLIP CLIP --out OUT --frames 3 --count 16 --zoom-out 1.5"
+  ],
+  "beats": [
+   "montage",
+   "intro",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [
+   "miracampschool"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "Many 3-frame cuts with one smooth zoom-out running across all of them, so it feels like one move. Offer it."
  }
 ]
