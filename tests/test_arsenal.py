@@ -1742,3 +1742,21 @@ def test_round83_pop_out(tmp_path):
     with pytest.raises(EditError):
         bake.pop_out(str(clip), str(tmp_path / "x.mp4"), zoom=3, matter=box)
     assert "pop-out" in arsenal.get("cut-pop-out")["how"][0]
+
+
+def test_round84_blast_off():
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.full((160, 90, 3), 200, np.uint8)
+    early = T.blast_off(frame, 0.2, 1, outgoing=True)
+    late = T.blast_off(frame, 1.0, 1, outgoing=True)
+    near = lambda f: int((np.abs(f.astype(int) - 200).sum(2) < 10).sum())
+    assert near(late) < near(early) * 0.2                                   # the picture flies away, shrinking
+    assert late[:40, 50:].max() >= 250                                      # a twinkle up to the right
+    start = T.blast_off(frame, 1.0, 1, outgoing=False)
+    end = T.blast_off(frame, 0.05, 1, outgoing=False)
+    assert tuple(start[80, 45]) != (200, 200, 200)                          # the crest covers the middle
+    assert near(end) > near(start) * 3                                      # the new shot opens out
+    assert "blastoff" in T.KINDS
+    assert "--kind blastoff" in arsenal.get("tr-blast-off")["how"][0]
+    assert "rocket" not in json.dumps(arsenal.get("tr-blast-off")).lower()

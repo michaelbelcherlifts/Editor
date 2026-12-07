@@ -3973,7 +3973,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--duration", type=float, default=0.5))
     add("transition", cmd_transition, "a whip pan, zoom blur, spin, stretch, ripple, 3D flip, glitch, liquid displace, particles, pixel dissolve, band slice (slice), film burn (burn) or inverted glitch (invertglitch) over a cut, baked into the frames on each side",
         A("--at", required=True, help="the cut (the nearest cut within half a second is used)"),
-        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch"]),
+        A("--kind", default="whip", choices=["whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch", "blastoff"]),
         A("--frames", type=int, default=6, help="frames blurred on each side of the cut"),
         A("--left", action="store_true", help="whip to the left instead of the right (burn: the light comes in from the right)"),
         A("--direction", choices=["right", "left", "up", "down"], help="whip: which way the camera moves (up and down too)"),

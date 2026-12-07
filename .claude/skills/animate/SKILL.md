@@ -191,6 +191,8 @@ Round 82 (burner report 5 Dec): the whip has a camera whip's three settings: `st
 
 Round 83 (burner report 5 Dec): `stylebrain pop-out CLIP --out OUT --start A --end B --zoom 1.12 --dy -0.02 --angle -4 [--outline 0.008]` lifts a cut-out copy of him off the frame over a soft shadow while the shot plays under it (simonvollert's held cutout). Everyone in frame counts as him. Entry `cut-pop-out`.
 
+Round 84 (Michael, 7 Dec): `stylebrain transition --at CUT --kind blastoff --frames 14` is the villain blast-off: the picture spins away into an evening sky, a twinkle on the cut, the next shot opens out of our own spinning star crest. Never the show's emblem or the team's name. Entry `tr-blast-off`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
