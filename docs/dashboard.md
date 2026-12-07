@@ -127,3 +127,29 @@ how many rows each Next up section shows.
 - **Notes to Claude** (`/chat`): he leaves a note (`library/dashboard/notes.json`); Claude reads them at the daily
   refresh (`stylebrain notes`) and answers with `stylebrain note-reply ID "text"` (`replies.json`), shown under the
   note. It is not a live chat: that would need a paid API or a local model.
+
+## Effects, media library, research and the game look (built 7 Dec 2026)
+
+Michael, 7 Dec 2026: "I want it to be Pokemon themed, and it can use sprites and images because it's just for personal
+use ... a viewable effects library so I can see what I've used in the past, what I have available ... the last time
+that the auto scroller / research has been ran and what it's telling me about a video ... a way to organize all of the
+stills ... B-roll ... trending sounds and then also songs ... background videos". And: "The dashboard should keep all
+of the existing functionality as well and improve upon it."
+
+- **The look**: the handheld monster-RPG menus (red top bar, white text boxes with a slate frame, pixel fonts, HP bars
+  on the stat sheet). Each page has a partner sprite beside its heading and the stat sheet has one per stat. The sprites
+  are the real ones, for his personal use only: they are downloaded once to `library/dashboard/sprites/` when the
+  dashboard starts (not committed, never in the public repository) and a page simply shows none when offline. This is
+  for the dashboard only; videos keep the rule of never showing the franchise's name or logo.
+- **Effects** (`/effects`): every arsenal entry and saved effect, by kind, searchable by word, beat, creator or look,
+  with the command that places it. The ones a video has used come first with a green frame, and "What past videos
+  used" lists each video's effects in order. Uses come from the use log (`asset-use EFFECT VIDEO --how`) and from the
+  recipes in the video records. `uv run stylebrain effect-previews` draws a small picture of each graphic into
+  `library/dashboard/effects/` (needs playwright; drawn once, kept).
+- **Media library** (`/assets`): the asset library (`docs/assets.md`): stills, B-roll, backgrounds, sounds and songs,
+  filtered by kind, type, a search word or "never used", each with its picture, where it came from, where the file is,
+  and when, where and how it was used. "What each video used" lists every video's assets, songs and effects.
+- **Research** (`/research`): when the Instagram auto-scroller and each research stream last ran, the last runs'
+  findings, and what research says about each video in the plan (its evidence note and any run that named it),
+  scheduled videos first. The home page carries "Research last ran" and a count of what is in the libraries.
+- Every page from before is still there, in the same order, with the new three after them.
