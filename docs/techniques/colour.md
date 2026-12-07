@@ -168,6 +168,36 @@ the pooled range (+0.06 to +0.20 saturation).
 House look: for pixel overlays on gym footage, put the colour on him (name plate, HP bar
 near the body) and keep the HUD frame grey at the edges, matching how the footage pops.
 
+## Handheld stranger footage: MekLuvin (round 103, 7 Dec 2026)
+
+Does the pop hold when the camera is handheld and the middle of the frame is often a
+stranger, not the creator? `colpop.js` (research kit) on four of MekLuvin's challenge
+Shorts in commercial gyms (raw numbers in `data/technique-research/rounds/r103.json`):
+
+| Short | middle against edges (stops) | middle more colourful by | overall brightness |
+|---|---|---|---|
+| "The Most INSANE Bench Challenge" (aao73NjQTdk) | -0.03 | +0.11 | 0.28 |
+| "I Got HUSTLED at The Gym" (k_826GiBQO4) | -0.08 | +0.20 | 0.40 |
+| "How Much Can The Average Man Deadlift?" (NghlacaDQs4) | -0.26 | +0.06 | 0.47 |
+| "Testing Blue Collar Strength" (2GCS-43TmwQ) | -0.57 | +0.02 | 0.27 |
+| median | -0.17 | +0.08 | 0.34 |
+
+- **Same direction again**: the middle is a little darker than the edges in all four, and
+  more colourful in all four, though "Blue Collar Strength" only just (+0.02; a worker in
+  grey or dark work clothes is the subject).
+- **Brighter than the lift Shorts**: overall brightness 0.27 to 0.47 against Russel's
+  0.25 to 0.34, the lit floor of a big commercial gym rather than a garage or a moody
+  training-day grade.
+- Pooled with rounds 88 and 98: **16 gym Shorts, the middle more colourful in all 16**
+  (+0.02 to +0.20) and never more than 0.3 stops brighter than the edges.
+
+So colour, not light, is what separates the subject, even in run-and-gun footage where
+nobody lit anything. For Michael's stranger moments the subject's own clothes and skin do
+the work; the grade stays his `neon` pick and nothing in the editor changes.
+
+House look: when a stranger is the subject, give them the coloured name plate (as a wild
+encounter's name box) and keep his own HUD grey, so the colour follows whoever is lifting.
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.

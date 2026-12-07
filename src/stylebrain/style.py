@@ -321,7 +321,7 @@ def summary(p: dict) -> str:
                  f"Blacks sit at {c['black_point'] * 100:.0f}%, whites at {c['white_point'] * 100:.0f}%.")
     if "pop_stops" in c:
         lines.append(f"Middle against edges: {c['pop_stops']:+.2f} stops, saturation {c['pop_saturation']:+.2f} "
-                     "(gym Shorts: -1.4 to +0.3 stops, +0.06 to +0.20 saturation from skin).")
+                     "(16 gym Shorts: -1.4 to +0.3 stops, +0.02 to +0.20 saturation from skin and clothes).")
     if a := p.get("audio"):
         if a["loudness_lufs"] is not None:
             lines.append(f"Sound: {a['loudness_lufs']:g} LUFS, quiet for {a['quiet_share'] * 100:.0f}% of the time.")
