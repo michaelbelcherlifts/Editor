@@ -137,6 +137,37 @@ this reading on his own footage.
 In the house pixel look the same holds: let the creature, the HP bar and his skin carry the colour, and keep
 the backdrop palette calmer than the sprites, as handheld battle screens do (a pale field, a coloured monster).
 
+## A powerlifter's gym footage: Russel Orhii (round 98, 7 Dec 2026)
+
+`colpop.js` (via the research kit) on five of Russel Orhii's latest lift Shorts, the closest
+reference to Michael's own commercial-gym footage. Raw numbers in
+`data/technique-research/rounds/r98.json`.
+
+| Short | middle against edges (stops) | middle more colourful by | overall brightness |
+|---|---|---|---|
+| "ALL TIME SQUAT PR!" (P6Yla6ymPNM) | -0.03 | +0.10 | 0.29 |
+| "Deadlift feels good again" (6IHdpgVpABo) | -0.29 | +0.20 | 0.25 |
+| "Back on it!!" (5AHrs1yEQnY) | -0.62 | +0.14 | 0.29 |
+| "Pull game still strong" (hfzdcCferpY) | -0.14 | +0.07 | 0.34 |
+| "Idk if 771lbs has ever moved this fast" (XkWSxLeX4lU) | -0.29 | +0.18 | 0.26 |
+| median | -0.29 | +0.14 | 0.29 |
+
+- **Same pattern as round 88, stronger on colour.** The middle is never brighter than the
+  edges (every one at or below 0), and it
+  is more colourful in all five, by +0.07 to +0.20: skin and a coloured shirt against grey
+  racks and walls.
+- Pooled with round 88: 12 gym Shorts, the middle more colourful in 11, by +0.06 to +0.20;
+  brightness from -1.4 to +0.3 stops.
+- The frames are fairly dark overall (median brightness 0.29), with no black bars.
+
+So the round 88 reading holds for a powerlifter: the lifter pops by colour, not light.
+`neon`'s room light (rim +0.10 more colourful on a grey test frame) still works against that;
+the grade stays his pick and is not changed here. `style.colour`'s summary line now quotes
+the pooled range (+0.06 to +0.20 saturation).
+
+House look: for pixel overlays on gym footage, put the colour on him (name plate, HP bar
+near the body) and keep the HUD frame grey at the edges, matching how the footage pops.
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.
