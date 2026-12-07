@@ -1509,6 +1509,34 @@ def cmd_fx_list(args) -> None:
     print(lightfx.list_text())
 
 
+def cmd_keyframe(args) -> None:
+    from . import moves
+    move = moves.load(args.preset, args.keys)
+    r = moves.bake(args.clip, args.out, move, _secs(args.at), args.beats, args.next, args.stretch, args.strength)
+    extra = " (re-timed: silent through the move, sound back in sync after)" if r["retimed"] else ""
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the move runs {r['span']:.2f} s from {_secs(args.at):g}{extra}")
+    if args.fusion:
+        from .media import info
+        i = info(args.clip)
+        f = moves.fusion(move, args.fusion, i.fps or 30, _secs(args.at), r["beats"], args.stretch, args.strength,
+                         (i.width, i.height), r["path"] or None)
+        print(f"wrote {f}: paste it on the clip's Fusion page in DaVinci (Ctrl+V), then wire MediaIn1 into the first "
+              "Move node and the last one into MediaOut1")
+
+
+def cmd_keyframe_fusion(args) -> None:
+    from . import moves
+    move = moves.load(args.preset, args.keys)
+    size = tuple(int(v) for v in args.size.split("x"))
+    print(f"wrote {moves.fusion(move, args.out, args.fps, _secs(args.at), args.beats, args.stretch, args.strength, size)}: "
+          "paste it on the clip's Fusion page (Ctrl+V) between MediaIn1 and MediaOut1")
+
+
+def cmd_keyframe_list(args) -> None:
+    from . import moves
+    print(moves.list_text())
+
+
 def cmd_checklist(args) -> None:
     """Michael's 150-item effects checklist (7 Dec 2026): what is built, partly built or missing, by section."""
     from pathlib import Path as _P
@@ -4004,7 +4032,7 @@ def main(argv: list[str] | None = None) -> None:
             A("--height", type=int, help="default: as for --width, else 1920")]
     sets = A("--set", action="append", metavar="KEY=VALUE", help="change one setting (repeatable)")
     add("templates", cmd_templates, "list animation templates")
-    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look"]), A("--beat"),
+    pick = [A("--kind", choices=["text", "caption", "graphic", "transition", "cut", "pairing", "light", "look", "move"]), A("--beat"),
             A("--energy", help="1 to 5, or a range such as 3-5"), A("--creator"), A("--find", help="any word"),
             A("--style", help="pixel (the house look), general, or any (default)"),
             A("--parody", action="store_true", help="include game-script catchphrase lines (opt-in, use rarely)"),
@@ -4856,6 +4884,19 @@ def main(argv: list[str] | None = None) -> None:
     add("fx-still", cmd_fx_still, "the same light, lens and film effects on a photo",
         A("photo"), A("--out", required=True), A("--preset"), A("--effect"), A("--set", action="append"))
     add("fx-list", cmd_fx_list, "the light, lens and film presets")
+    mv = [A("--preset", help="a move from keyframe-list, such as crash-zoom or freeze-hold"),
+          A("--keys", help="keyframes as JSON (text or a .json file): {\"scale\": [[0, 1, \"out\"], [\"4f\", 1.2]]}; laid over --preset"),
+          A("--at", default="0", help="when the move starts in the clip"),
+          A("--beats", help="beat times 1.0,1.5,... or auto (read from the clip's sound) for the moves that pulse"),
+          A("--stretch", type=float, default=1.0, help="stretch the move's timing (2 = twice as long)"),
+          A("--strength", type=float, default=1.0, help="scale how far it goes (0.5 = half the zoom, shake or tilt)")]
+    add("keyframe", cmd_keyframe, "keyframed moves on a clip: zooms, crash zooms, shakes, whips, slides, tilts, spins, freezes, reverses, speed ramps, "
+        "ghost echo, spotlight that follows him, blur, glow, grade and RGB ramps (presets in move-list; any keys with --keys)",
+        A("clip"), A("--out", required=True), *mv, A("--next", help="the next clip, for a move that is a transition"),
+        A("--fusion", help="also write the move as a Fusion .setting for DaVinci"))
+    add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
+        A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
+    add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
     add("checklist", cmd_checklist, "Michael's 150-item effects checklist: built, partly built or missing, by section",
         A("--detail", action="store_true", help="list the items not built yet"), A("--all", action="store_true", help="with --detail, list every item"))
     add("grade-list", cmd_grade_list, "the colour grades, each written out node by node")

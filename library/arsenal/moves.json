@@ -1,0 +1,1088 @@
+[
+ {
+  "id": "mv-punch-snap",
+  "kind": "move",
+  "name": "Punch snap",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset punch-snap --at {at}",
+   "stylebrain keyframe-fusion --out punch-snap.setting --preset punch-snap --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "punchline",
+   "emphasis"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "punch-snap",
+  "about": "Punch in 100 to 120% over 4 frames and hold, for a punchline. Offer it."
+ },
+ {
+  "id": "mv-zoom-out-reset",
+  "kind": "move",
+  "name": "Zoom out reset",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset zoom-out-reset --at {at}",
+   "stylebrain keyframe-fusion --out zoom-out-reset.setting --preset zoom-out-reset --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "beat",
+   "emphasis"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "zoom-out-reset",
+  "about": "Pop to 120%, hold, then snap back to 100% on the next beat (stretch the hold with --stretch). Offer it."
+ },
+ {
+  "id": "mv-slow-push",
+  "kind": "move",
+  "name": "Slow push",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slow-push --at {at}",
+   "stylebrain keyframe-fusion --out slow-push.setting --preset slow-push --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "story",
+   "stakes",
+   "tension"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "slow-push",
+  "about": "Creep from 100 to 108% across a story stretch for tension (6 s; --stretch to fit). Offer it."
+ },
+ {
+  "id": "mv-beat-pulse",
+  "kind": "move",
+  "name": "Beat pulse",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset beat-pulse --at {at} --beats {beat times}",
+   "stylebrain keyframe-fusion --out beat-pulse.setting --preset beat-pulse --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "music",
+   "montage",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "beat-pulse",
+  "about": "Scale bumps 4% on every kick and falls back (give --beats or --beats auto). Offer it."
+ },
+ {
+  "id": "mv-ease-out-zoom",
+  "kind": "move",
+  "name": "Ease out zoom",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset ease-out-zoom --at {at}",
+   "stylebrain keyframe-fusion --out ease-out-zoom.setting --preset ease-out-zoom --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "reveal",
+   "emphasis"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "ease-out-zoom",
+  "about": "Zoom to 125% with a fast start and a soft landing (bezier handles .05,.9,.2,1). Offer it."
+ },
+ {
+  "id": "mv-overshoot-zoom",
+  "kind": "move",
+  "name": "Overshoot zoom",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset overshoot-zoom --at {at}",
+   "stylebrain keyframe-fusion --out overshoot-zoom.setting --preset overshoot-zoom --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "reveal"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "overshoot-zoom",
+  "about": "Zoom past 120%, then settle back onto it: a bouncy landing. Offer it."
+ },
+ {
+  "id": "mv-crash-zoom",
+  "kind": "move",
+  "name": "Crash zoom",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset crash-zoom --at {at}",
+   "stylebrain keyframe-fusion --out crash-zoom.setting --preset crash-zoom --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype",
+   "impact"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "crash-zoom",
+  "about": "Crash 100 to 300% in 4 frames with motion blur keyed on (end of a clip, or into a cut). Offer it."
+ },
+ {
+  "id": "mv-crash-zoom-face",
+  "kind": "move",
+  "name": "Crash zoom face",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset crash-zoom-face --at {at}",
+   "stylebrain keyframe-fusion --out crash-zoom-face.setting --preset crash-zoom-face --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "reaction",
+   "joke",
+   "impact"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "crash-zoom-face",
+  "about": "Crash zoom onto him (tracked), 100 to 220% in 5 frames with blur. Offer it."
+ },
+ {
+  "id": "mv-virtual-pan",
+  "kind": "move",
+  "name": "Virtual pan",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset virtual-pan --at {at}",
+   "stylebrain keyframe-fusion --out virtual-pan.setting --preset virtual-pan --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "setup",
+   "establish",
+   "story"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "virtual-pan",
+  "about": "Pan across a wide or 4K shot at 135% from right to left over 3 s. Offer it."
+ },
+ {
+  "id": "mv-track-zoom",
+  "kind": "move",
+  "name": "Track zoom",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset track-zoom --at {at}",
+   "stylebrain keyframe-fusion --out track-zoom.setting --preset track-zoom --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "reaction",
+   "emphasis"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "track-zoom",
+  "about": "Zoom to 150% locked onto him as he moves (tracking zoom). Offer it."
+ },
+ {
+  "id": "mv-reframe-follow",
+  "kind": "move",
+  "name": "Reframe follow",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset reframe-follow --at {at}",
+   "stylebrain keyframe-fusion --out reframe-follow.setting --preset reframe-follow --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "story"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "reframe-follow",
+  "about": "Hold 140% and glide the frame to keep him centred (reframe a wide shot, chase the bar path). Offer it."
+ },
+ {
+  "id": "mv-handheld",
+  "kind": "move",
+  "name": "Handheld",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset handheld --at {at}",
+   "stylebrain keyframe-fusion --out handheld.setting --preset handheld --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "story",
+   "vlog",
+   "calm"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "handheld",
+  "about": "Slow floating handheld drift, 106% so the edges never show (whole clip). Offer it."
+ },
+ {
+  "id": "mv-impact-shake",
+  "kind": "move",
+  "name": "Impact shake",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset impact-shake --at {at}",
+   "stylebrain keyframe-fusion --out impact-shake.setting --preset impact-shake --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "impact",
+   "lift",
+   "drop"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "impact-shake",
+  "about": "Big jolts that die away over 8 frames on a heavy hit or a bass drop. Offer it."
+ },
+ {
+  "id": "mv-shake-rotate",
+  "kind": "move",
+  "name": "Shake rotate",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset shake-rotate --at {at}",
+   "stylebrain keyframe-fusion --out shake-rotate.setting --preset shake-rotate --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "impact",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "shake-rotate",
+  "about": "Position shake with tiny rotation wobbles layered on, fading over half a second. Offer it."
+ },
+ {
+  "id": "mv-whip-out-left",
+  "kind": "move",
+  "name": "Whip out left",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset whip-out-left --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out whip-out-left.setting --preset whip-out-left --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "whip-out-left",
+  "about": "Whip the shot off to the left with directional blur into the next clip (--next). Offer it."
+ },
+ {
+  "id": "mv-whip-in-right",
+  "kind": "move",
+  "name": "Whip in right",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset whip-in-right --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out whip-in-right.setting --preset whip-in-right --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "whip-in-right",
+  "about": "The next clip whips in from the right with blur (--next). Offer it."
+ },
+ {
+  "id": "mv-slide-in-left",
+  "kind": "move",
+  "name": "Slide in left",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slide-in-left --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out slide-in-left.setting --preset slide-in-left --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "slide-in-left",
+  "about": "The next clip slides in from the left with an eased landing (--next). Offer it."
+ },
+ {
+  "id": "mv-slide-in-right",
+  "kind": "move",
+  "name": "Slide in right",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slide-in-right --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out slide-in-right.setting --preset slide-in-right --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "slide-in-right",
+  "about": "The next clip slides in from the right with an eased landing (--next). Offer it."
+ },
+ {
+  "id": "mv-slide-in-up",
+  "kind": "move",
+  "name": "Slide in up",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slide-in-up --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out slide-in-up.setting --preset slide-in-up --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "slide-in-up",
+  "about": "The next clip slides in from the bottom with an eased landing (--next). Offer it."
+ },
+ {
+  "id": "mv-slide-in-down",
+  "kind": "move",
+  "name": "Slide in down",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slide-in-down --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out slide-in-down.setting --preset slide-in-down --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "list",
+   "next"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "slide-in-down",
+  "about": "The next clip slides in from the top with an eased landing (--next). Offer it."
+ },
+ {
+  "id": "mv-dutch-tilt",
+  "kind": "move",
+  "name": "Dutch tilt",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset dutch-tilt --at {at}",
+   "stylebrain keyframe-fusion --out dutch-tilt.setting --preset dutch-tilt --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "chaos",
+   "emphasis"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "thud",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "dutch-tilt",
+  "about": "Tip the frame 4 degrees on a punchline, hold, and come back level after a second. Offer it."
+ },
+ {
+  "id": "mv-spin",
+  "kind": "move",
+  "name": "Spin",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset spin --at {at}",
+   "stylebrain keyframe-fusion --out spin.setting --preset spin --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "spin",
+  "about": "One full spin with a scale bump and blur, as a transition (--next to land on the next clip). Offer it."
+ },
+ {
+  "id": "mv-camera-roll",
+  "kind": "move",
+  "name": "Camera roll",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset camera-roll --at {at}",
+   "stylebrain keyframe-fusion --out camera-roll.setting --preset camera-roll --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "reveal",
+   "story",
+   "tension"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "camera-roll",
+  "about": "A slow roll from -3 to +3 degrees over 4 s for a dramatic reveal. Offer it."
+ },
+ {
+  "id": "mv-flash-frame",
+  "kind": "move",
+  "name": "Flash frame",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset flash-frame --at {at}",
+   "stylebrain keyframe-fusion --out flash-frame.setting --preset flash-frame --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "impact",
+   "cut",
+   "beat"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "flash",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "flash-frame",
+  "about": "One-frame white strobe hit (0 to 100 to 0 over 2 frames). Offer it."
+ },
+ {
+  "id": "mv-strobe-beats",
+  "kind": "move",
+  "name": "Strobe beats",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset strobe-beats --at {at} --beats {beat times}",
+   "stylebrain keyframe-fusion --out strobe-beats.setting --preset strobe-beats --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "music"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "strobe-beats",
+  "about": "A 2-frame white flash on every beat (--beats). Offer it."
+ },
+ {
+  "id": "mv-cross-dissolve",
+  "kind": "move",
+  "name": "Cross dissolve",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset cross-dissolve --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out cross-dissolve.setting --preset cross-dissolve --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "calm",
+   "time-skip"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "cross-dissolve",
+  "about": "Dissolve into the next clip over half a second with an ease (--next): your own timing, not the default. Offer it."
+ },
+ {
+  "id": "mv-dip-to-black",
+  "kind": "move",
+  "name": "Dip to black",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset dip-to-black --at {at}",
+   "stylebrain keyframe-fusion --out dip-to-black.setting --preset dip-to-black --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "ending",
+   "time-skip",
+   "tension"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "dip-to-black",
+  "about": "Fade to black over a third of a second and hold there (the next clip cuts in from black). Offer it."
+ },
+ {
+  "id": "mv-ghost-echo",
+  "kind": "move",
+  "name": "Ghost echo",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset ghost-echo --at {at}",
+   "stylebrain keyframe-fusion --out ghost-echo.setting --preset ghost-echo --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "dream",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "move": "ghost-echo",
+  "about": "Ghost trails: the last frames stack behind him at falling opacity for 2 s. Offer it."
+ },
+ {
+  "id": "mv-freeze-hold",
+  "kind": "move",
+  "name": "Freeze hold",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset freeze-hold --at {at}",
+   "stylebrain keyframe-fusion --out freeze-hold.setting --preset freeze-hold --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "payoff",
+   "reaction",
+   "peak"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "freeze-hold",
+  "about": "Freeze on the peak (a face, a flex, lockout) for 1 s, then play on. Offer it."
+ },
+ {
+  "id": "mv-freeze-zoom",
+  "kind": "move",
+  "name": "Freeze zoom",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset freeze-zoom --at {at}",
+   "stylebrain keyframe-fusion --out freeze-zoom.setting --preset freeze-zoom --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "payoff",
+   "reaction",
+   "peak"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "freeze-zoom",
+  "about": "Freeze with a white hit and punch in on him, hold 1.2 s, then play on. Offer it."
+ },
+ {
+  "id": "mv-reverse",
+  "kind": "move",
+  "name": "Reverse",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset reverse --at {at}",
+   "stylebrain keyframe-fusion --out reverse.setting --preset reverse --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "rewind",
+   "setup"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "scratch",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "reverse",
+  "about": "Play 1.5 s backwards (rewind a rep or the plates going on). Offer it."
+ },
+ {
+  "id": "mv-rewind-replay",
+  "kind": "move",
+  "name": "Rewind replay",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset rewind-replay --at {at}",
+   "stylebrain keyframe-fusion --out rewind-replay.setting --preset rewind-replay --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "joke",
+   "replay",
+   "peak"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "scratch",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "rewind-replay",
+  "about": "Rewind 0.8 s at double speed, then play it again normally. Offer it."
+ },
+ {
+  "id": "mv-slowmo-snap",
+  "kind": "move",
+  "name": "Slowmo snap",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset slowmo-snap --at {at}",
+   "stylebrain keyframe-fusion --out slowmo-snap.setting --preset slowmo-snap --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "peak",
+   "drop"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "bass",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "slowmo-snap",
+  "about": "30% slow motion for 1.5 s, then an instant snap back to real time on the beat. Offer it."
+ },
+ {
+  "id": "mv-ramp-lockout",
+  "kind": "move",
+  "name": "Ramp lockout",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset ramp-lockout --at {at}",
+   "stylebrain keyframe-fusion --out ramp-lockout.setting --preset ramp-lockout --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "peak",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "ramp-lockout",
+  "about": "Ease down to 25% at the top of the rep, hold through lockout, ease back to 100%. Offer it."
+ },
+ {
+  "id": "mv-ramp-into-whip",
+  "kind": "move",
+  "name": "Ramp into whip",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset ramp-into-whip --at {at} --next CLIP",
+   "stylebrain keyframe-fusion --out ramp-into-whip.setting --preset ramp-into-whip --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "ramp-into-whip",
+  "about": "Speed up to 300% and whip off into the next clip (--next). Offer it."
+ },
+ {
+  "id": "mv-bezier-speed",
+  "kind": "move",
+  "name": "Bezier speed",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset bezier-speed --at {at}",
+   "stylebrain keyframe-fusion --out bezier-speed.setting --preset bezier-speed --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "lift",
+   "peak"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "bezier-speed",
+  "about": "Smooth bezier speed curve: 100% down to 20% and back, no sudden jumps. Offer it."
+ },
+ {
+  "id": "mv-stutter",
+  "kind": "move",
+  "name": "Stutter",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset stutter --at {at}",
+   "stylebrain keyframe-fusion --out stutter.setting --preset stutter --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "impact",
+   "glitch",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "stutter",
+  "about": "Each 3-frame chunk plays twice for 0.8 s: a glitchy stutter hit. Offer it."
+ },
+ {
+  "id": "mv-spotlight-follow",
+  "kind": "move",
+  "name": "Spotlight follow",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset spotlight-follow --at {at}",
+   "stylebrain keyframe-fusion --out spotlight-follow.setting --preset spotlight-follow --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "story",
+   "focus",
+   "reveal"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "spotlight-follow",
+  "about": "A soft spotlight that follows him and darkens the rest of the frame. Offer it."
+ },
+ {
+  "id": "mv-blur-ramp",
+  "kind": "move",
+  "name": "Blur ramp",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset blur-ramp --at {at}",
+   "stylebrain keyframe-fusion --out blur-ramp.setting --preset blur-ramp --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "dream"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "blur-ramp",
+  "about": "Gaussian blur rising to a peak mid-transition and clearing (cut at the peak). Offer it."
+ },
+ {
+  "id": "mv-glow-pulse",
+  "kind": "move",
+  "name": "Glow pulse",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset glow-pulse --at {at} --beats {beat times}",
+   "stylebrain keyframe-fusion --out glow-pulse.setting --preset glow-pulse --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "flex",
+   "music",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "glow-pulse",
+  "about": "Bloom on the highlights pulses on every beat or flex (--beats). Offer it."
+ },
+ {
+  "id": "mv-drain-to-bw",
+  "kind": "move",
+  "name": "Drain to bw",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset drain-to-bw --at {at}",
+   "stylebrain keyframe-fusion --out drain-to-bw.setting --preset drain-to-bw --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "turn",
+   "flashback",
+   "sad"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "drain-to-bw",
+  "about": "Grade shift: colour drains to black and white and a third of a stop darker over 1 s (mood turn, flashback). Offer it."
+ },
+ {
+  "id": "mv-bw-flashback",
+  "kind": "move",
+  "name": "Bw flashback",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset bw-flashback --at {at}",
+   "stylebrain keyframe-fusion --out bw-flashback.setting --preset bw-flashback --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "flashback",
+   "origin",
+   "story"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "bw-flashback",
+  "about": "Black and white with a soft vignette for past footage, from the first frame. Offer it."
+ },
+ {
+  "id": "mv-rgb-split-ramp",
+  "kind": "move",
+  "name": "Rgb split ramp",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset rgb-split-ramp --at {at}",
+   "stylebrain keyframe-fusion --out rgb-split-ramp.setting --preset rgb-split-ramp --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "glitch",
+   "cut",
+   "impact"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "rgb-split-ramp",
+  "about": "Red/blue split keyed up on the cut and back down over 8 frames. Offer it."
+ },
+ {
+  "id": "mv-heavy-hit",
+  "kind": "move",
+  "name": "Heavy hit",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset heavy-hit --at {at}",
+   "stylebrain keyframe-fusion --out heavy-hit.setting --preset heavy-hit --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "impact",
+   "lift",
+   "drop"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "heavy-hit",
+  "about": "Punch in, white flash, RGB split and a decaying shake all on one hit. Offer it."
+ },
+ {
+  "id": "mv-drop-hit",
+  "kind": "move",
+  "name": "Drop hit",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset drop-hit --at {at} --beats {beat times}",
+   "stylebrain keyframe-fusion --out drop-hit.setting --preset drop-hit --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "music",
+   "drop",
+   "hype"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "neon-night"
+  ],
+  "move": "drop-hit",
+  "about": "On every beat: a scale pulse and a glow pulse together (--beats). Offer it."
+ }
+]

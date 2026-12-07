@@ -133,10 +133,13 @@
    ],
    "read": [
     ".claude/skills/copy-effect/SKILL.md",
-    ".claude/skills/animate/SKILL.md"
+    ".claude/skills/animate/SKILL.md",
+    "docs/keyframes.md"
    ],
    "first": [
     "stylebrain arsenal",
+    "stylebrain keyframe-list",
+    "stylebrain checklist --detail",
     "stylebrain arsenal-gaps",
     "stylebrain ref-fetch URL"
    ],

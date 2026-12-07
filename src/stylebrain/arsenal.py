@@ -22,7 +22,7 @@ from pathlib import Path
 from .edl import EditError
 
 ROOT = Path("library/arsenal")
-KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing", "light", "look")
+KINDS = ("text", "caption", "graphic", "transition", "cut", "pairing", "light", "look", "move")
 HOUSE_STYLE = "pixel"   # Michael's house look since 2026-11-28: the retro handheld RPG pixel style
 NEEDED = ("id", "kind", "name", "beats", "energy", "about")
 

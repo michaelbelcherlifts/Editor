@@ -1894,3 +1894,77 @@ def test_effects91_vortex():
     assert out[50:110, :36].max() > 60                                      # the middle twists the bar round
     assert out[2, 38:56].max() > 200 and out[2, :10].max() < 30              # the edges hardly move
     assert "vortex" in T.KINDS and "--kind vortex" in arsenal.get("tr-vortex")["how"][0]
+
+
+def test_effects93_keyframe_engine_eases_and_tracks():
+    from stylebrain import moves
+    assert moves.ease("out", 0.5) > 0.5 > moves.ease("in", 0.5)
+    assert moves.ease("hold", 0.99) == 0 and moves.ease("hold", 1) == 1
+    assert max(moves.ease("back", u / 20) for u in range(21)) > 1.0          # overshoots, then settles on 1
+    assert abs(moves.ease("bezier:0.25,0.1,0.25,1", 0.5) - 0.8) < 0.05      # CSS "ease" at its middle
+    assert moves.secs("4f", 30) == 4 / 30
+    keys = [[0, 1.0, "linear"], [1, 2.0, "linear"]]
+    assert moves.sample(keys, 0.5) == 1.5 and moves.sample(keys, 3) == 2.0
+    with pytest.raises(EditError):
+        moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}') and moves.Plan(moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}'), 30)
+    with pytest.raises(EditError):
+        moves.load(keys='{"wobble": [[0, 1]]}')
+    with pytest.raises(EditError):
+        moves.Plan(moves.load("beat-pulse"), 30)                         # pulses need beats
+    p = moves.Plan(moves.load("beat-pulse"), 30, beats=[1.0], at=0.5)
+    assert p.params(0.5)["scale"] > 1.03 and p.params(0.2)["scale"] == 1.0
+    shake = moves.Plan(moves.load("impact-shake"), 30)
+    assert abs(shake.params(0.05)["x"]) > 0 and shake.params(1.0)["x"] == 0
+
+
+def test_effects93_retiming_freeze_reverse_stutter():
+    from stylebrain import moves
+    freeze = moves.Plan(moves.load("freeze-hold"), 30, at=1.0)
+    t = freeze.source_times(3.0, 90)
+    assert len(t) == 120 and t[30] == t[55] == 1.0 and abs(t[-1] - (3.0 - 1 / 30)) < 0.02
+    rev = moves.Plan(moves.load("reverse"), 30, at=1.0)
+    t = rev.source_times(3.0, 90)
+    assert t[45] < t[30] and min(t) == 0.0
+    st = moves.Plan(moves.load("stutter"), 30, at=0.5)
+    t = st.source_times(2.0, 60)
+    assert len(t) > 60 and t[15] == t[18]                                  # each 3-frame chunk plays twice
+
+
+def test_effects93_bake_moves_and_transitions(tmp_path):
+    import numpy as np
+
+    from stylebrain import media, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=96x160:r=10:d=2", "-f", "lavfi", "-i",
+               "sine=f=440:d=2", "-shortest", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=96x160:r=10:d=2", str(b)])
+    r = moves.bake(str(a), str(tmp_path / "crash.mp4"), moves.load("crash-zoom"), at=0.5)
+    assert r["frames"] == 20 and not r["retimed"]
+    r = moves.bake(str(a), str(tmp_path / "freeze.mp4"), moves.load("freeze-hold"), at=0.5)
+    assert r["retimed"] and abs(r["length"] - 3.0) < 0.15
+    assert abs(media.info(str(tmp_path / "freeze.mp4")).duration - r["length"]) < 0.15    # the sound fills the frozen second
+    r = moves.bake(str(a), str(tmp_path / "slide.mp4"), moves.load("slide-in-left"), at=1.0, next_clip=str(b))
+    assert abs(r["length"] - 3.0) < 0.15                                   # 1 s of a, then all of b
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.5", "-i", str(tmp_path / "slide.mp4"), "-frames:v", "1",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(160, 96, 3)
+    assert px[..., 0].mean() > 180 and px[..., 1].mean() < 60              # the next clip carries on after the move
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("whip-in-right"), at=1.0)     # needs --next
+
+
+def test_effects93_fusion_and_arsenal(tmp_path):
+    from stylebrain import moves
+    f = moves.fusion(moves.load("crash-zoom"), str(tmp_path / "c.setting"), 30, at=1.0)
+    text = (tmp_path / "c.setting").read_text()
+    assert text.startswith("{") and "MoveTransform = Transform" in text and "MotionBlur" in text
+    assert text.count("{") == text.count("}") and "[30] = { 1," in text and "[34] = { 3," in text
+    t = (tmp_path / "t.setting")
+    moves.fusion(moves.load("freeze-hold"), str(t), 30, at=1.0)
+    assert "TimeStretcher" in t.read_text()
+    ids = {e["id"] for e in arsenal.load() if e["kind"] == "move"}
+    assert ids == {f"mv-{name}" for name in moves.presets()} and len(ids) >= 40
+    for e in arsenal.load():
+        if e["kind"] == "move":
+            assert e["about"].endswith("Offer it.") and e["how"][0].startswith("stylebrain keyframe CLIP --out OUT")

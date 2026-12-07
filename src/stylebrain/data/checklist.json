@@ -71,8 +71,8 @@
    {
     "n": 12,
     "name": "Freeze-frame cuts",
-    "state": "partial",
-    "where": "pixel freeze graphic; no real frame freeze"
+    "state": "built",
+    "where": "keyframe --preset freeze-hold / freeze-zoom"
    }
   ]
  },
@@ -94,8 +94,8 @@
    {
     "n": 3,
     "name": "Bezier time curves",
-    "state": "partial",
-    "where": "eased ramps, no curve shapes"
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
    },
    {
     "n": 4,
@@ -112,20 +112,20 @@
    {
     "n": 6,
     "name": "Reverse playback",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset reverse / rewind-replay"
    },
    {
     "n": 7,
     "name": "Freeze frame with zoom",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset freeze-zoom (punches in on him)"
    },
    {
     "n": 8,
     "name": "Stutter / frame hold",
-    "state": "partial",
-    "where": "pixel stutter text only"
+    "state": "built",
+    "where": "keyframe --preset stutter"
    },
    {
     "n": 9,
@@ -189,8 +189,8 @@
    {
     "n": 8,
     "name": "Crash zoom",
-    "state": "partial",
-    "where": "zoom transition; no 100-300% crash"
+    "state": "built",
+    "where": "keyframe --preset crash-zoom / crash-zoom-face"
    },
    {
     "n": 9,
@@ -207,14 +207,14 @@
    {
     "n": 11,
     "name": "Virtual camera moves",
-    "state": "partial",
-    "where": "reframe per clip, not keyframed pans"
+    "state": "built",
+    "where": "keyframe --preset virtual-pan / reframe-follow"
    },
    {
     "n": 12,
     "name": "Tracking zoom",
-    "state": "partial",
-    "where": "follow-label tracks him; zoom not locked on"
+    "state": "built",
+    "where": "keyframe --preset track-zoom (locked on him)"
    }
   ]
  },
@@ -272,8 +272,8 @@
    {
     "n": 9,
     "name": "Shake transition",
-    "state": "missing",
-    "where": ""
+    "state": "partial",
+    "where": "keyframe impact-shake/shake-rotate on the cut; no two-clip shake blend yet"
    },
    {
     "n": 10,
@@ -521,8 +521,8 @@
    {
     "n": 7,
     "name": "Ghost trails / echo",
-    "state": "partial",
-    "where": "ghost-stack; no motion echo"
+    "state": "built",
+    "where": "keyframe --preset ghost-echo; ghost-stack"
    },
    {
     "n": 8,
@@ -651,8 +651,8 @@
    {
     "n": 2,
     "name": "Zoom-out reset",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset zoom-out-reset"
    },
    {
     "n": 3,
@@ -663,14 +663,14 @@
    {
     "n": 4,
     "name": "Beat pulse",
-    "state": "partial",
-    "where": "bounce at one time"
+    "state": "built",
+    "where": "keyframe --preset beat-pulse --beats auto"
    },
    {
     "n": 5,
     "name": "Ease-out zoom",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ease-out-zoom"
    },
    {
     "n": 6,
@@ -681,8 +681,8 @@
    {
     "n": 7,
     "name": "Crash zoom with blur",
-    "state": "partial",
-    "where": "zoom transition"
+    "state": "built",
+    "where": "keyframe --preset crash-zoom"
    }
   ]
  },
@@ -692,14 +692,14 @@
    {
     "n": 1,
     "name": "Virtual pan across 4K",
-    "state": "partial",
-    "where": "reframe"
+    "state": "built",
+    "where": "keyframe --preset virtual-pan"
    },
    {
     "n": 2,
     "name": "Reframe between two people",
     "state": "partial",
-    "where": "wide-clip"
+    "where": "keyframe reframe-follow follows the person mask's centre; no switch between two people yet"
    },
    {
     "n": 3,
@@ -722,8 +722,8 @@
    {
     "n": 6,
     "name": "Slide-in transitions",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset slide-in-left/right/up/down --next"
    },
    {
     "n": 7,
@@ -734,8 +734,8 @@
    {
     "n": 8,
     "name": "Manual subject tracking",
-    "state": "partial",
-    "where": "follow-label"
+    "state": "built",
+    "where": "keyframe --preset reframe-follow; follow-label"
    }
   ]
  },
@@ -745,8 +745,8 @@
    {
     "n": 1,
     "name": "Dutch tilt",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset dutch-tilt"
    },
    {
     "n": 2,
@@ -769,8 +769,8 @@
    {
     "n": 5,
     "name": "Camera roll",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset camera-roll"
    }
   ]
  },
@@ -786,14 +786,14 @@
    {
     "n": 2,
     "name": "Cross-dissolve control",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset cross-dissolve --next (own timing and ease)"
    },
    {
     "n": 3,
     "name": "Ghost echo",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ghost-echo"
    },
    {
     "n": 4,
@@ -827,32 +827,32 @@
    {
     "n": 2,
     "name": "Ramp into a whip",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset ramp-into-whip --next"
    },
    {
     "n": 3,
     "name": "Bezier time curves",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
    },
    {
     "n": 4,
     "name": "Freeze-hold",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset freeze-hold"
    },
    {
     "n": 5,
     "name": "Reverse then forward",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset rewind-replay"
    },
    {
     "n": 6,
     "name": "Slow-mo snap to real time",
-    "state": "partial",
-    "where": "--ramp-out"
+    "state": "built",
+    "where": "keyframe --preset slowmo-snap"
    }
   ]
  },
@@ -921,8 +921,8 @@
    {
     "n": 3,
     "name": "Spotlight following him",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset spotlight-follow"
    },
    {
     "n": 4,
@@ -944,26 +944,26 @@
    {
     "n": 1,
     "name": "RGB split ramp",
-    "state": "partial",
-    "where": "glitch transition"
+    "state": "built",
+    "where": "keyframe --preset rgb-split-ramp"
    },
    {
     "n": 2,
     "name": "Blur ramps",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset blur-ramp"
    },
    {
     "n": 3,
     "name": "Glow pulses",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset glow-pulse --beats"
    },
    {
     "n": 4,
     "name": "Grade shifts mid-clip",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "keyframe --preset drain-to-bw; any exposure/sat keys"
    }
   ]
  },
