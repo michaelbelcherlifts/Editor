@@ -197,6 +197,8 @@ Round 85 (DM study 7 Dec, simon__saad): `stylebrain clone CLIP --out OUT --copie
 
 Round 86 (DM study 7 Dec, filianospyre): `stylebrain flicker CLIP --out OUT --start A --end B --rate 8 --room 0.55` darkens the room and flickers him as a glowing white figure like a failing light, ending lit. Entry `cut-flicker-silhouette`.
 
+Round 87 (DM study 7 Dec, cal1star): `stylebrain strip-collage CLIP1 ... FINAL --out OUT --duration 3 --strips 6` is a montage opener: the clips arrive as tall strips, wide bands slide in over them, then the last clip takes over band by band and plays on for `--tail`. Sound is the last clip's. Entry `tr-strip-collage`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds

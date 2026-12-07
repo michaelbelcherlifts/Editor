@@ -1809,3 +1809,27 @@ def test_effects86_flicker(tmp_path):
     with pytest.raises(EditError):
         bake.flicker_silhouette(str(clip), str(tmp_path / "x.mp4"), colour="red", matter=box)
     assert "flicker" in arsenal.get("cut-flicker-silhouette")["how"][0]
+
+
+def test_effects87_strip_collage(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    a = np.full((80, 60, 3), 50, np.uint8)
+    b = np.full((80, 60, 3), 200, np.uint8)
+    final = np.full((80, 60, 3), 120, np.uint8)
+    assert bake.strip_frame([a, b], final, 0.0, strips=4).max() == 0       # strips start off frame
+    mid = bake.strip_frame([a, b], final, 0.38, strips=4, gap=4)
+    assert mid[40, 5, 0] == 50 and mid[40, 20, 0] == 200 and mid[40, 15, 0] == 0   # strips, with gaps
+    bands = bake.strip_frame([a, b], final, 0.69, strips=4, gap=4)
+    assert bands[10, 30, 0] == 200 and bands[30, 30, 0] == 50                # bands over them
+    assert (bake.strip_frame([a, b], final, 1.0, strips=4) == 120).all()    # settles on the last shot
+    clips = []
+    for k, src in enumerate(["testsrc2", "smptebars", "testsrc2"]):
+        c = tmp_path / f"c{k}.mp4"
+        media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"{src}=s=128x224:r=10:d=1.5", str(c)])
+        clips.append(str(c))
+    res = bake.strip_collage(clips, str(tmp_path / "s.mp4"), duration=1.0, strips=4, tail=0.5)
+    assert 1.3 < media.info(res).duration < 1.7
+    with pytest.raises(EditError):
+        bake.strip_collage(clips[:1], str(tmp_path / "x.mp4"))
+    assert "strip-collage" in arsenal.get("tr-strip-collage")["how"][0]

@@ -1158,6 +1158,12 @@ def cmd_flicker(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_strip_collage(args) -> None:
+    from .bake import strip_collage
+    out = strip_collage(args.clips, args.out, args.duration, args.strips, args.tail)
+    print(f"wrote {out}; open with it via `broll` or `replace` (a whoosh as the strips land, another on the bands)")
+
+
 def cmd_ghost_stack(args) -> None:
     from .bake import ghost_stack
     out = ghost_stack(args.clip, args.out, args.start, args.end, others=args.other, offset=args.offset,
@@ -4423,6 +4429,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--rate", type=float, default=8.0, help="flicker changes a second, 1 to 20"),
         A("--room", type=float, default=0.55, help="how much darker the room goes, 0 to 1"),
         A("--colour", default="#ffffff", help="the glow colour (#rrggbb)"))
+    add("strip-collage", cmd_strip_collage, "a montage opener: clips as tall strips, reshuffled into wide bands, settling on the last clip",
+        A("clips", nargs="+", help="the montage clips, then the shot it settles on (2 to 9 in all)"),
+        A("--out", required=True),
+        A("--duration", type=float, default=3.0, help="seconds of collage, 1 to 8"),
+        A("--strips", type=int, default=6, help="how many strips and bands, 3 to 12"),
+        A("--tail", type=float, default=1.5, help="seconds the last clip plays on whole afterwards"))
     add("ghost-stack", cmd_ghost_stack, "the ghost pose stack: his pose in colour, grey ghosts of other poses fading in above and below",
         A("clip"), A("--out", required=True), A("--start", type=float, required=True), A("--end", type=float, required=True),
         A("--other", action="append", help="a clip for a ghost band (give it twice: top, then bottom); default: the same clip"),
