@@ -36,6 +36,27 @@ def test_tempo_and_beats_of_a_steady_track(tmp_path, bpm):
     on_grid = 0.2 + per * np.round((beats - 0.2) / per)
     assert np.abs(beats - on_grid).max() < 0.03                  # on the kick, not the click between
     assert len(beats) >= 20 / per - 3
+    assert abs(np.median(beats - on_grid)) < 0.012               # no lean: a cut snapped to a beat lands on the hit's frame
+
+
+def test_round95_beats_have_no_lean_on_sharp_hits(tmp_path):
+    """Round 95: the reference creators cut on the hit's frame, so a beat must sit on the hit's start, not after it."""
+    import wave
+    sr, bpm, dur = 44100, 120, 20
+    rng = np.random.default_rng(1)
+    x = 0.01 * rng.standard_normal(sr * dur)
+    hits = np.arange(0.5, dur - 0.5, 60 / bpm)
+    n = int(0.08 * sr)
+    for h in hits:
+        i = int(h * sr)
+        x[i:i + n] += np.exp(-np.arange(n) / (0.015 * sr)) * rng.standard_normal(n) * 0.8
+    path = tmp_path / "hits.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+    beats = np.array(music.analyse(path, cache=None)["beats"])
+    off = np.array([beats[np.argmin(abs(beats - h))] - h for h in hits[2:-2]])
+    assert abs(np.median(off)) < 0.01 and np.abs(off).max() < 1 / 30   # within a frame at 30 fps, every hit
 
 
 def test_analysis_is_saved_and_short_files_are_refused(song, tmp_path, monkeypatch):

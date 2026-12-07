@@ -133,6 +133,33 @@ default; for a fast b-roll run under a voice there is no word to lead, and cutti
 to the music's beats (`music` skill, cuts moved onto the beat) is what Russel does.
 Caveat: three Shorts, one creator, a frame of error either way.
 
+## Cuts to music: on the frame, no lead (round 95, 7 Dec 2026)
+
+Under a voice the picture leads by 1 to 3 frames (rounds 1, 93, 94). Does a cut to
+music lead too? The three music edits measured so far, as the median time from the
+cut to the next hit:
+
+| Short | cuts on a hit (chance) | cut to hit (median) |
+|---|---|---|
+| Vince Wilkinson, "Any questions?" (V44tXkMi3-Y) | 67% (23%) | about 1 frame early to on the frame |
+| Vince Wilkinson, "Did you get the work done today?" (ybZ8Bn2Ky0g) | 63% (24%) | +10 ms |
+| Russel Orhii, "the curse of discipline" (8xB9mUJHleA) | 42% (16%) | +29 ms |
+
+All three sit inside one frame (33 ms at 30 fps), which is the measuring error. So to
+music the cut goes **on the hit's frame**, with no deliberate lead.
+
+The editor's side: `music.snap_cuts` puts a cut on `round(beat x fps)`. That is only
+right if the beat finder marks where a hit starts, not its loudest point. Checked on a
+synthetic track of sharp hits at known times (120 bpm, 80 ms noise bursts): the beats
+land a median of 1 ms from each hit's start, all within 7 ms. So a snapped cut falls on
+the hit's own frame, as the creators' do. No change to the snap; a test now holds the
+beat finder to that (`test_round95_beats_have_no_lean_on_sharp_hits`, and the steady-track
+test checks the median lean is under 12 ms).
+
+House look: a pixel transition or menu pop on a beat lands its first changed frame on
+the hit, the same rule.
+
+
 ## Next to measure
 
 - Whether the 3-frame lead holds for Dylan Turner (documentary Shorts). Noah Anderson: about 2 frames
