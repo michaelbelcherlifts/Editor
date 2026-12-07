@@ -666,8 +666,10 @@ def effect_uses(base: str | Path = ".", entries: list[dict] | None = None) -> di
             if m:
                 by_kind.setdefault(m.group(1), x["id"])
     out: dict[str, list[dict]] = {}
+    merged = {v["id"]: x["id"] for x in entries for v in x.get("variants") or []}   # old ids of merged entries
 
     def note(fx: str, video: str, date: str | None, how: str, at=None) -> None:
+        fx = merged.get(fx, fx)
         rows = out.setdefault(fx, [])
         if not any(r["video"] == video and r["how"] == how and r["at"] == at for r in rows):
             rows.append({"video": video, "date": date or "", "how": how, "at": at})

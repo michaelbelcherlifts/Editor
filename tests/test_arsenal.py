@@ -145,7 +145,7 @@ def test_pixel_house_style():
 def test_parody_lines_are_opt_in():
     ids = {e["id"] for e in arsenal.search(style="pixel")}
     assert "px-text-box" in ids and "px-used-move" not in ids
-    assert "px-used-move" in {e["id"] for e in arsenal.search(style="pixel", parody=True)}
+    assert "px-used-move" in arsenal.known_ids()            # a catchphrase example inside the text box effect
     assert arsenal.get("px-used-move")["parody"] is True
     html, _ = build("pixel_levelup", {})
     assert "NEW PR!" in html and "grew to" not in html
@@ -593,7 +593,7 @@ def test_round22_rewind_and_ending_entries():
               "px-pair-loop-back", "px-pair-follow-next"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["caption"] >= 2 and rows["next loop"]["pairing"] >= 3
+    assert rows["cta"]["caption"] >= 1 and rows["next loop"]["pairing"] >= 3
 
 
 def test_round23_record_table_and_payoff_hook_entries():
@@ -728,7 +728,7 @@ def test_round33_name_entry_and_cta_loop_value_entries():
     for i in ("px-name-entry", "px-tx-follow", "px-tx-again", "px-tr-low-drip", "px-pair-value-scan", "px-cut-cta-hold"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 4 and rows["value"]["pairing"] >= 4
+    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 3 and rows["value"]["pairing"] >= 4
 
 
 def test_round34_warning_banner_and_hook_joke_lift_entries():
@@ -759,7 +759,7 @@ def test_round35_mail_and_cta_low_stakes_entries():
               "px-cut-stakes-walkup"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["total"] >= 31 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
+    assert rows["cta"]["total"] >= 25 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
 
 
 def test_round36_loading_bar_and_hook_lift_value_entries():
@@ -772,7 +772,7 @@ def test_round36_loading_bar_and_hook_lift_value_entries():
               "px-tr-value-drip", "px-cut-hook-punch"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33
+    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 29
 
 
 def test_round37_chest_and_payoff_cta_low_entries():
@@ -785,7 +785,7 @@ def test_round37_chest_and_payoff_cta_low_entries():
               "px-tr-low-fade"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32
+    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 25 and rows["low point"]["total"] >= 29
 
 
 def test_round38_thought_bubble_and_joke_hook_value_entries():
@@ -798,7 +798,7 @@ def test_round38_thought_bubble_and_joke_hook_value_entries():
               "px-cut-value-slow"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
+    assert rows["joke"]["total"] >= 34 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
 
 
 def test_round39_tier_list_and_value_low_entries():
@@ -811,7 +811,7 @@ def test_round39_tier_list_and_value_low_entries():
               "px-cut-low-linger"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
+    assert rows["low point"]["total"] >= 29 and rows["value"]["total"] >= 29 and rows["hook"]["pairing"] >= 5
 
 
 def test_round40_judging_lights_and_lift_payoff_entries():
@@ -837,7 +837,7 @@ def test_round41_odds_roll_and_stakes_cta_entries():
               "px-tr-cta-grid"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
+    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 25
 
 
 def test_round42_any_look_plan_tint_and_general_entries():
@@ -2163,3 +2163,27 @@ def test_effects97_burner_tricks(tmp_path):
     media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=2", str(a)])
     r = montage.rapid_montage([str(a)], str(tmp_path / "z.mp4"), frames=3, count=8, size="90x160", zoom_out=1.5)
     assert abs(media.info(r["out"]).duration - 0.8) < 0.1
+
+
+def test_merged_text_effects_keep_their_examples_and_old_ids():
+    """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
+    ids = {e["id"] for e in arsenal.load()}
+    al = arsenal.aliases()
+    assert "px-wild-appeared" not in ids and al["px-wild-appeared"] == "px-text-box"
+    old = arsenal.get("px-wild-appeared")
+    assert old["params"]["text"] == "A wild 600 KG TOTAL appeared!" and old["variant_of"] == "px-text-box"
+    assert arsenal.get("px-used-move")["parody"] is True and not arsenal.get("px-text-box").get("parody")
+    assert arsenal.get("px-hud-low")["params"]["hp_to"] == 12 and "exp" not in arsenal.get("px-hud-low")["params"]
+    assert arsenal.canonical("tr-flash-long") == "tr-flash" and arsenal.canonical("tr-flash") == "tr-flash"
+    assert "px-tx-value-step" in arsenal.known_ids() and "px-text-box-hook" in ids   # the instant hook box stays its own
+    assert "examples" in arsenal.describe(arsenal.get("px-text-box"))
+    from stylebrain.effects import load as load_effect
+    assert load_effect("px-fainted")["params"]["text"] == "MICHAEL's legs fainted!"
+    assert arsenal.word_twins() == []                  # no two entries left that are the same effect with other words
+    seen = {}
+    for e in arsenal.load():
+        if e.get("template") and e["kind"] in ("text", "caption", "transition") and e["template"] in ("pixel_dialogue", "pixel_transition"):
+            p = e.get("params", {})
+            key = (e["template"], p.get("kind"), p.get("palette"), p.get("instant"))
+            assert key not in seen or e["template"] == "pixel_dialogue" and p.get("instant"), (e["id"], seen.get(key))
+            seen[key] = e["id"]
