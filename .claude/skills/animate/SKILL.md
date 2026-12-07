@@ -193,6 +193,8 @@ Round 83 (burner report 5 Dec): `stylebrain pop-out CLIP --out OUT --start A --e
 
 Round 84 (Michael, 7 Dec): `stylebrain transition --at CUT --kind blastoff --frames 14` is the villain blast-off: the picture spins away into an evening sky, a twinkle on the cut, the next shot opens out of our own spinning star crest. Never the show's emblem or the team's name. Entry `tr-blast-off`.
 
+Round 85 (DM study 7 Dec, simon__saad): `stylebrain clone CLIP --out OUT --copies 2 --spacing 0.3 --delay 0.25` puts copies of him beside him (person matte), each a beat behind with --delay; `stylebrain mirror CLIP --out OUT --keep left` reflects one half onto the other. Entries `cut-clone`, `cut-mirror`.
+
 Before building anything, look in the arsenal: `uv run stylebrain arsenal --beat hook`
 (or `--kind text|caption|transition|cut|pairing`, `--energy 3-5`, `--creator togi`,
 `--find word`). `arsenal-show ID --at TIME` explains one entry and prints the sounds
