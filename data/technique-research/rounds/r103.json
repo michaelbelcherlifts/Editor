@@ -1,0 +1,88 @@
+{
+ "videos": {
+  "k_826GiBQO4": {
+   "url": "https://www.youtube.com/shorts/k_826GiBQO4",
+   "seconds": 46.1,
+   "colpop": {
+    "dur": 46.1,
+    "frames": 188,
+    "used": 188,
+    "barRows": 0,
+    "stops": {
+     "med": -0.075,
+     "p25": -0.285,
+     "p75": 0.053
+    },
+    "satDiff": {
+     "med": 0.195,
+     "p25": 0.154,
+     "p75": 0.213
+    },
+    "brightness": 0.395
+   }
+  },
+  "2GCS-43TmwQ": {
+   "url": "https://www.youtube.com/shorts/2GCS-43TmwQ",
+   "seconds": 48.4,
+   "colpop": {
+    "dur": 48.4,
+    "frames": 191,
+    "used": 191,
+    "barRows": 0,
+    "stops": {
+     "med": -0.571,
+     "p25": -1.118,
+     "p75": -0.101
+    },
+    "satDiff": {
+     "med": 0.02,
+     "p25": -0.014,
+     "p75": 0.065
+    },
+    "brightness": 0.272
+   }
+  },
+  "NghlacaDQs4": {
+   "url": "https://www.youtube.com/shorts/NghlacaDQs4",
+   "seconds": 31.4,
+   "colpop": {
+    "dur": 31.4,
+    "frames": 213,
+    "used": 213,
+    "barRows": 0,
+    "stops": {
+     "med": -0.26,
+     "p25": -0.394,
+     "p75": -0.115
+    },
+    "satDiff": {
+     "med": 0.057,
+     "p25": 0.03,
+     "p75": 0.077
+    },
+    "brightness": 0.474
+   }
+  },
+  "aao73NjQTdk": {
+   "url": "https://www.youtube.com/shorts/aao73NjQTdk",
+   "seconds": 133.9,
+   "colpop": {
+    "dur": 133.9,
+    "frames": 192,
+    "used": 192,
+    "barRows": 0,
+    "stops": {
+     "med": -0.031,
+     "p25": -0.196,
+     "p75": 0.245
+    },
+    "satDiff": {
+     "med": 0.108,
+     "p25": 0.026,
+     "p75": 0.153
+    },
+    "brightness": 0.28
+   }
+  }
+ }
+}
