@@ -160,6 +160,29 @@ House look: a pixel transition or menu pop on a beat lands its first changed fra
 the hit, the same rule.
 
 
+## Gym-challenge Shorts: MekLuvin (round 101, 7 Dec 2026)
+
+`avsync.js` on four MekLuvin stranger challenges (whole Shorts, 61 cuts; table in
+`pacing-shape.md`). Speech and gym noise give about 2 onsets a second.
+
+| Short | cuts | cut within a frame of an onset (chance) | median offset to nearest onset |
+|---|---|---|---|
+| k_826GiBQO4 | 23 | 13% (20%) | +68 ms |
+| 2GCS-43TmwQ | 14 | 14% (23%) | +40 ms |
+| NghlacaDQs4 | 19 | 11% (17%) | -30 ms |
+| 7T7iwpfIDy8 | 5 | 40% (24%) | -1 ms (2 offsets) |
+
+- **No picture-first lead.** Pooled, the nearest onset is a median 9 ms after the cut,
+  with as many sounds just before the cut as just after (8 against 9 within 3 frames).
+  Noah Anderson's talking vlogs lead by about 77 ms (round 93); here the cut is not
+  timed to the sound at all.
+- **Cuts don't land on sounds more than chance** (3 of 4 Shorts under chance). The
+  cuts follow the action and the dialogue lines, not syllables.
+
+Put together with rounds 93 to 95: the 3-frame lead belongs to a cutaway under a
+talking voice (`broll --on`); a cut inside a filmed scene with live sound needs no lead,
+and a cut to music goes on the hit. Nothing in the editor changes.
+
 ## Next to measure
 
 - Whether the 3-frame lead holds for Dylan Turner (documentary Shorts). Noah Anderson: about 2 frames
