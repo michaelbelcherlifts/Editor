@@ -1771,6 +1771,92 @@ def cmd_know(args) -> None:
     print(kb.brief(args.scope, args.intent, [d for d in rows if not args.state or d["state"] == args.state], quotes=args.quotes))
 
 
+def cmd_where(args) -> None:
+    from . import guide
+    print(guide.where(" ".join(args.keyword), limit=args.limit))
+
+
+def cmd_brief(args) -> None:
+    from . import guide
+    print(guide.brief(args.job, intent=args.intent) if args.job else guide.job_list())
+
+
+def cmd_finish(args) -> None:
+    """The chores after an edit is done, in order, stopping at the first that fails."""
+    from . import export, guide, recipes
+    from . import knowledge as kb
+    store = _store(args); edit = store.load()
+    lacks = guide.recipe_lacks(recipes.meta(store))
+    if lacks and not args.anyway:
+        print(f"1. recipe: not complete. Say what the edit list cannot know first:\n   stylebrain recipe-set {' '.join(f'{f} ...' for f in lacks)}"
+              "\n   (or pass --anyway to export without them)")
+        sys.exit(1)
+    print("1. recipe: complete" if not lacks else f"1. recipe: exported without {', '.join(lacks)}")
+    w, h = _wh(args.size, edit)
+    if args.file:
+        out = Path(args.file)
+        if not out.exists():
+            raise EditError(f"{out} is not there")
+        expect = args.seconds
+        print(f"2. file: {out} (rendered outside; the edit list was not exported)")
+    else:
+        out = Path(args.out or Path("exports") / f"{store.project}-v{store.head()}.mp4")
+        export.render(edit, out, w, h, args.fit, args.lufs, voice_chain=args.voice_chain)
+        expect = edit.duration / edit.fps
+        print(f"2. exported {out} ({format_time(edit.duration, edit.fps)})")
+        _rep_problems(edit)
+        _placement_lines(edit)
+    recipe_path = recipes.save(store, video=out)
+    breaks = []
+    for r in recipes.read(recipe_path):
+        breaks += kb.check_recipe(r)
+    c = export.check(out, expect, w, h, args.lufs, sheet=out.with_suffix(".frames.jpg"),
+                     talking=edit.music is not None and not args.file)
+    print("3. check: " + c.text().replace("\n", "\n   "))
+    if breaks:
+        print("   his rules: " + kb.format_breaks(breaks).strip().replace("\n", "\n   "))
+    if not c.ok:
+        print("Stopped: fix the problems above, then run `stylebrain finish` again. No record or preview was made.")
+        sys.exit(1)
+    print(f"4. record ({recipe_path}):")
+    try:
+        cmd_record_add(argparse.Namespace(recipe=str(recipe_path), intent=None, map=None, video=str(out), transcript=args.transcript,
+                                          seconds=None, judge=None))
+    except Exception as e:  # a record that cannot be measured must not lose the export
+        print(f"   not written: {type(e).__name__}: {e}. Run `stylebrain record-add {recipe_path}` by hand.")
+    if args.no_preview:
+        print("5. preview: skipped")
+    else:
+        small = guide.preview(out, args.preview_dir, seconds=c.facts["seconds"])
+        print(f"5. preview: {small} ({small.stat().st_size / 1e6:.1f} MB)")
+    print(f"Left for you: look at the frame sheet ({c.sheet or out.with_suffix('.frames.jpg')}) and say what you see; "
+          "`stylebrain ledger-recipes`; the five trial versions (`stylebrain brief trials`). Nothing was posted.")
+
+
+def cmd_research_kit(args) -> None:
+    from . import researchkit as research
+    names = [n for n in (args.tools or "").split(",") if n] or research.tools()
+    if args.out:
+        Path(args.out).write_text(research.bundle(names))
+        print(f"wrote {args.out}: the kit with {', '.join(names)}. Keep it in localStorage.__kitcode and add it with a blob-URL "
+              "script on pages that block the fetch (Instagram).")
+        return
+    print("Run this once on each YouTube page (it loads the kit and the tools from the repository):\n")
+    print(research.loader(names, args.sha or research.commit()))
+    print(f"\nThen: kit.start({json.dumps(names)}, 30)  and  kit.poll()  until it returns results. "
+          "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
+
+
+def cmd_research_digest(args) -> None:
+    from . import researchkit as research
+    text = research.digest(Path(args.file).read_text(), only=args.only, title=args.title or "")
+    if args.save:
+        out = Path(args.file).with_suffix(".digest.md")
+        out.write_text(text)
+        print(f"wrote {out}\n")
+    print(text, end="")
+
+
 def cmd_know_add(args) -> None:
     from . import knowledge as kb
     d = kb.add(args.rule, quote=args.quote or "", scope=args.scope or None, who=args.who, said=args.said, did=args.id,
@@ -3640,6 +3726,16 @@ def main(argv: list[str] | None = None) -> None:
           "photo, ps2, calendar, distribution, trials, remix, templates, model, footage, longform, process, brand"),
         A("--intent"), A("--state", help="built, partial, recorded, gap or backlog"), A("--gaps", action="store_true",
           help="the rules the software does not hold yet"), A("--quotes", action="store_true"), A("--json", action="store_true"))
+    add("where", cmd_where, "which module, command, document or skill covers something (instead of reading the layout list)",
+        A("keyword", nargs="+"), A("--limit", type=int, default=8))
+    add("brief", cmd_brief, "one job's reading list, first commands, his rules and what is owed after (no job: the list of jobs)",
+        A("job", nargs="?"), A("--intent"))
+    add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
+        A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
+        A("--sha", help="the commit to load from (default: origin/main)"))
+    add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",
+        A("file"), A("--only", nargs="*", help="keep rows whose name holds one of these"), A("--title"),
+        A("--save", action="store_true", help="also write FILE.digest.md beside it"))
     add("know-add", cmd_know_add, "write down a rule, preference or finding the moment he gives it",
         A("rule", help="the rule in one line"), A("--quote", help="his words"), A("--scope", action="append"), A("--id"),
         A("--who", default="michael", help="michael, finding, research or house"), A("--said", help="the day, default today"),
@@ -4218,6 +4314,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--voice-chain", action="store_true",
           help="clean up the voice: high-pass, EQ, de-esser and gentle compression (docs/techniques/voice-sound.md)"),
         A("--no-check", action="store_true"))
+    add("finish", cmd_finish, "after an edit is done: recipe check, export, file check, record and a small preview, in one go",
+        A("out", nargs="?"), *out, A("--file", help="a file rendered in Resolve: check and record that instead of exporting"),
+        A("--seconds", type=float, help="how long a --file should be"),
+        A("--fit", default="fill", choices=["fill", "fit"]), A("--voice-chain", action="store_true"),
+        A("--transcript", help="word timings of the finished video, for the record's speech measures"),
+        A("--anyway", action="store_true", help="export even though the recipe is not complete"),
+        A("--no-preview", action="store_true"), A("--preview-dir", help="default: the project files previews folder, else exports/previews"))
     add("recipe-set", cmd_recipe_set, "say what the edit list cannot know about this video (goal, hook, look, what it tests)",
         A("--goal"), A("--intent", help="the lens it is judged by, such as reach or follows"), A("--series"), A("--episode"), A("--idea", help="the calendar idea, such as i84"), A("--look"),
         A("--grade"), A("--fonts", nargs="*"), A("--captions", help="the caption preset"), A("--hook-line"),
