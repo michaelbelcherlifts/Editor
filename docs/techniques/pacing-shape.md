@@ -228,6 +228,40 @@ is expected for this shape.
 House look: the build-up is the level-up moment: each cut a flash of the next frame, the last
 half-beat cuts landing on the "LEVEL UP" card.
 
+## Round 107: Chris Bumstead's talks put the montage in the middle
+
+6 Chris Bumstead Shorts (December 2026, 13K to 26K views), `avsync` in the browser pane. Data:
+`data/technique-research/rounds/r107.json`.
+
+| Short | length | cuts | cuts per fifth | fast run (where, cuts, gap) |
+|---|---|---|---|---|
+| "Sometimes the fastest route..." (QVdf_K09OdY) | 60 s | 22 | 1, 14, 3, 2, 2 | 31-37%, 12 cuts, 0.30 s |
+| "How to stay disciplined this Winter" (ndIRlL_ixl4) | 45 s | 23 | 2, 12, 7, 0, 2 | 30-43%, 17 cuts, 0.33-0.38 s |
+| "The importance of having a why" (gSpf1VULhGQ) | 55 s | 46 | 12, 7, 19, 6, 2 | 0-5%, 35-37%, 49-62% (9, 5, 21 cuts), 0.32-0.35 s |
+| "Just Show Up" (CbR7cddS3EM) | 19 s | 5 | 0, 1, 0, 1, 3 | none |
+| "Starting Your Winter Arc" (DrqOwpJEs0w) | 17 s | 6 | 2, 1, 1, 1, 1 | none |
+| "Ready for the big leagues" (E89enZgbBao) | 26 s | 0 | one take | none |
+
+- **The three long talks (45 to 60 s) each put a burst of 9 to 21 cuts about 0.3 s apart in
+  the middle third (30 to 62%)**, then go back to the talk and ease off: last fifth 0.22 to
+  0.45x the average. Talk, burst, talk. Round 106's Alex Eubank montage sits at the end
+  instead (last fifth 3.67x).
+- **The burst cuts on action**: `cutmotion` puts 55 to 74% of those Shorts' cuts on motion
+  against 13 to 21% by chance, and into motion more than out of it (18 against 11). Round 83
+  found his held shots almost all locked off, so the motion is in the clips, not the camera.
+- **The bursts are not on the sound**: 2 to 17% of cuts within a frame of an onset, about
+  chance (7 to 10%), as with other talking Shorts (rounds 101, 104).
+- The short ones (17 to 26 s) have no burst: one take, or a cut every 2 to 5 s.
+
+For Michael: in a 45 to 60 s talk (why he chases 900 kg, a stat-maxing check-in), a 3 to 5 s
+run of 0.3 s training clips about a third of the way in, under the voice, breaks the talk up
+without the end-heavy shape. `rapid-montage --frames 10 --count 12` already makes the run without a
+song (the liveliest moment of each clip, 10 frames a shot at 30 fps); drop it under the voice. Under 30 s, skip it.
+`review`'s end-heavy warning stays quiet on this shape, as it should.
+
+House look: the burst is a "training montage" sequence: each 0.3 s clip a battle-transition
+flash frame in, the talk resuming in the dialogue box.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's
