@@ -2603,6 +2603,66 @@
    "state": "gap",
    "quote": "You are not considering how long the video would be. How to keep rehooking the viewer. or even What makes a good hook. Need to Open a loop and immediately close it. But by closing it, it opens a second loop that the viewer realizes they really want to know the answer to.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "loop1-closes-in-6s",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Loop 1 must close within 2 to 6 seconds, and its close must raise loop 2 (can he, what happens, how many more). Proven on Vince rope 10s 4.3M, Eubank Omegle 14s 75.6M, Noah reverse triathlon 179s 20.8M",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "length-from-loops",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Length follows the number of second loops: one loop 8-16 s; two beats 18-35 s; a counted loop with the count on screen 40-90 s; a stake with a number and checkpoints 150-180 s. Never run long on one loop",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "rehook-devices",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Re-hook devices to plan into every idea: a counter or scoreboard that stays on screen, a new problem every 15-25 s, a running gag, the question restated late, and the answer held to the last 3 seconds",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "talent-in-frame-not-hook",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "The talent is in frame one but is never the hook: the hook is another object, person or text line in the same frame (Russel Orhii record squat 197K, his speed ladder clip 422K)",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-is-format-plus-stake",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "A box that lasts is a voice or format plus a stake, with the inserted thing rotating (Solid Heaston, Noah Anderson, Vince, Japes Golf 'golf but one odd rule'); a single gimmick box collapses off-gimmick (Eubank Omegle)",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
