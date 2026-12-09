@@ -2591,6 +2591,18 @@
    "state": "gap",
    "quote": "B is a terrible idea. That's not intriguing To a viewer, it does not have longevity to it. ... if I can't understand it, a viewer definitely wouldn't.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "hook-loop-chain",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A hook opens a loop and closes it immediately, and the close opens a second loop the viewer really wants answered; every idea must be planned with its length and its re-hooks, not just a premise",
+   "state": "gap",
+   "quote": "You are not considering how long the video would be. How to keep rehooking the viewer. or even What makes a good hook. Need to Open a loop and immediately close it. But by closing it, it opens a second loop that the viewer realizes they really want to know the answer to.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
