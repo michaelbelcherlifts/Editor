@@ -2579,6 +2579,18 @@
    "state": "gap",
    "quote": "I have to stick to my powerlifting program, so I can't do challenges that go off program, at least not often.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-no-coding-twist",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Rejected box twist: 'I coded it' (building tools/code as the hook for gym videos). Not intriguing to a viewer and no longevity. A concept he cannot understand at once is one a viewer will not either: every blend must be explainable in one plain sentence with a storyboard",
+   "state": "gap",
+   "quote": "B is a terrible idea. That's not intriguing To a viewer, it does not have longevity to it. ... if I can't understand it, a viewer definitely wouldn't.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
