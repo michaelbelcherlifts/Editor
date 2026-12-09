@@ -297,6 +297,19 @@ def cmd_arsenal(args) -> None:
     print(f"{len(found)} of {len(arsenal.load())} entries (* = house pixel style)")
 
 
+def cmd_arsenal_twins(args) -> None:
+    from . import arsenal
+    if args.merge:
+        r = arsenal.merge_twins()
+        print(f"{r['before']} entries became {r['after']}: {len(r['merged'])} folded into the effect they repeat "
+              "(their words kept as examples; their old ids still work)")
+        return
+    groups = arsenal.word_twins()
+    for g in groups:
+        print(f"  {g[0]}: same effect as {', '.join(g[1:])}")
+    print(f"{len(groups)} groups of entries that differ only by their words" + (" (arsenal-twins --merge folds them)" if groups else ""))
+
+
 def cmd_arsenal_show(args) -> None:
     from . import arsenal
     e = arsenal.get(args.id)
@@ -4160,6 +4173,9 @@ def main(argv: list[str] | None = None) -> None:
             A("--look", help="one named look (see arsenal-looks), e.g. cinematic or clean-teaching")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
+    add("arsenal-twins", cmd_arsenal_twins, "entries that are the same effect with other words (should be one entry "
+        "with example text); --merge folds them into one, keeping the words as examples and the old ids working",
+        A("--merge", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",
         A("id"), A("--at", help="where it would go, to print the matching sfx-place commands"))
     add("arsenal-sheet", cmd_arsenal_sheet, "a preview sheet of arsenal graphics", *pick,

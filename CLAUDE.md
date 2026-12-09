@@ -71,7 +71,8 @@ Do not read these whole to find something. Two commands print only what a job ne
 ## Rules that go with a part of the editor
 
 - Pick an effect, text entrance, caption style or transition from the arsenal (`uv run stylebrain arsenal`) before
-  building anything by hand.
+  building anything by hand. New words on an existing effect are `--set text=...`, never a new entry;
+  `uv run stylebrain arsenal-twins` must list nothing (`--merge` folds twins, keeping old ids).
 - The house pixel look never shows the franchise's name or logo on screen. Story scenes in the overworld look use
   our own pixel art, never the franchise's name.
 - His default look is `neon`, kept subtle, skin never tinted. `blaze`, `iron-gold`, `night-ops` and `chalk-steel`

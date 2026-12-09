@@ -11,7 +11,9 @@
   "beats": [
    "turn",
    "payoff",
-   "beat"
+   "beat",
+   "emotion",
+   "chapter"
   ],
   "energy": 4,
   "creators": [],
@@ -22,33 +24,20 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "A white pop over the cut. Its middle lands on the cut.",
+  "about": "A white pop over the cut. Its middle lands on the cut. One effect, your words: 2 examples kept as variants (arsenal-show tr-flash); any old id still works.",
   "looks": [
    "editorial",
    "neon-night"
-  ]
- },
- {
-  "id": "tr-flash-long",
-  "kind": "transition",
-  "name": "Soft flash",
-  "template": "wipe",
-  "params": {
-   "kind": "flash",
-   "duration": 0.7
-  },
-  "beats": [
-   "emotion",
-   "chapter"
   ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "cut_at": 0.5,
-  "about": "A slower bloom of white. Time passing. Its middle lands on the cut.",
-  "looks": [
-   "editorial",
-   "neon-night"
+  "variants": [
+   {
+    "id": "tr-flash-long",
+    "name": "Soft flash",
+    "params": {
+     "duration": 0.7
+    },
+    "about": "A slower bloom of white. Time passing. Its middle lands on the cut."
+   }
   ]
  },
  {
@@ -194,7 +183,10 @@
   },
   "beats": [
    "payoff",
-   "beat"
+   "beat",
+   "cta",
+   "loop",
+   "joke"
   ],
   "energy": 4,
   "creators": [],
@@ -205,7 +197,21 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "A circle of colour bursts out to fill the frame. Its middle lands on the cut."
+  "about": "A circle of colour bursts out to fill the frame. Its middle lands on the cut. One effect, your words: 2 examples kept as variants (arsenal-show tr-iris-out); any old id still works.",
+  "looks": [
+   "editorial"
+  ],
+  "variants": [
+   {
+    "id": "tr-ed-iris-out",
+    "name": "Iris out to the ask",
+    "params": {
+     "duration": 0.7,
+     "color": "#ffffff"
+    },
+    "about": "A white circle grows from the middle and clears on him asking, or on the loop back. Place with --hit; its middle lands on the cut."
+   }
+  ]
  },
  {
   "id": "tr-shutter",
@@ -353,7 +359,9 @@
   },
   "beats": [
    "turn",
-   "hook"
+   "hook",
+   "stakes",
+   "escalation"
   ],
   "energy": 5,
   "creators": [],
@@ -364,9 +372,19 @@
    }
   ],
   "cut_at": 0.5,
-  "about": "RGB bars tear across the cut. Its middle lands on the cut.",
+  "about": "RGB bars tear across the cut. Its middle lands on the cut. One effect, your words: 2 examples kept as variants (arsenal-show tr-glitch); any old id still works.",
   "looks": [
    "neon-night"
+  ],
+  "variants": [
+   {
+    "id": "tr-neon-glitch",
+    "name": "Glitch into the attempt",
+    "params": {
+     "duration": 0.35
+    },
+    "about": "RGB blocks tear the frame for a third of a second on the cut to the attempt. Night and neon edits; once per reel."
+   }
   ]
  },
  {
@@ -380,15 +398,27 @@
   },
   "beats": [
    "emotion",
-   "vibe"
+   "vibe",
+   "payoff",
+   "turn"
   ],
-  "energy": 2,
+  "energy": 4,
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "A warm leak of light drifts over the cut. Vlog and cinematic. Its middle lands on the cut.",
+  "about": "A warm leak of light drifts over the cut. Vlog and cinematic. Its middle lands on the cut. One effect, your words: 2 examples kept as variants (arsenal-show tr-light-leak); any old id still works.",
   "looks": [
    "cinematic"
+  ],
+  "variants": [
+   {
+    "id": "tr-cine-leak",
+    "name": "Warm light leak into the result",
+    "params": {
+     "duration": 0.8
+    },
+    "about": "A warm glow washes over the cut from the lift to the reaction. Cinematic edits only; place with --hit."
+   }
   ]
  },
  {
@@ -402,15 +432,27 @@
   },
   "beats": [
    "chapter",
-   "emotion"
+   "emotion",
+   "hook",
+   "turn"
   ],
-  "energy": 3,
+  "energy": 4,
   "creators": [],
   "sfx": [],
   "cut_at": 0.5,
-  "about": "Hot orange flare blooms over the cut. Its middle lands on the cut.",
+  "about": "Hot orange flare blooms over the cut. Its middle lands on the cut. One effect, your words: 2 examples kept as variants (arsenal-show tr-burn); any old id still works.",
   "looks": [
    "cinematic"
+  ],
+  "variants": [
+   {
+    "id": "tr-cine-burn-hook",
+    "name": "Film burn into the hook",
+    "params": {
+     "duration": 0.6
+    },
+    "about": "A warm film burn flares across the first cut so the opening feels shot on film. Place with --hit; its middle lands on the cut."
+   }
   ]
  },
  {
@@ -474,38 +516,29 @@
   "beats": [
    "stakes",
    "setup",
-   "emotion"
+   "emotion",
+   "joke",
+   "loop",
+   "cta"
   ],
-  "energy": 2,
+  "energy": 3,
   "creators": [],
   "sfx": [],
   "looks": [
    "cinematic",
    "editorial"
   ],
-  "about": "Nearly a second down to black and back, like a film's scene break, before the attempt or a new chapter. No sound."
- },
- {
-  "id": "tr-cine-leak",
-  "kind": "transition",
-  "name": "Warm light leak into the result",
-  "template": "wipe",
-  "params": {
-   "kind": "light_leak",
-   "duration": 0.8
-  },
-  "cut_at": 0.5,
-  "beats": [
-   "payoff",
-   "turn"
-  ],
-  "energy": 4,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "A warm glow washes over the cut from the lift to the reaction. Cinematic edits only; place with --hit."
+  "about": "Nearly a second down to black and back, like a film's scene break, before the attempt or a new chapter. No sound. One effect, your words: 2 examples kept as variants (arsenal-show tr-cine-dip); any old id still works.",
+  "variants": [
+   {
+    "id": "tr-cine-smash-black",
+    "name": "Smash to black",
+    "params": {
+     "duration": 0.3
+    },
+    "about": "A third of a second of black: the deadpan beat before the punchline, or the end before the loop. Place with --hit; its middle lands on the cut."
+   }
+  ]
  },
  {
   "id": "tr-teach-swipe",
@@ -532,33 +565,6 @@
   "about": "A quick band in the look's accent between two teaching points. Set color to the video's accent (arsenal-tint)."
  },
  {
-  "id": "tr-neon-glitch",
-  "kind": "transition",
-  "name": "Glitch into the attempt",
-  "template": "wipe",
-  "params": {
-   "kind": "glitch",
-   "duration": 0.35
-  },
-  "cut_at": 0.5,
-  "beats": [
-   "stakes",
-   "escalation"
-  ],
-  "energy": 4,
-  "creators": [],
-  "sfx": [
-   {
-    "tag": "hit",
-    "at": 0.17
-   }
-  ],
-  "looks": [
-   "neon-night"
-  ],
-  "about": "RGB blocks tear the frame for a third of a second on the cut to the attempt. Night and neon edits; once per reel."
- },
- {
   "id": "tr-field-shutter",
   "kind": "transition",
   "name": "Olive shutter between days",
@@ -581,33 +587,6 @@
    "field-report"
   ],
   "about": "Top and bottom close in dark olive and open on the next day or the next phase. Place with --hit."
- },
- {
-  "id": "tr-cine-burn-hook",
-  "kind": "transition",
-  "name": "Film burn into the hook",
-  "template": "wipe",
-  "params": {
-   "kind": "burn",
-   "duration": 0.6
-  },
-  "cut_at": 0.5,
-  "beats": [
-   "hook",
-   "turn"
-  ],
-  "energy": 4,
-  "creators": [],
-  "sfx": [
-   {
-    "tag": "whoosh",
-    "at": 0.1
-   }
-  ],
-  "looks": [
-   "cinematic"
-  ],
-  "about": "A warm film burn flares across the first cut so the opening feels shot on film. Place with --hit; its middle lands on the cut."
  },
  {
   "id": "tr-cine-letterbox-lift",
@@ -637,31 +616,6 @@
    "field-report"
   ],
   "about": "Black bars snap shut and open on the walk-up or the first rep, like a trailer cut. Place with --hit; its middle lands on the cut."
- },
- {
-  "id": "tr-cine-smash-black",
-  "kind": "transition",
-  "name": "Smash to black",
-  "template": "wipe",
-  "params": {
-   "kind": "dip",
-   "duration": 0.3,
-   "color2": "#000000"
-  },
-  "cut_at": 0.5,
-  "beats": [
-   "joke",
-   "loop",
-   "cta"
-  ],
-  "energy": 3,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "cinematic",
-   "editorial"
-  ],
-  "about": "A third of a second of black: the deadpan beat before the punchline, or the end before the loop. Place with --hit; its middle lands on the cut."
  },
  {
   "id": "tr-teach-diagonal",
@@ -828,30 +782,6 @@
    "editorial"
   ],
   "about": "Black stripes close and open, magazine style, on the first cut or into the lift. Place with --hit; its middle lands on the cut."
- },
- {
-  "id": "tr-ed-iris-out",
-  "kind": "transition",
-  "name": "Iris out to the ask",
-  "template": "wipe",
-  "params": {
-   "kind": "iris_out",
-   "duration": 0.7,
-   "color": "#ffffff"
-  },
-  "cut_at": 0.5,
-  "beats": [
-   "cta",
-   "loop",
-   "joke"
-  ],
-  "energy": 2,
-  "creators": [],
-  "sfx": [],
-  "looks": [
-   "editorial"
-  ],
-  "about": "A white circle grows from the middle and clears on him asking, or on the loop back. Place with --hit; its middle lands on the cut."
  },
  {
   "id": "tr-field-bars",
