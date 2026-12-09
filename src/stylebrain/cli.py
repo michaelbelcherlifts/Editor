@@ -297,6 +297,19 @@ def cmd_arsenal(args) -> None:
     print(f"{len(found)} of {len(arsenal.load())} entries (* = house pixel style)")
 
 
+def cmd_arsenal_twins(args) -> None:
+    from . import arsenal
+    if args.merge:
+        r = arsenal.merge_twins()
+        print(f"{r['before']} entries became {r['after']}: {len(r['merged'])} folded into the effect they repeat "
+              "(their words kept as examples; their old ids still work)")
+        return
+    groups = arsenal.word_twins()
+    for g in groups:
+        print(f"  {g[0]}: same effect as {', '.join(g[1:])}")
+    print(f"{len(groups)} groups of entries that differ only by their words" + (" (arsenal-twins --merge folds them)" if groups else ""))
+
+
 def cmd_arsenal_show(args) -> None:
     from . import arsenal
     e = arsenal.get(args.id)
@@ -1512,6 +1525,8 @@ def cmd_fx_list(args) -> None:
 def cmd_keyframe(args) -> None:
     from . import moves
     move = moves.load(args.preset, args.keys)
+    if args.who:
+        move = {**move, "who": moves.parse_who(args.who), "follow": True}
     r = moves.bake(args.clip, args.out, move, _secs(args.at), args.beats, args.next, args.stretch, args.strength)
     extra = " (re-timed: silent through the move, sound back in sync after)" if r["retimed"] else ""
     print(f"wrote {r['out']}: {r['length']:.2f} s, the move runs {r['span']:.2f} s from {_secs(args.at):g}{extra}")
@@ -1522,6 +1537,39 @@ def cmd_keyframe(args) -> None:
                          (i.width, i.height), r["path"] or None)
         print(f"wrote {f}: paste it on the clip's Fusion page in DaVinci (Ctrl+V), then wire MediaIn1 into the first "
               "Move node and the last one into MediaOut1")
+
+
+def cmd_stinger(args) -> None:
+    from . import stinger
+    r = stinger.make(args.out, args.logo, args.text, args.style, args.dur, args.size, args.over, _secs(args.at),
+                     args.bg, args.font, args.colour, args.outline, args.glow, args.y, hold_out=args.hold_out)
+    where = f"over {args.over} from {_secs(args.at):g} s" if args.over else ("transparent: drop it on a track above the "
+                                                                              "video in DaVinci" if not args.bg else f"on {args.bg}")
+    print(f"wrote {r['out']}: {r['length']:.2f} s, {args.style} reveal, {where}")
+
+
+def cmd_stinger_cut(args) -> None:
+    from . import stinger
+    r = stinger.stinger_cut(args.a, args.b, args.out, _secs(args.at), args.logo, args.text, args.style, args.panel,
+                            args.dur, args.size, args.font, args.colour, args.outline, args.glow, args.direction)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the panel covers the cut at {r['cut']:.2f} s")
+
+
+def cmd_sticker(args) -> None:
+    from . import stickers
+    r = stickers.place(args.clip, args.image, args.out, _secs(args.at), args.dur, args.x, args.y, args.size, args.cut,
+                       args.motion, args.tilt, args.border, args.colour)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the sticker is on from {_secs(args.at):g} s for {args.dur:g} s ({args.motion})")
+
+
+def cmd_sticker_png(args) -> None:
+    from . import stickers
+    print(f"wrote {stickers.make_png(args.image, args.out, args.cut, args.border, args.colour)}")
+
+
+def cmd_stinger_list(args) -> None:
+    from . import stinger
+    print(stinger.list_text())
 
 
 def cmd_keyframe_fusion(args) -> None:
@@ -4160,6 +4208,9 @@ def main(argv: list[str] | None = None) -> None:
             A("--look", help="one named look (see arsenal-looks), e.g. cinematic or clean-teaching")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
+    add("arsenal-twins", cmd_arsenal_twins, "entries that are the same effect with other words (should be one entry "
+        "with example text); --merge folds them into one, keeping the words as examples and the old ids working",
+        A("--merge", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",
         A("id"), A("--at", help="where it would go, to print the matching sfx-place commands"))
     add("arsenal-sheet", cmd_arsenal_sheet, "a preview sheet of arsenal graphics", *pick,
@@ -5014,10 +5065,36 @@ def main(argv: list[str] | None = None) -> None:
     add("keyframe", cmd_keyframe, "keyframed moves on a clip: zooms, crash zooms, shakes, whips, slides, tilts, spins, freezes, reverses, speed ramps, "
         "ghost echo, spotlight that follows him, blur, glow, grade and RGB ramps (presets in move-list; any keys with --keys)",
         A("clip"), A("--out", required=True), *mv, A("--next", help="the next clip, for a move that is a transition"),
+        A("--who", help="in a two-shot, who the move follows when: 0:left,2.5:right (left, right or both)"),
         A("--fusion", help="also write the move as a Fusion .setting for DaVinci"))
     add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
         A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
     add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
+    lg = [A("--logo", help="a PNG logo (its alpha is kept)"), A("--text", help="or words set in one of our fonts (his initials, name)"),
+          A("--style", default="pop", help="pop, shine, glitch, stamp, sweep, spin or flicker"),
+          A("--font"), A("--colour", default="#ffffff"), A("--outline"), A("--glow", default="#ffffff"),
+          A("--size", type=float, default=0.5, help="logo width as a share of the frame")]
+    add("stinger", cmd_stinger, "an animated logo: revealed (pop, shine, glitch, stamp, sweep, spin, flicker), held and gone; "
+        "transparent .mov for a DaVinci track, on a colour, or over a clip",
+        A("--out", required=True), *lg, A("--dur", type=float, default=1.6), A("--over", help="a clip to put it over"),
+        A("--at", default="0"), A("--bg", help="a background colour instead of transparent"),
+        A("--y", type=float, default=0.5, help="height of its centre, 0 top to 1 bottom"),
+        A("--hold-out", action="store_true", help="stay on at the end instead of leaving"))
+    add("stinger-cut", cmd_stinger_cut, "a stinger transition: a panel sweeps across the cut with the logo on it and leaves on the next clip",
+        A("a"), A("b"), A("--out", required=True), A("--at", required=True, help="when in A the panel starts"), *lg,
+        A("--panel", default="#111111"), A("--dur", type=float, default=1.0),
+        A("--direction", default="left", choices=["left", "right", "up", "down"], help="the side the panel comes in from"))
+    sk = [A("--cut", default="auto", choices=["auto", "person", "flat", "none"],
+            help="how the background comes off: its own alpha or a flat backdrop (auto), the person mask, or none"),
+          A("--border", type=float, default=0.035), A("--colour", default="#ffffff", help="the die-cut border colour")]
+    add("sticker", cmd_sticker, "a meme or reaction sticker slapped on a clip: background off, white die-cut border, shadow, "
+        "pops on and rocks, spins, bobs or pulses",
+        A("clip"), A("image"), A("--out", required=True), A("--at", default="0"), A("--dur", type=float, default=2.0),
+        A("--x", type=float, default=0.5), A("--y", type=float, default=0.3), A("--size", type=float, default=0.35),
+        A("--motion", default="rock", choices=["rock", "spin", "bob", "pulse", "still"]), A("--tilt", type=float, default=-6.0), *sk)
+    add("sticker-png", cmd_sticker_png, "a picture made into a sticker PNG (background off, die-cut border, shadow) for a DaVinci track",
+        A("image"), A("--out", required=True), *sk)
+    add("stinger-list", cmd_stinger_list, "the logo reveals and how each is done in DaVinci")
     add("vfx", cmd_vfx, "VFX on a clip: lightning round him, sparks, a chalk clap, drifting smoke, embers, a muscle pump glow, "
         "muscle definition (vfx-list for the settings)",
         A("clip"), A("--out", required=True), A("--effect", required=True), A("--at", default="0"), A("--dur"),

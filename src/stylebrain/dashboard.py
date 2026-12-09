@@ -666,8 +666,10 @@ def effect_uses(base: str | Path = ".", entries: list[dict] | None = None) -> di
             if m:
                 by_kind.setdefault(m.group(1), x["id"])
     out: dict[str, list[dict]] = {}
+    merged = {v["id"]: x["id"] for x in entries for v in x.get("variants") or []}   # old ids of merged entries
 
     def note(fx: str, video: str, date: str | None, how: str, at=None) -> None:
+        fx = merged.get(fx, fx)
         rows = out.setdefault(fx, [])
         if not any(r["video"] == video and r["how"] == how and r["at"] == at for r in rows):
             rows.append({"video": video, "date": date or "", "how": how, "at": at})
@@ -909,11 +911,12 @@ def _transition_clip(how: str, a: Path, b: Path, out: Path, tmp: Path) -> None:
     _small(joined, out, 0.0, lead + 2 * frames / fps + 1.2)
 
 
-_ON_A_CLIP = re.compile(r"^(?:uv run )?stylebrain ([\w-]+) (?:CLIP|PHOTO) .*--out \S+")
+_ON_A_CLIP = re.compile(r"^(?:uv run )?stylebrain ([\w-]+) (?:\S+ )*?(?:CLIP|PHOTO)\b.*--out \S+|"
+                        r"^(?:uv run )?stylebrain ([\w-]+) .*--out \S+.*\b(?:CLIP|PHOTO)\b")
 _STANDS_FOR = {"{at}": "1.0", "A": "1.0", "S": "1.0", "{end}": "2.8", "B": "2.8", "E": "2.8", "T": "1.6", "{beats}": "1.0,1.8,2.6"}
 
 
-def _command_clip(how: str, a: Path, out: Path, tmp: Path) -> None:
+def _command_clip(how: str, a: Path, out: Path, tmp: Path, b: Path | None = None) -> None:
     """An effect that is one command on a clip (`stylebrain dream CLIP --out OUT ...`), run for real on the example shot."""
     import shlex
     from .cli import main
@@ -932,7 +935,8 @@ def _command_clip(how: str, a: Path, out: Path, tmp: Path) -> None:
             continue
         if w == "PHOTO":
             run(["ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", str(a), "-frames:v", "1", str(photo)])
-        args.append(str(a) if w == "CLIP" else str(photo) if w == "PHOTO" else _STANDS_FOR.get(w, w))
+        args.append(str(a) if w == "CLIP" else str(photo) if w == "PHOTO" else str(b or a) if w == "NEXT"
+                    else _STANDS_FOR.get(w, w))
         k += 1
     import contextlib
     import io
@@ -998,7 +1002,7 @@ def draw_effect_clips(base: str | Path = ".", repo: str | Path | None = None, on
     for x in baked:
         attempt(x, lambda out, tmp, x=x: _transition_clip(x["how"][0], a, b, out, tmp))
     for x in commands:
-        attempt(x, lambda out, tmp, x=x: _command_clip(x["how"][0], a, out, tmp))
+        attempt(x, lambda out, tmp, x=x: _command_clip(x["how"][0], a, out, tmp, b))
     return {"made": made, "failed": failed, "skipped": len(todo) - len(drawn) - len(baked) - len(commands)}
 
 

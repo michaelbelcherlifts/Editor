@@ -1528,6 +1528,102 @@
   "about": "A white flash on the shot right before it whips off into the next clip (studioznaak) (--next). Offer it."
  },
  {
+  "id": "mv-leak-transition",
+  "kind": "move",
+  "name": "Leak transition",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset leak-transition --at {at} --next CLIP",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "transition",
+   "story",
+   "memory"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "leak-transition",
+  "about": "A warm film light leak blooms over the cut and burns out to the next clip (a dreamy, nostalgic join) (--next). Offer it."
+ },
+ {
+  "id": "mv-leak-flash",
+  "kind": "move",
+  "name": "Leak flash",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset leak-flash --at {at}",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "hype",
+   "memory",
+   "beat"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "move": "leak-flash",
+  "about": "A quick red-orange leak flares across the shot on a beat and fades (no cut, just film catching light). Offer it."
+ },
+ {
+  "id": "mv-leak-fade-in",
+  "kind": "move",
+  "name": "Leak fade in",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset leak-fade-in --at {at}",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "opener",
+   "memory"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "leak-fade-in",
+  "about": "Open the video out of a white-hot film leak that cools off to show the first shot. Offer it."
+ },
+ {
+  "id": "mv-reframe-two",
+  "kind": "move",
+  "name": "Reframe two",
+  "how": [
+   "stylebrain keyframe CLIP --out OUT --preset reframe-two --at {at}",
+   "stylebrain keyframe-fusion --out reframe-two.setting --preset reframe-two --at {at}  (the same keys as Fusion tools for DaVinci)",
+   "--stretch to change its timing, --strength for how far it goes, --keys to change any keyframe"
+  ],
+  "beats": [
+   "story",
+   "talk",
+   "duo"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "move": "reframe-two",
+  "about": "A two-shot reframed punched in on whoever is talking: left, then right, then out wide on both (--who sets the switches). Offer it."
+ },
+ {
   "id": "mv-timelapse",
   "kind": "move",
   "name": "Time-lapse",
