@@ -2687,6 +2687,18 @@
    "state": "gap",
    "quote": "I really like 2 and 4. So let's start expanding on these.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-nerd-four",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The nerd side of his box, in his words, is four things: chess, games, hacking and guns",
+   "state": "gap",
+   "quote": "Chess, Games, Hacking, Guns,",
+   "gap": "nothing reads this yet"
   }
  ]
 }
