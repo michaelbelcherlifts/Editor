@@ -2663,6 +2663,18 @@
    "state": "gap",
    "quote": "Exactly.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "scheme-not-single-videos",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Plan the box as a broad scheme with a range of video types inside it, not as individual video ideas",
+   "state": "gap",
+   "quote": "I want you to stop thinking about making individual videos. And I want you to start thinking about a broader scheme with various video ideas.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
