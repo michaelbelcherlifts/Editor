@@ -2567,6 +2567,18 @@
    "state": "gap",
    "quote": "I don't have a cameraman, so I just have my camera tripod mic set up.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stay-on-program",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Video ideas must fit inside his programmed training: no challenges or stakes that change the lifts, weights or sets of his powerlifting program, except rarely",
+   "state": "gap",
+   "quote": "I have to stick to my powerlifting program, so I can't do challenges that go off program, at least not often.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
