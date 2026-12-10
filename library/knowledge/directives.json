@@ -2711,6 +2711,18 @@
    "state": "gap",
    "quote": "All right, let's begin stat maxing. Edit the content calendar that we have with this premise and everything you've learned about closing loops and putting ourselves in this box.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "no-lockpicking-fitness-first",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "No lock picking videos for now: it would shift his niche too much. Stay focused on fitness; non-fitness skills can come later, when he says",
+   "state": "gap",
+   "quote": "let's not do lockpicking for videos. I feel like that would shift my niche too much. Definitely want to stay focused on fitness. We can get into that later.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
