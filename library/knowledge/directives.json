@@ -2723,6 +2723,18 @@
    "state": "gap",
    "quote": "let's not do lockpicking for videos. I feel like that would shift my niche too much. Definitely want to stay focused on fitness. We can get into that later.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "humanize-scripts",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "story"
+   ],
+   "rule": "Scripts must not read as AI-written: run the humanizer skill over every script and emulate the storytelling flow of the creators he named (from their real transcripts)",
+   "state": "gap",
+   "quote": "I want you to get the humanizer skill for your writing because it's very obvious that this is an AI script. And then also look at these scripts from these YouTubers and Instagrammers that structure their videos certain ways and have a certain storytelling flow, and then emulate that.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
