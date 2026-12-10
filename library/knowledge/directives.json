@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-07",
+ "updated": "2026-12-10",
  "directives": [
   {
    "id": "system-not-memory",
@@ -2531,6 +2531,234 @@
     }
    ],
    "note": "The research rounds were also moved from hourly to every 6 hours on 7 Dec 2026 (his pick). On the height boosters previews, glance v4 against the final named the three stretches he had changed, 4% of the video."
+  },
+  {
+   "id": "box-hook-not-lift-physique-knowledge",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist)",
+   "state": "gap",
+   "quote": "I don't think a heavy lift anymore. My physique is decent, but not great. And in my expert level knowledge, it doesn't help as much as it used to because, again, the market's oversaturated, which is why we need to find something interesting to capture attention in the first 3 seconds outside of those 3 things.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-framework-volume-test",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Box framework: test several easily produced B-tier blend ideas, then iterate on the one the analytics favour; audience first, buyer later. Stat maxing stays the box only if it works",
+   "state": "gap",
+   "quote": "if we think stat maxing can work, absolutely, that can be our box. ... don't worry about question 5. We just want to build an audience first.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "solo-tripod-filming",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Every video idea must be filmable solo on a tripod with his mic; no cameraman",
+   "state": "gap",
+   "quote": "I don't have a cameraman, so I just have my camera tripod mic set up.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stay-on-program",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Video ideas must fit inside his programmed training: no challenges or stakes that change the lifts, weights or sets of his powerlifting program, except rarely",
+   "state": "gap",
+   "quote": "I have to stick to my powerlifting program, so I can't do challenges that go off program, at least not often.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-no-coding-twist",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Rejected box twist: 'I coded it' (building tools/code as the hook for gym videos). Not intriguing to a viewer and no longevity. A concept he cannot understand at once is one a viewer will not either: every blend must be explainable in one plain sentence with a storyboard",
+   "state": "gap",
+   "quote": "B is a terrible idea. That's not intriguing To a viewer, it does not have longevity to it. ... if I can't understand it, a viewer definitely wouldn't.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "hook-loop-chain",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A hook opens a loop and closes it immediately, and the close opens a second loop the viewer really wants answered; every idea must be planned with its length and its re-hooks, not just a premise",
+   "state": "gap",
+   "quote": "You are not considering how long the video would be. How to keep rehooking the viewer. or even What makes a good hook. Need to Open a loop and immediately close it. But by closing it, it opens a second loop that the viewer realizes they really want to know the answer to.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "loop1-closes-in-6s",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Loop 1 must close within 2 to 6 seconds, and its close must raise loop 2 (can he, what happens, how many more). Proven on Vince rope 10s 4.3M, Eubank Omegle 14s 75.6M, Noah reverse triathlon 179s 20.8M",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "length-from-loops",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Length follows the number of second loops: one loop 8-16 s; two beats 18-35 s; a counted loop with the count on screen 40-90 s; a stake with a number and checkpoints 150-180 s. Never run long on one loop",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "rehook-devices",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Re-hook devices to plan into every idea: a counter or scoreboard that stays on screen, a new problem every 15-25 s, a running gag, the question restated late, and the answer held to the last 3 seconds",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "talent-in-frame-not-hook",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "The talent is in frame one but is never the hook: the hook is another object, person or text line in the same frame (Russel Orhii record squat 197K, his speed ladder clip 422K)",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-is-format-plus-stake",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "A box that lasts is a voice or format plus a stake, with the inserted thing rotating (Solid Heaston, Noah Anderson, Vince, Japes Golf 'golf but one odd rule'); a single gimmick box collapses off-gimmick (Eubank Omegle)",
+   "state": "gap",
+   "quote": "Exactly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "scheme-not-single-videos",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Plan the box as a broad scheme with a range of video types inside it, not as individual video ideas",
+   "state": "gap",
+   "quote": "I want you to stop thinking about making individual videos. And I want you to start thinking about a broader scheme with various video ideas.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-nerd-lifter-and-self-experiment",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Box directions he chose to develop: (2) the nerd in a powerlifter's body (West Point, computer science, chess, games beside elite lifting) and (4) the experiment on himself (his voice, one number 760 to 900 drug tested, tests something odd on himself and reports honestly; stat maxing is the scoreboard). Directions 1 (contradicting result) and 3 (lives by game rules) were not picked",
+   "state": "gap",
+   "quote": "I really like 2 and 4. So let's start expanding on these.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-nerd-four",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The nerd side of his box, in his words, is four things: chess, games, hacking and guns",
+   "state": "gap",
+   "quote": "Chess, Games, Hacking, Guns,",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stat-maxing-is-the-box",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Stat maxing is the box from 9 Dec 2026: every calendar idea is planned inside it (the lift is the maxed stat and stays in frame; the hook is another stat, a test on himself or another person), and each idea's note carries its premise, loop 1 with where it closes, loop 2, the re-hook and the length",
+   "state": "gap",
+   "quote": "All right, let's begin stat maxing. Edit the content calendar that we have with this premise and everything you've learned about closing loops and putting ourselves in this box.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "no-lockpicking-fitness-first",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "No lock picking videos for now: it would shift his niche too much. Stay focused on fitness; non-fitness skills can come later, when he says",
+   "state": "gap",
+   "quote": "let's not do lockpicking for videos. I feel like that would shift my niche too much. Definitely want to stay focused on fitness. We can get into that later.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "humanize-scripts",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "story"
+   ],
+   "rule": "Scripts must not read as AI-written: run the humanizer skill over every script and emulate the storytelling flow of the creators he named (from their real transcripts)",
+   "state": "gap",
+   "quote": "I want you to get the humanizer skill for your writing because it's very obvious that this is an AI script. And then also look at these scripts from these YouTubers and Instagrammers that structure their videos certain ways and have a certain storytelling flow, and then emulate that.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "minecraft-origin-content",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "His gaming past is content: he was Minecraft Bedwars creator @maybezyloh (TikTok and Twitch), the old clips are still posted, and he wants many reels and scripts built on the Minecraft-to-gym story using those clips",
+   "state": "gap",
+   "quote": "I also think we can make a bunch of content on the fact that I was a famous Minecraft influencer, maybezyloh I was really big on Twitch and TikTok... I still have all my TikTok clips posted, that we can make a shit ton of reels about this, and then scripts, etc.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "minecraft-facts",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "story"
+   ],
+   "rule": "Minecraft facts for scripts: he still has the maybezyloh TikTok and Twitch; in-game name Zyloh_ (Hypixel Bedwars 362 stars, 6,667 games, 2,621 wins, 11,848 final kills, 11,355 beds broken, FKDR 3.61, read 9 Dec 2026); he stopped because of West Point; he was accused of cheating constantly",
+   "state": "gap",
+   "quote": "I still have the Tiktok and twitch but its been so many years lol. I dont remember but my user it Zyloh_. Had to focus on West Point/no time while I was there. I was accused of cheating all the time",
+   "gap": "nothing reads this yet"
   }
  ]
 }

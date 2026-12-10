@@ -5,7 +5,7 @@ The edit is kept as an edit list in `.stylebrain/`; Resolve timelines are built
 from it. Read `.claude/skills/talk-edit/SKILL.md` before editing, and
 `.claude/skills/animate/SKILL.md` before making any animation, and
 `.claude/skills/copy-effect/SKILL.md` before recreating an effect from a link or
-screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks, and
+screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks (then run `.claude/skills/humanizer/SKILL.md` over every script, caption or line he will say), and
 `.claude/skills/long-form/SKILL.md` before planning, cutting or checking a long YouTube video. Other skills in `.claude/skills/` cover styles, colour, autopilot, reviews,
 sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`; `data/trend-scout/reels_scout.js` scrolls the Reels tab and logs each reel).
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).

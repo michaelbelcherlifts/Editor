@@ -112,6 +112,31 @@ One spoken line per line of text. Rules for each line:
 Mark where each effect would go and which beat it serves: stakes, turn or
 payoff. An effect that serves none is left out.
 
+## 3b. Make it sound spoken, not written
+
+Michael, 9 Dec 2026, on a joke script: "it's very obvious that this is an AI script".
+Before a script is shown to him:
+
+1. Run `.claude/skills/humanizer/SKILL.md` over it (embedded mode). The tells that
+   kept showing up in scripts written for him: "It's not X. It's Y.", "I'm not saying
+   X. The data is.", a short closer after every beat ("That's a squat."), three
+   parallel verbs, and a tidy call to action.
+2. Match his own way of talking: plain, a little run-on, "basically", "obviously",
+   "definitely". Use a transcript of him (`.stylebrain/transcripts/`) as the sample
+   when one is at hand.
+3. Borrow the flow of the creators he named, from their transcripts
+   (`hook-study/all-transcripts.md` on the PC), not the wording:
+   - Solid Heaston: flat first-person statements, one concrete action or odd
+     admission per shot, real numbers and brand names, no set-up and no punchline
+     voice. Jokes are said as plain facts and the next line moves on.
+   - Noah Anderson: a fact, then "so naturally I wanted to test that", then the day
+     in order. Casual fillers ("low-key", "pretty", "definitely"), admits what went
+     wrong, one running gag that comes back.
+   - Tren Twins style fake facts: the absurd number is stated flat in the first
+     line and the conclusion follows as if it were logic.
+4. A joke line never explains itself and never gets a second sentence that
+   repeats it. End on a concrete line, not a slogan.
+
 ## 4. Check it
 
 Save the script to a text file and run:
