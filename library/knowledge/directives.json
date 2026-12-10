@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "directives": [
   {
    "id": "system-not-memory",
@@ -2698,6 +2698,18 @@
    "rule": "The nerd side of his box, in his words, is four things: chess, games, hacking and guns",
    "state": "gap",
    "quote": "Chess, Games, Hacking, Guns,",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stat-maxing-is-the-box",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Stat maxing is the box from 9 Dec 2026: every calendar idea is planned inside it (the lift is the maxed stat and stays in frame; the hook is another stat, a test on himself or another person), and each idea's note carries its premise, loop 1 with where it closes, loop 2, the re-hook and the length",
+   "state": "gap",
+   "quote": "All right, let's begin stat maxing. Edit the content calendar that we have with this premise and everything you've learned about closing loops and putting ourselves in this box.",
    "gap": "nothing reads this yet"
   }
  ]
