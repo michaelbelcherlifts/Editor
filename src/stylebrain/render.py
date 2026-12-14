@@ -15,8 +15,8 @@ to a browser binary to use that one; otherwise playwright's own is used
 
 from __future__ import annotations
 
+import contextlib
 import os
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -65,29 +65,31 @@ def render_html(html: str, out: str | Path, duration: float, fps: float = 30.0,
     skip = min(max(float(skip), 0.0), max(duration - 1.0 / fps, 0.0))
     frames = max(1, round((duration - skip) * fps))
     out.parent.mkdir(parents=True, exist_ok=True)
-    codec = (["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-vendor", "apl0"]
-             if transparent else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16"])
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", f"{fps}",
-                           "-c:v", "png", "-i", "-", *codec, "-r", f"{fps}", str(out)],
-                          stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
+    from . import fastio
+    codec = (fastio.alpha_codec() if transparent else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16"])
+    # Long renders run in several browsers at once, each on its own stretch of frames (one browser per
+    # stretch, started once); the stretches are joined without re-encoding. STYLEBRAIN_RENDER_WORKERS=1 turns it off.
+    workers = int(os.environ.get("STYLEBRAIN_RENDER_WORKERS") or min(8, max(1, fastio.CPUS // 2)))
+    workers = max(1, min(workers, frames // 30))
+
+    @contextlib.contextmanager
+    def page_ctx():
         with sync_playwright() as p:
             browser = _browser(p)
             page = browser.new_page(viewport={"width": width, "height": height})
             page.set_content(html, wait_until="load")
             page.evaluate("document.fonts.ready")
-            for n in range(frames):
-                page.evaluate(_SEEK, skip * 1000.0 + n * 1000.0 / fps)
-                ff.stdin.write(page.screenshot(omit_background=transparent, type="png"))
-            browser.close()
-    except BrokenPipeError:
-        pass
-    finally:
-        ff.stdin.close()
-        err = ff.stderr.read().decode(errors="replace")
-        code = ff.wait()
-    if code != 0:
-        raise EditError(f"ffmpeg could not write {out}: {err.strip()[-400:]}")
+            try:
+                yield page
+            finally:
+                browser.close()
+
+    def frame(n, page):
+        page.evaluate(_SEEK, skip * 1000.0 + n * 1000.0 / fps)
+        return page.screenshot(omit_background=transparent, type="png")
+
+    fastio.render_frames(frame, frames, out, fps, width, height, pix="png", codec=codec, setup=page_ctx,
+                         chunk=-(-frames // workers), workers=workers, quiet=True)
     return Rendered(str(out), frames, fps, width, height)
 
 
