@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
     try:
         from .resolve_builder import connect
-        found = probe(connect(), fix="--fix" in argv)
+        found = probe(connect(lock=False), fix="--fix" in argv)
     except EditError as e:
         found = {"state": "unreachable", "detail": str(e)}
     print(json.dumps(found))

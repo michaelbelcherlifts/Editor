@@ -16,7 +16,7 @@ def studio(tmp_path, monkeypatch):
     """A project with one built timeline, and Resolve reachable from the commands."""
     monkeypatch.chdir(tmp_path)
     project = Project(fps="30")
-    monkeypatch.setattr(resolve_builder, "connect", lambda: Resolve(project))
+    monkeypatch.setattr(resolve_builder, "connect", lambda *a, **k: Resolve(project))
     main(["new", "p", "--source", "/v/a.mov", "--fps", "30", "--frames", "300"])
     main(["cut", "2", "3"])
     main(["build"])
