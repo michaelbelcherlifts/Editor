@@ -546,7 +546,8 @@ def resolve_view(base: str | Path = ".", connect=None) -> dict:
     live: dict = {}
     try:
         if connect is None:
-            from .resolve_builder import connect
+            from .resolve_builder import connect as _connect
+            connect = lambda: _connect(lock=False)   # the dashboard only looks, so it needs no edit lock  # noqa: E731
         resolve = connect()
         project = resolve.GetProjectManager().GetCurrentProject()
         if project is None:

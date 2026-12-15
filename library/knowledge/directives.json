@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-07",
+ "updated": "2026-12-15",
  "directives": [
   {
    "id": "system-not-memory",
@@ -2531,6 +2531,295 @@
     }
    ],
    "note": "The research rounds were also moved from hourly to every 6 hours on 7 Dec 2026 (his pick). On the height boosters previews, glance v4 against the final named the three stretches he had changed, 4% of the video."
+  },
+  {
+   "id": "one-edit-at-a-time",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "One edit at a time on his machine. One edit holds the lock; every call to Resolve and every heavy render asks it first, and nothing is built into a Resolve project that is not that edit's own. A second edit waits; it does not work around the lock.",
+   "state": "built",
+   "quote": "Only work on one edit at a time. You are fucking up the timelines by switching.",
+   "held": [
+    "code:src/stylebrain/machine.py (`edit-lock take|release`, `require`, `check_resolve`; `resolve_builder.connect` asks it)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:take"
+    },
+    {
+     "attr": "stylebrain.machine:check_resolve"
+    },
+    {
+     "command": "edit-lock"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: two threads drove one Resolve and loaded their projects over each other; the 595 squat timelines were built into the talking-head project. Scripts that talk to Resolve outside `stylebrain` are held by the written rule only: they must run `stylebrain edit-lock` first."
+  },
+  {
+   "id": "never-exhaust-memory",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "No job may fill his machine's memory. One job gets at most a quarter of memory and never over 24 GB, workers are bounded by free memory and never all cores, frames are streamed and not held, and a job is stopped with everything it started when it passes the limit, when free memory runs low or when swap grows.",
+   "state": "built",
+   "quote": "You just blew up my computer. You just used like a terabyte of RAM, so I had to force reset. Don't ever do that again.",
+   "held": [
+    "code:src/stylebrain/machine.py (`watched`, `workers`, `run-capped`, `machine`); `media.run` runs every ffmpeg call under the watch",
+    "check:tests/test_machine.py (a real child is stopped at its limit; no module may start a pool without machine.workers)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:CAP_MAX_MB",
+     "at_most": 24576
+    },
+    {
+     "attr": "stylebrain.machine:MAX_WORKERS",
+     "at_most": 8
+    },
+    {
+     "attr": "stylebrain.machine:watched"
+    },
+    {
+     "command": "run-capped"
+    },
+    {
+     "command": "workers"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: a render with no limit took about 160 GB and then about 1 TB with swap, and he had to force a restart. The script that did it was written on the Mac during the edit and could not be read from the cloud; render scripts kept outside this repository must be started with `stylebrain run-capped`."
+  },
+  {
+   "id": "his-markers-are-never-lost",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "His markers are his work. Every read of Resolve saves the markers of every timeline to disk, a project is only switched after his markers and the open project are saved, and markers on a timeline other than the open one are pointed out. He is never asked to place markers again and is never told he may have lost them: they are read back from disk.",
+   "state": "built",
+   "quote": "I haven't touched any of the changes. You're the only one who's made changes on everything. Don't blame me for your fuck up.",
+   "held": [
+    "code:src/stylebrain/resolve_notes.py (`save_markers`, `saved_markers`, `open_project`; `markers --everywhere`, `markers-saved`, `resolve-open`)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.resolve_notes:save_markers"
+    },
+    {
+     "attr": "stylebrain.resolve_notes:open_project"
+    },
+    {
+     "command": "markers-saved"
+    },
+    {
+     "command": "resolve-open"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: a project was loaded over unsaved changes, his newest markers were gone, and he was asked to put them back. Earlier the same hour his notes on v2 were missed because only the first timeline was read."
+  },
+  {
+   "id": "review-before-he-sees-it",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process",
+    "grade"
+   ],
+   "rule": "Nothing is shown to him until it has passed the pre-show review on the exact file: blips, sync, black frames, pauses, the grade against the source, every overlay, and a look by someone other than whoever made the change. Not checked is not a pass, and 'checked' is only said with a passing receipt.",
+   "state": "built",
+   "quote": "when you make a change, actually review what you just did. I don't care if you have to have a different thread to review it, but like you're just making changes and it's terrible.",
+   "held": [
+    "code:src/stylebrain/preshow.py (`preshow VIDEO`, `preshow VIDEO --status`; the receipt is tied to the file)",
+    "setting:library/knowledge/jobs.json (the edit, first-cut, lift, grade and export briefs end with preshow)",
+    "check:tests/test_preshow.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:review"
+    },
+    {
+     "attr": "stylebrain.preshow:receipt_ok"
+    },
+    {
+     "command": "preshow"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    },
+    {
+     "file": "library/knowledge/jobs.json",
+     "contains": "stylebrain preshow"
+    }
+   ]
+  },
+  {
+   "id": "grade-never-worse-than-source",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "grade",
+    "look"
+   ],
+   "rule": "A grade is judged against the ungraded cut before he sees it: not darker, not greyer, saturation not boosted, and the light no less even than the source. Clips are matched to each other first (exposure held steady), then the look goes on; a look is never laid straight over every clip.",
+   "state": "built",
+   "quote": "The lighting is not consistent. The colors actually look worse than the original footage.",
+   "held": [
+    "check: `preshow VIDEO --source UNGRADED [--same-light]` (src/stylebrain/preshow.py grade_compare; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:grade_compare"
+    },
+    {
+     "attr": "stylebrain.preshow:BOOSTED",
+     "at_most": 1.1
+    },
+    {
+     "attr": "stylebrain.preshow:DARKER",
+     "at_least": 0.9
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "14 Dec 2026, 595 squat: the neon LUT went on every clip with no look at the source; the camera's auto-exposure drift (about 0.4 stop) was carried through and the LUT darkened and greyed it. The second pass put a magenta cast on his skin, which only the independent reviewer caught."
+  },
+  {
+   "id": "overlays-show-what-he-says",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Every picture or clip laid over him shows exactly what he says at that moment (one leg when he says one leg); if he misspoke, an asterisk note corrects the word. Each is looked at before it is placed.",
+   "state": "partial",
+   "quote": "I said isometric or isolated quad extension, and you just gave me a double legged quad extension. And maybe I misspoke. So if I misspoke, then you need to put an asterisk word, because I'm talking about one leg being weaker than the other, so you should only be using one leg.",
+   "held": [
+    "check: `preshow --overlays LIST` refuses an overlay nobody looked at, one without its words and what it shows, and one-against-two or left-against-right clashes (src/stylebrain/preshow.py says_shows; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:says_shows"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "gap": "Only one-against-two and left-against-right are caught by script; whether a picture is the right exercise or object still rests on the look and the second reviewer."
+  },
+  {
+   "id": "never-stretch-centre-on-him",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "look"
+   ],
+   "rule": "Never stretch or squeeze a picture or clip to fit: crop it to the shape it is shown in. A clip of him is cropped on him (head and chest in the middle, never his legs); check every clip.",
+   "state": "built",
+   "quote": "You also stretched or squeezed some of the images instead of centering me, and so it looks weird. Make sure you fix that, and so it's the normal ratio of the video. You can crop it, that's fine, but don't do what you just did.",
+   "held": [
+    "check: `preshow --overlays LIST` compares each overlay's shape with its box and measures where he is in the crop with the pose model (by eye, written down, when the model is not installed); a squeezed encode fails the frame check (src/stylebrain/preshow.py overlay_rows, centred; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:overlay_rows"
+    },
+    {
+     "attr": "stylebrain.preshow:centred"
+    },
+    {
+     "attr": "stylebrain.preshow:STRETCH",
+     "at_most": 0.05
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "Second quote, same day: \"I'm still not centered. Like, the clips that you're adding, it's like pointing at my legs and not my self. Like, you need to evaluate every clip.\""
+  },
+  {
+   "id": "no-blips-cut-pauses-clean",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "No blips: no piece shorter than a shot, no flash frames, no one-frame transition ends. A pause is cut out, never sped up into a one-frame piece. Size changes on him are smooth moves, with few hard cuts.",
+   "state": "built",
+   "quote": "There's still glitches. I don't understand how you're not processing this. Like, it's bouncing between different clips at different points.",
+   "held": [
+    "check: `preshow` finds two picture jumps closer than 0.2 s (blips), black gap frames, pauses over 0.6 s in his voice, and picture and sound of different lengths (src/stylebrain/preshow.py; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:blips"
+    },
+    {
+     "attr": "stylebrain.preshow:MAX_PAUSE",
+     "at_most": 0.6
+    },
+    {
+     "attr": "stylebrain.preshow:sync_rows"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "14 Dec 2026, squat talking head v5: pauses were played at 8x, which made 19 one-frame pieces; the ball wipe ended in one frame; the pause trims left the picture 11 frames shorter than the voice. Also his: \"making me bigger or making me smaller, but make it smooth. Don't just do cuts. Some cuts are okay, but don't overdo it.\""
+  },
+  {
+   "id": "music-is-his",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "music",
+    "sound"
+   ],
+   "rule": "He does the music himself. No song is picked or laid in unless he names one in that message; a build leaves an empty audio track named \"Music (yours)\" for him.",
+   "state": "recorded",
+   "quote": "Let me just do the music. you cant do it correctly.",
+   "gap": "The stage builder does not yet add the empty named music track by default, and nothing refuses a song a thread adds on its own."
+  },
+  {
+   "id": "code-never-changes-under-an-edit",
+   "said": "2026-12-14",
+   "who": "finding",
+   "scope": [
+    "process"
+   ],
+   "rule": "The code an edit runs from is never changed while that edit holds the machine. Speed-ups and other code work happen in a separate clone or worktree, are measured there, and reach the live checkout only between edits, through a merged pull request.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/machine.py (`require` refuses when the checkout's branch moved under the lock)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:branch"
+    },
+    {
+     "file": "tests/test_machine.py",
+     "contains": "test_code_is_not_switched_under_a_running_edit"
+    }
+   ],
+   "note": "14 Dec 2026: the speed-up thread rewrote the render scripts to use every core, unmeasured, in the checkout two edits were running from, an hour before the memory blow-up."
   }
  ]
 }

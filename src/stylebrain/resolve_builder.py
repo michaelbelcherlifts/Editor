@@ -23,8 +23,14 @@ MAC_API = "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Develo
 MAC_LIB = "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
 
 
-def connect():
-    """Connect to the running Resolve Studio (needs External scripting set to Local)."""
+def connect(edit: str | None = None, lock: bool = True):
+    """Connect to the running Resolve Studio (needs External scripting set to Local).
+
+    One edit at a time: unless `lock` is False (only for commands that just look), the edit lock must be
+    held (by `edit`, when named) and Resolve must have that edit's own project open, or nothing happens.
+    """
+    from . import machine
+    held = machine.require(edit) if lock else None
     os.environ.setdefault("RESOLVE_SCRIPT_API", MAC_API)
     os.environ.setdefault("RESOLVE_SCRIPT_LIB", MAC_LIB)
     modules = os.path.join(os.environ["RESOLVE_SCRIPT_API"], "Modules")
@@ -38,6 +44,8 @@ def connect():
     if resolve is None:
         raise EditError("could not reach Resolve; open it, open a project, and set "
                         "Preferences > System > General > External scripting to Local")
+    if lock:
+        machine.check_resolve(resolve, held)
     return resolve
 
 
