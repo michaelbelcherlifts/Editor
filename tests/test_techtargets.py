@@ -51,3 +51,12 @@ def test_beat_share_and_check():
     assert not next(f for f in found if f.check == "beat").ok
     _, found = tt.check("talk", off, 12, beats=beats)
     assert next(f for f in found if f.check == "beat").ok
+
+
+def test_three_to_ten_seconds_check():
+    _, found = tt.check("talk", [1.0, 12, 20], 25)
+    assert not next(f for f in found if f.check == "3-10s").ok
+    _, found = tt.check("talk", [1.0, 4, 7, 12, 20], 25)
+    assert next(f for f in found if f.check == "3-10s").ok
+    _, found = tt.check("lift", [], 25)
+    assert not any(f.check == "3-10s" for f in found)
