@@ -118,3 +118,32 @@ def test_merge_keeps_both_sides(tmp_path):
     assert v["views"] == 30 and v["first_seen"] == "2026-12-10" and len(v["history"]) == 2 and v["breakdown"] and v["auto"]
     assert "youtube:C" in a["videos"] and "youtube:@x:short" in a["channels"]
     assert outliers.merge(a, b) == 0
+
+
+def test_a_failed_download_leaves_no_parts_and_keeps_earlier_study_files(tmp_path):
+    (tmp_path / "B.words.json").write_text("{}")
+
+    def fetch(url, dest, max_height=720):
+        (Path(dest) / "B.f396.mp4").write_bytes(b"part")
+        (Path(dest) / "B.en.vtt").write_text("WEBVTT")
+        raise RuntimeError("HTTP Error 403")
+    with pytest.raises(RuntimeError):
+        st.study(SOURCE, tmp_path, fetch=fetch)
+    assert [p.name for p in tmp_path.iterdir()] == ["B.words.json"]
+
+
+def test_a_captions_rate_limit_does_not_lose_the_download(tmp_path, monkeypatch):
+    from stylebrain import reference
+    from stylebrain.edl import EditError
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append("--write-auto-subs" in cmd)
+        if calls[-1]:
+            raise EditError("Unable to download video subtitles for 'en': HTTP Error 429")
+        (tmp_path / "B.mp4").write_bytes(b"x")
+        return type("R", (), {"stdout": f"{tmp_path / 'B.mp4'}\n"})()
+    monkeypatch.setattr(reference, "run", run)
+    assert reference.fetch("u", tmp_path).name == "B.mp4" and calls == [True, False]
+    calls.clear()
+    assert reference.fetch("u", tmp_path, subs=False).name == "B.mp4" and calls == [False]
