@@ -1,0 +1,40 @@
+from stylebrain import techtargets as tt
+
+R107_WHY = [0.15, 0.46, 0.76, 1.06, 1.33, 1.69, 2.23, 2.49, 2.96, 4.59, 7.46, 10.36, 14.96, 17.06, 19.23, 19.62, 19.9,
+            20.23, 20.63, 22.39, 23.79, 27.36, 27.69, 28.03, 28.29, 28.56, 28.96, 29.26, 29.56, 29.82, 30.27, 30.66,
+            31.23, 31.93, 32.19, 32.53, 32.87, 33.12, 33.52, 33.79, 34.06, 34.46, 39.23, 43.73, 53.52, 54.76]
+
+
+def test_every_kind_loads_and_names_its_round():
+    for k in tt.kinds():
+        t = tt.target(k)
+        assert t["what"]
+        for key, v in t.items():
+            if isinstance(v, list) and v and isinstance(v[0], (int, float)):
+                assert v[0] <= v[1]
+
+
+def test_long_talk_with_mid_burst_passes():
+    p, found = tt.check("talk", R107_WHY, 55.28)
+    assert p.shape == "mid-burst"
+    by = {f.check: f for f in found}
+    assert by["shape"].ok and by["burst"].ok and by["pace"].ok
+
+
+def test_long_talk_without_burst_gets_a_plan():
+    cuts = [i * 4.0 for i in range(1, 12)]
+    _, found = tt.check("talk", cuts, 48)
+    burst = next(f for f in found if f.check == "burst")
+    assert not burst.ok and "rapid-montage" in burst.text
+
+
+def test_skit_setup_and_challenge_ending():
+    _, found = tt.check("skit", [1.0, 3, 5, 7, 9, 11, 13, 14, 15, 16], 17)
+    assert not next(f for f in found if f.check == "setup").ok
+    _, found = tt.check("challenge", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30], 30)
+    assert not next(f for f in found if f.check == "ending").ok
+
+
+def test_follow_lists_what_a_cut_list_cannot_show():
+    names = [k for k, _ in tt.follow("talk")]
+    assert "cut lead frames" in names and "captions" in names
