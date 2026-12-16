@@ -2652,6 +2652,21 @@ def cmd_research_kit(args) -> None:
           "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
 
 
+def cmd_drivers(args) -> None:
+    from . import drivers
+    names = [n for n in (args.attrs or "").split(",") if n] or None
+    hold = [n for n in (args.hold or "").split(",") if n]
+    rows = drivers.table(names=names, shuffles=args.shuffles, hold=hold)
+    if args.json:
+        print(json.dumps(rows, indent=1)); return
+    print(f"Inside each creator, {'age and ' + ', '.join(hold) if hold else 'age'} held, {args.shuffles} shuffles "
+          "(reach multiple for one standard deviation more):")
+    for r in rows[:args.top]:
+        print(f"  {r['attribute']:30} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['clips']} clips)")
+    print(f"{len(rows)} attributes tested; with this many, trust p under about {0.05 / max(len(rows), 1):.4f} "
+          "and a lean shared by most creators. docs/techniques/reach-drivers.md")
+
+
 def cmd_research_next(args) -> None:
     from . import researchnext as rn
     p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
@@ -4970,6 +4985,9 @@ def main(argv: list[str] | None = None) -> None:
     add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
         A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
         A("--sha", help="the commit to load from (default: origin/main)"))
+    add("drivers", cmd_drivers, "what goes with reach inside each creator: every measured attribute, age held, shuffle-tested (creator study)",
+        A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
+        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"))
     add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
         A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
         A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
