@@ -122,6 +122,11 @@ payoff. An effect that serves none is left out.
 Michael, 9 Dec 2026, on a joke script: "it's very obvious that this is an AI script".
 Before a script is shown to him:
 
+00. A loop on every line (Michael, 16 Dec 2026: "Every line, answer something, and gave you something to wonder
+   about"). Under every spoken line but the last write `# opens: the question the viewer now has`, and make the next
+   line answer it. `uv run stylebrain voice-check SCRIPT.txt --loops` prints the chain; a line that opens nothing is
+   rewritten or cut. His example: "My brother went missing for 2 days." / "We found his car at the airport." /
+   "He bought a one-way ticket to Vegas."
 0. Run `uv run stylebrain voice-check SCRIPT.txt` first: it measures the cheap tells (not-X-but-Y, closers, staged
    openers, dashes, stock words, a tidy CTA, a punch sentence ending every beat) so the skill pass starts clean.
 1. Run `.claude/skills/humanizer/SKILL.md` over it (embedded mode). The tells that

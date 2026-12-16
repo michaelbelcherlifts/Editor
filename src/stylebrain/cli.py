@@ -3360,7 +3360,9 @@ def cmd_script_check(args) -> None:
         for key, text in story.STORY_QUESTIONS.items():
             print(f"  {key}: {text}")
         return
-    text = Path(args.script).read_text()
+    from . import box
+    raw = Path(args.script).read_text()
+    text = box.spoken(raw)
     if args.intent:
         from . import intent as intent_mod
         if args.intent not in intent_mod.names():
@@ -3372,6 +3374,8 @@ def cmd_script_check(args) -> None:
                                                   for b in out["rule_breaks"]]
     from . import box
     out["voice"] = box.voice_check(text)
+    out["loops"] = box.loop_check(raw)
+    out["notes"] += out["loops"]
     out["notes"] += [f"reads as machine-written, line {v['line']}: {v['tell']} ({v['found']})" for v in out["voice"]]
     if args.story:
         try:
@@ -4724,6 +4728,19 @@ def cmd_frames(args) -> None:
         print(text, end="")
 
 
+def cmd_box_laws(args) -> None:
+    from . import box
+    plan = _plan()
+    if args.tag:
+        try:
+            box.tag_laws(plan, {k: [w.strip() for w in v.split(",") if w.strip()] for k, v in _kv(args.tag).items()})
+        except ValueError as e:
+            raise EditError(str(e)) from e
+        plan.save()
+    c = box.law_cover(plan, start=args.start, days=args.days)
+    print(json.dumps(c, indent=2) if args.json else box.format_law_cover(c))
+
+
 def cmd_voice_check(args) -> None:
     from . import box
     if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
@@ -4731,19 +4748,28 @@ def cmd_voice_check(args) -> None:
         bad = 0
         for f in sorted(Path(args.script).glob("*.txt")):
             text = f.read_text()
+            loops = box.loop_check(text)
+            text = box.spoken(text)
             said = "\n".join(ln for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("["))
-            tells = box.voice_check(text)
+            tells = box.voice_check(text) + [{"line": 0, "tell": x} for x in loops]
             breaks = kb.check_text(text, "script")
             secs = story.check_script(said)["seconds"] if said.strip() else 0
             blanks = text.count("[")
             bad += bool(tells or breaks)
             print(f"{f.name:<44}{secs:>4.0f} s  {blanks:>2} blanks  " + ("clean" if not (tells or breaks) else
-                  "; ".join([f"line {t['line']} {t['tell']}" for t in tells] + [f"rule {b['id']}" for b in breaks])))
+                  "; ".join([(f"line {t['line']} " if t["line"] else "") + t["tell"] for t in tells] + [f"rule {b['id']}" for b in breaks])))
         if bad:
             raise SystemExit(1)
         return
     text = Path(args.script).read_text() if Path(args.script).exists() else args.script
-    found = box.voice_check(text)
+    if args.loops:
+        print(box.format_loops(text))
+        bad = box.loop_check(text)
+        print("\n".join(bad) if bad else "Every line opens a question.")
+        if bad:
+            raise SystemExit(1)
+        return
+    found = box.voice_check(box.spoken(text))
     if args.json:
         print(json.dumps(found, indent=2)); return
     print(box.format_voice(found))
@@ -6205,8 +6231,13 @@ def main(argv: list[str] | None = None) -> None:
         A("--example", action="store_true", help="fill the stat maxing example values"),
         A("--fill", nargs="*", metavar="SLOT=TEXT", help="values for slots; a slot left out stays in brackets for him"),
         A("--out", help="write the script here (one spoken line per line, # opens: under each)"))
+    add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
+        A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
+        A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
+        A("--json", action="store_true"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
-        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
+        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, lines that open no question, rules broken)"),
+        A("--loops", action="store_true", help="print the loop chain: each line and the question its `# opens:` note leaves"), A("--json", action="store_true"))
     add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),
         A("--file", help="many at once: a JSON list of {id, premise, loop1, close, loop2, rehook, length, hook, title, shots}; no id but a title and pillar adds a new idea, and date schedules it"),
         A("--premise"), A("--loop1"), A("--close", type=float, help="the second loop 1 closes"),

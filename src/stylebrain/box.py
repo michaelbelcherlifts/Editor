@@ -65,7 +65,7 @@ def loop_note(premise: str, loop1: str, close_s: float, loop2: str, rehook: str,
 def parse_note(note: str | None) -> dict:
     """{"premise", "loop 1", "loop 2", "re-hook", "length", "close_s"} for the parts a note has."""
     note = note or ""
-    marks = [(m.start(), m.group(1)) for m in re.finditer(r"\b(PREMISE|LOOP 1|LOOP 2|RE-HOOK|LENGTH|FILMING|BOX|EVIDENCE):", note)]
+    marks = [(m.start(), m.group(1)) for m in re.finditer(r"\b(PREMISE|LOOP 1|LOOP 2|RE-HOOK|LENGTH|FILMING|BOX|EVIDENCE|LAWS):", note)]
     out: dict = {}
     for n, (pos, name) in enumerate(marks):
         end = marks[n + 1][0] if n + 1 < len(marks) else len(note)
@@ -173,10 +173,104 @@ def apply_loops(plan, items: list[dict]) -> list[tuple[str, list[str]]]:
         fields = {"note": loop_note(it["premise"], it["loop1"], it["close"], it["loop2"], it["rehook"], it["length"], extra)}
         fields.update({k: it[k] for k in ("hook", "title", "shots", "series", "hook_type", "pillar", "cta") if k in it})
         bad = check_idea(plan.set_idea(it["id"], **fields))
+        if it.get("laws"):
+            tag_laws(plan, {it["id"]: it["laws"]})
         if it.get("date"):
             plan.schedule(it["id"], it["date"])
         out.append((it["id"], bad))
     return out
+
+
+# His eleven content laws (`content-laws`, 16 Dec 2026) ------------------------------------------
+
+LAWS = {
+    "mirror": "viewers see themselves in him",
+    "future-self": "he proves the life they want is possible",
+    "messaging": "one clear message every video ties back to",
+    "enemy": "a common enemy for the audience",
+    "before": "his old self is his best marketing",
+    "consistency": "the version of himself he wants to be known for",
+    "polarity": "one thing the industry disagrees with",
+    "transformation": "the process and the result, shown",
+    "levels": "the first videos are meant to be bad; get through them",
+    "gap": "the audience feels the distance to where they want to be",
+    "repeated-offender": "one thing said a hundred different ways",
+}
+
+
+def idea_laws(idea: dict) -> list[str]:
+    """The laws an idea's note says it serves ("LAWS: before, transformation.")."""
+    raw = parse_note(idea.get("note")).get("laws", "")
+    return [w for w in (x.strip(" .").lower() for x in raw.split(",")) if w in LAWS]
+
+
+def tag_laws(plan, tags: dict[str, list[str]]) -> None:
+    """Write or replace the LAWS line on each idea's note; an unknown law is an error, not a silent drop."""
+    for iid, laws in tags.items():
+        bad = [w for w in laws if w not in LAWS]
+        if bad:
+            raise ValueError(f"{iid}: not one of his laws: {', '.join(bad)} (laws: {', '.join(LAWS)})")
+        note = re.sub(r"\s*LAWS:[^.]*\.", "", plan.idea(iid).get("note") or "").strip()
+        plan.set_idea(iid, note=(note + " LAWS: " + ", ".join(laws) + ".").strip())
+
+
+def law_cover(plan, start: str | None = None, days: int = 14) -> dict:
+    """Per law, the planned reels in the window that serve it; `untagged` are the ones with no LAWS line."""
+    import datetime as dt
+    first = dt.date.fromisoformat(start) if start else dt.date.today()
+    last = (first + dt.timedelta(days=days)).isoformat()
+    want = {p["idea"] for p in plan.posts if p.get("status") != "dropped" and first.isoformat() <= p["date"] < last}
+    ideas = [i for i in plan.ideas if i["id"] in want and i.get("format", "reel") == "reel" and not i.get("hold")]
+    cover = {law: [i["id"] for i in ideas if law in idea_laws(i)] for law in LAWS}
+    return {"ideas": len(ideas), "cover": cover, "untagged": [i["id"] for i in ideas if not idea_laws(i)]}
+
+
+def format_law_cover(c: dict) -> str:
+    lines = [f"{len(v):>3}  {law:<18}{LAWS[law]}" + ("" if v else "   <- nothing planned serves this") for law, v in c["cover"].items()]
+    lines.append(f"{c['ideas']} reels in the window" + (f"; no LAWS line on: {', '.join(c['untagged'])}" if c["untagged"] else ""))
+    return "\n".join(lines)
+
+
+# A loop on every line (`loop-every-line`, 16 Dec 2026) ------------------------------------------
+
+def spoken(text: str) -> str:
+    """A script without its `# opens:` notes, for anything that times or reads the spoken lines."""
+    return "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+
+
+def loop_lines(text: str) -> list[dict]:
+    """[{"line", "said", "opens"}]: each spoken line and the question its `# opens:` note says it leaves."""
+    out: list[dict] = []
+    for ln in (x.strip() for x in text.splitlines() if x.strip()):
+        m = re.match(r"#\s*opens:\s*(.+)", ln, re.IGNORECASE)
+        if m and out:
+            out[-1]["opens"] = m.group(1).strip()
+        elif not ln.startswith("#"):
+            out.append({"line": len(out) + 1, "said": ln, "opens": None})
+    return out
+
+
+def loop_check(text: str) -> list[str]:
+    """Lines that leave the viewer nothing to wonder about. Every spoken line but the last needs a
+    `# opens: the question` note under it; a line that is only a [blank for him] is his to fill and is skipped.
+    The note is the writer's claim, so the output prints the chain for a reader to judge."""
+    lines = loop_lines(text)
+    bad = []
+    for it in lines[:-1]:
+        if re.fullmatch(r"\[[^\]]*\]", it["said"]):
+            continue
+        if not it["opens"]:
+            bad.append(f"line {it['line']} opens nothing: \"{it['said'][:70]}\"")
+        elif not it["opens"].rstrip().endswith("?"):
+            bad.append(f"line {it['line']}: the opens note is not a question (\"{it['opens'][:60]}\")")
+    seen = [it["opens"].lower() for it in lines if it["opens"]]
+    if len(seen) != len(set(seen)):
+        bad.append("the same question is opened twice; each answer should open a new one")
+    return bad
+
+
+def format_loops(text: str) -> str:
+    return "\n".join(f"{it['line']:>3}. {it['said']}\n       -> {it['opens'] or '(nothing)'}" for it in loop_lines(text))
 
 
 # The voice lint --------------------------------------------------------------------------------
