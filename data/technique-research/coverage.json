@@ -366,7 +366,15 @@
    "id": "combined-model",
    "question": "Fitted together (cuts 3-10 s, words per minute, motion, text on frame 1, longest shot), how much of a creator's spread in reach do edit choices explain?",
    "method": "data",
-   "run": "one within-creator least-squares fit on drivers.rows() with those attributes; report R squared in and out of sample (leave one creator out)",
+   "run": "uv run stylebrain drivers --combined",
+   "done": 124,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "topic-words",
+   "question": "Which words in a Short's title or opening transcript (topics, not hook forms) go with reach inside a creator?",
+   "method": "data",
+   "run": "tokenise meta.title and transcript_start per Short; run drivers.driver on each word present in 15+ clips; correct for the number tested",
    "done": null,
    "note": "docs/techniques/reach-drivers.md"
   }

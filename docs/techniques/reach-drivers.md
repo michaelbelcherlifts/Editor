@@ -186,6 +186,25 @@ anywhere in the first second 1.09x (p 0.20). A title already up on the very firs
 and movement are held; text that arrives a little later does not. When a reel has an on-screen hook, have it up
 from frame 1 rather than animating it in.
 
+## All together: how much do edit choices explain? (round 124, 16 Dec 2026)
+
+One least-squares fit inside each creator with cuts 3 to 10 s in, motion, text on frame 1, the longest shot and
+length (age held), 232 Shorts, 12 creators. Scored two ways: on the clips it was fitted on, and leaving each
+creator out in turn and predicting that creator's Shorts from the other eleven.
+
+| Fit | Explained, fitted clips | Explained, creator left out |
+|---|---|---|
+| age alone | 14% | 13% |
+| age + the five edit attributes | 27% | 19% |
+| age + cuts per minute only | 20% | 17% |
+
+Inside each fit: cuts 3-10 s 1.18x, motion 1.19x, text on frame 1 1.20x, longest shot 0.85x, length 1.04x per
+SD. On a creator the model never saw, the edit choices add about 6 points to what age alone explains, and about
+four fifths of why one of a creator's Shorts beats another is still unexplained: the idea, the story, the topic
+and luck, which this data cannot see. The edit levers are real but small; the idea comes first (matches
+first-model results and his "story over visuals" rule). Run: `uv run stylebrain drivers --combined`
+(add `--attrs a,b,c` to try another set).
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the

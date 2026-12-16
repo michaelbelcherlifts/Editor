@@ -2487,6 +2487,15 @@ def cmd_drivers(args) -> None:
     from . import drivers
     names = [n for n in (args.attrs or "").split(",") if n] or None
     hold = [n for n in (args.hold or "").split(",") if n]
+    if args.combined:
+        r = drivers.combined(**({"names": tuple(names)} if names else {}))
+        print(f"One fit inside each creator, {r['clips']} clips, {r['creators']} creators (age held):")
+        for k, v in r["effects"].items():
+            print(f"  {k:30} {v:.2f}x per standard deviation")
+        print(f"Share of each creator's spread in reach explained: {r['r2_in']:.0%} on these clips "
+              f"(age alone {r['r2_age_only']:.0%}); {r['r2_out']:.0%} on a creator left out (age alone "
+              f"{r['r2_out_age_only']:.0%}). docs/techniques/reach-drivers.md")
+        return
     if args.halves:
         for label, part in zip(("older half", "newer half"), drivers.halves()):
             print(f"{label} of each creator's Shorts:")
@@ -4784,7 +4793,8 @@ def main(argv: list[str] | None = None) -> None:
     add("drivers", cmd_drivers, "what goes with reach inside each creator: every measured attribute, age held, shuffle-tested (creator study)",
         A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
         A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"),
-        A("--halves", action="store_true", help="run on each creator's older and newer half apart (does a lean last?)"))
+        A("--halves", action="store_true", help="run on each creator's older and newer half apart (does a lean last?)"),
+        A("--combined", action="store_true", help="fit the strongest attributes together (or --attrs) and say how much they explain"))
     add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
         A("--browser", action="store_true", help="a video round in the browser pane on the Mac (default: a cloud round)"),
         A("--cloud", help="a named cloud round from coverage.json"),

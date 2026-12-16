@@ -191,3 +191,37 @@ def halves(data: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
         old += ds[:len(ds) // 2]
         new += ds[len(ds) // 2:]
     return old, new
+
+
+COMBINED = ("cuts_3_10s", "motion", "text_on_frame_1", "longest_shot", "log_length")   # round 124
+
+
+def combined(data: list[dict] | None = None, names: tuple[str, ...] = COMBINED) -> dict:
+    """One within-creator fit of reach on several edit attributes at once (age held).
+
+    `r2_in` is the share of each creator's spread in reach the fit explains on the clips it was fitted on;
+    `r2_out` fits on all but one creator and scores the one left out, so it is the honest number for a new video.
+    """
+    data = rows() if data is None else data
+    have = [d for d in data if all(n in d["attrs"] for n in names)]
+    groups = [d["creator"] for d in have]
+    cols = [_demean([d["age"] for d in have], groups)] + [_demean([d["attrs"][n] for d in have], groups) for n in names]
+    sd = [c.std() or 1.0 for c in cols]
+    X = np.column_stack([c / s for c, s in zip(cols, sd)])
+    y = _demean([d["reach"] for d in have], groups)
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    r2_in = 1 - float(((y - X @ beta) ** 2).sum() / (y ** 2).sum())
+    agex = 1 - float(((y - X[:, :1] @ np.linalg.lstsq(X[:, :1], y, rcond=None)[0]) ** 2).sum() / (y ** 2).sum())
+
+    def out_of_sample(M: np.ndarray) -> float:
+        resid = tot = 0.0
+        for g in sorted(set(groups)):
+            test = np.array([k == g for k in groups])
+            b = np.linalg.lstsq(M[~test], y[~test], rcond=None)[0]
+            resid += float(((y[test] - M[test] @ b) ** 2).sum())
+            tot += float((y[test] ** 2).sum())
+        return 1 - resid / tot
+
+    return {"clips": len(have), "creators": len(set(groups)), "r2_in": round(r2_in, 3), "r2_age_only": round(agex, 3),
+            "r2_out": round(out_of_sample(X), 3), "r2_out_age_only": round(out_of_sample(X[:, :1]), 3),
+            "effects": {n: round(float(10 ** b), 2) for n, b in zip(("age",) + tuple(names), beta)}}

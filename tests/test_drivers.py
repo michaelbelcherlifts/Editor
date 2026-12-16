@@ -51,3 +51,9 @@ def test_halves_split_each_creator(tmp_path):
     old, new = drivers.halves(drivers.rows(tmp_path))
     assert len(old) == len(new) == 24
     assert max(d["age"] for d in new) <= min(d["age"] for d in old)
+
+
+def test_combined_fit_finds_the_planted_driver(tmp_path):
+    _write(tmp_path)
+    r = drivers.combined(drivers.rows(tmp_path), names=("cuts_per_minute", "noise"))
+    assert r["r2_in"] > 0.8 and r["r2_out"] > 0.7 and r["effects"]["cuts_per_minute"] > 1.5
