@@ -194,6 +194,74 @@ both" and lifter-humour skits: one shot for the setup, then speed up into the pu
 House look: hold the setup as one dialogue-box exchange, then fire the punchline as rapid
 battle-menu cuts; no slow fade at the end.
 
+## Motivational Shorts: Alex Eubank (round 106, 7 Dec 2026)
+
+Six of Alex Eubank's latest YouTube Shorts (@officialalexeubank), `avsync.js` through the
+research kit, whole Shorts (raw numbers in `data/technique-research/rounds/r106.json`):
+
+| Short | views | length | cuts | a minute | fifths 1 to 5 | cuts on a sound onset (chance) |
+|---|---|---|---|---|---|---|
+| "Looked just as good without it" (ciMu8nM4UOA) | 27K | 10 s | 7 | 42 | 0.71, 1.43, 1.43, 0.71, 0.71 | 57% (14%) |
+| "Married?" (Lvm2DcOw7Qw) | 19K | 16 s | 11 | 41 | 0.45, 1.36, 1.36, 1.36, 0.45 | 9% (20%) |
+| "Dear Bruce condo" (LJl41pLrXvY) | 18K | 25 s | 9 | 22 | 1.11, 0.56, 1.67, 0.56, 1.11 | 33% (20%) |
+| "Cool feature but make sure you're locking in irl too" (-Xqzehm_sQ4) | 15K | 21 s | 0 | 0 | one take | - |
+| "Vision is everything" (ol20oitXS1A) | 13K | 40 s | 15 | 23 | 0, 0.33, 0.33, 0.67, **3.67** | 67% (26%) |
+| "CHASE YOUR DREAMS" (2XL40ctpfzk) | 12K | 29 s | 11 | 23 | 0.45, 0, 1.82, 1.36, 1.36 | 36% (25%) |
+
+- **His music Shorts cut on the sound**: pooled, 41% of 53 cuts land within a frame of an
+  onset against 22% by chance, a median of about 30 ms (one frame) before it. The talking
+  one ("Married?") does not, like the skits and challenges (rounds 101, 104).
+- **A crescendo ending.** "Vision is everything" talks for 29 s over three shots, then cuts
+  every 0.6 s, then every 0.3 s into the last frame (11 cuts in the last 6 s, last fifth
+  3.67x), every one on an onset. "CHASE YOUR DREAMS" also holds two long opening shots (4 s and
+  10 s), then cuts every 0.3 to 2 s to the end. This is the motivational-edit shape: talk, then a montage that speeds
+  up into the end, the opposite of round 8's eased-off ending.
+- The others are the usual even shape; the one take is a 21 s talk.
+
+New in the editor: `rapid-montage --build-up` cuts four beats a shot over the first
+quarter, then two, then one, then two cuts a beat over the last 15%
+(`montage.build_up_lengths`), so a montage can speed up into the end on the song's beats.
+For Michael: a motivational close (the 900 kg quest, Day N of the log) can end on a
+build-up montage after the talking part; `review`'s end-heavy warning will fire on it, which
+is expected for this shape.
+
+House look: the build-up is the level-up moment: each cut a flash of the next frame, the last
+half-beat cuts landing on the "LEVEL UP" card.
+
+## Round 107: Chris Bumstead's talks put the montage in the middle
+
+6 Chris Bumstead Shorts (December 2026, 13K to 26K views), `avsync` in the browser pane. Data:
+`data/technique-research/rounds/r107.json`.
+
+| Short | length | cuts | cuts per fifth | fast run (where, cuts, gap) |
+|---|---|---|---|---|
+| "Sometimes the fastest route..." (QVdf_K09OdY) | 60 s | 22 | 1, 14, 3, 2, 2 | 31-37%, 12 cuts, 0.30 s |
+| "How to stay disciplined this Winter" (ndIRlL_ixl4) | 45 s | 23 | 2, 12, 7, 0, 2 | 30-43%, 17 cuts, 0.33-0.38 s |
+| "The importance of having a why" (gSpf1VULhGQ) | 55 s | 46 | 12, 7, 19, 6, 2 | 0-5%, 35-37%, 49-62% (9, 5, 21 cuts), 0.32-0.35 s |
+| "Just Show Up" (CbR7cddS3EM) | 19 s | 5 | 0, 1, 0, 1, 3 | none |
+| "Starting Your Winter Arc" (DrqOwpJEs0w) | 17 s | 6 | 2, 1, 1, 1, 1 | none |
+| "Ready for the big leagues" (E89enZgbBao) | 26 s | 0 | one take | none |
+
+- **The three long talks (45 to 60 s) each put a burst of 9 to 21 cuts about 0.3 s apart in
+  the middle third (30 to 62%)**, then go back to the talk and ease off: last fifth 0.22 to
+  0.45x the average. Talk, burst, talk. Round 106's Alex Eubank montage sits at the end
+  instead (last fifth 3.67x).
+- **The burst cuts on action**: `cutmotion` puts 55 to 74% of those Shorts' cuts on motion
+  against 13 to 21% by chance, and into motion more than out of it (18 against 11). Round 83
+  found his held shots almost all locked off, so the motion is in the clips, not the camera.
+- **The bursts are not on the sound**: 2 to 17% of cuts within a frame of an onset, about
+  chance (7 to 10%), as with other talking Shorts (rounds 101, 104).
+- The short ones (17 to 26 s) have no burst: one take, or a cut every 2 to 5 s.
+
+For Michael: in a 45 to 60 s talk (why he chases 900 kg, a stat-maxing check-in), a 3 to 5 s
+run of 0.3 s training clips about a third of the way in, under the voice, breaks the talk up
+without the end-heavy shape. `rapid-montage --frames 10 --count 12` already makes the run without a
+song (the liveliest moment of each clip, 10 frames a shot at 30 fps); drop it under the voice. Under 30 s, skip it.
+`review`'s end-heavy warning stays quiet on this shape, as it should.
+
+House look: the burst is a "training montage" sequence: each 0.3 s clip a battle-transition
+flash frame in, the talk resuming in the dialogue box.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's

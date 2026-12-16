@@ -60,13 +60,33 @@ def _concat(parts: list[Path], out: str, music: str | None, music_start: float, 
         run(cmd)
 
 
+def build_up_lengths(gaps: list[float]) -> list[float]:
+    """Piece lengths for a montage that speeds up into the end, from the gaps between a song's beats: four beats a
+    cut over the first quarter, two over the second, one beat a cut until the last 15%, then two cuts a beat.
+    Round 106 (docs/techniques/pacing-shape.md): Alex Eubank's "Vision is everything" cuts every 2 to 3 s, then
+    every 0.6 s, then every 0.3 s into the last frame, each cut on a sound onset."""
+    n, out, i = len(gaps), [], 0
+    while i < n:
+        p = i / n
+        step = 4 if p < 0.25 else 2 if p < 0.5 else 1 if p < 0.85 else 0
+        if step:
+            take = gaps[i:i + step]
+            out.append(sum(take))
+            i += len(take)
+        else:
+            out += [gaps[i] / 2, gaps[i] / 2]
+            i += 1
+    return out
+
+
 def rapid_montage(clips: list[str], out: str, music: str | None = None, beats: list[float] | None = None,
                   frames: int = 4, per_beat: int = 1, slow_every: int = 0, slow: float = 2.5, size: str = "1080x1920",
-                  fps: float = 30.0, music_start: float = 0.0, count: int | None = None, zoom_out: float = 0.0) -> dict:
+                  fps: float = 30.0, music_start: float = 0.0, count: int | None = None, zoom_out: float = 0.0,
+                  build_up: bool = False) -> dict:
     """Short pieces of the clips, each from its liveliest moments, cut on the beats (or `frames` long without a song).
     `per_beat` pieces share each beat; `slow_every` N makes every Nth piece a slow-motion hold of a whole beat.
     `zoom_out` 1.5 runs one smooth zoom from 150% to 100% across all the cuts (miracampschool's zoom-out made of
-    3-frame cuts: give --frames 3)."""
+    3-frame cuts: give --frames 3). `build_up` speeds the cutting up toward the end instead (`build_up_lengths`)."""
     if not clips:
         raise EditError("give the clips")
     w, h = (int(v) for v in size.split("x"))
@@ -75,9 +95,12 @@ def rapid_montage(clips: list[str], out: str, music: str | None = None, beats: l
         beats = [b - music_start for b in analyse(music)["beats"] if b >= music_start]
     if beats:
         gaps = [b - a for a, b in zip(beats, beats[1:]) if b > a]
-        lengths = []
-        for g in gaps:
-            lengths += [g / per_beat] * per_beat
+        if build_up:
+            lengths = build_up_lengths(gaps)
+        else:
+            lengths = []
+            for g in gaps:
+                lengths += [g / per_beat] * per_beat
     else:
         lengths = [frames / fps] * (count or 3 * len(clips))
     if count:
