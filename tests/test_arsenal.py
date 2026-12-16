@@ -2307,6 +2307,22 @@ def test_effects101_roto_edges_follow_the_picture(tmp_path):
         roto.roto(str(a), str(tmp_path / "b.mp4"), mode="bg")
 
 
+def test_effects102_stat_shape_reveals():
+    from stylebrain.explainers import STAT_SHAPES, stat_reveal
+    for shape in STAT_SHAPES:
+        html, d = stat_reveal(760, "meet total", "KG", shape=shape, of=900)
+        assert d == 3.0 and "data-v='760.0'" in html, shape
+    html, _ = stat_reveal(760, of=900, shape="ring")
+    assert "--p:84.44" in html                                          # the ring fills to 760 of 900
+    html, _ = stat_reveal(5, shape="iris")
+    assert "circle(0% at 50% 50%)" in html and "circle(75% at 50% 50%)" in html
+    with pytest.raises(EditError):
+        stat_reveal(5, shape="hexagon")
+    with pytest.raises(EditError):
+        stat_reveal("lots")
+    assert arsenal.get("gfx-stat-ring")["template"] == "stat_reveal"
+
+
 def test_merged_text_effects_keep_their_examples_and_old_ids():
     """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
     ids = {e["id"] for e in arsenal.load()}

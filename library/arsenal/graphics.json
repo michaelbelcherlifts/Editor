@@ -669,5 +669,87 @@
    "editorial"
   ],
   "about": "DM study 7 Dec (thisiszohair's editing breakdown, 64.2K): white pen strokes that draw themselves on to point at what he is explaining: 'arrow X1,Y1 X2,Y2 @T', 'circle X,Y R @T', 'underline X,Y LENGTH @T' (shares of the frame). Each stroke wobbles a little so it reads as hand-drawn. Over the breakdown layout (`stylebrain card`), a form check, a program sheet or a chart. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-ring",
+  "name": "Stat ring fill",
+  "params": {
+   "value": 760,
+   "of": 900,
+   "unit": "KG",
+   "label": "meet total",
+   "shape": "ring"
+  },
+  "beats": [
+   "stat",
+   "progress",
+   "payoff"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "about": "A big number counts up while a ring fills to how far along it is (760 of 900): progress toward a goal. Other shapes with --set shape=iris|bar|diamond|wipe|star. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-iris",
+  "name": "Stat iris reveal",
+  "params": {
+   "value": 516,
+   "label": "DOTS",
+   "shape": "iris"
+  },
+  "beats": [
+   "stat",
+   "reveal",
+   "hook"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "about": "A circle opens on a big stat and the number counts up inside it, for one number that lands the point. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-bar",
+  "name": "Stat column fill",
+  "params": {
+   "value": 220,
+   "of": 250,
+   "unit": "G",
+   "label": "protein today",
+   "shape": "bar"
+  },
+  "beats": [
+   "stat",
+   "value",
+   "food"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "about": "A column fills from the bottom to the share reached while the number counts up: macros, reps, days done. Offer it."
  }
 ]

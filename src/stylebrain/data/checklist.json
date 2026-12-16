@@ -933,8 +933,8 @@
    {
     "n": 5,
     "name": "Shape reveals on stats",
-    "state": "partial",
-    "where": "charts"
+    "state": "built",
+    "where": "stat_reveal template (gfx-stat-ring, gfx-stat-iris, gfx-stat-bar; shapes iris, ring, bar, diamond, wipe, star)"
    }
   ]
  },
