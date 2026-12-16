@@ -93,6 +93,13 @@ def cut_windows(timeline: list[dict]) -> dict[str, float]:
     return out
 
 
+def longest_place(timeline: list[dict]) -> dict[str, float]:
+    """Round 128: where the longest uncut stretch sits, its middle as a share of the Short (0 start, 1 end)."""
+    edges = [0] + [i for i, x in enumerate(timeline) if x.get("cuts", 0)] + [len(timeline)]
+    a, b = max(zip(edges, edges[1:]), key=lambda e: e[1] - e[0])
+    return {"longest_place": (a + b) / 2 / len(timeline)} if b > a else {}
+
+
 def rows(study: Path = STUDY) -> list[dict]:
     lufs = _loudness() if Path(study) == STUDY else {}
     recs = [json.loads(f.read_text()) for f in sorted(Path(study).glob("*.json"))]
@@ -119,6 +126,7 @@ def rows(study: Path = STUDY) -> list[dict]:
             a["text_first_second"] = float(t[0].get("text_share", 0) > 0)
             a["cuts_first_3s_tl"] = sum(x.get("cuts", 0) for x in t[:3])
             a.update(cut_windows(t))
+            a.update(longest_place(t))
         out.append({"creator": r["creator"], "id": r["meta"].get("id"), "age": math.log10(max(age, 1)),
                     "reach": r["reach_vs_creator_median"], "attrs": a})
     return out

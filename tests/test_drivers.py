@@ -62,3 +62,8 @@ def test_combined_fit_finds_the_planted_driver(tmp_path):
 def test_word_drivers_run_on_the_study():
     found = drivers.word_drivers(shuffles=20, min_clips=40)
     assert found and all(r["with_word"] >= 40 for r in found)
+
+
+def test_longest_place_marks_the_middle_of_the_longest_stretch():
+    t = [{"cuts": 1 if s in (2, 4) else 0} for s in range(12)]
+    assert drivers.longest_place(t)["longest_place"] == (4 + 12) / 2 / 12

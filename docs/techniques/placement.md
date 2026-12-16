@@ -242,6 +242,24 @@ Across the three Instagram creators (13 reels): Adam Yu never uses text,
 Vince uses a brief label, Dylan holds a title. There is no single Instagram
 habit, so the slot to use is a style choice for Michael per series.
 
+## Where eyes go when captions and a face share the screen (round 127, web, 16 Dec 2026)
+
+Eye-tracking studies of subtitled video (none on phones or Shorts):
+
+- Spanish learners watching an English talking video with bottom captions spent about 57% of the caption time on
+  the captions, 23% on the speaker's eyes and 15% on the mouth (Romero-Ortells et al., [Essex repository](https://repository.essex.ac.uk/43425/1/Visual%20attention%20in%20bilingual%20instructional%20videos.pdf), Table 3).
+- Faster subtitles take more of the eyes: the share of subtitle time spent reading rose from 12 to 20 characters
+  a second in every group (about 0.40 to 0.44 for English viewers with English audio, more in a foreign language),
+  and slow subtitles drew re-reading (Szarkowska and Gerber-Morón 2018, [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC6007935/);
+  numbers from a summary of the article, not checked line by line). An older study found captions turn watching
+  into "primarily a reading process" and faster captions mean more reading ([Jensema et al. 2000](https://muse.jhu.edu/article/383852/summary)).
+- None of these tested caption position against face-watching time.
+
+What it means for us: on-screen text takes roughly half the viewer's eyes while it is up, more when it is fast or
+in long lines. That backs keeping captions near his face (the house slot, chin height for lyric captions) so the
+eyes travel less, keeping `READ_CPS` at 17 rather than 20, and keeping text short when the picture carries the
+moment (a lift). Nothing here says top beats bottom; the slots stay as `placement.py` sets them.
+
 ## Next to measure
 
 - More Instagram creators (Tren Twins, Vince Wilkinson), and whether a held

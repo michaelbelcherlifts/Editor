@@ -229,6 +229,15 @@ The levers come from the talking Shorts, which is most of the study and the kind
 talking Shorts one long hold costs the most (0.75x per SD longer). Music-led Shorts are too few to say much;
 frame-1 text and early cuts lean the same way there. Run: `uv run stylebrain drivers --only talk` (or `music`).
 
+## Where the longest shot sits (round 128, 16 Dec 2026)
+
+The middle of each Short's longest uncut stretch, as a share of its length: 54 Shorts put it in the first third,
+106 in the middle, 72 in the last (median 0.50). Against reach, age held, 3,000 shuffles: 0.91x per SD later
+(p 0.20) in all Shorts; in talking Shorts, with the longest shot's length and cuts per minute also held, 0.88x
+(p 0.07, 7 of 10 creators). Where the long hold goes barely matters; how long it is does (round 116). A slight
+lean says a long hold late costs a little more, which fits the front-loaded cutting of round 114 only loosely.
+Run: `uv run stylebrain drivers --only talk --attrs longest_place --hold longest_shot,cuts_per_minute`.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the

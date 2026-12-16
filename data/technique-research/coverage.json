@@ -399,8 +399,24 @@
    "question": "What does eye-tracking research say about where viewers look when captions and a talking face share the screen (time on text vs face)?",
    "method": "web",
    "run": "web search eye-tracking studies of subtitles and talking heads; compare with placement.py caption slots",
-   "done": null,
+   "done": 127,
    "note": "docs/techniques/placement.md"
+  },
+  {
+   "id": "shot-length-by-moment",
+   "question": "Inside talking Shorts, where does each creator's longest shot sit (start, middle, end), and does its place matter for reach?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --only talk --attrs longest_place --hold longest_shot,cuts_per_minute",
+   "done": 128,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "jl-cut-evidence",
+   "question": "What do editors' guides and any studies say about J and L cuts in short talking videos, and can the study's timelines show sound leading picture?",
+   "method": "web",
+   "run": "web search J/L cut guidance for short-form talking video; compare with docs/techniques J and L cut note and CUTAWAY_LEAD",
+   "done": null,
+   "note": "docs/techniques/README.md"
   }
  ]
 }
