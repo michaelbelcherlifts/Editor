@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import pace_shape as ps
 
+MID_MIN_CUTS = 2   # cuts from 3 to 10 s in: the creator study's upper quarter (reach-drivers.md)
 TARGETS = Path(__file__).resolve().parents[2] / "data" / "technique-research" / "targets.json"
 
 
@@ -78,6 +79,12 @@ def check(kind: str, cuts: list[float], seconds: float, fps: float = 30.0,
     if r and p.cuts:
         ok = p.first_shot >= r[0] * 0.8
         out.append(Finding("setup", ok, f"first shot {p.first_shot:g}s; skits hold the setup {r[0]:g}-{r[1]:g}s ({r[2]})"))
+    if kind != "lift" and seconds >= 12:
+        # reach-drivers.md: a creator's Shorts with more cuts from 3 to 10 s in do better (1.30x per standard
+        # deviation, 10 of 11 creators); the study's upper quarter has 2 or more there
+        mid = sum(1 for c in cuts if 3 <= c < 10)
+        out.append(Finding("3-10s", mid >= MID_MIN_CUTS, f"{mid} cut(s) from 3 to 10 s in; the creators' better Shorts change picture "
+                                              "more there (1.30x per standard deviation, 10 of 11 creators; reach-drivers.md)"))
     if beats and p.cuts:
         hit, chance = beat_share(cuts, beats, fps)
         if kind == "music-montage":
