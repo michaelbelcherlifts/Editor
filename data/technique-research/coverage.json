@@ -1,0 +1,422 @@
+{
+ "about": "Which creator has been measured with which kit tool (browser rounds), and the rounds that run in the cloud with no browser (data already in the repo, or web search). `stylebrain research-next` picks the next round: cloud by default, `--browser` for a video round (needs a browser that reaches YouTube or Instagram: the Claude browser pane on the Mac; the Windows PC is gone). Add the round number here at the end of every round.",
+ "creators": {
+  "cbum": {
+   "name": "Chris Bumstead",
+   "yt": "@ChrisBumstead",
+   "kind": "talk",
+   "tools": {
+    "avsync": [
+     107
+    ],
+    "colpop": [
+     88
+    ],
+    "rampfind": [
+     71,
+     72
+    ],
+    "direction": [
+     83
+    ],
+    "matchcut": [
+     85,
+     86
+    ],
+    "cutmotion": [
+     107
+    ]
+   }
+  },
+  "alex": {
+   "name": "Alex Eubank",
+   "yt": "@officialalexeubank",
+   "kind": "music-montage",
+   "tools": {
+    "avsync": [
+     106
+    ],
+    "colpop": [
+     106
+    ],
+    "rampfind": [
+     72
+    ],
+    "direction": [
+     84
+    ]
+   }
+  },
+  "vince": {
+   "name": "Vince Wilkinson",
+   "yt": "@vince.wilkinson",
+   "ig": "vince.wilkinson",
+   "kind": "daily-log",
+   "tools": {
+    "avsync": [
+     95
+    ],
+    "colpop": [
+     88
+    ],
+    "rampfind": [
+     72
+    ],
+    "direction": [
+     84
+    ],
+    "texthold": [
+     80,
+     82
+    ],
+    "cutmotion": [
+     76
+    ]
+   }
+  },
+  "mekluvin": {
+   "name": "MekLuvin",
+   "yt": "@LaithMekdad",
+   "kind": "challenge",
+   "tools": {
+    "avsync": [
+     101
+    ],
+    "colpop": [
+     103
+    ],
+    "rampfind": [
+     100
+    ],
+    "punchin": [
+     100
+    ],
+    "texthold": [
+     102
+    ],
+    "cutmotion": [
+     100,
+     101
+    ]
+   }
+  },
+  "tren": {
+   "name": "The Tren Twins",
+   "yt": "@TheTrenTwins",
+   "kind": "skit",
+   "tools": {
+    "avsync": [
+     104
+    ],
+    "colpop": [
+     105
+    ],
+    "texthold": [
+     105
+    ]
+   }
+  },
+  "russel": {
+   "name": "Russel Orhii",
+   "yt": "@RusselOrhii",
+   "kind": "lift",
+   "tools": {
+    "avsync": [
+     94,
+     95
+    ],
+    "colpop": [
+     98
+    ],
+    "rampfind": [
+     96
+    ],
+    "texthold": [
+     99
+    ],
+    "cutmotion": [
+     97
+    ]
+   }
+  },
+  "noah": {
+   "name": "Noah Anderson",
+   "yt": "@noahanderson14",
+   "kind": "talk",
+   "tools": {
+    "avsync": [
+     93
+    ]
+   }
+  },
+  "jun": {
+   "name": "Jun Yuh",
+   "yt": "@jun_yuh",
+   "kind": "talk",
+   "tools": {}
+  },
+  "luka": {
+   "name": "Luka Hocevar",
+   "yt": "@luka-hocevar",
+   "kind": "talk",
+   "tools": {}
+  },
+  "dylan": {
+   "name": "Dylan Turner",
+   "ig": "dt.1k",
+   "kind": "talk",
+   "tools": {
+    "texthold": [
+     80,
+     82
+    ],
+    "rampfind": [
+     74
+    ],
+    "punchin": [
+     73
+    ],
+    "capsize": [
+     90
+    ]
+   }
+  },
+  "blaze": {
+   "name": "Blaze Kennedy",
+   "ig": "blazekennedy",
+   "kind": "music-montage",
+   "tools": {
+    "direction": [
+     78,
+     79
+    ],
+    "matchcut": [
+     85,
+     86
+    ]
+   }
+  },
+  "adam": {
+   "name": "Adam Yu",
+   "ig": "adamkyu",
+   "kind": "music-montage",
+   "tools": {
+    "rampfind": [
+     74
+    ],
+    "punchin": [
+     73
+    ],
+    "igcolour": [
+     41
+    ]
+   }
+  },
+  "jeff": {
+   "name": "Jeff Nippard",
+   "ig": "jeffnippard",
+   "kind": "explainer",
+   "tools": {
+    "punchin": [
+     91,
+     92
+    ]
+   }
+  }
+ },
+ "tools": [
+  "avsync",
+  "colpop",
+  "texthold",
+  "rampfind",
+  "direction",
+  "punchin",
+  "matchcut"
+ ],
+ "cloud": [
+  {
+   "id": "edit-drivers",
+   "question": "Which edit attributes go with reach inside a creator?",
+   "method": "data",
+   "run": "uv run stylebrain drivers",
+   "done": 108,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "opening-words",
+   "question": "Do the words of the spoken opening (first sentence length, I/so starts, you, turn, question, number, stakes) go with reach?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs open_first_sentence_words,open_starts_with_i,open_starts_with_so,open_you_share,open_turn,open_question,open_number,open_stakes --shuffles 3000",
+   "done": 109,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "literature-cut-rate",
+   "question": "What does published research say about shot length, cut rate and attention or retention in short video? Compare with reach-drivers.md.",
+   "method": "web",
+   "run": "web search: average shot length attention study; cut rate engagement short-form video study; visual change rate retention",
+   "done": 110,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "platform-guidance",
+   "question": "What do the platforms' own creative guides say about the first seconds, captions, text on screen and length (YouTube Shorts, Instagram Reels, TikTok creative guidance)?",
+   "method": "web",
+   "run": "web search: Instagram Reels best practices official; YouTube Shorts creator tips official; TikTok creative best practices first 3 seconds",
+   "done": 111,
+   "note": "docs/techniques/hook-timing.md"
+  },
+  {
+   "id": "loudness-and-pace",
+   "question": "Do louder or quieter Shorts cut faster, and does loudness go with reach once pace is held?",
+   "method": "data",
+   "run": "join data/technique-research/shorts_loudness.csv with the study records; uv run stylebrain drivers --hold cuts_per_minute",
+   "done": 112,
+   "note": "docs/techniques/voice-sound.md"
+  },
+  {
+   "id": "length-vs-reach",
+   "question": "Do longer or shorter Shorts reach more inside a creator, and does length explain the cut-rate lean?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs log_length,cuts_per_minute --hold log_length",
+   "done": 113,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "cut-windows",
+   "question": "Which stretch of a Short do cuts matter most in: seconds 0-3, 3-6, 6-10, 10-20 or after 20?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs cuts_0_3_rate,cuts_3_6_rate,cuts_6_10_rate,cuts_10_20_rate,cuts_20_on_rate --hold cuts_per_minute",
+   "done": 114,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "text-place-and-variety",
+   "question": "Do text high on the screen, text changes and uneven shot lengths go with reach once cut rate is held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs text_top_share,text_changes_per_10s,shot_cv,loop_gap,text_share,caption_lines_per_minute --hold cuts_per_minute",
+   "done": 115,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "first-shot-and-first-word",
+   "question": "Does when the first cut and the first spoken word land go with reach once overall pace is held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs longest_shot,first_cut_at --hold cuts_per_minute,log_length; uv run stylebrain drivers --attrs speech_share,first_word_at --hold cuts_per_minute",
+   "done": 116,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "pace-drift",
+   "question": "Do creators cut faster over the months, and is the cut-rate lean the same in their older and newer Shorts?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --halves",
+   "done": 117,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "shorts-swipe-metric",
+   "question": "What do YouTube's 'viewed vs swiped away' and Instagram's skip rate measure, and what do their help pages say moves them?",
+   "method": "web",
+   "run": "web search the YouTube Studio and Instagram help pages; write what each metric counts and any official advice",
+   "done": 118,
+   "note": "docs/techniques/hook-timing.md"
+  },
+  {
+   "id": "motion-held",
+   "question": "Does movement inside shots still go with reach once cuts per minute are held, and is it the camera or the subject?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs motion,still_motion,zoom_share --hold cuts_per_minute",
+   "done": 119,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "brightness-and-contrast-held",
+   "question": "Do a brighter or punchier picture, or a change in brightness after 3 s, go with reach once pace and motion are held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs brightness,contrast,brightness_change_after_3s,brightness_first_3s --hold cuts_per_minute,motion",
+   "done": 120,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "caption-read-speed",
+   "question": "What reading speed do subtitle standards and reading research set for on-screen captions, and does our READ_CPS 17 agree?",
+   "method": "web",
+   "run": "web search subtitle reading-speed standards (Netflix, BBC, research) and compare with READ_CPS",
+   "done": 121,
+   "note": "docs/techniques/text-hold.md"
+  },
+  {
+   "id": "speech-rate-held",
+   "question": "Does faster speech (words per minute) still go with reach once cuts per minute are held, or is it the same thing as fast cutting?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs words_per_minute,speech_v --hold cuts_per_minute",
+   "done": 122,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "first-frame-text-held",
+   "question": "Does text on the first frame still go with reach once pace, motion and speech rate are held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs text_on_frame_1,text_first_second --hold cuts_per_minute,motion",
+   "done": 123,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "combined-model",
+   "question": "Fitted together (cuts 3-10 s, words per minute, motion, text on frame 1, longest shot), how much of a creator's spread in reach do edit choices explain?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --combined",
+   "done": 124,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "topic-words",
+   "question": "Which words in a Short's title or opening transcript (topics, not hook forms) go with reach inside a creator?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --words",
+   "done": 125,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "his-reels-drivers",
+   "question": "Do the same edit levers (cuts 3-10 s, motion, frame-1 text, longest shot) show in his own reels against his insights?",
+   "method": "mac",
+   "run": "needs his reels measured (style.measure on the Mac) joined with his private insights; run drivers.driver on that table, results stay in library/knowledge/private",
+   "done": null,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "talk-vs-music-lean",
+   "question": "Does the cut-rate lean hold both in talking Shorts and in music-led Shorts (split by speech share)?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --only talk --attrs cuts_per_minute,cuts_3_10s,motion,text_on_frame_1,longest_shot (then --only music)",
+   "done": 126,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "eye-tracking-captions",
+   "question": "What does eye-tracking research say about where viewers look when captions and a talking face share the screen (time on text vs face)?",
+   "method": "web",
+   "run": "web search eye-tracking studies of subtitles and talking heads; compare with placement.py caption slots",
+   "done": 127,
+   "note": "docs/techniques/placement.md"
+  },
+  {
+   "id": "shot-length-by-moment",
+   "question": "Inside talking Shorts, where does each creator's longest shot sit (start, middle, end), and does its place matter for reach?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --only talk --attrs longest_place --hold longest_shot,cuts_per_minute",
+   "done": 128,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "jl-cut-evidence",
+   "question": "What do editors' guides and any studies say about J and L cuts in short talking videos, and can the study's timelines show sound leading picture?",
+   "method": "web",
+   "run": "web search J/L cut guidance for short-form talking video; compare with docs/techniques J and L cut note and CUTAWAY_LEAD",
+   "done": null,
+   "note": "docs/techniques/README.md"
+  }
+ ]
+}

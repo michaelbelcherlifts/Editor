@@ -63,7 +63,7 @@ On how far to trust these:
      cover them, not this note.
 2. **Longer lines hold longer.** Jun and Alex hold full sentences 4 to 5 s. A
    5 s hold on a 60-character sentence works out to about 12 characters a
-   second, slower than Netflix's 17 for adults. The 5/6 s floor alone would
+   second, slower than Netflix's limits (20 for adults, 17 for children; corrected in round 121). The 5/6 s floor alone would
    let a long sentence leave before it can be read.
 3. **Building word by word is used, but not often.** 6 of 23 statement blocks
    built in two or more steps, over 0.1 to 1.7 s. Most text arrives whole.
@@ -239,6 +239,16 @@ after the lockout.
 
 For the editor: captions stay his choice per video. For a skit, the reference is few or no
 captions on the acted lines; word-by-word captions fit the talking and challenge formats.
+
+## The reading-speed source, checked (round 121, web, 16 Dec 2026)
+
+Netflix's English (USA) timed-text guide sets reading speed at "up to 20 characters per second" for adult
+programmes and 17 for children's, at most 42 characters a line and two lines, and no subtitle under 20 frames
+(4/5 s at 24 fps) ([style guide](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide),
+[timing guidelines](https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines)).
+So `textfx.READ_CPS = 17` is Netflix's children's rate, not its adult one, as this note once said. It stays at 17
+on purpose: on a phone the text competes with a moving picture and the reference creators hold long lines slower
+still (about 12 a second, above). The 5/6 s floor matches Netflix's 20-frame minimum.
 
 ## Next to measure
 

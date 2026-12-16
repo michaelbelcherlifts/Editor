@@ -3,6 +3,7 @@
 // rows came back into the conversation. With the kit a round is, per video, two short calls:
 //   kit.start(['avsync', 'rampfind'], 30)   starts the tools one after another, returns at once
 //   kit.poll()                              'running rampfind (2 of 2)' or the short results
+//   (or both at once: await kit.batch(['avsync'], 60), then await kit.wait() while it says 'running')
 // and once at the end of the round:
 //   kit.dump()                              every video's results as JSON, for `stylebrain research-digest`
 // Results are kept in localStorage.__kit, so they survive moving from one video's page to the next.
@@ -34,7 +35,9 @@ K.tools = {
   igcolour: [m => colstart(m), '__col', () => safe(() => colana())],
   skintone: [m => skinrun(m), null, r => r],
 };
-K.FILES = { cutmotion: 'cutmotion' };   // tools that live in a file of another name go here
+K.FILES = { cutmotion: 'cutmotion' };
+// Raw rows worth keeping whole (slim folds arrays): avsync's cut times feed `stylebrain pace-shape`
+K.RAW = { avsync: f => ({ cuts: f && f.sync && f.sync.cutTimes, title: document.title.replace(/ - YouTube$/, '') }) };   // tools that live in a file of another name go here
 K.id = () => { const p = location.pathname.match(/\/(?:shorts|reels?|p)\/([\w-]+)/); return p ? p[1] : new URLSearchParams(location.search).get('v') || location.pathname; };
 K.slim = (o, depth = 0) => {
   if (o === null || o === undefined || typeof o !== 'object') return typeof o === 'number' && !Number.isInteger(o) ? +o.toFixed(3) : o;
@@ -87,12 +90,17 @@ K.start = (names, maxSec, opts) => {
       } catch (e) { run.out[n] = { error: String(e && e.message || e) }; }
       // YouTube keeps several <video> elements on a Shorts page; the first one is often an empty preload
       const v = [...document.querySelectorAll('video')].find(x => x.duration > 0) || document.querySelector('video');
-      K.keep('videos', run.id, Object.assign({ url: location.href.split('?')[0], seconds: v && isFinite(v.duration) ? +v.duration.toFixed(1) : undefined, [n]: run.out[n] }, (opts && opts.tags) || {}));
+      const raw = K.RAW[n] && K.full[n] ? safe(() => K.RAW[n](K.full[n])) : {};
+      K.keep('videos', run.id, Object.assign({ url: location.href.split('?')[0], seconds: v && isFinite(v.duration) ? +v.duration.toFixed(1) : undefined, [n]: run.out[n] }, raw, (opts && opts.tags) || {}));
     }
     run.done = true;
   })();
   return 'started ' + names.join(', ') + ' on ' + run.id + '; call kit.poll()';
 };
+// One call per video: start, wait up to `waitSec` (the pane's calls time out near 45 s), return poll().
+// If it says 'running', call kit.wait() again.
+K.wait = async (waitSec) => { const until = Date.now() + (waitSec || 38) * 1000; while (!K.run.done && Date.now() < until) await sleep(500); return K.poll(); };
+K.batch = async (names, maxSec, waitSec) => { const s = K.start(names, maxSec); if (!s.startsWith('started')) return s; return K.wait(waitSec); };
 K.poll = () => K.run.done ? (K.run.out ? JSON.stringify({ id: K.run.id, ...K.run.out }) : 'nothing started') : 'running ' + K.run.now + ' (' + K.run.i + ' of ' + K.run.names.length + ')';
 // Growth rounds: Shorts search by query. when: 'week', 'month' or 'all' (by relevance).
 K.WHEN = { week: 'EgQIAxAJ', month: 'EgQIBBAJ', all: 'EgIQCQ==' };

@@ -1,0 +1,72 @@
+{
+ "about": "Measured editing targets per kind of Short, from the browser-pane research rounds (docs/techniques/). Each number names its round. `stylebrain technique-targets KIND` prints them; `technique-check KIND` checks a cut against the ones a cut list can show.",
+ "kinds": {
+  "talk": {
+   "what": "talking to camera with cutaways (Chris Bumstead, Russel Orhii, Noah Anderson talks)",
+   "cuts_per_minute": [16, 50, "r107: 16-21 on 17-26 s talks, 22-50 on 45-60 s talks"],
+   "shapes": [["mid-burst", "r107: 45-60 s talks put a 3-5 s run of ~0.3 s cuts at 30-62%"], ["eased", "r8: the usual reference shape"], ["one-take", "r107: one of six"]],
+   "burst_from_seconds": 30,
+   "last_fifth": [0.2, 0.9, "r107: 0.22-0.45x on the long talks"],
+   "cut_lead_frames": [2, 3, "r93/r94: cutaways arrive ~77 ms (2-3 frames) before the word; CUTAWAY_LEAD 3"],
+   "cuts_on_sound": "chance (r101, r104, r107): talking cuts are not timed to sound onsets",
+   "on_action": "bursts cut on the move: 55-74% against 13-21% chance (r107)",
+   "punch_ins": "almost never: 0 in 258 cuts across r73, r91, r100",
+   "captions": "word by word, each held 0.16-0.29 s (r99); statement text held ~3 s, 17 characters a second (r20)",
+   "colour": "the middle more colourful than the rim (+0.02 to +0.20 saturation), not brighter (r88, r98, r103, r106)"
+  },
+  "music-montage": {
+   "what": "clips cut to a song, no talking (Alex Eubank, Vince Wilkinson, Russel Orhii GRWM)",
+   "cuts_per_minute": [22, 42, "r106: Alex 22-42"],
+   "shapes": [["crescendo", "r106: talk, then cuts speeding into the end (last fifth 3.67x)"], ["eased", "r106"], ["even", "r106"]],
+   "cut_lead_frames": [0, 0, "r95: music cuts land within a frame of the hit, no lead; snap_cuts on round(beat*fps)"],
+   "cuts_on_sound": "41% within a frame of an onset against 22% chance (r106); GRWM on the beat 42% against 16% (r94)",
+   "on_action": "hype edits cut into the move, ~40% on action (r75); Russel lift montages ~1/4 (r97)",
+   "ramps": "rare: only Chris Bumstead ramps (3.5 a minute, in 0.12 s to ~0.25x, out ~0.43 s; r71, r72)",
+   "punch_ins": "none (r73)",
+   "colour": "the middle more colourful, not brighter (20 of 21 gym Shorts, r106)"
+  },
+  "challenge": {
+   "what": "a gym challenge or attempt (MekLuvin)",
+   "cuts_per_minute": [17, 37, "r100: 19-37; r101: 17-36 (one 6.5 with a 26 s attempt)"],
+   "shapes": [["eased", "r101: last fifth eases off (21 of 27 MekLuvin Shorts eased)"]],
+   "last_fifth": [0.0, 0.9, "r101"],
+   "attempt": "the attempt is held in one take (26 s in r101)",
+   "cut_lead_frames": [0, 1, "r101: no lead, pooled median +9 ms"],
+   "cuts_on_sound": "chance (r101)",
+   "on_action": "at chance or below (r100/r101 detectors disagree: 7% vs 23% chance, or 12 of 61 at chance)",
+   "punch_ins": "none: 0 in 96 (r100)",
+   "captions": "word by word (0.18-0.22 s), on screen 84-94% of the time; one block held through the attempt (r102)",
+   "colour": "the middle more colourful (-0.17 stops, +0.08 saturation, r103)"
+  },
+  "skit": {
+   "what": "an acted skit (The Tren Twins)",
+   "cuts_per_minute": [11, 38, "r104"],
+   "shapes": [["setup-then-busy", "r104: the setup shot held 4-5 s, then busier to the end (last fifth 1.25-1.67x)"], ["even", "r104"]],
+   "setup_shot_seconds": [4, 5, "r104"],
+   "length_seconds": [8, 27, "r104"],
+   "cut_lead_frames": [0, 0, "r104: no sound lead"],
+   "captions": "only 15-22% of the time on the big skits (r105)",
+   "colour": "pop by light (+0.3 to +1.3 stops on a lit face in a dark room), not colour (3 of 4, r105)"
+  },
+  "lift": {
+   "what": "a single lift or PR (Russel Orhii)",
+   "shapes": [["one-take", "r96: 3 single-lift PRs at true speed in one take"]],
+   "rule": "a lift is shown whole, ending at lockout (CLAUDE.md); no ramps on the rep itself (r96)",
+   "colour": "middle -0.29 stops, +0.14 saturation (r98)"
+  },
+  "daily-log": {
+   "what": "a Day N of 100 check-in (Vince Wilkinson #100daylockin)",
+   "length_seconds": [70, 77, "r77"],
+   "cuts_per_minute": [11, 15, "r77"],
+   "shapes": [["mid-burst", "r77: bursts of short shots around one 13-16 s talk, middle third thinnest"]],
+   "captions": "no on-screen text in Day 57; the day count is in the post caption (r80, r82)"
+  },
+  "explainer": {
+   "what": "a coaching explainer (Jeff Nippard on Instagram)",
+   "shapes": [["even", "r92: even cutting, last fifth 0.96x"]],
+   "last_fifth": [0.8, 1.2, "r92"],
+   "new_picture": "about 3 in 4 cuts go to a new picture (r91)",
+   "punch_ins": "none: 0 in 112 (r91)"
+  }
+ }
+}

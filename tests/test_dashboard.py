@@ -281,9 +281,9 @@ def test_effects_page_shows_the_library_and_what_past_videos_used(tmp_path):
               "steps": [["transition", "--at", "5", "--kind", "slice"], ["effect-place", "hook-slam", "--at", "0"]]}
     rec.save(rec.from_recipe(recipe, base=tmp_path), tmp_path)
     d = dash.effects_view(tmp_path)
-    assert d["total"] > 400 and d["counts"]["transition"] > 50 and d["used"] == 3
+    assert d["total"] > 400 and d["counts"]["transition"] > 40 and d["used"] == 3
     assert d["rows"][0]["id"] == "hook-slam" and [u["video"] for u in d["rows"][0]["uses"]] == ["height-boosters", "squat"]
-    assert {u["id"] for v in d["videos"] for u in v["used"]} == {"hook-slam", "fx:typing-captions", "px-fainted", "tr-band-slice"}
+    assert {u["id"] for v in d["videos"] for u in v["used"]} == {"hook-slam", "fx:typing-captions", "px-text-box", "tr-band-slice"}   # px-fainted is now an example of the text box
     only = dash.effects_view(tmp_path, kind="transition", q="swipe")
     assert only["rows"] and all(r["kind"] == "transition" for r in only["rows"])
     status, body = dash.respond(tmp_path, "GET", "/effects?used=1")

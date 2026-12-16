@@ -72,17 +72,159 @@ def load(root: Path = ROOT) -> list[dict]:
             missing = [k for k in NEEDED if k not in e]
             if missing:
                 raise EditError(f"{path.name}: entry {e.get('id', '?')} is missing {', '.join(missing)}")
-            if e["id"] in seen:
-                raise EditError(f"{path.name}: the id {e['id']!r} is used twice")
-            seen.add(e["id"])
+            for i in [e["id"]] + [v["id"] for v in e.get("variants") or []]:
+                if i in seen:
+                    raise EditError(f"{path.name}: the id {i!r} is used twice")
+                seen.add(i)
             entries.append({**e, "file": path.name})
     return entries
 
 
+def aliases(root: Path = ROOT) -> dict[str, str]:
+    """Old ids of entries merged into one effect (the same effect with other words) -> the id they live under
+    now. Past videos' records and pairings that name an old id still find it."""
+    return {v["id"]: e["id"] for e in load(root) for v in e.get("variants") or []}
+
+
+def known_ids(root: Path = ROOT) -> set[str]:
+    """Every id that resolves: the entries and their variants' old ids."""
+    out = set()
+    for e in load(root):
+        out.add(e["id"])
+        out.update(v["id"] for v in e.get("variants") or [])
+    return out
+
+
+def canonical(entry_id: str, root: Path = ROOT) -> str:
+    """The id an entry lives under now (itself, or the effect a merged old id became part of)."""
+    return aliases(root).get(entry_id, entry_id)
+
+
+def variant(e: dict, v: dict) -> dict:
+    """An entry as one of its examples: the same effect with that example's words and settings."""
+    params = {k: x for k, x in (e.get("params") or {}).items() if k not in (v.get("unset") or [])}
+    out = {**e, "id": v["id"], "name": v.get("name", e["name"]), "params": {**params, **v.get("params", {})},
+           "variant_of": e["id"]}
+    out.pop("variants", None)
+    if v.get("about"):
+        out["about"] = v["about"]
+    if v.get("parody"):
+        out["parody"] = True
+    return out
+
+
+# Settings that are the words, timing, place, size or colour of an effect, not the effect itself: two entries that
+# differ only in these are one effect with different example text (Michael, 7 Dec 2026).
+WORD_KEYS = {"text", "words", "lines", "title", "subtitle", "name", "label", "line", "prompt", "options", "items",
+             "stats", "note", "reward", "speaker", "level", "hp_from", "hp_to", "max_hp", "exp", "start", "end",
+             "value", "accent_words", "size", "y", "x", "duration", "cps", "drain_at", "drain", "moves", "pick_at",
+             "columns", "scale", "color", "colour", "accent", "accent2", "palette", "max_words", "uppercase", "at",
+             "scores", "new", "word", "count", "from", "to", "date", "day", "total", "tag", "caption", "question",
+             "answer", "number", "numbers", "message", "body", "heading", "who", "what", "sub", "unit", "hold", "delay"}
+WORD_KEYS_BY_TEMPLATE = {"pixel_emote": {"kind"}, "pixel_sprite": {"sprite"}}
+TWIN_KINDS = ("text", "caption", "graphic", "transition")
+
+
+def _effect_key(e: dict):
+    t = e.get("template")
+    if not t or e["kind"] not in TWIN_KINDS:
+        return None
+    free = WORD_KEYS | WORD_KEYS_BY_TEMPLATE.get(t, set())
+    ident = {k: v for k, v in (e.get("params") or {}).items() if k not in free}
+    return (e.get("file"), t, e["kind"], e.get("style"), json.dumps(ident, sort_keys=True))
+
+
+def word_twins(root: Path = ROOT) -> list[list[str]]:
+    """Groups of entries that are the same effect with other words (should be one entry with examples)."""
+    groups: dict = {}
+    for e in load(root):
+        k = _effect_key(e)
+        if k is not None:
+            groups.setdefault(k, []).append(e["id"])
+    return [g for g in groups.values() if len(g) > 1]
+
+
+def merge_twins(root: Path = ROOT) -> dict:
+    """Fold every group of word twins into its first plain (non-catchphrase) entry: the others become its
+    `variants` (their own words and settings, their old ids), beats and creators are joined, and pairings that
+    named an old id name the merged one. Returns {before, after, merged: {old: new}}."""
+    root = Path(root)
+    before = after = 0
+    alias_of: dict[str, str] = {}
+    files = sorted(root.glob("*.json"))
+    for path in files:
+        text = path.read_text()
+        entries = json.loads(text)
+        before += len(entries)
+        groups: dict = {}
+        for e in entries:
+            k = _effect_key({**e, "file": path.name})
+            groups.setdefault(k if k is not None else ("solo", e["id"]), []).append(e)
+        out = []
+        for g in groups.values():
+            if len(g) == 1:
+                out.append(g[0])
+                continue
+            canon = next((e for e in g if not e.get("parody")), g[0])
+            c = dict(canon)
+            variants = list(c.get("variants") or [])
+            cp = canon.get("params") or {}
+            for e in g:
+                if e is canon:
+                    continue
+                ep = e.get("params") or {}
+                v = {"id": e["id"], "name": e["name"], "params": {k: x for k, x in ep.items() if cp.get(k) != x}}
+                drop = [k for k in cp if k not in ep]
+                if drop:
+                    v["unset"] = drop
+                if e.get("parody"):
+                    v["parody"] = True
+                if e.get("about") and e["about"] != canon.get("about"):
+                    v["about"] = e["about"]
+                variants.append(v)
+                variants.extend(e.get("variants") or [])
+                alias_of[e["id"]] = canon["id"]
+                for f in ("beats", "creators", "looks"):
+                    if isinstance(e.get(f), list):
+                        c[f] = list(dict.fromkeys((c.get(f) or []) + e[f]))
+                c["energy"] = max(c.get("energy") or 0, e.get("energy") or 0)
+            c["variants"] = variants
+            about = re.sub(r" One effect, your words: .*?any old id still works\.", "", (c.get("about") or "").rstrip())
+            note = (f" One effect, your words: {len(variants) + 1} examples kept as variants "
+                    f"(arsenal-show {c['id']}); any old id still works.")
+            c["about"] = (about[:-len("Offer it.")].rstrip() + note + " Offer it." if about.endswith("Offer it.")
+                          else about + note)
+            out.append(c)
+        after += len(out)
+        _save_entries(path, text, out)
+    if alias_of:
+        pat = re.compile(r"\b(" + "|".join(map(re.escape, sorted(alias_of, key=len, reverse=True))) + r")\b")
+        for path in files:
+            text = path.read_text()
+            entries = json.loads(text)
+            for e in entries:
+                if e["kind"] == "pairing" and isinstance(e.get("how"), list):
+                    e["how"] = [pat.sub(lambda m: alias_of[m.group(1)], h) for h in e["how"]]
+            _save_entries(path, text, entries)
+    return {"before": before, "after": after, "merged": alias_of}
+
+
+def _save_entries(path: Path, text: str, entries: list) -> None:
+    if json.loads(text) == entries:
+        return
+    lines = text.split("\n")
+    indent = len(lines[1]) - len(lines[1].lstrip()) if len(lines) > 1 and lines[1].strip() else 2
+    path.write_text(json.dumps(entries, indent=indent, ensure_ascii=False) + ("\n" if text.endswith("\n") else ""))
+
+
 def get(entry_id: str, root: Path = ROOT) -> dict:
+    """An entry by id; an old id of a merged entry gives the effect with that example's words."""
     for e in load(root):
         if e["id"] == entry_id:
             return e
+        for v in e.get("variants") or []:
+            if v["id"] == entry_id:
+                return variant(e, v)
     raise EditError(f"nothing in the arsenal called {entry_id!r}; try `stylebrain arsenal --find WORD`")
 
 
@@ -141,13 +283,27 @@ def describe(e: dict) -> str:
              f"  sounds: {sounds}"]
     if "template" in e:
         lines.append(f"  template {e['template']} {json.dumps(e.get('params', {}))[:200]}")
+        words = [k for k in ("text", "word", "words", "line", "name", "title", "prompt", "items", "options")
+                 if k in (e.get("params") or {})]
+        if words:
+            lines.append(f"  your words: --set {words[0]}=\"...\" (any template setting can be changed with --set)")
         lines.append(f"  place: stylebrain effect-place {e['id']} --at TIME"
                      + (" --hit (its covered frame lands on TIME: the cut or the music hit)"
                         if e["kind"] == "transition" else
                         " --hit (its peak lands on TIME: the lockout or the hit)" if e.get("cut_at") else ""))
     for step in e.get("how", []):
         lines.append(f"  how: {step}")
-    mates = goes_with(e["id"])
+    if e.get("variants"):
+        lines.append(f"  examples ({len(e['variants'])} more, each also placeable by its id):")
+        for v in e["variants"]:
+            p = v.get("params", {})
+            sample = next((str(p[k]) for k in ("text", "word", "line", "name", "prompt", "title") if k in p), "")
+            extra = ", ".join(f"{k}={p[k]}" for k in p if k not in ("text", "word", "line", "name", "prompt", "title", "words"))
+            lines.append(f"    {v['id']}: {sample[:60]}" + (f" ({extra[:60]})" if extra else "")
+                         + ("  [game catchphrase, opt-in]" if v.get("parody") else ""))
+    if e.get("variant_of"):
+        lines.append(f"  an example of {e['variant_of']}: the same effect, these words")
+    mates = goes_with(e.get("variant_of") or e["id"])
     if mates:
         lines.append("  goes with: " + "; ".join(f"{', '.join(m['with']) or 'alone'} (in {m['pairing']})"
                                                  for m in mates))
@@ -161,6 +317,7 @@ def goes_with(entry_id: str, root: Path = ROOT) -> list[dict]:
     """The pairings an entry is part of and the other entries placed with it there: a second index
     alongside beats and energy, so picking one effect brings up what it is used with."""
     out = []
+    entry_id = canonical(entry_id, root)
     for e in load(root):
         if e["kind"] != "pairing" or e.get("parody"):
             continue

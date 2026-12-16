@@ -16,7 +16,7 @@ Not yet run against his real Resolve. Everything here is tested against the stan
 | 0 | `stylebrain resolve-health [--fix]` | nothing; says if Resolve is answering |
 | 1 | `stylebrain stage-takes plan.json` | `NAME v1 stage 1 raw takes`: his lines in order, J-cuts, a marker on every line |
 | fixes | `stylebrain stage-fixes` | his marker notes as a numbered list |
-| 2 | `stylebrain stage-layer background FILE`, `stage-layer cutout FILE --line N`, then `stylebrain stage-build 2` | `NAME v1 stage 2 background and cut-out` |
+| 2 | backgrounds first: `stylebrain bg-pick GAMEPLAY .stylebrain/NAME/lines.json --write DIR --vertical` (one sharp, moving stretch per line), then `stylebrain stage-layer background FILE`, `stage-layer cutout FILE --line N`, then `stylebrain stage-build 2` | `NAME v1 stage 2 background and cut-out` |
 | 3 | `stylebrain stage-layer captions FILE` (and panels, cards, graphics, transitions, sfx, music), then `stylebrain stage-build 3` | `NAME v1 stage 3 graphics and captions` |
 | any time | `stylebrain stage-status` | versions, layer files and the timelines built |
 

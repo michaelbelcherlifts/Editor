@@ -36,3 +36,19 @@ def test_burst_plan():
     assert ps.burst_plan(20)["burst"] is False
     p = ps.burst_plan(50)
     assert p["burst"] and p["start"] == 17.5 and 9 <= p["shots"] <= 15 and "--frames 10" in p["command"]
+
+
+def test_round_shapes_reads_kit_dump(tmp_path):
+    f = tmp_path / "r200.json"
+    f.write_text('{"videos": {"abc": {"seconds": 55.28, "title": "why", "cuts": %s}}}' % R107_WHY)
+    lines = ps.round_shapes(f)
+    assert len(lines) == 1 and "fast run in the middle" in lines[0]
+
+
+def test_plans_name_back_as_their_shape():
+    for shape, secs, rate in (("eased", 30, 24), ("even", 30, 24), ("crescendo", 40, 30),
+                              ("setup-then-busy", 24, 20), ("mid-burst", 50, 20)):
+        cuts = ps.plan(shape, secs, rate)
+        assert ps.profile(cuts, secs).shape == shape, (shape, ps.profile(cuts, secs))
+        assert all(abs(c * 30 - round(c * 30)) < 0.05 for c in cuts)
+    assert ps.plan("one-take", 20, 10) == []
