@@ -117,6 +117,8 @@ payoff. An effect that serves none is left out.
 Michael, 9 Dec 2026, on a joke script: "it's very obvious that this is an AI script".
 Before a script is shown to him:
 
+0. Run `uv run stylebrain voice-check SCRIPT.txt` first: it measures the cheap tells (not-X-but-Y, closers, staged
+   openers, dashes, stock words, a tidy CTA, a punch sentence ending every beat) so the skill pass starts clean.
 1. Run `.claude/skills/humanizer/SKILL.md` over it (embedded mode). The tells that
    kept showing up in scripts written for him: "It's not X. It's Y.", "I'm not saying
    X. The data is.", a short closer after every beat ("That's a squat."), three

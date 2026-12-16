@@ -2861,6 +2861,9 @@ def cmd_script_check(args) -> None:
     out["rule_breaks"] = kb.check_text(text, "script")
     out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
                                                   for b in out["rule_breaks"]]
+    from . import box
+    out["voice"] = box.voice_check(text)
+    out["notes"] += [f"reads as machine-written, line {v['line']}: {v['tell']} ({v['found']})" for v in out["voice"]]
     if args.story:
         try:
             out["story_points"] = story.story_points(_json_arg(args.story, {}))
@@ -4165,6 +4168,51 @@ def cmd_plan_brief(args) -> None:
     print(plansync.brief(_plan()))
 
 
+def cmd_box_check(args) -> None:
+    from . import box
+    plan = _plan()
+    ids = args.ids or None
+    found = box.check_plan(plan, ids=ids, start=args.start, days=args.days, held=args.held)
+    if args.json:
+        print(json.dumps(found, indent=2)); return
+    print(box.format_plan_check(plan, found))
+    if found:
+        raise SystemExit(1)
+
+
+def cmd_voice_check(args) -> None:
+    from . import box
+    text = Path(args.script).read_text() if Path(args.script).exists() else args.script
+    found = box.voice_check(text)
+    if args.json:
+        print(json.dumps(found, indent=2)); return
+    print(box.format_voice(found))
+    if found:
+        raise SystemExit(1)
+
+
+def cmd_idea_loop(args) -> None:
+    from . import box
+    plan = _plan()
+    note = box.loop_note(args.premise, args.loop1, args.close, args.loop2, args.rehook, args.length, args.extra or "")
+    fields = {"note": note}
+    if args.hook:
+        fields["hook"] = args.hook
+    i = plan.set_idea(args.id, **fields)
+    bad = box.check_idea(i)
+    plan.save()
+    print(f"{i['id']}: note written as a loop chain" + ("" if not bad else "\n" + "\n".join(f"    {b}" for b in bad)))
+
+
+def cmd_zyloh_ideas(args) -> None:
+    from . import box
+    ideas = box.zyloh_ideas(box.read_clips(args.tsv), top=args.top)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(ideas, indent=2))
+    print(f"{len(ideas)} then-and-now ideas written to {out}; add them with `idea-import {out} --source zyloh`")
+
+
 def cmd_idea_find(args) -> None:
     from . import plansync
     print(plansync.find_text(_plan(), " ".join(args.words), args.top))
@@ -5358,6 +5406,17 @@ def main(argv: list[str] | None = None) -> None:
         A("--out", help="where the picture goes (default .stylebrain/glance/NAME.jpg)"),
         A("--no-check", action="store_true", help="skip the loudness and black-frame check"), A("--json", action="store_true"))
     add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
+    add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
+        A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
+        A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
+        A("script", help="a file, one spoken line per line, or the text itself"), A("--json", action="store_true"))
+    add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id"),
+        A("--premise", required=True), A("--loop1", required=True), A("--close", type=float, required=True, help="the second loop 1 closes"),
+        A("--loop2", required=True), A("--rehook", required=True), A("--length", required=True, help='such as "40 to 50 s"'),
+        A("--hook", help="the first line said or shown"), A("--extra", help="anything else for the note"))
+    add("zyloh-ideas", cmd_zyloh_ideas, "then-and-now reel ideas from the list of his old Minecraft clips (maybezyloh-tiktok.tsv), ready for idea-import",
+        A("tsv"), A("--top", type=int, default=20), A("--out", default=".stylebrain/zyloh-ideas.json"))
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
     add("plan-sync", cmd_plan_sync, "fetch the shared plan, send it back (refused if someone else changed it), or pack old backups into one zip",
