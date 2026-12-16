@@ -3,6 +3,11 @@
 Each `.js` file here measures one thing on a video playing in the browser pane (its header says what
 and how). Do not paste, start, poll and read them one at a time: use the kit.
 
+Start a round with `uv run stylebrain research-next --round N`. By default it picks a cloud round (data already here,
+or web search; no browser). `--browser` picks the creator and tools with the biggest gap for a video round in the
+Claude browser pane on the Mac (the Windows PC is gone) and prints every pane call. Add the round to `coverage.json`
+at the end.
+
 ## A round in a few calls
 
 1. Once, in the editor: `uv run stylebrain research-kit --tools avsync,rampfind` prints one line.

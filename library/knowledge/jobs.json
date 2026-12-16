@@ -92,7 +92,8 @@
     "stylebrain know-check \"THE LINE\""
    ],
    "after": [
-    "stylebrain hook-check"
+    "stylebrain hook-check",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "script": {
@@ -114,7 +115,8 @@
    ],
    "after": [
     "stylebrain script-check",
-    "stylebrain shoot-list"
+    "stylebrain shoot-list",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "animation": {
@@ -405,7 +407,7 @@
    ]
   },
   "technique-research": {
-   "about": "a how-to-edit research round (every 6 hours) in the browser pane",
+   "about": "a how-to-edit research round: cloud rounds (repo data, web search) by default; video rounds in the browser pane on the Mac",
    "scopes": [
     "model"
    ],
@@ -414,13 +416,14 @@
     "data/technique-research/README.md"
    ],
    "first": [
+    "stylebrain research-next --round N  (a cloud round by default; --browser for a video round in the Mac's browser pane)",
     "stylebrain research-kit --tools avsync,rampfind  (once per change of tools; then one loader line per page)",
-    "in the pane: kit.start(['avsync','rampfind'], 30), then kit.poll() until it returns results, on each video; kit.dump() once at the end",
     "stylebrain pace-shape --library and technique-targets  (what is measured already; add new numbers to data/technique-research/targets.json with their round)"
    ],
    "after": [
     "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)",
-    "stylebrain research-log technique \"what it found\""
+    "stylebrain research-log technique \"what it found\"",
+    "add the round number to data/technique-research/coverage.json for that creator and tool"
    ]
   },
   "growth-research": {

@@ -2186,7 +2186,16 @@ def cmd_technique_targets(args) -> None:
 def cmd_technique_check(args) -> None:
     from . import techtargets as tt
     cuts, seconds, fps = _cut_list(args)
-    p, found = tt.check(args.kind, cuts, seconds, fps)
+    beats = None
+    if args.music:
+        from . import music
+        beats = [b - args.music_start for b in music.analyse(args.music)["beats"] if b >= args.music_start]
+    elif args.cuts is None and not args.video:
+        from . import music
+        edit = _store(args).load()
+        if edit.music is not None:
+            beats = music.timeline_beats(edit)
+    p, found = tt.check(args.kind, cuts, seconds, fps, beats)
     if args.json:
         print(json.dumps(tt.to_json(p, found), indent=1)); return
     from . import pace_shape as ps
@@ -2214,6 +2223,16 @@ def cmd_pace_shape(args) -> None:
         for c, v in sorted(t["creators"].items()):
             print(f"  {c:14} " + ", ".join(f"{k} {n}" for k, n in v.items() if n))
         print("\nThe creator study scanned at a low frame rate and rarely sees 0.3 s bursts; rounds 97 on measure every frame.")
+        return
+    if args.plan:
+        if not args.seconds:
+            raise EditError("--plan needs --seconds")
+        cuts = ps.plan(args.plan, args.seconds, args.per_minute)
+        p = ps.profile(cuts, args.seconds)
+        if args.json:
+            print(json.dumps({"cuts": cuts, "profile": p.to_dict()})); return
+        print(f"{args.plan} plan, {len(cuts)} cuts: " + ", ".join(f"{c:g}" for c in cuts))
+        print(ps.describe(p))
         return
     cuts, seconds, _ = _cut_list(args)
     p = ps.profile(cuts, seconds)
@@ -2277,7 +2296,16 @@ def cmd_review(args) -> None:
             print(f.line())
     elif words:
         print("No hook problems measured.")
+    if args.kind:   # pacing against the measured Shorts of its kind (technique-check)
+        from . import techtargets as tt
+        _, checks = tt.check(args.kind, list(cuts or []), duration, fps)
+        off = [f for f in checks if not f.ok]
+        print(f"Against measured {args.kind} Shorts: " + ("on target." if not off else f"{len(off)} off:"))
+        for f in off:
+            print(f"  {f.check}: {f.text}")
     if not target:
+        if args.kind:
+            return
         if not words and not args.video:
             raise EditError("give --transcript for the hook check, or a style to compare against")
         if not words:
@@ -2453,6 +2481,64 @@ def cmd_research_kit(args) -> None:
     print(research.loader(names, args.sha or research.commit()))
     print(f"\nThen: kit.start({json.dumps(names)}, 30)  and  kit.poll()  until it returns results. "
           "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
+
+
+def cmd_drivers(args) -> None:
+    from . import drivers
+    names = [n for n in (args.attrs or "").split(",") if n] or None
+    hold = [n for n in (args.hold or "").split(",") if n]
+    if args.words:
+        found = drivers.word_drivers(shuffles=min(args.shuffles, 1000))
+        print(f"Each word in the title or spoken opening (in 15+ Shorts), inside each creator, age held:")
+        for r in found[:args.top]:
+            print(f"  {r['attribute']:20} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['with_word']} Shorts)")
+        print(f"{len(found)} words tested; trust p under about {0.05 / max(len(found), 1):.4f}. docs/techniques/reach-drivers.md")
+        return
+    if args.combined:
+        r = drivers.combined(**({"names": tuple(names)} if names else {}))
+        print(f"One fit inside each creator, {r['clips']} clips, {r['creators']} creators (age held):")
+        for k, v in r["effects"].items():
+            print(f"  {k:30} {v:.2f}x per standard deviation")
+        print(f"Share of each creator's spread in reach explained: {r['r2_in']:.0%} on these clips "
+              f"(age alone {r['r2_age_only']:.0%}); {r['r2_out']:.0%} on a creator left out (age alone "
+              f"{r['r2_out_age_only']:.0%}). docs/techniques/reach-drivers.md")
+        return
+    if args.halves:
+        for label, part in zip(("older half", "newer half"), drivers.halves()):
+            print(f"{label} of each creator's Shorts:")
+            for r in drivers.table(part, names=names or ["cuts_per_minute", "cuts_3_10s"], shuffles=args.shuffles, hold=hold)[:args.top]:
+                print(f"  {r['attribute']:30} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['clips']} clips)")
+        return
+    data = drivers.subset(args.only) if args.only else None
+    rows = drivers.table(data, names=names, shuffles=args.shuffles, hold=hold)
+    if args.json:
+        print(json.dumps(rows, indent=1)); return
+    print(f"Inside each creator, {'age and ' + ', '.join(hold) if hold else 'age'} held, {args.shuffles} shuffles "
+          "(reach multiple for one standard deviation more):")
+    for r in rows[:args.top]:
+        print(f"  {r['attribute']:30} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['clips']} clips)")
+    print(f"{len(rows)} attributes tested; with this many, trust p under about {0.05 / max(len(rows), 1):.4f} "
+          "and a lean shared by most creators. docs/techniques/reach-drivers.md")
+
+
+def cmd_research_next(args) -> None:
+    from . import researchnext as rn
+    if not (args.browser or args.ig or args.creator):
+        r = rn.cloud_pick(which=args.cloud)
+        if not r:
+            print("every cloud round is done; add one to data/technique-research/coverage.json, or run a --browser round")
+            return
+        print(f"next cloud round ({r['method']}, no browser): {r['id']}")
+        for line in rn.cloud_steps(r, args.round):
+            print("  " + line)
+        return
+    p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
+    if not p:
+        print("no gap left" + ("" if args.ig else "; try --ig for Instagram-only creators")); return
+    where = p["yt"] or ("instagram " + p["ig"])
+    print(f"next: {p['name']} ({where}, {p['kind']}) with {', '.join(p['tools'])}; not yet measured: {', '.join(p['missing'])}")
+    for line in rn.steps(p, args.round):
+        print("  " + line)
 
 
 def cmd_research_digest(args) -> None:
@@ -4409,6 +4495,16 @@ def cmd_trend_stale(args) -> None:
     print(plansync.stale_text(_plan(), args.days))
 
 
+def cmd_listicle_plan(args) -> None:
+    from . import listicle
+    p = listicle.plan(args.title, listicle.parse_items(args.items), secs=args.secs, hook=args.hook,
+                      last=args.last, tease=args.tease, tiers=args.tiers or "")
+    print(listicle.text(p))
+    if args.save:
+        Path(args.save).write_text(json.dumps(p["graphic"]["params"], indent=1))
+        print(f"graphic params saved to {args.save}")
+
+
 def cmd_trend_sources(args) -> None:
     import datetime as dt
     from . import trendsources as ts
@@ -4648,16 +4744,21 @@ def main(argv: list[str] | None = None) -> None:
     add("review", cmd_review, "hook check, then compare the current cut (or a video file) with a saved style", A("style", nargs="?"),
         A("--video", help="a finished video file to review, not the current edit"),
         A("--transcript"), A("--source"), A("--limit", type=int, default=8), A("--json", action="store_true"),
-        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"))
+        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"),
+        A("--kind", help="also check pacing against measured Shorts of this kind (talk, music-montage, challenge, skit ...)"))
     add("pace-shape", cmd_pace_shape, "name the pacing shape of the current cut, a video or cut times (eased, crescendo, mid-burst ...) and the closest measured creator Shorts",
         A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
         A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
         A("--library", action="store_true", help="shapes across every measured Short and how each did against its creator's median"),
+        A("--plan", help="write cut times for a shape (eased, even, crescendo, mid-burst, setup-then-busy, one-take) with --seconds"),
+        A("--per-minute", type=float, default=24.0, help="cuts a minute for --plan"),
         A("--json", action="store_true"))
     add("technique-targets", cmd_technique_targets, "measured editing targets for a kind of Short (talk, music-montage, challenge, skit, lift, daily-log, explainer), each with its research round",
         A("kind", nargs="?"), A("--json", action="store_true"))
     add("technique-check", cmd_technique_check, "check the current cut (or a video, or cut times) against the measured targets for its kind of Short",
         A("kind"), A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
+        A("--music", help="the song, to check cuts against its beats (the current edit's song is used by default)"),
+        A("--music-start", type=float, default=0.0, help="where in the song the video starts"),
         A("--json", action="store_true"))
     add("auto", cmd_auto, "first cut in one go: retakes, pauses, look, captions, build, review", A("name"),
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
@@ -4769,6 +4870,18 @@ def main(argv: list[str] | None = None) -> None:
     add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
         A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
         A("--sha", help="the commit to load from (default: origin/main)"))
+    add("drivers", cmd_drivers, "what goes with reach inside each creator: every measured attribute, age held, shuffle-tested (creator study)",
+        A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
+        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"),
+        A("--halves", action="store_true", help="run on each creator's older and newer half apart (does a lean last?)"),
+        A("--combined", action="store_true", help="fit the strongest attributes together (or --attrs) and say how much they explain"),
+        A("--words", action="store_true", help="test each word of the titles and spoken openings (topics)"),
+        A("--only", choices=["talk", "music"], help="only talking Shorts (speech over half the time) or only the rest"))
+    add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
+        A("--browser", action="store_true", help="a video round in the browser pane on the Mac (default: a cloud round)"),
+        A("--cloud", help="a named cloud round from coverage.json"),
+        A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
+        A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
     add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",
         A("file"), A("--only", nargs="*", help="keep rows whose name holds one of these"), A("--title"),
         A("--save", action="store_true", help="also write FILE.digest.md beside it"))
@@ -5652,6 +5765,13 @@ def main(argv: list[str] | None = None) -> None:
         A("tsv"), A("--top", type=int, default=20), A("--out", default=".stylebrain/zyloh-ideas.json"))
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
+    add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",
+        A("title"), A("items", nargs="+", help="ITEM or ITEM=NOTE, best (#1) first"),
+        A("--secs", type=float, default=2.0, help="seconds per item (default 2)"),
+        A("--hook", type=float, default=1.5, help="seconds of title card before the first reveal"),
+        A("--last", type=float, default=1.5, help="#1 stays this many times longer"),
+        A("--tease", default="WAIT FOR #1"), A("--tiers", help="tier letters such as SABC for a tier list instead"),
+        A("--save", help="write the graphic params JSON here"))
     add("trend-sources", cmd_trend_sources, "trend roundup pages due for a read, the web-fetch prompt for them, and marking them read",
         A("--prompt", action="store_true", help="print the instructions for a web-fetch agent"),
         A("--read", nargs="+", metavar="NAME", help="mark these pages read today"))

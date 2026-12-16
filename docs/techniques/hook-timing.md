@@ -53,6 +53,50 @@ hook, so it needs to be readable on frame 1 (`step_pop` or a box that is
 already open, not a slow `typewriter` build; see
 [text-animation.md](text-animation.md)).
 
+## What the platforms say (round 111, web, 16 Dec 2026)
+
+None of the platforms' own pages gives a measured lift; these are their stated practices.
+
+- **TikTok For Business**, "Creative best practices for performance ads" (updated June 2025,
+  https://ads.tiktok.com/help/article/creative-best-practices?lang=en): the hook in the first 6 s, the offer in the
+  first 3 s, 9:16 at 720p or more, content inside the UI safe zone, sound on, text at "5-10 words per second". The page
+  calls them practices that "have worked well for advertisers", with no data.
+- **Instagram's Reels guide**, as reported by Social Media Today (28 Sep 2026,
+  https://www.socialmediatoday.com/news/instagram-shares-reels-creation-tips-in-new-guide/): engaging "from the first
+  second"; a text overlay as the hook; captions as well as overlays, for accessibility; 3-15 s for trends and one-liners,
+  15-60 s "the sweet spot" for tutorials and day-in-my-life, 60 s-3 min for stories and how-tos. No numbers behind them.
+- **YouTube Help**, "YouTube Shorts upload tips" (https://support.google.com/youtube/answer/12921536): Shorts run up to
+  3 minutes; post on a schedule. Nothing on hooks, captions or pacing. In 2023 YouTube said no length is favoured and
+  most Shorts thumbnails are never seen (TechCrunch, 25 Aug 2023).
+
+Against ours:
+- The first-seconds advice matches what the creators do: text on frame 1 leans up (1.23x, reach-drivers.md), and the
+  first change of picture comes early.
+- TikTok's "5-10 words per second" of text is far faster than the editor's reading rule (17 characters a second, about
+  3 words; `textfx.READ_CPS`, from subtitle practice) and faster than the reference creators' word-by-word captions,
+  which follow speech (a word every 0.16 to 0.29 s, about 3 to 6 a second, round 99). Ads with a few words flashing are a different job;
+  the rule stays.
+- Length bands are the guide's opinion; his own insights decide length (`backtest`).
+
+## The opening metrics (round 118, web, 16 Dec 2026)
+
+- **Instagram skip rate:** the share of a Reel's views where the viewer skips within the first 3 seconds. It
+  replaced "view rate" (watched past 3 s) in Reels insights in 2025, beside a per-Reel retention chart, and joined
+  the Insights API in December 2025 ([Meta for Developers](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/),
+  [Social Media Today](https://www.socialmediatoday.com/news/instagram-adds-retention-insights-reels/758464/)).
+  Meta says it shows how engaging the opening is. Instagram gives no "good" skip rate; tiers on third-party sites
+  ([Metricool](https://metricool.com/instagram-reel-analytics/)) are their own opinion.
+- **YouTube:** the Studio help page names "Stayed to watch", the share of times viewers stayed past the first
+  seconds of a Short ([YouTube Help](https://support.google.com/youtube/answer/12220281)). A swipe past is not a
+  view: a view needs a "meaningful threshold" of watching that YouTube does not publish, and Shorts recommendations
+  run on the swipe feed. YouTube's Shorts lead also said length should fit the story, and that posting time,
+  volume, and deleting and reposting are not ways up
+  ([TechCrunch, 2023](https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/)).
+
+What it means for us: both platforms score the first 3 seconds on their own, which is why `hook-check` and the
+round 114 result (cuts in seconds 3-6 go with reach) matter. Neither platform says what moves the number. When he
+reads a reel's insights, log its skip rate (`trial-result REEL VERSION --skip-rate` for trial versions) so his own reels can answer that later.
+
 ## Next to measure
 
 - Hook text length (words on frame 1) against reach, from frame sheets.
