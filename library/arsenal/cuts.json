@@ -1251,5 +1251,25 @@
    "editorial"
   ],
   "about": "DM study 7 Dec (thisiszohair, 64.2K, a 78 s talking breakdown): him talking full frame in a dimmed room with a screen card over the lower middle (a timeline recording, his program sheet, a chart, a lift clip) and hand-drawn arrows and circles pointing at it. For coaching and 'how I did this' value reels. His sound is kept; the card stays above the caption band. Offer it."
+ },
+ {
+  "id": "cut-then-now",
+  "kind": "cut",
+  "name": "Then and now (old clip against now)",
+  "how": [
+   "stylebrain then-now OLD NOW --out OUT --then \"2021 · ZYLOH · 266K\" --now \"2026 · 760 KG\"",
+   "--mode swap plays the old clip first, a white flash, then now full frame (--swap-at 2.5); the old clip is fitted whole over its own blur and softened like an old upload (--soft 0..1)"
+  ],
+  "beats": [
+   "hook",
+   "story",
+   "payoff"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Edit page: old clip on V2 fitted (Zoom to fit) over a blurred copy on V1 (Gaussian Blur), new clip on V3 cropped to the bottom half; Text+ tags.",
+  "about": "His 2021 Bedwars clip (or any old clip) against what he does now, stacked or one after the other, each with a year tag: the Zyloh save file series' then-and-now reels. The game clip is shown whole, never cropped. Offer it."
  }
 ]

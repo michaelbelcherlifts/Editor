@@ -2048,6 +2048,14 @@ def cmd_tracked_text(args) -> None:
     print(f"  Fusion: {r['setting']} has the solved camera and a Text3D placed on that surface")
 
 
+def cmd_then_now(args) -> None:
+    from . import thennow
+    r = thennow.then_now(args.old, args.new, args.out, args.mode, args.then, args.now, _secs(args.old_start),
+                         _secs(args.new_start), _secs(args.duration) if args.duration else None, args.swap_at,
+                         args.sound, args.soft)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, then and now ({r['mode']})")
+
+
 def cmd_object_wipe(args) -> None:
     from . import objectwipe
     if args.find:
@@ -4498,6 +4506,15 @@ def main(argv: list[str] | None = None) -> None:
         help="width of the words as a share of their distance from the camera"), A("--font"),
         A("--colour", default="#ffffff"), A("--fov", type=float, default=69.0),
         A("--shadow", type=float, default=0.5, help="0 for no contact shadow"), A("--start", default="0"), A("--end"))
+    add("then-now", cmd_then_now, "then and now: an old clip (his 2021 Bedwars TikToks) against what he does now, "
+        "stacked or one after the other, with a year tag on each",
+        A("old"), A("new"), A("--out", required=True), A("--mode", default="stack", choices=["stack", "swap"]),
+        A("--then", default="2021", help="the old clip's tag, e.g. '2021 · ZYLOH · 266K'"),
+        A("--now", default="NOW", help="the new clip's tag, e.g. '2026 · 760 KG'"),
+        A("--old-start", default="0"), A("--new-start", default="0"), A("--duration"),
+        A("--swap-at", type=float, default=2.5, help="swap mode: when the new clip comes in (s)"),
+        A("--sound", default="both", choices=["old", "new", "both"]),
+        A("--soft", type=float, default=0.5, help="0..1 how much the old clip looks like an old upload"))
     add("object-wipe", cmd_object_wipe, "an object wipe: something big crosses the lens (someone walking past, a plate, a pillar) "
         "and the next clip appears behind it; --find lists the passes in a clip",
         A("a"), A("b", nargs="?"), A("--out"), A("--find", action="store_true"), A("--at"), A("--end"),

@@ -2462,3 +2462,30 @@ def test_effects105_motion_graphics_fit_and_refuse():
         mograph.terminal_card(speed=500)
     html, _ = mograph.word_swap(words="A,<b>")
     assert "&lt;b&gt;" in html                                             # his words are text, never markup
+
+
+@pytest.mark.parametrize("mode", ["stack", "swap"])
+def test_effects106_then_and_now(tmp_path, mode):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, thennow
+    old, new = tmp_path / "old.mp4", tmp_path / "new.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=30:d=3", "-f", "lavfi",
+               "-i", "sine=f=300:d=3", "-shortest", str(old)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=180x320:r=30:d=3", "-f", "lavfi",
+               "-i", "sine=f=500:d=3", "-shortest", str(new)])
+    r = thennow.then_now(str(old), str(new), str(tmp_path / "o.mp4"), mode, "2021 · ZYLOH's", "NOW: 760", swap_at=1.2,
+                         width=180, height=320)
+    def px(t, y):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(320, 180, 3)[y, 90].astype(int)
+    if mode == "stack":
+        assert px(1.0, 80)[2] > 120 and px(1.0, 240)[0] > 120                  # old on top, new below
+    else:
+        assert px(0.5, 160)[2] > 120 and px(2.0, 160)[0] > 120                 # old first, then new
+    assert media.has_audio(r["out"])
+    with pytest.raises(EditError):
+        thennow.then_now(str(old), str(new), str(tmp_path / "x.mp4"), "grid")
