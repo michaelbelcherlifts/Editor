@@ -407,7 +407,7 @@
    ]
   },
   "technique-research": {
-   "about": "a how-to-edit research round (every 6 hours) in the browser pane",
+   "about": "a how-to-edit research round: cloud rounds (repo data, web search) by default; video rounds in the browser pane on the Mac",
    "scopes": [
     "model"
    ],
@@ -416,7 +416,7 @@
     "data/technique-research/README.md"
    ],
    "first": [
-    "stylebrain research-next --round N  (the creator and tools with the biggest gap, and every pane call for the round)",
+    "stylebrain research-next --round N  (a cloud round by default; --browser for a video round in the Mac's browser pane)",
     "stylebrain research-kit --tools avsync,rampfind  (once per change of tools; then one loader line per page)",
     "stylebrain pace-shape --library and technique-targets  (what is measured already; add new numbers to data/technique-research/targets.json with their round)"
    ],

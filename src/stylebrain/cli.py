@@ -2487,7 +2487,30 @@ def cmd_drivers(args) -> None:
     from . import drivers
     names = [n for n in (args.attrs or "").split(",") if n] or None
     hold = [n for n in (args.hold or "").split(",") if n]
-    rows = drivers.table(names=names, shuffles=args.shuffles, hold=hold)
+    if args.words:
+        found = drivers.word_drivers(shuffles=min(args.shuffles, 1000))
+        print(f"Each word in the title or spoken opening (in 15+ Shorts), inside each creator, age held:")
+        for r in found[:args.top]:
+            print(f"  {r['attribute']:20} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['with_word']} Shorts)")
+        print(f"{len(found)} words tested; trust p under about {0.05 / max(len(found), 1):.4f}. docs/techniques/reach-drivers.md")
+        return
+    if args.combined:
+        r = drivers.combined(**({"names": tuple(names)} if names else {}))
+        print(f"One fit inside each creator, {r['clips']} clips, {r['creators']} creators (age held):")
+        for k, v in r["effects"].items():
+            print(f"  {k:30} {v:.2f}x per standard deviation")
+        print(f"Share of each creator's spread in reach explained: {r['r2_in']:.0%} on these clips "
+              f"(age alone {r['r2_age_only']:.0%}); {r['r2_out']:.0%} on a creator left out (age alone "
+              f"{r['r2_out_age_only']:.0%}). docs/techniques/reach-drivers.md")
+        return
+    if args.halves:
+        for label, part in zip(("older half", "newer half"), drivers.halves()):
+            print(f"{label} of each creator's Shorts:")
+            for r in drivers.table(part, names=names or ["cuts_per_minute", "cuts_3_10s"], shuffles=args.shuffles, hold=hold)[:args.top]:
+                print(f"  {r['attribute']:30} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['clips']} clips)")
+        return
+    data = drivers.subset(args.only) if args.only else None
+    rows = drivers.table(data, names=names, shuffles=args.shuffles, hold=hold)
     if args.json:
         print(json.dumps(rows, indent=1)); return
     print(f"Inside each creator, {'age and ' + ', '.join(hold) if hold else 'age'} held, {args.shuffles} shuffles "
@@ -2500,6 +2523,15 @@ def cmd_drivers(args) -> None:
 
 def cmd_research_next(args) -> None:
     from . import researchnext as rn
+    if not (args.browser or args.ig or args.creator):
+        r = rn.cloud_pick(which=args.cloud)
+        if not r:
+            print("every cloud round is done; add one to data/technique-research/coverage.json, or run a --browser round")
+            return
+        print(f"next cloud round ({r['method']}, no browser): {r['id']}")
+        for line in rn.cloud_steps(r, args.round):
+            print("  " + line)
+        return
     p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
     if not p:
         print("no gap left" + ("" if args.ig else "; try --ig for Instagram-only creators")); return
@@ -4768,8 +4800,14 @@ def main(argv: list[str] | None = None) -> None:
         A("--sha", help="the commit to load from (default: origin/main)"))
     add("drivers", cmd_drivers, "what goes with reach inside each creator: every measured attribute, age held, shuffle-tested (creator study)",
         A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
-        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"))
+        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"),
+        A("--halves", action="store_true", help="run on each creator's older and newer half apart (does a lean last?)"),
+        A("--combined", action="store_true", help="fit the strongest attributes together (or --attrs) and say how much they explain"),
+        A("--words", action="store_true", help="test each word of the titles and spoken openings (topics)"),
+        A("--only", choices=["talk", "music"], help="only talking Shorts (speech over half the time) or only the rest"))
     add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
+        A("--browser", action="store_true", help="a video round in the browser pane on the Mac (default: a cloud round)"),
+        A("--cloud", help="a named cloud round from coverage.json"),
         A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
         A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
     add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",

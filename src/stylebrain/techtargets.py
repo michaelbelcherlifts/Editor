@@ -14,6 +14,8 @@ from pathlib import Path
 from . import pace_shape as ps
 
 MID_MIN_CUTS = 2   # cuts from 3 to 10 s in: the creator study's upper quarter (reach-drivers.md)
+LONGEST_MAX = 13.0  # seconds: the study's median longest shot; longer goes with less reach at the same pace (round 115)
+LONG_HOLD_OK = ("lift", "challenge")   # a lift is shown whole; a challenge attempt is one take (round 101)
 TARGETS = Path(__file__).resolve().parents[2] / "data" / "technique-research" / "targets.json"
 
 
@@ -85,6 +87,13 @@ def check(kind: str, cuts: list[float], seconds: float, fps: float = 30.0,
         mid = sum(1 for c in cuts if 3 <= c < 10)
         out.append(Finding("3-10s", mid >= MID_MIN_CUTS, f"{mid} cut(s) from 3 to 10 s in; the creators' better Shorts change picture "
                                               "more there (1.30x per standard deviation, 10 of 11 creators; reach-drivers.md)"))
+    if kind not in LONG_HOLD_OK and seconds >= 20:
+        # reach-drivers.md round 115: with cuts a minute and length held, a longer longest shot goes with less reach
+        edges = [0.0] + sorted(c for c in cuts if 0 < c < seconds) + [seconds]
+        longest = max(b - a for a, b in zip(edges, edges[1:]))
+        out.append(Finding("longest", longest <= LONGEST_MAX,
+                           f"longest shot {longest:.1f}s; at the same pace and length the creators' Shorts with a shorter "
+                           f"longest shot do better (0.83x per standard deviation longer; median {LONGEST_MAX:g}s; reach-drivers.md)"))
     if beats and p.cuts:
         hit, chance = beat_share(cuts, beats, fps)
         if kind == "music-montage":

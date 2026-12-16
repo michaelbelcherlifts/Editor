@@ -99,6 +99,13 @@ matches YouTube's target and is unchanged. Mastering louder than -14 buys
 nothing on YouTube, which turns loud uploads down to -14 (the
 `loudnessTargetLkfs` in the page).
 
+## Loudness, pace and reach (round 112, cloud, 16 Dec 2026)
+
+Round 28's loudness (232 Shorts, `data/technique-research/shorts_loudness.csv`) joined to the creator study in
+`stylebrain drivers` (`loudness_lufs`). Inside each creator, age held: a louder Short does no better (1.06x per
+standard deviation, p 0.43; 1.07x with cuts a minute held, p 0.37), and louder Shorts do not cut faster (within-creator
+correlation -0.02). Loudness is a delivery spec (`formats.py` targets), not a lever for reach.
+
 ## Next to measure
 
 - Voice-to-music gap: measured in round 22 ([voice-music-gap.md](voice-music-gap.md)),

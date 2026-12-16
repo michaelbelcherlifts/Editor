@@ -46,7 +46,7 @@ FAMILIES = {
 }
 
 MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
-READ_CPS = 17        # characters a second a viewer reads (Netflix adult subtitles); longer text holds longer
+READ_CPS = 17        # characters a second a viewer reads (Netflix's children's limit; adults 20; text-hold.md round 121)
 
 
 def read_hold(text: str) -> float:

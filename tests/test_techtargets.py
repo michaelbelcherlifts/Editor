@@ -60,3 +60,13 @@ def test_three_to_ten_seconds_check():
     assert next(f for f in found if f.check == "3-10s").ok
     _, found = tt.check("lift", [], 25)
     assert not any(f.check == "3-10s" for f in found)
+
+
+def test_longest_shot_flagged_except_on_lifts():
+    from stylebrain import techtargets as tt
+    cuts = [2, 4, 6, 8, 30, 32]
+    long_talk = {f.check: f.ok for f in tt.check("talk", cuts, 40)[1]}
+    assert long_talk["longest"] is False
+    assert "longest" not in {f.check for f in tt.check("lift", cuts, 40)[1]}
+    short = {f.check: f.ok for f in tt.check("talk", [2, 4, 6, 8, 14, 20, 26, 32], 40)[1]}
+    assert short["longest"] is True
