@@ -132,8 +132,9 @@
   "handle": "@vince.wilkinson",
   "name": "Vince Wilkinson",
   "niche": "powerlifting",
-  "why": "day-counter series (Instagram)",
-  "added": "2026-12-16"
+  "why": "his friend; day-counter series (Instagram)",
+  "added": "2026-12-16",
+  "friend": true
  },
  {
   "platform": "instagram",
