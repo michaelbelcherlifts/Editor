@@ -30,6 +30,9 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/statcard.py`: the stats card (`stats_card`): an app-style activity card for a meet result or a run, its numbers counting up
 - `src/stylebrain/camcorder.py`: the camcorder HUD (`camcorder`): a camera viewfinder over a clip (blinking REC, running timecode, corner brackets, battery, format tag, a label naming the effect); never a camera maker's name
 - `src/stylebrain/marks.py`: hand-drawn marks (`drawn_marks`): white arrows, circles and underlines that draw themselves on, to point at a card or the frame
+- `src/stylebrain/mograph.py`: code-built motion graphics from DM reels #04/#07/#08: `word_swap`, `terminal_card`, `tracking_title`, `ui_card`, `split_text` templates
+- `src/stylebrain/thennow.py`: `then-now`: an old clip (his 2021 Bedwars TikToks) against now, stacked or swapped, with year tags
+- `src/stylebrain/bgpick.py`: `bg-pick`: background stretches from a long gameplay or B-roll recording, picked by sharpness and motion with no cut inside, one per line, optionally cropped 9:16 following the action
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
@@ -86,6 +89,12 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/vfx.py`: VFX on a clip (`vfx`, `vfx-list`, `greenscreen`): lightning round him or from the sky, sparks, chalk clap, smoke, embers, muscle pump glow, muscle definition (his mask where it sits on him), green/blue screen key with despill; each prints the Resolve way; read `docs/vfx.md`
 - `src/stylebrain/audiofx.py`: sound tools (`voice-clean`, `gym-sound`, `sidechain`, `volume-keys`, `music-layers`): vocal cleanup, bigger gym ambience, music pumping round the voice, keyed volume (swell-drop, silence-before...), stems switched by section
 - `src/stylebrain/stinger.py`: animated logos (`stinger`: pop, shine, glitch, stamp, sweep, spin, flicker reveals from a PNG or his name in our fonts; transparent ProRes 4444 .mov, on a colour or over a clip) and `stinger-cut` (a panel with the logo sweeps across a cut)
+- `src/stylebrain/finisher.py`: montage finishers (`montage-finish`, `rapid-montage --finish`): a flash on every cut and the pixel LEVEL UP card over a crescendo montage's fast end
+- `src/stylebrain/objectwipe.py`: `object-wipe`: something big crosses the lens and the next clip appears behind it (`--find` lists the passes and their direction)
+- `src/stylebrain/roto.py`: `roto`: him rotoscoped at full size (person mask brought up with a guided filter, steadied over time): transparent ProRes 4444, the matte, or over a new background
+- `src/stylebrain/camsolve.py`: `camera-solve`, `tracked-text`: a 3D camera solve (KLT tracks off people, essential-matrix start, PnP per frame) with floor/wall planes, text drawn into the scene, Fusion/.chan exports
+- `src/stylebrain/shotmatch.py`: `shot-match`: one camera's colour matched to another (Lab: lightness by quantiles, colour by means and spreads, never more saturated) as a .cube look
+- `src/stylebrain/memesfx.py`: `sfx-memes`: 14 meme and comedy sounds synthesised here (boom, record scratch, air horn, boing, slide whistles, dun dun, sad trombone, ding, crickets, bonk, rimshot, buzzer, slow-mo drop) into the sound library
 - `src/stylebrain/stickers.py`: meme and reaction stickers (`sticker`, `sticker-png`): background off (own alpha, person mask or flat backdrop), white die-cut border and shadow, popped on and rocking, spinning, bobbing or pulsing
 - `src/stylebrain/track.py`: planar tracking (`track-pin`: a card, picture or text pinned to a wall or screen that moves with the camera; `--fit fill` screen replacement) and `paint-out` (inpaint a box, held or tracked)
 - `src/stylebrain/montage.py`: `rapid-montage` (liveliest 3-5 frames of each clip on the song's beats, `--slow-every` for a variable-speed montage, `--build-up` to speed the cutting up into the end), `crosscut` (two scenes on one clock), `interrupts` (framing change every 2-4 s, via the keyframe engine)
