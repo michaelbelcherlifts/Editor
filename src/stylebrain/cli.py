@@ -2148,6 +2148,52 @@ def cmd_srt(args) -> None:
     print(f"{len(words)} words of the current cut written to {args.out}")
 
 
+def cmd_pace_shape(args) -> None:
+    from . import pace_shape as ps
+    refs = ps.library()
+    if args.library:
+        t = ps.shape_table(refs)
+        if args.json:
+            print(json.dumps(t, indent=1)); return
+        print("shape            clips  median reach vs own creator (x)  share above own median")
+        for s, v in t["shapes"].items():
+            r = "" if v["median_reach"] is None else f"{10 ** v['median_reach']:.2f}x"
+            a = "" if v["share_above_median"] is None else f"{v['share_above_median'] * 100:.0f}%"
+            print(f"{s:16} {v['clips']:5}  {r:>8}  {a:>6}")
+        print("\nby creator (or round):")
+        for c, v in sorted(t["creators"].items()):
+            print(f"  {c:14} " + ", ".join(f"{k} {n}" for k, n in v.items() if n))
+        print("\nThe creator study scanned at a low frame rate and rarely sees 0.3 s bursts; rounds 97 on measure every frame.")
+        return
+    if args.cuts is not None:
+        if not args.seconds:
+            raise EditError("--cuts needs --seconds")
+        cuts, seconds = [float(x) for x in args.cuts.replace(" ", "").split(",") if x], args.seconds
+    elif args.video:
+        from . import style
+        m = style.measure(args.video, None)
+        cuts, seconds = m["cuts"], m["frame"]["seconds"]
+    else:
+        from . import review
+        edit = _store(args).load()
+        cuts, seconds = review.profile_of_edit(edit, None)["cuts"], edit.duration / edit.fps
+    p = ps.profile(cuts, seconds)
+    near = ps.nearest(p, refs, args.near)
+    plan = ps.burst_plan(seconds) if args.burst else None
+    if args.json:
+        print(json.dumps({"profile": p.to_dict(), "nearest": [{"distance": d, **{k: r[k] for k in ("source", "creator", "id", "title", "shape", "seconds", "reach")}} for d, r in near], "burst": plan}, indent=1))
+        return
+    print(ps.describe(p))
+    print("closest measured Shorts:")
+    for d, r in near:
+        who = r["creator"] or r["source"]
+        reach = "" if r["reach"] is None else f", {10 ** r['reach']:.2f}x its creator's median"
+        print(f"  {who} {r['id']} \"{r['title'][:50]}\" ({r['shape']}, {r['seconds']:g}s{reach})")
+    if plan:
+        print(("burst: " + f"{plan['shots']} shots of {plan['shot_seconds']:g}s from {plan['start']:g}s to {plan['end']:g}s. "
+               + plan["command"]) if plan["burst"] else "burst: none, " + plan["why"])
+
+
 def cmd_review(args) -> None:
     from . import review, story, style
     target = style.load(args.style) if args.style else None
@@ -4394,6 +4440,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--video", help="a finished video file to review, not the current edit"),
         A("--transcript"), A("--source"), A("--limit", type=int, default=8), A("--json", action="store_true"),
         A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"))
+    add("pace-shape", cmd_pace_shape, "name the pacing shape of the current cut, a video or cut times (eased, crescendo, mid-burst ...) and the closest measured creator Shorts",
+        A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
+        A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
+        A("--library", action="store_true", help="shapes across every measured Short and how each did against its creator's median"),
+        A("--json", action="store_true"))
     add("auto", cmd_auto, "first cut in one go: retakes, pauses, look, captions, build, review", A("name"),
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
         A("--captions", action="store_true"), A("--keep-retakes", action="store_true"),
