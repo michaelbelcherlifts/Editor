@@ -1,0 +1,155 @@
+[
+ {
+  "platform": "youtube",
+  "handle": "@JeffNippard",
+  "name": "Jeff Nippard",
+  "niche": "gym",
+  "why": "science lifting Shorts; gym-goer audience",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@RusselOrhii",
+  "name": "Russel Orhii",
+  "niche": "powerlifting",
+  "why": "elite powerlifter, closest audience to his lifting",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@officialalexeubank",
+  "name": "Alex Eubank",
+  "niche": "gym",
+  "why": "aesthetics and life; Michael's reference creator",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@ChrisBumstead",
+  "name": "Chris Bumstead",
+  "niche": "gym",
+  "why": "bodybuilding; Michael's reference creator",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@TheTrenTwins",
+  "name": "The Tren Twins",
+  "niche": "gym",
+  "why": "cool-guy gym humour; Michael's reference creator",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@LaithMekdad",
+  "name": "Mekluvin",
+  "niche": "powerlifting",
+  "why": "strength challenges with strangers",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@Solidheaston",
+  "name": "Solid Heaston",
+  "niche": "hybrid",
+  "why": "hybrid/lifestyle storyteller; Michael's reference",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@noahanderson14",
+  "name": "Noah Anderson",
+  "niche": "story",
+  "why": "run and race storyteller; Michael admires his storytelling",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@jun_yuh",
+  "name": "Jun Yuh",
+  "niche": "story",
+  "why": "self-improvement storyteller Michael admires",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@LarryWheels",
+  "name": "Larry Wheels",
+  "niche": "powerlifting",
+  "why": "strength star, lifting audience",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@MikeShake",
+  "name": "Mike Shake",
+  "niche": "skills",
+  "why": "learn-a-skill Shorts, the stat maxing shape",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@nickbarefitness",
+  "name": "Nick Bare",
+  "niche": "hybrid",
+  "why": "hybrid athlete (the lane he jokes about)",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@WillTennyson",
+  "name": "Will Tennyson",
+  "niche": "gym",
+  "why": "gym challenges and food tests",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@jesseJamesWest",
+  "name": "Jesse James West",
+  "niche": "gym",
+  "why": "gym challenge Shorts at huge scale",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "youtube",
+  "handle": "@BradleyMartyn",
+  "name": "Bradley Martyn",
+  "niche": "gym",
+  "why": "gym personality",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "instagram",
+  "handle": "@dt.1k",
+  "name": "Dylan Turner",
+  "niche": "powerlifting",
+  "why": "IPF lifter, stranger moments in a commercial gym",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "instagram",
+  "handle": "@vince.wilkinson",
+  "name": "Vince Wilkinson",
+  "niche": "powerlifting",
+  "why": "his friend; day-counter series (Instagram)",
+  "added": "2026-12-16",
+  "friend": true
+ },
+ {
+  "platform": "instagram",
+  "handle": "@adamkyu",
+  "name": "Adam Yu",
+  "niche": "gym",
+  "why": "reference creator, Instagram only",
+  "added": "2026-12-16"
+ },
+ {
+  "platform": "instagram",
+  "handle": "@breathedivinity",
+  "name": "Breathedivinity",
+  "niche": "gym",
+  "why": "physique progress series he wants to echo",
+  "added": "2026-12-16"
+ }
+]
