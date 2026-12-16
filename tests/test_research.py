@@ -93,3 +93,24 @@ def test_trend_stale_lists_old_trend_ideas_with_their_next_post(tmp_path):
     assert next(r for r in rows if r["id"] == month["id"])["newest"] == "2026-11-30"
     assert plansync.note_dates("seen 2026-12-07 and 3 Dec 2026") == [dt.date(2026, 12, 3), dt.date(2026, 12, 7)]
     assert "over 14 days old" in plansync.stale_text(plan, 14, today=dt.date(2026, 12, 16))
+
+
+def test_trend_sources_due_prompt_and_mark(tmp_path):
+    import datetime as dt
+    import pytest
+    from stylebrain import trendsources as ts
+    sources = [{"name": "weekly", "url": "https://a.example/", "every": 7, "gives": "w"},
+               {"name": "xmas", "url": "https://b.example/", "every": 7, "gives": "x", "season": [12]}]
+    state = tmp_path / "read.json"
+    today = dt.date(2026, 12, 16)
+    assert [r["name"] for r in ts.due(sources, {}, today)] == ["weekly", "xmas"]
+    assert [r["name"] for r in ts.due(sources, {}, dt.date(2026, 7, 1))] == ["weekly"]
+    ts.mark(["weekly"], sources, today, state)
+    dates = ts.read_dates(state)
+    assert dates == {"weekly": "2026-12-16"}
+    assert [r["name"] for r in ts.due(sources, dates, dt.date(2026, 12, 20))] == ["xmas"]
+    assert [r["name"] for r in ts.due(sources, dates, dt.date(2026, 12, 23))] == ["weekly", "xmas"]
+    assert "1. https://a.example/" in ts.prompt(ts.due(sources, {}, today))
+    with pytest.raises(ValueError):
+        ts.mark(["nope"], sources, today, state)
+    assert len(ts.load()) >= 5

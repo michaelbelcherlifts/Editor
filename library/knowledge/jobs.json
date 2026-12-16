@@ -437,6 +437,7 @@
     "stylebrain plan-sync pull",
     "stylebrain plan-brief  (never open plan.json)",
     "stylebrain trend-stale  (trend ideas whose evidence is over 14 days old: re-check the coming posts first)",
+    "stylebrain trend-sources  (roundup pages due; --prompt for a web-fetch agent, then --read NAME ...)",
     "in the pane, after the kit loader: kit.scout(['query one','query two'], 'week'), then kit.poll(), then kit.dump()",
     "stylebrain research-digest SCOUT.json --save"
    ],
