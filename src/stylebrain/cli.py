@@ -2018,6 +2018,28 @@ def cmd_style_list(args) -> None:
         print(f"{name}: {p.get('about') or Path(p['source']).name}")
 
 
+def cmd_camera_solve(args) -> None:
+    from . import camsolve
+    r = camsolve.camera_only(args.clip, args.out, args.fov, _secs(args.start), _secs(args.end) if args.end else None)
+    print(f"solved the camera in {r['solved']} of {r['frames']} frames ({r['points']} points in 3D, "
+          f"{r['error_px']:.2f} px error at full size)")
+    if r["lost_at"] is not None:
+        print(f"  lost the track at frame {r['lost_at']}: use --end to stop before it, or cut there")
+    print(f"  wrote {r['json']}, {r['chan']} (Nuke/Blender/Fusion camera) and {r['setting']} (paste into Fusion)")
+
+
+def cmd_tracked_text(args) -> None:
+    from . import camsolve
+    r = camsolve.tracked_text(args.clip, args.out, args.text, args.x, args.y, _secs(args.at) if args.at else None,
+                              args.size, args.font, args.colour, args.fov, args.shadow, _secs(args.start),
+                              _secs(args.end) if args.end else None)
+    print(f"wrote {r['out']}: the words sit on the surface in {r['drawn']} of {r['frames']} frames "
+          f"(camera solved in {r['solved']}, {r['error_px']:.2f} px error)")
+    if r["lost_at"] is not None:
+        print(f"  the solve lost the track at frame {r['lost_at']}: the words stop there")
+    print(f"  Fusion: {r['setting']} has the solved camera and a Text3D placed on that surface")
+
+
 def cmd_object_wipe(args) -> None:
     from . import objectwipe
     if args.find:
@@ -4454,6 +4476,20 @@ def main(argv: list[str] | None = None) -> None:
     add("style-list", cmd_style_list, "list saved styles")
     add("style-from-study", cmd_style_from_study, "save one style per creator from the creator study",
         A("folder", nargs="?", default="data/creator-study"))
+    add("camera-solve", cmd_camera_solve, "solve the 3D camera move of a shot (it must move, not just pan): writes the camera "
+        "as JSON, a .chan file and a Fusion .setting with a Camera3D",
+        A("clip"), A("--out", required=True, help="path without extension for the camera files"),
+        A("--fov", type=float, default=69.0, help="horizontal field of view in degrees (phone main lens about 69)"),
+        A("--start", default="0"), A("--end"))
+    add("tracked-text", cmd_tracked_text, "3D tracked text: words laid on a floor or wall in the shot that stay put as the "
+        "camera moves (a camera solve, not a 2D pin)",
+        A("clip"), A("--out", required=True), A("--text", required=True),
+        A("--x", type=float, default=0.5, help="where on screen the words sit, 0..1 across"),
+        A("--y", type=float, default=0.7, help="0..1 down (the floor is usually low in frame)"),
+        A("--at", help="the time whose frame --x/--y refer to"), A("--size", type=float, default=0.35,
+        help="width of the words as a share of their distance from the camera"), A("--font"),
+        A("--colour", default="#ffffff"), A("--fov", type=float, default=69.0),
+        A("--shadow", type=float, default=0.5, help="0 for no contact shadow"), A("--start", default="0"), A("--end"))
     add("object-wipe", cmd_object_wipe, "an object wipe: something big crosses the lens (someone walking past, a plate, a pillar) "
         "and the next clip appears behind it; --find lists the passes in a clip",
         A("a"), A("b", nargs="?"), A("--out"), A("--find", action="store_true"), A("--at"), A("--end"),

@@ -456,8 +456,8 @@
    {
     "n": 12,
     "name": "3D tracked text",
-    "state": "partial",
-    "where": "track-pin --text pins words to a wall (2D planar track, not a full 3D camera solve)"
+    "state": "built",
+    "where": "tracked-text CLIP --text WORDS (camera solve, words on a floor or wall; Fusion .setting unverified in Resolve)"
    },
    {
     "n": 13,
@@ -557,8 +557,8 @@
    {
     "n": 13,
     "name": "Camera tracking",
-    "state": "partial",
-    "where": "track-pin (planar), stabilise (camera path); no 3D camera solve"
+    "state": "built",
+    "where": "camera-solve CLIP --out BASE (3D camera: .json, .chan, Fusion .setting); track-pin for planar"
    },
    {
     "n": 14,

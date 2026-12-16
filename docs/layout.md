@@ -87,6 +87,7 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/finisher.py`: montage finishers (`montage-finish`, `rapid-montage --finish`): a flash on every cut and the pixel LEVEL UP card over a crescendo montage's fast end
 - `src/stylebrain/objectwipe.py`: `object-wipe`: something big crosses the lens and the next clip appears behind it (`--find` lists the passes and their direction)
 - `src/stylebrain/roto.py`: `roto`: him rotoscoped at full size (person mask brought up with a guided filter, steadied over time): transparent ProRes 4444, the matte, or over a new background
+- `src/stylebrain/camsolve.py`: `camera-solve`, `tracked-text`: a 3D camera solve (KLT tracks off people, essential-matrix start, PnP per frame) with floor/wall planes, text drawn into the scene, Fusion/.chan exports
 - `src/stylebrain/shotmatch.py`: `shot-match`: one camera's colour matched to another (Lab: lightness by quantiles, colour by means and spreads, never more saturated) as a .cube look
 - `src/stylebrain/memesfx.py`: `sfx-memes`: 14 meme and comedy sounds synthesised here (boom, record scratch, air horn, boing, slide whistles, dun dun, sad trombone, ding, crickets, bonk, rimshot, buzzer, slow-mo drop) into the sound library
 - `src/stylebrain/stickers.py`: meme and reaction stickers (`sticker`, `sticker-png`): background off (own alpha, person mask or flat backdrop), white die-cut border and shadow, popped on and rocking, spinning, bobbing or pulsing

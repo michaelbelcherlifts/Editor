@@ -2371,3 +2371,55 @@ def test_merged_text_effects_keep_their_examples_and_old_ids():
             key = (e["template"], p.get("kind"), p.get("palette"), p.get("instant"))
             assert key not in seen or e["template"] == "pixel_dialogue" and p.get("instant"), (e["id"], seen.get(key))
             seen[key] = e["id"]
+
+
+def _synthetic_dolly(path, n=60, w=360, h=640):
+    """A textured floor and back wall filmed by a camera that slides and moves forward."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    rng = np.random.default_rng(0)
+    tex = (rng.random((512, 512, 3)) * 255).astype(np.uint8)
+    tex = cv2.resize(cv2.resize(tex, (64, 64), interpolation=cv2.INTER_AREA), (512, 512), interpolation=cv2.INTER_CUBIC)
+    f = max(w, h) / 2 / np.tan(np.radians(69) / 2)
+    K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
+    planes = [np.array([[-3, 1.5, 2], [3, 1.5, 2], [3, 1.5, 10], [-3, 1.5, 10]], float),
+              np.array([[-3, -4, 10], [3, -4, 10], [3, 1.5, 10], [-3, 1.5, 10]], float)]
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30",
+                          "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(path)], stdin=subprocess.PIPE)
+    sq = np.float32([[0, 0], [511, 0], [511, 511], [0, 511]])
+    for k in range(n):
+        C = np.array([-0.8 + 1.6 * k / n, 0.0, 0.6 * k / n])
+        a = np.radians(-4 + 8 * k / n)
+        R = np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
+        img = np.zeros((h, w, 3), np.uint8)
+        for q in planes[::-1]:
+            c = (R @ q.T).T - R @ C
+            pr = (K @ c.T).T
+            M = cv2.getPerspectiveTransform(sq, (pr[:, :2] / pr[:, 2:3]).astype(np.float32))
+            m = cv2.warpPerspective(np.full((512, 512), 255, np.uint8), M, (w, h)) > 0
+            img[m] = cv2.warpPerspective(tex, M, (w, h))[m]
+        p.stdin.write(img.tobytes())
+    p.stdin.close()
+    p.wait()
+
+
+def test_effects104_camera_solve_and_tracked_text(tmp_path):
+    import json
+
+    from stylebrain import camsolve, media
+    clip = tmp_path / "dolly.mp4"
+    _synthetic_dolly(clip)
+    r = camsolve.camera_only(str(clip), str(tmp_path / "cam"))
+    assert r["solved"] >= 55 and r["error_px"] < 1.5
+    cam = json.loads(open(r["json"]).read())
+    assert cam["frames"] and "Camera3D" in open(r["setting"]).read() and open(r["chan"]).read().strip()
+    t = camsolve.tracked_text(str(clip), str(tmp_path / "t.mp4"), "760 KG", y=0.85)
+    assert t["drawn"] >= 40 and abs(t["plane_share"]) > 0
+    assert "Text3D" in open(t["setting"]).read()
+    still = tmp_path / "still.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=180x320:r=30:d=1.5", str(still)])
+    with pytest.raises(EditError):
+        camsolve.camera_only(str(still), str(tmp_path / "none"))           # a camera that does not move has no depth
+    assert arsenal.get("vfx-tracked-text-3d")["about"].endswith("Offer it.")

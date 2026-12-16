@@ -904,5 +904,48 @@
   "looks": [],
   "resolve": "Colour page: Magic Mask (Person) on a node, Better quality, track both ways; an Alpha Output for Edit-page compositing. The .mov from here drops straight on a track above.",
   "about": "Him cut out of every frame at full size: the edge follows the picture (hair, fingers, the bar) and holds still over time, ready to put over any background or to layer text behind him. Offer it."
+ },
+ {
+  "id": "vfx-tracked-text-3d",
+  "kind": "vfx",
+  "name": "3D tracked text on the floor or wall",
+  "how": [
+   "stylebrain tracked-text CLIP --out OUT --text \"760 KG\" --y 0.8",
+   "--x/--y pick the surface point on screen (frame --at); --size scales it; the Fusion .setting beside OUT holds the solved camera and a Text3D"
+  ],
+  "beats": [
+   "intro",
+   "story",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "params": {
+   "text": "760 KG"
+  },
+  "resolve": "Fusion page: Camera Tracker (Track, Solve, Export) then Text3D on the ground plane; or paste the .setting written here (camera from this solve; not yet checked inside Resolve).",
+  "about": "Words that lie on the gym floor or sit on the wall and stay glued there while the camera moves past, with a soft contact shadow. Needs a shot where the camera travels (walk-in, dolly), not a tripod. Offer it."
+ },
+ {
+  "id": "vfx-camera-solve",
+  "kind": "vfx",
+  "name": "3D camera solve",
+  "how": [
+   "stylebrain camera-solve CLIP --out OUT_BASE",
+   "writes OUT_BASE.camera.json, .chan (Blender/Nuke/Fusion import) and .setting (Fusion Camera3D); --end stops before the shot loses its track"
+  ],
+  "beats": [
+   "intro",
+   "story",
+   "hype"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Fusion page: Camera Tracker node does the same inside Resolve; the .setting from here pastes a keyed Camera3D (not yet checked inside Resolve).",
+  "about": "The moving camera of a shot rebuilt in 3D, so 3D text, graphics or particles can be placed in the room and move with it. Offer it."
  }
 ]
