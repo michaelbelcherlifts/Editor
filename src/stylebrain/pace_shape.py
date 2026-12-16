@@ -8,7 +8,7 @@ length of the opening shot. `classify` names it:
 - `one-take`: no cut, or one.
 - `crescendo`: the last fifth cuts at least 1.8x the average (Alex Eubank's "Vision is everything", round 106).
 - `mid-burst`: a fast run centred between 20% and 70%, and the last fifth eased (Chris Bumstead's talks, round 107).
-- `setup-then-busy`: a long first shot (a quarter of the Short, or 4 s on a short one), then a busier ending
+- `setup-then-busy`: a long first shot (4 s, or a quarter of a Short under 16 s), then a busier ending
   (Tren Twins skits, round 104).
 - `eased`: the last fifth under 0.8x (the usual reference shape, round 8).
 - `even`: none of the above.
@@ -87,7 +87,7 @@ def classify(p: Profile) -> str:
         return "crescendo"
     if last < 0.8 and any(0.2 <= b["centre"] <= 0.7 for b in p.bursts):
         return "mid-burst"
-    if p.first_shot >= max(0.25 * p.seconds, min(4.0, 0.2 * p.seconds)) and last >= 1.2:
+    if p.first_shot >= min(4.0, 0.25 * p.seconds) and last >= 1.2:   # round 104: 4-5 s setup
         return "setup-then-busy"
     if last < 0.8:
         return "eased"
@@ -216,3 +216,43 @@ def round_shapes(path: Path) -> list[str]:
             p = profile([float(c) for c in v["cuts"]], float(v["dur"]))
             out.append(f"{vid} {v.get('title', '')[:40]!r}: {describe(p)}")
     return out
+
+
+# Density of cuts per fifth for each shape, before scaling to the cuts a minute wanted (round 8: calm hook tenth,
+# busy middle, last fifth ~0.6x; round 106 crescendo; round 104 skits).
+WEIGHTS = {"eased": [0.9, 1.2, 1.25, 1.05, 0.6], "even": [1, 1, 1, 1, 1], "mid-burst": [0.9, 1.2, 1.25, 1.05, 0.5],
+           "crescendo": [0.5, 0.7, 1.0, 1.3, 2.4], "setup-then-busy": [0.0, 1.0, 1.15, 1.25, 1.6]}
+
+
+def plan(shape: str, seconds: float, per_minute: float, fps: float = 30.0) -> list[float]:
+    """Cut times (snapped to frames) that give `shape` at about `per_minute` cuts a minute: a skeleton for a first
+    cut or a template, which `profile` names back as the same shape (the test holds it). Where the cuts land on
+    the footage is still chosen by the words, beats and action."""
+    if shape == "one-take":
+        return []
+    if shape not in WEIGHTS:
+        raise ValueError(f"no plan for {shape!r}; shapes: {', '.join(WEIGHTS)}, one-take")
+    total = max(2, round(per_minute * seconds / 60))
+    weights = WEIGHTS[shape]
+    burst = burst_plan(seconds, fps) if shape == "mid-burst" else None
+    if burst and burst["burst"]:
+        total = max(2, total - burst["shots"], round(total * 0.6))   # the burst adds cuts, but keep the talk moving
+    w = sum(weights)
+    counts = [round(total * x / w) for x in weights]
+    cuts: list[float] = []
+    start = 0.0
+    if shape == "setup-then-busy":
+        start = min(4.5, seconds * 0.3)   # the setup shot (round 104: 4-5 s)
+        cuts.append(start)
+    for k, n in enumerate(counts):
+        a, b = max(seconds * k / 5, start), seconds * (k + 1) / 5
+        if n <= 0 or b <= a:
+            continue
+        step = (b - a) / n
+        cuts += [a + step * (i + 0.5) for i in range(n)]
+    if burst and burst["burst"]:
+        cuts = [c for c in cuts if not burst["start"] - 0.5 <= c <= burst["end"] + 0.5]
+        cuts += [burst["start"] + burst["shot_seconds"] * i for i in range(burst["shots"] + 1)]
+    frame = 1 / fps
+    snapped = sorted({round(round(c / frame) * frame, 3) for c in cuts if frame <= c <= seconds - frame})
+    return snapped

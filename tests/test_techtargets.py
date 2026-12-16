@@ -38,3 +38,16 @@ def test_skit_setup_and_challenge_ending():
 def test_follow_lists_what_a_cut_list_cannot_show():
     names = [k for k, _ in tt.follow("talk")]
     assert "cut lead frames" in names and "captions" in names
+
+
+def test_beat_share_and_check():
+    beats = [i * 0.5 for i in range(40)]
+    on = [1.0, 2.0, 3.5, 5.0, 6.5, 8.0, 9.5, 11.0]
+    assert tt.beat_share(on, beats)[0] == 1.0
+    off = [c + 0.2 for c in on]
+    assert tt.beat_share(off, beats)[0] == 0.0
+    assert 0.1 < tt.beat_share(on, beats)[1] < 0.2   # two frames in every half second
+    _, found = tt.check("music-montage", off, 12, beats=beats)
+    assert not next(f for f in found if f.check == "beat").ok
+    _, found = tt.check("talk", off, 12, beats=beats)
+    assert next(f for f in found if f.check == "beat").ok

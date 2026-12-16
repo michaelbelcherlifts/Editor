@@ -2186,7 +2186,16 @@ def cmd_technique_targets(args) -> None:
 def cmd_technique_check(args) -> None:
     from . import techtargets as tt
     cuts, seconds, fps = _cut_list(args)
-    p, found = tt.check(args.kind, cuts, seconds, fps)
+    beats = None
+    if args.music:
+        from . import music
+        beats = [b - args.music_start for b in music.analyse(args.music)["beats"] if b >= args.music_start]
+    elif args.cuts is None and not args.video:
+        from . import music
+        edit = _store(args).load()
+        if edit.music is not None:
+            beats = music.timeline_beats(edit)
+    p, found = tt.check(args.kind, cuts, seconds, fps, beats)
     if args.json:
         print(json.dumps(tt.to_json(p, found), indent=1)); return
     from . import pace_shape as ps
@@ -2214,6 +2223,16 @@ def cmd_pace_shape(args) -> None:
         for c, v in sorted(t["creators"].items()):
             print(f"  {c:14} " + ", ".join(f"{k} {n}" for k, n in v.items() if n))
         print("\nThe creator study scanned at a low frame rate and rarely sees 0.3 s bursts; rounds 97 on measure every frame.")
+        return
+    if args.plan:
+        if not args.seconds:
+            raise EditError("--plan needs --seconds")
+        cuts = ps.plan(args.plan, args.seconds, args.per_minute)
+        p = ps.profile(cuts, args.seconds)
+        if args.json:
+            print(json.dumps({"cuts": cuts, "profile": p.to_dict()})); return
+        print(f"{args.plan} plan, {len(cuts)} cuts: " + ", ".join(f"{c:g}" for c in cuts))
+        print(ps.describe(p))
         return
     cuts, seconds, _ = _cut_list(args)
     p = ps.profile(cuts, seconds)
@@ -4560,11 +4579,15 @@ def main(argv: list[str] | None = None) -> None:
         A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
         A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
         A("--library", action="store_true", help="shapes across every measured Short and how each did against its creator's median"),
+        A("--plan", help="write cut times for a shape (eased, even, crescendo, mid-burst, setup-then-busy, one-take) with --seconds"),
+        A("--per-minute", type=float, default=24.0, help="cuts a minute for --plan"),
         A("--json", action="store_true"))
     add("technique-targets", cmd_technique_targets, "measured editing targets for a kind of Short (talk, music-montage, challenge, skit, lift, daily-log, explainer), each with its research round",
         A("kind", nargs="?"), A("--json", action="store_true"))
     add("technique-check", cmd_technique_check, "check the current cut (or a video, or cut times) against the measured targets for its kind of Short",
         A("kind"), A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
+        A("--music", help="the song, to check cuts against its beats (the current edit's song is used by default)"),
+        A("--music-start", type=float, default=0.0, help="where in the song the video starts"),
         A("--json", action="store_true"))
     add("auto", cmd_auto, "first cut in one go: retakes, pauses, look, captions, build, review", A("name"),
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
