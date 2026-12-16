@@ -284,6 +284,8 @@ class Plan:
                 raise EditError(f"ideas have no field {k!r} (fields: {', '.join(idea)})")
             if k == "score" and v is not None:
                 v = float(v)
+            if k == "episode" and v is not None:
+                v = int(v)
             if k == "shots" and isinstance(v, str):
                 v = [s.strip() for s in v.split(";") if s.strip()]
             idea[k] = v

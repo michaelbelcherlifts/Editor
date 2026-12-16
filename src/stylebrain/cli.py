@@ -4194,6 +4194,14 @@ def cmd_voice_check(args) -> None:
 def cmd_idea_loop(args) -> None:
     from . import box
     plan = _plan()
+    if args.file:
+        done = box.apply_loops(plan, json.loads(Path(args.file).read_text()))
+        plan.save()
+        for iid, bad in done:
+            print(f"{iid}: loop chain written" + "".join(f"\n    {b}" for b in bad))
+        return
+    if not all((args.id, args.premise, args.loop1, args.close is not None, args.loop2, args.rehook, args.length)):
+        raise EditError("give an idea id with --premise --loop1 --close --loop2 --rehook --length, or --file BATCH.json")
     note = box.loop_note(args.premise, args.loop1, args.close, args.loop2, args.rehook, args.length, args.extra or "")
     fields = {"note": note}
     if args.hook:
@@ -5411,9 +5419,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
         A("script", help="a file, one spoken line per line, or the text itself"), A("--json", action="store_true"))
-    add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id"),
-        A("--premise", required=True), A("--loop1", required=True), A("--close", type=float, required=True, help="the second loop 1 closes"),
-        A("--loop2", required=True), A("--rehook", required=True), A("--length", required=True, help='such as "40 to 50 s"'),
+    add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),
+        A("--file", help="many at once: a JSON list of {id, premise, loop1, close, loop2, rehook, length, hook, title, shots}; no id but a title and pillar adds a new idea, and date schedules it"),
+        A("--premise"), A("--loop1"), A("--close", type=float, help="the second loop 1 closes"),
+        A("--loop2"), A("--rehook"), A("--length", help='such as "40 to 50 s"'),
         A("--hook", help="the first line said or shown"), A("--extra", help="anything else for the note"))
     add("zyloh-ideas", cmd_zyloh_ideas, "then-and-now reel ideas from the list of his old Minecraft clips (maybezyloh-tiktok.tsv), ready for idea-import",
         A("tsv"), A("--top", type=int, default=20), A("--out", default=".stylebrain/zyloh-ideas.json"))

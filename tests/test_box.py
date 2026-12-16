@@ -106,3 +106,18 @@ def test_zyloh_ideas_from_the_clip_list(tmp_path):
     assert "12.6 million" in ideas[0]["title"] and ideas[1]["hook"] == "2020: Autoclick.exe"
     for i in ideas:
         assert box.check_idea(i) == [], box.check_idea(i)
+
+
+def test_apply_loops_keeps_the_old_note_as_evidence():
+    plan = FakePlan([idea(id="i9", note="Seen 5 Dec: 1.4M in 6 days.")], [])
+    plan.set_idea = lambda iid, **f: (plan.idea(iid).update(f), plan.idea(iid))[1]
+    item = dict(id="i9", premise="p", loop1="q", close=3, loop2="r", rehook="s", length="20 s", hook="New player joined")
+    assert box.apply_loops(plan, [item]) == [("i9", [])]
+    assert "EVIDENCE: Seen 5 Dec" in plan.idea("i9")["note"]
+    box.apply_loops(plan, [item])
+    assert plan.idea("i9")["note"].count("EVIDENCE:") == 1
+
+
+def test_a_machine_written_hook_is_caught():
+    bad = box.check_idea(idea(hook="It's not about the weight. It's about the patience."))
+    assert any("machine-written" in b for b in bad)

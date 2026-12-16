@@ -65,7 +65,7 @@ def loop_note(premise: str, loop1: str, close_s: float, loop2: str, rehook: str,
 def parse_note(note: str | None) -> dict:
     """{"premise", "loop 1", "loop 2", "re-hook", "length", "close_s"} for the parts a note has."""
     note = note or ""
-    marks = [(m.start(), m.group(1)) for m in re.finditer(r"\b(PREMISE|LOOP 1|LOOP 2|RE-HOOK|LENGTH|FILMING|BOX):", note)]
+    marks = [(m.start(), m.group(1)) for m in re.finditer(r"\b(PREMISE|LOOP 1|LOOP 2|RE-HOOK|LENGTH|FILMING|BOX|EVIDENCE):", note)]
     out: dict = {}
     for n, (pos, name) in enumerate(marks):
         end = marks[n + 1][0] if n + 1 < len(marks) else len(note)
@@ -106,8 +106,12 @@ def check_idea(idea: dict) -> list[str]:
         led = _hits(LIFT_LED, hook)
         if led:
             out.append(f"hook leads with the lift, his physique or his knowledge (\"{led[0]}\"); the hook is the twist")
+        for v in voice_check(hook):
+            if v["tell"] != "long-line":
+                out.append(f"hook reads as machine-written: {v['tell']} (\"{v['found']}\")")
     words = " ".join(str(idea.get(k) or "") for k in ("title", "hook", "note")) + " " + " ".join(idea.get("shots") or [])
     words = re.sub(r"Old '[^']*' rule removed[^.]*\.", "", words)
+    words = re.sub(r"\b[a-z0-9]+(?:-[a-z0-9]+){2,}\b", "", words)  # a rule id named in a note is not the thing itself
     for patterns, line in ((OFF_PROGRAM, "changes his programmed session"), (OFF_FITNESS, "lock picking: fitness first for now"),
                            (CODING_TWIST, "the coding twist he rejected")):
         found = _hits(patterns, words)
@@ -144,6 +148,35 @@ def format_plan_check(plan, found: dict[str, list[str]], checked: int | None = N
         lines.append(f"{iid}  {plan.idea(iid)['title'][:70]}")
         lines += [f"    {b}" for b in bad]
     return "\n".join(lines)
+
+
+def apply_loops(plan, items: list[dict]) -> list[tuple[str, list[str]]]:
+    """Write many loop-chain notes at once: each item has id, premise, loop1, close, loop2, rehook, length and,
+    if they change, hook, title, shots, series. An item with no id but a title and a pillar is added as a new idea,
+    and a `date` puts it on the calendar. The note the idea had is kept after "EVIDENCE:" unless the item
+    gives its own `extra` (an empty string drops it). Returns (id, problems left) per idea."""
+    out = []
+    for it in items:
+        if not it.get("id"):  # a new idea: made first, then given its loop chain like any other
+            new = {k: it[k] for k in ("title", "pillar", "format", "series", "cta", "location", "source", "hold", "hook_type",
+                                      "topic", "pace", "goal") if k in it}
+            it = {**it, "id": plan.import_ideas([new])[0]["id"]}
+        idea = plan.idea(it["id"])
+        old = (idea.get("note") or "").strip()
+        if "extra" in it:
+            extra = it["extra"]
+        elif old and "PREMISE:" not in old:
+            extra = "EVIDENCE: " + old
+        else:
+            extra = parse_note(old).get("evidence", "")
+            extra = "EVIDENCE: " + extra if extra else ""
+        fields = {"note": loop_note(it["premise"], it["loop1"], it["close"], it["loop2"], it["rehook"], it["length"], extra)}
+        fields.update({k: it[k] for k in ("hook", "title", "shots", "series", "hook_type", "pillar", "cta") if k in it})
+        bad = check_idea(plan.set_idea(it["id"], **fields))
+        if it.get("date"):
+            plan.schedule(it["id"], it["date"])
+        out.append((it["id"], bad))
+    return out
 
 
 # The voice lint --------------------------------------------------------------------------------
