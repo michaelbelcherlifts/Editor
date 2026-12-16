@@ -374,9 +374,33 @@
    "id": "topic-words",
    "question": "Which words in a Short's title or opening transcript (topics, not hook forms) go with reach inside a creator?",
    "method": "data",
-   "run": "tokenise meta.title and transcript_start per Short; run drivers.driver on each word present in 15+ clips; correct for the number tested",
+   "run": "uv run stylebrain drivers --words",
+   "done": 125,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "his-reels-drivers",
+   "question": "Do the same edit levers (cuts 3-10 s, motion, frame-1 text, longest shot) show in his own reels against his insights?",
+   "method": "mac",
+   "run": "needs his reels measured (style.measure on the Mac) joined with his private insights; run drivers.driver on that table, results stay in library/knowledge/private",
    "done": null,
    "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "talk-vs-music-lean",
+   "question": "Does the cut-rate lean hold both in talking Shorts and in music-led Shorts (split by speech share)?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --only talk --attrs cuts_per_minute,cuts_3_10s,motion,text_on_frame_1,longest_shot (then --only music)",
+   "done": 126,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "eye-tracking-captions",
+   "question": "What does eye-tracking research say about where viewers look when captions and a talking face share the screen (time on text vs face)?",
+   "method": "web",
+   "run": "web search eye-tracking studies of subtitles and talking heads; compare with placement.py caption slots",
+   "done": null,
+   "note": "docs/techniques/placement.md"
   }
  ]
 }

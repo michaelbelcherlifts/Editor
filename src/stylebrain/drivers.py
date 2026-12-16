@@ -225,3 +225,38 @@ def combined(data: list[dict] | None = None, names: tuple[str, ...] = COMBINED) 
     return {"clips": len(have), "creators": len(set(groups)), "r2_in": round(r2_in, 3), "r2_age_only": round(agex, 3),
             "r2_out": round(out_of_sample(X), 3), "r2_out_age_only": round(out_of_sample(X[:, :1]), 3),
             "effects": {n: round(float(10 ** b), 2) for n, b in zip(("age",) + tuple(names), beta)}}
+
+
+STOP = set("the a an and or to of in on for is it i you my me this that with be at so but just what was are we your do "
+           "not have like if they all its it's i'm im can get got about how from up out one no as by he she them his her "
+           "our there their will would more don't dont when".split())
+
+
+def word_drivers(data: list[dict] | None = None, min_clips: int = 15, shuffles: int = 500,
+                 study: Path = STUDY) -> list[dict]:
+    """Round 125: each word in a Short's title or spoken opening, present or not, tested like an attribute."""
+    import re
+    data = rows(study) if data is None else data
+    text = {}
+    for f in Path(study).glob("*.json"):
+        r = json.loads(f.read_text())
+        text[r.get("meta", {}).get("id")] = (r["meta"].get("title", "") + " " + r.get("transcript_start", "")).lower()
+    words = {d["id"]: set(re.findall(r"[a-z']{3,}", text.get(d["id"], ""))) - STOP for d in data}
+    counts: dict[str, int] = defaultdict(int)
+    for ws in words.values():
+        for w in ws:
+            counts[w] += 1
+    out = []
+    for w in sorted(k for k, c in counts.items() if min_clips <= c <= len(data) - min_clips):
+        trial = [{**d, "attrs": {"word": float(w in words[d["id"]])}} for d in data]
+        r = driver(trial, "word", shuffles)
+        if r:
+            out.append({**r, "attribute": w, "with_word": counts[w]})
+    return sorted(out, key=lambda r: r["p"])
+
+
+def subset(kind: str, data: list[dict] | None = None, cut: float = 0.5) -> list[dict]:
+    """Round 126: talking Shorts (speech over half the time) or music-led ones (the rest)."""
+    data = rows() if data is None else data
+    talk = kind == "talk"
+    return [d for d in data if (d["attrs"].get("speech_share", 0) >= cut) == talk]

@@ -38,3 +38,9 @@ def test_cloud_round_is_the_default_and_names_no_pc():
     text = "\n".join(rn.cloud_steps(r, 110)) + "\n".join(rn.steps(rn.pick(creator="tren"), 110))
     assert " PC" not in text and "coverage.json" in text
     assert rn.cloud_pick(data, "opening-words")["done"] == 109
+
+
+def test_mac_rounds_are_not_picked_by_default():
+    data = {"cloud": [{"id": "a", "method": "mac", "done": None}, {"id": "b", "method": "data", "done": None}]}
+    assert rn.cloud_pick(data)["id"] == "b"
+    assert rn.cloud_pick(data, "a")["id"] == "a"

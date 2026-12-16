@@ -47,7 +47,7 @@ def pick(data: dict | None = None, ig: bool = False, n_tools: int = 2, creator: 
 def cloud_pick(data: dict | None = None, which: str | None = None) -> dict:
     data = data or load()
     for r in data.get("cloud", []):
-        if (which and r["id"] == which) or (not which and r.get("done") is None):
+        if (which and r["id"] == which) or (not which and r.get("done") is None and r.get("method") != "mac"):
             return r
     return {}
 

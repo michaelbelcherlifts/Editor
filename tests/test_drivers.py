@@ -57,3 +57,8 @@ def test_combined_fit_finds_the_planted_driver(tmp_path):
     _write(tmp_path)
     r = drivers.combined(drivers.rows(tmp_path), names=("cuts_per_minute", "noise"))
     assert r["r2_in"] > 0.8 and r["r2_out"] > 0.7 and r["effects"]["cuts_per_minute"] > 1.5
+
+
+def test_word_drivers_run_on_the_study():
+    found = drivers.word_drivers(shuffles=20, min_clips=40)
+    assert found and all(r["with_word"] >= 40 for r in found)

@@ -205,6 +205,30 @@ and luck, which this data cannot see. The edit levers are real but small; the id
 first-model results and his "story over visuals" rule). Run: `uv run stylebrain drivers --combined`
 (add `--attrs a,b,c` to try another set).
 
+## Topic words (round 125, 16 Dec 2026)
+
+Each word (3+ letters, common words left out) in a Short's title or spoken opening that appears in 15 or more of
+the 232 Shorts, 82 words, tested present or absent like an attribute (age held, 500 shuffles). None comes near the
+bar for 82 tests (p under 0.0006): the lowest are "people" 0.85x (p 0.008), "make" 1.22x, "feel" 0.85x, "today"
+1.18x (p 0.012-0.016), about what chance gives among 82. No topic word lifts a creator's Short in this data; the
+idea matters (round 124) but not in a way single words can show. Run: `uv run stylebrain drivers --words`.
+
+## Talking Shorts and music-led Shorts apart (round 126, 16 Dec 2026)
+
+Split at speech over half the time; 2,000 shuffles, age held:
+
+| Attribute | Talking (196) | Music-led (36, too few creators for a per-creator count) |
+|---|---|---|
+| cuts per minute | 1.29x, p 0.0005, 9/10 creators | 1.23x, p 0.32 |
+| cuts 3 to 10 s in | 1.28x, p 0.0005, 10/10 | 1.55x, p 0.05 |
+| motion | 1.23x, p 0.01, 7/10 | 1.01x, p 0.98 |
+| text on frame 1 | 1.22x, p 0.008, 6/9 | 1.41x, p 0.007 |
+| longest shot | 0.75x, p 0.0005, 6/10 | 1.00x, p 1.00 |
+
+The levers come from the talking Shorts, which is most of the study and the kind of reel he makes most. In
+talking Shorts one long hold costs the most (0.75x per SD longer). Music-led Shorts are too few to say much;
+frame-1 text and early cuts lean the same way there. Run: `uv run stylebrain drivers --only talk` (or `music`).
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the
