@@ -104,6 +104,44 @@ PILLAR_WORDS = {
 }
 
 PLACEHOLDER = re.compile(r"\[[^\]\n]{1,40}\]")
+# AI made parts that need the platform's AI label when they look or sound real. Instagram, 2 Dec 2026
+# (MacRumors, Android Headlines): unlabeled realistic AI photos, video or audio are kept out of
+# recommendations, and repeat cases can make the whole profile ineligible; a labeled post is not held back.
+# Clearly stylised work (pixel art, cartoons) and minor AI edits are exempt.
+AI_MARKERS = re.compile(r"\b(chatterbox|kokoro|voice[- ]?clone|cloned voice|tts|text[- ]to[- ]speech|ps2-voices|"
+                        r"ai[- ]generated|ai[- ]voice|stable[- ]?diffusion|sdxl|flux|midjourney|dall-?e|sora|veo|runwayml|"
+                        r"kling|imagen|genai)\b", re.IGNORECASE)
+AI_LABEL = {
+    "instagram": "turn on the AI label (Advanced settings > AI info) if it looks or sounds real: since 2 Dec 2026 "
+                 "unlabeled realistic AI is kept out of recommendations and repeat cases bar the whole profile; "
+                 "a labeled post is not held back",
+    "facebook": "turn on the AI label if it looks or sounds real (same Meta rule as Instagram, 2 Dec 2026)",
+    "tiktok": "turn on 'AI-generated content' under More options if it looks or sounds real",
+    "youtube-shorts": "tick 'Altered or synthetic content' if it looks or sounds real (his own cloned voice "
+                      "saying what he would say is not required, a realistic fake scene is)",
+    "youtube": "tick 'Altered or synthetic content' if it looks or sounds real",
+}
+
+
+def ai_parts(recipe: dict | None) -> list[str]:
+    """The AI made parts a recipe names: an explicit `ai` list set with recipe-set, plus any AI tool
+    found in its steps, effects, sounds or assets."""
+    if not recipe:
+        return []
+    found = []
+    said = recipe.get("ai")
+    if isinstance(said, str) and said.strip() and said.strip().lower() not in ("none", "no", "false"):
+        found.append(said.strip())
+    elif isinstance(said, list):
+        found += [str(x) for x in said if str(x).strip()]
+    blob = json.dumps({k: recipe.get(k) for k in ("steps", "effects", "sounds", "assets", "song")})
+    for m in AI_MARKERS.finditer(blob):
+        word = m.group(0).lower()
+        if word not in [f.lower() for f in found]:
+            found.append(word)
+    return found
+
+
 NEVER = [(re.compile(r"\bworlds?\b", re.IGNORECASE), "mentions worlds; keep competing at worlds out of posts for now")]
 
 
@@ -320,7 +358,8 @@ def video_facts(path: str | Path | None) -> dict | None:
 def build(idea: dict, platforms: list[str], cta: str, *, words: list[Word] | None = None,
           video: str | None = None, long_video: str | None = None, brand: dict | None = None,
           series_name: str | None = None, facts: dict | None = None, long_facts: dict | None = None,
-          duration: float | None = None, chapter_list: list[dict] | None = None) -> list[Version]:
+          duration: float | None = None, chapter_list: list[dict] | None = None,
+          ai: list[str] | None = None) -> list[Version]:
     """The text and checks for each platform. Pure: reads no files, so it is easy to test.
 
     chapter_list: chapters set by hand on the edit (`stylebrain chapter`), as
@@ -379,6 +418,8 @@ def build(idea: dict, platforms: list[str], cta: str, *, words: list[Word] | Non
                 v.problems.append(f"description is over {spec['description_max']} characters")
             if p == "youtube" and not text["chapters"]:
                 v.notes.append("no chapters: add a transcript (--transcript) or write them by hand")
+        if ai and p in AI_LABEL:
+            v.problems.append(f"AI made parts ({', '.join(ai)}): {AI_LABEL[p]}")
         if cta == "coaching" and p == "youtube" and not (brand.get("site") or "").strip():
             v.problems.append("no coaching link: put the site in library/social/brand.json")
         if len(tags) > spec["hashtags_max"]:
@@ -418,16 +459,25 @@ def make(plan, post_id: str, *, video: str | None = None, long_video: str | None
     facts = video_facts(video) if vertical else None
     long_facts = video_facts(long_video) if "youtube" in platforms else None
     duration = (long_facts or facts or {}).get("seconds")
+    ai = []
+    for vid in (video, long_video):
+        rp = Path(vid).with_suffix(".recipe.json") if vid else None
+        if rp and rp.exists():
+            try:
+                ai += [a for a in ai_parts(json.loads(rp.read_text())) if a not in ai]
+            except (ValueError, OSError):
+                pass
+    ai += [a for a in (idea.get("ai") or []) if a not in ai] if isinstance(idea.get("ai"), list) else []
     versions = build(idea, platforms, post["cta"], words=words, video=video if vertical else None,
                      long_video=long_video, brand=load_brand(base), series_name=series_name,
-                     facts=facts, long_facts=long_facts, duration=duration, chapter_list=chapter_list)
+                     facts=facts, long_facts=long_facts, duration=duration, chapter_list=chapter_list, ai=ai)
 
     out = Path(out_dir) if out_dir else Path(base) / "library" / "crosspost" / f"{post['id']}-{slug(idea['title'])}"
     out.mkdir(parents=True, exist_ok=True)
     for v in versions:
         (out / f"{v.platform}.txt").write_text(v.paste())
     result = {"post": post["id"], "idea": idea["id"], "title": idea["title"], "date": post["date"],
-              "cta": post["cta"], "transcript": transcript, "made": dt.date.today().isoformat(),
+              "cta": post["cta"], "transcript": transcript, "ai": ai, "made": dt.date.today().isoformat(),
               "versions": [v.to_dict() for v in versions]}
     (out / "crosspost.json").write_text(json.dumps(result, indent=2) + "\n")
     if attach:
