@@ -4175,6 +4175,11 @@ def cmd_idea_find(args) -> None:
     print(plansync.find_text(_plan(), " ".join(args.words), args.top))
 
 
+def cmd_trend_stale(args) -> None:
+    from . import plansync
+    print(plansync.stale_text(_plan(), args.days))
+
+
 def cmd_plan_sync(args) -> None:
     from . import plansync
     shared = Path(args.shared) if args.shared else plansync.SHARED
@@ -5366,6 +5371,8 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
+    add("trend-stale", cmd_trend_stale, "trend ideas not yet posted whose newest dated evidence is old (re-check or drop them)",
+        A("--days", type=int, default=14, help="older than this many days (default 14)"))
     add("plan-sync", cmd_plan_sync, "fetch the shared plan, send it back (refused if someone else changed it), or pack old backups into one zip",
         A("action", choices=["pull", "push", "pack"]), A("--label", help="what this push was for, kept with its backup"),
         A("--shared", help="the shared folder (default /mnt/project-files/content-calendar)"),
