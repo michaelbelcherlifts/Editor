@@ -32,9 +32,9 @@ own video. A paid tool does this; this is the free version, inside the editor.
    rest are for what a script cannot see; they are optional.
 6. **Remix, with his own spin.** `stylebrain outlier-remix ID --out FILE` prints what to keep and his rules, and
    writes blank items in the shape `idea-loop --file` reads, with an EVIDENCE line naming the outlier. Each item
-   names its `spin` (what is his, in a line) and what it `changed`: at least two of stat, stake, people, setting,
-   structure, payoff, frame. For a creator marked `"friend": true` on the watch list it is three, and one must be
-   the structure or the frame. Its hook and title may not share a run of four words with the original's, and most
+   names its `spin` (what is his, in a line) and what it `changed`: at least three of stat, stake, people, setting,
+   structure, payoff, frame, and one must be the structure or the frame. The rule is the same for every creator
+   (his word, 16 Dec: "It shouldn't matter which lifters are my friends or not"). Its hook and title may not share a run of four words with the original's, and most
    of the hook's words must be its own. `stylebrain outlier-remix-check FILE` holds all of that, the box and his
    knowledge rules. With his OK, `idea-loop --file FILE` puts it on the calendar.
 
