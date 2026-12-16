@@ -415,7 +415,8 @@
    ],
    "first": [
     "stylebrain research-kit --tools avsync,rampfind  (once per change of tools; then one loader line per page)",
-    "in the pane: kit.start(['avsync','rampfind'], 30), then kit.poll() until it returns results, on each video; kit.dump() once at the end"
+    "in the pane: kit.start(['avsync','rampfind'], 30), then kit.poll() until it returns results, on each video; kit.dump() once at the end",
+    "stylebrain pace-shape --library and technique-targets  (what is measured already; add new numbers to data/technique-research/targets.json with their round)"
    ],
    "after": [
     "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)",

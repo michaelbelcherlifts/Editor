@@ -83,7 +83,7 @@ def classify(p: Profile) -> str:
     if p.cuts <= 1:
         return "one-take"
     last = p.fifths[4]
-    if last >= 1.8:
+    if last >= 1.8 and p.cuts >= 8:  # with a handful of cuts one late cut makes a "crescendo" by chance
         return "crescendo"
     if last < 0.8 and any(0.2 <= b["centre"] <= 0.7 for b in p.bursts):
         return "mid-burst"
@@ -104,8 +104,9 @@ def _round_videos(path: Path):
         x = stack.pop()
         if isinstance(x, dict):
             for key, v in x.items():
-                if isinstance(v, dict) and isinstance(v.get("cuts"), list) and isinstance(v.get("dur"), (int, float)):
-                    yield key, v
+                secs = v.get("dur", v.get("seconds")) if isinstance(v, dict) else None
+                if isinstance(v, dict) and isinstance(v.get("cuts"), list) and isinstance(secs, (int, float)):
+                    yield key, {**v, "dur": secs}   # rounds saved by hand say "dur", kit.dump() says "seconds"
                 elif isinstance(v, (dict, list)):
                     stack.append(v)
         elif isinstance(x, list):
@@ -205,3 +206,13 @@ def describe(p: Profile) -> str:
     runs = "; ".join(f"fast run {b['start']:g}-{b['end']:g}s ({b['cuts']} cuts, {b['gap']:g}s apart)" for b in p.bursts)
     return (f"{p.seconds:g}s, {p.cuts} cuts, cuts per fifth against the average {', '.join(f'{f:g}' for f in p.fifths)}: "
             f"{words[p.shape]}" + (f". {runs}" if runs else ""))
+
+
+def round_shapes(path: Path) -> list[str]:
+    """One line per video of a round file that kept cut times (kit.dump() since round 108, or a hand-saved round)."""
+    out = []
+    for vid, v in _round_videos(Path(path)):
+        if v["dur"] > 0:
+            p = profile([float(c) for c in v["cuts"]], float(v["dur"]))
+            out.append(f"{vid} {v.get('title', '')[:40]!r}: {describe(p)}")
+    return out
