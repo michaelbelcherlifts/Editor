@@ -13,8 +13,8 @@ The free version, in four steps:
 3. Score (`outliers`): views divided by the creator's median video of the same kind (Shorts against Shorts),
    leaving out the newest few, which have not finished growing. The median and not the mean, so one old
    viral video does not set the bar. A video is an outlier at 3x and up; `--days` keeps it current.
-4. Break down and remix (`outlier-break`, `remix`): the breakdown names the hook, the hook type, the idea,
-   the format and why it worked. `remix` writes a batch in the shape `idea-loop --file` reads, with his box
+4. Break down and remix (`outlier-break`, `outlier-remix`): the breakdown names the hook, the hook type, the idea,
+   the format and why it worked. `outlier-remix` writes a batch in the shape `idea-loop --file` reads, with his box
    rules printed beside it, so the remix lands on the calendar as a loop chain and `box-check` passes it.
 
 The thinking in step 4 is Claude's, in the thread, on his subscription: no paid model is called.
@@ -313,7 +313,7 @@ def break_card(v: dict, today: dt.date | None = None) -> str:
         lines += ["", "To break it down, watch it (browser pane: its opening line comes from youtube_hooks.js `HR.one(id)`) and save:",
                   f"  outlier-break {v['key']} --hook \"first line said or shown\" --hook-type TYPE --idea \"the premise in one line\"",
                   "    --format \"talking head / challenge / skit / montage ...\" --why \"why it beat the channel's usual\" --payoff \"what the end gives\"",
-                  "Then `remix " + v["key"] + "` for his version."]
+                  "Then `outlier-remix " + v["key"] + "` for his version."]
     return "\n".join(lines)
 
 
@@ -363,7 +363,7 @@ def remix_brief(v: dict) -> str:
         "  The hook is the twist: never his lift, physique or knowledge first. Loop 1 closes by 6 s.",
         "  Inside his programmed session, fitness only, no coding twist, no machine-writing tells (voice-check).",
         "Never copy the video bar for bar: keep the premise shape and the hook type, change the people, the stat and the payoff.",
-        "Then: fill the batch, `remix-check FILE`, `idea-loop --file FILE` (adds it to the calendar as an idea), `box-check ID`.",
+        "Then: fill the batch, `outlier-remix-check FILE`, `idea-loop --file FILE` (adds it to the calendar as an idea), `box-check ID`.",
     ])
 
 

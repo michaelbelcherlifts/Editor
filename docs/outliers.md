@@ -22,10 +22,10 @@ own video. A paid tool does this; this is the free version, inside the editor.
 4. **Break down.** Watch it (the pane reads its captions: `HR.one(id)` from `data/hook-research/youtube_hooks.js`
    on a /watch page), then `outlier-break ID --hook "..." --hook-type TYPE --idea "..." --format "..." --why "..."
    --payoff "..."`. The hook type is one of the 19 in `story.HOOK_TYPES`.
-5. **Remix.** `stylebrain remix ID --out FILE` prints what to keep and his box rules, and writes blank items in
+5. **Remix.** `stylebrain outlier-remix ID --out FILE` prints what to keep and his box rules, and writes blank items in
    the shape `idea-loop --file` reads, with an EVIDENCE line naming the outlier. Fill them (keep the premise
    shape and hook type; change the people, the stat and the payoff; never copy bar for bar), then
-   `stylebrain remix-check FILE` (blanks, `box-check`, his knowledge rules). With his OK, `idea-loop --file FILE`
+   `stylebrain outlier-remix-check FILE` (blanks, `box-check`, his knowledge rules). With his OK, `idea-loop --file FILE`
    puts them on the calendar.
 
 The thinking in steps 4 and 5 is Claude's, in the thread, on his subscription. No paid model or API is called.

@@ -4901,7 +4901,7 @@ def cmd_outlier_break(args) -> None:
     print(outliers.break_card(outliers.video(data, args.ref)))
 
 
-def cmd_remix(args) -> None:
+def cmd_outlier_remix(args) -> None:
     outliers, where, data = _outlier_store()
     v = outliers.video(data, args.ref)
     print(outliers.remix_brief(v))
@@ -4912,7 +4912,7 @@ def cmd_remix(args) -> None:
         print(f"\n{args.n} blank remixes written to {out}")
 
 
-def cmd_remix_check(args) -> None:
+def cmd_outlier_remix_check(args) -> None:
     from . import outliers
     items = json.loads(Path(args.file).read_text())
     bad_any = False
@@ -6391,9 +6391,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--platform"), A("--niche", help="only creators of this niche on the watch list"), A("--top", type=int, default=20), A("--json", action="store_true"))
     add("outlier-break", cmd_outlier_break, "one outlier's card; with fields, save its breakdown (hook, type, idea, format, why, payoff)",
         A("ref", help="youtube:ID, the id or its URL"), A("--hook"), A("--hook-type"), A("--idea"), A("--format"), A("--why"), A("--payoff"))
-    add("remix", cmd_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
+    add("outlier-remix", cmd_outlier_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
         A("ref"), A("--out", help="write the blank batch here"), A("-n", type=int, default=3), A("--pillar", default="strength"))
-    add("remix-check", cmd_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))
+    add("outlier-remix-check", cmd_outlier_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
     add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",

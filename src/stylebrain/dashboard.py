@@ -1777,7 +1777,7 @@ def outliers_page(d: dict) -> str:
                  "No channel scanned yet.", len(d["channels"]))
     return page("Outliers", "/outliers", '<h1>Outliers</h1><p class="dim">Videos from the creators he watches '
                 f'({d["watched"]} on the watch list) that did many times their own usual. Remix one with '
-                '<code>stylebrain remix ID</code>.</p>' + table + base)
+                '<code>stylebrain outlier-remix ID</code>.</p>' + table + base)
 
 
 # The server ---------------------------------------------------------------------------------

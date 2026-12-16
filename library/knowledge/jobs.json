@@ -546,7 +546,7 @@
    ],
    "after": [
     "stylebrain outlier-break ID --hook ... --hook-type ... --why ...  (after watching it)",
-    "stylebrain remix ID --out FILE, fill it, stylebrain remix-check FILE",
+    "stylebrain outlier-remix ID --out FILE, fill it, stylebrain outlier-remix-check FILE",
     "stylebrain idea-loop --file FILE only with his OK on the remix, then plan-sync push",
     "stylebrain research-log outliers \"what it found\""
    ]
