@@ -335,6 +335,38 @@
    "question": "Do a brighter or punchier picture, or a change in brightness after 3 s, go with reach once pace and motion are held?",
    "method": "data",
    "run": "uv run stylebrain drivers --attrs brightness,contrast,brightness_change_after_3s,brightness_first_3s --hold cuts_per_minute,motion",
+   "done": 120,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "caption-read-speed",
+   "question": "What reading speed do subtitle standards and reading research set for on-screen captions, and does our READ_CPS 17 agree?",
+   "method": "web",
+   "run": "web search subtitle reading-speed standards (Netflix, BBC, research) and compare with READ_CPS",
+   "done": 121,
+   "note": "docs/techniques/text-hold.md"
+  },
+  {
+   "id": "speech-rate-held",
+   "question": "Does faster speech (words per minute) still go with reach once cuts per minute are held, or is it the same thing as fast cutting?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs words_per_minute,speech_v --hold cuts_per_minute",
+   "done": 122,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "first-frame-text-held",
+   "question": "Does text on the first frame still go with reach once pace, motion and speech rate are held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs text_on_frame_1,text_first_second --hold cuts_per_minute,motion",
+   "done": 123,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "combined-model",
+   "question": "Fitted together (cuts 3-10 s, words per minute, motion, text on frame 1, longest shot), how much of a creator's spread in reach do edit choices explain?",
+   "method": "data",
+   "run": "one within-creator least-squares fit on drivers.rows() with those attributes; report R squared in and out of sample (leave one creator out)",
    "done": null,
    "note": "docs/techniques/reach-drivers.md"
   }

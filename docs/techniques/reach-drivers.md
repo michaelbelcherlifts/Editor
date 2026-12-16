@@ -166,6 +166,26 @@ Movement keeps a lean of its own beyond cutting (just inside the bar for three t
 inside shots, not cuts. Zooms add nothing, so it is the subject or a moving camera, not a push-in. For his shoots:
 film the moving part (walking in, the lift, the handheld follow) rather than adding digital zooms afterwards.
 
+## Brightness and contrast (round 120, 16 Dec 2026)
+
+3,000 shuffles, age, cuts per minute and motion held: contrast 0.91x (p 0.14), brightness change after 3 s 1.10x
+(p 0.15), brightness in the first 3 s 0.95x (p 0.50), overall brightness 1.01x (p 0.91). None goes with reach
+inside a creator. The grade stays his taste (calm `neon` by default), not a reach lever.
+
+## Speech rate with pace held (round 122, 16 Dec 2026)
+
+3,000 shuffles, age and cuts per minute held: words per minute 1.30x per SD (p 0.002, 5 of 7 creators with
+enough talking clips, 135 clips); voice variation (speech_v) 1.08x (p 0.23). Faster speech goes with reach on its
+own, not only because fast talkers cut fast. For his talking reels this backs cutting pauses and retakes tight
+(the autopilot skill, `stylebrain tighten`) rather than slowing the delivery; it says nothing about speeding up the audio itself.
+
+## Text on the first frame, with pace and motion held (round 123, 16 Dec 2026)
+
+3,000 shuffles, age, cuts per minute and motion held: text on frame 1 1.20x (p 0.007, 7 of 10 creators); text
+anywhere in the first second 1.09x (p 0.20). A title already up on the very first frame keeps its lean once pace
+and movement are held; text that arrives a little later does not. When a reel has an on-screen hook, have it up
+from frame 1 rather than animating it in.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the
