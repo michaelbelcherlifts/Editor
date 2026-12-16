@@ -529,6 +529,27 @@
     "stylebrain know-verify",
     "any pool takes its size from machine.workers(); any heavy command goes through machine.watched or `stylebrain run-capped`"
    ]
+  },
+  "outliers": {
+   "about": "find videos that beat their own creator's usual, break down why, remix them for him (the free outlier studio)",
+   "scopes": [
+    "hook",
+    "calendar"
+   ],
+   "read": [
+    "docs/outliers.md"
+   ],
+   "first": [
+    "stylebrain watch",
+    "stylebrain outlier-scan --watch   (his Mac; from the cloud: data/outliers/youtube_outliers.js in the browser pane, then outlier-ingest FILE)",
+    "stylebrain outliers --days 60"
+   ],
+   "after": [
+    "stylebrain outlier-break ID --hook ... --hook-type ... --why ...  (after watching it)",
+    "stylebrain remix ID --out FILE, fill it, stylebrain remix-check FILE",
+    "stylebrain idea-loop --file FILE only with his OK on the remix, then plan-sync push",
+    "stylebrain research-log outliers \"what it found\""
+   ]
   }
  }
 }

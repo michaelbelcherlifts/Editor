@@ -33,7 +33,7 @@ from .edl import EditError
 PAGES = (("/", "Next up"), ("/ideas", "Idea board"), ("/work", "Work in progress"), ("/calendar", "Calendar"),
          ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"),
          ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"),
-         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"), ("/analytics", "Analytics"))
+         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"), ("/analytics", "Analytics"), ("/outliers", "Outliers"))
 PLATFORMS = ("instagram", "youtube", "tiktok", "facebook")
 COUNTS = ("reach", "views", "likes", "comments", "shares", "saves", "follows")
 REPORTS_SHOWN = 6     # trend reports the viral and sounds pages read, newest first
@@ -1072,7 +1072,7 @@ def research_view(base: str | Path = ".", repo: str | Path | None = None, today:
 SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/{n}.png"
 ITEM_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/{name}.png"
 MASCOTS = {"/": 25, "/ideas": 54, "/work": 66, "/calendar": 251, "/stats": 68, "/viral": 78, "/sounds": 39, "/styles": 235,
-           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164, "/analytics": 65}
+           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164, "/analytics": 65, "/outliers": 63}
 PARTY = (68, 78, 9, 94, 142, 149, 6, 130)          # one partner beside each line of the stat sheet, in order
 ITEMS = ("poke-ball", "great-ball", "ultra-ball", "master-ball", "tm-normal", "town-map", "vs-seeker", "fame-checker", "pokedex")
 FONTS = {"PixelifySans.ttf", "PressStart2P.ttf"}
@@ -1744,6 +1744,42 @@ def research_page(d: dict) -> str:
                 f'{scout}<div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start">{cards}</div>{per_video}')
 
 
+def outliers_view(base: str | Path = ".", days: int = 60, today: dt.date | None = None) -> dict:
+    """The outlier store as the Outliers page reads it: current outliers, biggest first, and the channels' baselines."""
+    from . import outliers
+    data = outliers.load(outliers.root(base))
+    rows = outliers.ranked(data, days=days, today=today or dt.date.today(), top=40)
+    chans = sorted(data["channels"].values(), key=lambda c: c.get("title", "").lower())
+    return {"rows": rows, "channels": chans, "days": days, "watched": len(outliers.watchlist(base))}
+
+
+def outliers_page(d: dict) -> str:
+    from .outliers import BREAK_FIELDS, _n
+    rows = ""
+    for r in d["rows"]:
+        bd = r.get("breakdown") or {}
+        said = "".join(f'<div class="small"><b>{e(k.replace("_", " "))}:</b> {e(bd[k])}</div>' for k in BREAK_FIELDS if bd.get(k))
+        rows += (f'<tr><td style="white-space:nowrap"><div style="font-size:20px"><b>{r["x"]:g}x</b></div>'
+                 f'<div class="dim small">{_n(r["views"])} vs {_n(r["baseline"])}</div></td>'
+                 f'<td><a href="{e(r["url"])}" target="_blank" rel="noopener"><b>{e(r["title"])}</b></a>'
+                 f'<div class="dim small">{e(r["channel"])} · {e(r.get("kind") or "")}'
+                 + (f' · {r["age"]} days ago' if r.get("age") is not None else "")
+                 + (f' · {r["seconds"]} s' if r.get("seconds") else "") + f' · {e(r["key"])}</div>'
+                 + (said or '<div class="dim small">Not broken down yet.</div>') + "</td></tr>")
+    table = _card(f"Beating their own usual, last {d['days']} days",
+                  f'<table><tr><th>x usual</th><th>Video and why it worked</th></tr>{rows}</table>' if rows else "",
+                  "No outliers stored yet. Run outlier-scan --watch.", len(d["rows"]))
+    chans = "".join(f'<tr><td>{e(c.get("title") or c["handle"])}</td><td class="small dim">{e(c["handle"])} · {e(c.get("kind") or "")}</td>'
+                    f'<td class="small">{_n(c.get("baseline")) if c.get("baseline") else "too few videos"}</td>'
+                    f'<td class="small dim">{e(c.get("scanned") or "")}</td></tr>' for c in d["channels"])
+    base = _card("The usual video per channel (median, newest 3 left out)",
+                 f'<table><tr><th>Channel</th><th></th><th>Usual</th><th>Scanned</th></tr>{chans}</table>' if chans else "",
+                 "No channel scanned yet.", len(d["channels"]))
+    return page("Outliers", "/outliers", '<h1>Outliers</h1><p class="dim">Videos from the creators he watches '
+                f'({d["watched"]} on the watch list) that did many times their own usual. Remix one with '
+                '<code>stylebrain remix ID</code>.</p>' + table + base)
+
+
 # The server ---------------------------------------------------------------------------------
 
 STATE_CLASS = {"ready": "tag his", "posted": "tag", "needs fixes": "tag bad", "not connected": "tag bad"}
@@ -1858,6 +1894,8 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         return 200, assets_page(assets_view(base, one("kind"), one("type"), one("q"), bool(one("unused"))))
     if url.path == "/research":
         return 200, research_page(research_view(base, today=today))
+    if url.path == "/outliers":
+        return 200, outliers_page(outliers_view(base, int(one("days") or 60), today))
     if url.path == "/analytics":
         return 200, analytics_page(analytics.view(base, trending=viral(base)["reels"], today=today))
     form = form or {}

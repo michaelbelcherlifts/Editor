@@ -4761,6 +4761,113 @@ def cmd_zyloh_ideas(args) -> None:
     print(f"{len(ideas)} then-and-now ideas written to {out}; add them with `idea-import {out} --source zyloh`")
 
 
+
+# Outliers: the free outlier finder and remix studio (outliers.py) -------------------------------
+
+def _outlier_store():
+    from . import outliers
+    where = outliers.root(".")
+    return outliers, where, outliers.load(where)
+
+
+def cmd_watch(args) -> None:
+    from . import outliers
+    rows = outliers.watchlist(".")
+    if args.niche:
+        rows = [r for r in rows if r.get("niche") == args.niche]
+    print(outliers.watch_text(rows))
+
+
+def cmd_watch_add(args) -> None:
+    from . import outliers
+    r = outliers.watch_add(".", args.platform, args.handle, args.niche or "", args.why or "", args.name or "")
+    print(f"watching {r['handle']} on {r['platform']}")
+
+
+def cmd_watch_drop(args) -> None:
+    from . import outliers
+    outliers.watch_drop(".", args.platform, args.handle)
+    print(f"stopped watching {args.handle} on {args.platform}")
+
+
+def cmd_outlier_scan(args) -> None:
+    outliers, where, data = _outlier_store()
+    handles = list(args.handles)
+    if args.watch:
+        handles += [r["handle"] for r in outliers.watchlist(".") if r["platform"] == "youtube"
+                    and (not args.niche or r.get("niche") == args.niche)]
+    if not handles:
+        raise EditError("name channels (@handle) or use --watch")
+    got = outliers.scan(handles, args.tab, args.pages)
+    for c in got["channels"]:
+        if c.get("error"):
+            print(f"  {c['handle']}: {c['error']}")
+    seen = outliers.ingest(data, got)
+    if args.details:
+        new = outliers.ranked(data, args.min, None, top=args.details)
+        outliers.add_details(data, outliers.details([r["id"] for r in new if not r.get("published")]))
+    outliers.save(where, data)
+    (where / "scans").mkdir(parents=True, exist_ok=True)
+    (where / "scans" / f"{got['at'][:10]}-{args.tab}.json").write_text(json.dumps(got))
+    print(f"{seen['channels']} channels, {seen['videos']} videos, {seen['outliers']} at {outliers.OUTLIER:g}x or more; `outliers --days 60` lists them")
+
+
+def cmd_outlier_ingest(args) -> None:
+    outliers, where, data = _outlier_store()
+    for f in args.files:
+        got = json.loads(Path(f).read_text())
+        if isinstance(got, list):  # the scanner's `dates` rows
+            print(f"{f}: details for {outliers.add_details(data, got, args.platform)} videos")
+        else:
+            seen = outliers.ingest(data, got)
+            print(f"{f}: {seen['channels']} channels, {seen['videos']} videos, {seen['outliers']} outliers")
+    outliers.save(where, data)
+
+
+def cmd_outliers(args) -> None:
+    outliers, where, data = _outlier_store()
+    handles = None
+    if args.niche:
+        handles = {r["handle"].lower() for r in outliers.watchlist(".") if r.get("niche") == args.niche}
+    rows = outliers.ranked(data, args.min, args.days, args.kind, args.platform, handles, top=args.top)
+    if args.json:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+    else:
+        print(outliers.ranked_text(rows, data))
+
+
+def cmd_outlier_break(args) -> None:
+    outliers, where, data = _outlier_store()
+    fields = {"hook": args.hook, "hook_type": args.hook_type, "idea": args.idea, "format": args.format,
+              "why": args.why, "payoff": args.payoff}
+    if any(fields.values()):
+        outliers.save_breakdown(data, args.ref, fields)
+        outliers.save(where, data)
+    print(outliers.break_card(outliers.video(data, args.ref)))
+
+
+def cmd_remix(args) -> None:
+    outliers, where, data = _outlier_store()
+    v = outliers.video(data, args.ref)
+    print(outliers.remix_brief(v))
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(outliers.remix_batch(v, args.n, args.pillar), indent=1, ensure_ascii=False))
+        print(f"\n{args.n} blank remixes written to {out}")
+
+
+def cmd_remix_check(args) -> None:
+    from . import outliers
+    items = json.loads(Path(args.file).read_text())
+    bad_any = False
+    for title, bad in outliers.remix_check(items):
+        print(f"{title}: " + ("passes" if not bad else "") + "".join(f"\n    {b}" for b in bad))
+        bad_any |= bool(bad)
+    if bad_any:
+        sys.exit(1)
+
+
 def cmd_idea_find(args) -> None:
     from . import plansync
     print(plansync.find_text(_plan(), " ".join(args.words), args.top))
@@ -6189,6 +6296,24 @@ def main(argv: list[str] | None = None) -> None:
         A("--hook", help="the first line said or shown"), A("--extra", help="anything else for the note"))
     add("zyloh-ideas", cmd_zyloh_ideas, "then-and-now reel ideas from the list of his old Minecraft clips (maybezyloh-tiktok.tsv), ready for idea-import",
         A("tsv"), A("--top", type=int, default=20), A("--out", default=".stylebrain/zyloh-ideas.json"))
+    add("watch", cmd_watch, "the creators on his outlier watch list (audience like his)", A("--niche"))
+    add("watch-add", cmd_watch_add, "add a creator to the outlier watch list", A("platform", choices=["youtube", "instagram", "tiktok"]),
+        A("handle"), A("--niche", help="gym, powerlifting, hybrid, story ..."), A("--why", help="why their audience is his"), A("--name"))
+    add("watch-drop", cmd_watch_drop, "take a creator off the outlier watch list", A("platform"), A("handle"))
+    add("outlier-scan", cmd_outlier_scan, "read watched YouTube channels signed out (his Mac; the cloud cannot reach YouTube) and score every video against its channel",
+        A("handles", nargs="*", help="@handles, or --watch"), A("--watch", action="store_true", help="every YouTube creator on the watch list"),
+        A("--niche"), A("--tab", choices=["shorts", "videos"], default="shorts"), A("--pages", type=int, default=2, help="pages per channel, about 48 Shorts each"),
+        A("--details", type=int, default=30, help="look up publish dates for this many top outliers (0: none)"), A("--min", type=float, default=3.0))
+    add("outlier-ingest", cmd_outlier_ingest, "add a scan file from the browser script (data/outliers/youtube_outliers.js) or its dates rows to the outlier store",
+        A("files", nargs="+"), A("--platform", default="youtube"))
+    add("outliers", cmd_outliers, "videos that beat their own creator's usual by the most: x = views / the channel's median video of that kind",
+        A("--min", type=float, default=3.0), A("--days", type=int, help="published in the last N days"), A("--kind", choices=["short", "long"]),
+        A("--platform"), A("--niche", help="only creators of this niche on the watch list"), A("--top", type=int, default=20), A("--json", action="store_true"))
+    add("outlier-break", cmd_outlier_break, "one outlier's card; with fields, save its breakdown (hook, type, idea, format, why, payoff)",
+        A("ref", help="youtube:ID, the id or its URL"), A("--hook"), A("--hook-type"), A("--idea"), A("--format"), A("--why"), A("--payoff"))
+    add("remix", cmd_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
+        A("ref"), A("--out", help="write the blank batch here"), A("-n", type=int, default=3), A("--pillar", default="strength"))
+    add("remix-check", cmd_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
     add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",
