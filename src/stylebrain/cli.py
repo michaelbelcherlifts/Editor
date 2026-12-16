@@ -2877,6 +2877,10 @@ def cmd_script_check(args) -> None:
     if "story_points" in out:
         print(f"story {out['story_points']:g} / 25" + ("" if out["story_points"] >= 20 else ": under 20, rework the story before the lines"))
     print("\n".join(f"  {n}" for n in out["notes"]) if out["notes"] else "  no problems measured")
+    # Story Loop, second half (DM reel #34): the first line is tested, not guessed. Three openings go out as
+    # trial reels of the finished video and the one with the best hold wins.
+    print("  then test three first lines as trial reels: stylebrain trial-suggest FINAL.mp4 --reel NAME "
+          "--hook \"first line A\" --hook \"first line B\" (the control keeps the original)")
 
 
 def cmd_unslop(args) -> None:
