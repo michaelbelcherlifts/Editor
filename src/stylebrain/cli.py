@@ -4269,6 +4269,12 @@ def cmd_dm_log(args) -> None:
         print(f"  {r['href']}  {r['creator']}  {r['text'][:80]}")
 
 
+def cmd_doctor(args) -> None:
+    """Is this Mac ready to be the only machine: tools, drives, folders, GitHub push, garbage man, space."""
+    from . import doctor
+    print(doctor.report())
+
+
 def cmd_footage_final(args) -> None:
     from . import footage
     print(f"copied to {footage.final(args.file)}; it shows in the Drive app under Style Brain/Finals")
@@ -5396,6 +5402,7 @@ def main(argv: list[str] | None = None) -> None:
     add("dm-log", cmd_dm_log, "the reels he DMs to the burner: merge a dm_scout.js list, list the unstudied ones",
         A("file", nargs="?", help="JSON from dm_scout.js (window.__dm.log)"), A("--sender"),
         A("--mark", help="a shortcode to mark studied"), A("--note"), A("--built", action="append"))
+    add("doctor", cmd_doctor, "is this Mac ready: tools, drives, folders, GitHub push, garbage man, free space")
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",
