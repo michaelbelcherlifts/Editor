@@ -2296,7 +2296,16 @@ def cmd_review(args) -> None:
             print(f.line())
     elif words:
         print("No hook problems measured.")
+    if args.kind:   # pacing against the measured Shorts of its kind (technique-check)
+        from . import techtargets as tt
+        _, checks = tt.check(args.kind, list(cuts or []), duration, fps)
+        off = [f for f in checks if not f.ok]
+        print(f"Against measured {args.kind} Shorts: " + ("on target." if not off else f"{len(off)} off:"))
+        for f in off:
+            print(f"  {f.check}: {f.text}")
     if not target:
+        if args.kind:
+            return
         if not words and not args.video:
             raise EditError("give --transcript for the hook check, or a style to compare against")
         if not words:
@@ -2472,6 +2481,17 @@ def cmd_research_kit(args) -> None:
     print(research.loader(names, args.sha or research.commit()))
     print(f"\nThen: kit.start({json.dumps(names)}, 30)  and  kit.poll()  until it returns results. "
           "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
+
+
+def cmd_research_next(args) -> None:
+    from . import researchnext as rn
+    p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
+    if not p:
+        print("no gap left" + ("" if args.ig else "; try --ig for Instagram-only creators")); return
+    where = p["yt"] or ("instagram " + p["ig"])
+    print(f"next: {p['name']} ({where}, {p['kind']}) with {', '.join(p['tools'])}; not yet measured: {', '.join(p['missing'])}")
+    for line in rn.steps(p, args.round):
+        print("  " + line)
 
 
 def cmd_research_digest(args) -> None:
@@ -4595,7 +4615,8 @@ def main(argv: list[str] | None = None) -> None:
     add("review", cmd_review, "hook check, then compare the current cut (or a video file) with a saved style", A("style", nargs="?"),
         A("--video", help="a finished video file to review, not the current edit"),
         A("--transcript"), A("--source"), A("--limit", type=int, default=8), A("--json", action="store_true"),
-        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"))
+        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"),
+        A("--kind", help="also check pacing against measured Shorts of this kind (talk, music-montage, challenge, skit ...)"))
     add("pace-shape", cmd_pace_shape, "name the pacing shape of the current cut, a video or cut times (eased, crescendo, mid-burst ...) and the closest measured creator Shorts",
         A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
         A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
@@ -4720,6 +4741,9 @@ def main(argv: list[str] | None = None) -> None:
     add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
         A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
         A("--sha", help="the commit to load from (default: origin/main)"))
+    add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
+        A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
+        A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
     add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",
         A("file"), A("--only", nargs="*", help="keep rows whose name holds one of these"), A("--title"),
         A("--save", action="store_true", help="also write FILE.digest.md beside it"))
