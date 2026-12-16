@@ -2148,6 +2148,56 @@ def cmd_srt(args) -> None:
     print(f"{len(words)} words of the current cut written to {args.out}")
 
 
+def _cut_list(args) -> tuple[list[float], float, float]:
+    """Cut times, length and fps from --cuts/--seconds, --video, or the current edit."""
+    if args.cuts is not None:
+        if not args.seconds:
+            raise EditError("--cuts needs --seconds")
+        return [float(x) for x in args.cuts.replace(" ", "").split(",") if x], args.seconds, 30.0
+    if args.video:
+        from . import style
+        m = style.measure(args.video, None)
+        return m["cuts"], m["frame"]["seconds"], m["frame"]["fps"]
+    from . import review
+    edit = _store(args).load()
+    return review.profile_of_edit(edit, None)["cuts"], edit.duration / edit.fps, edit.fps
+
+
+def cmd_technique_targets(args) -> None:
+    from . import techtargets as tt
+    if not args.kind:
+        for k in tt.kinds():
+            print(f"{k:14} {tt.target(k)['what']}")
+        return
+    t = tt.target(args.kind)
+    if args.json:
+        print(json.dumps(t, indent=1)); return
+    print(f"{args.kind}: {t['what']}")
+    for k in ("length_seconds", "cuts_per_minute", "last_fifth", "setup_shot_seconds"):
+        if k in t:
+            v = t[k]
+            print(f"  {k.replace('_', ' ')}: {v[0]:g}-{v[1]:g}" + (f" ({v[2]})" if len(v) > 2 else ""))
+    for s, why in t.get("shapes", []):
+        print(f"  shape {s}: {why}")
+    for k, v in tt.follow(args.kind):
+        print(f"  {k}: {v}")
+
+
+def cmd_technique_check(args) -> None:
+    from . import techtargets as tt
+    cuts, seconds, fps = _cut_list(args)
+    p, found = tt.check(args.kind, cuts, seconds, fps)
+    if args.json:
+        print(json.dumps(tt.to_json(p, found), indent=1)); return
+    from . import pace_shape as ps
+    print(ps.describe(p))
+    for f in found:
+        print(f"  {'ok ' if f.ok else 'off'} {f.check}: {f.text}")
+    print("to follow by hand:")
+    for k, v in tt.follow(args.kind):
+        print(f"  {k}: {v}")
+
+
 def cmd_pace_shape(args) -> None:
     from . import pace_shape as ps
     refs = ps.library()
@@ -2165,18 +2215,7 @@ def cmd_pace_shape(args) -> None:
             print(f"  {c:14} " + ", ".join(f"{k} {n}" for k, n in v.items() if n))
         print("\nThe creator study scanned at a low frame rate and rarely sees 0.3 s bursts; rounds 97 on measure every frame.")
         return
-    if args.cuts is not None:
-        if not args.seconds:
-            raise EditError("--cuts needs --seconds")
-        cuts, seconds = [float(x) for x in args.cuts.replace(" ", "").split(",") if x], args.seconds
-    elif args.video:
-        from . import style
-        m = style.measure(args.video, None)
-        cuts, seconds = m["cuts"], m["frame"]["seconds"]
-    else:
-        from . import review
-        edit = _store(args).load()
-        cuts, seconds = review.profile_of_edit(edit, None)["cuts"], edit.duration / edit.fps
+    cuts, seconds, _ = _cut_list(args)
     p = ps.profile(cuts, seconds)
     near = ps.nearest(p, refs, args.near)
     plan = ps.burst_plan(seconds) if args.burst else None
@@ -2419,6 +2458,10 @@ def cmd_research_kit(args) -> None:
 def cmd_research_digest(args) -> None:
     from . import researchkit as research
     text = research.digest(Path(args.file).read_text(), only=args.only, title=args.title or "")
+    from . import pace_shape as ps
+    shapes = ps.round_shapes(Path(args.file))
+    if shapes:   # avsync kept the cut times: name each video's pacing shape (docs/techniques/pacing-shape.md)
+        text += "\nPacing shape (`stylebrain pace-shape`):\n" + "".join(f"- {line}\n" for line in shapes)
     if args.save:
         out = Path(args.file).with_suffix(".digest.md")
         out.write_text(text)
@@ -4449,6 +4492,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
         A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
         A("--library", action="store_true", help="shapes across every measured Short and how each did against its creator's median"),
+        A("--json", action="store_true"))
+    add("technique-targets", cmd_technique_targets, "measured editing targets for a kind of Short (talk, music-montage, challenge, skit, lift, daily-log, explainer), each with its research round",
+        A("kind", nargs="?"), A("--json", action="store_true"))
+    add("technique-check", cmd_technique_check, "check the current cut (or a video, or cut times) against the measured targets for its kind of Short",
+        A("kind"), A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
         A("--json", action="store_true"))
     add("auto", cmd_auto, "first cut in one go: retakes, pauses, look, captions, build, review", A("name"),
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
