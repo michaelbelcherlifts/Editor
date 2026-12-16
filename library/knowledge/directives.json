@@ -2896,6 +2896,29 @@
      "equals": 2
     }
    ]
+  },
+  {
+   "id": "effects-that-differ-only-by",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Effects that differ only by their words are one arsenal entry with example text he swaps in (--set text=...); merged old ids stay as variants so records still resolve. Don't add a new entry for new wording.",
+   "state": "built",
+   "quote": "Alot of the text effects are just different variation of the same thing (many of the pokemon effects). That should just be example text of it and then interchangable with what I put there.",
+   "held": [
+    "code:src/stylebrain/arsenal.py",
+    "check:arsenal-twins"
+   ],
+   "verify": [
+    {
+     "command": "arsenal-twins"
+    },
+    {
+     "file": "library/arsenal/pixel.json"
+    }
+   ]
   }
  ]
 }
