@@ -113,7 +113,7 @@
     "stylebrain know-check --file SCRIPT --context script"
    ],
    "after": [
-    "stylebrain script-check",
+    "stylebrain script-check --intent INTENT",
     "stylebrain shoot-list"
    ]
   },
@@ -135,7 +135,8 @@
     "stylebrain fonts"
    ],
    "after": [
-    "stylebrain placement-check"
+    "stylebrain placement-check",
+    "stylebrain unslop PLAN_OR_CAPTIONS"
    ]
   },
   "effect": {

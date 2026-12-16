@@ -2856,7 +2856,11 @@ def cmd_script_check(args) -> None:
             print(f"  {key}: {text}")
         return
     text = Path(args.script).read_text()
-    out = story.check_script(text)
+    if args.intent:
+        from . import intent as intent_mod
+        if args.intent not in intent_mod.names():
+            raise EditError(f"unknown intent {args.intent!r}; use {', '.join(intent_mod.names())}")
+    out = story.check_script(text, intent=args.intent, order=args.pain_value_cta)
     from . import knowledge as kb
     out["rule_breaks"] = kb.check_text(text, "script")
     out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
@@ -2873,6 +2877,12 @@ def cmd_script_check(args) -> None:
     if "story_points" in out:
         print(f"story {out['story_points']:g} / 25" + ("" if out["story_points"] >= 20 else ": under 20, rework the story before the lines"))
     print("\n".join(f"  {n}" for n in out["notes"]) if out["notes"] else "  no problems measured")
+
+
+def cmd_unslop(args) -> None:
+    from . import unslop
+    r = unslop.lint(args.file)
+    print(json.dumps(r, indent=2) if args.json else unslop.format_report(r))
 
 
 def cmd_clip_add(args) -> None:
@@ -4556,7 +4566,16 @@ def main(argv: list[str] | None = None) -> None:
         help="video length (default: the last point)"), A("--json", action="store_true"))
     add("script-check", cmd_script_check, "measured checks on a written script (one spoken line per line)", A("script", nargs="?"),
         A("--questions", action="store_true", help="list the five story questions"),
-        A("--story", help="your answers to the five story questions, JSON or @file"), A("--json", action="store_true"))
+        A("--story", help="your answers to the five story questions, JSON or @file"),
+        A("--intent", help="what the video is for (`intents`); coaching warns on an info hook and offers a desire hook"),
+        A("--pain-value-cta", action="store_true",
+          help="check it runs pain point, then value, then the ask (heydominik's trial reel ad order)"),
+        A("--json", action="store_true"))
+    add("unslop", cmd_unslop, "flag machine-made signs in captions, on-screen text or a text plan (hugomxnning's list): "
+        "emojis and icons, every word animated, one italic font everywhere, everything popping in, rounded boxes; "
+        "dead space over 100 ms needs the cut (preshow)",
+        A("file", help="a .txt (one text per line), .srt, or a plan .json (objects with text, entry, family, look, radius)"),
+        A("--json", action="store_true"))
     add("clip-add", cmd_clip_add, "add a clip's attributes and results to the learning set", A("id"),
         A("--transcript"), A("--video"), A("--seconds", type=float), A("--judge"), A("--about"),
         A("--views", type=float), A("--subscribers", type=float), A("--retention", type=float),

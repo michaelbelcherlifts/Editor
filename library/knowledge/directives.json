@@ -2820,6 +2820,108 @@
     }
    ],
    "note": "14 Dec 2026: the speed-up thread rewrote the render scripts to use every core, unmeasured, in the checkout two edits were running from, an hour before the memory blow-up."
+  },
+  {
+   "id": "story-loop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story"
+   ],
+   "rule": "Story Loop: every script line that closes a question opens a new one; only the last line (the ask) may close without opening.",
+   "state": "built",
+   "quote": "Flag every script line that closes a question without opening a new one, and rewrite it. (lesson of DM reel #34, many.talks.biz, sent by Michael)",
+   "held": [
+    "check: `script-check` flags each line that closes (because, so, that's why, the answer is) without opening (but, until, a question, a number promise), last line and the ask left alone, with a rewrite direction (src/stylebrain/story.py story_loop; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:story_loop"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_story_loop_flags_a_line_that_closes_without_opening"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "desire-hook-coaching",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Desire hook for coaching: a coaching video opens on an outcome the viewer wants tied to a person (how X went from A to B), not a pure info hook.",
+   "state": "built",
+   "quote": "Lead with an outcome the viewer secretly wants, not 'secret information'. Then tie it to a character. (lesson of DM reel #28, kallawaymarketing, sent by Michael)",
+   "held": [
+    "code: `desire` hook type in story.HOOK_TYPES/HOOK_MARKS; check: `script-check --intent coaching` warns on a pure info hook and offers a desire version (src/stylebrain/story.py desire_check; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:HOOK_TYPES",
+     "contains": "desire"
+    },
+    {
+     "attr": "stylebrain.story:desire_check"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_coaching_script_on_an_info_hook_gets_a_desire_version"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "unslop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "text",
+    "story"
+   ],
+   "rule": "Unslop: no machine-made signs in text and graphics: no emojis or icons, not every word animated, not one italic font everywhere, not everything popping in, not rounded corners on every box, no dead space over 100 ms.",
+   "state": "built",
+   "quote": "every word over-animated, the same italic font everywhere, emojis and icons, dead space over 100 ms, everything popping in, rounded corners on every box (lesson of DM reel #13, hugomxnning, sent by Michael)",
+   "held": [
+    "check: `stylebrain unslop FILE` flags emojis and icons, every word animated, one italic font everywhere, everything popping in and rounded corners on every box in captions, on-screen text or a plan (src/stylebrain/unslop.py; tests/test_dm_gaps.py). Dead space over 100 ms needs the cut and is not held here (preshow checks pauses over 0.6 s)."
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.unslop:lint"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_unslop_flags_the_signs_in_a_plan"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "pain-value-cta",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story",
+    "trials"
+   ],
+   "rule": "An ad-style or trial reel runs pain point, then value, then the call to action.",
+   "state": "built",
+   "quote": "pain point, a bit of value, then the ask, with a progress bar labelled PAIN POINT, VALUE, CTA (lesson of DM reel #22, heydominik, sent by Michael)",
+   "held": [
+    "check: `script-check --pain-value-cta` labels each line pain, value or cta and flags a script that does not run pain, then value, then the ask (src/stylebrain/story.py pain_value_cta; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:pain_value_cta"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_pain_value_cta_order"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
   }
  ]
 }
