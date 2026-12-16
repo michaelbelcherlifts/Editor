@@ -32,6 +32,15 @@ the reach multiple for one standard deviation more of the attribute. 65 attribut
 - **Text on the first frame and a moving picture** lean the same way, weaker (they would not survive 65 tests alone).
 - Round 108's pacing shapes do not: no shape beats another (`pace-shape --library`); one takes sit lower (0.78x).
 
+## What does not go with reach (same test)
+
+- Colour and light: saturation 1.05x (p 0.47), brightness 1.05x (p 0.50), warmth 1.13x (p 0.10). A more colourful
+  grade buys nothing here, which fits his rule never to boost saturation.
+- Zooms and punch-ins: 1.00x to 1.01x (p 0.93 to 0.97).
+- Hook and title wording: a number, money, "you", "me", a superlative or a warning in the hook or the title, 0.88x to
+  1.17x, none under p 0.03. A question in the spoken hook leans up (1.17x, p 0.03, 7 of 9 creators), too weak for 65 tests.
+- Music, the share of the Short spent talking, the loop gap and where the text sits on screen: no clear lean.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the
