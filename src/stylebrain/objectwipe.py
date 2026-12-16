@@ -39,7 +39,13 @@ def _motion(video: str, width: int = SMALL):
             else:
                 # what moved since the last frame, and what differs from the slowly learnt background (a big
                 # flat object barely changes from frame to frame inside its outline, but it is not the background)
-                m = ((np.abs(g - prev) > 18) | (np.abs(g - bg) > 28)).astype(np.uint8)
+                moved = np.abs(g - prev) > 18
+                if moved.mean() > 0.6:                 # a hard cut in the clip, not an object: learn the new shot
+                    bg = g.copy()
+                    rows.append((np.zeros((h, width), np.uint8), 0.0, 0.5))
+                    prev = g
+                    continue
+                m = (moved | (np.abs(g - bg) > 28)).astype(np.uint8)
                 m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
                 m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
                 still = m == 0
@@ -65,13 +71,23 @@ def passes(video: str, min_cover: float = 0.18, min_frames: int = 4) -> list[dic
             k += 1
             continue
         j = k
+        lo = hi = rows[k][2]
         while j + 1 < len(rows) and rows[j + 1][1] >= min_cover * 0.25:     # until it has left the frame
+            x = rows[j + 1][2]
+            # what it left behind can linger in the learnt background; when the middle of the moving area turns
+            # back the way it came, the object itself has gone
+            if (hi - lo > 0.12) and ((rows[k][2] <= lo + 0.01 and x < hi - 0.06) or (rows[k][2] >= hi - 0.01 and x > lo + 0.06)):
+                break
+            lo, hi = min(lo, x), max(hi, x)
             j += 1
         if j - k + 1 >= min_frames:
             xs = [rows[n][2] for n in range(k, j + 1)]
             travel = xs[-1] - xs[0]
             if abs(travel) > 0.12:                     # it really goes across, not someone moving in place
                 peak = max(range(k, j + 1), key=lambda n: rows[n][1])
+                if out and k / fps - out[-1]["end"] < 2.5 / fps and (travel > 0) != (out[-1]["direction"] == "right"):
+                    k = j + 1                          # the trace a pass leaves behind, not a second object
+                    continue
                 out.append({"start": round(k / fps, 3), "end": round((j + 1) / fps, 3), "peak": round(peak / fps, 3),
                             "cover": round(max(rows[n][1] for n in range(k, j + 1)), 3),
                             "direction": "right" if travel > 0 else "left"})
