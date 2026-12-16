@@ -1823,8 +1823,7 @@
    "rule": "The dashboard is built on the Windows PC first and moves to the Mac later, so it must run on both",
    "state": "gap",
    "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
-   "gap": "the dashboard itself",
-   "note": "Superseded 16 Dec 2026: all operations moved to the Mac and nothing may live on the PC only; the dashboard's home is the Mac. See nothing-on-one-computer-only."
+   "gap": "the dashboard itself"
   },
   {
    "id": "dashboard-next-up",
@@ -2827,6 +2826,324 @@
     }
    ],
    "note": "14 Dec 2026: the speed-up thread rewrote the render scripts to use every core, unmeasured, in the checkout two edits were running from, an hour before the memory blow-up."
+  },
+  {
+   "id": "cutout-real-backgrounds",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Behind a cut-out, use real footage found online (searched for the video's theme, e.g. snowy block-game scenery), changing on the cuts so the viewer has something new to look at; never a generated gradient or made-up backdrop.",
+   "state": "gap",
+   "quote": "with cutout backgrounds, don't generate your own. Find like clips online ... It's very obvious that this was made with an AI gradient.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "keep-what-will-be-used",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are deleted automatically after use by the garbage man (stylebrain gc), whose rules he sees before it runs for real",
+   "state": "built",
+   "quote": "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use them that will not be used again, almost like an automatic garbage man",
+   "held": [
+    "code:src/stylebrain/gc.py",
+    "doc:docs/hard-stops.md"
+   ],
+   "verify": [
+    {
+     "command": "gc"
+    },
+    {
+     "file": "src/stylebrain/gc.py"
+    },
+    {
+     "attr": "stylebrain.gc:Settings.auto",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "id": "everything-lives-on-the-mac",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Everything lives on the Mac or on GitHub: the Windows PC is retired, and nothing may exist only on another machine",
+   "state": "gap",
+   "quote": "There shouldn't be any PC-only items. I want everything to live either here or on the GitHub.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "every-reel-he-dms-to",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Every reel he DMs to the burner Instagram is studied and what it teaches is implemented (effects into the arsenal and effects library, hooks and story methods into the knowledge base)",
+   "state": "gap",
+   "quote": "everything within them has value that you should learn from and implement",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-loop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story"
+   ],
+   "rule": "Story Loop: every script line that closes a question opens a new one; only the last line (the ask) may close without opening.",
+   "state": "built",
+   "quote": "Flag every script line that closes a question without opening a new one, and rewrite it. (lesson of DM reel #34, many.talks.biz, sent by Michael)",
+   "held": [
+    "check: `script-check` flags each line that closes (because, so, that's why, the answer is) without opening (but, until, a question, a number promise), last line and the ask left alone, with a rewrite direction (src/stylebrain/story.py story_loop; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:story_loop"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_story_loop_flags_a_line_that_closes_without_opening"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "desire-hook-coaching",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Desire hook for coaching: a coaching video opens on an outcome the viewer wants tied to a person (how X went from A to B), not a pure info hook.",
+   "state": "built",
+   "quote": "Lead with an outcome the viewer secretly wants, not 'secret information'. Then tie it to a character. (lesson of DM reel #28, kallawaymarketing, sent by Michael)",
+   "held": [
+    "code: `desire` hook type in story.HOOK_TYPES/HOOK_MARKS; check: `script-check --intent coaching` warns on a pure info hook and offers a desire version (src/stylebrain/story.py desire_check; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:HOOK_TYPES",
+     "contains": "desire"
+    },
+    {
+     "attr": "stylebrain.story:desire_check"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_coaching_script_on_an_info_hook_gets_a_desire_version"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "unslop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "text",
+    "story"
+   ],
+   "rule": "Unslop: no machine-made signs in text and graphics: no emojis or icons, not every word animated, not one italic font everywhere, not everything popping in, not rounded corners on every box, no dead space over 100 ms.",
+   "state": "built",
+   "quote": "every word over-animated, the same italic font everywhere, emojis and icons, dead space over 100 ms, everything popping in, rounded corners on every box (lesson of DM reel #13, hugomxnning, sent by Michael)",
+   "held": [
+    "check: `stylebrain unslop FILE` flags emojis and icons, every word animated, one italic font everywhere, everything popping in and rounded corners on every box in captions, on-screen text or a plan (src/stylebrain/unslop.py; tests/test_dm_gaps.py). Dead space over 100 ms needs the cut and is not held here (preshow checks pauses over 0.6 s)."
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.unslop:lint"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_unslop_flags_the_signs_in_a_plan"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "pain-value-cta",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story",
+    "trials"
+   ],
+   "rule": "An ad-style or trial reel runs pain point, then value, then the call to action.",
+   "state": "built",
+   "quote": "pain point, a bit of value, then the ask, with a progress bar labelled PAIN POINT, VALUE, CTA (lesson of DM reel #22, heydominik, sent by Michael)",
+   "held": [
+    "check: `script-check --pain-value-cta` labels each line pain, value or cta and flags a script that does not run pain, then value, then the ask (src/stylebrain/story.py pain_value_cta; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:pain_value_cta"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_pain_value_cta_order"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "format-arbitrage",
+   "said": "2026-12-15",
+   "who": "finding",
+   "scope": [
+    "distribution",
+    "story"
+   ],
+   "rule": "Format arbitrage: borrow formats that already work in other niches (editing breakdowns, '5 effects', tier lists) and give them a lifting spin; every trend-scout session tags one or two as arbitrage ideas.",
+   "state": "built",
+   "held": [
+    "doc: docs/trend-scout.md session step 7 tags formats from other niches as `arbitrage` with a lifting spin"
+   ],
+   "verify": [
+    {
+     "file": "docs/trend-scout.md",
+     "contains": "Format arbitrage (DM reel #32"
+    }
+   ],
+   "note": "DM study 7 Dec 2026, reel #32 (gannonbreslin, 14.9K): take a format that works in one niche into another. The case for bringing editing-creator formats into lifting."
+  },
+  {
+   "id": "send-him-the-clip-list",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Send him the clip list and the raw cut for approval before any cut-out, background, graphics or render work",
+   "state": "gap",
+   "quote": "You didn't run by the clips before you went through this entire process with me",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "background-gameplay-stays-sharp-no",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Background gameplay stays sharp (no blur) and the crop follows the action so the movement is visible",
+   "state": "gap",
+   "quote": "the background gameplay, it's pretty blurry. it would be ideal if you could track the gameplay and like movement",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "his-cut-out-shows-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "His cut-out shows his whole torso down to the table; never push in or move him down so far that the lower torso is cut off",
+   "state": "gap",
+   "quote": "The bottom half of my torso is cut off, so that is an issue",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "transitions-never-go-to-black",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Transitions never go to black: something is always on screen (wipe or zoom into the next shot, not a black fill)",
+   "state": "gap",
+   "quote": "transistion goes black... Should always be something on screen",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "pop-up-effects-and-cards",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Pop-up effects and cards stay short on screen (about 1.5 to 2 s) and never pile up; one thing on screen at a time",
+   "state": "gap",
+   "quote": "A lot of these effects stay on the screen way too long",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "when-he-names-a-thing",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "When he names a thing (an injury, a deck, a card), pull a real image of it from the web for a cutaway sticker (PG)",
+   "state": "gap",
+   "quote": "You're not pulling images from online when you could be",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "before-cutting-read-the-cut",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Before cutting, read the cut's own words line by line and check each line makes logical sense and matches the script; drop lines that add nothing",
+   "state": "gap",
+   "quote": "I don't think you pulled the script from the video and checked it if it made logical sense",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "gameplay-shown-when-he-names",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Gameplay shown when he names a card must visibly show that card on the board; check the frame, not the video title",
+   "state": "gap",
+   "quote": "The Clash Royale gameplay that you're putting in literally doesn't show an expo being used at all",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "shorten-small-pauses-inside-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Shorten small pauses inside his lines (about 0.25 s or more) down to about 0.13 s to keep pace",
+   "state": "gap",
+   "quote": "I'm curious if we can speed up those pauses to minimize that gap just so we keep people engaged",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "picture-jumps-pause-cuts-punch",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Picture jumps (pause cuts, punch-ins) at most one every 3.5 s; skip pause cuts that would land closer",
+   "state": "gap",
+   "quote": "Dont so much jumping around only 1 jump every 3.5 sec or more",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "scripts-and-keep-lists-use",
+   "said": "2026-12-11",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Scripts and keep lists use his whole sentences in his own word order; never splice part of a sentence or drop words a sentence needs. Only false starts, doubled words and abandoned retakes are trimmed.",
+   "state": "gap",
+   "quote": "you don't keep my word flow in the script... you need to consider parts of speech and the actual flow of a sentence",
+   "gap": "nothing reads this yet"
   },
   {
    "id": "nothing-on-one-computer-only",

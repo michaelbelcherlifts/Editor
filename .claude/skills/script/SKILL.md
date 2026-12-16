@@ -148,7 +148,9 @@ Save the script to a text file and run:
 Score the five story questions honestly, 1 to 5 each, from reading the script
 as a stranger would. The story must reach 20 of 25 before the script is
 offered as ready; under that, fix the story, not the wording. Fix every note
-the check prints, or say why it does not apply.
+the check prints, or say why it does not apply. Add `--intent INTENT` (a coaching
+script on an info hook gets a desire hook to try) and, for an ad or trial reel,
+`--pain-value-cta`. Run `stylebrain unslop` on the on-screen text or plan.
 
 ## What to give Michael
 
