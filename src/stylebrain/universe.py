@@ -59,7 +59,7 @@ CHANNEL_ID = r"UC[\w-]{22}"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS creators (
  key TEXT PRIMARY KEY, platform TEXT, handle TEXT, channel_id TEXT, name TEXT, subs REAL, niche TEXT, why TEXT,
- status TEXT, source TEXT, hits INTEGER DEFAULT 1, pinned INTEGER DEFAULT 0, friend INTEGER DEFAULT 0, share REAL,
+ status TEXT, source TEXT, hits INTEGER DEFAULT 1, pinned INTEGER DEFAULT 0, share REAL,
  added TEXT, scanned TEXT, next_due TEXT, fails INTEGER DEFAULT 0, backfilled INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS creators_due ON creators (status, next_due);
 CREATE TABLE IF NOT EXISTS videos (
@@ -125,7 +125,7 @@ def find_creator(db, platform: str, handle: str = "", channel_id: str = ""):
 
 
 def add_creator(db, platform: str, handle: str = "", channel_id: str = "", *, name: str = "", source: str = "", status: str = "candidate",
-                niche: str = "", why: str = "", pinned: bool = False, friend: bool = False, sighting: bool = True,
+                niche: str = "", why: str = "", pinned: bool = False, sighting: bool = True,
                 today: dt.date | None = None) -> bool:
     """Add a creator, or count one more sighting of a known one. True when it is new."""
     if platform not in outliers.PLATFORMS:
@@ -140,14 +140,14 @@ def add_creator(db, platform: str, handle: str = "", channel_id: str = "", *, na
         db.execute("UPDATE creators SET hits=hits+?, handle=CASE WHEN handle='' THEN ? ELSE handle END, "
                    "channel_id=CASE WHEN channel_id='' THEN ? ELSE channel_id END, name=CASE WHEN name='' THEN ? ELSE name END, "
                    "niche=CASE WHEN ?<>'' THEN ? ELSE niche END, why=CASE WHEN ?<>'' THEN ? ELSE why END, "
-                   "pinned=MAX(pinned, ?), friend=MAX(friend, ?), "
+                   "pinned=MAX(pinned, ?), "
                    "status=CASE WHEN ? THEN 'watched' ELSE status END WHERE key=?",
-                   (int(sighting), handle, channel_id, name, niche, niche, why, why, int(pinned), int(friend), int(pinned), old["key"]))
+                   (int(sighting), handle, channel_id, name, niche, niche, why, why, int(pinned), int(pinned), old["key"]))
         return False
-    db.execute("INSERT INTO creators (key, platform, handle, channel_id, name, niche, why, status, source, pinned, friend, added) "
-               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    db.execute("INSERT INTO creators (key, platform, handle, channel_id, name, niche, why, status, source, pinned, added) "
+               "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                (f"{platform}:{channel_id or handle.lower()}", platform, handle, channel_id, name, niche, why,
-                "watched" if pinned else status, source, int(pinned), int(friend), _day(today).isoformat()))
+                "watched" if pinned else status, source, int(pinned), _day(today).isoformat()))
     return True
 
 
@@ -156,7 +156,7 @@ def seed_watchlist(db, rows: list[dict], today: dt.date | None = None) -> int:
     n = 0
     for r in rows:
         n += add_creator(db, r["platform"], r["handle"], name=r.get("name", ""), source="watchlist", niche=r.get("niche", ""),
-                         why=r.get("why", ""), pinned=True, friend=bool(r.get("friend")), sighting=False, today=today)
+                         why=r.get("why", ""), pinned=True, sighting=False, today=today)
     db.commit()
     return n
 

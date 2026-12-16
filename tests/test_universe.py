@@ -84,10 +84,10 @@ def crawl(db, tube, **kw):
 
 
 def test_his_watch_list_goes_in_pinned_and_a_second_seeding_adds_nothing(db):
-    rows = [{"platform": "youtube", "handle": "@lifter", "name": "Lifter", "niche": "gym", "friend": True}]
+    rows = [{"platform": "youtube", "handle": "@lifter", "name": "Lifter", "niche": "gym"}]
     assert creators.seed_watchlist(db, rows, TODAY) == 1 and creators.seed_watchlist(db, rows, TODAY) == 0
     c = creators.find_creator(db, "youtube", "@Lifter")
-    assert c["pinned"] and c["friend"] and c["status"] == "watched" and [creators.scan_ref(r) for r in creators.due(db, TODAY)] == ["@lifter"]
+    assert c["pinned"] and c["status"] == "watched" and [creators.scan_ref(r) for r in creators.due(db, TODAY)] == ["@lifter"]
 
 
 def test_a_crawl_scores_every_video_against_its_creators_usual_and_schedules_the_next_scan(db):

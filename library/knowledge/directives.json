@@ -3745,9 +3745,9 @@
    "scope": [
     "remix"
    ],
-   "rule": "A remix of another creator's video must be his own: it names its spin, changes at least two of stat, stake, people, setting, structure, payoff, frame (three for a friend's video, and then the structure or the frame), and shares no run of four words with the original's hook or title",
+   "rule": "A remix of another creator's video must be his own: it names its spin, changes at least two of stat, stake, people, setting, structure, payoff, frame, and shares no run of four words with the original's hook or title. One rule for every creator, friend or not",
    "state": "built",
-   "quote": "a lot of these guys are my friends. I don't want to be, quote, stealing content, even though that is the game. We want it to be different enough to where I have my own spin on it.",
+   "quote": "a lot of these guys are my friends. I don't want to be, quote, stealing content, even though that is the game. We want it to be different enough to where I have my own spin on it. / 16 Dec, later: It shouldn't matter which lifters are my friends or not.",
    "held": [
     "check:outlier-remix-check",
     "code:src/stylebrain/outlierstudy.py"

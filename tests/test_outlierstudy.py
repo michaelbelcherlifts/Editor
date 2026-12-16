@@ -89,13 +89,10 @@ def test_spin_check_wants_a_spin_enough_changes_and_his_own_words():
     assert any("Testing if Gymbros Lie".lower().split()[0] in b for b in st.spin_check({**GOOD, "title": "Testing if gymbros lie about grip"}, src))
 
 
-def test_a_friends_video_needs_three_changes_and_a_new_structure_or_frame():
+def test_one_spin_rule_covers_every_creator_friend_or_not():
     src = {**SOURCE, "auto": st.measure(SOURCE, SEGS)}
-    two = {**GOOD, "changed": ["people", "stake"]}
-    assert st.spin_check(two, src) == [] and any("friend" in b for b in st.spin_check(two, src, friend=True))
-    assert any("structure or the frame" in b for b in st.spin_check({**GOOD, "changed": ["people", "stake", "stat"]}, src, friend=True))
-    assert st.spin_check(GOOD, src, friend=True) == []
-    assert st.is_friend([{"handle": "@Vince.Wilkinson", "friend": True}], "@vince.wilkinson") and not st.is_friend([{"handle": "@x"}], "@x")
+    assert st.spin_check({**GOOD, "changed": ["people", "stake"]}, src) == [] and st.spin_check({**GOOD, "changed": ["people"]}, src)
+    assert not hasattr(st, "is_friend")
 
 
 def test_remix_check_runs_the_spin_check_against_the_stored_outlier():
@@ -104,8 +101,8 @@ def test_remix_check_runs_the_spin_check_against_the_stored_outlier():
     item = {**outliers.remix_batch(outliers.video(data, "B"), 1)[0], **GOOD, "premise": "A comment sets the quest", "loop1": "the quest is on screen",
             "close": 5, "loop2": "does he clear it?", "rehook": "the stat bar ticks", "length": "25 to 35 s"}
     assert outliers.remix_check([item], data, []) == [(item["title"], [])]
-    watched = [{"platform": "youtube", "handle": "@LaithMekdad", "friend": True}]
-    assert outliers.remix_check([{**item, "changed": ["people", "stake"]}], data, watched)[0][1]
+    watched = [{"platform": "youtube", "handle": "@LaithMekdad", "friend": True}]      # an old mark changes nothing
+    assert outliers.remix_check([{**item, "changed": ["people", "stake"]}], data, watched) == [(item["title"], [])]
     assert any("shares the words" in b for b in outliers.remix_check([{**item, "hook": "How many pull-ups can you do right now? A comment asked."}], data, [])[0][1])
 
 
