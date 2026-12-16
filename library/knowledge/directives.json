@@ -2865,7 +2865,8 @@
    "said": "2026-12-09",
    "who": "michael",
    "scope": [
-    "edit"
+    "calendar",
+    "story"
    ],
    "rule": "Every video idea must be filmable solo on a tripod with his mic; no cameraman",
    "state": "gap",
