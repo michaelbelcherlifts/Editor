@@ -65,7 +65,36 @@ def _timeline(r: dict) -> list[dict]:
     return rows
 
 
+LOUDNESS = Path(__file__).resolve().parents[2] / "data" / "technique-research" / "shorts_loudness.csv"
+
+
+def _loudness(path: Path = LOUDNESS) -> dict[str, float]:
+    """Integrated loudness (LUFS) per Short id, measured in round 28."""
+    import csv
+    if not Path(path).exists():
+        return {}
+    with open(path, newline="") as f:
+        return {r["id"]: float(r["lufs"]) for r in csv.DictReader(f) if r.get("lufs") not in (None, "")}
+
+
+WINDOWS = ((0, 3), (3, 6), (6, 10), (10, 20), (20, None))   # round 114
+
+
+def cut_windows(timeline: list[dict]) -> dict[str, float]:
+    """Cuts per second inside each stretch of the Short (only stretches the Short reaches in full)."""
+    out = {}
+    n = len(timeline)
+    for lo, hi in WINDOWS:
+        end = n if hi is None else hi
+        if n < end or end - lo < 3:
+            continue
+        name = f"cuts_{lo}_{'on' if hi is None else hi}_rate"
+        out[name] = sum(x.get("cuts", 0) for x in timeline[lo:end]) / (end - lo)
+    return out
+
+
 def rows(study: Path = STUDY) -> list[dict]:
+    lufs = _loudness() if Path(study) == STUDY else {}
     recs = [json.loads(f.read_text()) for f in sorted(Path(study).glob("*.json"))]
     recs = [r for r in recs if r.get("format") == "short" and r.get("reach_vs_creator_median") is not None
             and r.get("meta", {}).get("published")]
@@ -77,12 +106,19 @@ def rows(study: Path = STUDY) -> list[dict]:
         age = (newest - dt.datetime.fromisoformat(r["meta"]["published"])).days + 1
         a = {k: float(v) for k, v in r.get("attributes", {}).items() if isinstance(v, (int, float)) and k not in SKIP}
         a.update(opening_features(r.get("transcript_start", "")))
+        secs = r.get("attributes", {}).get("seconds")
+        if isinstance(secs, (int, float)) and secs > 0:
+            a["length_s"] = float(secs)            # round 113: length itself, not an editing choice
+            a["log_length"] = math.log10(secs)
+        if r["meta"].get("id") in lufs:
+            a["loudness_lufs"] = lufs[r["meta"]["id"]]
         t = _timeline(r)
         if len(t) >= 6:
             still = [x.get("motion", 0.0) for x in t if not x.get("cuts")]
             a["still_motion"] = statistics.median(still) if still else 0.0
             a["text_first_second"] = float(t[0].get("text_share", 0) > 0)
             a["cuts_first_3s_tl"] = sum(x.get("cuts", 0) for x in t[:3])
+            a.update(cut_windows(t))
         out.append({"creator": r["creator"], "id": r["meta"].get("id"), "age": math.log10(max(age, 1)),
                     "reach": r["reach_vs_creator_median"], "attrs": a})
     return out

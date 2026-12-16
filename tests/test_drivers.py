@@ -29,3 +29,18 @@ def test_real_study_table_runs():
     t = drivers.table(names=["cuts_3_10s", "motion"], shuffles=50)
     assert {r["attribute"] for r in t} == {"cuts_3_10s", "motion"}
     assert all(isinstance(r["effect"], float) for r in t)
+
+
+def test_real_rows_carry_loudness_and_length():
+    data = drivers.rows()
+    with_lufs = [d for d in data if "loudness_lufs" in d["attrs"]]
+    assert len(with_lufs) > 50
+    assert all(-60 < d["attrs"]["loudness_lufs"] < 0 for d in with_lufs)
+    assert all("log_length" in d["attrs"] and d["attrs"]["length_s"] > 0 for d in data)
+
+
+def test_cut_windows_only_count_stretches_the_short_reaches():
+    t = [{"cuts": 1 if s in (1, 4, 5) else 0} for s in range(12)]
+    w = drivers.cut_windows(t)
+    assert w["cuts_0_3_rate"] == 1 / 3 and w["cuts_3_6_rate"] == 2 / 3 and w["cuts_6_10_rate"] == 0
+    assert "cuts_10_20_rate" not in w and "cuts_20_on_rate" not in w

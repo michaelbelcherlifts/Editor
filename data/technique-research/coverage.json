@@ -271,8 +271,48 @@
    "question": "Do louder or quieter Shorts cut faster, and does loudness go with reach once pace is held?",
    "method": "data",
    "run": "join data/technique-research/shorts_loudness.csv with the study records; uv run stylebrain drivers --hold cuts_per_minute",
-   "done": null,
+   "done": 112,
    "note": "docs/techniques/voice-sound.md"
+  },
+  {
+   "id": "length-vs-reach",
+   "question": "Do longer or shorter Shorts reach more inside a creator, and does length explain the cut-rate lean?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs log_length,cuts_per_minute --hold log_length",
+   "done": 113,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "cut-windows",
+   "question": "Which stretch of a Short do cuts matter most in: seconds 0-3, 3-6, 6-10, 10-20 or after 20?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs cuts_0_3_rate,cuts_3_6_rate,cuts_6_10_rate,cuts_10_20_rate,cuts_20_on_rate --hold cuts_per_minute",
+   "done": 114,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "text-place-and-variety",
+   "question": "Do text high on the screen, text changes and uneven shot lengths go with reach once cut rate is held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs text_top_share,text_changes_per_10s,shot_cv,loop_gap,text_share,caption_lines_per_minute --hold cuts_per_minute",
+   "done": 115,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "first-shot-and-first-word",
+   "question": "Does when the first cut and the first spoken word land go with reach once overall pace is held?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs longest_shot,first_cut_at --hold cuts_per_minute,log_length; uv run stylebrain drivers --attrs speech_share,first_word_at --hold cuts_per_minute",
+   "done": 116,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "pace-drift",
+   "question": "Do creators cut faster over the months, and is the cut-rate lean the same in their older and newer Shorts?",
+   "method": "data",
+   "run": "split drivers.rows() by age (older and newer half per creator) and run drivers.driver on each half",
+   "done": null,
+   "note": "docs/techniques/reach-drivers.md"
   }
  ]
 }

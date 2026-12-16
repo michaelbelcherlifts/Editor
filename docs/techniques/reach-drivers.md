@@ -68,6 +68,76 @@ the opening says, measured this simply, does not separate a creator's better Sho
   cutting and a moving picture going with reach, is the same direction as the films' century-long drift, and it is
   the only evidence in hand that ties pace to an outcome.
 
+## Length (round 113, 16 Dec 2026)
+
+Same test, 232 Shorts from 11 creators, age held, 2,000 shuffles:
+
+| Attribute | Reach per SD more | p | Creators the same way |
+|---|---|---|---|
+| length in seconds | 1.04x | 0.60 | 5/11 |
+| log length | 0.95x | 0.47 | 6/11 |
+| log length, cuts per minute held | 0.97x | 0.67 | 6/11 |
+| cuts per minute, log length held | 1.29x | 0.0005 | 7/11 |
+
+Inside a creator, a longer or shorter Short does not reach more. The cut-rate lean is not a length effect in
+disguise: it stays at 1.29x with length held. So pick length for the story, then keep cuts coming.
+Run it again with `uv run stylebrain drivers --attrs log_length,cuts_per_minute --hold log_length`
+(do not hold `log_length` while testing `length_s`: they are the same thing).
+
+## Where the cuts sit (round 114, 16 Dec 2026)
+
+Cuts per second in each stretch of the Short, from the per-second timeline (a stretch counts only when the Short
+reaches its end), 3,000 shuffles, age held:
+
+| Stretch | Alone | Overall cuts per minute also held | Creators the same way (alone) |
+|---|---|---|---|
+| seconds 0-3 | 1.26x, p 0.003 | 1.16x, p 0.05 | 6/10 |
+| seconds 3-6 | 1.30x, p 0.0003 | 1.19x, p 0.013 | 11/11 |
+| seconds 6-10 | 1.21x, p 0.007 | 0.99x, p 0.93 | 10/11 |
+| seconds 10-20 | 1.33x, p 0.0003 | 1.12x, p 0.13 | 7/10 |
+| after 20 s | 1.19x, p 0.03 | 0.81x, p 0.003 | 6/10 |
+
+Alone, every stretch leans up, because a faster editor is faster everywhere. With the overall rate held, the
+picture is front-loaded: for the same number of cuts, more of them in seconds 3-6 goes with more reach (every
+creator leans that way), and more of them after 20 s goes with less. That agrees with round 8 (cuts thinning
+toward the end go with reach) and the 0.6x last fifth in `technique-targets`. The late-cuts result is one test of
+five and the creators' own leans were not refit with the rate held, so treat it as a lean, not a rule. Run:
+`uv run stylebrain drivers --attrs cuts_0_3_rate,cuts_3_6_rate,cuts_6_10_rate,cuts_10_20_rate,cuts_20_on_rate --hold cuts_per_minute`.
+
+## Text placement, text changes, shot variety, loops (round 115, 16 Dec 2026)
+
+Same test, 3,000 shuffles, overall cuts per minute held (alone in brackets):
+
+| Attribute | Reach per SD more | p |
+|---|---|---|
+| text changes per 10 s | 1.15x (1.17x) | 0.07 (0.05) |
+| uneven shot lengths (shot_cv) | 1.08x (1.18x) | 0.29 (0.03) |
+| loop gap | 1.06x (1.13x) | 0.38 (0.09) |
+| text high on screen | 0.94x (0.93x) | 0.35 (0.30) |
+| share of time with text | 1.01x (1.04x) | 0.85 (0.61) |
+| caption lines per minute (106 clips) | 1.00x | 1.00 |
+
+None passes the bar for six tests (p under 0.008). Uneven shot lengths only look good because they come with
+faster cutting. How much text, where it sits and how a Short loops do not go with reach inside a creator: those
+stay style choices, set by `placement` and his looks, not by reach.
+
+## The longest shot, the first cut, the first word (round 116, 16 Dec 2026)
+
+Same test, 3,000 shuffles, cuts per minute held (and length too for the first two rows):
+
+| Attribute | Reach per SD more | p | Creators the same way |
+|---|---|---|---|
+| longest shot (s) | 0.83x | 0.005 | 7/11 |
+| first cut at (s) | 0.86x | 0.03 | 5/11 |
+| share of time with speech | 0.94x | 0.38 | 7/11 |
+| first word at (s) | 0.95x | 0.52 | 4/10 |
+
+At the same pace and length, the Short whose longest single shot is shorter does better: one long hold costs
+even when the rest is cut fast. The study's longest shot runs 8 to 20 s (middle half, median 13 s).
+`technique-check` now flags a longest shot over 13 s on Shorts of 20 s or more, except lifts (shown whole, his
+rule) and challenge attempts (one take, round 101). A late first cut leans the same way but misses the bar; when
+the first word lands does not matter here.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the
