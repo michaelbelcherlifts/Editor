@@ -217,6 +217,7 @@ def voice_check(text: str) -> list[dict]:
         if count > MAX_LINE_WORDS:
             out.append({"line": n, "tell": "long-line", "found": f"{count} words; split it where he would breathe"})
     # the same tidy short sentence ending line after line is a tell at paragraph scale
+    lines = [x for x in (re.sub(r"\[[^\]]*\]", "", ln).strip() for ln in lines) if x]  # a blank left for him is not a punch line
     ends = [re.split(r"(?<=[.?!])\s+", ln)[-1] for ln in lines]
     short = [n for n, e in enumerate(ends, 1) if 0 < len(e.split()) <= 4 and len(lines[n - 1].split()) > 6]
     if len(lines) >= 5 and len(short) >= max(3, len(lines) // 2):

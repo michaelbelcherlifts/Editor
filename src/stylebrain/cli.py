@@ -3818,7 +3818,7 @@ def cmd_publish_shortcut(args) -> None:
 def cmd_shoot_list(args) -> None:
     from .content import format_shoot_list
     sl = _plan().shoot_list(args.week)
-    print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl))
+    print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl, scripts=args.scripts))
 
 
 def cmd_angles(args) -> None:
@@ -5041,7 +5041,8 @@ def main(argv: list[str] | None = None) -> None:
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
-    add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
+    add("shoot-list", cmd_shoot_list, "what to film for a week, by location (each idea's script draft is named; --scripts prints its lines)", week,
+        A("--scripts", action="store_true", help="print each script draft under its idea"), A("--json", action="store_true"))
     add("angles", cmd_angles, "camera angles and in-camera transitions for a shoot day (cinematography), or check shot lines for angle coverage",
         A("--check", nargs="+", help="shot lines to check: which angles they cover and what to add"),
         A("--json", action="store_true"))

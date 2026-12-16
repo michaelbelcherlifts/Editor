@@ -751,7 +751,7 @@ class Plan:
                 minutes += batch["minutes"].get(key, 20)
                 in_batch += 1
             groups.setdefault(idea["location"], []).append({
-                "idea": idea["id"], "title": idea["title"], "hook": idea["hook"], "format": idea["format"],
+                "idea": idea["id"], "title": idea["title"], "hook": idea["hook"], "format": idea["format"], "draft": idea.get("draft"),
                 "post_on": r["date"], "film_by": film_by.isoformat(), "batch": batched,
                 "shots": idea["shots"] or DEFAULT_SHOTS[idea["format"]]})
         for items in groups.values():
@@ -872,7 +872,7 @@ def format_bets(b: dict) -> str:
     return "\n".join(lines)
 
 
-def format_shoot_list(sl: dict) -> str:
+def format_shoot_list(sl: dict, scripts: bool = False) -> str:
     lines = [f"Shoot list, week of {sl['week']}"]
     b = sl.get("batch")
     if b and b["pieces"]:
@@ -889,6 +889,11 @@ def format_shoot_list(sl: dict) -> str:
                 lines.append(f"      hook: {it['hook']}")
             for s in it["shots"]:
                 lines.append(f"      - {s}")
+            if it.get("draft"):
+                lines.append(f"      script: {it['draft']}")
+                if scripts and Path(it["draft"]).is_file():
+                    lines += [f"        {n}. {ln.strip()}" for n, ln in
+                              enumerate((x for x in Path(it["draft"]).read_text().splitlines() if x.strip()), 1)]
     if b and b.get("angles") and not b["angles"]["ok"]:
         from .cinematography import angle
         a = b["angles"]
