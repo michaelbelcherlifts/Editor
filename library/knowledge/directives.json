@@ -2985,6 +2985,27 @@
     }
    ],
    "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "format-arbitrage",
+   "said": "2026-12-15",
+   "who": "finding",
+   "scope": [
+    "distribution",
+    "story"
+   ],
+   "rule": "Format arbitrage: borrow formats that already work in other niches (editing breakdowns, '5 effects', tier lists) and give them a lifting spin; every trend-scout session tags one or two as arbitrage ideas.",
+   "state": "built",
+   "held": [
+    "doc: docs/trend-scout.md session step 7 tags formats from other niches as `arbitrage` with a lifting spin"
+   ],
+   "verify": [
+    {
+     "file": "docs/trend-scout.md",
+     "contains": "Format arbitrage (DM reel #32"
+    }
+   ],
+   "note": "DM study 7 Dec 2026, reel #32 (gannonbreslin, 14.9K): take a format that works in one niche into another. The case for bringing editing-creator formats into lifting."
   }
  ]
 }

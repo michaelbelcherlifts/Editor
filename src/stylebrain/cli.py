@@ -1457,6 +1457,45 @@ def cmd_mirror(args) -> None:
     print(f"wrote {out}; put it in with `broll` or `replace`")
 
 
+def cmd_radial_hit(args) -> None:
+    from .bake import radial_hit
+    try:
+        centre = tuple(float(v) for v in args.centre.split(","))
+        assert len(centre) == 2
+    except (ValueError, AssertionError):
+        raise EditError("--centre is x,y as shares of the frame, e.g. 0.5,0.4") from None
+    out = radial_hit(args.clip, args.out, [_secs(a) for a in args.at.split(",")], args.length, args.strength,
+                     centre)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_story_bank(args) -> None:
+    from . import storybank as sb
+    bank = sb.load()
+    if args.story_command == "add":
+        e = sb.add(bank, args.text, args.lesson, args.pillar)
+        print(f"{e['id']}: {e['text']}" + (f" (lesson {e['lessons'][0]})" if e["lessons"] else "")
+              + f"; saved in {sb.save(bank)}")
+    elif args.story_command == "lesson":
+        les = sb.add_lesson(bank, args.text)
+        print(f"{les['id']}: {les['text']}; saved in {sb.save(bank)}")
+    elif args.story_command == "use":
+        sb.mark_used(bank, args.ids)
+        sb.save(bank)
+        print(f"marked used: {', '.join(args.ids)}")
+    elif args.story_command == "ideas":
+        made = sb.ideas(bank, args.count)
+        text = json.dumps(made, indent=2, ensure_ascii=False)
+        if args.out:
+            Path(args.out).write_text(text + "\n")
+            print(f"wrote {len(made)} ideas to {args.out}; add them with `stylebrain idea-import {args.out} "
+                  "--source story-bank`, then `story-bank use ID` for the experiences you film")
+        else:
+            print(text)
+    else:
+        print(sb.list_text(bank))
+
+
 def cmd_flicker(args) -> None:
     from .bake import flicker_silhouette
     out = flicker_silhouette(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None,
@@ -4701,6 +4740,22 @@ def main(argv: list[str] | None = None) -> None:
         A("--duck", type=float, default=6.0), A("--min-cut-gap", type=float, default=2.5), A("--ad", action="store_true", help="paid ad: use only your own, made-here, CC0 or public-domain sounds"))
     add("sfx-remove", cmd_sfx_remove, "remove a sound by name, or 'auto' or 'all'", A("name"))
 
+    sb = sub.add_parser("story-bank", help="his experiences and lessons, paired into reel ideas (private, ~/.stylebrain)")
+    sbsub = sb.add_subparsers(dest="story_command", required=True)
+    for name, hlp, extra in (
+            ("add", "an experience (what happened), with its lesson", [
+                A("text"), A("--lesson", help="the lesson it taught"),
+                A("--pillar", default="life", choices=["strength", "run", "humour", "life"])]),
+            ("lesson", "a lesson on its own, to pair with any experience", [A("text")]),
+            ("list", "the experiences and lessons", []),
+            ("use", "mark experiences as used (filmed)", [A("ids", nargs="+")]),
+            ("ideas", "unused experiences paired with lessons, as idea-import JSON", [
+                A("--count", type=int, default=5), A("--out", help="write the JSON here (else print it)")])):
+        s_ = sbsub.add_parser(name, help=hlp)
+        for flags, kw in extra:
+            s_.add_argument(*flags, **kw)
+        s_.set_defaults(fn=cmd_story_bank)
+
     soc = sub.add_parser("social", help="photos, carousels, covers and stories for Instagram and YouTube")
     ssub = soc.add_subparsers(dest="social_command", required=True)
 
@@ -5132,6 +5187,12 @@ def main(argv: list[str] | None = None) -> None:
     add("mirror", cmd_mirror, "a copy of a clip with one half of the frame reflected onto the other (the mirror effect)",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--keep", default="left", choices=["left", "right", "top", "bottom"], help="the half that is kept"))
+    add("radial-hit", cmd_radial_hit, "a copy of a clip with a radial (zoom) blur smear on the beat, inside the shot",
+        A("clip"), A("--out", required=True),
+        A("--at", required=True, help="the beat time(s), comma separated (seconds or m:ss)"),
+        A("--length", type=float, default=0.2, help="seconds the smear lasts, easing out (0.03 to 1)"),
+        A("--strength", type=float, default=0.7, help="how hard it smears, 0.1 to 1"),
+        A("--centre", default="0.5,0.5", help="the point it smears out from, x,y as shares of the frame"))
     add("flicker", cmd_flicker, "a copy of a clip where the room goes dark and he flickers as a glowing white silhouette, like a failing light",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--rate", type=float, default=8.0, help="flicker changes a second, 1 to 20"),

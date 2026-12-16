@@ -136,7 +136,11 @@ private: `project-library/trend-reports/dm-study/dm-reels.json`, beside the stud
    tutorials are too small to read this way: note the link for the effects thread
    to download). Put them under "Editing techniques" and send that part to the
    effects thread ("Grow the animation and effect library").
-7. Write the report, then close the tab.
+7. Format arbitrage (DM reel #32, gannonbreslin): note one or two formats working in
+   other niches (editing creators, finance, comedy: breakdowns, "5 effects", tier
+   lists) that lifting does not use yet. Put each under "Jokes and formats" tagged
+   `arbitrage`, with its source niche and the lifting spin, and make it one of the ideas.
+8. Write the report, then close the tab.
 
 For each noted reel, record what the page shows (do not infer):
 
