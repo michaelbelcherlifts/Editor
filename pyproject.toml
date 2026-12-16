@@ -16,6 +16,9 @@ render = [
 reference = [
     "yt-dlp",
 ]
+ocr = [
+    "ocrmac>=1.0; sys_platform == 'darwin'",
+]
 analysis = [
     "numpy>=2.2.6",
 ]

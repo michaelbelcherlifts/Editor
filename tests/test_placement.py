@@ -112,6 +112,19 @@ def test_house_text_box_stops_short_of_the_buttons_on_a_vertical_frame():
     assert 1080 - right <= placement.rail() * 1080
 
 
+def test_captions_on_the_plate_made_for_them_are_not_a_clash(tmp_path):
+    boxes = {"plate0": (0.28, 0.64, 0.72, 0.71), "captions0": (0.38, 0.65, 0.62, 0.70), "pop": (0.3, 0.62, 0.7, 0.7)}
+    edit = EditList.from_clip("/v/a.mov", 300, 30.0)
+    for name, track in (("plate0", 2), ("captions0", 3), ("pop", 4)):
+        f = tmp_path / f"{name}.mov"
+        f.write_bytes(b"x")
+        edit = edit.add_overlay(Overlay(name, str(f), 0, 90, track))
+    rep = placement.check(edit, box_of=lambda path, t: boxes[path.rsplit("/", 1)[1][:-4]])
+    text = "\n".join(rep.problems)
+    assert "'plate0' and 'captions0'" not in text
+    assert "'captions0' and 'pop' cover each other" in text          # anything else on them still clashes
+
+
 def test_title_slot_is_held_high_in_the_safe_box():
     s = placement.SLOTS["title"]
     assert 0.08 <= s.y[0] < s.y[1] <= 0.30

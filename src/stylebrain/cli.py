@@ -630,6 +630,35 @@ def _rep_problems(edit: EditList) -> list[str]:
     return problems
 
 
+def cmd_remix(args) -> None:
+    from . import remix
+    songs = sorted(str(p) for p in Path(args.songs).glob("*.mp3")) if args.songs else []
+    if args.mode == "restyle":
+        from . import restyle
+        if not args.map:
+            raise EditError("restyle needs the reel's video map (--map; `stylebrain video-map` makes one)")
+        res = restyle.run(args.video, args.words, args.out, args.map, songs, args.versions, args.name,
+                          args.plan_only, zoom_cap=args.zoom_cap)
+        print(restyle.summary(res))
+        return
+    hooks = None
+    if args.hooks:
+        raw = json.loads(Path(args.hooks).read_text())
+        hooks = [h if isinstance(h, dict) else {"line": h} for h in raw]
+    res = remix.run(args.video, args.words, args.out, args.name, args.map, args.intent, songs, hooks, args.versions,
+                    args.plan_only, footage_index=args.footage)
+    print(remix.summary(res))
+
+
+def cmd_video_map(args) -> None:
+    from . import videomap
+    m = videomap.build(args.video, words=args.words, people=not args.no_people, reps=not args.no_reps)
+    out = args.out or str(Path(".stylebrain") / "maps" / (Path(args.video).stem + ".json"))
+    videomap.save(m, out)
+    print(json.dumps(m, indent=1) if args.json else videomap.summary(m))
+    print(f"saved to {out}")
+
+
 def cmd_reps(args) -> None:
     from . import reps
     box = None
@@ -3360,7 +3389,9 @@ def cmd_script_check(args) -> None:
         for key, text in story.STORY_QUESTIONS.items():
             print(f"  {key}: {text}")
         return
-    text = Path(args.script).read_text()
+    from . import box
+    raw = Path(args.script).read_text()
+    text = box.spoken(raw)
     if args.intent:
         from . import intent as intent_mod
         if args.intent not in intent_mod.names():
@@ -3372,6 +3403,8 @@ def cmd_script_check(args) -> None:
                                                   for b in out["rule_breaks"]]
     from . import box
     out["voice"] = box.voice_check(text)
+    out["loops"] = box.loop_check(raw)
+    out["notes"] += out["loops"]
     out["notes"] += [f"reads as machine-written, line {v['line']}: {v['tell']} ({v['found']})" for v in out["voice"]]
     if args.story:
         try:
@@ -4704,6 +4737,19 @@ def cmd_box_check(args) -> None:
         raise SystemExit(1)
 
 
+def cmd_box_laws(args) -> None:
+    from . import box
+    plan = _plan()
+    if args.tag:
+        try:
+            box.tag_laws(plan, {k: [w.strip() for w in v.split(",") if w.strip()] for k, v in _kv(args.tag).items()})
+        except ValueError as e:
+            raise EditError(str(e)) from e
+        plan.save()
+    c = box.law_cover(plan, start=args.start, days=args.days)
+    print(json.dumps(c, indent=2) if args.json else box.format_law_cover(c))
+
+
 def cmd_voice_check(args) -> None:
     from . import box
     if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
@@ -4711,19 +4757,28 @@ def cmd_voice_check(args) -> None:
         bad = 0
         for f in sorted(Path(args.script).glob("*.txt")):
             text = f.read_text()
+            loops = box.loop_check(text)
+            text = box.spoken(text)
             said = "\n".join(ln for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("["))
-            tells = box.voice_check(text)
+            tells = box.voice_check(text) + [{"line": 0, "tell": x} for x in loops]
             breaks = kb.check_text(text, "script")
             secs = story.check_script(said)["seconds"] if said.strip() else 0
             blanks = text.count("[")
             bad += bool(tells or breaks)
             print(f"{f.name:<44}{secs:>4.0f} s  {blanks:>2} blanks  " + ("clean" if not (tells or breaks) else
-                  "; ".join([f"line {t['line']} {t['tell']}" for t in tells] + [f"rule {b['id']}" for b in breaks])))
+                  "; ".join([(f"line {t['line']} " if t["line"] else "") + t["tell"] for t in tells] + [f"rule {b['id']}" for b in breaks])))
         if bad:
             raise SystemExit(1)
         return
     text = Path(args.script).read_text() if Path(args.script).exists() else args.script
-    found = box.voice_check(text)
+    if args.loops:
+        print(box.format_loops(text))
+        bad = box.loop_check(text)
+        print("\n".join(bad) if bad else "Every line opens a question.")
+        if bad:
+            raise SystemExit(1)
+        return
+    found = box.voice_check(box.spoken(text))
     if args.json:
         print(json.dumps(found, indent=2)); return
     print(box.format_voice(found))
@@ -5352,6 +5407,26 @@ def main(argv: list[str] | None = None) -> None:
     add("know-verify", cmd_know_verify, "prove every rule said to be held by code really is (also run by the tests)")
     clip = [A("--transcript", required=True, help="word timings of the clip"),
             A("--video", help="the clip, to measure cuts"), A("--seconds", type=float, help="length when no video is given")]
+    add("remix", cmd_remix, "the remix engine: re-edit a video into scored, different versions (map, plan, place, gate, "
+        "score, pick, render); nothing posts",
+        A("video"), A("--words", required=True, help="word timings of the video (the transcribe output)"),
+        A("--out", default="exports/remix", help="folder for the versions and the set file"),
+        A("--name", help="name for the files (default the video's name)"), A("--map", help="a saved video map to use"),
+        A("--intent", default="viral", help="the lens the versions are judged by (`stylebrain intents`)"),
+        A("--songs", help="a folder of songs the short versions may use"),
+        A("--hooks", help="a JSON list of hook lines in his words ({line, type, draft}) to use before the engine's own"),
+        A("--footage", help="the footage index (`footage-index --reps`), for cutaways of whole reps"),
+        A("--versions", type=int, default=5), A("--plan-only", action="store_true", help="plan and score; render nothing"),
+        A("--mode", choices=["remix", "restyle"], default="remix",
+          help="restyle: keep his cut and hook; change only captions, fonts, transitions and the song"),
+        A("--zoom-cap", type=float, default=1.25,
+          help="restyle: the most punch-in used to crop his old captions off-frame (else a plate covers them)"))
+    add("video-map", cmd_video_map, "a map of what is in a video: shots, its old title, caption band, insets, faces, lifts, "
+        "colours and spoken lines (the remix engine's first stage)",
+        A("video"), A("--words", help="word timings of the video (the transcribe output), for captions and lines"),
+        A("--out", help="where to save the map (default .stylebrain/maps/NAME.json)"),
+        A("--no-people", action="store_true", help="skip faces and the person's box"),
+        A("--no-reps", action="store_true", help="skip the rep finder"), A("--json", action="store_true"))
     add("reps", cmd_reps, "find where each rep of a lift starts and ends in a clip (a local script, no frames to read)",
         A("video"), A("--between", type=float, nargs=2, metavar=("START", "END"),
                       help="roughly where the set is, in seconds; safest for a single rep"),
@@ -6287,8 +6362,13 @@ def main(argv: list[str] | None = None) -> None:
     add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
         A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
+        A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
+        A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
+        A("--json", action="store_true"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
-        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
+        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, lines that open no question, rules broken)"),
+        A("--loops", action="store_true", help="print the loop chain: each line and the question its `# opens:` note leaves"), A("--json", action="store_true"))
     add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),
         A("--file", help="many at once: a JSON list of {id, premise, loop1, close, loop2, rehook, length, hook, title, shots}; no id but a title and pillar adds a new idea, and date schedules it"),
         A("--premise"), A("--loop1"), A("--close", type=float, help="the second loop 1 closes"),

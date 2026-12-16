@@ -212,6 +212,9 @@ def text_fx(text: str, entry: str = "pop", exit: str = "fade", look: str = "outl
     if look == "paper" and color.lower() in ("#fff", "#ffffff"):
         color = "#18181b"   # ink on paper
     unit, frames, length, ease = ENTRIES[entry]
+    if look in ("box", "pill", "pixelbox") and unit == "word":
+        # word by word, the box would show empty for its first frames: the box comes in as one line
+        unit = "line"
     fam, weight, embed = _family(family)
     hot = {_key(w) for w in (accent_words or [])}
     step = stagger if stagger is not None else {"letter": 0.035, "word": 0.09, "line": 0.0}[unit]
@@ -570,3 +573,86 @@ def wipe(kind: str = "swipe", duration: float = 0.5, color: str = "#ffffff", col
 def cut_at(kind: str, duration: float) -> float:
     """Seconds into a wipe where the picture should cut (the moment it is fully covered)."""
     return duration / 2
+
+
+# How wide a capital is in each family, as a share of the font size (for fitting text to a box).
+_CHAR_W = {"heavy": 0.72, "condensed": 0.46, "tall": 0.42, "clean": 0.64, "mono": 0.62, "pixel": 0.62,
+           "press": 1.0, "serif": 0.62}
+SIGN_ENTRIES = ("cut", "pop", "slam", "drop")
+
+
+def sign_card(text: str = "STEAL MY|BENCH PROGRAM", rect: list | None = None, family: str = "heavy",
+              fill: str = "#111111", color: str = "#ffffff", accent: str | None = None, border: str | None = None,
+              border_width: float = 0.0, radius: float = 0.18, tilt: float = 0.0, stripe: str | None = None,
+              shadow: bool = True, uppercase: bool = True, size: int | None = None, at: float = 0.0,
+              duration: float = 3.0, entry: str = "cut", exit: str = "cut", width: int = 1080, height: int = 1920):
+    """A sign drawn at an exact box, styled to match the video it sits on: a hook on frame 1, a
+    tracker, or a cover over an old burned-in title (sized to that title, up only while it shows).
+
+    rect: [left, top, right, bottom] as shares of the frame. text: one to three lines split by "|";
+    `accent` colours the second and later lines. family: heavy (Montserrat), condensed (Anton),
+    tall (Bebas Neue), clean (Inter), pixel, press, mono, serif. fill, color, border: CSS colours;
+    radius is the corner rounding as a share of the box height (0.5 is a pill). stripe draws a
+    hazard-striped frame in that colour (with black). tilt rotates the sign, as a sticker.
+    entry: cut (already up at `at`, for a frame-1 hook), pop, slam or drop; exit: cut or pop.
+    The fill is opaque, so a title under it does not show through."""
+    rect = list(rect) if rect is not None else [0.10, 0.09, 0.90, 0.265]
+    if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1):
+        raise EditError("rect is [left, top, right, bottom] as shares of the frame, such as [0.1, 0.09, 0.9, 0.27]")
+    lines = [ln.strip() for ln in text.split("|") if ln.strip()]
+    if not lines or len(lines) > 3:
+        raise EditError("the sign needs one to three lines of text, split by |")
+    if entry not in SIGN_ENTRIES or exit not in ("cut", "pop"):
+        raise EditError(f"entry is one of {', '.join(SIGN_ENTRIES)}; exit is cut or pop")
+    if not 0 <= at < duration or not -20 <= tilt <= 20 or not 0 <= radius <= 0.5:
+        raise EditError("the sign needs 0 <= at < duration, tilt from -20 to 20 and radius from 0 to 0.5")
+    fam, weight, embed = _family(family)
+    if uppercase:
+        lines = [ln.upper() for ln in lines]
+    sw, sh, _ = _stage(width, height)
+    left, top = sw * rect[0], sh * rect[1]
+    w, h = sw * (rect[2] - rect[0]), sh * (rect[3] - rect[1])
+    edge = max(border_width, 10.0 if stripe else 0.0)
+    pad_x, pad_y = max(18.0, h * 0.12) + edge, max(8.0, h * 0.08) + edge
+    longest = max(len(ln) for ln in lines)
+    fit = min((h - 2 * pad_y) / (len(lines) * 1.12), (w - 2 * pad_x) / (max(longest, 1) * _CHAR_W[family]))
+    font = float(size) if size else max(18.0, fit)
+    frame = (f"border:{edge:.0f}px solid transparent;border-image:repeating-linear-gradient(-45deg,{stripe} 0 14px,"
+             f"#111 14px 28px) {edge:.0f};" if stripe else
+             (f"border:{border_width:.0f}px solid {border};" if border and border_width else ""))
+    css = ((font_faces(embed) if embed else "") +
+           f".sg{{position:absolute;left:{left:.0f}px;top:{top:.0f}px;width:{w:.0f}px;height:{h:.0f}px;"
+           f"box-sizing:border-box;background:{fill};{frame}border-radius:{h * radius:.0f}px;"
+           f"display:flex;flex-direction:column;align-items:center;justify-content:center;"
+           f"font-family:{fam};font-weight:{weight};font-size:{font:.0f}px;line-height:1.08;color:{color};"
+           f"text-align:center;transform-origin:50% 50%;"
+           + ("box-shadow:0 10px 0 rgba(0,0,0,.28);" if shadow else "") + "}"
+           ".sg div{white-space:nowrap}"
+           + (f".sg div+div{{color:{accent}}}" if accent else ""))
+    js = (f"const A={at},O={max(duration - 0.15, at):.3f},E={json.dumps(entry)},X={json.dumps(exit)},R={tilt};"
+          "const s=document.querySelector('.sg');"
+          "window.seek=t=>{s.style.visibility=t>=A?'visible':'hidden';const k=t-A;let sc=1,dy=0;"
+          "if(E==='pop'&&k<0.2)sc=k<0.07?0.6:k<0.13?1.1:1;"
+          "if(E==='slam'&&k<0.2)sc=k<0.07?1.7:k<0.13?0.95:1;"
+          "if(E==='drop'&&k<0.2)dy=k<0.07?-60:k<0.13?8:0;"
+          "if(X==='pop'&&t>O)sc=Math.max(0,1-(t-O)/0.15);"
+          "s.style.transform='translateY('+dy+'px) rotate('+R+'deg) scale('+sc+')';};window.seek(0);")
+    body = "<div class='sg'>" + "".join(f"<div>{escape(ln)}</div>" for ln in lines) + "</div>"
+    return _page(body, css, width, height, js), float(duration)
+
+
+def cover_plate(rect: list | None = None, fill: str = "#111111", radius: float = 0.3, border: str | None = None,
+                border_width: float = 0.0, duration: float = 3.0, width: int = 1080, height: int = 1920):
+    """A plain opaque plate at an exact box: the bar new captions sit on, over his old burned-in captions,
+    up for exactly the time they show. rect is [left, top, right, bottom] as shares of the frame."""
+    rect = list(rect) if rect is not None else [0.28, 0.70, 0.72, 0.76]
+    if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1):
+        raise EditError("rect is [left, top, right, bottom] as shares of the frame")
+    if duration <= 0 or not 0 <= radius <= 0.5:
+        raise EditError("the plate needs a duration above 0 and radius from 0 to 0.5")
+    sw, sh, _ = _stage(width, height)
+    w, h = sw * (rect[2] - rect[0]), sh * (rect[3] - rect[1])
+    edge = f"border:{border_width:.0f}px solid {border};" if border and border_width else ""
+    css = (f".pl{{position:absolute;left:{sw * rect[0]:.0f}px;top:{sh * rect[1]:.0f}px;width:{w:.0f}px;"
+           f"height:{h:.0f}px;box-sizing:border-box;background:{fill};{edge}border-radius:{h * radius:.0f}px}}")
+    return _page("<div class='pl'></div>", css, width, height), float(duration)

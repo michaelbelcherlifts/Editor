@@ -226,6 +226,14 @@ class Report:
         return "\n".join(lines) if lines else "  placement: every overlay is clear of the apps' buttons"
 
 
+def _on_its_plate(plate, text, boxes, tol: float = 0.012) -> bool:
+    """A backing plate (an overlay named plate...) with text above it on a higher track, the text inside it."""
+    if not plate.name.startswith("plate") or text.track <= plate.track:
+        return False
+    p, t = boxes[plate.name], boxes[text.name]
+    return p[0] - tol <= t[0] and p[1] - tol <= t[1] and t[2] <= p[2] + tol and t[3] <= p[3] + tol
+
+
 def check(edit: EditList, platform: str = "all", samples: tuple[float, ...] = (0.2, 0.5, 0.85),
           box_of=content_box) -> Report:
     """Where each overlay's pixels land against the apps' covered areas and each other.
@@ -265,6 +273,8 @@ def check(edit: EditList, platform: str = "all", samples: tuple[float, ...] = (0
     for i, a in enumerate(live):
         for b in live[i + 1:]:
             if a.at < b.at + b.duration and b.at < a.at + a.duration:
+                if _on_its_plate(a, b, boxes) or _on_its_plate(b, a, boxes):
+                    continue                           # text on the plate made for it (restyle captions)
                 if _overlap(boxes[a.name], boxes[b.name]) > 0.2 or _overlap(boxes[b.name], boxes[a.name]) > 0.2:
                     t = max(a.at, b.at) / fps
                     problems.append(f"{a.name!r} and {b.name!r} cover each other from {t:.2f}s: give one another slot")
