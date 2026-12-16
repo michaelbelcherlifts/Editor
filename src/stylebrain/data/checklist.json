@@ -260,8 +260,8 @@
    {
     "n": 7,
     "name": "Object wipe",
-    "state": "partial",
-    "where": "cover-find finds blackouts only"
+    "state": "built",
+    "where": "object-wipe A B (finds the pass: --find), cover-find for blackouts"
    },
    {
     "n": 8,

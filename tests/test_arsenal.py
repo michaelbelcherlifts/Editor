@@ -2323,6 +2323,32 @@ def test_effects102_stat_shape_reveals():
     assert arsenal.get("gfx-stat-ring")["template"] == "stat_reveal"
 
 
+def test_effects103_object_wipe(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, objectwipe
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x808080:s=180x320:r=30:d=3", "-f", "lavfi",
+               "-i", "color=c=0x101010:s=150x320:r=30:d=3", "-filter_complex",
+               "[0][1]overlay=x='-160+(t-0.8)*350':y=0:enable='between(t,0.8,2.2)'", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=180x320:r=30:d=2", str(b)])
+    found = objectwipe.passes(str(a))
+    assert found and found[0]["direction"] == "right" and 0.7 < found[0]["start"] < 1.2
+    r = objectwipe.wipe(str(a), str(b), str(tmp_path / "w.mp4"))
+    def px(t, x):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(320, 180, 3)[160, x]
+    assert px(0.5, 90)[0] < 160                                          # still A before the pass
+    mid = (r["at"] + r["end"]) / 2
+    assert px(mid, 5)[0] > 150 and px(mid, 5)[1] < 90                    # B behind the object, on the side it has passed
+    assert px(r["end"] + 0.3, 170)[0] > 150                              # all B once it has gone
+    with pytest.raises(EditError):
+        objectwipe.wipe(str(b), str(a), str(tmp_path / "x.mp4"))         # nothing crosses B
+
+
 def test_merged_text_effects_keep_their_examples_and_old_ids():
     """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
     ids = {e["id"] for e in arsenal.load()}

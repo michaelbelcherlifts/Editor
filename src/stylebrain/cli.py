@@ -2018,6 +2018,22 @@ def cmd_style_list(args) -> None:
         print(f"{name}: {p.get('about') or Path(p['source']).name}")
 
 
+def cmd_object_wipe(args) -> None:
+    from . import objectwipe
+    if args.find:
+        found = objectwipe.passes(args.a)
+        for p in found[:8]:
+            print(f"  {p['start']:.2f}-{p['end']:.2f} s: covers {p['cover'] * 100:.0f}% at its most, travelling {p['direction']}")
+        print(f"{len(found)} passes in {args.a}" + (" (the first is the best: give its times to --at/--end)" if found else ""))
+        return
+    if not args.b or not args.out:
+        raise SystemExit("give the next clip and --out (or --find to list the passes)")
+    r = objectwipe.wipe(args.a, args.b, args.out, _secs(args.at) if args.at else None, _secs(args.end) if args.end else None,
+                        args.direction)
+    print(f"wrote {r['out']}: {r['length']:.2f} s; the next clip comes in behind the object from {r['at']:.2f} to {r['end']:.2f} s "
+          f"(travelling {r['direction']})")
+
+
 def cmd_roto(args) -> None:
     from . import roto
     r = roto.roto(args.clip, args.out, args.mode, args.bg, args.who, args.choke, args.feather, args.steady,
@@ -4438,6 +4454,10 @@ def main(argv: list[str] | None = None) -> None:
     add("style-list", cmd_style_list, "list saved styles")
     add("style-from-study", cmd_style_from_study, "save one style per creator from the creator study",
         A("folder", nargs="?", default="data/creator-study"))
+    add("object-wipe", cmd_object_wipe, "an object wipe: something big crosses the lens (someone walking past, a plate, a pillar) "
+        "and the next clip appears behind it; --find lists the passes in a clip",
+        A("a"), A("b", nargs="?"), A("--out"), A("--find", action="store_true"), A("--at"), A("--end"),
+        A("--direction", choices=["left", "right"], help="the way the object travels (found when not given)"))
     add("roto", cmd_roto, "rotoscope him out of a clip at full size (edges follow the picture, steady over time): a transparent "
         "ProRes 4444 .mov, the matte, or him over a new background",
         A("clip"), A("--out", required=True), A("--mode", default="cutout", choices=["cutout", "matte", "bg"]),

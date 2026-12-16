@@ -1166,5 +1166,32 @@
    "hype"
   ],
   "about": "Burner report 5 Dec (themotionpulse): the picture twists round the centre into the cut, hardest in the middle and fading to the edges, smeared along the turn with a small push in, then untwists out of it on the next shot. Stronger than spin for a beat drop or a montage turn; keep the subject near the centre. A whoosh into it, a hit on the cut. Offer it."
+ },
+ {
+  "id": "tr-object-wipe",
+  "kind": "transition",
+  "name": "Object wipe",
+  "how": [
+   "stylebrain object-wipe CLIP NEXT --out OUT",
+   "stylebrain object-wipe CLIP --find  (lists where something big crosses the frame, with its direction); --at/--end/--direction to pick one"
+  ],
+  "beats": [
+   "transition",
+   "location",
+   "time-skip"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [
+   "cinematic"
+  ],
+  "resolve": "Edit page: put B under A, then on A's clip a Magic Mask (Object) or a hand-keyed Polygon mask that follows the object's trailing edge, inverted; or the Fusion page with a tracked Polygon.",
+  "about": "Someone walks past the lens (or a plate, a pillar, his arm) and the next shot is already behind them: the object itself is the wipe. --find shows the passes in a clip. Offer it."
  }
 ]
