@@ -81,6 +81,7 @@ def test_spin_check_wants_a_spin_enough_changes_and_his_own_words():
     src = {**SOURCE, "auto": st.measure(SOURCE, SEGS)}
     assert st.spin_check(GOOD, src) == []
     assert any("no `spin`" in b for b in st.spin_check({**GOOD, "spin": ""}, src))
+    assert any("changes 2 thing" in b for b in st.spin_check({**GOOD, "changed": ["people", "frame"]}, src))
     assert any("changes 1 thing" in b for b in st.spin_check({**GOOD, "changed": ["stake"]}, src))
     assert any("takes stat" in b for b in st.spin_check({**GOOD, "changed": ["vibes", "stake", "people"]}, src))
     copy = {**GOOD, "hook": "How many pull-ups can you do? I'll give you $100."}
@@ -89,13 +90,11 @@ def test_spin_check_wants_a_spin_enough_changes_and_his_own_words():
     assert any("Testing if Gymbros Lie".lower().split()[0] in b for b in st.spin_check({**GOOD, "title": "Testing if gymbros lie about grip"}, src))
 
 
-def test_a_friends_video_needs_three_changes_and_a_new_structure_or_frame():
+def test_every_creator_gets_the_same_rule_three_changes_and_a_new_structure_or_frame():
     src = {**SOURCE, "auto": st.measure(SOURCE, SEGS)}
-    two = {**GOOD, "changed": ["people", "stake"]}
-    assert st.spin_check(two, src) == [] and any("friend" in b for b in st.spin_check(two, src, friend=True))
-    assert any("structure or the frame" in b for b in st.spin_check({**GOOD, "changed": ["people", "stake", "stat"]}, src, friend=True))
-    assert st.spin_check(GOOD, src, friend=True) == []
-    assert st.is_friend([{"handle": "@Vince.Wilkinson", "friend": True}], "@vince.wilkinson") and not st.is_friend([{"handle": "@x"}], "@x")
+    assert any("structure or the frame" in b for b in st.spin_check({**GOOD, "changed": ["people", "stake", "stat"]}, src))
+    assert st.spin_check(GOOD, src) == []
+    assert not hasattr(st, "is_friend") and not any(r.get("friend") for r in outliers.watchlist())
 
 
 def test_remix_check_runs_the_spin_check_against_the_stored_outlier():
@@ -104,8 +103,7 @@ def test_remix_check_runs_the_spin_check_against_the_stored_outlier():
     item = {**outliers.remix_batch(outliers.video(data, "B"), 1)[0], **GOOD, "premise": "A comment sets the quest", "loop1": "the quest is on screen",
             "close": 5, "loop2": "does he clear it?", "rehook": "the stat bar ticks", "length": "25 to 35 s"}
     assert outliers.remix_check([item], data, []) == [(item["title"], [])]
-    watched = [{"platform": "youtube", "handle": "@LaithMekdad", "friend": True}]
-    assert outliers.remix_check([{**item, "changed": ["people", "stake"]}], data, watched)[0][1]
+    assert outliers.remix_check([{**item, "changed": ["people", "stake"]}], data, [])[0][1]
     assert any("shares the words" in b for b in outliers.remix_check([{**item, "hook": "How many pull-ups can you do right now? A comment asked."}], data, [])[0][1])
 
 

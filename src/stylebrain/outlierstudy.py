@@ -13,8 +13,8 @@ Three scripted parts, all free and local:
 - `measure`: the breakdown a script can make from those: the hook as said and as shown in the first three
   seconds, its hook types, the first cut, cuts and words a minute, how much of it is talk, when a stake or a
   number first lands, and a format named by rule. No model is asked anything.
-- `spin_check`: a remix against the video it came from. It must name what is his own, change at least two
-  things (three when the creator is a friend), and its words must not track the original's.
+- `spin_check`: a remix against the video it came from. It must name what is his own, change at least three
+  things, one of them the structure or the frame, whoever made the original, and its words must not track the original's.
 
 `patterns` counts what the studied outliers share, so "what is ripping" is a table and not an opinion.
 """
@@ -41,8 +41,7 @@ STOP = set("a an and are as at be but by can do for from get got has have he her
 AXES = {"stat": "the skill or stat being tested", "stake": "what is on the line", "people": "who is in it",
         "setting": "where and when it happens", "structure": "how the video is built, beat by beat",
         "payoff": "what the ending gives", "frame": "the lens it is told through (his stat maxing world)"}
-MIN_CHANGED = 2
-MIN_CHANGED_FRIEND = 3
+MIN_CHANGED = 3         # one rule for every creator (his word, 16 Dec: "It shouldn't matter which lifters are my friends")
 MAX_RUN = 4             # words in a row shared with the original's hook or title
 MAX_OVERLAP = 0.5       # share of the remix hook's own words that are the original hook's words
 
@@ -307,11 +306,11 @@ def shared_run(a: str, b: str) -> list[str]:
     return best
 
 
-def spin_check(item: dict, source: dict, friend: bool = False) -> list[str]:
+def spin_check(item: dict, source: dict) -> list[str]:
     """What makes a remix too close to the video it came from; an empty list when it is his own.
 
-    The item names its `spin` (what is his, in a line) and what it `changed` (two or more of AXES; three for
-    a friend's video). Its hook and title must not share a run of words with the original's, and most of its
+    The item names its `spin` (what is his, in a line) and what it `changed` (three or more of AXES, one of
+    them the structure or the frame; the same for every creator). Its hook and title must not share a run of words with the original's, and most of its
     hook's words must be its own.
     """
     out = []
@@ -321,12 +320,10 @@ def spin_check(item: dict, source: dict, friend: bool = False) -> list[str]:
     unknown = [c for c in item.get("changed") or [] if c not in AXES]
     if unknown:
         out.append(f"`changed` has {', '.join(unknown)}; it takes {', '.join(AXES)}")
-    need = MIN_CHANGED_FRIEND if friend else MIN_CHANGED
-    if len(set(changed)) < need:
-        out.append(f"changes {len(set(changed))} thing(s); a remix changes at least {need}"
-                   + (" (the creator is a friend)" if friend else "") + f" of: {', '.join(AXES)}")
-    if friend and "structure" not in changed and "frame" not in changed:
-        out.append("a friend's video: change the structure or the frame too, so it does not read as his format")
+    if len(set(changed)) < MIN_CHANGED:
+        out.append(f"changes {len(set(changed))} thing(s); a remix changes at least {MIN_CHANGED} of: {', '.join(AXES)}")
+    if "structure" not in changed and "frame" not in changed:
+        out.append("change the structure or the frame too, so it does not read as the original's format")
     auto, bd = source.get("auto") or {}, source.get("breakdown") or {}
     theirs = [t for t in (source.get("title"), auto.get("opening"), bd.get("hook"), " ".join(auto.get("hook_shown") or [])) if t]
     for mine in (item.get("hook"), item.get("title")):
@@ -341,8 +338,6 @@ def spin_check(item: dict, source: dict, friend: bool = False) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def is_friend(rows: list[dict], handle: str) -> bool:
-    return any(r.get("friend") and r["handle"].lower() == (handle or "").lower() for r in rows)
 
 
 def check_item_source(item: dict) -> str:

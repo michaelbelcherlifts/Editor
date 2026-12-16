@@ -396,8 +396,8 @@ def remix_brief(v: dict) -> str:
         f"Box rules the remix must pass (`box-check`): {box.BOX_LINE}",
         "  The hook is the twist: never his lift, physique or knowledge first. Loop 1 closes by 6 s.",
         "  Inside his programmed session, fitness only, no coding twist, no machine-writing tells (voice-check).",
-        "His own spin (his rule, 16 Dec): fill `spin` (what is his, in a line) and `changed` with at least 2 of "
-        + ", ".join(outlierstudy.AXES) + "; 3 when the creator is a friend, and then the structure or the frame too.",
+        "His own spin (his rule, 16 Dec): fill `spin` (what is his, in a line) and `changed` with at least 3 of "
+        + ", ".join(outlierstudy.AXES) + "; one of them the structure or the frame. The same for every creator.",
         "Never copy the video bar for bar, and never share a run of 4 words with its hook or title.",
         "Then: fill the batch, `outlier-remix-check FILE`, `idea-loop --file FILE` (adds it to the calendar as an idea), `box-check ID`.",
     ])
@@ -405,7 +405,7 @@ def remix_brief(v: dict) -> str:
 
 def remix_check(items: list[dict], data: dict | None = None, watched: list[dict] | None = None) -> list[tuple[str, list[str]]]:
     """Problems with a filled remix batch before it touches the calendar: blanks, his box, his rules, and
-    whether it is his own (`outlierstudy.spin_check` against the outlier it names, stricter for a friend's)."""
+    whether it is his own (`outlierstudy.spin_check` against the outlier it names; one rule for every creator)."""
     from . import box, outlierstudy
     from . import knowledge as kb
     out = []
@@ -425,7 +425,7 @@ def remix_check(items: list[dict], data: dict | None = None, watched: list[dict]
                 src = video(data or {"videos": {}}, outlierstudy.check_item_source(it))
             except EditError:
                 src = {}       # the outlier is not in this store: the words cannot be compared, the changes still can
-            bad += outlierstudy.spin_check(it, src, outlierstudy.is_friend(watched or [], src.get("handle", "")))
+            bad += outlierstudy.spin_check(it, src)
         out.append((title, bad))
     return out
 
