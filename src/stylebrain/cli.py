@@ -4253,6 +4253,22 @@ def cmd_footage_clear(args) -> None:
               "run again with --yes to remove them")
 
 
+def cmd_dm_log(args) -> None:
+    """Merge a dm_scout.js list into the private catalog of reels he DMed to the burner; print what is unstudied."""
+    from . import dmreels
+    if args.mark:
+        r = dmreels.mark(args.mark, args.note or "studied", args.built or [])
+        print(f"{r['code']} marked studied ({r['studied']})" + (f", built: {', '.join(r['built'])}" if r["built"] else ""))
+        return
+    scouted = json.loads(Path(args.file).read_text()) if args.file else []
+    if isinstance(scouted, dict):
+        scouted = scouted.get("log", [])
+    todo, added = dmreels.merge(scouted, args.sender or "")
+    print(f"{added} new in the catalog ({dmreels.catalog_path()}); {len(todo)} not studied yet")
+    for r in todo:
+        print(f"  {r['href']}  {r['creator']}  {r['text'][:80]}")
+
+
 def cmd_footage_final(args) -> None:
     from . import footage
     print(f"copied to {footage.final(args.file)}; it shows in the Drive app under Style Brain/Finals")
@@ -5377,6 +5393,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--hold", action="append", help="never sweep this reel"), A("--unhold", action="append"),
         A("--finish", action="append", help="mark a reel finished: its working files may go"),
         A("--auto", choices=["on", "off"], help="sweep by itself after every edit-lock release"))
+    add("dm-log", cmd_dm_log, "the reels he DMs to the burner: merge a dm_scout.js list, list the unstudied ones",
+        A("file", nargs="?", help="JSON from dm_scout.js (window.__dm.log)"), A("--sender"),
+        A("--mark", help="a shortcode to mark studied"), A("--note"), A("--built", action="append"))
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",

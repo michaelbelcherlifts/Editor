@@ -102,6 +102,20 @@ comments or shares; do those by hand, within the limits.
 6. Write the report from the log: sort by shares and likes, open the few worth
    noting by hand, and count the in-niche share from the creators and captions.
 
+## The reels he DMs to the burner
+
+Michael sends reels to the burner from @michaelbelcherr and @michaelxbelcher, as message requests (never accept,
+reply or react). Every one is studied and what it teaches is built (rule `every-reel-he-dms-to`). The catalog is
+private: `project-library/trend-reports/dm-study/dm-reels.json`, beside the study notes (`reels.md`, `*-batch*.md`).
+
+1. Open https://www.instagram.com/direct/requests/ in the pane (signed in as the burner), then one sender's thread.
+2. Inject `data/trend-scout/dm_scout.js` with `javascript_tool`; `await dmScout({rounds: 12})` scrolls up and lists
+   every shared post; copy out `JSON.stringify(window.__dm.log)`.
+3. `uv run stylebrain dm-log FILE --sender NAME` adds them to the catalog and prints the ones not studied yet.
+4. Study each new one (frame sheet from the playing video, caption, top comments), write it into the next
+   `YYYY-MM-DD-batchN.md`, build what it teaches (arsenal entry, effect, check or directive), then
+   `uv run stylebrain dm-log --mark CODE --note batchN.md --built NAME`.
+
 ## A session
 
 1. Check the pane is signed in as the burner (profile icon, not his main).
