@@ -437,13 +437,16 @@
    "first": [
     "stylebrain plan-sync pull",
     "stylebrain plan-brief  (never open plan.json)",
+    "stylebrain trend-stale  (trend ideas whose evidence is over 14 days old: re-check the coming posts first)",
+    "stylebrain trend-sources  (roundup pages due; --prompt for a web-fetch agent, then --read NAME ...)",
     "in the pane, after the kit loader: kit.scout(['query one','query two'], 'week'), then kit.poll(), then kit.dump()",
     "stylebrain research-digest SCOUT.json --save"
    ],
    "after": [
     "stylebrain know-check \"IDEA TEXT\" --context idea",
     "stylebrain idea-find WORDS  (a duplicate? change it with idea-set)",
-    "stylebrain idea-add",
+    "stylebrain idea-add  (a trend one-off: idea-set ID --set one_off=true)",
+    "stylebrain idea-set ID --add-note \"Re-check DATE (source): ...\"  (dated evidence on an existing idea)",
     "stylebrain plan-sync push --label \"growth rN\"  (backs up into one zip; no plan.before files)",
     "stylebrain research-log growth \"what it found\""
    ]
