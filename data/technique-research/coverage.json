@@ -310,9 +310,17 @@
    "id": "pace-drift",
    "question": "Do creators cut faster over the months, and is the cut-rate lean the same in their older and newer Shorts?",
    "method": "data",
-   "run": "split drivers.rows() by age (older and newer half per creator) and run drivers.driver on each half",
-   "done": null,
+   "run": "uv run stylebrain drivers --halves",
+   "done": 117,
    "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "shorts-swipe-metric",
+   "question": "What do YouTube's 'viewed vs swiped away' and Instagram's skip rate measure, and what do their help pages say moves them?",
+   "method": "web",
+   "run": "web search the YouTube Studio and Instagram help pages; write what each metric counts and any official advice",
+   "done": null,
+   "note": "docs/techniques/hook-timing.md"
   }
  ]
 }

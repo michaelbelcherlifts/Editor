@@ -2487,6 +2487,12 @@ def cmd_drivers(args) -> None:
     from . import drivers
     names = [n for n in (args.attrs or "").split(",") if n] or None
     hold = [n for n in (args.hold or "").split(",") if n]
+    if args.halves:
+        for label, part in zip(("older half", "newer half"), drivers.halves()):
+            print(f"{label} of each creator's Shorts:")
+            for r in drivers.table(part, names=names or ["cuts_per_minute", "cuts_3_10s"], shuffles=args.shuffles, hold=hold)[:args.top]:
+                print(f"  {r['attribute']:30} {r['effect']:.2f}x  p {r['p']:<7g} creators the same way {r['creators_up']:>5}  ({r['clips']} clips)")
+        return
     rows = drivers.table(names=names, shuffles=args.shuffles, hold=hold)
     if args.json:
         print(json.dumps(rows, indent=1)); return
@@ -4777,7 +4783,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--sha", help="the commit to load from (default: origin/main)"))
     add("drivers", cmd_drivers, "what goes with reach inside each creator: every measured attribute, age held, shuffle-tested (creator study)",
         A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
-        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"))
+        A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"),
+        A("--halves", action="store_true", help="run on each creator's older and newer half apart (does a lean last?)"))
     add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
         A("--browser", action="store_true", help="a video round in the browser pane on the Mac (default: a cloud round)"),
         A("--cloud", help="a named cloud round from coverage.json"),

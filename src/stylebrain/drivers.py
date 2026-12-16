@@ -177,3 +177,17 @@ def table(data: list[dict] | None = None, names: list[str] | None = None, shuffl
     names = names or sorted({k for d in data for k in d["attrs"]})
     out = [r for r in (driver(data, n, shuffles, hold=[h for h in hold or [] if h != n]) for n in names) if r]
     return sorted(out, key=lambda r: (r["p"], -abs(math.log10(r["effect"]) if r["effect"] > 0 else 0)))
+
+
+def halves(data: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """Each creator's older and newer half of Shorts (round 117: does a lean hold in both?)."""
+    data = rows() if data is None else data
+    by = defaultdict(list)
+    for d in data:
+        by[d["creator"]].append(d)
+    old, new = [], []
+    for ds in by.values():
+        ds = sorted(ds, key=lambda d: -d["age"])      # oldest first
+        old += ds[:len(ds) // 2]
+        new += ds[len(ds) // 2:]
+    return old, new

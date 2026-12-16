@@ -44,3 +44,10 @@ def test_cut_windows_only_count_stretches_the_short_reaches():
     w = drivers.cut_windows(t)
     assert w["cuts_0_3_rate"] == 1 / 3 and w["cuts_3_6_rate"] == 2 / 3 and w["cuts_6_10_rate"] == 0
     assert "cuts_10_20_rate" not in w and "cuts_20_on_rate" not in w
+
+
+def test_halves_split_each_creator(tmp_path):
+    _write(tmp_path)
+    old, new = drivers.halves(drivers.rows(tmp_path))
+    assert len(old) == len(new) == 24
+    assert max(d["age"] for d in new) <= min(d["age"] for d in old)

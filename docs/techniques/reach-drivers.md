@@ -138,6 +138,20 @@ even when the rest is cut fast. The study's longest shot runs 8 to 20 s (middle 
 rule) and challenge attempts (one take, round 101). A late first cut leans the same way but misses the bar; when
 the first word lands does not matter here.
 
+## Does the lean last? (round 117, 16 Dec 2026)
+
+Each creator's Shorts split into the older and newer half, 2,000 shuffles, age held:
+
+| Half | Cuts per minute | Cuts 3 to 10 s in |
+|---|---|---|
+| older (115 clips) | 1.20x, p 0.06, 5/9 creators | 1.21x, p 0.06, 7/9 |
+| newer (117 clips) | 1.30x, p 0.002, 7/10 | 1.30x, p 0.005, 7/10 |
+
+The lean points the same way in both halves and is a little stronger in the newer one, so it is not one old
+run of luck. Creators did not all speed up over time either: 5 of 12 cut faster in their newer half (Jun Yuh 8.9
+to 18.9 a minute; Alex Eubank and Noah Anderson slowed, 18.4 to 3.5 and 15.0 to 4.2). Run:
+`uv run stylebrain drivers --halves`.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the
