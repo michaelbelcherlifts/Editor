@@ -169,7 +169,7 @@ def write(m: dict, picks: list[dict], folder: str, vertical: bool = False, width
         script.write_text(vf, encoding="utf-8")
         try:
             run(["ffmpeg", "-v", "error", "-y", "-ss", f"{p['start']}", "-t", f"{length:.3f}", "-i", m["video"],
-                 "-filter_script:v", str(script), "-an", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast",
+                 "-/filter:v", str(script), "-an", "-c:v", "libx264", "-crf", "16", "-preset", "veryfast",
                  "-pix_fmt", "yuv420p", out])
         finally:
             script.unlink(missing_ok=True)
