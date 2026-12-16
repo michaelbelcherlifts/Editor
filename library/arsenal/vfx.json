@@ -540,5 +540,253 @@
   ],
   "looks": [],
   "about": "Many 3-frame cuts with one smooth zoom-out running across all of them, so it feels like one move. Offer it."
+ },
+ {
+  "id": "gfx-logo-pop",
+  "kind": "vfx",
+  "name": "Logo pop",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style pop --at 0.3",
+   "stylebrain stinger --out logo-pop.mov --logo LOGO.png --style pop  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo scales in past full size and settles while a ring flashes out behind it. Offer it."
+ },
+ {
+  "id": "gfx-logo-shine",
+  "kind": "vfx",
+  "name": "Logo shine",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style shine --at 0.3",
+   "stylebrain stinger --out logo-shine.mov --logo LOGO.png --style shine  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "calm"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "chime",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo fades in, then a light sweeps across it like polished metal. Offer it."
+ },
+ {
+  "id": "gfx-logo-glitch",
+  "kind": "vfx",
+  "name": "Logo glitch",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style glitch --at 0.3",
+   "stylebrain stinger --out logo-glitch.mov --logo LOGO.png --style glitch  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo glitches on (RGB split and sliced), then settles clean. Offer it."
+ },
+ {
+  "id": "gfx-logo-stamp",
+  "kind": "vfx",
+  "name": "Logo stamp",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style stamp --at 0.3",
+   "stylebrain stinger --out logo-stamp.mov --logo LOGO.png --style stamp  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "impact"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo slams down from big with a frame shake. Offer it."
+ },
+ {
+  "id": "gfx-logo-sweep",
+  "kind": "vfx",
+  "name": "Logo sweep",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style sweep --at 0.3",
+   "stylebrain stinger --out logo-sweep.mov --logo LOGO.png --style sweep  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "calm"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo is wiped on from the left behind a glowing edge. Offer it."
+ },
+ {
+  "id": "gfx-logo-spin",
+  "kind": "vfx",
+  "name": "Logo spin",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style spin --at 0.3",
+   "stylebrain stinger --out logo-spin.mov --logo LOGO.png --style spin  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo spins in from small with motion blur. Offer it."
+ },
+ {
+  "id": "gfx-logo-flicker",
+  "kind": "vfx",
+  "name": "Logo neon flicker",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style flicker --at 0.3",
+   "stylebrain stinger --out logo-flicker.mov --logo LOGO.png --style flicker  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "night"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "flicker",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo strikes on like a neon tube, flickering, then glows. Offer it."
+ },
+ {
+  "id": "gfx-stinger-cut",
+  "kind": "transition",
+  "name": "Logo stinger transition",
+  "how": [
+   "stylebrain stinger-cut CLIP NEXT --out OUT --at {at} --text MB --style pop",
+   "--panel COLOUR, --direction left|right|up|down, --logo PNG; the cut happens under the panel"
+  ],
+  "beats": [
+   "transition",
+   "brand",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "A coloured panel sweeps across the cut with his logo popping on it, then leaves on the next clip (a branded chapter change). Offer it."
+ },
+ {
+  "id": "vfx-sticker",
+  "kind": "vfx",
+  "name": "Meme sticker",
+  "how": [
+   "stylebrain sticker CLIP PHOTO --out OUT --at 0.3 --dur 2.2 --cut person --motion rock",
+   "--motion rock|spin|bob|pulse|still, --cut auto|person|flat|none, --x --y --size --tilt; sticker-png PHOTO --out S.png for a DaVinci track"
+  ],
+  "beats": [
+   "joke",
+   "reaction",
+   "meme"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "A picture made into a die-cut sticker (background off, white border, shadow) slapped on with a pop and left rocking, spinning, bobbing or pulsing. Offer it."
+ },
+ {
+  "id": "vfx-outline-freeze",
+  "kind": "vfx",
+  "name": "Freeze with outline glow",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect outline --at 0.3 --dur 1.5",
+   "freeze first: stylebrain keyframe CLIP --out F.mp4 --preset freeze-hold --at {at}, then outline on F.mp4 over the freeze; --set colour=#ffd54a width=0.008 dim=0.5 draw=0.3"
+  ],
+  "beats": [
+   "intro",
+   "hype",
+   "name"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "resolve": "Fusion: Magic Mask him, ErodeDilate minus the matte for the ring, coloured Background through it, SoftGlow, Merge Screen; Freeze Frame first.",
+  "about": "He freezes and a glowing outline traces round him while the room dims (the player-intro look). Offer it."
  }
 ]

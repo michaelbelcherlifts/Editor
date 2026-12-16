@@ -319,7 +319,8 @@ def emoji_map(emoji) -> dict:
 
 
 CAPTION_STYLES = ("karaoke", "box_active", "single", "bounce_active", "underline_active", "sweep",
-                  "past_colour", "boxed_line", "minimal", "pill_active", "stack_two", "big_keyword")
+                  "past_colour", "boxed_line", "minimal", "pill_active", "stack_two", "big_keyword",
+                  "bounce_words", "wobble_active")
 
 
 def caption_style(words: list[dict] | None = None, text: str | None = None, duration: float | None = None,
@@ -335,7 +336,9 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
     and grows), underline_active, sweep (keywords alternate two accent colours, the
     "Hormozi" look), past_colour (spoken words stay coloured), boxed_line (the line on a dark
     box), minimal (small, quiet sentence case), pill_active (a rounded pill on the active
-    word), stack_two (two lines, the newest below), big_keyword (keywords twice the size).
+    word), stack_two (two lines, the newest below), big_keyword (keywords twice the size), bounce_words (each word
+    drops in on its own word with a squash-and-stretch bounce and stays), wobble_active (the active word rocks
+    side to side like a sticker).
 
     emoji: True puts an emoji that pops after the words it fits (data/emoji.json: lift 🏋️, protein 🥩, PR 🏆 ...);
     a dict {word: emoji} adds or overrides; "only" uses just that dict. At most one every `emoji_every` seconds so
@@ -385,6 +388,13 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
                           f".a{{color:{color}}}"),
         "underline_active": (f"@keyframes act{{0%,100%{{box-shadow:inset 0 -.14em 0 {accent}}}}}"
                              ".a{animation:act var(--d) linear}"),
+        "bounce_words": ("@keyframes act{0%{opacity:0;transform:translateY(-.9em) scale(.9,1.2)}"
+                         "45%{opacity:1;transform:translateY(.06em) scale(1.14,.84)}65%{transform:translateY(-.12em) scale(.96,1.05)}"
+                         "82%{transform:translateY(.02em) scale(1.03,.97)}100%{opacity:1;transform:none}}"
+                         ".a{display:inline-block;transform-origin:50% 100%;animation:act .42s cubic-bezier(.3,.7,.4,1) both}"),
+        "wobble_active": (f"@keyframes act{{0%{{transform:rotate(0) scale(1.1);color:{accent}}}25%{{transform:rotate(-7deg) scale(1.15);color:{accent}}}"
+                          f"60%{{transform:rotate(6deg) scale(1.12);color:{accent}}}100%{{transform:none;color:{accent}}}}}"
+                          ".a{display:inline-block;animation:act var(--d) ease-in-out}"),
         "single": ".a{display:inline-block}",
         "sweep": ".a{display:inline-block}",
         "boxed_line": "",

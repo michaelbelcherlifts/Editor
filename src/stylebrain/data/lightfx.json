@@ -1142,5 +1142,60 @@
    "cinematic",
    "editorial"
   ]
+ },
+ "skin-even": {
+  "about": "His skin evened out on its own: blotchy reds pulled to his own tone, texture softened a touch, nothing else in the frame touched.",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.5,
+     "smooth": 0.25
+    }
+   ]
+  ],
+  "resolve": "Colour page: a parallel node with the Qualifier's skin pick (or Face Refinement on the face), Hue vs Hue to pull reds toward the skin line, Midtone Detail down a little; key output softened.",
+  "looks": [
+   "clean-teaching",
+   "cinematic"
+  ]
+ },
+ "skin-warm": {
+  "about": "Skin warmed a little and lifted a third of a stop, the background left as it is, so he pops without a tint.",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.35,
+     "smooth": 0.15,
+     "warmth": 0.5,
+     "exposure": 0.3
+    }
+   ]
+  ],
+  "resolve": "Colour page: a node keyed on skin with the Qualifier (or a person mask from Magic Mask), Offset a hair toward orange, Gain up a third of a stop, skin-tone line checked on the vectorscope.",
+  "looks": [
+   "clean-teaching",
+   "neon-night"
+  ]
+ },
+ "skin-cool-bg": {
+  "about": "Skin kept natural while the rest cools and darkens a touch, the classic separation between him and the room.",
+  "steps": [
+   [
+    "skin",
+    {
+     "even": 0.3,
+     "smooth": 0.1,
+     "bg_cool": 0.5,
+     "bg_exposure": -0.25
+    }
+   ]
+  ],
+  "resolve": "Colour page: a skin Qualifier node, Invert the key into a second node and pull its temperature cooler and Gain down; skin node untouched.",
+  "looks": [
+   "cinematic",
+   "neon-night"
+  ]
  }
 }

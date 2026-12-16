@@ -248,8 +248,8 @@
    {
     "n": 5,
     "name": "Light leak",
-    "state": "partial",
-    "where": "leak fx, not yet a transition"
+    "state": "built",
+    "where": "keyframe --preset leak-transition --next CLIP (also leak-flash, leak-fade-in)"
    },
    {
     "n": 6,
@@ -331,8 +331,8 @@
    {
     "n": 6,
     "name": "Skin isolation",
-    "state": "partial",
-    "where": "skin kept in signature grades; no secondary tool"
+    "state": "built",
+    "where": "fx --preset skin-even / skin-warm / skin-cool-bg (lightfx skin: skin on him only)"
    },
    {
     "n": 7,
@@ -426,8 +426,8 @@
    {
     "n": 7,
     "name": "Pop-up memes / reactions",
-    "state": "partial",
-    "where": "meme text only"
+    "state": "built",
+    "where": "sticker --cut person (reaction stickers), meme-tilt for text"
    },
    {
     "n": 8,
@@ -438,8 +438,8 @@
    {
     "n": 9,
     "name": "Logos and stingers",
-    "state": "missing",
-    "where": ""
+    "state": "built",
+    "where": "stinger --style pop|shine|glitch|stamp|sweep|spin|flicker, stinger-cut"
    },
    {
     "n": 10,
@@ -474,8 +474,8 @@
    {
     "n": 15,
     "name": "Meme stickers",
-    "state": "partial",
-    "where": "meme-tilt"
+    "state": "built",
+    "where": "sticker CLIP PHOTO (die-cut, pops on), sticker-png"
    }
   ]
  },
@@ -551,8 +551,8 @@
    {
     "n": 12,
     "name": "Freeze with outline glow",
-    "state": "partial",
-    "where": "pop-out outline"
+    "state": "built",
+    "where": "keyframe --preset freeze-hold, then vfx --effect outline"
    },
    {
     "n": 13,
@@ -698,8 +698,8 @@
    {
     "n": 2,
     "name": "Reframe between two people",
-    "state": "partial",
-    "where": "keyframe reframe-follow follows the person mask's centre; no switch between two people yet"
+    "state": "built",
+    "where": "keyframe --preset reframe-two --who 0:left,2.5:right"
    },
    {
     "n": 3,
@@ -763,8 +763,8 @@
    {
     "n": 4,
     "name": "Rotating stickers",
-    "state": "partial",
-    "where": "meme-tilt"
+    "state": "built",
+    "where": "sticker --motion rock|spin"
    },
    {
     "n": 5,
@@ -874,8 +874,8 @@
    {
     "n": 3,
     "name": "Bouncing captions",
-    "state": "partial",
-    "where": ""
+    "state": "built",
+    "where": "caption_style bounce_words (cap-bounce-words), wobble_active"
    },
    {
     "n": 4,
