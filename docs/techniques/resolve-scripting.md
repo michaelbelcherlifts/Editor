@@ -68,7 +68,87 @@ Fusion title rebuilt inside Resolve would need its own pixel font and stepped
 animation set up by hand. If an overlay is ever scaled in Resolve, pick its sharpest
 `ResizeFilter` (check the list in his version) so the pixels stay hard.
 
+## What changed since the 2022 README (round 30, 30 Nov 2026)
+
+Source: an unofficial mirror of the current README (wheheohu.github.io/bmd_doc,
+"Version: 21.2", with a "New in" heading per release) and a copy of the 21.0.4
+README (gist by X-Raym, "Last Updated: 24 Jul 2026"). Not checked on his Mac
+yet: run `uv run stylebrain resolve-api` there with a timeline open and it
+lists which of these calls his Resolve has.
+
+Several things the table above says the API can't do now have calls:
+
+| was a workaround | new call | added in |
+|---|---|---|
+| speed baked with ffmpeg (`speed`) | `TimelineItem.SetSpeed({speedOptions})`, `GetSpeed()` | 21.1 |
+| transitions rendered as new clips (`transition`) | `TimelineItem.AddTransition({transitionOptions})` | 21.1 |
+| fades only in the mix | `TimelineItem.SetFades({FadeIn, FadeOut})`, in frames | 21.1 |
+| Voice Isolation by hand | `Timeline.SetVoiceIsolationState(track, {isEnabled, amount 0 to 100})` | 20.1 (track, not clip) |
+| loudness only on export | `Timeline.NormalizeAudioLevel([items], {options})`; `TimelineItem.AnalyzeAudioLevels(standard)` reads it | 21.1, 21.1.2 |
+| Fusion and Fairlight effects by hand | `TimelineItem.AddEffect(category, id)` with "fusion", "ofx" or "audio"; `GetEffects`, `DeleteEffects` | 21.1.2 |
+| pause removal in our transcript | `TimelineItem.RippleDeleteSilence({options})` | 21.1.2 |
+
+Also new: `Timeline.DetectSceneCuts()`, `CreateSubtitlesFromAudio()`,
+`DeleteGaps()`, `MoveItems()`, `ExportFrame()` and `ExportThumbnails()`;
+`TimelineItem.SetPosition()`, `SetLeftOffset()`/`SetRightOffset()`,
+`CopyAttributes()`, `CreateMagicMask("F"|"B"|"BI")`, `SmartReframe()`,
+`Stabilize()`, `ApplyAutoColor()` (21.2). `GetProperty`/`SetProperty` are
+deprecated since 21.1 in favour of `GetProperties`/`SetProperties`.
+
+Still missing: no call sets a clip's volume or keyframes a level, so the
+sound-effect and music mixes stay on A2 and up. The keys inside
+`speedOptions` and `transitionOptions` were not on the pages read, so
+whether a ramp (speed changing inside a clip) can be set is unknown.
+
+What it would change, once his version is known (not built, his call):
+
+- Native speed and transitions would stay editable in Resolve (drag the
+  speed point, swap the dissolve) instead of arriving as a baked clip. Baked
+  clips still match `export` exactly, which native ones would not, so the
+  switch would need `export` to read the same settings.
+- `CreateMagicMask` could make the person matte for the depth grade inside
+  Resolve, which he asked for in the colour-grade direction.
+- The pixel look stays rendered either way: a native dissolve is the wrong
+  look for a battle transition.
+
+## The option keys (round 31, 30 Nov 2026)
+
+Source: the same 21.2 mirror's settings pages (Speed Options, Transition
+Options, Fade Info, Remove Silence Options, Normalize Audio Options). The
+Timeline Item Properties page has a broken link, so the volume question is
+still open.
+
+| call | keys |
+|---|---|
+| `SetSpeed` | `Percentage` (float, 110.0 = 110%, 0.0 freezes), `PitchCorrection`, `StretchKeyframesToFit`, `RippleTimeline` (bools) |
+| `AddTransition` | `type` (for example "Cross Dissolve"; no list of names), `category` ("simple", "fusion", "ofx", "audio"), `position` ("start", "end"), `alignment` ("left", "center", "right"), `duration` (frames, worked out when left out) |
+| `SetFades` | `FadeIn`, `FadeOut` (whole frames; the video or audio fader, by the item's type) |
+| `RippleDeleteSilence` | `threshold` (dB, -100 to 10, default -25), `preHead`, `postTail` (frames, default 0), `minimumToStrip` (frames, default one second), `crossFadeAudio` |
+| `NormalizeAudioLevel` | `normalizationMode` (names from `GetNormalizeAudioModes()`; default "Sample Peak Program"), `targetLevel` (dBFS), `targetLoudness` (LKFS), `setLevelMode` (relative or independent) |
+
+What it settles:
+
+- **Speed ramps stay baked.** `SetSpeed` takes one percentage for the whole
+  clip, with no speed points and no retime-process key. A ramp (fast to slow
+  inside one shot, [speed-ramps.md](speed-ramps.md)) can only come from
+  `speed` rendering it, or from splitting the clip into pieces at different
+  speeds, which jumps instead of easing. A plain constant slow-motion piece
+  could be set natively.
+- **Native dissolves are possible, house transitions are not.** A "simple"
+  cross dissolve can be placed with a frame length and alignment. The pixel
+  battle transitions, whips and glitches stay rendered.
+- **Resolve's silence cut works on level, ours on words.** It strips
+  anything under -25 dB that lasts a second or more, with no padding unless
+  set. The editor cuts gaps between transcribed words (0.35 to 0.6 s by
+  preset, padded 0.12 s), so Resolve's default would leave the shorter
+  pauses the presets cut. To use Resolve's beside it, set `minimumToStrip` to the
+  preset's gap in frames (about 11 to 18 at 30 fps) and `preHead`/`postTail`
+  to 4 frames (0.12 s at 30 fps) so the two agree.
+- **Loudness:** `targetLoudness` -14 with a loudness mode would match
+  `export`'s -14 LUFS, but the mode names have to be read from his Resolve.
+
 ## Next to check
 
-- The README that ships with his Resolve Studio version on the Mac, for calls
-  added since 2022 (for example in Resolve 19 and 20).
+- Run `stylebrain resolve-api` on the Mac to learn his version and which
+  calls exist; then read `speedOptions` and `transitionOptions` in the README
+  that ships with it (Developer/Scripting/README.txt).

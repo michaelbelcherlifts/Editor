@@ -256,7 +256,7 @@ class Plan:
                 "draft": draft, "status": status, "hold": hold, "added": dt.date.today().isoformat(),
                 **{k: bet.get(k) for k in BET_FIELDS}}
         if series:
-            idea["episode"] = 1 + max((i["episode"] or 0 for i in self.ideas if i.get("series") == series), default=0)
+            idea["episode"] = 1 + max((int(i["episode"] or 0) for i in self.ideas if i.get("series") == series), default=0)
         self.ideas.append(idea)
         return idea
 
@@ -280,18 +280,38 @@ class Plan:
         self._check(**{k: v for k, v in fields.items() if k in ("pillar", "format", "cta", "series", "status")})
         self._check_bet(fields)
         for k, v in fields.items():
-            if k not in idea and k != "hold" and k not in BET_FIELDS:
+            if k not in idea and k not in ("hold", "one_off") and k not in BET_FIELDS:
                 raise EditError(f"ideas have no field {k!r} (fields: {', '.join(idea)})")
             if k == "score" and v is not None:
                 v = float(v)
+            if k == "episode" and v is not None:
+                try:
+                    v = int(v)
+                except (TypeError, ValueError):
+                    raise EditError(f"episode is a whole number, not {v!r}")
+            if k == "one_off" and isinstance(v, str):
+                if v.lower() not in ("true", "false", "yes", "no", "1", "0"):
+                    raise EditError(f"one_off is true or false, not {v!r}")
+                v = v.lower() in ("true", "yes", "1")
             if k == "shots" and isinstance(v, str):
                 v = [s.strip() for s in v.split(";") if s.strip()]
             idea[k] = v
         return idea
 
+    def add_note(self, idea_id: str, text: str) -> dict:
+        """Add a sentence to the end of an idea's note (research re-checks, dated evidence)."""
+        idea = self.idea(idea_id)
+        text = text.strip()
+        if not text:
+            raise EditError("nothing to add to the note")
+        old = (idea.get("note") or "").rstrip()
+        idea["note"] = f"{old} {text}" if old else text
+        return idea
+
     def _check_bet(self, bet: dict) -> None:
         extra = set(bet) - set(BET_FIELDS) - {"pillar", "format", "cta", "series", "status", "title", "hook", "source",
-                                              "location", "shots", "note", "score", "draft", "hold", "episode"}
+                                              "location", "shots", "note", "score", "draft", "hold", "episode",
+                                              "one_off"}
         if extra:
             raise EditError(f"unknown field(s) {', '.join(sorted(extra))}")
         if bet.get("goal") is not None and bet["goal"] not in GOALS:
@@ -731,16 +751,19 @@ class Plan:
                 minutes += batch["minutes"].get(key, 20)
                 in_batch += 1
             groups.setdefault(idea["location"], []).append({
-                "idea": idea["id"], "title": idea["title"], "hook": idea["hook"], "format": idea["format"],
+                "idea": idea["id"], "title": idea["title"], "hook": idea["hook"], "format": idea["format"], "draft": idea.get("draft"),
                 "post_on": r["date"], "film_by": film_by.isoformat(), "batch": batched,
                 "shots": idea["shots"] or DEFAULT_SHOTS[idea["format"]]})
         for items in groups.values():
             items.sort(key=lambda x: x["film_by"])
         out = {"week": monday.isoformat(), "locations": groups, "guide": RECORDING_GUIDE}
         if session:
+            from .cinematography import coverage
+            shots = [s for items in groups.values() for x in items if x["batch"] for s in x["shots"]]
             out["batch"] = {"date": session.isoformat(), "pieces": in_batch, "of": total, "minutes": minutes,
                             "hours": batch["hours"], "fits": minutes <= batch["hours"] * 60,
-                            "share": round(in_batch / total, 2) if total else 0.0, "target_share": batch["share"]}
+                            "share": round(in_batch / total, 2) if total else 0.0, "target_share": batch["share"],
+                            "angles": coverage(shots) if in_batch else None}
         return out
 
     def week_report(self, monday: str | dt.date) -> dict:
@@ -849,7 +872,7 @@ def format_bets(b: dict) -> str:
     return "\n".join(lines)
 
 
-def format_shoot_list(sl: dict) -> str:
+def format_shoot_list(sl: dict, scripts: bool = False) -> str:
     lines = [f"Shoot list, week of {sl['week']}"]
     b = sl.get("batch")
     if b and b["pieces"]:
@@ -866,6 +889,18 @@ def format_shoot_list(sl: dict) -> str:
                 lines.append(f"      hook: {it['hook']}")
             for s in it["shots"]:
                 lines.append(f"      - {s}")
+            if it.get("draft"):
+                lines.append(f"      script: {it['draft']}")
+                if scripts and Path(it["draft"]).is_file():
+                    lines += [f"        {n}. {ln.strip()}" for n, ln in
+                              enumerate((x for x in Path(it["draft"]).read_text().splitlines() if x.strip()), 1)]
+    if b and b.get("angles") and not b["angles"]["ok"]:
+        from .cinematography import angle
+        a = b["angles"]
+        lines.append(f"\nCamera angles: the batch covers {a['count']} of the {a['need']} it should "
+                     f"({', '.join(a['angles']) or 'none named'}). Add:")
+        lines += [f"  - {angle(i)['name']}: {angle(i)['how']}" for i in a["add"]]
+        lines.append("  (all angles and in-camera transitions: stylebrain angles)")
     lines.append("\nRecording guide")
     lines += [f"  - {g}" for g in sl["guide"]]
     return "\n".join(lines)

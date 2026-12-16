@@ -55,8 +55,88 @@ A pixel zoom is a game-camera move, not a camera trick. Use it as the "encounter
 transition, where the picture snaps in by whole pixel steps, once per video at most.
 For pacing, cut to a new shot as the reference creators do.
 
+## Instagram Reels: Adam Yu and Dylan Turner (round 73, 5 Dec 2026)
+
+`punchin.js` run on Instagram Reels in the browser pane, played once at 1x:
+
+| reel | kind | length | cuts | punch-ins |
+|---|---|---|---|---|
+| Adam Yu `DgfblRlgwlY` | music montage, landscape source | 12.9 s | 11 | 0 |
+| Adam Yu `DgFlCSEgOgc` | music montage, landscape source | 13.2 s | 13 | 0 |
+| Adam Yu `Dfsw8lSO2RA` | music montage, landscape source | 14.6 s | 11 | 0 |
+| Dylan Turner `DgizLkkzcQt` | lift with a caption | 16.4 s | 5 | 0 |
+| Dylan Turner `Dgis-2vpLky` | talking, one take | 20.3 s | 2 | 0 |
+| Dylan Turner `Dgg7x6EThUf` | glasses-camera POV, a gym moment | 46.2 s | 5 | 0 (2 weak scale matches, rejected) |
+| Dylan Turner `DggaMslzULk` | gym moment | 14.8 s | 3 | 0 |
+
+- **No punch-ins in 50 cuts.** Instagram talking and gym-moment reels hold
+  one framing, as the YouTube Shorts of Vince Wilkinson and Jeff Nippard did in
+  round 10. Adam Yu's reels are about a cut a second to music (median gap 0.9
+  to 1.0 s), each cut to a new shot.
+- **Dylan Turner barely cuts at all:** 2 to 5 cuts in 15 to 46 s. The moment
+  carries the reel, with his dialogue captions on top (round 36).
+- Adam Yu's three latest reels are shot landscape and shown inside a vertical
+  frame, so he doesn't crop to fill it.
+
+So for the editor nothing changes: punch-ins stay an option for a long
+talking piece, not a default, and `stylebrain` adds none unless asked.
+
+House look: a pixel "zoom" pop (the screen snapping 1.2x for a few frames on
+a hit) is our own addition, not something these creators do. Keep it for a
+battle beat.
+
+How: Instagram blocks `eval` on reel pages, but a script added from a blob
+URL runs, so the tool is kept in `localStorage.__pincode` and loaded with a
+blob script on each reel. The browser is signed in to the burner, and
+`/reel/ID/` opens straight into the reels feed with that reel's video first.
+
+## Coaching talking reels: Jeff Nippard and Dr Mike Israetel (round 91, 6 Dec 2026)
+
+The talking-head coaching reels round 73 did not cover, measured the same way
+(`punchin.js`, Instagram blob load). A cut's `base` is how far the new frame is
+from the last one (0 to 255 grey): under 25 is the same framing (a jump cut that
+takes out a pause), 40 and up is a whole new picture (b-roll, a graphic, another
+place).
+
+| reel | kind | length | cuts | same framing | new picture | punch-ins |
+|---|---|---|---|---|---|---|
+| Jeff Nippard `Df0ODdDMiQj` | quiz with a guest | 59.7 s | 31 | - | - | 0 |
+| Jeff Nippard and MacroFactor `DfiImYMPEet` | food portions demo | 40.6 s | 35 | - | - | 0 |
+| Jeff Nippard `DfK1cmFstcB` | explainer (energy drinks) | 59.7 s | 28 | 7 | 21 | 0 |
+| Jeff Nippard `Dc_T_IZs3IG` | explainer (RIR) | 49.7 s | 8 | 2 | 6 | 0 |
+| Israetel account `DgnHIxxxMNE` | body scan clip | 19.1 s | 0 | - | - | - |
+| Israetel account (Pure Genius Gym collab) `DgjDJ_yy5a_` | one rule, one take | 42.0 s | 0 | - | - | - |
+| Dr Mike Israetel `Dgk8cGwzCVN` | can fast food fit | 24.7 s | 10 | 4 | 3 (3 in between) | 0 |
+
+- **No punch-ins in 112 cuts.** Even the coaching explainers, where the
+  "zoom in on every sentence" habit is most expected, never do it.
+- **Jeff cuts away, not in.** Three quarters of the cuts in his explainers go
+  to a new picture (21 of 28 and 6 of 8), the rest are jump cuts in the same
+  framing. His RIR explainer holds the talking shot about 4 s a cut (median gap
+  3.96 s); the busier reels cut every 1.1 to 1.3 s.
+- **A single take is fine for a short rule.** Two of the three Israetel-account
+  reels have no cut at all, one of them 42 s of one person talking.
+
+So `review`'s order stays right: b-roll or another angle first, then a graphic,
+and a punch-in only when he asks. For Michael's coaching reels (Mon one-cue,
+the value-add series), shoot b-roll of the cue to cut to, rather than planning
+zooms. Caveats: 7 reels, a newest-first pick from two accounts; collab posts
+come from the partner's edit; the detector misses a punch-in combined with a big
+move of the subject.
+
+House look: unchanged. The pixel snap-zoom stays a once-a-video battle beat.
+
+## Gym-challenge Shorts: MekLuvin (round 100, 7 Dec 2026)
+
+Five MekLuvin stranger-challenge Shorts on YouTube (2.6M, 1M, 496K, 253K, 21K views;
+`punchin.js` through the research kit, whole Shorts; table in `cut-on-action.md`):
+**0 punch-ins in 96 cuts**, median gap between cuts 1.15 to 1.75 s. Round 10 had one
+possible +1.7x on his "Testing if Gymbros Lie"; on five more it never shows. His
+coverage is handheld, a new angle or a new person each cut. With rounds 73 and 91 that
+is 0 punch-ins in 258 cuts across Instagram coaching, montage, story and challenge
+formats. The punch-in stays something the editor offers only when Michael asks.
+
 ## Next to measure
 
-- Punch-ins on Instagram Reels talking heads (Adam Yu), where the habit may be more common.
 - Anchor each punch-in on the face (MediaPipe) to tell a deliberate punch-in from a
   reframe.

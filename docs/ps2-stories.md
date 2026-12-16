@@ -118,6 +118,9 @@ Michael on v5: "so many glitches and stutters ... the pacing is off". Measured f
    and pops. Sets: `westpoint` (the Plain, granite barracks, clock tower, flag, Hudson, hills), `classroom` (sunny, wood benches), `gym` (Army weight room), `street` (night walk); more are boxes in `props`.
    Dress people with `uniform` (`cadet`, `camo` with the patrol cap, `pt`, `gym`) and fill every frame with `crowd`
    extras (`at`, `face`, `do`, `uniform`, `acts` for reactions), which get varied skin and hair.
+   The dense full-frame version (9:16, subtitles, 438 props, 42 people each with an action) is
+   `library/ps2/west-point-chem-teacher-v8.json`; `library/ps2/generators/west_point_v8.py` writes it from the
+   voice line lengths, so the timing follows the voices. Start from the generator for a busy scene.
 3. Check shots: `stylebrain ps2-stills SCENE --at 1,3,6 --out stills/`.
 4. Render: `stylebrain ps2-story SCENE --out story.mp4` (picture plus a sound bed:
    text blips, whooshes on cuts, hits under the big words).
@@ -127,3 +130,51 @@ Michael on v5: "so many glitches and stutters ... the pacing is off". Measured f
 Voice: his own voice reading the narrator lines beats an AI voice and needs no AI
 label. If an AI voice is used for other characters, Instagram wants the AI label on
 realistic AI voices (see the back-pocket tools verdict).
+
+## The overworld look (DS-era monster-RPG)
+
+Michael, 29 Nov 2026: "think of a more distinctive style ... Do these videos, but as like [a DS-era monster RPG]. Textures and stuff
+like that. Oh, that fits perfectly." A scene with `"engine": "overworld"` is drawn by `overworld_engine.js` instead of the 3D engine,
+through the same commands (`ps2-story`, `ps2-stills`). The art is ours, drawn in code; a scene that names the franchise fails `check_scene`.
+
+- The world: 16 px tiles on maps (`maps`: `base`, `fills`, `objects`, `tint`, `outdoor` for drifting cloud shadows), seen from above
+  at zoom 2 (wide), 3 (two people) or 4 (one face). 270x480 inside, shown at 4x.
+- People: four-direction sprites built from a `look` (skin, hair, style, shirt, pants, build, hat, beard, glasses, tie, apron, chain,
+  hold). Hats are part of the sprite, so they always sit on the head. They walk a `path`, and `acts` give an action and an emote bubble.
+- Words: a dialogue box 63 to 78% down with the speaker's name tab and the line typing on (text blips instead of voices), an area
+  sign when the place changes (`place` on a shot), pop-up banners (`pops`, with a `sub` line), the hook up top.
+- Every person in frame does something: walks, chats, naps on a bench, reacts with a bubble on the story beat.
+- Look at a still of every shot before showing him (`ps2-stills`); someone hidden behind a chair or a pop-up over a face only shows there.
+
+Start from `library/ps2/generators/togi_flower_lady_overworld.py` (three maps, 36 people, 176 things, 35 s).
+The two-screen `layout: "handheld"` of the 3D engine (big-head people on the top screen, the talk box on the bottom one) is the other take on the same idea.
+
+
+## The pocket look (3DS-era handheld 3D)
+
+`"look": "pocket"` in a scene switches the 3D engine to the look of the 3DS-era monster-RPG games, still our own models and
+textures painted in code (no AI generator, never the franchise's name):
+
+- smooth, chunky models with big heads (`chibi` 1.7), two-tone light with a thin rim, a soft round shadow under each person;
+- 128 px textures with soft filtering: faces with large eyes and six expressions, hair strands, clothes with collars, hems, folds,
+  zips, pockets, lapels and ties (`shirtTex`: tee, tank, hoodie, shirt, suit, apron, stripes, vest, dress), belts, shoe soles;
+- set textures `cobble`, `meadow`, `leaves`, `plaster`, `tarmac`, `shingle`, `bricks`, `boards`, `diamond`, `glass`, `sign`
+  (`["sign", paper, ink, "LINE|LINE"]`), and two new shapes, `ball` and `cone` (trees, bushes, clouds, lamps);
+- hats `sun` and `fedora` (`hatColor`, `hatBand`), `hairLen` long, bun or tails, `fringe` side or long, `glasses` and `chain`
+  drawn into the textures;
+- a 540x960 frame with no wobble or scanlines, a rounded white talk box in the caption slot and pops in the top sixth.
+
+The frame is 9:16, so the view is only about 23 degrees wide at a 40 degree lens: keep a close-up 2 to 3 m from a face and a
+car or a group 10 m or more away. First piece: `library/ps2/generators/togi_flower_lady_pocket.py`.
+
+## What the reference accounts do (study of 29 Nov 2026)
+
+Measured on 5 unemployed_corp reels and the 6 most-viewed TOGI Vlogs animated shorts (numbers on the Mac in
+`ps2/study/breakdown.json`). Write and check every story against these:
+
+- a line or music from frame 1, and the number or premise inside the first 1 to 4 s;
+- conversation, not narration: 3 to 6 words a line at about 3.5 words a second, speech in 36 to 54% of the length;
+- one wordless stretch of 3 to 7 s: a montage under music (Togi) or a held reaction after the key line (unemployed_corp);
+- the last line at 72 to 94% of the length, most often near 90%, and the payoff is a face, not a text card;
+- Togi: a cut every 0.6 to 1.5 s, music 0 to 4 dB under the voices from the start, 8 to 71 effects tied to what is on screen,
+  real footage for the last 2 to 3 s; unemployed_corp: shots of 2.2 to 3.2 s, room sound under the talk, the song after the last line.

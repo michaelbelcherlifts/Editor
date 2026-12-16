@@ -232,16 +232,16 @@ TEMPLATES = {
 
 from .kinetic import (burst, clipper, counter, end_card, hud_card, kinetic_scatter, kinetic_type,  # noqa: E402
                       mid_captions, plain_captions, spaced_title, title_bar, weight_tag, dialogue, tally,
-                      countdown)
-from .explainers import checklist, compare_chart, form_cue, lift_diagram, meet_lights, tempo_counter  # noqa: E402
+                      countdown, skill_counter)
+from .explainers import checklist, compare_chart, form_cue, lift_diagram, meet_lights, stat_reveal, tempo_counter  # noqa: E402
 from .looks import big_title, house_captions, house_hook, notification  # noqa: E402
 
 TEMPLATES.update({
     "kinetic_type": kinetic_type, "kinetic_scatter": kinetic_scatter, "mid_captions": mid_captions, "title_bar": title_bar,
     "end_card": end_card, "counter": counter, "clipper": clipper, "hud_card": hud_card,
-    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally, "countdown": countdown,
+    "weight_tag": weight_tag, "dialogue": dialogue, "tally": tally, "countdown": countdown, "skill_counter": skill_counter,
     "lift_diagram": lift_diagram, "form_cue": form_cue, "tempo_counter": tempo_counter,
-    "compare_chart": compare_chart, "checklist": checklist, "meet_lights": meet_lights,
+    "compare_chart": compare_chart, "stat_reveal": stat_reveal, "checklist": checklist, "meet_lights": meet_lights,
     "spaced_title": spaced_title, "plain_captions": plain_captions, "burst": burst,
     "house_captions": house_captions, "house_hook": house_hook, "big_title": big_title, "notification": notification,
 })
@@ -269,6 +269,19 @@ TEMPLATES.update({"map_route": map_route})
 from .series import digit_roll, series_header  # noqa: E402
 
 TEMPLATES.update({"series_header": series_header, "digit_roll": digit_roll})
+from .statcard import stats_card  # noqa: E402
+
+TEMPLATES.update({"stats_card": stats_card})
+from .camcorder import camcorder  # noqa: E402
+
+TEMPLATES.update({"camcorder": camcorder})
+from .marks import drawn_marks  # noqa: E402
+
+TEMPLATES.update({"drawn_marks": drawn_marks})
+from .mograph import split_text, terminal_card, tracking_title, ui_card, word_swap  # noqa: E402
+
+TEMPLATES.update({"word_swap": word_swap, "terminal_card": terminal_card, "tracking_title": tracking_title,
+                  "ui_card": ui_card, "split_text": split_text})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 

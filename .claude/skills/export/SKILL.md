@@ -18,6 +18,13 @@ There are two ways to a finished file. Ask which he wants if it is not clear.
 Wide footage: `--fit fill` (the default) crops to cover the vertical frame from
 the centre. `--fit fit` keeps the whole picture with bars. Say which was used.
 
+## One command
+
+`uv run stylebrain finish` does the whole routine in order and stops at the first step that fails: it checks the
+recipe is complete (intent, hook line, hook type, look), exports, checks the file and his rules, writes the video's
+record and puts a preview under 20 MB in the project files. `--file FILE` does the same for a file he rendered in
+Resolve. Steps 1 to 4 below are still yours: the command cannot look at the frame sheet.
+
 ## After every export
 
 1. Relay the check. Problems (wrong frame size, wrong length, too quiet or too

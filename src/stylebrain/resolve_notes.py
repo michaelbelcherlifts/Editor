@@ -15,6 +15,7 @@ hand-change check sees clips, tracks, clip transforms and markers only.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .edl import EditError
@@ -43,6 +44,123 @@ def find_timeline(project, name: str):
         if t.GetName() == name:
             return t
     return None
+
+
+# -------------------------------------------------------------------- markers kept on disk
+#
+# His markers are his work. On 14 Dec 2026 a second thread loaded its project over unsaved changes and the
+# markers he had just placed were gone, and he was asked to place them again. So every time markers are read,
+# and before any project is closed, every timeline's markers are written to disk, outside Resolve.
+
+def _marks_dir(project_name: str) -> Path:
+    from .machine import home
+    safe = "".join(c if c.isalnum() or c in " -_." else "_" for c in project_name).strip() or "project"
+    return home() / "markers" / safe
+
+
+def _key(m: dict) -> tuple:
+    return (m["frame"], m["frames"], m["colour"], m["name"], m["note"])
+
+
+def save_markers(resolve) -> dict:
+    """Write the markers of EVERY timeline in the open project to disk; say which of his are new.
+
+    Returns {"project", "path", "timelines": {name: [markers]}, "new": {name: [his markers not in the last save]}}.
+    A new file is only written when something changed, so the folder is a history of his notes.
+    """
+    project = resolve.GetProjectManager().GetCurrentProject()
+    if project is None:
+        raise EditError("no project is open in Resolve")
+    try:
+        fps = float(project.GetSetting("timelineFrameRate"))
+    except (TypeError, ValueError):
+        fps = 30.0
+    timelines = {}
+    for i in range(1, int(project.GetTimelineCount() or 0) + 1):
+        t = project.GetTimelineByIndex(i)
+        if t is not None:
+            timelines[t.GetName()] = read_markers(t, fps)
+    folder = _marks_dir(project.GetName())
+    last = saved_markers(project.GetName())
+    before = (last or {}).get("timelines", {})
+    new = {}
+    for name, marks in timelines.items():
+        old = {_key(m) for m in before.get(name, [])}
+        fresh = [m for m in marks if not m["ours"] and _key(m) not in old]
+        if fresh:
+            new[name] = fresh
+    out = {"project": project.GetName(), "fps": fps, "saved": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "timelines": timelines}
+    path = (last or {}).get("path")
+    if last is None or before != timelines:
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / (out["saved"].replace(":", "") + ".json")
+        path.write_text(json.dumps(out, indent=1))
+    return {**out, "path": str(path), "new": new}
+
+
+def saved_markers(project_name: str | None = None, back: int = 0) -> dict | None:
+    """The markers last saved to disk for a project (the newest project when none is named). No Resolve needed."""
+    from .machine import home
+    if project_name is None:
+        files = sorted((home() / "markers").glob("*/*.json"), key=lambda p: p.name)
+    else:
+        files = sorted(_marks_dir(project_name).glob("*.json"))
+    if len(files) <= back:
+        return None
+    path = files[-1 - back]
+    return {**json.loads(path.read_text()), "path": str(path)}
+
+
+def markers_text(found: dict, only_new: bool = False) -> str:
+    """His markers on every timeline of a saved or just-read set, newest notes flagged."""
+    fps = found.get("fps") or 30.0
+    new = {name: {_key(m) for m in marks} for name, marks in found.get("new", {}).items()}
+    lines = [f"project {found['project']!r}, markers saved {found.get('saved', '?')} in {found.get('path', '?')}"]
+    for name, marks in found["timelines"].items():
+        his = [m for m in marks if not m["ours"] and (not only_new or _key(m) in new.get(name, ()))]
+        if not his:
+            continue
+        lines.append(f"  timeline {name!r}: {len(his)} of his marker(s)")
+        for m in his:
+            text = " ".join(x for x in (m["name"], m["note"]) if x and not x.startswith("Marker "))
+            length = f" for {m['frames'] / fps:.2f} s" if m["frames"] > 1 else ""
+            flag = "NEW " if _key(m) in new.get(name, ()) else "    "
+            lines.append(f"    {flag}{m['seconds']:>8.2f} s{length}  {m['colour']:<8} {text}")
+    if len(lines) == 1:
+        lines.append("  none of his markers" + (" are new" if only_new else " on any timeline"))
+    return "\n".join(lines)
+
+
+def open_project(resolve, name: str, create: bool = False) -> list[str]:
+    """Switch Resolve to another project the only safe way: his markers to disk, the open project saved, then load.
+
+    Only the edit that holds the machine calls this (the command asks the lock first). Returns what it did.
+    """
+    manager = resolve.GetProjectManager()
+    project = manager.GetCurrentProject()
+    did = []
+    if project is not None:
+        if project.GetName() == name:
+            return [f"{name!r} is already open"]
+        if project.IsRenderingInProgress():
+            raise EditError(f"{project.GetName()!r} is rendering; nothing was switched")
+        kept = save_markers(resolve)
+        count = sum(1 for marks in kept["timelines"].values() for m in marks if not m["ours"])
+        did.append(f"saved {count} of his marker(s) from {project.GetName()!r} to {kept['path']}")
+        if not manager.SaveProject():
+            raise EditError(f"Resolve would not save {project.GetName()!r}, so it was not closed. Nothing was switched.")
+        did.append(f"saved project {project.GetName()!r}")
+    opened = manager.LoadProject(name)
+    if not opened and create:
+        opened = manager.CreateProject(name)
+        did.append(f"made a new project {name!r}")
+    now = manager.GetCurrentProject()
+    if not opened or now is None or now.GetName() != name:
+        raise EditError(f"Resolve did not open {name!r}" + ("" if create else " (pass --create to make it)")
+                        + f"; it has {now.GetName() if now is not None else 'no project'!r} open")
+    did.append(f"opened {name!r}")
+    return did
 
 
 # -------------------------------------------------------------------- markers

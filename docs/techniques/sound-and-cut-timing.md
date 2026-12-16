@@ -65,8 +65,10 @@ about a frame of error either way.
   clipping words) puts cuts on the beat; it trims to the beat at or before
   the cut, which matches point 1.
 - Voice: when Michael talks over cutaways, place the cutaway 3 frames before
-  the word it shows (`stylebrain` cut times are frames; take the word's start
-  from the transcript and subtract 3). Not yet automatic: see below.
+  the word it shows: `stylebrain broll FILE --on "four oh five" --transcript
+  WORDS.json --duration 3` finds the words on the timeline (after any cuts)
+  and starts the b-roll 3 frames ahead (`--lead N` to change it, `--which 2`
+  when the words come up twice). Round 89 made this automatic.
 - Sound effects: `stylebrain sfx-place TAG --at T` lands the hit on T;
   `sfx-auto` does the same for every cut, graphic and zoom.
 - J and L cuts: `stylebrain jcut` and `lcut` (arsenal `cut-j`, `cut-l`).
@@ -81,13 +83,120 @@ about a frame of error either way.
   first syllable of that line (point 2 says the picture of the box can come
   up to 3 frames early).
 
+## Noah Anderson (round 93, 7 Dec 2026)
+
+Does the 3-frame lead under a voice hold beyond Jeff Nippard? `avsync.js` on five of
+Noah Anderson's latest Shorts (@noahanderson14), first 60 s of each, the same way:
+
+| Short | kind | cuts a min | median shot | cuts with a sound within 0.2 s | cut to nearest onset (median) |
+|---|---|---|---|---|---|
+| "Can I eat 5,000 calories in one day?" (kbPSLwYUln8) | talking vlog over cutaways | 20 | 2.1 s | 9 of 20 | +58 ms |
+| "Getting Back Into My Routine" (h6oo50Mhcdk) | talking vlog over cutaways | 21 | 2.4 s | 10 of 21 | +90 ms |
+| "You're Only Limiting Your Own Potential" (kkczHKzkltw) | fast montage under a voice | 42 | 0.3 s | 32 of 42 | +10 ms, spread -180 to +190 |
+| "Can I defend my Turkey Trot Title?" (pdK0bM6GxpU) | running, handheld | 2 | - | - | - |
+| "An aggressively mid 5k incoming" (qWfVhx6QuwQ) | running, one take | 0 | - | - | - |
+
+- **The lead holds on his talking vlogs.** Pooled, the next sound starts a median of
+  77 ms after the cut (14 of 19 after it), about 2 frames at 30 fps, against Nippard's
+  3. So the picture comes first under a voice for both creators, by 2 to 3 frames.
+- **A fast montage under a voice has no lead.** At a cut every 0.3 s the offsets
+  spread evenly around zero, and cuts land on an onset no more often than chance
+  (17% against 20%). The cuts follow their own rhythm, not the words.
+- His running Shorts are long handheld takes: no cut to measure.
+
+So `broll --on` keeps its 3-frame lead (`CUTAWAY_LEAD`); `--lead 2` is just as close to
+what Noah does. Caveat: two talking Shorts, 19 cuts with a sound nearby, a frame of
+measuring error either way.
+
+## Russel Orhii (round 94, 7 Dec 2026)
+
+The same check on three of Russel Orhii's latest Shorts (@RusselOrhii), the gym-floor
+powerlifter closest to Michael's own content:
+
+| Short | kind | cuts a min | median shot | cuts on an onset (chance) | cut to nearest onset (median) |
+|---|---|---|---|---|---|
+| camera gear (jUtn_AqPbCA) | talking over cutaways | 31 | 1.5 s | 16% (17%) | +41 ms, 10 of 17 after the cut |
+| enough protein (rkNVPrWkM_4) | voice over fast b-roll | 38 | 0.75 s | 10% (15%) | -80 ms, 5 of 12 after |
+| "the curse of discipline" GRWM (8xB9mUJHleA) | lifting day to music | 57 | 0.44 s | 42% (16%) | +29 ms, 15 of 22 within 50 ms |
+
+- **To music he cuts on the beat**, like Vince Wilkinson: 42% of cuts within a frame
+  of a hit, 2.6x chance, the offsets packed inside about 1.5 frames.
+- **Under a voice the lead is weaker than Nippard's or Noah's**: about 1 frame on the
+  talking Short, and none on the fast b-roll one.
+- Put with round 93: the picture-first lead belongs to cutaways at a talking pace
+  (shots of about 1.5 to 2.5 s). Once the b-roll under a voice runs faster than a cut
+  a second (Noah's 0.3 s montage, Russel's 0.75 s protein Short) the cuts keep their
+  own rhythm and land anywhere against the words.
+
+For the editor: `broll --on` is a cutaway at talking pace, so 3 frames stays the
+default; for a fast b-roll run under a voice there is no word to lead, and cutting
+to the music's beats (`music` skill, cuts moved onto the beat) is what Russel does.
+Caveat: three Shorts, one creator, a frame of error either way.
+
+## Cuts to music: on the frame, no lead (round 95, 7 Dec 2026)
+
+Under a voice the picture leads by 1 to 3 frames (rounds 1, 93, 94). Does a cut to
+music lead too? The three music edits measured so far, as the median time from the
+cut to the next hit:
+
+| Short | cuts on a hit (chance) | cut to hit (median) |
+|---|---|---|
+| Vince Wilkinson, "Any questions?" (V44tXkMi3-Y) | 67% (23%) | about 1 frame early to on the frame |
+| Vince Wilkinson, "Did you get the work done today?" (ybZ8Bn2Ky0g) | 63% (24%) | +10 ms |
+| Russel Orhii, "the curse of discipline" (8xB9mUJHleA) | 42% (16%) | +29 ms |
+
+All three sit inside one frame (33 ms at 30 fps), which is the measuring error. So to
+music the cut goes **on the hit's frame**, with no deliberate lead.
+
+The editor's side: `music.snap_cuts` puts a cut on `round(beat x fps)`. That is only
+right if the beat finder marks where a hit starts, not its loudest point. Checked on a
+synthetic track of sharp hits at known times (120 bpm, 80 ms noise bursts): the beats
+land a median of 1 ms from each hit's start, all within 7 ms. So a snapped cut falls on
+the hit's own frame, as the creators' do. No change to the snap; a test now holds the
+beat finder to that (`test_round95_beats_have_no_lean_on_sharp_hits`, and the steady-track
+test checks the median lean is under 12 ms).
+
+House look: a pixel transition or menu pop on a beat lands its first changed frame on
+the hit, the same rule.
+
+
+## Gym-challenge Shorts: MekLuvin (round 101, 7 Dec 2026)
+
+`avsync.js` on four MekLuvin stranger challenges (whole Shorts, 61 cuts; table in
+`pacing-shape.md`). Speech and gym noise give about 2 onsets a second.
+
+| Short | cuts | cut within a frame of an onset (chance) | median offset to nearest onset |
+|---|---|---|---|
+| k_826GiBQO4 | 23 | 13% (20%) | +68 ms |
+| 2GCS-43TmwQ | 14 | 14% (23%) | +40 ms |
+| NghlacaDQs4 | 19 | 11% (17%) | -30 ms |
+| 7T7iwpfIDy8 | 5 | 40% (24%) | -1 ms (2 offsets) |
+
+- **No picture-first lead.** Pooled, the nearest onset is a median 9 ms after the cut,
+  with as many sounds just before the cut as just after (8 against 9 within 3 frames).
+  Noah Anderson's talking vlogs lead by about 77 ms (round 93); here the cut is not
+  timed to the sound at all.
+- **Cuts don't land on sounds more than chance** (3 of 4 Shorts under chance). The
+  cuts follow the action and the dialogue lines, not syllables.
+
+Put together with rounds 93 to 95: the 3-frame lead belongs to a cutaway under a
+talking voice (`broll --on`); a cut inside a filmed scene with live sound needs no lead,
+and a cut to music goes on the hit. Nothing in the editor changes.
+
+## Skits: The Tren Twins (round 104, 7 Dec 2026)
+
+`avsync.js` on six Tren Twins Shorts (48 cuts, table in `pacing-shape.md`): the nearest
+sound onset is a median 0 ms from the cut, 11 just before and 11 just after within 3
+frames. No lead, as with MekLuvin's challenges (round 101): in a filmed scene with live
+dialogue the cut goes where the line or the reaction starts, not a few frames ahead of it.
+The 3-frame lead stays for cutaways under a talking voice.
+
 ## Next to measure
 
-- Whether the 3-frame lead holds for Noah Anderson, Dylan Turner and Russel
-  Orhii (talking, documentary and gym-floor Shorts).
+- Whether the 3-frame lead holds for Dylan Turner (documentary Shorts). Noah Anderson: about 2 frames
+  (round 93); Russel Orhii: about 1 frame on talking, none on fast b-roll (round 94).
 - Caption timing against speech: how many frames before the word a caption
   appears.
-- Make the 3-frame cutaway lead automatic when cutting to a transcript.
 
 ## Sources
 

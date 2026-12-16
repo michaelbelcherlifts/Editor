@@ -1,0 +1,12 @@
+feature,chapters_with,within_video_pct_shift,p_shuffle,median_lift_with,median_lift_without
+number,134,+0.039,0.034,2.03,1.93
+question_mark,24,-0.108,0.077,1.60,1.94
+exclamation,4,+0.285,0.08,5.17,1.94
+starts_how_why_what,22,-0.051,0.44,1.85,1.94
+first_person,17,-0.025,0.76,2.41,1.94
+all_caps_word,20,-0.022,0.79,1.96,1.94
+one_to_three_words,965,-0.021,0.15,1.88,2.00
+seven_plus_words,34,-0.036,0.51,1.92,1.94
+sponsor_or_code,25,-0.090,0.18,1.88,1.94
+results_verdict_recap,85,-0.061,0.10,1.71,1.94
+test_attempt_max_pr,59,+0.047,0.25,2.30,1.93

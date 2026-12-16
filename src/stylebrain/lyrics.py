@@ -6,7 +6,8 @@ Lines come from an .lrc file (the usual "[01:12.40] words" lyric format), typed 
 `start` is where the song is when the clip begins, so the same .lrc works wherever the song is cut in.
 Styles: "karaoke" (one line, a colour fill sweeping across it as it is sung), "apple" (the music app's
 lyric view: big left-aligned lines rolling up, the sung line bright, the rest dim), "pop" (each line
-pops in word by word). The pixel version is `pixel.pixel_lyrics`.
+pops in word by word), "bigword" (one huge, widely spaced word at a time on its beat, over the lifter; some
+words blurred or see-through, after temasever666's gym edit in the DM study of 7 Dec). The pixel version is `pixel.pixel_lyrics`.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from .edl import EditError
 from .pagekit import CAPTION_BAND, _page, _stage, font_faces
 from .placement import rail
 
-STYLES = ("karaoke", "apple", "pop")
+STYLES = ("karaoke", "apple", "pop", "bigword")
 _TAG = re.compile(r"\[(\d{1,2}):(\d{1,2}(?:\.\d{1,3})?)\]")
 
 
@@ -101,7 +102,9 @@ def lyric_captions(lines: list | None = None, lrc: str | None = None, start: flo
     """Song lyrics on screen in time with the song. `lines` [[song_seconds, "line"], ...] or `lrc` (an .lrc
     file or its text); `start` is the song time at the clip's first frame. style "karaoke": one line with an
     `accent` fill sweeping across as it is sung; "apple": the music app's lyric view, lines rolling up, the
-    sung line in `color` and the rest at `dim`; "pop": each line's words pop in one by one. `family` is any
+    sung line in `color` and the rest at `dim`; "pop": each line's words pop in one by one; "bigword": each
+    word alone, huge and widely spaced across the middle of the frame (`y`, default 0.42), in `color`, every
+    third word soft and see-through (`dim` sets how see-through). `family` is any
     embedded font key (see `stylebrain fonts`)."""
     from .pagekit import EMBEDDED
     if style not in STYLES:
@@ -116,6 +119,29 @@ def lyric_captions(lines: list | None = None, lrc: str | None = None, start: flo
     fam = EMBEDDED[family][0]
     tx = (lambda s: s.upper()) if uppercase else (lambda s: s)
     reach = (rail() - 0.06) * sw if vertical else sw * 0.9
+    if style == "bigword":
+        words = []
+        for r in tl:
+            ws = r["text"].split()
+            span = max(0.2, r["end"] - max(r["sung"], r["at"]))
+            for k, w in enumerate(ws):
+                a = max(r["sung"], r["at"]) + k * span / len(ws)
+                words.append({"w": w, "at": round(a, 3), "end": round(a + span / len(ws), 3)})
+        top = (y if y is not None else 0.42) * sh
+        big = lambda txt: min(size * 2.6, sw * 0.88 / max(len(txt), 1) / 0.95)  # noqa: E731  (letters ~0.95 em wide spaced)
+        rows = "".join(f"<div class='bw{' soft' if i % 3 == 2 else ''}' style='font-size:{big(w['w']):.0f}px'>"
+                       f"{escape(tx(w['w']))}</div>" for i, w in enumerate(words))
+        body = rows
+        css = (font_faces(family) +
+               f".bw{{position:absolute;left:0;width:{sw:.0f}px;top:{top:.0f}px;transform:translateY(-50%);text-align:center;"
+               f"font-family:'{fam}';font-weight:800;color:{color};letter-spacing:.28em;text-indent:.28em;line-height:1;"
+               "white-space:nowrap;visibility:hidden;text-shadow:0 0 30px rgba(0,0,0,.35)}"
+               f".soft{{filter:blur(4px);opacity:{max(0.2, 1 - dim):.2f}}}")
+        js = (f"const W={json.dumps(words)};const bs=[...document.querySelectorAll('.bw')];"
+              "window.seek=t=>{bs.forEach((el,i)=>{const w=W[i],on=t>=w.at&&t<w.end;el.style.visibility=on?'visible':'hidden';"
+              "if(!on)return;const p=Math.min(1,(t-w.at)/0.08);"
+              "el.style.transform=`translateY(-50%) scale(${1.12-0.12*p})`;});};window.seek(0);")
+        return _page(body, css, width, height, js), float(duration)
     if style == "apple":
         top = (y if y is not None else 0.30) * sh
         rows = "".join(f"<div class='ln' data-i='{i}'>{escape(tx(r['text']))}</div>" for i, r in enumerate(tl))

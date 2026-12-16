@@ -46,7 +46,7 @@ FAMILIES = {
 }
 
 MIN_STABLE = 5 / 6   # seconds the whole text holds still before its exit starts
-READ_CPS = 17        # characters a second a viewer reads (Netflix adult subtitles); longer text holds longer
+READ_CPS = 17        # characters a second a viewer reads (Netflix's children's limit; adults 20; text-hold.md round 121)
 
 
 def read_hold(text: str) -> float:
@@ -306,15 +306,32 @@ def _darker(hex_colour: str) -> str:
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
+def emoji_map(emoji) -> dict:
+    """The word to emoji map captions use: True for the built-in one, a dict to add to it, "only" plus a dict alone."""
+    if not emoji:
+        return {}
+    import json as _json
+    from pathlib import Path as _Path
+    base = _json.loads((_Path(__file__).parent / "data" / "emoji.json").read_text())
+    if isinstance(emoji, dict):
+        emoji = dict(emoji)
+        if emoji.pop("only", None):
+            return {_key(k): v for k, v in emoji.items()}
+        base.update({_key(k): v for k, v in emoji.items()})
+    return {_key(k): v for k, v in base.items()}
+
+
 CAPTION_STYLES = ("karaoke", "box_active", "single", "bounce_active", "underline_active", "sweep",
-                  "past_colour", "boxed_line", "minimal", "pill_active", "stack_two", "big_keyword")
+                  "past_colour", "boxed_line", "minimal", "pill_active", "stack_two", "big_keyword",
+                  "bounce_words", "wobble_active")
 
 
 def caption_style(words: list[dict] | None = None, text: str | None = None, duration: float | None = None,
                   style: str = "box_active", max_words: int = 3, size: int = 92, family: str = "heavy",
                   color: str = "#ffffff", accent: str = "#ffe14a", accent2: str = "#3ddc84",
                   box: str = "rgba(0,0,0,.82)", accent_words: list[str] | None = None, uppercase: bool = True,
-                  y: float = 0.68, width: int = 1920, height: int = 1080):
+                  y: float = 0.68, width: int = 1920, height: int = 1080, emoji: bool | dict | str = False,
+                  emoji_every: float = 1.2):
     """Running captions in one of many styles. words are {"word","start","end"} (or give text).
 
     style: karaoke (the active word fills with colour), box_active (a coloured box jumps to the
@@ -322,7 +339,13 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
     and grows), underline_active, sweep (keywords alternate two accent colours, the
     "Hormozi" look), past_colour (spoken words stay coloured), boxed_line (the line on a dark
     box), minimal (small, quiet sentence case), pill_active (a rounded pill on the active
-    word), stack_two (two lines, the newest below), big_keyword (keywords twice the size).
+    word), stack_two (two lines, the newest below), big_keyword (keywords twice the size), bounce_words (each word
+    drops in on its own word with a squash-and-stretch bounce and stays), wobble_active (the active word rocks
+    side to side like a sticker).
+
+    emoji: True puts an emoji that pops after the words it fits (data/emoji.json: lift 🏋️, protein 🥩, PR 🏆 ...);
+    a dict {word: emoji} adds or overrides; "only" uses just that dict. At most one every `emoji_every` seconds so
+    they punctuate instead of cluttering.
     """
     if style not in CAPTION_STYLES:
         raise EditError(f"caption style is one of {', '.join(CAPTION_STYLES)}")
@@ -334,6 +357,8 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
     total = max(duration or 0, ws[-1][2] + 0.3)
     if style == "minimal":
         size, uppercase = int(size * 0.62), False
+    emap = emoji_map(emoji)
+    last_emoji = -99.0
     divs, nk = [], 0
     for gi, g in enumerate(groups):
         start = g[0][1]
@@ -348,6 +373,10 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
                 style_attr += f";color:{accent if nk % 2 == 0 else accent2}"
                 nk += 1
             spans.append(f"<span class='a {cls}' style='{style_attr}'>{word}</span>")
+            em = emap.get(_key(t)) if emap else None
+            if em and s - last_emoji >= emoji_every:
+                last_emoji = s
+                spans[-1] += f"<span class='em' style='animation-delay:{s:.3f}s'>{em}</span>"
         divs.append(f"<div class='ln' style='{_window(start, end)}'><span class='in' "
                     f"style='animation-delay:{start:.3f}s'>{' '.join(spans)}</span></div>")
     on = {   # how the active word changes while it is spoken
@@ -362,6 +391,13 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
                           f".a{{color:{color}}}"),
         "underline_active": (f"@keyframes act{{0%,100%{{box-shadow:inset 0 -.14em 0 {accent}}}}}"
                              ".a{animation:act var(--d) linear}"),
+        "bounce_words": ("@keyframes act{0%{opacity:0;transform:translateY(-.9em) scale(.9,1.2)}"
+                         "45%{opacity:1;transform:translateY(.06em) scale(1.14,.84)}65%{transform:translateY(-.12em) scale(.96,1.05)}"
+                         "82%{transform:translateY(.02em) scale(1.03,.97)}100%{opacity:1;transform:none}}"
+                         ".a{display:inline-block;transform-origin:50% 100%;animation:act .42s cubic-bezier(.3,.7,.4,1) both}"),
+        "wobble_active": (f"@keyframes act{{0%{{transform:rotate(0) scale(1.1);color:{accent}}}25%{{transform:rotate(-7deg) scale(1.15);color:{accent}}}"
+                          f"60%{{transform:rotate(6deg) scale(1.12);color:{accent}}}100%{{transform:none;color:{accent}}}}}"
+                          ".a{display:inline-block;animation:act var(--d) ease-in-out}"),
         "single": ".a{display:inline-block}",
         "sweep": ".a{display:inline-block}",
         "boxed_line": "",
@@ -384,6 +420,11 @@ def caption_style(words: list[dict] | None = None, text: str | None = None, dura
            + f".k{{color:{accent}}}" + on + _SHOW)
     if style == "stack_two":
         css += ".in{max-width:70%;display:inline-block}"
+    if emap:
+        css += ("@keyframes emp{0%{transform:scale(0) rotate(-25deg);opacity:0}60%{transform:scale(1.3) rotate(8deg);opacity:1}"
+                "100%{transform:none;opacity:1}}.em{display:inline-block;margin-left:.12em;-webkit-text-stroke:0;"
+                "font-family:'Apple Color Emoji','Noto Color Emoji','Segoe UI Emoji',sans-serif;font-weight:400;"
+                "text-shadow:0 4px 12px rgba(0,0,0,.45);animation:emp .32s cubic-bezier(.2,1.6,.4,1) both}")
     return _page("".join(divs), css, width, height), total
 
 

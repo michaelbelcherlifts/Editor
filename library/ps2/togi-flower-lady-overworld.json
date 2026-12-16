@@ -1,0 +1,3277 @@
+{
+ "engine": "overworld",
+ "title": "Togi and the flower lady (overworld look)",
+ "duration": 34.783,
+ "hook": "pov: tipping a flower lady $12,000 made you $200,000",
+ "hookUntil": 4,
+ "accent": "#f8d030",
+ "typeRate": 30,
+ "music": {
+  "style": "chip",
+  "bpm": 132,
+  "gain": 0.3
+ },
+ "maps": {
+  "lot": {
+   "w": 26,
+   "h": 24,
+   "base": "asphalt",
+   "outdoor": true,
+   "tint": "#fffaf0",
+   "fills": [
+    {
+     "tile": "pavement",
+     "x": 0,
+     "y": 6,
+     "w": 26,
+     "h": 3
+    },
+    {
+     "tile": "kerb",
+     "x": 0,
+     "y": 9,
+     "w": 26,
+     "h": 1
+    },
+    {
+     "tile": "grass",
+     "x": 0,
+     "y": 0,
+     "w": 26,
+     "h": 6
+    },
+    {
+     "tile": "grass",
+     "x": 1,
+     "y": 16,
+     "w": 24,
+     "h": 1
+    },
+    {
+     "tile": "flowers",
+     "x": 1,
+     "y": 16,
+     "w": 1,
+     "h": 1
+    },
+    {
+     "tile": "flowers",
+     "x": 24,
+     "y": 16,
+     "w": 1,
+     "h": 1,
+     "color": "#f8d848"
+    }
+   ],
+   "objects": [
+    {
+     "type": "building",
+     "x": 1,
+     "y": 5,
+     "w": 24,
+     "h": 6,
+     "wall": "#ece0c4",
+     "roof": "#d8404c",
+     "band": "#c8303c",
+     "sign": "MEGA MART",
+     "signAt": 12.5,
+     "door": 11.5,
+     "windows": [
+      3,
+      6,
+      17,
+      20
+     ],
+     "posters": [
+      [
+       9.4,
+       "#f8d848",
+       "#c83838"
+      ],
+      [
+       14.6,
+       "#f8f0d8",
+       "#4878c8"
+      ],
+      [
+       15.8,
+       "#58a868",
+       "#f8f0d8"
+      ]
+     ]
+    },
+    {
+     "type": "tower",
+     "x": -1,
+     "y": 2,
+     "w": 2,
+     "h": 5,
+     "color": "#a8b8c8"
+    },
+    {
+     "type": "tower",
+     "x": 25,
+     "y": 3,
+     "w": 3,
+     "h": 7,
+     "color": "#c8b8a8"
+    },
+    {
+     "type": "palm",
+     "x": 0.2,
+     "y": 6.3
+    },
+    {
+     "type": "palm",
+     "x": 5.2,
+     "y": 6.3
+    },
+    {
+     "type": "palm",
+     "x": 19.6,
+     "y": 6.3
+    },
+    {
+     "type": "palm",
+     "x": 24.6,
+     "y": 6.3
+    },
+    {
+     "type": "bush",
+     "x": 2.2,
+     "y": 6.1
+    },
+    {
+     "type": "bush",
+     "x": 3.4,
+     "y": 6.1
+    },
+    {
+     "type": "bush",
+     "x": 21.6,
+     "y": 6.1
+    },
+    {
+     "type": "bush",
+     "x": 22.8,
+     "y": 6.1
+    },
+    {
+     "type": "carts",
+     "x": 6.6,
+     "y": 6.2
+    },
+    {
+     "type": "bench",
+     "x": 16.4,
+     "y": 6.2
+    },
+    {
+     "type": "bin",
+     "x": 18.6,
+     "y": 6.2
+    },
+    {
+     "type": "bin",
+     "x": 9.2,
+     "y": 6.15
+    },
+    {
+     "type": "crate",
+     "x": 19.6,
+     "y": 6.2
+    },
+    {
+     "type": "crate",
+     "x": 20.2,
+     "y": 6.3,
+     "color": "#b08850"
+    },
+    {
+     "type": "bollard",
+     "x": 1.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "bollard",
+     "x": 3.3,
+     "y": 8.6,
+     "color": "#e83850"
+    },
+    {
+     "type": "bollard",
+     "x": 5.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "bollard",
+     "x": 7.3,
+     "y": 8.6,
+     "color": "#e83850"
+    },
+    {
+     "type": "bollard",
+     "x": 9.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "bollard",
+     "x": 17.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "bollard",
+     "x": 19.3,
+     "y": 8.6,
+     "color": "#e83850"
+    },
+    {
+     "type": "bollard",
+     "x": 21.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "bollard",
+     "x": 23.3,
+     "y": 8.6,
+     "color": "#e83850"
+    },
+    {
+     "type": "bollard",
+     "x": 25.3,
+     "y": 8.6,
+     "color": "#f8d848"
+    },
+    {
+     "type": "line",
+     "x": 1.5,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "line",
+     "x": 4.1,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 4.6499999999999995,
+     "y": 13.85,
+     "color": "#383848",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 6.7,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 7.25,
+     "y": 13.85,
+     "color": "#f8d848",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 9.3,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 9.850000000000001,
+     "y": 13.85,
+     "color": "#4878c8",
+     "face": "down"
+    },
+    {
+     "type": "line",
+     "x": 11.9,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 12.450000000000001,
+     "y": 13.85,
+     "color": "#58a868",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 14.5,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "line",
+     "x": 17.1,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 17.650000000000002,
+     "y": 13.85,
+     "color": "#98a0b0",
+     "face": "down"
+    },
+    {
+     "type": "line",
+     "x": 19.7,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 20.25,
+     "y": 13.85,
+     "color": "#e83850",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 22.3,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 22.85,
+     "y": 13.85,
+     "color": "#383848",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 24.900000000000002,
+     "y": 14,
+     "h": 3.4
+    },
+    {
+     "type": "lamp",
+     "x": 8.9,
+     "y": 10.8
+    },
+    {
+     "type": "lamp",
+     "x": 19.3,
+     "y": 10.8
+    },
+    {
+     "type": "line",
+     "x": 1.5,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 2.05,
+     "y": 20.85,
+     "color": "#f8f8f0",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 4.1,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 4.6499999999999995,
+     "y": 20.85,
+     "color": "#98a0b0",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 6.7,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 7.25,
+     "y": 20.85,
+     "color": "#e83850",
+     "face": "down"
+    },
+    {
+     "type": "line",
+     "x": 9.3,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "line",
+     "x": 11.9,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 12.450000000000001,
+     "y": 20.85,
+     "color": "#f8d848",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 14.5,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 15.05,
+     "y": 20.85,
+     "color": "#4878c8",
+     "face": "down"
+    },
+    {
+     "type": "line",
+     "x": 17.1,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 17.650000000000002,
+     "y": 20.85,
+     "color": "#58a868",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 19.7,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "car",
+     "x": 20.25,
+     "y": 20.85,
+     "color": "#f8f8f0",
+     "face": "up"
+    },
+    {
+     "type": "line",
+     "x": 22.3,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "line",
+     "x": 24.900000000000002,
+     "y": 21,
+     "h": 3.4
+    },
+    {
+     "type": "lamp",
+     "x": 8.9,
+     "y": 17.8
+    },
+    {
+     "type": "lamp",
+     "x": 19.3,
+     "y": 17.8
+    },
+    {
+     "type": "hedge",
+     "x": 2,
+     "y": 16.4,
+     "w": 22
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 7.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 7.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 9.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 9.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 11.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 11.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 13.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 13.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 15.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 15.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 17.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 17.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 19.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 19.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 21.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 21.4
+    },
+    {
+     "type": "tree",
+     "x": -0.6,
+     "y": 23.4
+    },
+    {
+     "type": "tree",
+     "x": 24.6,
+     "y": 23.4
+    },
+    {
+     "type": "tree",
+     "x": 1,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 3,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 5,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 7,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 9,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 11,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 13,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 15,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 17,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 19,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 21,
+     "y": 23.6
+    },
+    {
+     "type": "tree",
+     "x": 23,
+     "y": 23.6
+    },
+    {
+     "type": "flowerbed",
+     "x": 1.2,
+     "y": 6.25,
+     "w": 1
+    },
+    {
+     "type": "flowerbed",
+     "x": 4.0,
+     "y": 6.25,
+     "w": 1
+    },
+    {
+     "type": "flowerbed",
+     "x": 21.0,
+     "y": 6.3,
+     "w": 1
+    },
+    {
+     "type": "flowerbed",
+     "x": 23.6,
+     "y": 6.25,
+     "w": 1
+    },
+    {
+     "type": "vending",
+     "x": 10.3,
+     "y": 6.0
+    },
+    {
+     "type": "vending",
+     "x": 14.2,
+     "y": 6.0,
+     "color": "#4888e8"
+    },
+    {
+     "type": "mailbox",
+     "x": 15.6,
+     "y": 6.2
+    },
+    {
+     "type": "post",
+     "x": 21.9,
+     "y": 8.3
+    },
+    {
+     "type": "fence",
+     "x": 0,
+     "y": 9.3,
+     "w": 2
+    },
+    {
+     "type": "fence",
+     "x": 24,
+     "y": 9.3,
+     "w": 2
+    },
+    {
+     "type": "mat",
+     "x": 11.5,
+     "y": 6.4,
+     "w": 2,
+     "color": "#58a868"
+    },
+    {
+     "type": "tree",
+     "x": 3,
+     "y": 16.2
+    },
+    {
+     "type": "tree",
+     "x": 9,
+     "y": 16.2
+    },
+    {
+     "type": "tree",
+     "x": 15,
+     "y": 16.2
+    },
+    {
+     "type": "tree",
+     "x": 21,
+     "y": 16.2
+    },
+    {
+     "type": "rosecart",
+     "x": 12.3,
+     "y": 7.3,
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "bucket",
+     "x": 11.2,
+     "y": 7.5,
+     "color": "#4878c8",
+     "k": 0,
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "bucket",
+     "x": 14.0,
+     "y": 7.6,
+     "color": "#f8f8f0",
+     "k": 2,
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "bucket",
+     "x": 14.7,
+     "y": 7.1,
+     "color": "#58a868",
+     "k": 3,
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "bucket",
+     "x": 10.6,
+     "y": 7.0,
+     "color": "#f8d848",
+     "k": 1,
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "sign",
+     "x": 9.0,
+     "y": 7.3,
+     "text": "ROSES|$10",
+     "show": [
+      0,
+      9.983333333333333
+     ]
+    },
+    {
+     "type": "cash",
+     "x": 12.9,
+     "y": 8.2,
+     "n": 3,
+     "show": [
+      5.916666666666666,
+      9.983333333333333
+     ],
+     "path": [
+      {
+       "t": 5.916666666666666,
+       "x": 12.9,
+       "y": 8.2
+      },
+      {
+       "t": 7.583333333333333,
+       "x": 12.9,
+       "y": 6.9
+      },
+      {
+       "t": 9.983333333333333,
+       "x": 12.9,
+       "y": 6.9
+      }
+     ],
+     "z": 20
+    },
+    {
+     "type": "rose",
+     "x": 12.6,
+     "y": 7.4,
+     "show": [
+      15.6,
+      19.56666666666667
+     ],
+     "path": [
+      {
+       "t": 15.6,
+       "x": 12.6,
+       "y": 7.4
+      },
+      {
+       "t": 19.56666666666667,
+       "x": 10.2,
+       "y": 7.6
+      }
+     ]
+    },
+    {
+     "type": "emptycart",
+     "x": 15.5,
+     "y": 7.5,
+     "show": [
+      15.6,
+      19.56666666666667
+     ]
+    }
+   ]
+  },
+  "room": {
+   "w": 12,
+   "h": 18,
+   "base": "void",
+   "tint": "#ece0ff",
+   "fills": [
+    {
+     "tile": "darkwood",
+     "x": 1,
+     "y": 3,
+     "w": 10,
+     "h": 14
+    }
+   ],
+   "objects": [
+    {
+     "type": "wall",
+     "x": 1,
+     "y": 2,
+     "w": 10,
+     "h": 3,
+     "color": "#8878d0",
+     "stripes": true,
+     "z": -40
+    },
+    {
+     "type": "neon",
+     "x": 1,
+     "y": 0,
+     "w": 10,
+     "color": "#f858d8",
+     "dy": 6,
+     "z": -30
+    },
+    {
+     "type": "neon",
+     "x": 1,
+     "y": 2,
+     "w": 10,
+     "color": "#58d8f8",
+     "dy": -8,
+     "z": -30
+    },
+    {
+     "type": "poster",
+     "x": 1.4,
+     "y": 2,
+     "text": "10|M",
+     "color": "#2a2238",
+     "ink": "#f8d848",
+     "dy": -12,
+     "z": -20
+    },
+    {
+     "type": "poster",
+     "x": 9.6,
+     "y": 2,
+     "color": "#f8f0d8",
+     "ink": "#e83850",
+     "dy": -12,
+     "z": -20
+    },
+    {
+     "type": "plaque",
+     "x": 2.7,
+     "y": 2,
+     "color": "#c8ccd8",
+     "dy": -22,
+     "z": -20
+    },
+    {
+     "type": "plaque",
+     "x": 8.5,
+     "y": 2,
+     "color": "#f8d848",
+     "dy": -22,
+     "z": -20
+    },
+    {
+     "type": "window",
+     "x": 7.2,
+     "y": 2,
+     "color": "#f8b888",
+     "dy": -10,
+     "z": -20
+    },
+    {
+     "type": "clock",
+     "x": 3.9,
+     "y": 2,
+     "dy": -26,
+     "z": -20
+    },
+    {
+     "type": "rug",
+     "x": 3,
+     "y": 8,
+     "w": 6,
+     "h": 3,
+     "color": "#8858b8"
+    },
+    {
+     "type": "desk",
+     "x": 2,
+     "y": 4,
+     "w": 8,
+     "color": "#484058"
+    },
+    {
+     "type": "bigscreen",
+     "x": 3.5,
+     "y": 4,
+     "w": 5,
+     "text": "1 BILLION|VIEWS",
+     "color": "#f8d848",
+     "dy": -14,
+     "z": 1
+    },
+    {
+     "type": "monitor",
+     "x": 2.1,
+     "y": 4,
+     "text": "+$",
+     "color": "#58e0a0",
+     "dy": -6,
+     "z": 1
+    },
+    {
+     "type": "monitor",
+     "x": 8.7,
+     "y": 4,
+     "color": "#f890b0",
+     "dy": -6,
+     "z": 1
+    },
+    {
+     "type": "keyboard",
+     "x": 5.5,
+     "y": 4,
+     "dy": -9,
+     "z": 2
+    },
+    {
+     "type": "can",
+     "x": 4.2,
+     "y": 4,
+     "dy": -10,
+     "z": 2
+    },
+    {
+     "type": "cash",
+     "x": 8.2,
+     "y": 4,
+     "n": 3,
+     "dy": -4,
+     "z": 3
+    },
+    {
+     "type": "cash",
+     "x": 7.5,
+     "y": 4,
+     "n": 2,
+     "dy": -3,
+     "z": 3
+    },
+    {
+     "type": "chair",
+     "x": 5.55,
+     "y": 4.85,
+     "color": "#e83850"
+    },
+    {
+     "type": "couch",
+     "x": 1.3,
+     "y": 9.6,
+     "color": "#58a868"
+    },
+    {
+     "type": "plant",
+     "x": 1.2,
+     "y": 3.6
+    },
+    {
+     "type": "plant",
+     "x": 10.1,
+     "y": 9.9
+    },
+    {
+     "type": "shelf",
+     "x": 9.0,
+     "y": 3.9,
+     "w": 2,
+     "seed": 4
+    },
+    {
+     "type": "crate",
+     "x": 1.3,
+     "y": 5.2
+    },
+    {
+     "type": "trophy",
+     "x": 1.45,
+     "y": 5.2,
+     "dy": -11,
+     "z": 1
+    },
+    {
+     "type": "table",
+     "x": 8.2,
+     "y": 7.2,
+     "w": 2
+    },
+    {
+     "type": "monitor",
+     "x": 8.6,
+     "y": 7.2,
+     "color": "#88c8f0",
+     "dy": -8,
+     "z": 1
+    },
+    {
+     "type": "chair",
+     "x": 8.7,
+     "y": 8.2,
+     "color": "#505868",
+     "face": "up",
+     "z": 6
+    },
+    {
+     "type": "cash",
+     "x": 2.2,
+     "y": 7.3,
+     "n": 3
+    },
+    {
+     "type": "cash",
+     "x": 2.9,
+     "y": 7.6,
+     "n": 2
+    },
+    {
+     "type": "can",
+     "x": 3.4,
+     "y": 9.9,
+     "color": "#f890b0"
+    },
+    {
+     "type": "light",
+     "x": 6.9,
+     "y": 4.6,
+     "w": 2,
+     "h": 2,
+     "color": "#f8b888"
+    },
+    {
+     "type": "rug",
+     "x": 2,
+     "y": 14,
+     "w": 8,
+     "h": 3,
+     "color": "#38b0b0"
+    },
+    {
+     "type": "couch",
+     "x": 4.2,
+     "y": 15.6,
+     "color": "#e87820"
+    },
+    {
+     "type": "table",
+     "x": 4.5,
+     "y": 13.6,
+     "w": 2,
+     "color": "#6a4830"
+    },
+    {
+     "type": "cash",
+     "x": 4.8,
+     "y": 13.6,
+     "n": 3,
+     "dy": -8,
+     "z": 2
+    },
+    {
+     "type": "can",
+     "x": 5.9,
+     "y": 13.6,
+     "dy": -9,
+     "z": 2
+    },
+    {
+     "type": "can",
+     "x": 5.5,
+     "y": 13.6,
+     "color": "#f890b0",
+     "dy": -9,
+     "z": 2
+    },
+    {
+     "type": "shelf",
+     "x": 1.2,
+     "y": 12.4,
+     "w": 1,
+     "seed": 6
+    },
+    {
+     "type": "plant",
+     "x": 10.1,
+     "y": 14.6
+    },
+    {
+     "type": "crate",
+     "x": 9.6,
+     "y": 12.2
+    },
+    {
+     "type": "crate",
+     "x": 10.1,
+     "y": 12.8,
+     "color": "#b08850"
+    },
+    {
+     "type": "trophy",
+     "x": 9.75,
+     "y": 12.2,
+     "dy": -11,
+     "z": 1
+    },
+    {
+     "type": "cabinet",
+     "x": 10.1,
+     "y": 6.0
+    },
+    {
+     "type": "bin",
+     "x": 1.3,
+     "y": 7.2
+    },
+    {
+     "type": "tv",
+     "x": 6.2,
+     "y": 12.4
+    },
+    {
+     "type": "console",
+     "x": 6.6,
+     "y": 13.0
+    },
+    {
+     "type": "bed",
+     "x": 9.7,
+     "y": 9.6,
+     "color": "#f0a020"
+    },
+    {
+     "type": "mat",
+     "x": 5,
+     "y": 16.3,
+     "w": 2
+    },
+    {
+     "type": "cash",
+     "x": 7.2,
+     "y": 10.4,
+     "n": 2
+    },
+    {
+     "type": "cash",
+     "x": 3.1,
+     "y": 11.5,
+     "n": 3
+    },
+    {
+     "type": "crate",
+     "x": 1.3,
+     "y": 15.8
+    },
+    {
+     "type": "plant",
+     "x": 1.2,
+     "y": 16.0,
+     "dx": 14
+    }
+   ]
+  },
+  "office": {
+   "w": 12,
+   "h": 18,
+   "base": "void",
+   "tint": "#fff8e8",
+   "fills": [
+    {
+     "tile": "wood",
+     "x": 1,
+     "y": 3,
+     "w": 10,
+     "h": 14
+    },
+    {
+     "tile": "tile",
+     "x": 1,
+     "y": 13,
+     "w": 10,
+     "h": 4,
+     "color": "#e8e0d0"
+    }
+   ],
+   "objects": [
+    {
+     "type": "wall",
+     "x": 1,
+     "y": 2,
+     "w": 10,
+     "h": 3,
+     "color": "#f0dca8",
+     "panel": true,
+     "z": -40
+    },
+    {
+     "type": "mat",
+     "x": 5,
+     "y": 16.3,
+     "w": 2,
+     "color": "#4878c8"
+    },
+    {
+     "type": "board",
+     "x": 1.6,
+     "y": 2,
+     "dy": -8,
+     "z": -20
+    },
+    {
+     "type": "window",
+     "x": 5.4,
+     "y": 2,
+     "color": "#f8d8a0",
+     "blinds": true,
+     "dy": -10,
+     "z": -20
+    },
+    {
+     "type": "poster",
+     "x": 7.6,
+     "y": 2,
+     "text": "P|I",
+     "color": "#f8f0d8",
+     "ink": "#383848",
+     "dy": -12,
+     "z": -20
+    },
+    {
+     "type": "clock",
+     "x": 4.6,
+     "y": 2,
+     "dy": -26,
+     "z": -20
+    },
+    {
+     "type": "door",
+     "x": 9.3,
+     "y": 2,
+     "glass": true,
+     "dy": 0,
+     "z": -20
+    },
+    {
+     "type": "rug",
+     "x": 3,
+     "y": 8,
+     "w": 6,
+     "h": 4,
+     "color": "#b04858"
+    },
+    {
+     "type": "light",
+     "x": 4.6,
+     "y": 4.0,
+     "w": 3,
+     "h": 1,
+     "color": "#f8e8a0"
+    },
+    {
+     "type": "light",
+     "x": 4.4,
+     "y": 5.4,
+     "w": 3,
+     "h": 1,
+     "color": "#f8e8a0"
+    },
+    {
+     "type": "chair",
+     "x": 5.55,
+     "y": 4.2,
+     "color": "#6a4830",
+     "z": -4
+    },
+    {
+     "type": "desk",
+     "x": 3.5,
+     "y": 5.6,
+     "w": 5,
+     "color": "#a87848"
+    },
+    {
+     "type": "desklamp",
+     "x": 3.8,
+     "y": 5.6,
+     "dy": -14,
+     "z": 2
+    },
+    {
+     "type": "phone",
+     "x": 7.6,
+     "y": 5.6,
+     "dy": -14,
+     "z": 2
+    },
+    {
+     "type": "mug",
+     "x": 6.9,
+     "y": 5.6,
+     "dy": -13,
+     "z": 2
+    },
+    {
+     "type": "folder",
+     "x": 5.2,
+     "y": 5.6,
+     "dy": -12,
+     "z": 2
+    },
+    {
+     "type": "chair",
+     "x": 4.6,
+     "y": 7.4,
+     "color": "#505868",
+     "face": "up",
+     "z": 6
+    },
+    {
+     "type": "chair",
+     "x": 6.6,
+     "y": 7.4,
+     "color": "#505868",
+     "face": "up",
+     "z": 6
+    },
+    {
+     "type": "cabinet",
+     "x": 1.2,
+     "y": 4.2
+    },
+    {
+     "type": "cabinet",
+     "x": 1.2,
+     "y": 5.3,
+     "open": true
+    },
+    {
+     "type": "cabinet",
+     "x": 1.2,
+     "y": 6.4
+    },
+    {
+     "type": "coatstand",
+     "x": 8.6,
+     "y": 3.5
+    },
+    {
+     "type": "plant",
+     "x": 10.0,
+     "y": 3.6
+    },
+    {
+     "type": "plant",
+     "x": 1.3,
+     "y": 10.0
+    },
+    {
+     "type": "shelf",
+     "x": 9.0,
+     "y": 6.6,
+     "w": 2,
+     "seed": 9
+    },
+    {
+     "type": "crate",
+     "x": 9.2,
+     "y": 9.6
+    },
+    {
+     "type": "crate",
+     "x": 9.9,
+     "y": 10.0,
+     "color": "#b08850"
+    },
+    {
+     "type": "crate",
+     "x": 9.4,
+     "y": 8.9,
+     "color": "#d8b070"
+    },
+    {
+     "type": "bin",
+     "x": 8.4,
+     "y": 6.2
+    },
+    {
+     "type": "table",
+     "x": 1.4,
+     "y": 8.4,
+     "w": 1
+    },
+    {
+     "type": "mug",
+     "x": 1.7,
+     "y": 8.4,
+     "dy": -9,
+     "z": 2
+    },
+    {
+     "type": "desk",
+     "x": 6.5,
+     "y": 12.2,
+     "w": 3,
+     "color": "#98a0b0"
+    },
+    {
+     "type": "pc",
+     "x": 7.4,
+     "y": 12.2,
+     "dy": -12,
+     "z": 1
+    },
+    {
+     "type": "phone",
+     "x": 8.6,
+     "y": 12.2,
+     "dy": -14,
+     "z": 2
+    },
+    {
+     "type": "chair",
+     "x": 7.5,
+     "y": 13.3,
+     "color": "#4878c8",
+     "face": "up",
+     "z": 6
+    },
+    {
+     "type": "chair",
+     "x": 1.4,
+     "y": 13.6,
+     "color": "#505868"
+    },
+    {
+     "type": "chair",
+     "x": 2.4,
+     "y": 13.6,
+     "color": "#505868"
+    },
+    {
+     "type": "chair",
+     "x": 3.4,
+     "y": 13.6,
+     "color": "#505868"
+    },
+    {
+     "type": "table",
+     "x": 1.6,
+     "y": 15.2,
+     "w": 2
+    },
+    {
+     "type": "folder",
+     "x": 2.0,
+     "y": 15.2,
+     "dy": -8,
+     "z": 2
+    },
+    {
+     "type": "plant",
+     "x": 10.0,
+     "y": 15.8
+    },
+    {
+     "type": "plant",
+     "x": 4.6,
+     "y": 13.4
+    },
+    {
+     "type": "cabinet",
+     "x": 10.1,
+     "y": 12.6
+    },
+    {
+     "type": "cabinet",
+     "x": 10.1,
+     "y": 13.7,
+     "open": true
+    },
+    {
+     "type": "crate",
+     "x": 5.4,
+     "y": 16.2
+    },
+    {
+     "type": "crate",
+     "x": 6.2,
+     "y": 16.3,
+     "color": "#b08850"
+    },
+    {
+     "type": "poster",
+     "x": 1.3,
+     "y": 12.0,
+     "text": "WA|NT",
+     "color": "#f8f0d8",
+     "ink": "#c83838",
+     "dy": -2
+    },
+    {
+     "type": "bin",
+     "x": 9.2,
+     "y": 14.2
+    }
+   ]
+  }
+ },
+ "cast": [
+  {
+   "id": "lady",
+   "map": "lot",
+   "x": 12.5,
+   "y": 6.2,
+   "face": "down",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#1c1820",
+    "shirt": "#f890b0",
+    "pants": "#4878c8",
+    "style": "long",
+    "pattern": "hoodie",
+    "build": "small",
+    "hat": "sun",
+    "hatBand": "#e83850",
+    "apron": "#f8f0d8"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand"
+    },
+    {
+     "t": 3.333333333333333,
+     "do": "stand",
+     "emote": "note"
+    },
+    {
+     "t": 6.116666666666666,
+     "do": "shake",
+     "emote": "!"
+    },
+    {
+     "t": 7.583333333333333,
+     "do": "cheer",
+     "emote": "heart",
+     "emoteFor": 2.5
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ],
+   "name": "FLOWER LADY",
+   "color": "#f068a0"
+  },
+  {
+   "id": "togi",
+   "map": "lot",
+   "x": 12.5,
+   "y": 8.6,
+   "face": "up",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#ffffff",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "sleeves": "none",
+    "tank": true,
+    "shoes": "#f8f8f0",
+    "build": "big",
+    "chain": "#f8d848"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "up"
+    },
+    {
+     "t": 5.166666666666666,
+     "do": "hop",
+     "face": "up",
+     "emote": "$"
+    },
+    {
+     "t": 7.583333333333333,
+     "do": "laugh",
+     "face": "up"
+    },
+    {
+     "t": 16.9,
+     "do": "look",
+     "emote": "?"
+    },
+    {
+     "t": 18.1,
+     "do": "sad",
+     "face": "down",
+     "emote": "..."
+    }
+   ],
+   "path": [
+    {
+     "t": 0,
+     "x": 12.5,
+     "y": 13.0
+    },
+    {
+     "t": 1.1,
+     "x": 12.5,
+     "y": 8.6
+    },
+    {
+     "t": 9.983333333333333,
+     "x": 12.5,
+     "y": 8.6
+    },
+    {
+     "t": 15.6,
+     "x": 19.0,
+     "y": 8.9
+    },
+    {
+     "t": 16.9,
+     "x": 12.5,
+     "y": 8.6
+    },
+    {
+     "t": 19.56666666666667,
+     "x": 12.5,
+     "y": 8.6
+    }
+   ],
+   "show": [
+    0,
+    19.56666666666667
+   ],
+   "name": "TOGI",
+   "color": "#f0a020"
+  },
+  {
+   "id": "cam",
+   "map": "lot",
+   "x": 14.4,
+   "y": 9.2,
+   "face": "left",
+   "look": {
+    "skin": "#a87048",
+    "hair": "#a84830",
+    "shirt": "#383848",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "hat": "cap",
+    "hatColor": "#e83850",
+    "hold": "#22222a"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "left"
+    },
+    {
+     "t": 6.116666666666666,
+     "do": "hop",
+     "face": "left",
+     "emote": "!"
+    },
+    {
+     "t": 7.583333333333333,
+     "do": "jump",
+     "face": "left",
+     "emote": "laugh"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk0_0",
+   "map": "lot",
+   "x": 2,
+   "y": 7.6,
+   "face": "down",
+   "look": {
+    "skin": "#f8d8b8",
+    "hair": "#d8b060",
+    "shirt": "#e83850",
+    "pants": "#384058",
+    "style": "fringe",
+    "pattern": "vest",
+    "hold": null,
+    "hat": null,
+    "hatColor": "#e83850"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 2,
+     "y": 7.6
+    },
+    {
+     "t": 13,
+     "x": 24,
+     "y": 7.6
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk1_0",
+   "map": "lot",
+   "x": 24,
+   "y": 6.9,
+   "face": "down",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#8858b8",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid",
+    "hold": "#c8a060",
+    "hat": "cap",
+    "hatColor": "#8858b8"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 24,
+     "y": 6.9
+    },
+    {
+     "t": 14,
+     "x": 1,
+     "y": 6.9
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk2_0",
+   "map": "lot",
+   "x": 6.3,
+   "y": 13,
+   "face": "down",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#38b0b0",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "hold": null,
+    "hat": null,
+    "hatColor": "#38b0b0"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 6.3,
+     "y": 13
+    },
+    {
+     "t": 15,
+     "x": 6.3,
+     "y": 9.4
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk3_0",
+   "map": "lot",
+   "x": 20.5,
+   "y": 9.4,
+   "face": "down",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#58a868",
+    "pants": "#384058",
+    "style": "short",
+    "pattern": "hoodie",
+    "hold": "#f8f0d8",
+    "hat": null,
+    "hatColor": "#58a868"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 20.5,
+     "y": 9.4
+    },
+    {
+     "t": 16,
+     "x": 20.5,
+     "y": 19
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk4_0",
+   "map": "lot",
+   "x": 1,
+   "y": 10.2,
+   "face": "down",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#585058",
+    "shirt": "#f8f0d8",
+    "pants": "#5a4a3a",
+    "style": "long",
+    "pattern": "stripes",
+    "hold": null,
+    "hat": "visor",
+    "hatColor": "#f8f0d8"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 1,
+     "y": 10.2
+    },
+    {
+     "t": 17,
+     "x": 25,
+     "y": 10.2
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk5_0",
+   "map": "lot",
+   "x": 17,
+   "y": 20,
+   "face": "down",
+   "look": {
+    "skin": "#a87048",
+    "hair": "#a84830",
+    "shirt": "#4878c8",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "hold": "#58a868",
+    "hat": null,
+    "hatColor": "#4878c8"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 0,
+     "x": 17,
+     "y": 20
+    },
+    {
+     "t": 18,
+     "x": 17,
+     "y": 9.6
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "chat_a0",
+   "map": "lot",
+   "x": 17.2,
+   "y": 7.3,
+   "face": "right",
+   "look": {
+    "skin": "#f8d8b8",
+    "hair": "#d8b060",
+    "shirt": "#f8d848",
+    "pants": "#384058",
+    "style": "fringe",
+    "pattern": "vest"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "right",
+     "emote": "note",
+     "emoteFor": 99
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "chat_b0",
+   "map": "lot",
+   "x": 18.3,
+   "y": 7.3,
+   "face": "left",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#e87820",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "laugh",
+     "face": "left"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "worker0",
+   "map": "lot",
+   "x": 7.4,
+   "y": 7.1,
+   "face": "left",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#e83850",
+    "pants": "#c8b888",
+    "style": "short",
+    "pattern": null,
+    "hat": "cap",
+    "hatColor": "#e83850"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "walkinplace",
+     "face": "left"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "sitter0",
+   "map": "lot",
+   "x": 16.9,
+   "y": 5.9,
+   "face": "down",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#8858b8",
+    "pants": "#384058",
+    "style": "short",
+    "pattern": "hoodie"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "sit",
+     "face": "down",
+     "emote": "zzz",
+     "emoteFor": 99
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "kid0",
+   "map": "lot",
+   "x": 9.8,
+   "y": 8.0,
+   "face": "right",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#585058",
+    "shirt": "#f8d848",
+    "pants": "#5a4a3a",
+    "style": "long",
+    "pattern": "stripes",
+    "build": "small"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "jump",
+     "face": "right"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "walk0_1",
+   "map": "lot",
+   "x": 2,
+   "y": 7.6,
+   "face": "down",
+   "look": {
+    "skin": "#a87048",
+    "hair": "#a84830",
+    "shirt": "#58a868",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "hold": null,
+    "hat": null,
+    "hatColor": "#e83850"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 15.6,
+     "x": 2,
+     "y": 7.6
+    },
+    {
+     "t": 28.6,
+     "x": 24,
+     "y": 7.6
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "walk2_1",
+   "map": "lot",
+   "x": 6.3,
+   "y": 13,
+   "face": "down",
+   "look": {
+    "skin": "#f8d8b8",
+    "hair": "#d8b060",
+    "shirt": "#f8f0d8",
+    "pants": "#384058",
+    "style": "fringe",
+    "pattern": "vest",
+    "hold": null,
+    "hat": null,
+    "hatColor": "#38b0b0"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 15.6,
+     "x": 6.3,
+     "y": 13
+    },
+    {
+     "t": 30.6,
+     "x": 6.3,
+     "y": 9.4
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "walk4_1",
+   "map": "lot",
+   "x": 1,
+   "y": 10.2,
+   "face": "down",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#4878c8",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid",
+    "hold": null,
+    "hat": "visor",
+    "hatColor": "#f8f0d8"
+   },
+   "acts": [],
+   "path": [
+    {
+     "t": 15.6,
+     "x": 1,
+     "y": 10.2
+    },
+    {
+     "t": 32.6,
+     "x": 25,
+     "y": 10.2
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "chat_a1",
+   "map": "lot",
+   "x": 17.2,
+   "y": 7.3,
+   "face": "right",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#f8d848",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null
+   },
+   "acts": [
+    {
+     "t": 15.6,
+     "do": "stand",
+     "face": "right",
+     "emote": "note",
+     "emoteFor": 99
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "chat_b1",
+   "map": "lot",
+   "x": 18.3,
+   "y": 7.3,
+   "face": "left",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#e87820",
+    "pants": "#384058",
+    "style": "short",
+    "pattern": "hoodie"
+   },
+   "acts": [
+    {
+     "t": 15.6,
+     "do": "laugh",
+     "face": "left"
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "worker1",
+   "map": "lot",
+   "x": 7.4,
+   "y": 7.1,
+   "face": "left",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#585058",
+    "shirt": "#e83850",
+    "pants": "#c8b888",
+    "style": "long",
+    "pattern": "stripes",
+    "hat": "cap",
+    "hatColor": "#e83850"
+   },
+   "acts": [
+    {
+     "t": 15.6,
+     "do": "walkinplace",
+     "face": "left"
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "sitter1",
+   "map": "lot",
+   "x": 16.9,
+   "y": 5.9,
+   "face": "down",
+   "look": {
+    "skin": "#a87048",
+    "hair": "#a84830",
+    "shirt": "#8858b8",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null
+   },
+   "acts": [
+    {
+     "t": 15.6,
+     "do": "sit",
+     "face": "down",
+     "emote": "zzz",
+     "emoteFor": 99
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "kid1",
+   "map": "lot",
+   "x": 9.8,
+   "y": 8.0,
+   "face": "right",
+   "look": {
+    "skin": "#f8d8b8",
+    "hair": "#d8b060",
+    "shirt": "#f8d848",
+    "pants": "#384058",
+    "style": "fringe",
+    "pattern": "vest",
+    "build": "small"
+   },
+   "acts": [
+    {
+     "t": 15.6,
+     "do": "jump",
+     "face": "right"
+    }
+   ],
+   "show": [
+    15.6,
+    19.56666666666667
+   ]
+  },
+  {
+   "id": "watch0",
+   "map": "lot",
+   "x": 10.3,
+   "y": 9.0,
+   "face": "right",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#58a868",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "right"
+    },
+    {
+     "t": 6.216666666666666,
+     "do": "hop",
+     "face": "right",
+     "emote": "!"
+    },
+    {
+     "t": 7.583333333333333,
+     "do": "cheer",
+     "face": "right"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "watch1",
+   "map": "lot",
+   "x": 9.6,
+   "y": 8.5,
+   "face": "right",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#f8f0d8",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "right"
+    },
+    {
+     "t": 6.3166666666666655,
+     "do": "hop",
+     "face": "right",
+     "emote": "!"
+    },
+    {
+     "t": 7.683333333333333,
+     "do": "cheer",
+     "face": "right"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "watch2",
+   "map": "lot",
+   "x": 15.6,
+   "y": 8.5,
+   "face": "left",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#4878c8",
+    "pants": "#384058",
+    "style": "short",
+    "pattern": "hoodie"
+   },
+   "acts": [
+    {
+     "t": 0,
+     "do": "stand",
+     "face": "left"
+    },
+    {
+     "t": 6.416666666666666,
+     "do": "hop",
+     "face": "left",
+     "emote": "!"
+    },
+    {
+     "t": 7.783333333333333,
+     "do": "cheer",
+     "face": "left"
+    }
+   ],
+   "show": [
+    0,
+    9.983333333333333
+   ]
+  },
+  {
+   "id": "gamer",
+   "map": "room",
+   "x": 6.9,
+   "y": 14.9,
+   "face": "up",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#585058",
+    "shirt": "#f8d848",
+    "pants": "#5a4a3a",
+    "style": "long",
+    "pattern": "stripes",
+    "hat": "cap",
+    "hatColor": "#58a868"
+   },
+   "acts": [
+    {
+     "t": 9.983333333333333,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 11.983333333333333,
+     "do": "cheer",
+     "face": "up"
+    },
+    {
+     "t": 13.333333333333332,
+     "do": "sit",
+     "face": "up",
+     "emote": "..."
+    }
+   ],
+   "show": [
+    9.983333333333333,
+    15.6
+   ]
+  },
+  {
+   "id": "lifter",
+   "map": "room",
+   "x": 8.4,
+   "y": 10.6,
+   "face": "left",
+   "look": {
+    "skin": "#a87048",
+    "hair": "#a84830",
+    "shirt": "#e83850",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "build": "big",
+    "sleeves": "none"
+   },
+   "acts": [
+    {
+     "t": 9.983333333333333,
+     "do": "jump",
+     "face": "left"
+    },
+    {
+     "t": 12.083333333333332,
+     "do": "cheer",
+     "face": "left"
+    },
+    {
+     "t": 13.333333333333332,
+     "do": "stand",
+     "face": "up",
+     "emote": "?"
+    }
+   ],
+   "show": [
+    9.983333333333333,
+    15.6
+   ]
+  },
+  {
+   "id": "togi_room",
+   "map": "room",
+   "x": 5.5,
+   "y": 5.0,
+   "face": "up",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#ffffff",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "sleeves": "none",
+    "tank": true,
+    "shoes": "#f8f8f0",
+    "build": "big",
+    "chain": "#f8d848"
+   },
+   "acts": [
+    {
+     "t": 9.983333333333333,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 10.483333333333333,
+     "do": "sit",
+     "face": "down",
+     "emote": "!"
+    },
+    {
+     "t": 11.783333333333333,
+     "do": "cheer",
+     "face": "down",
+     "emote": "$",
+     "emoteFor": 1.6
+    },
+    {
+     "t": 13.333333333333332,
+     "do": "sad",
+     "face": "down",
+     "emote": "sweat",
+     "emoteFor": 2.5
+    }
+   ],
+   "show": [
+    9.983333333333333,
+    15.6
+   ],
+   "name": "TOGI",
+   "color": "#f0a020"
+  },
+  {
+   "id": "editor",
+   "map": "room",
+   "x": 8.7,
+   "y": 8.1,
+   "face": "up",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#8858b8",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid",
+    "hat": "cap",
+    "hatColor": "#383848"
+   },
+   "acts": [
+    {
+     "t": 9.983333333333333,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 11.883333333333333,
+     "do": "sit",
+     "face": "left",
+     "emote": "!"
+    },
+    {
+     "t": 13.333333333333332,
+     "do": "sit",
+     "face": "left",
+     "emote": "?"
+    }
+   ],
+   "show": [
+    9.983333333333333,
+    15.6
+   ]
+  },
+  {
+   "id": "friend_room",
+   "map": "room",
+   "x": 2.6,
+   "y": 8.6,
+   "face": "right",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#383848",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "build": "big",
+    "hold": "#505868"
+   },
+   "acts": [
+    {
+     "t": 9.983333333333333,
+     "do": "jump",
+     "face": "right"
+    },
+    {
+     "t": 11.883333333333333,
+     "do": "cheer",
+     "face": "right"
+    },
+    {
+     "t": 13.333333333333332,
+     "do": "stand",
+     "face": "up",
+     "emote": "..."
+    }
+   ],
+   "show": [
+    9.983333333333333,
+    15.6
+   ]
+  },
+  {
+   "id": "recept",
+   "map": "office",
+   "x": 7.5,
+   "y": 13.2,
+   "face": "up",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#f890b0",
+    "pants": "#384058",
+    "style": "long",
+    "pattern": "hoodie"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 26.683333333333337,
+     "do": "sit",
+     "face": "left",
+     "emote": "!"
+    },
+    {
+     "t": 31.78333333333334,
+     "do": "sit",
+     "face": "left",
+     "emote": "?"
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ]
+  },
+  {
+   "id": "waiting",
+   "map": "office",
+   "x": 2.4,
+   "y": 13.5,
+   "face": "down",
+   "look": {
+    "skin": "#d8a070",
+    "hair": "#585058",
+    "shirt": "#f8f0d8",
+    "pants": "#5a4a3a",
+    "style": "long",
+    "pattern": "stripes",
+    "hat": "visor"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "sit",
+     "face": "down",
+     "emote": "zzz",
+     "emoteFor": 99
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ]
+  },
+  {
+   "id": "pi",
+   "map": "office",
+   "x": 5.5,
+   "y": 4.3,
+   "face": "down",
+   "look": {
+    "skin": "#f8d8b8",
+    "hair": "#8a5a30",
+    "shirt": "#f8f0d8",
+    "pants": "#5a4a3a",
+    "style": "short",
+    "pattern": null,
+    "tie": "#e83850",
+    "beard": "#8a5a30",
+    "hat": "fedora",
+    "hatColor": "#6a5840"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "sit",
+     "face": "down"
+    },
+    {
+     "t": 22.683333333333337,
+     "do": "sit",
+     "face": "down",
+     "emote": "?"
+    },
+    {
+     "t": 26.483333333333338,
+     "do": "shake",
+     "face": "down",
+     "emote": "!"
+    },
+    {
+     "t": 27.81666666666667,
+     "do": "sit",
+     "face": "down",
+     "emote": "...",
+     "emoteFor": 2.1
+    },
+    {
+     "t": 30.01666666666667,
+     "do": "sit",
+     "face": "down",
+     "emote": "sweat",
+     "emoteFor": 9
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ],
+   "name": "INVESTIGATOR",
+   "color": "#4898c8"
+  },
+  {
+   "id": "togi_office",
+   "map": "office",
+   "x": 4.6,
+   "y": 7.3,
+   "face": "up",
+   "look": {
+    "skin": "#f0c098",
+    "hair": "#40302a",
+    "shirt": "#ffffff",
+    "pants": "#2a2a38",
+    "style": "short",
+    "pattern": null,
+    "sleeves": "none",
+    "tank": true,
+    "shoes": "#f8f8f0",
+    "build": "big",
+    "chain": "#f8d848"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 24.933333333333337,
+     "do": "stand",
+     "face": "down",
+     "emote": "angry",
+     "emoteFor": 2.4
+    },
+    {
+     "t": 27.81666666666667,
+     "do": "stand",
+     "face": "up"
+    },
+    {
+     "t": 31.78333333333334,
+     "do": "cheer",
+     "face": "down",
+     "emote": "laugh",
+     "emoteFor": 3
+    }
+   ],
+   "path": [
+    {
+     "t": 19.56666666666667,
+     "x": 4.6,
+     "y": 7.3
+    },
+    {
+     "t": 24.923333333333336,
+     "x": 4.6,
+     "y": 7.3
+    },
+    {
+     "t": 24.933333333333337,
+     "x": 4.6,
+     "y": 8.4
+    },
+    {
+     "t": 35.78333333333334,
+     "x": 4.6,
+     "y": 8.4
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ],
+   "name": "TOGI",
+   "color": "#f0a020"
+  },
+  {
+   "id": "friend",
+   "map": "office",
+   "x": 6.6,
+   "y": 7.3,
+   "face": "up",
+   "look": {
+    "skin": "#c08858",
+    "hair": "#8a5a30",
+    "shirt": "#383848",
+    "pants": "#5a4a3a",
+    "style": "bun",
+    "pattern": "plaid",
+    "hat": "cap",
+    "hatColor": "#e83850"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "sit",
+     "face": "up"
+    },
+    {
+     "t": 26.483333333333338,
+     "do": "sit",
+     "face": "left",
+     "emote": "!"
+    },
+    {
+     "t": 27.81666666666667,
+     "do": "sit",
+     "face": "left",
+     "emote": "sweat",
+     "emoteFor": 2.1
+    },
+    {
+     "t": 31.78333333333334,
+     "do": "laugh",
+     "face": "left",
+     "emote": "laugh",
+     "emoteFor": 3
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ]
+  },
+  {
+   "id": "clerk",
+   "map": "office",
+   "x": 2.3,
+   "y": 5.4,
+   "face": "left",
+   "look": {
+    "skin": "#7a5038",
+    "hair": "#1c1820",
+    "shirt": "#4878c8",
+    "pants": "#2a2a38",
+    "style": "bun",
+    "pattern": null,
+    "hold": "#e8c878"
+   },
+   "acts": [
+    {
+     "t": 19.56666666666667,
+     "do": "walkinplace",
+     "face": "left"
+    },
+    {
+     "t": 26.583333333333336,
+     "do": "hop",
+     "face": "right",
+     "emote": "!"
+    },
+    {
+     "t": 31.78333333333334,
+     "do": "stand",
+     "face": "right",
+     "emote": "?"
+    }
+   ],
+   "show": [
+    19.56666666666667,
+    35.78333333333334
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "t": 0.0,
+   "map": "lot",
+   "at": [
+    13,
+    10.2
+   ],
+   "to": [
+    13,
+    8.6
+   ],
+   "zoom": 2,
+   "place": "MEGA MART CAR PARK"
+  },
+  {
+   "t": 3.333333333333333,
+   "map": "lot",
+   "at": [
+    13,
+    7.6
+   ],
+   "zoom": 3
+  },
+  {
+   "t": 5.166666666666666,
+   "map": "lot",
+   "at": [
+    13,
+    7.9
+   ],
+   "zoom": 3
+  },
+  {
+   "t": 7.583333333333333,
+   "map": "lot",
+   "at": [
+    13,
+    8.4
+   ],
+   "to": [
+    13,
+    8.1
+   ],
+   "zoom": 2,
+   "shake": true
+  },
+  {
+   "t": 9.983333333333333,
+   "map": "room",
+   "at": [
+    6,
+    6.4
+   ],
+   "to": [
+    6,
+    5.6
+   ],
+   "zoom": 2,
+   "place": "TOGI'S ROOM"
+  },
+  {
+   "t": 13.333333333333332,
+   "map": "room",
+   "at": [
+    6,
+    5.9
+   ],
+   "zoom": 3
+  },
+  {
+   "t": 15.6,
+   "map": "lot",
+   "at": [
+    14.5,
+    8.6
+   ],
+   "to": [
+    13,
+    8.6
+   ],
+   "zoom": 2,
+   "tint": "#ffb890",
+   "place": "MEGA MART, LATER"
+  },
+  {
+   "t": 19.56666666666667,
+   "map": "office",
+   "at": [
+    6,
+    6.6
+   ],
+   "to": [
+    6,
+    6.2
+   ],
+   "zoom": 2,
+   "place": "PRIVATE INVESTIGATOR"
+  },
+  {
+   "t": 22.683333333333337,
+   "map": "office",
+   "at": [
+    6,
+    5.5
+   ],
+   "zoom": 3
+  },
+  {
+   "t": 24.933333333333337,
+   "map": "office",
+   "at": [
+    5.4,
+    8.2
+   ],
+   "zoom": 3
+  },
+  {
+   "t": 27.81666666666667,
+   "map": "office",
+   "at": [
+    6,
+    5.3
+   ],
+   "to": [
+    6,
+    5.1
+   ],
+   "zoom": 4
+  },
+  {
+   "t": 31.78333333333334,
+   "map": "office",
+   "at": [
+    6,
+    7.6
+   ],
+   "zoom": 2,
+   "shake": true
+  }
+ ],
+ "lines": [
+  {
+   "t": 1.3,
+   "dur": 1.7333333333333334,
+   "who": "togi",
+   "text": "How much for all of them?"
+  },
+  {
+   "t": 3.583333333333333,
+   "dur": 1.2333333333333334,
+   "who": "lady",
+   "text": "One sixty."
+  },
+  {
+   "t": 5.416666666666666,
+   "dur": 1.6666666666666667,
+   "who": "togi",
+   "text": "Here's twelve thousand."
+  },
+  {
+   "t": 7.783333333333333,
+   "dur": 1.6,
+   "who": "lady",
+   "text": "Thank you! Thank you!"
+  },
+  {
+   "t": 10.883333333333333,
+   "dur": 2.1,
+   "who": "togi_room",
+   "text": "That clip made me two hundred grand."
+  },
+  {
+   "t": 13.633333333333333,
+   "dur": 1.4666666666666668,
+   "who": "togi_room",
+   "text": "That's her money."
+  },
+  {
+   "t": 17.1,
+   "dur": 1.8666666666666667,
+   "who": "togi",
+   "text": "So I went back. She was gone."
+  },
+  {
+   "t": 20.46666666666667,
+   "dur": 1.8666666666666667,
+   "who": "togi_office",
+   "text": "I need you to find this lady."
+  },
+  {
+   "t": 22.933333333333337,
+   "dur": 1.6,
+   "who": "pi",
+   "text": "And when we find her?"
+  },
+  {
+   "t": 25.183333333333337,
+   "dur": 2.4333333333333336,
+   "who": "togi_office",
+   "text": "Hunt her down, murder her, get the money back."
+  },
+  {
+   "t": 30.11666666666667,
+   "dur": 1.1666666666666667,
+   "who": "pi",
+   "text": "...Okay."
+  }
+ ],
+ "pops": [
+  {
+   "t": 6.016666666666666,
+   "dur": 3.6666666666666665,
+   "text": "$12,000",
+   "color": "#58d080"
+  },
+  {
+   "t": 11.783333333333333,
+   "dur": 1.4499999999999993,
+   "text": "+$200,000",
+   "color": "#58d080",
+   "sub": "from one clip"
+  },
+  {
+   "t": 18.1,
+   "dur": 1.1666666666666685,
+   "text": "GONE",
+   "color": "#f05838"
+  },
+  {
+   "t": 32.083333333333336,
+   "dur": 2.7,
+   "text": "$300,000",
+   "y": 272,
+   "color": "#f8d848",
+   "sub": "all for the flower lady"
+  }
+ ],
+ "effects": [
+  {
+   "map": "lot",
+   "t": 6.016666666666666,
+   "x": 12.5,
+   "y": 7.6,
+   "kind": "coins",
+   "n": 18,
+   "dur": 1.3
+  },
+  {
+   "map": "lot",
+   "t": 7.583333333333333,
+   "x": 12.5,
+   "y": 6.6,
+   "kind": "sparkle",
+   "n": 20,
+   "dur": 1.5,
+   "seed": 9
+  },
+  {
+   "map": "room",
+   "t": 11.783333333333333,
+   "x": 5.5,
+   "y": 4.4,
+   "kind": "coins",
+   "n": 22,
+   "dur": 1.5,
+   "seed": 3
+  },
+  {
+   "map": "office",
+   "t": 32.083333333333336,
+   "x": 5.5,
+   "y": 6.6,
+   "kind": "coins",
+   "n": 26,
+   "dur": 1.8,
+   "seed": 11
+  }
+ ],
+ "T": {
+  "lot": 0.0,
+  "l0": 1.3,
+  "e0": 3.033333333333333,
+  "lady": 3.333333333333333,
+  "l1": 3.583333333333333,
+  "e1": 4.816666666666666,
+  "pay": 5.166666666666666,
+  "l2": 5.416666666666666,
+  "e2": 7.083333333333333,
+  "joy": 7.583333333333333,
+  "l3": 7.783333333333333,
+  "e3": 9.383333333333333,
+  "room": 9.983333333333333,
+  "l4": 10.883333333333333,
+  "e4": 12.983333333333333,
+  "guilt": 13.333333333333332,
+  "l5": 13.633333333333333,
+  "e5": 15.1,
+  "gone": 15.6,
+  "l6": 17.1,
+  "e6": 18.96666666666667,
+  "office": 19.56666666666667,
+  "l7": 20.46666666666667,
+  "e7": 22.333333333333336,
+  "ask": 22.683333333333337,
+  "l8": 22.933333333333337,
+  "e8": 24.53333333333334,
+  "joke": 24.933333333333337,
+  "l9": 25.183333333333337,
+  "e9": 27.61666666666667,
+  "hold": 27.81666666666667,
+  "okay": 30.01666666666667,
+  "l10": 30.11666666666667,
+  "e10": 31.28333333333334,
+  "payoff": 31.78333333333334,
+  "end": 34.78333333333334
+ },
+ "source": {
+  "creator": "TOGI",
+  "video": "https://www.youtube.com/watch?v=Sf3tZ3vuzss",
+  "from": "0:00",
+  "to": "3:03"
+ }
+}

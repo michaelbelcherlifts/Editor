@@ -270,9 +270,41 @@ def test_week_is_filmed_in_a_sunday_batch(tmp_path):
     for i, d in ((a, "2026-12-01"), (b, "2026-12-04"), (t, "2026-12-05")):
         plan.schedule(i["id"], d)
     sl = plan.shoot_list(MON)
+    angles = sl["batch"].pop("angles")
     assert sl["batch"] == {"date": "2026-11-29", "pieces": 2, "of": 3, "minutes": 40, "hours": 4, "fits": True,
                            "share": 0.67, "target_share": 0.7}
+    assert angles["need"] == 4 and not angles["ok"] and len(angles["add"]) == 4 - angles["count"]
+    sl["batch"]["angles"] = angles
     gym = {x["title"]: x for x in sl["locations"]["gym"]}
     assert gym["Trend"]["film_by"] == "2026-12-03" and not gym["Trend"]["batch"]
     assert sl["locations"]["kitchen"][0]["film_by"] == "2026-11-29"
     assert "Batch session 2026-11-29: 2 of 3" in content.format_shoot_list(sl)
+
+
+def test_add_note_and_one_off(tmp_path):
+    plan = Plan(tmp_path)
+    a = plan.add_idea("Gift guide", "humour", note="Trend 8 Dec.")
+    plan.add_note(a["id"], " Re-check 9 Dec: still live. ")
+    assert plan.idea(a["id"])["note"] == "Trend 8 Dec. Re-check 9 Dec: still live."
+    b = plan.add_idea("No note yet", "run")
+    plan.add_note(b["id"], "First line.")
+    assert plan.idea(b["id"])["note"] == "First line."
+    with pytest.raises(EditError, match="nothing to add"):
+        plan.add_note(a["id"], "  ")
+    plan.set_idea(a["id"], one_off="true")
+    assert plan.idea(a["id"])["one_off"] is True
+    with pytest.raises(EditError, match="one_off is true or false"):
+        plan.set_idea(a["id"], one_off="maybe")
+
+
+def test_episode_set_as_text_is_stored_as_a_number(tmp_path):
+    plan = Plan(tmp_path)
+    plan.add_series("s", "Series", "premise")
+    a = plan.add_idea("One", "run", series="s")
+    plan.set_idea(a["id"], episode="4")
+    assert plan.idea(a["id"])["episode"] == 4
+    a["episode"] = "4"  # older plans hold text episodes; adding must still number on
+    b = plan.add_idea("Two", "run", series="s")
+    assert b["episode"] == 5
+    with pytest.raises(EditError, match="whole number"):
+        plan.set_idea(a["id"], episode="four")

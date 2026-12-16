@@ -1,0 +1,334 @@
+{
+ "videos": {
+  "k_826GiBQO4": {
+   "url": "https://www.youtube.com/shorts/k_826GiBQO4",
+   "seconds": 46.1,
+   "rampfind": {
+    "ramps": {
+     "dur": 46.1,
+     "fps": 28.3,
+     "cuts": 17,
+     "heldShare": 0,
+     "stalls": 7,
+     "slow": [],
+     "fastIn": 0,
+     "doubled": []
+    },
+    "cuts": {
+     "cuts": 17,
+     "onAction": 1,
+     "still": 1,
+     "into": 9,
+     "outOf": 7,
+     "beforeMed": 1.22,
+     "afterMed": 1.14,
+     "chanceOn": 0.33,
+     "chanceStill": 0.15
+    }
+   },
+   "punchin": {
+    "dur": 46.1,
+    "cuts": 17,
+    "punchIns": 0,
+    "punchOuts": 0,
+    "share": 0,
+    "scales": [],
+    "times": [],
+    "medianGap": 1.32
+   }
+  },
+  "aao73NjQTdk": {
+   "url": "https://www.youtube.com/shorts/aao73NjQTdk",
+   "seconds": 133.9,
+   "rampfind": {
+    "ramps": {
+     "dur": 59.9,
+     "fps": 27.5,
+     "cuts": 31,
+     "heldShare": 0.21,
+     "stalls": 1,
+     "slow": {
+      "n": 2,
+      "first": [
+       {
+        "at": 24.51,
+        "slowSec": 1.1,
+        "rampIn": 1.01,
+        "rampOut": 1.53,
+        "depth": 0.15,
+        "dup": 0.19,
+        "fastIn": false
+       },
+       {
+        "at": 27.81,
+        "slowSec": 0.37,
+        "rampIn": 0.14,
+        "rampOut": 0.29,
+        "depth": 0.35,
+        "dup": 0.25,
+        "fastIn": true
+       }
+      ]
+     },
+     "fastIn": 1,
+     "doubled": {
+      "n": 23,
+      "first": [
+       {
+        "at": 0.76,
+        "sec": 0.67
+       },
+       {
+        "at": 3.03,
+        "sec": 0.56
+       },
+       {
+        "at": 6.02,
+        "sec": 0.67
+       }
+      ]
+     }
+    },
+    "cuts": {
+     "cuts": 31,
+     "onAction": 1,
+     "still": 5,
+     "into": 11,
+     "outOf": 10,
+     "beforeMed": 0.85,
+     "afterMed": 0.7,
+     "chanceOn": 0.3,
+     "chanceStill": 0.14
+    }
+   },
+   "punchin": {
+    "dur": 133.9,
+    "cuts": 32,
+    "punchIns": 0,
+    "punchOuts": 0,
+    "share": 0,
+    "scales": [],
+    "times": [],
+    "medianGap": 1.17
+   }
+  },
+  "_0COOleW_wE": {
+   "url": "https://www.youtube.com/shorts/_0COOleW_wE",
+   "seconds": 98.3,
+   "rampfind": {
+    "ramps": {
+     "dur": 59.9,
+     "fps": 27.5,
+     "cuts": 22,
+     "heldShare": 0.2,
+     "stalls": 3,
+     "slow": {
+      "n": 3,
+      "first": [
+       {
+        "at": 10.75,
+        "slowSec": 0.53,
+        "rampIn": 0.28,
+        "rampOut": 0.42,
+        "depth": 0.35,
+        "dup": 0.25,
+        "fastIn": false
+       },
+       {
+        "at": 22.71,
+        "slowSec": 0.29,
+        "rampIn": 0.35,
+        "rampOut": 0.43,
+        "depth": 0.24,
+        "dup": 0.33,
+        "fastIn": false
+       },
+       {
+        "at": 26.42,
+        "slowSec": 0.99,
+        "rampIn": 0.82,
+        "rampOut": 1.22,
+        "depth": 0.28,
+        "dup": 0.17,
+        "fastIn": false
+       }
+      ]
+     },
+     "fastIn": 0,
+     "doubled": {
+      "n": 18,
+      "first": [
+       {
+        "at": 1.26,
+        "sec": 0.68
+       },
+       {
+        "at": 2.47,
+        "sec": 0.95
+       },
+       {
+        "at": 3.7,
+        "sec": 0.39
+       }
+      ]
+     }
+    },
+    "cuts": {
+     "cuts": 21,
+     "onAction": 1,
+     "still": 1,
+     "into": 10,
+     "outOf": 4,
+     "beforeMed": 0.92,
+     "afterMed": 0.98,
+     "chanceOn": 0.11,
+     "chanceStill": 0.07
+    }
+   },
+   "punchin": {
+    "dur": 98.3,
+    "cuts": 18,
+    "punchIns": 0,
+    "punchOuts": 0,
+    "share": 0,
+    "scales": [],
+    "times": [],
+    "medianGap": 1.75
+   }
+  },
+  "2GCS-43TmwQ": {
+   "url": "https://www.youtube.com/shorts/2GCS-43TmwQ",
+   "seconds": 48.4,
+   "rampfind": {
+    "ramps": {
+     "dur": 48.3,
+     "fps": 27.6,
+     "cuts": 15,
+     "heldShare": 0.2,
+     "stalls": 1,
+     "slow": {
+      "n": 5,
+      "first": [
+       {
+        "at": 9.37,
+        "slowSec": 0.43,
+        "rampIn": 0.7,
+        "rampOut": null,
+        "depth": 0.16,
+        "dup": 0.18,
+        "fastIn": false
+       },
+       {
+        "at": 17.27,
+        "slowSec": 0.25,
+        "rampIn": 0.18,
+        "rampOut": 0.88,
+        "depth": 0.31,
+        "dup": 0.2,
+        "fastIn": true
+       },
+       {
+        "at": 25.26,
+        "slowSec": 0.54,
+        "rampIn": 0.71,
+        "rampOut": 0.17,
+        "depth": 0.12,
+        "dup": 0.25,
+        "fastIn": false
+       }
+      ]
+     },
+     "fastIn": 3,
+     "doubled": {
+      "n": 14,
+      "first": [
+       {
+        "at": 3.47,
+        "sec": 0.37
+       },
+       {
+        "at": 9.06,
+        "sec": 0.67
+       },
+       {
+        "at": 13.39,
+        "sec": 0.68
+       }
+      ]
+     }
+    },
+    "cuts": {
+     "cuts": 15,
+     "onAction": 3,
+     "still": 1,
+     "into": 9,
+     "outOf": 2,
+     "beforeMed": 1.05,
+     "afterMed": 1.49,
+     "chanceOn": 0.18,
+     "chanceStill": 0.05
+    }
+   },
+   "punchin": {
+    "dur": 48.4,
+    "cuts": 12,
+    "punchIns": 0,
+    "punchOuts": 0,
+    "share": 0,
+    "scales": [],
+    "times": [],
+    "medianGap": 1.21
+   }
+  },
+  "NghlacaDQs4": {
+   "url": "https://www.youtube.com/shorts/NghlacaDQs4",
+   "seconds": 31.4,
+   "rampfind": {
+    "ramps": {
+     "dur": 31.4,
+     "fps": 28.7,
+     "cuts": 19,
+     "heldShare": 0,
+     "stalls": 1,
+     "slow": {
+      "n": 1,
+      "first": [
+       {
+        "at": 8.63,
+        "slowSec": 0.71,
+        "rampIn": 0.12,
+        "rampOut": null,
+        "depth": 0.26,
+        "dup": 0,
+        "fastIn": true
+       }
+      ]
+     },
+     "fastIn": 1,
+     "doubled": []
+    },
+    "cuts": {
+     "cuts": 19,
+     "onAction": 1,
+     "still": 0,
+     "into": 7,
+     "outOf": 7,
+     "beforeMed": 0.97,
+     "afterMed": 1.03,
+     "chanceOn": 0.22,
+     "chanceStill": 0.1
+    }
+   },
+   "punchin": {
+    "dur": 31.4,
+    "cuts": 17,
+    "punchIns": 0,
+    "punchOuts": 0,
+    "share": 0,
+    "scales": [],
+    "times": [],
+    "medianGap": 1.15
+   }
+  }
+ }
+}

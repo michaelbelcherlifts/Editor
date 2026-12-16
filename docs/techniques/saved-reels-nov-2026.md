@@ -78,7 +78,9 @@ shot), with a lift held longer than the shots around it. A lift still shows whol
   once Michael says yes to the download.
 - hugomxnning's list of what makes an edit look machine-made is worth keeping as a check: every
   word over-animated, the same italic font everywhere, emojis and icons, dead space over 100 ms,
-  everything popping in, rounded corners on every box.
+  everything popping in, rounded corners on every box. Built: `stylebrain unslop FILE` (captions .txt/.srt
+  or a plan .json) flags the five that text and plan data show; dead space over 100 ms needs the cut
+  (`preshow`).
 
 ## The three questions (its.normss)
 
@@ -94,6 +96,15 @@ reads words only, so a miss is a prompt to look again, not a verdict.
 
 heydominik's trial reel ad uses the same order as a whole reel: pain point, a bit of value, then the
 ask, with a thin progress bar labelled PAIN POINT, VALUE, CTA along the bottom.
+`script-check SCRIPT --pain-value-cta` labels each line and flags a script out of that order.
+
+## Batch 2 DM lessons (Dec 2026)
+
+- Story Loop (many.talks.biz, #34): every line that closes a question opens the next one.
+  `script-check` flags a line that closes ("because", "so", "that's why", "the answer is") without
+  opening ("but", "until", a question, a number promise), leaving the last line and the ask alone.
+- Desire hook (kallawaymarketing, #28): an outcome the viewer wants tied to a person, "how X went from
+  A to B". It is the `desire` hook type; `script-check --intent coaching` warns on a pure info hook.
 
 ## Filming (bennettlooper)
 

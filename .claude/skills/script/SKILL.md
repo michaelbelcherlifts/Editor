@@ -112,6 +112,33 @@ One spoken line per line of text. Rules for each line:
 Mark where each effect would go and which beat it serves: stakes, turn or
 payoff. An effect that serves none is left out.
 
+## 3b. Make it sound spoken, not written
+
+Michael, 9 Dec 2026, on a joke script: "it's very obvious that this is an AI script".
+Before a script is shown to him:
+
+0. Run `uv run stylebrain voice-check SCRIPT.txt` first: it measures the cheap tells (not-X-but-Y, closers, staged
+   openers, dashes, stock words, a tidy CTA, a punch sentence ending every beat) so the skill pass starts clean.
+1. Run `.claude/skills/humanizer/SKILL.md` over it (embedded mode). The tells that
+   kept showing up in scripts written for him: "It's not X. It's Y.", "I'm not saying
+   X. The data is.", a short closer after every beat ("That's a squat."), three
+   parallel verbs, and a tidy call to action.
+2. Match his own way of talking: plain, a little run-on, "basically", "obviously",
+   "definitely". Use a transcript of him (`.stylebrain/transcripts/`) as the sample
+   when one is at hand.
+3. Borrow the flow of the creators he named, from their transcripts
+   (`hook-study/all-transcripts.md` on the PC), not the wording:
+   - Solid Heaston: flat first-person statements, one concrete action or odd
+     admission per shot, real numbers and brand names, no set-up and no punchline
+     voice. Jokes are said as plain facts and the next line moves on.
+   - Noah Anderson: a fact, then "so naturally I wanted to test that", then the day
+     in order. Casual fillers ("low-key", "pretty", "definitely"), admits what went
+     wrong, one running gag that comes back.
+   - Tren Twins style fake facts: the absurd number is stated flat in the first
+     line and the conclusion follows as if it were logic.
+4. A joke line never explains itself and never gets a second sentence that
+   repeats it. End on a concrete line, not a slogan.
+
 ## 4. Check it
 
 Save the script to a text file and run:
@@ -121,7 +148,9 @@ Save the script to a text file and run:
 Score the five story questions honestly, 1 to 5 each, from reading the script
 as a stranger would. The story must reach 20 of 25 before the script is
 offered as ready; under that, fix the story, not the wording. Fix every note
-the check prints, or say why it does not apply.
+the check prints, or say why it does not apply. Add `--intent INTENT` (a coaching
+script on an info hook gets a desire hook to try) and, for an ad or trial reel,
+`--pain-value-cta`. Run `stylebrain unslop` on the on-screen text or plan.
 
 ## What to give Michael
 

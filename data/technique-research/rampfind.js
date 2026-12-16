@@ -18,6 +18,9 @@
 // frame for 1.0 s (0.5x): read as doubled from 1.89 s for 1.33 s (true 2.0 s for 1.0 s).
 // On real Shorts (round 25) most candidates were a missed cut into a calmer shot or a move simply ending, so
 // read every one by eye with rfstrip before counting it.
+// Round 71: a stretch entered in 0.2 s or less is flagged fastIn. On 5 edits labelled speed ramp or velocity
+// that was 10 of 16 candidates (4.3 a minute); on 2 Shorts with no ramps, 1 of 7 (0.8 a minute). A lifter
+// slowing down or a move ending takes 0.25 to 1.2 s to fall, so fastIn is the likely-real filter.
 window.rfstart = async function (maxSec) {
   const v = [...document.querySelectorAll('video')].find(x => x.duration > 0);
   for (let i = 0; i < 50 && !v.videoHeight; i++) await new Promise(r => setTimeout(r, 100));
@@ -80,7 +83,7 @@ window.rfana = function (fr) {
       if (t1 - t0 >= 0.25 && entered) {
         const part = shot.slice(i, j), dup = part.filter(f => f[2] < 0.67).length / Math.max(1, part.length);
         slow.push({ at: +t0.toFixed(2), slowSec: +(t1 - t0).toFixed(2), rampIn: +(t0 - shot[k][0]).toFixed(2),
-          rampOut: e < m.length ? +(shot[e][0] - t1).toFixed(2) : null, depth: +(med(m.slice(i, j)) / hi).toFixed(2), dup: +dup.toFixed(2) });
+          rampOut: e < m.length ? +(shot[e][0] - t1).toFixed(2) : null, depth: +(med(m.slice(i, j)) / hi).toFixed(2), dup: +dup.toFixed(2), fastIn: t0 - shot[k][0] <= 0.2 });
       }
       lastEnd = j; i = Math.max(j, i + 1);
     }
@@ -98,7 +101,13 @@ window.rfana = function (fr) {
     } else i++;
   }
   const dur = fr[n - 1][0] - fr[0][0];
-  return { dur: +dur.toFixed(1), fps: +fps.toFixed(1), cuts: cutIdx.length, heldShare: +(held / n).toFixed(2), stalls, slow, doubled };
+  // round 100: footage shot at 24 fps on a 30 fps timeline repeats one frame in five through the whole video
+  // (held share ~0.2 in every fifth of it). That is not slow motion, so the doubled runs it makes are dropped.
+  const fifths = [0, 1, 2, 3, 4].map(k => fr.filter(f => f[0] >= fr[0][0] + dur * k / 5 && f[0] < fr[0][0] + dur * (k + 1) / 5));
+  const pulldown = fifths.every(p => p.length >= 10 && (s => s >= 0.12 && s <= 0.3)(p.filter(f => f[2] < 0.67).length / p.length));
+  return { dur: +dur.toFixed(1), fps: +fps.toFixed(1), cuts: cutIdx.length, heldShare: +(held / n).toFixed(2), stalls, slow,
+    fastIn: slow.filter(q => q.fastIn).length, pulldown, doubled: pulldown ? [] : doubled,
+    ...(pulldown ? { note: `24 fps footage on a 30 fps timeline: ${doubled.length} doubled-frame runs are its pulldown, not slow motion` } : {}) };
 };
 window.rfrun = async function (maxSec) {
   await rfstart(maxSec); for (let i = 0; i < 38 && !__rf.done; i++) await new Promise(r => setTimeout(r, 1000));
@@ -114,4 +123,26 @@ window.rfstrip = async function (t0, t1, n) {
   document.getElementById('__rfs')?.remove(); c.id = '__rfs';
   Object.assign(c.style, { position: 'fixed', left: '0', top: '0', zIndex: 99999, maxWidth: '100vw' }); document.body.appendChild(c);
   return 'drawn';
+};
+// rfcut(): cut on action from rfrun's frame rows (round 75), the same measure as cutmotion.js without avsync:
+// motion over the 3 new pictures either side of each cut against the median between cuts; onAction when both
+// sides are 1.5x or more, still when both are under 0.6x, into/outOf when one side is 1.3x the other.
+window.rfcut = function () {
+  const fr = __rf.fr, n = fr.length;
+  const med = a => { const s = [...a].sort((p, q) => p - q); return s[s.length >> 1] || 0; };
+  const cut = [];
+  for (let i = 0; i < n; i++) {
+    const w = fr.filter(f => Math.abs(f[0] - fr[i][0]) <= 0.5).map(f => f[1]);
+    if (fr[i][1] > 18 && fr[i][1] > 4 * med(w) && (!cut.length || fr[i][0] - fr[cut.at(-1)][0] > 0.2)) cut.push(i);
+  }
+  const isC = new Set(cut), m = med(fr.filter((f, i) => !isC.has(i)).map(f => f[1])) || 1;
+  const win = (i, d) => { const v = []; for (let k = 1; k <= 3; k++) { const j = i + d * k; if (fr[j] && !isC.has(j)) v.push(fr[j][1]); } return v.length ? v.reduce((a, b) => a + b, 0) / v.length / m : null; };
+  const rows = cut.map(i => ({ t: +fr[i][0].toFixed(2), b: win(i, -1), f: win(i, 1) })).filter(r => r.b !== null && r.f !== null);
+  const rnd = []; for (let i = 4; i < n - 4; i += 7) if (![...isC].some(c => Math.abs(c - i) < 6)) { const b = win(i, -1), f = win(i, 1); if (b && f) rnd.push([b, f]); }
+  const mv = (b, f) => b >= 1.5 && f >= 1.5, st = (b, f) => b < 0.6 && f < 0.6, r2 = x => +x.toFixed(2);
+  return { cuts: rows.length, onAction: rows.filter(r => mv(r.b, r.f)).length, still: rows.filter(r => st(r.b, r.f)).length,
+    into: rows.filter(r => r.f > r.b * 1.3).length, outOf: rows.filter(r => r.b > r.f * 1.3).length,
+    beforeMed: rows.length ? r2(med(rows.map(r => r.b))) : null, afterMed: rows.length ? r2(med(rows.map(r => r.f))) : null,
+    chanceOn: rnd.length ? r2(rnd.filter(r => mv(r[0], r[1])).length / rnd.length) : null,
+    chanceStill: rnd.length ? r2(rnd.filter(r => st(r[0], r[1])).length / rnd.length) : null };
 };

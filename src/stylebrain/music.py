@@ -185,7 +185,8 @@ def snap_cuts(edit: EditList, beats: list[float], max_trim: float = 0.3, words: 
 # The voice is first brought up to one level, so a quiet line and a shouted one lower the music by the
 # same amount. Michael wants the music consistent: the level is set by the bed's own gain (-21 by default),
 # and this is only a small dip. Earlier versions dropped it 10 to 20 dB (ratio 8), then about 5 dB (ratio 2);
-# on a real reel 5 dB was still heard as the music swinging.
+# on a real reel 5 dB was still heard as the music swinging. The reference Shorts do the same: none of 5 lets the
+# bed come up between sentences (techniques/voice-music-gap.md, round 68).
 DUCK_KEY = "volume=24dB,alimiter=limit=0.5:level=false"
 DUCK = "threshold=0.1:ratio=1.25:attack=80:release=1500"
 

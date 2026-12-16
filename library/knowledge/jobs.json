@@ -1,0 +1,534 @@
+{
+ "about": "What a thread reads and runs for one job, printed by `stylebrain brief JOB`. scopes pick his rules from directives.json; read lists files to open (and nothing else); first and after are the commands in order.",
+ "jobs": {
+  "edit": {
+   "about": "cut or change an edit of a talking reel",
+   "scopes": [
+    "edit"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/talk-edit/SKILL.md",
+    ".claude/skills/house-rules/SKILL.md",
+    "docs/techniques/sound-and-cut-timing.md"
+   ],
+   "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
+    "stylebrain rules",
+    "stylebrain show"
+   ],
+   "after": [
+    "stylebrain build  (relay the report; say the new length in one line)",
+    "after a re-render: stylebrain glance NEW --against OLD, and look only at what changed",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
+   ]
+  },
+  "first-cut": {
+   "about": "a first cut made for him from a raw recording",
+   "scopes": [
+    "edit"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/autopilot/SKILL.md",
+    ".claude/skills/house-rules/SKILL.md"
+   ],
+   "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
+    "stylebrain rules",
+    "stylebrain presets",
+    "stylebrain auto"
+   ],
+   "after": [
+    "list every cut autopilot made",
+    "stylebrain build",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
+   ]
+  },
+  "lift": {
+   "about": "cut a clip of a lift",
+   "scopes": [
+    "edit",
+    "footage"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/talk-edit/SKILL.md",
+    "docs/techniques/cut-on-action.md"
+   ],
+   "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
+    "stylebrain footage-find --lift NAME",
+    "stylebrain reps CLIP --sheet",
+    "stylebrain rep-check"
+   ],
+   "after": [
+    "stylebrain rep-trim",
+    "stylebrain build",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
+   ]
+  },
+  "hook": {
+   "about": "write or test a hook line or frame-1 text",
+   "scopes": [
+    "hook",
+    "story",
+    "text",
+    "brand"
+   ],
+   "read": [
+    ".claude/skills/script/SKILL.md",
+    "docs/techniques/hook-timing.md"
+   ],
+   "first": [
+    "stylebrain hooks",
+    "stylebrain ledger-prescribe",
+    "stylebrain know-check \"THE LINE\""
+   ],
+   "after": [
+    "stylebrain hook-check",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
+   ]
+  },
+  "script": {
+   "about": "plan or write a video before he films",
+   "scopes": [
+    "story",
+    "hook",
+    "brand",
+    "voice"
+   ],
+   "read": [
+    ".claude/skills/script/SKILL.md",
+    "docs/techniques/re-hooks.md"
+   ],
+   "first": [
+    "stylebrain intents",
+    "stylebrain angles",
+    "stylebrain know-check --file SCRIPT --context script"
+   ],
+   "after": [
+    "stylebrain script-check --intent INTENT",
+    "stylebrain shoot-list",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
+   ]
+  },
+  "animation": {
+   "about": "a title, caption, callout or explainer graphic",
+   "scopes": [
+    "text",
+    "look"
+   ],
+   "read": [
+    ".claude/skills/animate/SKILL.md",
+    "docs/looks.md",
+    "docs/techniques/placement.md",
+    "docs/techniques/text-hold.md"
+   ],
+   "first": [
+    "stylebrain arsenal",
+    "stylebrain templates",
+    "stylebrain fonts"
+   ],
+   "after": [
+    "stylebrain placement-check",
+    "stylebrain unslop PLAN_OR_CAPTIONS"
+   ]
+  },
+  "effect": {
+   "about": "recreate an effect from a link or screenshots, or add one to the arsenal",
+   "scopes": [
+    "text",
+    "look",
+    "edit"
+   ],
+   "read": [
+    ".claude/skills/copy-effect/SKILL.md",
+    ".claude/skills/animate/SKILL.md",
+    "docs/keyframes.md"
+   ],
+   "first": [
+    "stylebrain arsenal",
+    "stylebrain keyframe-list",
+    "stylebrain checklist --detail",
+    "stylebrain arsenal-gaps",
+    "stylebrain ref-fetch URL"
+   ],
+   "after": [
+    "stylebrain ref-compare",
+    "stylebrain effect-save",
+    "stylebrain arsenal-check"
+   ]
+  },
+  "grade": {
+   "about": "colour: his look, a LUT from a reference",
+   "scopes": [
+    "grade",
+    "look"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/colour-look/SKILL.md",
+    "docs/signature-look.md",
+    "docs/grading-pipeline.md",
+    "docs/techniques/skin-tone.md"
+   ],
+   "first": [
+    "stylebrain look-next",
+    "stylebrain signature-list",
+    "stylebrain signature-trace"
+   ],
+   "after": [
+    "stylebrain signature-sheet",
+    "stylebrain preshow GRADED --source UNGRADED --same-light  (the grade against the source: not darker, not greyer, light as even; before he sees it)"
+   ]
+  },
+  "sound": {
+   "about": "sound effects, music under an edit, cuts on the beat",
+   "scopes": [
+    "sound",
+    "music"
+   ],
+   "read": [
+    ".claude/skills/sound-effects/SKILL.md",
+    ".claude/skills/music/SKILL.md",
+    "docs/techniques/voice-music-gap.md"
+   ],
+   "first": [
+    "stylebrain sfx-list",
+    "stylebrain song-list",
+    "stylebrain music-beats"
+   ],
+   "after": [
+    "stylebrain export-check FILE --talking"
+   ]
+  },
+  "export": {
+   "about": "finish an edit: the file, its checks, its record and a preview",
+   "scopes": [
+    "distribution",
+    "trials"
+   ],
+   "read": [
+    ".claude/skills/export/SKILL.md"
+   ],
+   "first": [
+    "stylebrain preshow FILE --status  (the file he approved has a passing review)",
+    "stylebrain recipe-set --intent NAME --hook-line \"...\" --hook-type TYPE --look NAME",
+    "stylebrain finish"
+   ],
+   "after": [
+    "stylebrain glance FILE  (script check and one small picture; `--against LAST_VERSION` shows only what changed). Look at that picture, not at separate frames",
+    "stylebrain ledger-recipes",
+    "the five trial versions (brief trials)"
+   ]
+  },
+  "calendar": {
+   "about": "plan what to post and film",
+   "scopes": [
+    "calendar",
+    "distribution",
+    "brand"
+   ],
+   "read": [
+    ".claude/skills/content-calendar/SKILL.md"
+   ],
+   "first": [
+    "stylebrain plan-sync pull",
+    "stylebrain plan-brief",
+    "stylebrain calendar",
+    "stylebrain idea-find WORDS  (in place of idea-list, which prints every idea)",
+    "stylebrain plan-intents WEEK"
+   ],
+   "after": [
+    "stylebrain know-check \"IDEA TEXT\" --context idea",
+    "stylebrain shoot-list",
+    "stylebrain plan-sync push --label \"what changed\""
+   ]
+  },
+  "trials": {
+   "about": "the five Trial Reel versions of a finished reel",
+   "scopes": [
+    "trials",
+    "remix",
+    "distribution"
+   ],
+   "read": [
+    ".claude/skills/trial-reels/SKILL.md",
+    "docs/trial-reels.md"
+   ],
+   "first": [
+    "stylebrain trial-suggest",
+    "stylebrain trial-make"
+   ],
+   "after": [
+    "stylebrain trial-schedule",
+    "stylebrain trial-list"
+   ]
+  },
+  "crosspost": {
+   "about": "one reel made ready for each app",
+   "scopes": [
+    "distribution",
+    "brand"
+   ],
+   "read": [
+    ".claude/skills/cross-post/SKILL.md",
+    "docs/publishing-setup.md"
+   ],
+   "first": [
+    "stylebrain crosspost",
+    "stylebrain crosspost-week"
+   ],
+   "after": [
+    "never post: `publish` only on his confirmed click"
+   ]
+  },
+  "photo": {
+   "about": "stills, carousels, covers and stories",
+   "scopes": [
+    "photo",
+    "look"
+   ],
+   "read": [
+    ".claude/skills/social-posts/SKILL.md",
+    "docs/aesthetic-shots.md"
+   ],
+   "first": [
+    "stylebrain sizes",
+    "stylebrain photo",
+    "stylebrain carousel-draft"
+   ],
+   "after": [
+    "stylebrain package"
+   ]
+  },
+  "creature": {
+   "about": "a creature photo (paused until he says otherwise)",
+   "scopes": [
+    "photo"
+   ],
+   "read": [
+    "docs/creature-photos-playbook.md",
+    "docs/creature-photos.md"
+   ],
+   "first": [
+    "stylebrain summon-pick",
+    "stylebrain summon-pose"
+   ],
+   "after": [
+    "log each grade he gives in data/creature-photos/grades.json"
+   ]
+  },
+  "story": {
+   "about": "a true story retold as a low-poly or overworld scene",
+   "scopes": [
+    "ps2",
+    "story"
+   ],
+   "read": [
+    "docs/ps2-stories.md"
+   ],
+   "first": [
+    "stylebrain ps2-stills",
+    "stylebrain ps2-voices"
+   ],
+   "after": [
+    "stylebrain ps2-story"
+   ]
+  },
+  "longform": {
+   "about": "a long YouTube video planned, cut or checked",
+   "scopes": [
+    "longform",
+    "story"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/long-form/SKILL.md",
+    "docs/long-form.md",
+    "docs/techniques/most-replayed.md"
+   ],
+   "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
+    "stylebrain outline",
+    "stylebrain chapters"
+   ],
+   "after": [
+    "stylebrain longform-check",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
+   ]
+  },
+  "autoclip": {
+   "about": "reels cut out of a long recording",
+   "scopes": [
+    "edit",
+    "model"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    ".claude/skills/auto-clip/SKILL.md"
+   ],
+   "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
+    "stylebrain clip-find VIDEO"
+   ],
+   "after": [
+    "stylebrain clip-cut",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
+   ]
+  },
+  "review": {
+   "about": "how a cut compares, its score and tier",
+   "scopes": [
+    "model",
+    "story"
+   ],
+   "read": [
+    ".claude/skills/review-cut/SKILL.md",
+    ".claude/skills/copy-style/SKILL.md"
+   ],
+   "first": [
+    "stylebrain intents",
+    "stylebrain score",
+    "stylebrain review"
+   ],
+   "after": [
+    "stylebrain verdict NAME TIER --words \"...\"  (when he grades it)"
+   ]
+  },
+  "technique-research": {
+   "about": "a how-to-edit research round: cloud rounds (repo data, web search) by default; video rounds in the browser pane on the Mac",
+   "scopes": [
+    "model"
+   ],
+   "read": [
+    "docs/techniques/README.md",
+    "data/technique-research/README.md"
+   ],
+   "first": [
+    "stylebrain research-next --round N  (a cloud round by default; --browser for a video round in the Mac's browser pane)",
+    "stylebrain research-kit --tools avsync,rampfind  (once per change of tools; then one loader line per page)",
+    "stylebrain pace-shape --library and technique-targets  (what is measured already; add new numbers to data/technique-research/targets.json with their round)"
+   ],
+   "after": [
+    "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)",
+    "stylebrain research-log technique \"what it found\"",
+    "add the round number to data/technique-research/coverage.json for that creator and tool"
+   ]
+  },
+  "growth-research": {
+   "about": "a growth research round (every 6 hours) feeding the calendar",
+   "scopes": [
+    "calendar",
+    "brand",
+    "hook"
+   ],
+   "read": [
+    "data/technique-research/README.md",
+    ".claude/skills/content-calendar/SKILL.md"
+   ],
+   "first": [
+    "stylebrain plan-sync pull",
+    "stylebrain plan-brief  (never open plan.json)",
+    "stylebrain trend-stale  (trend ideas whose evidence is over 14 days old: re-check the coming posts first)",
+    "stylebrain trend-sources  (roundup pages due; --prompt for a web-fetch agent, then --read NAME ...)",
+    "in the pane, after the kit loader: kit.scout(['query one','query two'], 'week'), then kit.poll(), then kit.dump()",
+    "stylebrain research-digest SCOUT.json --save"
+   ],
+   "after": [
+    "stylebrain know-check \"IDEA TEXT\" --context idea",
+    "stylebrain idea-find WORDS  (a duplicate? change it with idea-set)",
+    "stylebrain idea-add  (a trend one-off: idea-set ID --set one_off=true)",
+    "stylebrain idea-set ID --add-note \"Re-check DATE (source): ...\"  (dated evidence on an existing idea)",
+    "stylebrain plan-sync push --label \"growth rN\"  (backs up into one zip; no plan.before files)",
+    "stylebrain research-log growth \"what it found\""
+   ]
+  },
+  "trend-scout": {
+   "about": "a trend-scouting session on the burner account",
+   "scopes": [
+    "calendar",
+    "distribution"
+   ],
+   "read": [
+    ".claude/skills/trend-scout/SKILL.md",
+    "docs/trend-scout.md"
+   ],
+   "first": [
+    "data/trend-scout/reels_scout.js in the pane"
+   ],
+   "after": [
+    "write the trend report into library/trends/",
+    "stylebrain research-log burner \"what it found\""
+   ]
+  },
+  "dashboard": {
+   "about": "work on the dashboard",
+   "scopes": [
+    "dashboard"
+   ],
+   "read": [
+    "docs/dashboard.md"
+   ],
+   "first": [
+    "stylebrain dashboard-data pull /mnt/project-files/dashboard/data   (in the cloud; on a computer, the folder the zips were unpacked into)",
+    "stylebrain dashboard"
+   ],
+   "after": [
+    "uv run pytest tests/test_dashboard.py tests/test_dashdata.py",
+    "stylebrain dashboard-data push FOLDER   (when data changed, so it does not live on one computer only)"
+   ]
+  },
+  "templates": {
+   "about": "anything that mass-produces videos from a proven formula",
+   "scopes": [
+    "templates",
+    "remix",
+    "model"
+   ],
+   "read": [
+    "docs/template-plan.md",
+    "docs/hook-ledger.md"
+   ],
+   "first": [
+    "stylebrain ledger-formulas",
+    "stylebrain recipe-show FILE"
+   ],
+   "after": [
+    "stylebrain recipe-run FILE NAME --swap OLD=NEW"
+   ]
+  },
+  "code": {
+   "about": "add or change a part of the editor",
+   "scopes": [
+    "process"
+   ],
+   "read": [
+    "docs/hard-stops.md",
+    "docs/system.md"
+   ],
+   "first": [
+    "work in a separate clone or worktree, never in the checkout a running edit uses (stylebrain edit-lock shows who holds the machine)",
+    "stylebrain where KEYWORD",
+    "stylebrain know --gaps"
+   ],
+   "after": [
+    "uv run pytest",
+    "add the module's line to docs/layout.md",
+    "stylebrain know-verify",
+    "any pool takes its size from machine.workers(); any heavy command goes through machine.watched or `stylebrain run-capped`"
+   ]
+  }
+ }
+}

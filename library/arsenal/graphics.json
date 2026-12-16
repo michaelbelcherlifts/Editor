@@ -573,5 +573,308 @@
    "field-report"
   ],
   "about": "Each changed digit rolls upward in its own masked column, right to left (axisrunn's 2025 to 2026 year roll, 249K likes; burner report 29 Nov). For a PR, a year, a day count or bodyweight; --set spins=1 adds a full turn for a bigger build. Land the last digit on the lockout or the beat."
+ },
+ {
+  "kind": "graphic",
+  "creators": [
+   "hybridtg"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.55
+   }
+  ],
+  "id": "gx-stats-card",
+  "name": "Meet stats card (counts up over the walk-off)",
+  "template": "stats_card",
+  "params": {
+   "title": "First meet, done",
+   "sub": "93 kg · Raw",
+   "stats": "Squat=272.5 kg;Bench=180 kg;Deadlift=310 kg;DOTS=516.2;Total=762.5 kg",
+   "highlight": "Total",
+   "style": "glass",
+   "duration": 4.0
+  },
+  "beats": [
+   "payoff",
+   "number",
+   "value"
+  ],
+  "energy": 3,
+  "looks": [
+   "editorial",
+   "clean-teaching",
+   "field-report"
+  ],
+  "about": "Burner report 29 Nov s3 (Hybrid TG's 50-mile finish with his run stats over the finish line, 209K views): an app-style activity card over the last lift or the walk-off, rows landing one after another and every number counting up; the highlight stat (Total or DOTS) big in the accent. For a meet result, a PR session or a run. style glass, dark or light; it sits above the caption and buttons and grows upward."
+ },
+ {
+  "id": "gx-camcorder",
+  "kind": "graphic",
+  "name": "Camcorder HUD (REC, timecode, corner brackets)",
+  "template": "camcorder",
+  "params": {
+   "label": "",
+   "tag": "4K 60",
+   "lens": "24mm",
+   "start_tc": "00:00:00",
+   "duration": 6.0
+  },
+  "beats": [
+   "opener",
+   "montage",
+   "behind-the-scenes",
+   "reveal"
+  ],
+  "energy": 3,
+  "creators": [
+   "simon__saad"
+  ],
+  "sfx": [],
+  "looks": [
+   "raw",
+   "cinematic",
+   "field-report"
+  ],
+  "about": "DM study 7 Dec (simon__saad's gym effects reel): a camera viewfinder over every shot so the footage reads as raw tape: a blinking REC dot, a running timecode, corner brackets, a battery, a format tag and lens, and an optional label naming the effect or the moment (he named each effect this way). Our own generic design: never a camera maker's name or model (the template refuses them). Sits clear of the status bar, caption and buttons; `grain` adds faint scan lines. For a training montage, a 'day in the life' or an effects showcase. Offer it."
+ },
+ {
+  "id": "gx-drawn-marks",
+  "kind": "graphic",
+  "name": "Hand-drawn arrows and circles (draw themselves on)",
+  "template": "drawn_marks",
+  "params": {
+   "marks": "arrow 0.25,0.42 0.45,0.62 @0.4;circle 0.55,0.66 0.12 @1.2",
+   "duration": 4.0
+  },
+  "beats": [
+   "value",
+   "explain",
+   "number",
+   "reveal"
+  ],
+  "energy": 2,
+  "creators": [
+   "thisiszohair"
+  ],
+  "sfx": [
+   {
+    "tag": "pen",
+    "at": 0.4
+   }
+  ],
+  "looks": [
+   "clean-teaching",
+   "editorial"
+  ],
+  "about": "DM study 7 Dec (thisiszohair's editing breakdown, 64.2K): white pen strokes that draw themselves on to point at what he is explaining: 'arrow X1,Y1 X2,Y2 @T', 'circle X,Y R @T', 'underline X,Y LENGTH @T' (shares of the frame). Each stroke wobbles a little so it reads as hand-drawn. Over the breakdown layout (`stylebrain card`), a form check, a program sheet or a chart. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-ring",
+  "name": "Stat ring fill",
+  "params": {
+   "value": 760,
+   "of": 900,
+   "unit": "KG",
+   "label": "meet total",
+   "shape": "ring"
+  },
+  "beats": [
+   "stat",
+   "progress",
+   "payoff"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "about": "A big number counts up while a ring fills to how far along it is (760 of 900): progress toward a goal. Other shapes with --set shape=iris|bar|diamond|wipe|star. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-iris",
+  "name": "Stat iris reveal",
+  "params": {
+   "value": 516,
+   "label": "DOTS",
+   "shape": "iris"
+  },
+  "beats": [
+   "stat",
+   "reveal",
+   "hook"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "about": "A circle opens on a big stat and the number counts up inside it, for one number that lands the point. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "stat_reveal",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-stat-bar",
+  "name": "Stat column fill",
+  "params": {
+   "value": 220,
+   "of": 250,
+   "unit": "G",
+   "label": "protein today",
+   "shape": "bar"
+  },
+  "beats": [
+   "stat",
+   "value",
+   "food"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "about": "A column fills from the bottom to the share reached while the number counts up: macros, reps, days done. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "word_swap",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-word-swap",
+  "name": "Word swap (one word keeps changing)",
+  "params": {
+   "lead": "I'M A",
+   "words": "LIFTER,RUNNER,CODER,CHESS NERD"
+  },
+  "beats": [
+   "intro",
+   "hook",
+   "identity"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.3
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A fixed lead line with one word that rolls up out of a slot and keeps changing, the last one stays: who he is in one beat (stat maxing: lifter, runner, coder). Words with --set words=A,B,C; pace with --set every=0.6. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "terminal_card",
+  "energy": 2,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-terminal-card",
+  "name": "Terminal that types",
+  "params": {
+   "lines": "$ uv run stylebrain build|building timeline v5 ...|done: 42 cuts, 0 problems"
+  },
+  "beats": [
+   "story",
+   "explain",
+   "value"
+  ],
+  "sfx": [
+   {
+    "tag": "keyboard",
+    "at": 0.45
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A dark code terminal window that types its command and prints the answer, cursor blinking: for tool-building and behind-the-scenes moments. Lines with --set lines='$ cmd|output'. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "tracking_title",
+  "energy": 1,
+  "creators": [],
+  "looks": [
+   "cinematic"
+  ],
+  "id": "gfx-tracking-title",
+  "name": "Cinematic title, letters drifting apart",
+  "params": {
+   "text": "STAT MAXING",
+   "sub": "day 1 of 100"
+  },
+  "beats": [
+   "intro",
+   "chapter",
+   "vibe"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A calm cinematic title: it comes out of a blur and its letters drift slowly apart, with a small spaced line under it. Words with --set text=... sub=...; serif with --set font=instrument. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "ui_card",
+  "energy": 2,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-ui-card",
+  "name": "App-style stats card",
+  "params": {
+   "title": "TODAY",
+   "rows": "Squat:330 kg|Bench:160 kg|Deadlift:270 kg|2-mile:13:25"
+  },
+  "beats": [
+   "stat",
+   "progress",
+   "value"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.35
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A clean app-style card, rows sliding in one after another with the numbers in the accent colour: a day's log, a program, a comparison. Rows with --set rows='Label:value|...'. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "split_text",
+  "energy": 4,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-split-text",
+  "name": "Split text reveal",
+  "params": {
+   "words": "MID,ELITE,STAT MAXED"
+  },
+  "beats": [
+   "hook",
+   "payoff",
+   "punchline"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.5
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A word splits along its middle, the halves sliding off either way to show the next word underneath: before/after, a turn in the story. Words with --set words=A,B,C. Offer it."
  }
 ]

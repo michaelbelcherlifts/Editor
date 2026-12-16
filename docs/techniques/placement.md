@@ -139,9 +139,131 @@ as the default, because the measured reference hooks (Russel Orhii, Noah
 Anderson) sit there. `hook_low` is an option to offer and to test in trial
 reels (the hook-text version).
 
+## How big captions are (round 27, 29 Nov 2026)
+
+- **Script:** `data/technique-research/capsize.js`, pasted into a YouTube
+  Shorts page in the browser pane. Look at a frame to find the caption band,
+  then run `await csrun([top, bottom], 12)`.
+- **What it reads:** it seeks to 12 frames and finds caption pixels inside the
+  band with the colour-agnostic rule from `capword.js`. It keeps only the
+  densest cluster of text, so lights and shirts beside the caption drop out.
+- **Letter height:** the tallest run of text rows, as a share of the frame
+  height. That is cap height for capitals, and includes the outline.
+- **Line width:** the cluster's span, as a share of the frame width.
+- **Check:** in headless Chromium, yellow Anton with a black outline read a
+  letter height of 0.080 (the fill alone is 0.082) and a width of 0.74 (0.73).
+
+| Short | caption | letter height | line width |
+|---|---|---|---|
+| MekLuvin (`B_UIeWKgmsk`) | one word, white capitals | 4.2% | 18% |
+| Alex Eubank (`xY9J8F-168w`) | two or three words, white and yellow capitals | 2.2% | 44% |
+| Jun Yuh (`1TUqBo-GJDM`) | one word, small lowercase | 2.0% | 14% |
+| Vince Wilkinson (`bP-IxpAmtck`) | the price tracker, serif digits | 4.7% | 17% |
+
+Good Good's captions (round 26) were smaller still, too small to read at this
+width. Each row is the median of the frames that had a caption: 8 to 12 of 12.
+
+What it shows:
+
+1. **Spoken captions come in two sizes.** Gag and skit Shorts (MekLuvin) use
+   one bold word, about 4% of the frame height. Talking and story Shorts
+   (Alex, Jun, Good Good) keep the words small, about 2%, so the face and the
+   picture carry the moment.
+2. **A number that is the story is big.** Vince's running price total is
+   the largest text measured, at 4.7%.
+3. **No caption line runs past half the width.** The widest was Alex's
+   three-word line, at 44%.
+
+The editor's `house_captions` set 100 px Montserrat Black on a 1920 px frame.
+That is a cap height of about 3.6%, or about 4.3% with the 7 px outline. That
+matches the bold one-word group. For a calm talking or story video, the
+smaller group is about `--set size=55`. That size is Michael's call; the
+default has not changed. A group of three words can run wider than these
+references. `max_chars` (16) and the 86% box keep it to two lines.
+
+## Instagram Reels: Adam Yu and Dylan Turner (round 36, 2 Dec 2026)
+
+Instagram is his main app, so nine of the newest reels were watched signed out
+in the browser pane (four of Adam Yu's, five of Dylan Turner's), one frame a
+second, with a line every 10% of the height. The automatic text finder
+(`textmap.js`) was no use on Adam's neon gym, where the lights read as text,
+so every reel was read by eye.
+
+| reel | length | text, where (share of the height from the top), and how long |
+|---|---|---|
+| Adam Yu, 4 physique reels (gym, street, beach, outdoor bars) | 12 to 15 s | none at all: posing set to a song, the words live in the post caption |
+| Dylan, "your strength will change throughout the year" | 50 s | letterboxed (black bars top and bottom); yellow caps title at 14 to 23%, the whole reel |
+| Dylan, "kindness is free" | 19 s | white caps title at about 47%, the whole reel; what people say, word by word, under it at 55 to 62%, white with one yellow word |
+| Dylan, "when you have gym aura" | 15 s | letterboxed setup: title at 22 to 27%, quoted lines at 47 to 55%; at 8 s it cuts to the full-frame lift with no text |
+| Dylan, "the grip that helped my bench increase" | 49 s | letterboxed; small yellow title at 14 to 20%, the whole reel |
+| Dylan, "how to squat" | 32 s | one yellow caps cue per shot, changing with each cut (about every 4 s): 13 to 20% on 6 of 8, moved down to 30 to 37% when the bar or head would sit under it |
+
+What it shows:
+
+- **A title held for the whole reel** is Dylan's habit: 4 of 5 reels open on
+  one label on frame 1, and 3 keep it to the end. The editor's `hook` slot
+  assumed the hook leaves by 3 to 5 s, as in the Shorts measured before. A
+  new `title` slot (12 to 27%) holds the Instagram way.
+- The title sits high (13 to 27%) except when the person's face is there;
+  then it moves to the middle (47%). Nothing sits below 62%, clear of
+  Instagram's caption and name lines at the bottom 20%.
+- Quoted dialogue (what a stranger said) goes in the middle, 47 to 62%,
+  just under the title: his "real stranger moments" format from project memory.
+- On the lift itself the text goes away (the gym aura reel), the same as the
+  "none over wordless lifting" rule for captions.
+- Adam Yu puts no text on his physique reels: for a flex or pose reel the
+  picture is the hook.
+
+For Michael: a series title that stays up (the stat maxing day label, or a
+skill name) goes in the `title` slot, in the pixel text box with the house
+font; quoted lines from people in the gym go in a speech-bubble box at 47 to
+62%; pose and physique reels can go without text. Which to use stays his call;
+no default changed.
+
+### Round 40: Vince Wilkinson's newest Instagram reels (2 Dec 2026)
+
+Four of his newest reels, read the same way (one frame a second, by eye).
+
+| reel | length | text, where, and how long |
+|---|---|---|
+| talking with a friend, shirtless, gym | 14 s | none; no captions on the talk |
+| "strongman full press day (don't do this)" | 74 s | small white thin serif caps at 57 to 65% (across his waist), frame 1 only, gone by 4 s |
+| push session montage | 24 s | none |
+| "19 days out from Xenom" | 51 s | small white thin serif caps at 8 to 15%, frame 1 only, gone by 4 s |
+
+Vince is the opposite of Dylan Turner: two of four reels open on a short
+label that leaves within 4 s (the `hook` slot's timing), the other two have
+no text, and nothing is held. His label is small, thin and serif, not bold
+caps. The day count before a show ("19 days out from Xenom") is the same idea
+as the stat maxing day counter (`series_header`); Vince shows it once on
+frame 1 and lets the footage carry the rest.
+
+Across the three Instagram creators (13 reels): Adam Yu never uses text,
+Vince uses a brief label, Dylan holds a title. There is no single Instagram
+habit, so the slot to use is a style choice for Michael per series.
+
+## Where eyes go when captions and a face share the screen (round 127, web, 16 Dec 2026)
+
+Eye-tracking studies of subtitled video (none on phones or Shorts):
+
+- Spanish learners watching an English talking video with bottom captions spent about 57% of the caption time on
+  the captions, 23% on the speaker's eyes and 15% on the mouth (Romero-Ortells et al., [Essex repository](https://repository.essex.ac.uk/43425/1/Visual%20attention%20in%20bilingual%20instructional%20videos.pdf), Table 3).
+- Faster subtitles take more of the eyes: the share of subtitle time spent reading rose from 12 to 20 characters
+  a second in every group (about 0.40 to 0.44 for English viewers with English audio, more in a foreign language),
+  and slow subtitles drew re-reading (Szarkowska and Gerber-Morón 2018, [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC6007935/);
+  numbers from a summary of the article, not checked line by line). An older study found captions turn watching
+  into "primarily a reading process" and faster captions mean more reading ([Jensema et al. 2000](https://muse.jhu.edu/article/383852/summary)).
+- None of these tested caption position against face-watching time.
+
+What it means for us: on-screen text takes roughly half the viewer's eyes while it is up, more when it is fast or
+in long lines. That backs keeping captions near his face (the house slot, chin height for lyric captions) so the
+eyes travel less, keeping `READ_CPS` at 17 rather than 20, and keeping text short when the picture carries the
+moment (a lift). Nothing here says top beats bottom; the slots stay as `placement.py` sets them.
+
 ## Next to measure
 
-- The same frame-by-frame look at Instagram Reels from his creators (Dylan
-  Turner, Adam Yu), since Instagram is his main app.
-- Caption size: what share of the width a caption line takes.
+- More Instagram creators (Tren Twins, Vince Wilkinson), and whether a held
+  title goes with reach on Instagram.
+- Caption size on Instagram Reels, and on more talking Shorts. Four were
+  measured in round 27.
 - When pop-ups come in against the beats of speech (on the word, before it).

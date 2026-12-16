@@ -54,3 +54,26 @@ def test_commands_build_a_two_camera_edit_with_broll(tmp_path, monkeypatch, caps
     report = build_timeline(Resolve(project), Store("p").load(), "p")
     assert report.ok and (report.clips, report.overlays) == (4, 1)
     assert sorted(project.pool.imported) == ["/v/a.mov", "/v/b.mov", "/v/c.mov", "/v/plates.mov"]
+
+
+def test_broll_on_words_lands_three_frames_before_them(tmp_path, monkeypatch, capsys):
+    import json
+    monkeypatch.chdir(tmp_path)
+    words = [{"word": w, "start": s, "end": s + 0.3} for w, s in
+             [("I", 0.5), ("bench", 0.9), ("four", 2.0), ("oh", 2.4), ("five", 2.7), ("bench", 6.0)]]
+    (tmp_path / "w.json").write_text(json.dumps(words))
+    main(["new", "p", "--source", "/v/a.mov", "--fps", "30", "--frames", "300"])
+    main(["cut", "0", "1"])                                                 # the first second is gone
+    main(["broll", "/v/plates.mov", "--fps", "30", "--frames", "300", "--on", "four oh five",
+          "--transcript", "w.json", "--duration", "1"])
+    o = Store("p").load().overlays[0]
+    assert o.at == round(2.0 * 30) - 30 - 3                                 # on the timeline, 3 frames ahead
+    main(["broll", "/v/plates.mov", "--fps", "30", "--frames", "300", "--on", "bench", "--which", "2",
+          "--transcript", "w.json", "--lead", "0", "--duration", "1", "--name", "b2"])
+    assert {x.name: x.at for x in Store("p").load().overlays}["b2"] == 150
+    with pytest.raises(SystemExit):
+        main(["broll", "/v/plates.mov", "--fps", "30", "--frames", "300", "--on", "squat",
+              "--transcript", "w.json"])
+    assert "not on the timeline" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main(["broll", "/v/plates.mov", "--fps", "30", "--frames", "300"])

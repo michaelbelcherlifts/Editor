@@ -274,6 +274,77 @@ def compare_chart(bars: list[dict], title: str = "", unit: str = "", duration: f
     return _page(f"<div class='card'>{ttl}{''.join(rows)}</div>", css, width, height, _COUNT_JS), float(duration)
 
 
+STAT_SHAPES = ("iris", "ring", "bar", "diamond", "wipe", "star")
+
+
+def stat_reveal(value, label: str = "", unit: str = "", shape: str = "ring", of: float | None = None,
+                duration: float = 3.0, at: float = 0.3, reveal: float = 0.8, accent: str = "#ffe14a",
+                color: str = "#ffffff", panel: str = "rgba(14,15,18,.88)", y: float = 0.3,
+                width: int = 1080, height: int = 1920):
+    """One big stat revealed by a shape and counting up as it opens: shape iris (a circle opens on it),
+    ring (a ring fills to value/`of`, e.g. 760 of 900), bar (a column fills from the bottom), diamond, wipe
+    (left to right) or star. The shape's reveal takes `reveal` seconds from `at`."""
+    if shape not in STAT_SHAPES:
+        raise EditError(f"stat_reveal shape is one of {', '.join(STAT_SHAPES)}")
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        raise EditError("stat_reveal value is a number, e.g. 760") from None
+    frac = max(0.0, min(1.0, v / float(of))) if of else 1.0
+    sw, sh, _ = _stage(width, height)
+    side = min(sw * 0.72, 760)
+    cy = y * sh
+    num = _number(value, at, reveal)
+    u = f"<small>{escape(unit)}</small>" if unit else ""
+    lab = f"<div class='lab'>{escape(label)}</div>" if label else ""
+    of_line = f"<div class='of'>of {escape(str(of if not float(of).is_integer() else int(of)))}{escape(' ' + unit if unit else '')}</div>" if of else ""
+    ease = "cubic-bezier(.2,.9,.2,1)"
+    clip = {
+        "iris": ("circle(0% at 50% 50%)", "circle(75% at 50% 50%)"),
+        "diamond": ("polygon(50% 50%,50% 50%,50% 50%,50% 50%)", "polygon(50% -25%,125% 50%,50% 125%,-25% 50%)"),
+        "wipe": ("inset(0 100% 0 0)", "inset(0 0 0 0)"),
+        "star": ("polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%)",
+                 "polygon(50% -40%,72% 22%,140% 22%,84% 62%,105% 130%,50% 88%,-5% 130%,16% 62%,-40% 22%,28% 22%)"),
+    }
+    css = (f".st{{position:absolute;left:50%;top:{cy:.0f}px;width:{side:.0f}px;height:{side:.0f}px;margin-left:-{side / 2:.0f}px;"
+           f"margin-top:-{side / 2:.0f}px;color:{color};font-weight:900;text-align:center;display:flex;flex-direction:column;"
+           f"align-items:center;justify-content:center;animation:out .35s ease-in {duration - 0.35:.2f}s forwards}}"
+           f".num{{font-size:{side * 0.26:.0f}px;line-height:1;font-variant-numeric:tabular-nums;color:{accent};position:relative}}"
+           ".num small{font-size:.38em;margin-left:.12em;color:inherit;opacity:.85}"
+           f".lab{{font-size:{side * 0.075:.0f}px;letter-spacing:.06em;text-transform:uppercase;margin-top:.5em;position:relative}}"
+           f".of{{font-size:{side * 0.06:.0f}px;opacity:.7;margin-top:.3em;position:relative}}"
+           "@keyframes out{to{opacity:0;transform:scale(.92)}}")
+    inner = f"<div class='num'>{num}{u}</div>{lab}{of_line}"
+    if shape in clip:
+        a, b = clip[shape]
+        css += (f".bg{{position:absolute;inset:0;background:{panel};border-radius:{'50%' if shape == 'iris' else '28px'};"
+                f"clip-path:{a};animation:rv {reveal:.2f}s {ease} {at:.2f}s forwards}}"
+                f".st>.in{{position:relative;display:flex;flex-direction:column;align-items:center;clip-path:{a};"
+                f"animation:rv {reveal:.2f}s {ease} {at + 0.08:.2f}s forwards}}"
+                f"@keyframes rv{{from{{clip-path:{a}}}to{{clip-path:{b}}}}}")
+        body = f"<div class='st'><div class='bg'></div><div class='in'>{inner}</div></div>"
+    elif shape == "ring":
+        th = side * 0.06
+        css += ("@property --p{syntax:'<number>';inherits:false;initial-value:0}"
+                f".bg{{position:absolute;inset:0;border-radius:50%;background:{panel}}}"
+                f".ring{{position:absolute;inset:0;border-radius:50%;--p:0;"
+                f"background:conic-gradient({accent} calc(var(--p)*1%),rgba(255,255,255,.14) 0);"
+                f"-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - {th:.0f}px),#000 calc(100% - {th:.0f}px + 1px));"
+                f"mask:radial-gradient(farthest-side,transparent calc(100% - {th:.0f}px),#000 calc(100% - {th:.0f}px + 1px));"
+                f"animation:fill {reveal:.2f}s {ease} {at:.2f}s forwards}}"
+                f"@keyframes fill{{to{{--p:{frac * 100:.2f}}}}}"
+                f".st{{animation:pop .35s {ease} both,out .35s ease-in {duration - 0.35:.2f}s forwards}}"
+                "@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}")
+        body = f"<div class='st'><div class='bg'></div><div class='ring'></div><div class='in' style='position:relative'>{inner}</div></div>"
+    else:   # bar: a column fills from the bottom to value/of
+        css += (f".col{{position:absolute;left:8%;right:8%;bottom:0;top:0;border-radius:28px;background:{panel};overflow:hidden}}"
+                f".fill{{position:absolute;left:0;right:0;bottom:0;height:{frac * 100:.1f}%;background:{accent};opacity:.28;"
+                f"transform-origin:bottom;transform:scaleY(0);animation:up {reveal:.2f}s {ease} {at:.2f}s forwards}}"
+                "@keyframes up{to{transform:scaleY(1)}}")
+        body = f"<div class='st'><div class='col'><div class='fill'></div></div><div class='in' style='position:relative'>{inner}</div></div>"
+    return _page(body, css, width, height, _COUNT_JS), float(duration)
+
+
 def checklist(items: list, ticks: list[float] | None = None, title: str = "", duration: float | None = None,
               start: float = 0.4, each: float = 1.2, accent: str = "#3ddc84", fail: str = "#ff4d4d",
               keep_clear: list[float] | None = CAPTION_BAND, width: int = 1080, height: int = 1920):

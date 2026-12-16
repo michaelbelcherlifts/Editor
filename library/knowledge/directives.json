@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-11-29",
+ "updated": "2026-12-16",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1749,6 +1749,1958 @@
      "command": "remix"
     }
    ]
+  },
+  {
+   "id": "ps2-stories-stay-on-free",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "PS2 stories stay on free tools (free tiers only); no paid video models",
+   "state": "gap",
+   "quote": "And yes, we're going to stick with the free tiers.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-try-the-ds",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: try the DS-era monster-RPG overworld look (top-down tile world, small pixel sprites, dialogue boxes) instead of plain low-poly; our own art, never the franchise name, logo or its characters",
+   "state": "gap",
+   "quote": "Do these videos, but as like Pokemon Soul Silver. Textures and stuff like that. Oh, that fits perfectly.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-look-at-screenshots",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: look at screenshots of every shot before showing him; hats must sit right on heads, one consistent voice per character through the whole video, environments dense with detail",
+   "state": "gap",
+   "quote": "I want you to take screenshots... the hats on the people aren't correct. The voices aren't consistent throughout. Again, lack of detail in the environment.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-characters-need-texture",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: characters need texture (shading, clothing detail), and the song and sound effects should follow what is trending on these animated story videos so the whole composition makes sense",
+   "state": "gap",
+   "quote": "the characters need more textures. And look at what's trending with these AI videos right now, song-wise and sound effects-wise, because we want to have this composition fully make sense.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-pages",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has several pages: an idea board (his ideas and Claude's), work in progress, the content calendar, a stats page (official Instagram, YouTube, TikTok and Facebook numbers with our own measures such as virality beside them), what is going viral with similar creators in his niche, trending sounds, and the current sprite styles used for the AI story videos",
+   "state": "built",
+   "quote": "it can have multiple pages, which is like an idea board. Stuff that I want to add, stuff that you've added. Current work in progresses. A content calendar. A place to see statistics, engagement ... what's currently going viral, with similar creators in my niche, one with trending sounds ... on the same page with the official Instagram, YouTube, Facebook stats, we have our stats that we're looking at too, like virality ... the current sprite styles that we're using for these AI videos. this is just a start.",
+   "held": [
+    "code:src/stylebrain/dashboard.py (PAGES: next up, ideas, work, calendar, stats, viral, sounds, styles)"
+   ],
+   "verify": [
+    {
+     "command": "dashboard"
+    },
+    {
+     "file": "docs/dashboard.md"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.4.1",
+     "equals": "Stats"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.5.1",
+     "equals": "Going viral"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.6.1",
+     "equals": "Sounds"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.7.1",
+     "equals": "Sprite styles"
+    },
+    {
+     "command": "stats-set"
+    }
+   ],
+   "note": "Stats shows what is imported: Instagram results from his export; YouTube, TikTok and Facebook show as empty until their numbers are imported. Going viral and sounds read the trend reports in library/trends."
+  },
+  {
+   "id": "dashboard-pc-first",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is built on the Windows PC first and moves to the Mac later, so it must run on both",
+   "state": "gap",
+   "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
+   "gap": "the dashboard itself"
+  },
+  {
+   "id": "dashboard-next-up",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard opens on a Next up home page: what to film, what is filmed and waiting for an edit, what is finished and waiting to post, and which posted videos owe a reading; his stat sheet sits on it, and footage no video has used shows in work in progress",
+   "state": "built",
+   "quote": "I like the next up homepage idea. Stat sheet, that's good to go as well. Footage weighting, yes, all good on all three.",
+   "held": [
+    "code:src/stylebrain/dashboard.py (next_up, stat_sheet, work)"
+   ],
+   "verify": [
+    {
+     "command": "dashboard"
+    },
+    {
+     "file": "docs/dashboard.md"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.0.1",
+     "equals": "Next up"
+    },
+    {
+     "command": "idea-inbox"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-repost-tracker",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard tracks reposts: old videos that did well and have not been reposted in a while are listed as due for a repost",
+   "state": "built",
+   "quote": "I also want to see what video I haven't reposted that did well. Like say I have a video from 2 years ago that got millions of views and I haven't reposted it in a while. We're sitting on free engagement. So some sort of tracker in that regard that can address what needs to be reposted.",
+   "params": {
+    "rest_days": 180
+   },
+   "held": [
+    "code:src/stylebrain/dashboard.py (repost_due, mark_reposted)"
+   ],
+   "verify": [
+    {
+     "command": "repost-done"
+    },
+    {
+     "attr": "stylebrain.dashboard:REST_DAYS",
+     "equals": 180
+    }
+   ],
+   "note": "The rest before a hit is due again is 180 days: he confirmed it (\"Yes\", 30 Nov 2026). Only imported results are ranked: 2026 so far, older reels once he exports all-time insights"
+  },
+  {
+   "id": "dashboard-upload-everywhere",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is the place where he uploads one video to every platform at once, on his click only",
+   "state": "built",
+   "quote": "we can put on the backlog, but this dashboard to be the place where I can upload a video to all the places at once",
+   "held": [
+    "code:src/stylebrain/dashboard.py (Upload page: `upload` over publish.py; posts only from a form carrying the page's token, after a confirm step; `posted_log` stops a second send)",
+    "check:tests/test_dashboard.py (test_upload_page_posts_only_on_his_confirmed_click_and_never_twice)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.8.1",
+     "equals": "Upload"
+    },
+    {
+     "file": "tests/test_dashboard.py",
+     "contains": "never_twice"
+    }
+   ],
+   "note": "A reel shows as ready once it is on the calendar, prepared with `crosspost` and the platform is signed in with `connect` on the computer the dashboard runs on. Built 3 Dec 2026."
+  },
+  {
+   "id": "dashboard-chat-and-resolve",
+   "said": "2026-11-28",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard also lets him talk to Claude and see DaVinci Resolve",
+   "state": "partial",
+   "held": [
+    "code:src/stylebrain/dashboard.py (Resolve page: `resolve_view`, what is open in Resolve and each edit's versions; Notes to Claude page: `add_note`, answered with `note-reply`)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.9.1",
+     "equals": "Resolve"
+    },
+    {
+     "command": "note-reply"
+    },
+    {
+     "command": "notes"
+    }
+   ],
+   "gap": "notes are read at the daily refresh, not answered live; the Resolve page is text, with no picture of the timeline",
+   "note": "From his 28 Nov 2026 backlog list for the dashboard (chat with Claude, see DaVinci). A live chat would need a paid API or a local model, which his free-only rule excludes for now."
+  },
+  {
+   "id": "story-animations-he-expects-3d",
+   "said": "2026-11-30",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations: he expects 3D to get more engagement than flat 2D, so build the next version in 3D in the look of the 3DS-era monster-RPG games (chunky textured models, characters and people). Textures are made in code on our own models, no AI generator.",
+   "state": "gap",
+   "quote": "I do think 3D video will get more engagement. So let's have a Pokemon X or Y style video with those textures, characters, people. You're going to be able to do this without an AI generator because it's just texture generation on these models that you create.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-animations-must-be-written",
+   "said": "2026-11-30",
+   "who": "michael",
+   "scope": [
+    "ps2"
+   ],
+   "rule": "Story animations must be written against a study of the reference accounts (unemployed_corp and the Togi animated videos): tone, conversation pace, the humour used, why people like them, and how soundtrack and sound effects carry the story. Compare each of our pieces against the common threads before showing it.",
+   "state": "gap",
+   "quote": "break down the tones, the conversation pace. The humor that is being used. Why people like them, and then compare it against what you are producing. Alongside this, how does the soundtracks and sound effects that they use affect the story?",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "effects-rounds-focus-on-cinematic",
+   "said": "2026-12-03",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "look"
+   ],
+   "rule": "Effects rounds focus on cinematic transitions and cinematography effects (film burn, rack focus, anamorphic, dolly zoom and the like), offered per video, not added unasked",
+   "state": "gap",
+   "quote": "I want more cinematic transitions. And cinematic effects, as in cinematography.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-game-theme",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard is themed like the monster-RPG games and may use the real creature sprites and images, because it is for his personal use only (this is for the dashboard, not for videos)",
+   "state": "built",
+   "quote": "I want it to be Pokemon themed, and it can use sprites and images because it's just for personal use",
+   "held": [
+    "code:src/stylebrain/dashboard.py (CSS, MASCOTS, PARTY, fetch_sprites, static_file)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:MASCOTS./",
+     "equals": 25
+    },
+    {
+     "file": "docs/dashboard.md"
+    }
+   ],
+   "note": "The sprites are downloaded to library/dashboard/sprites on his computer and are not in the public repository. Videos keep the rule of never showing the franchise's name or logo."
+  },
+  {
+   "id": "dashboard-effects-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has a viewable effects library: every effect that exists and what past videos used, so he can see what there is to work with while planning a video",
+   "state": "built",
+   "quote": "I also want to add a viewable effects library so I can see what I've used in the past, what I have available, so that when I'm talking with you for building these projects, I can see what we're working with",
+   "held": [
+    "code:src/stylebrain/dashboard.py (effects_view, effect_uses, effects_page, draw_effect_previews)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.11.1",
+     "equals": "Effects"
+    },
+    {
+     "command": "effect-previews"
+    },
+    {
+     "command": "asset-use"
+    }
+   ],
+   "note": "A video made outside the editor shows its effects once they are logged with asset-use or asset-import."
+  },
+  {
+   "id": "dashboard-research-runs",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard shows when the Instagram auto-scroller and each research stream last ran, and what the research says about each video",
+   "state": "built",
+   "quote": "I also want to be able to see the last time that the auto scroller / research has been ran and what it's telling me about a video",
+   "held": [
+    "code:src/stylebrain/research.py (log, streams, by_video)",
+    "code:src/stylebrain/dashboard.py (research_view, research_page)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.13.1",
+     "equals": "Research"
+    },
+    {
+     "command": "research-log"
+    },
+    {
+     "command": "research-runs"
+    }
+   ],
+   "note": "Exact times need each research stream to call research-log when a run ends; older runs are read from trend reports, round commits and the plan."
+  },
+  {
+   "id": "asset-library",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "edit",
+    "process"
+   ],
+   "rule": "Every still, B-roll clip, background video, trending sound and song gathered for a video is filed in the media asset library with an index, and looked up there before anything is scraped again; each asset records when it was last used, which videos used it and how. Editing threads register every asset they download and every use (asset-add, asset-use)",
+   "state": "built",
+   "quote": "I also want a way to organize all of the stills that we accumulate over time ... So that way we're not continuously scraping the internet for these photos and videos. We should also have something for B-roll, different types of B-roll ... This also goes for trending sounds and then also songs ... these should have like a last used along with what videos used them and how they were used in the video. This goes for background videos as well",
+   "held": [
+    "code:src/stylebrain/assets.py (add, find, use, import_manifest, merge)",
+    "code:src/stylebrain/dashboard.py (assets_view, assets_page)",
+    "doc:docs/assets.md",
+    "doc:CLAUDE.md (look first, file every download, log every use)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.12.1",
+     "equals": "Media library"
+    },
+    {
+     "command": "asset-add"
+    },
+    {
+     "command": "asset-find"
+    },
+    {
+     "command": "asset-use"
+    },
+    {
+     "command": "asset-import"
+    },
+    {
+     "file": "docs/assets.md"
+    },
+    {
+     "attr": "stylebrain.assets:KINDS.background.1",
+     "equals": "backgrounds"
+    }
+   ],
+   "note": "Songs stay in the song library and share the use log."
+  },
+  {
+   "id": "dashboard-keep-existing",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "A dashboard change keeps every page and feature it already has and improves on them",
+   "state": "built",
+   "quote": "The dashboard should keep all of the existing functionality as well and improve upon it.",
+   "held": [
+    "check:tests/test_dashboard.py (test_every_page_from_before_is_still_there_with_the_new_ones_after)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.0.1",
+     "equals": "Next up"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.8.1",
+     "equals": "Upload"
+    },
+    {
+     "attr": "stylebrain.dashboard:PAGES.10.1",
+     "equals": "Notes to Claude"
+    }
+   ]
+  },
+  {
+   "id": "small-thread-reading",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "What every thread reads stays small and repeated chores are one command: CLAUDE.md is rules and an index, `where` and `brief JOB` print only what a job needs, `finish` runs the after-export chores, and research rounds use the kit and its digest.",
+   "quote": "make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/guide.py",
+    "code:src/stylebrain/researchkit.py",
+    "data:library/knowledge/jobs.json",
+    "doc:docs/layout.md",
+    "check:tests/test_guide.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.guide:CLAUDE_MD_MAX",
+     "at_most": 10000
+    },
+    {
+     "command": "where"
+    },
+    {
+     "command": "brief"
+    },
+    {
+     "command": "finish"
+    },
+    {
+     "command": "research-kit"
+    },
+    {
+     "command": "research-digest"
+    },
+    {
+     "file": "docs/layout.md"
+    },
+    {
+     "file": "data/technique-research/kit.js"
+    }
+   ]
+  },
+  {
+   "id": "cut-look-aways",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A take ends before his eyes leave the camera: look-aways at the start or end of a piece are found and trimmed, never by eye",
+   "state": "built",
+   "quote": "while we were editing the video, it couldn't tell that I was looking away. There could be a tool that automates when I'm looking at the camera and not",
+   "held": [
+    "code:src/stylebrain/gaze.py (`gaze CLIP` reads where he looks with a local face model; `gaze-check` lists look-aways in each piece of the edit; `gaze-trim` cuts them off piece ends, never into a word)",
+    "check:tests/test_talking_reel.py (test_look_aways_at_piece_ends_are_trimmed_but_never_into_a_word)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:LIMIT",
+     "equals": 13.0
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "never_into_a_word"
+    }
+   ],
+   "note": "On the height boosters v3 preview it found four look-aways left at take ends and none in the final he approved. Checked by eye on a frame sheet (`gaze --sheet`). Not yet run on his raw clips on the Mac."
+  },
+  {
+   "id": "clean-cut",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "No bad takes, glitches or repeated segments in a cut; line endings are not clipped, no stray noise at a cut, and pauses are not cut so tight that he sounds rushed",
+   "state": "built",
+   "quote": "there's bad takes still in there. There's glitches. There are repeated segments ... a lot of the clips are getting cut off early, and then there's some instances where there's extra noise. And then some of the pauses you cut out where it seems like I'm talking too fast",
+   "held": [
+    "code:src/stylebrain/cutcheck.py (`cut-check`: repeat, stutter, scrap, clipped, noise, tight, dead, from word timings and the edit; `takes --new` runs it on the cut it makes)",
+    "code:src/stylebrain/takes.py (lines end 0.2 s after the last word and on real silence; only pauses over 0.5 s are shortened, to 0.33 s)",
+    "check:tests/test_talking_reel.py (test_cut_check_finds_what_he_heard)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.takes:TAIL",
+     "equals": 0.2
+    },
+    {
+     "attr": "stylebrain.takes:PAUSE_OVER",
+     "equals": 0.5
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_cut_check_finds_what_he_heard"
+    }
+   ],
+   "note": "Word timings come from the speech tool; a verbatim transcript is needed (a small model tidies stutters away)."
+  },
+  {
+   "id": "takes-by-flow",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The script is a guide, not every word: takes are picked from word-for-word transcripts by what matches the script and flows in conversation, the last clean take of each idea, with ad-libs and bridges kept",
+   "state": "built",
+   "quote": "you should have looked at the transcripts of the videos I uploaded, figured out what pieces match closest to the script, and then also see how well that would have flowed in conversation, because I used the script as a guideline, not as every single word I'm going to hit",
+   "held": [
+    "code:src/stylebrain/takes.py (`transcript-doc` writes the word-for-word document; `takes` makes a first pick list: footage order, last clean take, false starts and 'nope' takes dropped, ad-libs kept, every drop listed; `takes --picks` finds his pasted list in the footage)",
+    "check:tests/test_talking_reel.py (test_first_pick_list_keeps_the_last_clean_take, test_his_pasted_picks_are_found_in_the_footage)"
+   ],
+   "verify": [
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_first_pick_list_keeps_the_last_clean_take"
+    },
+    {
+     "file": "src/stylebrain/takes.py",
+     "contains": "def from_picks"
+    }
+   ],
+   "note": "The first pick list is a draft for him to edit, not a final cut: on the height boosters footage it kept every line he picked but also takes of the side-track he cut. His pasted list is matched exactly."
+  },
+  {
+   "id": "head-stays-put",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "His head stays the same size in the same place across cuts in a talking reel",
+   "state": "built",
+   "quote": "you need to make sure my head position is the same in all of the clips because it looks like I'm jumping around",
+   "held": [
+    "code:src/stylebrain/gaze.py (`head-check` measures how far his head moves across each cut; `head-match` sets each piece's framing so it stays put)",
+    "check:tests/test_talking_reel.py (test_head_match_puts_his_head_in_one_place)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.gaze:JUMP",
+     "equals": 0.03
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_head_match_puts_his_head_in_one_place"
+    }
+   ],
+   "note": "Framing is by crop and punch-in only; a piece whose picture runs out is named in the notes."
+  },
+  {
+   "id": "matte-no-flicker",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "A cut-out matte is scanned frame by frame for flicker and drop-outs before he sees it",
+   "state": "built",
+   "quote": "I'm fairly confident that there are going to be black flickers of me in the video where I cut out because there was glitches last time",
+   "held": [
+    "code:src/stylebrain/mattescan.py (`matte-scan FILE`: drop, flicker, jump, empty as frame ranges)",
+    "check:tests/test_talking_reel.py (test_matte_drop_outs_and_flicker_are_found)"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/mattescan.py",
+     "contains": "def find"
+    },
+    {
+     "file": "tests/test_talking_reel.py",
+     "contains": "test_matte_drop_outs_and_flicker_are_found"
+    }
+   ],
+   "note": "Tested on drawn mattes only; not yet run on a real cut-out from the Mac."
+  },
+  {
+   "id": "automate-what-repeats",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Anything done by hand or by reading more than once becomes a script or tool, so the next time costs a command and not tokens",
+   "state": "gap",
+   "quote": "audit everything that we've developed and try and make coding scripts to automate processes ... So that way we use less tokens and we can just use that script/tool",
+   "gap": "No count of hand steps per video; each thread turns its repeated steps into commands as it meets them"
+  },
+  {
+   "id": "resolve-staged-timelines",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "process"
+   ],
+   "rule": "Every video is edited as Resolve timelines he can watch being built, one new timeline per stage (raw takes, then background and cut-out, then graphics and captions), with every layer on its own named track. No long opaque renders before the final.",
+   "state": "built",
+   "quote": "That's how you should be doing all of these videos",
+   "held": [
+    "code:src/stylebrain/stages.py (`stage-takes`, `stage-build 2`, `stage-build 3`; track names in `TRACKS`)",
+    "doc:docs/staged-build.md"
+   ],
+   "verify": [
+    {
+     "command": "stage-takes"
+    },
+    {
+     "command": "stage-build"
+    },
+    {
+     "attr": "stylebrain.stages:TRACKS.3.3",
+     "equals": "Michael cut out"
+    }
+   ]
+  },
+  {
+   "id": "j-cuts-on-talking-cuts",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Talking cuts are J-cuts: the next line is heard 5 frames before the picture changes, 3 frames on a jump cut inside a line.",
+   "state": "built",
+   "quote": "Use J-cuts for retention",
+   "held": [
+    "code:src/stylebrain/stages.py (`edit_from_plan`: JCUT and JUMP)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.stages:JCUT",
+     "equals": 5
+    },
+    {
+     "attr": "stylebrain.stages:JUMP",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "id": "fixes-come-as-markers",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "process"
+   ],
+   "rule": "He gives fixes as Resolve markers with notes. Read them back as a fix list tied to the line and source moment, and when a marker covers a range use its in and out points exactly, with no automatic trim.",
+   "state": "built",
+   "quote": "From the markers that I've inputted and had you work with",
+   "held": [
+    "code:src/stylebrain/stages.py (`read_fixes`, `stage-fixes`: timeline and clip markers, `exact` for a marked range)"
+   ],
+   "verify": [
+    {
+     "command": "stage-fixes"
+    }
+   ]
+  },
+  {
+   "id": "resolve-calls-time-limited",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process",
+    "edit"
+   ],
+   "rule": "Every call to Resolve is time-limited. Resolve hangs scripted calls while it sits on the Deliver page, so check its health first, move it to the Edit page, and say straight away when a call stalls.",
+   "state": "built",
+   "quote": "when I clicked off the render page, the script was hung",
+   "held": [
+    "code:src/stylebrain/resolve_health.py (`check` from a child process, `guard` before build, markers and every stage command, `watchdog`)"
+   ],
+   "verify": [
+    {
+     "command": "resolve-health"
+    },
+    {
+     "attr": "stylebrain.resolve_health:TIMEOUT",
+     "equals": 8.0
+    }
+   ]
+  },
+  {
+   "id": "layer-files-per-version",
+   "said": "2026-12-07",
+   "who": "finding",
+   "scope": [
+    "process",
+    "edit"
+   ],
+   "rule": "Each version of a video keeps its layer files in its own folder, and a file a built timeline uses is never overwritten: a changed layer starts the next version.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/stages.py (`add_layer` copies into stages/v<N>/ read-only and starts a new version once one is built; `layer_problems` stops a build on a changed file)"
+   ],
+   "verify": [
+    {
+     "command": "stage-layer"
+    },
+    {
+     "command": "stage-status"
+    }
+   ],
+   "note": "On the height boosters reel the v1 timeline pointed at files a later render overwrote, so v1 showed v3's layers."
+  },
+  {
+   "id": "the-effects-library-must-be",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "The effects library must be a professional editing suite (thousands of effects): transitions, halation, glow, masking, light leaks, film looks and full colour grades with every node step, not mostly text effects. Every reel he sends gets its effects built or an honest reason. Effects are scripts a thread runs (in DaVinci or ffmpeg/Python) and every one registers in the arsenal so the dashboard shows it.",
+   "state": "gap",
+   "quote": "this should be a professional editing suite with thousands of different editing effects, photo effects, visual guides, color grades, with all the steps for all the color grades",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "dashboard-effect-hover-preview",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "On the dashboard's Effects page, hovering an effect plays the actual effect as a small moving preview over example footage; a still is not enough",
+   "state": "built",
+   "quote": "when I hover over an effect, I want to see the actual effect. It can just be a tiny preview with some example footage, but stills don't really help me",
+   "held": [
+    "check: `effect-previews` renders each effect over example footage into library/dashboard/effects/ID.mp4 and the Effects page plays it on hover (tests/test_dashboard.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:draw_effect_clips"
+    },
+    {
+     "attr": "stylebrain.dashboard:HOVER_JS"
+    },
+    {
+     "command": "effect-previews"
+    },
+    {
+     "file": "tests/test_dashboard.py"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-analytics",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "The dashboard has an Analytics page: charts of his own reels against trending videos from creators in his niche and near it only",
+   "state": "built",
+   "quote": "when am I going to be able to see analytics, all those graphs of other people's trending videos versus mine? I'm talking about solely in my niche or tangential to my niche. On my dashboard.",
+   "held": [
+    "check: the dashboard's /analytics page (src/stylebrain/analytics.py) charts the ledger against the creator study, niche and near-niche creators only (tests/test_analytics.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashboard:PAGES.14.1",
+     "equals": "Analytics"
+    },
+    {
+     "attr": "stylebrain.analytics:view"
+    },
+    {
+     "file": "tests/test_analytics.py"
+    },
+    {
+     "command": "reel-measure"
+    },
+    {
+     "command": "creator-views"
+    }
+   ]
+  },
+  {
+   "id": "script-before-looking",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "A render is checked by script before anyone looks at frames, and a re-render is compared with the last version so only what changed is looked at; the plan is read as a brief and changed by small commands, never opened whole",
+   "state": "built",
+   "quote": "Many of those should be scripts that let you automate that and reduce token usage",
+   "held": [
+    "code:src/stylebrain/glance.py (`glance VIDEO`, `glance NEW --against OLD`)",
+    "code:src/stylebrain/plansync.py (`plan-brief`, `idea-find`, `plan-sync pull|push|pack`)",
+    "setting:library/knowledge/jobs.json (the export, edit, calendar and growth-research briefs name these commands)",
+    "check:tests/test_token_savers.py"
+   ],
+   "verify": [
+    {
+     "file": "tests/test_token_savers.py",
+     "contains": "test_only_the_changed_stretch_is_named"
+    },
+    {
+     "file": "library/knowledge/jobs.json",
+     "contains": "plan-sync push"
+    },
+    {
+     "attr": "stylebrain.plansync:ZIP",
+     "equals": "plan-backups.zip"
+    }
+   ],
+   "note": "The research rounds were also moved from hourly to every 6 hours on 7 Dec 2026 (his pick). On the height boosters previews, glance v4 against the final named the three stretches he had changed, 4% of the video."
+  },
+  {
+   "id": "one-edit-at-a-time",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "One edit at a time on his machine. One edit holds the lock; every call to Resolve and every heavy render asks it first, and nothing is built into a Resolve project that is not that edit's own. A second edit waits; it does not work around the lock.",
+   "state": "built",
+   "quote": "Only work on one edit at a time. You are fucking up the timelines by switching.",
+   "held": [
+    "code:src/stylebrain/machine.py (`edit-lock take|release`, `require`, `check_resolve`; `resolve_builder.connect` asks it)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:take"
+    },
+    {
+     "attr": "stylebrain.machine:check_resolve"
+    },
+    {
+     "command": "edit-lock"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: two threads drove one Resolve and loaded their projects over each other; the 595 squat timelines were built into the talking-head project. Scripts that talk to Resolve outside `stylebrain` are held by the written rule only: they must run `stylebrain edit-lock` first."
+  },
+  {
+   "id": "never-exhaust-memory",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "No job may fill his machine's memory. One job gets at most a quarter of memory and never over 24 GB, workers are bounded by free memory and never all cores, frames are streamed and not held, and a job is stopped with everything it started when it passes the limit, when free memory runs low or when swap grows.",
+   "state": "built",
+   "quote": "You just blew up my computer. You just used like a terabyte of RAM, so I had to force reset. Don't ever do that again.",
+   "held": [
+    "code:src/stylebrain/machine.py (`watched`, `workers`, `run-capped`, `machine`); `media.run` runs every ffmpeg call under the watch",
+    "check:tests/test_machine.py (a real child is stopped at its limit; no module may start a pool without machine.workers)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:CAP_MAX_MB",
+     "at_most": 24576
+    },
+    {
+     "attr": "stylebrain.machine:MAX_WORKERS",
+     "at_most": 8
+    },
+    {
+     "attr": "stylebrain.machine:watched"
+    },
+    {
+     "command": "run-capped"
+    },
+    {
+     "command": "workers"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: a render with no limit took about 160 GB and then about 1 TB with swap, and he had to force a restart. The script that did it was written on the Mac during the edit and could not be read from the cloud; render scripts kept outside this repository must be started with `stylebrain run-capped`."
+  },
+  {
+   "id": "his-markers-are-never-lost",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "His markers are his work. Every read of Resolve saves the markers of every timeline to disk, a project is only switched after his markers and the open project are saved, and markers on a timeline other than the open one are pointed out. He is never asked to place markers again and is never told he may have lost them: they are read back from disk.",
+   "state": "built",
+   "quote": "I haven't touched any of the changes. You're the only one who's made changes on everything. Don't blame me for your fuck up.",
+   "held": [
+    "code:src/stylebrain/resolve_notes.py (`save_markers`, `saved_markers`, `open_project`; `markers --everywhere`, `markers-saved`, `resolve-open`)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.resolve_notes:save_markers"
+    },
+    {
+     "attr": "stylebrain.resolve_notes:open_project"
+    },
+    {
+     "command": "markers-saved"
+    },
+    {
+     "command": "resolve-open"
+    },
+    {
+     "file": "tests/test_machine.py"
+    }
+   ],
+   "note": "14 Dec 2026: a project was loaded over unsaved changes, his newest markers were gone, and he was asked to put them back. Earlier the same hour his notes on v2 were missed because only the first timeline was read."
+  },
+  {
+   "id": "review-before-he-sees-it",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "process",
+    "grade"
+   ],
+   "rule": "Nothing is shown to him until it has passed the pre-show review on the exact file: blips, sync, black frames, pauses, the grade against the source, every overlay, and a look by someone other than whoever made the change. Not checked is not a pass, and 'checked' is only said with a passing receipt.",
+   "state": "built",
+   "quote": "when you make a change, actually review what you just did. I don't care if you have to have a different thread to review it, but like you're just making changes and it's terrible.",
+   "held": [
+    "code:src/stylebrain/preshow.py (`preshow VIDEO`, `preshow VIDEO --status`; the receipt is tied to the file)",
+    "setting:library/knowledge/jobs.json (the edit, first-cut, lift, grade and export briefs end with preshow)",
+    "check:tests/test_preshow.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:review"
+    },
+    {
+     "attr": "stylebrain.preshow:receipt_ok"
+    },
+    {
+     "command": "preshow"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    },
+    {
+     "file": "library/knowledge/jobs.json",
+     "contains": "stylebrain preshow"
+    }
+   ]
+  },
+  {
+   "id": "grade-never-worse-than-source",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "grade",
+    "look"
+   ],
+   "rule": "A grade is judged against the ungraded cut before he sees it: not darker, not greyer, saturation not boosted, and the light no less even than the source. Clips are matched to each other first (exposure held steady), then the look goes on; a look is never laid straight over every clip.",
+   "state": "built",
+   "quote": "The lighting is not consistent. The colors actually look worse than the original footage.",
+   "held": [
+    "check: `preshow VIDEO --source UNGRADED [--same-light]` (src/stylebrain/preshow.py grade_compare; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:grade_compare"
+    },
+    {
+     "attr": "stylebrain.preshow:BOOSTED",
+     "at_most": 1.1
+    },
+    {
+     "attr": "stylebrain.preshow:DARKER",
+     "at_least": 0.9
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "14 Dec 2026, 595 squat: the neon LUT went on every clip with no look at the source; the camera's auto-exposure drift (about 0.4 stop) was carried through and the LUT darkened and greyed it. The second pass put a magenta cast on his skin, which only the independent reviewer caught."
+  },
+  {
+   "id": "overlays-show-what-he-says",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Every picture or clip laid over him shows exactly what he says at that moment (one leg when he says one leg); if he misspoke, an asterisk note corrects the word. Each is looked at before it is placed.",
+   "state": "partial",
+   "quote": "I said isometric or isolated quad extension, and you just gave me a double legged quad extension. And maybe I misspoke. So if I misspoke, then you need to put an asterisk word, because I'm talking about one leg being weaker than the other, so you should only be using one leg.",
+   "held": [
+    "check: `preshow --overlays LIST` refuses an overlay nobody looked at, one without its words and what it shows, and one-against-two or left-against-right clashes (src/stylebrain/preshow.py says_shows; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:says_shows"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "gap": "Only one-against-two and left-against-right are caught by script; whether a picture is the right exercise or object still rests on the look and the second reviewer."
+  },
+  {
+   "id": "never-stretch-centre-on-him",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "edit",
+    "look"
+   ],
+   "rule": "Never stretch or squeeze a picture or clip to fit: crop it to the shape it is shown in. A clip of him is cropped on him (head and chest in the middle, never his legs); check every clip.",
+   "state": "built",
+   "quote": "You also stretched or squeezed some of the images instead of centering me, and so it looks weird. Make sure you fix that, and so it's the normal ratio of the video. You can crop it, that's fine, but don't do what you just did.",
+   "held": [
+    "check: `preshow --overlays LIST` compares each overlay's shape with its box and measures where he is in the crop with the pose model (by eye, written down, when the model is not installed); a squeezed encode fails the frame check (src/stylebrain/preshow.py overlay_rows, centred; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:overlay_rows"
+    },
+    {
+     "attr": "stylebrain.preshow:centred"
+    },
+    {
+     "attr": "stylebrain.preshow:STRETCH",
+     "at_most": 0.05
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "Second quote, same day: \"I'm still not centered. Like, the clips that you're adding, it's like pointing at my legs and not my self. Like, you need to evaluate every clip.\""
+  },
+  {
+   "id": "no-blips-cut-pauses-clean",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "No blips: no piece shorter than a shot, no flash frames, no one-frame transition ends. A pause is cut out, never sped up into a one-frame piece. Size changes on him are smooth moves, with few hard cuts.",
+   "state": "built",
+   "quote": "There's still glitches. I don't understand how you're not processing this. Like, it's bouncing between different clips at different points.",
+   "held": [
+    "check: `preshow` finds two picture jumps closer than 0.2 s (blips), black gap frames, pauses over 0.6 s in his voice, and picture and sound of different lengths (src/stylebrain/preshow.py; tests/test_preshow.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.preshow:blips"
+    },
+    {
+     "attr": "stylebrain.preshow:MAX_PAUSE",
+     "at_most": 0.6
+    },
+    {
+     "attr": "stylebrain.preshow:sync_rows"
+    },
+    {
+     "file": "tests/test_preshow.py"
+    }
+   ],
+   "note": "14 Dec 2026, squat talking head v5: pauses were played at 8x, which made 19 one-frame pieces; the ball wipe ended in one frame; the pause trims left the picture 11 frames shorter than the voice. Also his: \"making me bigger or making me smaller, but make it smooth. Don't just do cuts. Some cuts are okay, but don't overdo it.\""
+  },
+  {
+   "id": "music-is-his",
+   "said": "2026-12-14",
+   "who": "michael",
+   "scope": [
+    "music",
+    "sound"
+   ],
+   "rule": "He does the music himself. No song is picked or laid in unless he names one in that message; a build leaves an empty audio track named \"Music (yours)\" for him.",
+   "state": "recorded",
+   "quote": "Let me just do the music. you cant do it correctly.",
+   "gap": "The stage builder does not yet add the empty named music track by default, and nothing refuses a song a thread adds on its own."
+  },
+  {
+   "id": "code-never-changes-under-an-edit",
+   "said": "2026-12-14",
+   "who": "finding",
+   "scope": [
+    "process"
+   ],
+   "rule": "The code an edit runs from is never changed while that edit holds the machine. Speed-ups and other code work happen in a separate clone or worktree, are measured there, and reach the live checkout only between edits, through a merged pull request.",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/machine.py (`require` refuses when the checkout's branch moved under the lock)",
+    "check:tests/test_machine.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.machine:branch"
+    },
+    {
+     "file": "tests/test_machine.py",
+     "contains": "test_code_is_not_switched_under_a_running_edit"
+    }
+   ],
+   "note": "14 Dec 2026: the speed-up thread rewrote the render scripts to use every core, unmeasured, in the checkout two edits were running from, an hour before the memory blow-up."
+  },
+  {
+   "id": "cutout-real-backgrounds",
+   "said": "2026-12-06",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Behind a cut-out, use real footage found online (searched for the video's theme, e.g. snowy block-game scenery), changing on the cuts so the viewer has something new to look at; never a generated gradient or made-up backdrop.",
+   "state": "gap",
+   "quote": "with cutout backgrounds, don't generate your own. Find like clips online ... It's very obvious that this was made with an AI gradient.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "keep-what-will-be-used",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are deleted automatically after use by the garbage man (stylebrain gc), whose rules he sees before it runs for real",
+   "state": "built",
+   "quote": "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use them that will not be used again, almost like an automatic garbage man",
+   "held": [
+    "code:src/stylebrain/gc.py",
+    "doc:docs/hard-stops.md"
+   ],
+   "verify": [
+    {
+     "command": "gc"
+    },
+    {
+     "file": "src/stylebrain/gc.py"
+    },
+    {
+     "attr": "stylebrain.gc:Settings.auto",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "id": "everything-lives-on-the-mac",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Everything lives on the Mac or on GitHub: the Windows PC is retired, and nothing may exist only on another machine",
+   "state": "gap",
+   "quote": "There shouldn't be any PC-only items. I want everything to live either here or on the GitHub.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "every-reel-he-dms-to",
+   "said": "2026-12-15",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "Every reel he DMs to the burner Instagram is studied and what it teaches is implemented (effects into the arsenal and effects library, hooks and story methods into the knowledge base)",
+   "state": "gap",
+   "quote": "everything within them has value that you should learn from and implement",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "story-loop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story"
+   ],
+   "rule": "Story Loop: every script line that closes a question opens a new one; only the last line (the ask) may close without opening.",
+   "state": "built",
+   "quote": "Flag every script line that closes a question without opening a new one, and rewrite it. (lesson of DM reel #34, many.talks.biz, sent by Michael)",
+   "held": [
+    "check: `script-check` flags each line that closes (because, so, that's why, the answer is) without opening (but, until, a question, a number promise), last line and the ask left alone, with a rewrite direction (src/stylebrain/story.py story_loop; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:story_loop"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_story_loop_flags_a_line_that_closes_without_opening"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "desire-hook-coaching",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Desire hook for coaching: a coaching video opens on an outcome the viewer wants tied to a person (how X went from A to B), not a pure info hook.",
+   "state": "built",
+   "quote": "Lead with an outcome the viewer secretly wants, not 'secret information'. Then tie it to a character. (lesson of DM reel #28, kallawaymarketing, sent by Michael)",
+   "held": [
+    "code: `desire` hook type in story.HOOK_TYPES/HOOK_MARKS; check: `script-check --intent coaching` warns on a pure info hook and offers a desire version (src/stylebrain/story.py desire_check; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:HOOK_TYPES",
+     "contains": "desire"
+    },
+    {
+     "attr": "stylebrain.story:desire_check"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_coaching_script_on_an_info_hook_gets_a_desire_version"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "unslop",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "text",
+    "story"
+   ],
+   "rule": "Unslop: no machine-made signs in text and graphics: no emojis or icons, not every word animated, not one italic font everywhere, not everything popping in, not rounded corners on every box, no dead space over 100 ms.",
+   "state": "built",
+   "quote": "every word over-animated, the same italic font everywhere, emojis and icons, dead space over 100 ms, everything popping in, rounded corners on every box (lesson of DM reel #13, hugomxnning, sent by Michael)",
+   "held": [
+    "check: `stylebrain unslop FILE` flags emojis and icons, every word animated, one italic font everywhere, everything popping in and rounded corners on every box in captions, on-screen text or a plan (src/stylebrain/unslop.py; tests/test_dm_gaps.py). Dead space over 100 ms needs the cut and is not held here (preshow checks pauses over 0.6 s)."
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.unslop:lint"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_unslop_flags_the_signs_in_a_plan"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "pain-value-cta",
+   "said": "2026-12-15",
+   "who": "research",
+   "scope": [
+    "story",
+    "trials"
+   ],
+   "rule": "An ad-style or trial reel runs pain point, then value, then the call to action.",
+   "state": "built",
+   "quote": "pain point, a bit of value, then the ask, with a progress bar labelled PAIN POINT, VALUE, CTA (lesson of DM reel #22, heydominik, sent by Michael)",
+   "held": [
+    "check: `script-check --pain-value-cta` labels each line pain, value or cta and flags a script that does not run pain, then value, then the ask (src/stylebrain/story.py pain_value_cta; tests/test_dm_gaps.py)"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.story:pain_value_cta"
+    },
+    {
+     "file": "tests/test_dm_gaps.py",
+     "contains": "test_pain_value_cta_order"
+    }
+   ],
+   "note": "Lesson of a reel Michael DMed to the burner account; study notes in project-library/trend-reports/dm-study/."
+  },
+  {
+   "id": "format-arbitrage",
+   "said": "2026-12-15",
+   "who": "finding",
+   "scope": [
+    "distribution",
+    "story"
+   ],
+   "rule": "Format arbitrage: borrow formats that already work in other niches (editing breakdowns, '5 effects', tier lists) and give them a lifting spin; every trend-scout session tags one or two as arbitrage ideas.",
+   "state": "built",
+   "held": [
+    "doc: docs/trend-scout.md session step 7 tags formats from other niches as `arbitrage` with a lifting spin"
+   ],
+   "verify": [
+    {
+     "file": "docs/trend-scout.md",
+     "contains": "Format arbitrage (DM reel #32"
+    }
+   ],
+   "note": "DM study 7 Dec 2026, reel #32 (gannonbreslin, 14.9K): take a format that works in one niche into another. The case for bringing editing-creator formats into lifting."
+  },
+  {
+   "id": "send-him-the-clip-list",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Send him the clip list and the raw cut for approval before any cut-out, background, graphics or render work",
+   "state": "gap",
+   "quote": "You didn't run by the clips before you went through this entire process with me",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "background-gameplay-stays-sharp-no",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Background gameplay stays sharp (no blur) and the crop follows the action so the movement is visible",
+   "state": "gap",
+   "quote": "the background gameplay, it's pretty blurry. it would be ideal if you could track the gameplay and like movement",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "his-cut-out-shows-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "His cut-out shows his whole torso down to the table; never push in or move him down so far that the lower torso is cut off",
+   "state": "gap",
+   "quote": "The bottom half of my torso is cut off, so that is an issue",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "transitions-never-go-to-black",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Transitions never go to black: something is always on screen (wipe or zoom into the next shot, not a black fill)",
+   "state": "gap",
+   "quote": "transistion goes black... Should always be something on screen",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "pop-up-effects-and-cards",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Pop-up effects and cards stay short on screen (about 1.5 to 2 s) and never pile up; one thing on screen at a time",
+   "state": "gap",
+   "quote": "A lot of these effects stay on the screen way too long",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "when-he-names-a-thing",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "When he names a thing (an injury, a deck, a card), pull a real image of it from the web for a cutaway sticker (PG)",
+   "state": "gap",
+   "quote": "You're not pulling images from online when you could be",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "before-cutting-read-the-cut",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Before cutting, read the cut's own words line by line and check each line makes logical sense and matches the script; drop lines that add nothing",
+   "state": "gap",
+   "quote": "I don't think you pulled the script from the video and checked it if it made logical sense",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "gameplay-shown-when-he-names",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Gameplay shown when he names a card must visibly show that card on the board; check the frame, not the video title",
+   "state": "gap",
+   "quote": "The Clash Royale gameplay that you're putting in literally doesn't show an expo being used at all",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "shorten-small-pauses-inside-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Shorten small pauses inside his lines (about 0.25 s or more) down to about 0.13 s to keep pace",
+   "state": "gap",
+   "quote": "I'm curious if we can speed up those pauses to minimize that gap just so we keep people engaged",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "picture-jumps-pause-cuts-punch",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Picture jumps (pause cuts, punch-ins) at most one every 3.5 s; skip pause cuts that would land closer",
+   "state": "gap",
+   "quote": "Dont so much jumping around only 1 jump every 3.5 sec or more",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "scripts-and-keep-lists-use",
+   "said": "2026-12-11",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Scripts and keep lists use his whole sentences in his own word order; never splice part of a sentence or drop words a sentence needs. Only false starts, doubled words and abandoned retakes are trimmed.",
+   "state": "gap",
+   "quote": "you don't keep my word flow in the script... you need to consider parts of speech and the actual flow of a sentence",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "nothing-on-one-computer-only",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "process"
+   ],
+   "rule": "Nothing the system needs lives on one computer only: code and committed libraries are on GitHub, and everything else (dashboard data, effect clips, the asset index, research log, reports, ledger) is kept in the shared project files and carried by script",
+   "state": "built",
+   "quote": "There shouldn't be any PC-only items. I want everything to live either here or on the GitHub.",
+   "held": [
+    "code: `dashboard-data push|pull|status|pack|unpack FOLDER` (src/stylebrain/dashdata.py) carries every uncommitted file the dashboard reads between a computer and the shared folder (project files dashboard/data)",
+    "doc: docs/dashboard.md, Where the data lives"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashdata:push"
+    },
+    {
+     "attr": "stylebrain.dashdata:pull"
+    },
+    {
+     "command": "dashboard-data"
+    },
+    {
+     "file": "tests/test_dashdata.py"
+    }
+   ]
+  },
+  {
+   "id": "ai-label-realistic",
+   "said": "2026-12-16",
+   "who": "research",
+   "scope": [
+    "distribution"
+   ],
+   "rule": "Realistic AI (cloned or stock AI voice, AI-generated photo or video) gets the app's AI label before posting; Instagram keeps unlabeled realistic AI out of recommendations from 2 Dec 2026 and repeat cases bar the whole profile, while a labeled post is not held back. Pixel art and minor AI edits are exempt.",
+   "state": "built",
+   "quote": "MacRumors and Android Headlines, 2 Dec 2026, on Instagram's creators blog post",
+   "verify": [
+    {
+     "command": "crosspost"
+    },
+    {
+     "file": "tests/test_crosspost.py"
+    }
+   ]
+  },
+  {
+   "id": "cut-3-to-10",
+   "said": "2026-12-16",
+   "who": "research",
+   "scope": [
+    "model"
+   ],
+   "rule": "Change picture at least twice from 3 to 10 s in: a creator's Shorts that cut more there do better (1.30x per standard deviation, 10 of 11 creators).",
+   "state": "built",
+   "held": [
+    "code:src/stylebrain/techtargets.py",
+    "data:docs/techniques/reach-drivers.md"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.techtargets:MID_MIN_CUTS",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "id": "effects-that-differ-only-by",
+   "said": "2026-12-07",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Effects that differ only by their words are one arsenal entry with example text he swaps in (--set text=...); merged old ids stay as variants so records still resolve. Don't add a new entry for new wording.",
+   "state": "built",
+   "quote": "Alot of the text effects are just different variation of the same thing (many of the pokemon effects). That should just be example text of it and then interchangable with what I put there.",
+   "held": [
+    "code:src/stylebrain/arsenal.py",
+    "check:arsenal-twins"
+   ],
+   "verify": [
+    {
+     "command": "arsenal-twins"
+    },
+    {
+     "file": "library/arsenal/pixel.json"
+    }
+   ]
+  },
+  {
+   "id": "gameplay-backgrounds-sharp-moving",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "footage"
+   ],
+   "rule": "Gameplay backgrounds: sharp, moving, action in frame, a new one each line (bg-pick)",
+   "state": "built",
+   "quote": "sharp, moving gameplay backgrounds tracked to the action",
+   "held": [
+    "code:src/stylebrain/bgpick.py",
+    "check:bg-pick"
+   ],
+   "verify": [
+    {
+     "command": "bg-pick"
+    },
+    {
+     "file": "src/stylebrain/bgpick.py"
+    }
+   ]
+  },
+  {
+   "id": "box-hook-not-lift-physique-knowledge",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist)",
+   "state": "built",
+   "quote": "I don't think a heavy lift anymore. My physique is decent, but not great. And in my expert level knowledge, it doesn't help as much as it used to because, again, the market's oversaturated, which is why we need to find something interesting to capture attention in the first 3 seconds outside of those 3 things.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "box-framework-volume-test",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Box framework: test several easily produced B-tier blend ideas, then iterate on the one the analytics favour; audience first, buyer later. Stat maxing stays the box only if it works",
+   "state": "gap",
+   "quote": "if we think stat maxing can work, absolutely, that can be our box. ... don't worry about question 5. We just want to build an audience first.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "solo-tripod-filming",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar",
+    "story"
+   ],
+   "rule": "Every video idea must be filmable solo on a tripod with his mic; no cameraman",
+   "state": "gap",
+   "quote": "I don't have a cameraman, so I just have my camera tripod mic set up.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stay-on-program",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Video ideas must fit inside his programmed training: no challenges or stakes that change the lifts, weights or sets of his powerlifting program, except rarely",
+   "state": "built",
+   "quote": "I have to stick to my powerlifting program, so I can't do challenges that go off program, at least not often.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "box-no-coding-twist",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Rejected box twist: 'I coded it' (building tools/code as the hook for gym videos). Not intriguing to a viewer and no longevity. A concept he cannot understand at once is one a viewer will not either: every blend must be explainable in one plain sentence with a storyboard",
+   "state": "built",
+   "quote": "B is a terrible idea. That's not intriguing To a viewer, it does not have longevity to it. ... if I can't understand it, a viewer definitely wouldn't.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ],
+   "check": {
+    "contexts": [
+     "idea",
+     "script"
+    ],
+    "patterns": [
+     "\\bi (coded|programmed) (it|this|an?|my)\\b"
+    ]
+   }
+  },
+  {
+   "id": "hook-loop-chain",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A hook opens a loop and closes it immediately, and the close opens a second loop the viewer really wants answered; every idea must be planned with its length and its re-hooks, not just a premise",
+   "state": "built",
+   "quote": "You are not considering how long the video would be. How to keep rehooking the viewer. or even What makes a good hook. Need to Open a loop and immediately close it. But by closing it, it opens a second loop that the viewer realizes they really want to know the answer to.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "loop1-closes-in-6s",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Loop 1 must close within 2 to 6 seconds, and its close must raise loop 2 (can he, what happens, how many more). Proven on Vince rope 10s 4.3M, Eubank Omegle 14s 75.6M, Noah reverse triathlon 179s 20.8M",
+   "state": "built",
+   "quote": "Exactly.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "length-from-loops",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Length follows the number of second loops: one loop 8-16 s; two beats 18-35 s; a counted loop with the count on screen 40-90 s; a stake with a number and checkpoints 150-180 s. Never run long on one loop",
+   "state": "built",
+   "quote": "Exactly.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "rehook-devices",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "Re-hook devices to plan into every idea: a counter or scoreboard that stays on screen, a new problem every 15-25 s, a running gag, the question restated late, and the answer held to the last 3 seconds",
+   "state": "partial",
+   "quote": "Exactly.",
+   "gap": "box-check asks every planned idea for a RE-HOOK line and a hook that is not the lift, but nothing measures the re-hook in a finished cut yet",
+   "held": [
+    "check:box-check"
+   ]
+  },
+  {
+   "id": "talent-in-frame-not-hook",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "The talent is in frame one but is never the hook: the hook is another object, person or text line in the same frame (Russel Orhii record squat 197K, his speed ladder clip 422K)",
+   "state": "partial",
+   "quote": "Exactly.",
+   "gap": "box-check asks every planned idea for a RE-HOOK line and a hook that is not the lift, but nothing measures the re-hook in a finished cut yet",
+   "held": [
+    "check:box-check"
+   ]
+  },
+  {
+   "id": "box-is-format-plus-stake",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "A box that lasts is a voice or format plus a stake, with the inserted thing rotating (Solid Heaston, Noah Anderson, Vince, Japes Golf 'golf but one odd rule'); a single gimmick box collapses off-gimmick (Eubank Omegle)",
+   "state": "partial",
+   "quote": "Exactly.",
+   "gap": "box-check asks every planned idea for a RE-HOOK line and a hook that is not the lift, but nothing measures the re-hook in a finished cut yet",
+   "held": [
+    "check:box-check"
+   ]
+  },
+  {
+   "id": "scheme-not-single-videos",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Plan the box as a broad scheme with a range of video types inside it, not as individual video ideas",
+   "state": "partial",
+   "quote": "I want you to stop thinking about making individual videos. And I want you to start thinking about a broader scheme with various video ideas.",
+   "gap": "box-check asks every planned idea for a RE-HOOK line and a hook that is not the lift, but nothing measures the re-hook in a finished cut yet",
+   "held": [
+    "check:box-check"
+   ]
+  },
+  {
+   "id": "box-nerd-lifter-and-self-experiment",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Box directions he chose to develop: (2) the nerd in a powerlifter's body (West Point, computer science, chess, games beside elite lifting) and (4) the experiment on himself (his voice, one number 760 to 900 drug tested, tests something odd on himself and reports honestly; stat maxing is the scoreboard). Directions 1 (contradicting result) and 3 (lives by game rules) were not picked",
+   "state": "gap",
+   "quote": "I really like 2 and 4. So let's start expanding on these.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "box-nerd-four",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The nerd side of his box, in his words, is four things: chess, games, hacking and guns",
+   "state": "gap",
+   "quote": "Chess, Games, Hacking, Guns,",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "stat-maxing-is-the-box",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Stat maxing is the box from 9 Dec 2026: every calendar idea is planned inside it (the lift is the maxed stat and stays in frame; the hook is another stat, a test on himself or another person), and each idea's note carries its premise, loop 1 with where it closes, loop 2, the re-hook and the length",
+   "state": "built",
+   "quote": "All right, let's begin stat maxing. Edit the content calendar that we have with this premise and everything you've learned about closing loops and putting ourselves in this box.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "no-lockpicking-fitness-first",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "No lock picking videos for now: it would shift his niche too much. Stay focused on fitness; non-fitness skills can come later, when he says",
+   "state": "built",
+   "quote": "let's not do lockpicking for videos. I feel like that would shift my niche too much. Definitely want to stay focused on fitness. We can get into that later.",
+   "held": [
+    "check:box-check",
+    "check:idea-loop",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "command": "idea-loop"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ],
+   "check": {
+    "contexts": [
+     "idea",
+     "script",
+     "on_screen",
+     "caption"
+    ],
+    "terms": [
+     "lock picking",
+     "lockpicking",
+     "lock pick",
+     "lockpick",
+     "padlock"
+    ]
+   }
+  },
+  {
+   "id": "humanize-scripts",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "story"
+   ],
+   "rule": "Scripts must not read as AI-written: run the humanizer skill over every script and emulate the storytelling flow of the creators he named (from their real transcripts)",
+   "state": "built",
+   "quote": "I want you to get the humanizer skill for your writing because it's very obvious that this is an AI script. And then also look at these scripts from these YouTubers and Instagrammers that structure their videos certain ways and have a certain storytelling flow, and then emulate that.",
+   "held": [
+    "check:voice-check",
+    "check:script-check",
+    "code:src/stylebrain/box.py",
+    "skill:.claude/skills/humanizer/SKILL.md"
+   ],
+   "verify": [
+    {
+     "command": "voice-check"
+    },
+    {
+     "command": "script-check"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    },
+    {
+     "file": ".claude/skills/humanizer/SKILL.md"
+    }
+   ]
+  },
+  {
+   "id": "minecraft-origin-content",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "His gaming past is content: he was Minecraft Bedwars creator @maybezyloh (TikTok and Twitch), the old clips are still posted, and he wants many reels and scripts built on the Minecraft-to-gym story using those clips",
+   "state": "built",
+   "quote": "I also think we can make a bunch of content on the fact that I was a famous Minecraft influencer, maybezyloh I was really big on Twitch and TikTok... I still have all my TikTok clips posted, that we can make a shit ton of reels about this, and then scripts, etc.",
+   "held": [
+    "check:zyloh-ideas",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "zyloh-ideas"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "minecraft-facts",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "story"
+   ],
+   "rule": "Minecraft facts for scripts: he still has the maybezyloh TikTok and Twitch; in-game name Zyloh_ (Hypixel Bedwars 362 stars, 6,667 games, 2,621 wins, 11,848 final kills, 11,355 beds broken, FKDR 3.61, read 9 Dec 2026); he stopped because of West Point; he was accused of cheating constantly",
+   "state": "gap",
+   "quote": "I still have the Tiktok and twitch but its been so many years lol. I dont remember but my user it Zyloh_. Had to focus on West Point/no time while I was there. I was accused of cheating all the time",
+   "gap": "nothing reads this yet"
   }
  ]
 }

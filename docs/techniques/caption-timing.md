@@ -67,6 +67,42 @@ The next step needs a colour-agnostic caption finder: a stable, high-contrast
 band, whatever its colour. Reading the frames by eye around 20 words would also
 settle it.
 
+## Measured a third time (round 26, 29 Nov 2026): no sign of frame-exact timing
+
+`capword.js` now sees captions of any colour. A text pixel is one whose
+brightest channel stands out from both sides: a bright fill (white, yellow,
+green) with a dark outline, or dark letters on a light box. It compares the
+captions inside one band of rows, because lights and white clothes that hold
+still swamp a one-word caption when the whole frame is compared. In headless
+Chromium it found 8 of 8 words: 4 yellow outlined words and 4 on a white box.
+
+| Short | caption band | changes seen | within 2 frames of an onset | chance | median offset |
+|---|---|---|---|---|---|
+| MekLuvin (`B_UIeWKgmsk`) | 38 to 47% from the top, set by eye | 44 (1.8 a second) | 43% | 45% | caption 25 ms before the sound |
+| Good Good (`_ZfLcTvSDV8`) | 70 to 79%, set by eye | 20 | 40% | 44% | caption 36 ms before |
+
+On real Shorts the band had to be set by eye. The automatic band missed the
+captions both times.
+
+What this shows:
+
+1. **Captions do not land on syllables more often than chance.** Speech
+   gives about 3.5 loudness onsets a second. That is so many that some onset
+   always sits within 150 ms of a caption, so this test cannot tell
+   frame-exact timing from loose timing. The offsets spread from about 160 ms
+   early to 180 ms late.
+2. **The middle of the spread is a frame early.** That is +25 and +36 ms, the
+   same lean as round 24's +57 ms. It fits the standard: show the caption on
+   the word or a frame before it.
+
+So three rounds point the same way. The reference creators place captions to
+the word, not to the frame. Making them more exact than word timings would
+not copy anything they do. This line of measurement stops here, unless
+Michael asks for it. The way to settle it for good would be reading about 20
+words by eye, frame by frame.
+
+The editor is unchanged. It shows each caption from its first word's start.
+
 ## What the editor does
 
 - `house_captions` shows each group from its first word's start (as the

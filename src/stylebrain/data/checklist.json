@@ -1,0 +1,987 @@
+[
+ {
+  "section": "Cuts",
+  "items": [
+   {
+    "n": 1,
+    "name": "Jump cuts",
+    "state": "built",
+    "where": "tighten, retakes, autopilot"
+   },
+   {
+    "n": 2,
+    "name": "J-cuts",
+    "state": "built",
+    "where": "jcut"
+   },
+   {
+    "n": 3,
+    "name": "L-cuts",
+    "state": "built",
+    "where": "lcut"
+   },
+   {
+    "n": 4,
+    "name": "Match cuts",
+    "state": "built",
+    "where": "match-find"
+   },
+   {
+    "n": 5,
+    "name": "Smash cuts",
+    "state": "built",
+    "where": "cut-smash"
+   },
+   {
+    "n": 6,
+    "name": "Beat-synced cuts",
+    "state": "built",
+    "where": "music-snap"
+   },
+   {
+    "n": 7,
+    "name": "Rapid-fire montage",
+    "state": "built",
+    "where": "rapid-montage --music SONG"
+   },
+   {
+    "n": 8,
+    "name": "Cutaway B-roll",
+    "state": "built",
+    "where": "broll"
+   },
+   {
+    "n": 9,
+    "name": "Pattern interrupts",
+    "state": "built",
+    "where": "interrupts --every 3"
+   },
+   {
+    "n": 10,
+    "name": "Cut on action",
+    "state": "built",
+    "where": "cut-motion"
+   },
+   {
+    "n": 11,
+    "name": "Cross-cutting",
+    "state": "built",
+    "where": "crosscut A B --every 1.5"
+   },
+   {
+    "n": 12,
+    "name": "Freeze-frame cuts",
+    "state": "built",
+    "where": "keyframe --preset freeze-hold / freeze-zoom"
+   }
+  ]
+ },
+ {
+  "section": "Speed and time",
+  "items": [
+   {
+    "n": 1,
+    "name": "Speed ramping",
+    "state": "built",
+    "where": "speed --ramp"
+   },
+   {
+    "n": 2,
+    "name": "Slow-motion hero shots",
+    "state": "built",
+    "where": "speed --smooth"
+   },
+   {
+    "n": 3,
+    "name": "Bezier time curves",
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
+   },
+   {
+    "n": 4,
+    "name": "Time-lapse",
+    "state": "built",
+    "where": "timelapse (frame blend)"
+   },
+   {
+    "n": 5,
+    "name": "Hyperlapse",
+    "state": "built",
+    "where": "hyperlapse (stabilise, then time-lapse)"
+   },
+   {
+    "n": 6,
+    "name": "Reverse playback",
+    "state": "built",
+    "where": "keyframe --preset reverse / rewind-replay"
+   },
+   {
+    "n": 7,
+    "name": "Freeze frame with zoom",
+    "state": "built",
+    "where": "keyframe --preset freeze-zoom (punches in on him)"
+   },
+   {
+    "n": 8,
+    "name": "Stutter / frame hold",
+    "state": "built",
+    "where": "keyframe --preset stutter"
+   },
+   {
+    "n": 9,
+    "name": "Flash-frame inserts",
+    "state": "built",
+    "where": "transition flash"
+   },
+   {
+    "n": 10,
+    "name": "Variable-speed montage",
+    "state": "built",
+    "where": "rapid-montage --slow-every 4"
+   }
+  ]
+ },
+ {
+  "section": "Zooms and camera",
+  "items": [
+   {
+    "n": 1,
+    "name": "Punch-in zooms",
+    "state": "built",
+    "where": "reframe zoom, bounce"
+   },
+   {
+    "n": 2,
+    "name": "Slow push-in",
+    "state": "built",
+    "where": "slow-push"
+   },
+   {
+    "n": 3,
+    "name": "Dolly zoom",
+    "state": "built",
+    "where": "dolly-zoom"
+   },
+   {
+    "n": 4,
+    "name": "Whip pans",
+    "state": "built",
+    "where": "transition whip"
+   },
+   {
+    "n": 5,
+    "name": "Digital shake",
+    "state": "built",
+    "where": "camera-float"
+   },
+   {
+    "n": 6,
+    "name": "Impact shake",
+    "state": "built",
+    "where": "shake"
+   },
+   {
+    "n": 7,
+    "name": "Parallax 2.5D",
+    "state": "built",
+    "where": "parallax"
+   },
+   {
+    "n": 8,
+    "name": "Crash zoom",
+    "state": "built",
+    "where": "keyframe --preset crash-zoom / crash-zoom-face"
+   },
+   {
+    "n": 9,
+    "name": "Auto-reframe",
+    "state": "built",
+    "where": "reframe, wide-clip"
+   },
+   {
+    "n": 10,
+    "name": "Stabilisation",
+    "state": "built",
+    "where": "stabilise --mode smooth|lock"
+   },
+   {
+    "n": 11,
+    "name": "Virtual camera moves",
+    "state": "built",
+    "where": "keyframe --preset virtual-pan / reframe-follow"
+   },
+   {
+    "n": 12,
+    "name": "Tracking zoom",
+    "state": "built",
+    "where": "keyframe --preset track-zoom (locked on him)"
+   }
+  ]
+ },
+ {
+  "section": "Transitions",
+  "items": [
+   {
+    "n": 1,
+    "name": "Whip",
+    "state": "built",
+    "where": "whip"
+   },
+   {
+    "n": 2,
+    "name": "Zoom",
+    "state": "built",
+    "where": "zoom"
+   },
+   {
+    "n": 3,
+    "name": "Spin",
+    "state": "built",
+    "where": "spin"
+   },
+   {
+    "n": 4,
+    "name": "Glitch",
+    "state": "built",
+    "where": "glitch"
+   },
+   {
+    "n": 5,
+    "name": "Light leak",
+    "state": "built",
+    "where": "keyframe --preset leak-transition --next CLIP (also leak-flash, leak-fade-in)"
+   },
+   {
+    "n": 6,
+    "name": "Flash / white-out",
+    "state": "built",
+    "where": "keyframe --preset flash-cut --next; flash-frame"
+   },
+   {
+    "n": 7,
+    "name": "Object wipe",
+    "state": "built",
+    "where": "object-wipe A B (finds the pass: --find), cover-find for blackouts"
+   },
+   {
+    "n": 8,
+    "name": "Mask / shape reveal",
+    "state": "built",
+    "where": "keyframe --preset iris-circle/star-reveal/heart-reveal/person-reveal --next; mask-glitch"
+   },
+   {
+    "n": 9,
+    "name": "Shake transition",
+    "state": "built",
+    "where": "keyframe --preset shake-blend --next"
+   },
+   {
+    "n": 10,
+    "name": "Film burn",
+    "state": "built",
+    "where": "burn"
+   },
+   {
+    "n": 11,
+    "name": "Sound-bridged",
+    "state": "built",
+    "where": "pairings, sfx-auto"
+   },
+   {
+    "n": 12,
+    "name": "Luma fade",
+    "state": "built",
+    "where": "keyframe --preset luma-fade --next"
+   }
+  ]
+ },
+ {
+  "section": "Colour and look",
+  "items": [
+   {
+    "n": 1,
+    "name": "Cinematic grade",
+    "state": "built",
+    "where": "grades"
+   },
+   {
+    "n": 2,
+    "name": "Teal and orange",
+    "state": "built",
+    "where": "look-teal-orange-*"
+   },
+   {
+    "n": 3,
+    "name": "Desaturated gritty",
+    "state": "built",
+    "where": "bleach-bypass, moody-gym"
+   },
+   {
+    "n": 4,
+    "name": "LUTs",
+    "state": "built",
+    "where": "look-use"
+   },
+   {
+    "n": 5,
+    "name": "Selective colour",
+    "state": "built",
+    "where": "noir-red"
+   },
+   {
+    "n": 6,
+    "name": "Skin isolation",
+    "state": "built",
+    "where": "fx --preset skin-even / skin-warm / skin-cool-bg (lightfx skin: skin on him only)"
+   },
+   {
+    "n": 7,
+    "name": "Vignette",
+    "state": "built",
+    "where": "fx vignette"
+   },
+   {
+    "n": 8,
+    "name": "Film grain",
+    "state": "built",
+    "where": "fx grain"
+   },
+   {
+    "n": 9,
+    "name": "Bloom / glow",
+    "state": "built",
+    "where": "fx bloom"
+   },
+   {
+    "n": 10,
+    "name": "Muscle definition contrast",
+    "state": "built",
+    "where": "vfx --effect definition"
+   },
+   {
+    "n": 11,
+    "name": "Colour matching cameras",
+    "state": "built",
+    "where": "shot-match HERO OTHER --name NAME (a .cube look; delta E before/after)"
+   },
+   {
+    "n": 12,
+    "name": "Day to night / mood shifts",
+    "state": "built",
+    "where": "day-for-night"
+   },
+   {
+    "n": 13,
+    "name": "B&W flashbacks",
+    "state": "built",
+    "where": "noir, silver-bw"
+   },
+   {
+    "n": 14,
+    "name": "Chromatic aberration",
+    "state": "built",
+    "where": "fx aberration"
+   }
+  ]
+ },
+ {
+  "section": "Text and motion design",
+  "items": [
+   {
+    "n": 1,
+    "name": "Kinetic typography",
+    "state": "built",
+    "where": "kinetic"
+   },
+   {
+    "n": 2,
+    "name": "Word-by-word captions",
+    "state": "built",
+    "where": "caption_style"
+   },
+   {
+    "n": 3,
+    "name": "Captions with emoji",
+    "state": "built",
+    "where": "caption_style emoji=True (arsenal cap-emoji-pop)"
+   },
+   {
+    "n": 4,
+    "name": "Lower thirds",
+    "state": "built",
+    "where": "lower_third"
+   },
+   {
+    "n": 5,
+    "name": "Stat overlays",
+    "state": "built",
+    "where": "stats_card"
+   },
+   {
+    "n": 6,
+    "name": "Progress bars and counters",
+    "state": "built",
+    "where": "counters"
+   },
+   {
+    "n": 7,
+    "name": "Pop-up memes / reactions",
+    "state": "built",
+    "where": "sticker --cut person (reaction stickers), meme-tilt for text"
+   },
+   {
+    "n": 8,
+    "name": "Callout arrows and circles",
+    "state": "built",
+    "where": "drawn_marks"
+   },
+   {
+    "n": 9,
+    "name": "Logos and stingers",
+    "state": "built",
+    "where": "stinger --style pop|shine|glitch|stamp|sweep|spin|flicker, stinger-cut"
+   },
+   {
+    "n": 10,
+    "name": "Title cards",
+    "state": "built",
+    "where": "title-card-box"
+   },
+   {
+    "n": 11,
+    "name": "Text behind subject",
+    "state": "built",
+    "where": "behind"
+   },
+   {
+    "n": 12,
+    "name": "3D tracked text",
+    "state": "built",
+    "where": "tracked-text CLIP --text WORDS (camera solve, words on a floor or wall; Fusion .setting unverified in Resolve)"
+   },
+   {
+    "n": 13,
+    "name": "Charts and graphs",
+    "state": "built",
+    "where": "explainers"
+   },
+   {
+    "n": 14,
+    "name": "Countdown timers",
+    "state": "built",
+    "where": "countdown"
+   },
+   {
+    "n": 15,
+    "name": "Meme stickers",
+    "state": "built",
+    "where": "sticker CLIP PHOTO (die-cut, pops on), sticker-png"
+   }
+  ]
+ },
+ {
+  "section": "Compositing and VFX",
+  "items": [
+   {
+    "n": 1,
+    "name": "Rotoscoping",
+    "state": "built",
+    "where": "roto CLIP --mode cutout|matte|bg (full-size, guided-filter edge, steadied)"
+   },
+   {
+    "n": 2,
+    "name": "AI subject isolation",
+    "state": "built",
+    "where": "MediaPipe matte"
+   },
+   {
+    "n": 3,
+    "name": "Green screen keying",
+    "state": "built",
+    "where": "greenscreen"
+   },
+   {
+    "n": 4,
+    "name": "Split screen",
+    "state": "built",
+    "where": "split"
+   },
+   {
+    "n": 5,
+    "name": "Picture-in-picture",
+    "state": "built",
+    "where": "react"
+   },
+   {
+    "n": 6,
+    "name": "Clone",
+    "state": "built",
+    "where": "clone"
+   },
+   {
+    "n": 7,
+    "name": "Ghost trails / echo",
+    "state": "built",
+    "where": "keyframe --preset ghost-echo; ghost-stack"
+   },
+   {
+    "n": 8,
+    "name": "Lightning / energy",
+    "state": "built",
+    "where": "vfx --effect lightning (round him or from the sky)"
+   },
+   {
+    "n": 9,
+    "name": "Muscle glow / pump",
+    "state": "built",
+    "where": "vfx --effect pump"
+   },
+   {
+    "n": 10,
+    "name": "Object removal",
+    "state": "built",
+    "where": "paint-out --box (--track)"
+   },
+   {
+    "n": 11,
+    "name": "Screen replacement",
+    "state": "built",
+    "where": "track-pin --card PICTURE --fit fill (--perspective)"
+   },
+   {
+    "n": 12,
+    "name": "Freeze with outline glow",
+    "state": "built",
+    "where": "keyframe --preset freeze-hold, then vfx --effect outline"
+   },
+   {
+    "n": 13,
+    "name": "Camera tracking",
+    "state": "built",
+    "where": "camera-solve CLIP --out BASE (3D camera: .json, .chan, Fusion .setting); track-pin for planar"
+   },
+   {
+    "n": 14,
+    "name": "Particles (sparks, chalk)",
+    "state": "built",
+    "where": "vfx --effect sparks / chalk / embers"
+   },
+   {
+    "n": 15,
+    "name": "Smoke / fire / flare overlays",
+    "state": "built",
+    "where": "vfx --effect smoke / embers; fx light leaks and flares"
+   }
+  ]
+ },
+ {
+  "section": "Audio",
+  "items": [
+   {
+    "n": 1,
+    "name": "Bass-drop sync",
+    "state": "built",
+    "where": "sfx on beats"
+   },
+   {
+    "n": 2,
+    "name": "Whoosh and riser",
+    "state": "built",
+    "where": "sfx"
+   },
+   {
+    "n": 3,
+    "name": "Impact hits",
+    "state": "built",
+    "where": "sfx"
+   },
+   {
+    "n": 4,
+    "name": "Ducking",
+    "state": "built",
+    "where": "music bed under speech"
+   },
+   {
+    "n": 5,
+    "name": "Vocal cleanup",
+    "state": "built",
+    "where": "voice-clean"
+   },
+   {
+    "n": 6,
+    "name": "Meme sound effects",
+    "state": "built",
+    "where": "sfx-memes (14 made here: boom, scratch, airhorn, dun-dun, sad-trombone ...), sfx-place TAG"
+   },
+   {
+    "n": 7,
+    "name": "Dynamic music layering",
+    "state": "built",
+    "where": "music-layers"
+   },
+   {
+    "n": 8,
+    "name": "Silence for effect",
+    "state": "built",
+    "where": "volume-keys --keys silence-before; muffle, blackout"
+   },
+   {
+    "n": 9,
+    "name": "Gym ambience enhancement",
+    "state": "built",
+    "where": "gym-sound"
+   },
+   {
+    "n": 10,
+    "name": "Sidechain pump",
+    "state": "built",
+    "where": "sidechain"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: scale and zoom",
+  "items": [
+   {
+    "n": 1,
+    "name": "Punch-in and hold",
+    "state": "built",
+    "where": "bounce, reframe"
+   },
+   {
+    "n": 2,
+    "name": "Zoom-out reset",
+    "state": "built",
+    "where": "keyframe --preset zoom-out-reset"
+   },
+   {
+    "n": 3,
+    "name": "Slow push 100-108%",
+    "state": "built",
+    "where": "slow-push"
+   },
+   {
+    "n": 4,
+    "name": "Beat pulse",
+    "state": "built",
+    "where": "keyframe --preset beat-pulse --beats auto"
+   },
+   {
+    "n": 5,
+    "name": "Ease-out zoom",
+    "state": "built",
+    "where": "keyframe --preset ease-out-zoom"
+   },
+   {
+    "n": 6,
+    "name": "Overshoot zoom",
+    "state": "built",
+    "where": "bounce"
+   },
+   {
+    "n": 7,
+    "name": "Crash zoom with blur",
+    "state": "built",
+    "where": "keyframe --preset crash-zoom"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: position",
+  "items": [
+   {
+    "n": 1,
+    "name": "Virtual pan across 4K",
+    "state": "built",
+    "where": "keyframe --preset virtual-pan"
+   },
+   {
+    "n": 2,
+    "name": "Reframe between two people",
+    "state": "built",
+    "where": "keyframe --preset reframe-two --who 0:left,2.5:right"
+   },
+   {
+    "n": 3,
+    "name": "Fake handheld",
+    "state": "built",
+    "where": "camera-float"
+   },
+   {
+    "n": 4,
+    "name": "Impact shake decay",
+    "state": "built",
+    "where": "shake"
+   },
+   {
+    "n": 5,
+    "name": "Whip slide",
+    "state": "built",
+    "where": "whip"
+   },
+   {
+    "n": 6,
+    "name": "Slide-in transitions",
+    "state": "built",
+    "where": "keyframe --preset slide-in-left/right/up/down --next"
+   },
+   {
+    "n": 7,
+    "name": "Parallax layering",
+    "state": "built",
+    "where": "parallax"
+   },
+   {
+    "n": 8,
+    "name": "Manual subject tracking",
+    "state": "built",
+    "where": "keyframe --preset reframe-follow; follow-label"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: rotation",
+  "items": [
+   {
+    "n": 1,
+    "name": "Dutch tilt",
+    "state": "built",
+    "where": "keyframe --preset dutch-tilt"
+   },
+   {
+    "n": 2,
+    "name": "Spin with scale bump",
+    "state": "built",
+    "where": "spin"
+   },
+   {
+    "n": 3,
+    "name": "Shake-rotate",
+    "state": "built",
+    "where": "camera-float roll"
+   },
+   {
+    "n": 4,
+    "name": "Rotating stickers",
+    "state": "built",
+    "where": "sticker --motion rock|spin"
+   },
+   {
+    "n": 5,
+    "name": "Camera roll",
+    "state": "built",
+    "where": "keyframe --preset camera-roll"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: opacity",
+  "items": [
+   {
+    "n": 1,
+    "name": "Flash frames",
+    "state": "built",
+    "where": "flash"
+   },
+   {
+    "n": 2,
+    "name": "Cross-dissolve control",
+    "state": "built",
+    "where": "keyframe --preset cross-dissolve --next (own timing and ease)"
+   },
+   {
+    "n": 3,
+    "name": "Ghost echo",
+    "state": "built",
+    "where": "keyframe --preset ghost-echo"
+   },
+   {
+    "n": 4,
+    "name": "Text fades",
+    "state": "built",
+    "where": "text_fx"
+   },
+   {
+    "n": 5,
+    "name": "Overlay intensity ramps",
+    "state": "built",
+    "where": "fx --fade"
+   },
+   {
+    "n": 6,
+    "name": "Flicker",
+    "state": "built",
+    "where": "flicker"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: speed",
+  "items": [
+   {
+    "n": 1,
+    "name": "Ramp into lockout",
+    "state": "built",
+    "where": "speed --ramp"
+   },
+   {
+    "n": 2,
+    "name": "Ramp into a whip",
+    "state": "built",
+    "where": "keyframe --preset ramp-into-whip --next"
+   },
+   {
+    "n": 3,
+    "name": "Bezier time curves",
+    "state": "built",
+    "where": "keyframe --preset bezier-speed; any curve with --keys speed + bezier:x1,y1,x2,y2"
+   },
+   {
+    "n": 4,
+    "name": "Freeze-hold",
+    "state": "built",
+    "where": "keyframe --preset freeze-hold"
+   },
+   {
+    "n": 5,
+    "name": "Reverse then forward",
+    "state": "built",
+    "where": "keyframe --preset rewind-replay"
+   },
+   {
+    "n": 6,
+    "name": "Slow-mo snap to real time",
+    "state": "built",
+    "where": "keyframe --preset slowmo-snap"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: text",
+  "items": [
+   {
+    "n": 1,
+    "name": "Word pop-in overshoot",
+    "state": "built",
+    "where": "text_fx pop"
+   },
+   {
+    "n": 2,
+    "name": "Active word highlight",
+    "state": "built",
+    "where": "caption_style"
+   },
+   {
+    "n": 3,
+    "name": "Bouncing captions",
+    "state": "built",
+    "where": "caption_style bounce_words (cap-bounce-words), wobble_active"
+   },
+   {
+    "n": 4,
+    "name": "Kinetic slides",
+    "state": "built",
+    "where": "kinetic"
+   },
+   {
+    "n": 5,
+    "name": "Text shake",
+    "state": "built",
+    "where": "shake-alarm"
+   },
+   {
+    "n": 6,
+    "name": "Counters",
+    "state": "built",
+    "where": "counters"
+   },
+   {
+    "n": 7,
+    "name": "Typewriter",
+    "state": "built",
+    "where": "typewriter"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: masks",
+  "items": [
+   {
+    "n": 1,
+    "name": "Mask wipe reveal",
+    "state": "built",
+    "where": "keyframe --preset wipe-left/right/up, clock-wipe, blinds --next"
+   },
+   {
+    "n": 2,
+    "name": "Text-behind reveal",
+    "state": "built",
+    "where": "behind"
+   },
+   {
+    "n": 3,
+    "name": "Spotlight following him",
+    "state": "built",
+    "where": "keyframe --preset spotlight-follow"
+   },
+   {
+    "n": 4,
+    "name": "Split-screen slide",
+    "state": "built",
+    "where": "keyframe --preset split-slide --next"
+   },
+   {
+    "n": 5,
+    "name": "Shape reveals on stats",
+    "state": "built",
+    "where": "stat_reveal template (gfx-stat-ring, gfx-stat-iris, gfx-stat-bar; shapes iris, ring, bar, diamond, wipe, star)"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: effect parameters",
+  "items": [
+   {
+    "n": 1,
+    "name": "RGB split ramp",
+    "state": "built",
+    "where": "keyframe --preset rgb-split-ramp"
+   },
+   {
+    "n": 2,
+    "name": "Blur ramps",
+    "state": "built",
+    "where": "keyframe --preset blur-ramp"
+   },
+   {
+    "n": 3,
+    "name": "Glow pulses",
+    "state": "built",
+    "where": "keyframe --preset glow-pulse --beats"
+   },
+   {
+    "n": 4,
+    "name": "Grade shifts mid-clip",
+    "state": "built",
+    "where": "keyframe --preset drain-to-bw; any exposure/sat keys"
+   }
+  ]
+ },
+ {
+  "section": "Keyframes: audio",
+  "items": [
+   {
+    "n": 1,
+    "name": "Manual ducking",
+    "state": "built",
+    "where": "music"
+   },
+   {
+    "n": 2,
+    "name": "Volume swells and drops",
+    "state": "built",
+    "where": "volume-keys --keys swell-drop"
+   }
+  ]
+ }
+]

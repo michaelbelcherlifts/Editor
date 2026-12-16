@@ -97,8 +97,12 @@ def check_chapters(items: list[tuple[float | None, str]], duration: float) -> Ch
             notes.append(f"{title!r} runs {clock(end - at)}; studied chapters are about {clock(TARGETS['chapter_median'])}. "
                          "Split it, or put a turn in the middle")
     lo, hi = TARGETS["chapters"]
-    if duration >= 480 and live and not lo <= len(live) <= hi:
-        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}")
+    if duration >= 480 and live and len(live) < lo:
+        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}, and within a channel "
+                     "videos with more chapters got more views (7 of 7 channels, techniques/most-replayed.md round 66)")
+    elif duration >= 480 and live and len(live) > hi:
+        notes.append(f"{len(live)} chapters; the studied 10 to 20 minute videos had {lo} to {hi}. More is fine "
+                     "if each one starts a new beat (Jeff Nippard often uses 20 or more)")
     return ChapterReport(lines, problems, notes)
 
 
@@ -252,10 +256,15 @@ OUTLINES = {
         "a meet, a PR attempt, a race)",
         [("flash-forward", 0.02, "A few seconds from the most tense moment later in the video, then cut away."),
          ("the goal", 0.06, "The number, the deadline, last time's result, why it matters."),
-         ("build-up", 0.30, "Preparation, people, places. Every few minutes restate what could go wrong."),
+         ("build-up", 0.30, "Preparation, people, places. Every few minutes restate what could go wrong. "
+          "Keep it tight: in meet vlogs the prep is replayed about half as much as the lifting."),
          ("the turn", 0.20, "The setback (Noah's swim was cancelled at 67%). React honestly; this is the story."),
-         ("the attempt", 0.30, "The lift, the race, the meet. Slow down here: more cuts, sound up, numbers on screen."),
-         ("result and reflection", 0.12, "Did it work, what it meant, what is next.")]),
+         ("the attempt", 0.30, "The lift, the race, the meet. Slow down here: more cuts, sound up, numbers on screen. "
+          "Give each attempt its own chapter with the weight in the title: viewers jump to the lifts "
+          "(the most replayed moment in 9 of 12 meet vlogs, techniques/most-replayed.md)."),
+         ("result and reflection", 0.12, "Did it work, what it meant, what is next. Hold the number on screen "
+          "(the time, the total) for at least 3 s: in timed runs and races the finish and its clock "
+          "are the most replayed moment in 8 of 15 (techniques/most-replayed.md).")]),
     "day": (
         "A day or a week in your life with one thread through it (Sam's daily bulk vlogs, Noah's training weeks)",
         [("cold open", 0.05, "Today's one stake: the weight on the scale, the PR attempt, the thing that might go wrong."),

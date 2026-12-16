@@ -19,6 +19,8 @@
   with a "+650 BREAKFAST" pop on each add and an optional goal bar ("2,450 / 6,000 KCAL").
 - countdown: a "ranking X (wait for #1)" countdown: the board of slots #1 to #N fills from the
   bottom rank up, a big "#4" pops with each pick, and #1 stays "???" until its reveal.
+- skill_counter: the "100 skills" counter (Fidnex, 7.6M): "1/100", "2/99", "3/98" at the top
+  over a rainbow bar, stepping at each new skill.
 
 All draw on a transparent page and are stepped by the renderer. Counting numbers
 use `window.seek`, so they land on exact values on every frame.
@@ -685,3 +687,44 @@ def countdown(picks: list, title: str = "", tease: str = "WAIT FOR #1", duration
     body = f"<div class='b'>{head}{slots}{teaser}{pops}</div>"
     end = one + hold + 0.8
     return _page(body, css, width, height), float(duration if duration is not None else end)
+
+
+SKILL_BAR = ["#4fd1ff", "#7cf29a", "#ffe14a", "#ff9f43", "#ff5a7a", "#b48cff"]
+
+
+def skill_counter(times: list | None = None, total: int = 100, start: int = 1, mode: str = "left",
+                  label: str = "", y: float = 0.15, size: int = 64, duration: float | None = None,
+                  width: int = 1080, height: int = 1920):
+    """The skill-montage counter from Fidnex's 'I Learned 100+ Skills, Part 1' (7.6M, measured 30 Nov
+    2026): a plain count at the top over a short rainbow bar, stepping at each time in `times` (one per
+    new skill, put on each skill's first frame; each skill holds 2.5 to 3 s, shown whole). mode "left"
+    reads "1/100", "2/99", "3/98" (done / still to go, his format); "of" reads "1/100", "2/100".
+    start is the first skill's number (part 2 starts where part 1 ended). label sits above, small
+    ("STAT MAXING"). The bar fills toward total. Sits in the tracker slot, clear of the top bar."""
+    times = [float(t) for t in (times if times is not None else [0.0, 2.8, 5.6, 8.4, 11.2])]
+    if not times or any(b <= a for a, b in zip(times, times[1:])) or times[0] < 0:
+        raise EditError("skill_counter needs rising times from zero, one per skill")
+    if mode not in ("left", "of"):
+        raise EditError("mode is left (1/100, 2/99) or of (1/100, 2/100)")
+    if total < 1 or start < 1 or start + len(times) - 1 > total:
+        raise EditError("start and the number of skills must fit inside total")
+    stops = ",".join(f"{c} {i * 100 / (len(SKILL_BAR) - 1):.0f}%" for i, c in enumerate(SKILL_BAR))
+    lab = f"<div class='lb'>{escape(label.upper())}</div>" if label.strip() else ""
+    css = (f".sc{{position:absolute;left:0;right:0;top:{y * 100:.1f}%;text-align:center;font-family:{HEAVY};color:#111;"
+           "text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,1)}"
+           f".lb{{font-size:{int(size * 0.36)}px;font-weight:800;letter-spacing:.14em;margin-bottom:6px}}"
+           f".n{{font-size:{size}px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;display:inline-block}}"
+           f".bar{{width:{size * 3.6:.0f}px;height:{max(10, size // 5)}px;margin:10px auto 0;border-radius:99px;"
+           "position:relative;background:rgba(255,255,255,.25);overflow:hidden}"
+           f".bar::before{{content:'';position:absolute;inset:0;background:linear-gradient(90deg,{stops});opacity:.4}}"
+           f".fill{{position:relative;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,{stops});"
+           f"background-size:{size * 3.6:.0f}px 100%}}")
+    js = (f"const T={json.dumps(times)},N={int(total)},S={int(start)},M={json.dumps(mode)};"
+          "const n=document.getElementById('n'),f=document.getElementById('f'),sc=document.querySelector('.sc');"
+          "window.seek=t=>{let k=-1,last=-9;T.forEach((x,i)=>{if(t>=x){k=i;last=x}});"
+          "sc.style.visibility=k<0?'hidden':'visible';if(k<0)return;const c=S+k;"
+          "n.textContent=c+'/'+(M==='left'?N-c+1:N);n.style.transform=(t-last<0.1)?'scale(1.18)':'none';"
+          "f.style.width=(c/N*100)+'%';};window.seek(0);")
+    body = f"<div class='sc'>{lab}<span class='n' id='n'></span><div class='bar'><div class='fill' id='f'></div></div></div>"
+    end = times[-1] + 2.8
+    return _page(body, css, width, height, js), float(duration if duration is not None else end)

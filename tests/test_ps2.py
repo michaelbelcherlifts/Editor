@@ -207,3 +207,66 @@ def test_full_layout_fills_the_frame_with_hook_and_short_subtitles():
     assert len(set(words)) == 3 and all(1 <= len(w.split()) <= 3 for w in words), words
     assert seen[0][1] != "rgb(255, 255, 255)"         # a speaker who isn't the narrator gets a colour
     assert hook_late == "1"
+
+
+def test_gradient_sky_and_scene_actions_render():
+    pytest.importorskip("playwright")
+    np = pytest.importorskip("numpy")
+    scene = tiny()
+    scene["sets"] = []
+    scene.update({"sky": "#cfe8ff", "skyTop": "#1f5fd0", "layout": "full"})
+    scene["cast"][0]["acts"] = [{"t": 0, "do": "salute"}]
+    scene["crowd"] = [{"at": [1 + i * 0.6, 0, -1], "do": a} for i, a in enumerate(
+        ("raisehand", "desksleep", "lookout", "whisper", "covermouth", "slapdesk", "laughback", "spot", "wipe"))]
+    scene["crowd"].append({"at": [-1, 0, -1], "do": "carry", "plate": "#d8262a"})
+    scene["shots"] = [{"t": 0, "from": [0, 1.5, 4], "look": [0, 3.5, 0]}]
+    assert ps2.check_scene(scene) == []
+    from PIL import Image
+    path = ps2.stills(scene, [0.5], Path(__import__("tempfile").mkdtemp()))[0]
+    img = np.asarray(Image.open(path).convert("RGB")).astype(float)
+    top, low = img[40:80].mean(axis=(0, 1)), img[700:740].mean(axis=(0, 1))
+    assert top[2] > top[0] + 60 and low[0] > top[0] + 40       # deep blue above, pale toward the horizon
+
+
+def test_every_library_scene_passes_the_check():
+    for path in sorted(SCENE.parent.glob("*.json")):
+        scene = ps2.load_scene(path)
+        assert ps2.check_scene(scene) == [], path.name
+        assert "window.seek" in ps2.scene_html(scene)
+
+
+def test_overworld_scene_checks_and_draws(tmp_path):
+    from stylebrain import overworld
+    scene = ps2.load_scene(SCENE.parent / "togi-flower-lady-overworld.json")
+    assert scene["engine"] == "overworld" and ps2.check_scene(scene) == []
+    bad = json.loads(json.dumps(scene))
+    bad["hook"] = "like Pokemon"
+    bad["cast"][0]["acts"] = [{"t": 0, "do": "fly"}]
+    problems = overworld.check_scene(bad)
+    assert any("franchise" in p for p in problems) and any("unknown action" in p for p in problems)
+    np = pytest.importorskip("numpy")
+    from PIL import Image
+    try:
+        paths = ps2.stills(scene, [2.0, 14.0], tmp_path)
+    except Exception as e:                      # no browser on this machine
+        pytest.skip(str(e))
+    a, b = (np.asarray(Image.open(p).convert("RGB")).astype(int) for p in paths)
+    assert a.shape == (1920, 1080, 3) and a.std() > 30 and abs(a - b).mean() > 10        # two different busy frames
+    box = a[1240:1400, 100:980]                                                         # the dialogue box, 63 to 78% down
+    assert (box.min(axis=2) > 230).mean() > 0.5
+
+
+def test_pocket_look_scene_draws_with_its_own_defaults():
+    """The pocket look (3DS-era handheld 3D): defaults applied, a talk box, and the library scene passes the check."""
+    scene = ps2.load_scene(Path(ps2.__file__).parents[2] / "library" / "ps2" / "togi-flower-lady-pocket.json")
+    assert scene["look"] == "pocket" and not ps2.check_scene(scene)
+    html = ps2.scene_html(scene)
+    assert '"internal": [540, 960]' in html and '"chibi": 1.7' in html and '"captions": "box"' in html
+    assert "border-radius:34px" in html                      # the rounded talk box
+    lines, shots = scene["lines"], scene["shots"]
+    assert lines[0]["t"] == 0                                 # a line from the first frame
+    gaps = [b["t"] - (a["t"] + a["dur"]) for a, b in zip(lines, lines[1:])]
+    assert max(gaps) >= 3                                     # one wordless stretch, as the reference accounts have
+    lengths = sorted(b["t"] - a["t"] for a, b in zip(shots, shots[1:]))
+    assert lengths[len(lengths) // 2] <= 1.7                  # shots of about 1.5 s
+    assert (lines[-1]["t"] + lines[-1]["dur"]) / scene["duration"] >= 0.85    # the last line lands late

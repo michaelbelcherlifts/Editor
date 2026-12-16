@@ -38,6 +38,13 @@ Each version is checked: video shape and length for that app (Reels and Shorts
 3 minutes), caption and title length, hashtag count, unfilled `[weight]`-style
 placeholders, and any mention of worlds (keep that out for now).
 
+AI label: when the video's recipe names an AI tool (a cloned or stock AI voice,
+an AI-generated image or clip) or `recipe-set` gave it an `ai` list, every
+version gets a FIX BEFORE POSTING line telling him which toggle to turn on.
+Instagram has kept unlabeled realistic AI out of recommendations since 2 Dec
+2026, and repeat cases can bar the whole profile; a labeled post is not held
+back. Pixel art and minor AI edits are exempt (knowledge id ai-label-realistic).
+
 ## Commands
 
 ```

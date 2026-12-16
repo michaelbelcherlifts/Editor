@@ -25,6 +25,16 @@ and comes back out of them after it, in steps like an old handheld.
 slice: a band slice (ishaanthakurr's physique reel, Nov 2026): the picture splits into horizontal
 bands that slide sideways in turn, furthest on the frame either side of the cut. Cleaner than glitch:
 no colour split.
+burn: a film burn / light leak: warm orange and red light floods in from one edge (`direction` 1 from the
+left, -1 from the right), the picture overexposes and softens towards white at the cut, then the light
+drains away off the incoming shot. The cinematic cross-cut of film and travel edits; gentle, no smear.
+invertglitch: the inverted glitch (nunagnextdoor's Resolve tutorial, Dec 2026): the frames right at the cut
+turn negative, jump sideways and split red from blue; the frames either side get a lighter shake. Best at
+2 frames a side.
+blastoff: the villain-team blast-off (Michael, 7 Dec: the cartoon villains' exit): the outgoing picture
+spins away, shrinking, up into a deep evening sky trailed by speed lines, and leaves a twinkle star on the
+cut; the next shot opens out of a spinning crest (our own star badge, no show's emblem). Give it 12 to 16
+frames a side so the flight reads.
 Both are the transitions in cinematic military and gym edits that hide a
 cut on a beat or a hit.
 """
@@ -39,7 +49,7 @@ from pathlib import Path
 from .edl import EditError, EditList, _join
 from .media import info
 
-KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice")
+KINDS = ("whip", "zoom", "pixel", "spin", "stretch", "ripple", "flip", "glitch", "displace", "particles", "maskflash", "slice", "burn", "invertglitch", "blastoff", "vortex")
 SLICE_BANDS = 8         # bands in the band slice, top to bottom
 PIXEL_STEPS = (1, 4, 8, 16, 28, 44, 64)   # block sizes, in pixels of a 1080-wide frame
 _VIDEO_OUT = ["-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p"]
@@ -54,9 +64,12 @@ def strengths(n: int, outgoing: bool) -> list[float]:
 
 
 def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int | None = None,
-               outgoing: bool = True, matte=None):
+               outgoing: bool = True, matte=None, axis: str = "x", distance: float = 1.0, smear: float = 1.0):
     """Blur one frame (an H x W x 3 uint8 array). amount 0 to 1; whip slides by up to a third of the width.
-    `outgoing` says which side of the cut the frame is on (flip turns the other way coming in)."""
+    `outgoing` says which side of the cut the frame is on (flip turns the other way coming in).
+    The whip takes the three settings of a camera whip (burner report 5 Dec, rooksportsdidit): `axis` "x" or
+    "y" with `direction` for which way the camera moves, `distance` for how far it throws the picture and
+    `smear` for how much it smears (1 and 1 are the old whip)."""
     import numpy as np
     if amount <= 0:
         return frame
@@ -65,6 +78,12 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return slice_frame(frame, amount, direction)
     if kind == "maskflash":
         return mask_flash(frame, amount, matte)
+    if kind == "burn":
+        return burn_frame(frame, amount, direction, outgoing)
+    if kind == "invertglitch":
+        return invert_glitch(frame, amount, direction, outgoing)
+    if kind == "blastoff":
+        return blast_off(frame, amount, direction, outgoing)
     if kind in ("flip", "glitch", "displace", "particles"):
         return _in_out(frame, amount, kind, direction, outgoing)
     if kind == "pixel":
@@ -73,13 +92,17 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
         return mosaic(frame, max(2 if step > 1 else 1, int(round(step * min(w, h) / 1080))))
     acc = np.zeros(frame.shape, dtype=np.float32)
     # enough copies that neighbours sit a few pixels apart, so the smear reads as motion, not ghosts
-    reach = amount * w / 3 if kind == "whip" else amount * w * 0.125
+    span = w if axis == "x" else h
+    reach = amount * span / 3 * smear if kind == "whip" else amount * w * 0.125
     samples = samples or int(min(48, max(9, reach / 4)))
     if kind == "whip":
+        throw = amount * span / 3 * 0.5 * amount * distance
         for k in range(samples):
-            dx = int(round(direction * reach * (k / (samples - 1) - 0.5 + 0.5 * amount)))
-            xs = np.clip(np.arange(w) - dx, 0, w - 1)
-            acc += frame[:, xs]
+            d = int(round(direction * (reach * (k / max(samples - 1, 1) - 0.5) + throw)))
+            if axis == "x":
+                acc += frame[:, np.clip(np.arange(w) - d, 0, w - 1)]
+            else:
+                acc += frame[np.clip(np.arange(h) - d, 0, h - 1)]
     elif kind == "zoom":
         top = 1 + 0.25 * amount
         ys0, xs0 = np.arange(h) - h / 2, np.arange(w) - w / 2
@@ -88,7 +111,7 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
             ys = np.clip((ys0 / s + h / 2).astype(int), 0, h - 1)
             xs = np.clip((xs0 / s + w / 2).astype(int), 0, w - 1)
             acc += frame[ys][:, xs]
-    elif kind in ("spin", "stretch", "ripple"):
+    elif kind in ("spin", "stretch", "ripple", "vortex"):
         samples = 7 if kind != "ripple" else 1
         ys0, xs0 = np.mgrid[0:h, 0:w].astype(np.float32)
         ys0 -= h / 2
@@ -99,6 +122,15 @@ def blur_frame(frame, amount: float, kind: str, direction: int = 1, samples: int
                 a = -direction * f * np.pi / 2
                 c, si = np.cos(a), np.sin(a)
                 z = abs(c) + abs(si) * max(w, h) / min(w, h)   # just enough zoom that no corner shows
+                xs = (c * xs0 - si * ys0) / z
+                ys = (si * xs0 + c * ys0) / z
+            elif kind == "vortex":
+                # vortex blur (burner report 5 Dec, themotionpulse): the picture twists round the centre,
+                # hardest in the middle and fading to the edges, smeared along the turn, with a small push in
+                r = np.sqrt(xs0 ** 2 + ys0 ** 2) / (0.5 * np.hypot(w, h))
+                a = -direction * f * np.pi * 1.6 * np.clip(1 - r, 0, 1) ** 2
+                c, si = np.cos(a), np.sin(a)
+                z = 1 + 0.12 * f
                 xs = (c * xs0 - si * ys0) / z
                 ys = (si * xs0 + c * ys0) / z
             elif kind == "stretch":
@@ -128,6 +160,144 @@ def mask_flash(frame, amount: float, matte=None):
     m = np.asarray(matte, np.float32)[..., None]
     rim = np.clip(m * (1 - m) * 4, 0, 1) * 60 * k          # a bright edge where he meets the flash
     return np.clip(f * m + bg * (1 - m) + rim, 0, 255).astype(np.uint8)
+
+
+def burn_frame(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the film burn: a warm leak (orange into red at its edge, near white at its heart) blooms
+    in from the left (direction 1) or right edge, screen-blended so it lightens and never darkens, with the
+    picture softening as the light peaks. The leak drifts a little across the cut so it reads as moving light."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    a = float(min(1.0, amount))
+    f = frame.astype(np.float32) / 255
+    if a > 0.4:                                       # the picture softens as the light takes over
+        f = cv2.GaussianBlur(f, (0, 0), max(0.5, (a - 0.4) * w * 0.012))
+    xs = np.linspace(0, 1, w, dtype=np.float32)
+    if direction < 0:
+        xs = xs[::-1]
+    ys = np.linspace(0, 1, h, dtype=np.float32)
+    drift = 0.08 * (a if outgoing else 2 - a)         # the hot spot keeps moving the same way through the cut
+    cx, cy = -0.15 + 1.1 * a ** 1.4 + drift, 0.35 + 0.1 * np.sin(3 * drift)
+    d = np.sqrt((xs[None, :] - cx) ** 2 * 1.0 + ((ys[:, None] - cy) * h / w) ** 2 * 0.6)
+    glow = np.exp(-(d / (0.25 + 0.9 * a)) ** 2) * (0.35 + 0.65 * a)
+    edge = np.clip(1 - xs[None, :] / (0.15 + 0.7 * a), 0, 1) ** 1.5 * a   # light pouring in from its edge
+    lum = np.clip(glow + edge * 0.8, 0, 1)[..., None]
+    l0 = lum[..., 0]
+    colour = np.stack([np.ones_like(l0), 0.22 + 0.68 * l0 ** 1.6, 0.04 + 0.6 * l0 ** 3.5], -1)                              # red at the fringe, orange, then near white at the core
+    leak = lum * colour
+    out = 1 - (1 - f) * (1 - leak)                     # screen blend
+    out = out + (1 - out) * max(0.0, a - 0.75) * 2.4   # a white flash frame right at the cut
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
+
+
+def invert_glitch(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the inverted glitch: at full strength (the frames on the cut) the picture goes negative,
+    jumps sideways by up to 6% of the width and splits red from blue, with a few bands thrown further; below
+    0.6 only the shake and a light split, so the inversion reads as one hard hit."""
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    rng = np.random.default_rng(int(amount * 997) + (0 if outgoing else 13))
+    shift = int(round(amount * w * 0.06)) * direction * (1 if outgoing else -1)
+    out = np.roll(frame, shift, axis=1)
+    split = max(1, int(round(amount * w * 0.025)))
+    out[..., 0] = np.roll(out[..., 0], split, axis=1)
+    out[..., 2] = np.roll(out[..., 2], -split, axis=1)
+    for _ in range(int(2 + amount * 5)):
+        y0 = int(rng.integers(0, max(1, h - 2)))
+        y1 = min(h, y0 + int(rng.integers(max(2, h // 60), max(3, h // 12))))
+        out[y0:y1] = np.roll(out[y0:y1], int(rng.normal(0, amount * w * 0.1)), axis=1)
+    if amount >= 0.6:
+        out = 255 - out
+    return out
+
+
+BLAST_SKY = ((22, 18, 70), (110, 60, 150))      # evening sky, top to bottom (RGB)
+BLAST_CREST = ((235, 60, 80), (255, 236, 120))  # the crest's red and its gold rim
+
+
+def _sky(h: int, w: int):
+    import numpy as np
+    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+    top, bot = (np.array(c, np.float32) for c in BLAST_SKY)
+    return np.broadcast_to(top * (1 - t) + bot * t, (h, w, 3)).copy()
+
+
+def _star(points: int, cx: float, cy: float, r: float, inner: float, turn: float):
+    """The corners of a star polygon (int32 for cv2)."""
+    import numpy as np
+    a = turn + np.arange(points * 2) * np.pi / points
+    rr = np.where(np.arange(points * 2) % 2 == 0, r, r * inner)
+    return np.stack([cx + rr * np.sin(a), cy - rr * np.cos(a)], 1).astype(np.int32)
+
+
+def twinkle(img, cx: float, cy: float, size: float, shine: float = 1.0):
+    """A four-point twinkle star (thin cross with a soft glow) drawn in place on a float image."""
+    import cv2
+    import numpy as np
+    h, w = img.shape[:2]
+    layer = np.zeros((h, w), np.float32)
+    s = max(2.0, size)
+    cv2.fillPoly(layer, [_star(4, cx, cy, s, 0.12, 0)], 1.0, lineType=cv2.LINE_AA)
+    cv2.fillPoly(layer, [_star(4, cx, cy, s * 0.45, 0.2, np.pi / 4)], 1.0, lineType=cv2.LINE_AA)
+    glow = cv2.GaussianBlur(layer, (0, 0), max(1.0, s * 0.35))
+    a = np.clip(layer + glow * 1.5, 0, 1)[..., None] * shine
+    img[:] = img * (1 - a) + 255 * a
+    return img
+
+
+def blast_off(frame, amount: float, direction: int = 1, outgoing: bool = True):
+    """One frame of the villain-team blast-off. Outgoing (amount rising to 1 at the cut): the picture
+    shrinks and spins away up into an evening sky (`direction` 1 up to the right, -1 up to the left) with
+    speed lines behind it, and a twinkle star where it vanishes. Incoming (amount falling from 1): a spinning
+    crest (our own star badge) fills the frame and shrinks away as the new shot opens out of a growing
+    circle round it."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    a = float(min(1.0, amount))
+    out = _sky(h, w)
+    f = frame.astype(np.float32)
+    if outgoing:
+        e = a ** 1.6
+        tx, ty = w / 2 + direction * e * w * 0.32, h / 2 - e * h * 0.38
+        scale = max(0.004, 1 - 0.985 * e)
+        rng = np.random.default_rng(3)
+        for _ in range(14):                                    # speed lines, streaming away from the flight
+            x0, y0 = rng.uniform(0, w), rng.uniform(0, h)
+            ln = (0.08 + 0.2 * rng.random()) * h * e
+            cv2.line(out, (int(x0), int(y0)), (int(x0 - direction * ln * 0.55), int(y0 + ln)),
+                     (255, 255, 255), max(1, w // 400), cv2.LINE_AA)
+        out = out * (1 - 0.25 * e) + _sky(h, w) * 0.25 * e
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), -direction * e * 540, scale)
+        M[0, 2] += tx - w / 2
+        M[1, 2] += ty - h / 2
+        pic = cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        m = cv2.warpAffine(np.ones((h, w), np.float32), M, (w, h), flags=cv2.INTER_LINEAR)[..., None]
+        out = pic * m + out * (1 - m)
+        if a > 0.7:                                            # the twinkle where they vanish
+            twinkle(out, tx, ty, w * 0.09 * ((a - 0.7) / 0.3) ** 0.7)
+        return np.clip(out + 0.5, 0, 255).astype(np.uint8)
+    # incoming: the crest spins and shrinks while the shot opens in a growing circle round it
+    r_open = (1 - a) * np.hypot(w, h) * 0.55
+    ys, xs = np.mgrid[0:h, 0:w]
+    hole = np.clip((r_open - np.hypot(xs - w / 2, ys - h / 2)) / max(2.0, w * 0.01), 0, 1)[..., None]
+    out = f * hole + out * (1 - hole)
+    r = w * (0.08 + 0.5 * a)
+    turn = (1 - a) * np.pi * 1.5 * direction
+    red, gold = BLAST_CREST
+    cv2.fillPoly(out, [_star(5, w / 2, h / 2, r * 1.12, 0.5, turn)], gold, lineType=cv2.LINE_AA)
+    cv2.fillPoly(out, [_star(5, w / 2, h / 2, r, 0.5, turn)], red, lineType=cv2.LINE_AA)
+    cv2.circle(out, (w // 2, h // 2), int(r * 0.32), gold, max(2, int(r * 0.07)), cv2.LINE_AA)
+    k = max(0.0, (a - 0.15) / 0.85)                           # the crest fades as it shrinks to nothing
+    out = out * k + (f * hole + _sky(h, w) * (1 - hole)) * (1 - k) if a < 0.15 else out
+    return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
 def _backdrop(frame):
@@ -273,7 +443,7 @@ def mosaic(frame, block: int):
 
 
 def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind: str, outgoing: bool,
-         direction: int = 1, max_width: int = 1920) -> Path:
+         direction: int = 1, max_width: int = 1920, whip: dict | None = None) -> Path:
     """Write `frames` frames of `src` from `start` seconds, blurred for one side of a transition."""
     import numpy as np
     i = info(src)
@@ -299,7 +469,7 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
             mattes = [person_matte_image(p) for p in pics]
         except Exception:      # no MediaPipe or no person: a plain white flash
             mattes = [None] * len(pics)
-    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing, matte=m).tobytes()
+    body = b"".join(blur_frame(p, a, kind, direction, outgoing=outgoing, matte=m, **(whip or {})).tobytes()
                     for p, a, m in zip(pics, amt, mattes))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
                     "-r", f"{fps:g}", "-i", "-", *_VIDEO_OUT, str(out)], input=body, capture_output=True, check=True)
@@ -307,11 +477,18 @@ def bake(src: str, start: float, frames: int, out: str | Path, fps: float, kind:
 
 
 def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 6, direction: int = 1,
-          baker=bake) -> tuple[EditList, list[str]]:
+          baker=bake, whip: dict | None = None) -> tuple[EditList, list[str]]:
     """Put a `kind` blur transition on the cut at timeline frame `at` (or the nearest cut within half a second).
 
-    `frames` is how many frames on each side are blurred. Returns the new edit and lines to report.
+    `frames` is how many frames on each side are blurred. `whip` holds a whip's axis, distance and smear
+    (see blur_frame). Returns the new edit and lines to report.
     """
+    whip = {k: v for k, v in (whip or {}).items() if v is not None}
+    if whip and kind != "whip":
+        raise EditError("axis, distance and smear are settings of the whip only")
+    if whip.get("axis", "x") not in ("x", "y") or not 0 <= whip.get("distance", 1) <= 3 \
+            or not 0.2 <= whip.get("smear", 1) <= 3:
+        raise EditError("whip axis is x or y, distance 0 to 3 and smear 0.2 to 3")
     if kind not in KINDS:
         raise EditError(f"transition kind is one of: {', '.join(KINDS)}")
     if frames < 1:
@@ -335,12 +512,15 @@ def apply(edit: EditList, at: int, kind: str, folder: str | Path, frames: int = 
             new_segs.append(seg)
             continue
         a = seg.src_in / fps
-        key = hashlib.sha1(f"{Path(seg.source).resolve()}|{seg.src_in}|{seg.duration}|{kind}|{side}|{direction}|{fps}"
+        key = hashlib.sha1(f"{Path(seg.source).resolve()}|{seg.src_in}|{seg.duration}|{kind}|{side}|{direction}|{fps}|{sorted(whip.items())}"
                            .encode()).hexdigest()[:12]
         path = Path(folder) / f"{Path(seg.source).stem}-{kind}-{side}-{key}.mp4"
         if not path.exists():
-            baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
+            if whip:
+                baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction, whip=whip)
+            else:
+                baker(seg.source, a, seg.duration, path, fps, kind, side == "out", direction)
         note = f"{kind} transition ({side}) from {Path(seg.source).name} {a:.2f}s"
         new_segs.append(replace(seg, source=str(path), src_in=0, src_out=seg.duration, note=note))
-    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'blur'} over {n} frames each side of the cut at frame {cut}")
+    lines.append(f"  {kind} {'band slice' if kind == 'slice' else 'dissolve' if kind in ('pixel', 'particles') else 'turn' if kind == 'flip' else 'film burn' if kind == 'burn' else 'inverted glitch' if kind == 'invertglitch' else 'blast-off' if kind == 'blastoff' else 'blur'} over {n} frames each side of the cut at frame {cut}")
     return replace(split, segments=_join(new_segs)), lines

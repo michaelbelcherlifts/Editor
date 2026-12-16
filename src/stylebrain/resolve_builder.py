@@ -23,8 +23,14 @@ MAC_API = "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Develo
 MAC_LIB = "/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
 
 
-def connect():
-    """Connect to the running Resolve Studio (needs External scripting set to Local)."""
+def connect(edit: str | None = None, lock: bool = True):
+    """Connect to the running Resolve Studio (needs External scripting set to Local).
+
+    One edit at a time: unless `lock` is False (only for commands that just look), the edit lock must be
+    held (by `edit`, when named) and Resolve must have that edit's own project open, or nothing happens.
+    """
+    from . import machine
+    held = machine.require(edit) if lock else None
     os.environ.setdefault("RESOLVE_SCRIPT_API", MAC_API)
     os.environ.setdefault("RESOLVE_SCRIPT_LIB", MAC_LIB)
     modules = os.path.join(os.environ["RESOLVE_SCRIPT_API"], "Modules")
@@ -38,6 +44,8 @@ def connect():
     if resolve is None:
         raise EditError("could not reach Resolve; open it, open a project, and set "
                         "Preferences > System > General > External scripting to Local")
+    if lock:
+        machine.check_resolve(resolve, held)
     return resolve
 
 
@@ -363,3 +371,67 @@ def build_timeline(resolve, edit: EditList, name: str, end_inclusive: bool | Non
                            sounds=len(edit.sounds) if stems else 0, sound_tracks=tracks,
                            frame=edit.format and _format_size(edit), chapters=chapters, notes=notes)
     raise AssertionError("unreachable")
+
+
+# Calls added to the scripting API since the 2022 README the builder was written from (round 30,
+# docs/techniques/resolve-scripting.md). Each would let the editor do natively what it bakes today.
+# Versions are from an unofficial mirror of the 21.2 README; `api_check` asks his Resolve directly.
+NEW_CALLS = [
+    # (object, call, added in, what the editor could do with it)
+    ("timeline", "DetectSceneCuts", "?", "split a long reference or vlog at its cuts inside Resolve"),
+    ("timeline", "CreateSubtitlesFromAudio", "18.6", "Resolve's own captions as a check on our transcript"),
+    ("timeline", "SetVoiceIsolationState", "20.1", "Voice Isolation on his voice track, instead of only on export"),
+    ("timeline", "NormalizeAudioLevel", "21.1", "level clips to -14 LUFS in Resolve, matching export"),
+    ("timeline", "DeleteGaps", "21.1.2", "close gaps left by a hand edit"),
+    ("timeline", "ExportFrame", "21.1.2", "stills for review sheets straight from the timeline"),
+    ("item", "SetSpeed", "21.1", "one constant speed per clip (Percentage); ramps still baked"),
+    ("item", "SetFades", "21.1", "audio and video fades on a clip"),
+    ("item", "AddTransition", "21.1", "a real dissolve on a cut (type, category, position, alignment, duration)"),
+    ("item", "AddEffect", "21.1.2", "a Fusion, OFX or Fairlight effect added to a clip"),
+    ("item", "RippleDeleteSilence", "21.1.2", "Resolve's pause removal by level (threshold dB, minimumToStrip frames)"),
+    ("item", "AnalyzeAudioLevels", "21.1.2", "a clip's loudness read back to check the mix"),
+    ("item", "CreateMagicMask", "?", "the person matte made in Resolve for his depth grade"),
+    ("item", "SmartReframe", "?", "Resolve's reframe as a second opinion on ours"),
+    ("item", "ApplyAutoColor", "21.2", "Resolve's auto balance before the signature look"),
+]
+
+
+def _has(obj, name: str) -> bool:
+    try:
+        return callable(getattr(obj, name, None))
+    except Exception:
+        return False
+
+
+def api_check(resolve) -> dict:
+    """Which of the newer scripting calls his Resolve has: its version and one row per call.
+
+    Reads the current timeline and its first video clip; changes nothing. A call reads as missing
+    (None) when there is no timeline or clip to ask.
+    """
+    version = ""
+    if _has(resolve, "GetVersionString"):
+        version = str(resolve.GetVersionString())
+    project = resolve.GetProjectManager().GetCurrentProject()
+    timeline = project.GetCurrentTimeline() if project else None
+    item = None
+    if timeline is not None:
+        clips = timeline.GetItemListInTrack("video", 1) or []
+        item = clips[0] if clips else None
+    rows = []
+    for kind, call, since, use in NEW_CALLS:
+        obj = timeline if kind == "timeline" else item
+        rows.append({"object": kind, "call": call, "since": since, "use": use,
+                     "has": None if obj is None else _has(obj, call)})
+    return {"version": version, "timeline": timeline.GetName() if timeline is not None else None,
+            "clip": item is not None, "calls": rows}
+
+
+def api_check_text(found: dict) -> str:
+    lines = [f"Resolve {found['version'] or '(version unknown)'}; timeline: {found['timeline'] or 'none open'}"]
+    for r in found["calls"]:
+        mark = {True: "yes", False: "no ", None: "?  "}[r["has"]]
+        lines.append(f"  {mark} {r['object']}.{r['call']} (since {r['since']}): {r['use']}")
+    if not found["clip"]:
+        lines.append("  open a timeline with a clip on V1 to check the clip calls")
+    return "\n".join(lines)

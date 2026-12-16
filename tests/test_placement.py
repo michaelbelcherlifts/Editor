@@ -123,3 +123,8 @@ def test_captions_on_the_plate_made_for_them_are_not_a_clash(tmp_path):
     text = "\n".join(rep.problems)
     assert "'plate0' and 'captions0'" not in text
     assert "'captions0' and 'pop' cover each other" in text          # anything else on them still clashes
+
+
+def test_title_slot_is_held_high_in_the_safe_box():
+    s = placement.SLOTS["title"]
+    assert 0.08 <= s.y[0] < s.y[1] <= 0.30

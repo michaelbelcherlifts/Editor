@@ -32,7 +32,7 @@ FILE = "directives.json"
 PRIVATE = "private"
 
 WHO = ("michael", "finding", "research", "house")   # who it comes from: his words, his data, a study, a build default
-SCOPES = ("process", "story", "hook", "edit", "text", "look", "grade", "sound", "music", "photo", "ps2", "brand",
+SCOPES = ("dashboard", "process", "story", "hook", "edit", "text", "look", "grade", "sound", "music", "photo", "ps2", "brand",
           "calendar", "distribution", "trials", "remix", "templates", "model", "footage", "longform", "voice")
 STATES = {"built": "held by code, a check or a setting, and proven by `know-verify`",
           "partial": "partly held; the gap line says what is missing",

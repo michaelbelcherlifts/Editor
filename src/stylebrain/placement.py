@@ -107,6 +107,9 @@ SLOTS: dict[str, Slot] = {
                      "the captions will run, so the eye stays in one place",
                      "creator study: Shorts whose text in the first 3 s sits below the middle reached further "
                      "than the same creator's others (reach rank 0.65 vs 0.49 for text at the top, 191 Shorts)"),
+    "title": Slot("title", (0.12, 0.27), "the topic label, held for the whole reel (or until the cut to the lift)",
+                  "Dylan Turner's Instagram reels, 2 Dec 2026: 4 of 5 hold one title from frame 1 at 13 to 27%, "
+                  "3 of them for the whole reel"),
     "tracker": Slot("tracker", (0.10, 0.18), "from the moment it starts to the end, changing on each beat",
                     "Noah Anderson's calorie counter 12 to 16%, on screen for the rest of the video"),
     "callout": Slot("callout", (0.12, 0.24), "a second or two on the beat it names (a weight, a PR)",

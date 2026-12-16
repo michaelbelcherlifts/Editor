@@ -142,6 +142,21 @@ def test_punch_in_zooms_only_inside_its_window(clip, tmp_path):
         bake.punch_in(clip, "x.mp4", 1.0, 0.5)
 
 
+def test_slow_push_grows_steadily(clip, tmp_path):
+    out = bake.slow_push(clip, str(tmp_path / "p.mp4"), 0.0, 2.0, rate=0.1)
+    a, b = media.info(clip), media.info(out)
+    assert (b.width, b.height) == (a.width, a.height)
+    early = diff(media.read_frame(clip, 0.05), media.read_frame(out, 0.05))
+    late = diff(media.read_frame(clip, 1.7), media.read_frame(out, 1.7))
+    assert early < late                                  # it grows over the shot, not all at once
+    pulled = bake.slow_push(clip, str(tmp_path / "o.mp4"), 0.0, 2.0, rate=0.1, way="out")
+    assert diff(media.read_frame(clip, 1.7), media.read_frame(pulled, 1.7)) < late
+    with pytest.raises(EditError):
+        bake.slow_push(clip, "x.mp4", rate=0.5)
+    with pytest.raises(EditError):
+        bake.slow_push(clip, "x.mp4", way="sideways")
+
+
 def test_change_speed(clip, tmp_path):
     fast = bake.change_speed(clip, str(tmp_path / "f.mp4"), 2.0)
     assert abs(media.info(fast).duration - 1.0) < 0.21 and media.has_audio(fast)

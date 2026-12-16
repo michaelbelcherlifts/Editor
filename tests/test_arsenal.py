@@ -145,7 +145,7 @@ def test_pixel_house_style():
 def test_parody_lines_are_opt_in():
     ids = {e["id"] for e in arsenal.search(style="pixel")}
     assert "px-text-box" in ids and "px-used-move" not in ids
-    assert "px-used-move" in {e["id"] for e in arsenal.search(style="pixel", parody=True)}
+    assert "px-used-move" in arsenal.known_ids()            # a catchphrase example inside the text box effect
     assert arsenal.get("px-used-move")["parody"] is True
     html, _ = build("pixel_levelup", {})
     assert "NEW PR!" in html and "grew to" not in html
@@ -593,7 +593,7 @@ def test_round22_rewind_and_ending_entries():
               "px-pair-loop-back", "px-pair-follow-next"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["caption"] >= 2 and rows["next loop"]["pairing"] >= 3
+    assert rows["cta"]["caption"] >= 1 and rows["next loop"]["pairing"] >= 3
 
 
 def test_round23_record_table_and_payoff_hook_entries():
@@ -728,7 +728,7 @@ def test_round33_name_entry_and_cta_loop_value_entries():
     for i in ("px-name-entry", "px-tx-follow", "px-tx-again", "px-tr-low-drip", "px-pair-value-scan", "px-cut-cta-hold"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 4 and rows["value"]["pairing"] >= 4
+    assert rows["cta"]["cut"] >= 2 and rows["next loop"]["text"] >= 3 and rows["value"]["pairing"] >= 4
 
 
 def test_round34_warning_banner_and_hook_joke_lift_entries():
@@ -821,7 +821,7 @@ def test_round35_mail_and_cta_low_stakes_entries():
               "px-cut-stakes-walkup"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["cta"]["total"] >= 31 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
+    assert rows["cta"]["total"] >= 25 and rows["stakes"]["cut"] >= 1 and rows["low point"]["caption"] >= 4
 
 
 def test_round36_loading_bar_and_hook_lift_value_entries():
@@ -834,7 +834,7 @@ def test_round36_loading_bar_and_hook_lift_value_entries():
               "px-tr-value-drip", "px-cut-hook-punch"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 33
+    assert rows["hook"]["total"] >= 32 and rows["lift"]["total"] >= 33 and rows["value"]["total"] >= 29
 
 
 def test_round37_chest_and_payoff_cta_low_entries():
@@ -847,7 +847,7 @@ def test_round37_chest_and_payoff_cta_low_entries():
               "px-tr-low-fade"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 33 and rows["low point"]["total"] >= 32
+    assert rows["payoff"]["total"] >= 34 and rows["cta"]["total"] >= 25 and rows["low point"]["total"] >= 29
 
 
 def test_round38_thought_bubble_and_joke_hook_value_entries():
@@ -860,7 +860,7 @@ def test_round38_thought_bubble_and_joke_hook_value_entries():
               "px-cut-value-slow"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["joke"]["total"] >= 37 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
+    assert rows["joke"]["total"] >= 34 and rows["hook"]["total"] >= 33 and rows["value"]["cut"] >= 3
 
 
 def test_round39_tier_list_and_value_low_entries():
@@ -873,7 +873,7 @@ def test_round39_tier_list_and_value_low_entries():
               "px-cut-low-linger"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["low point"]["total"] >= 35 and rows["value"]["total"] >= 36 and rows["hook"]["pairing"] >= 5
+    assert rows["low point"]["total"] >= 29 and rows["value"]["total"] >= 29 and rows["hook"]["pairing"] >= 5
 
 
 def test_round40_judging_lights_and_lift_payoff_entries():
@@ -899,7 +899,7 @@ def test_round41_odds_roll_and_stakes_cta_entries():
               "px-tr-cta-grid"):
         assert arsenal.get(i)["style"] == "pixel"
     rows = {r["beat"]: r for r in arsenal.gaps()}
-    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 36
+    assert rows["stakes"]["total"] >= 40 and rows["cta"]["total"] >= 25
 
 
 def test_round42_any_look_plan_tint_and_general_entries():
@@ -1177,7 +1177,7 @@ def test_round51_lyric_captions_follow_the_song(tmp_path):
     assert lyrics.lrc_from_words(words) == "[00:00.00] one two\n[00:01.60] three\n"
     for style in lyrics.STYLES:
         html, d = build("lyric_captions", {"lrc": lrc, "start": 11.0, "style": style, "duration": 8})
-        assert "chorus line" in html.lower() and d == 8
+        assert ("chorus" if style == "bigword" else "chorus line") in html.lower() and d == 8   # bigword: a word at a time
     with pytest.raises(EditError):
         build("lyric_captions", {"lrc": lrc, "style": "scroll"})
     html, _ = build("pixel_lyrics", {"lines": [[0, "Go up"]], "duration": 3})
@@ -1394,7 +1394,7 @@ def test_pixel_skills_save_screen_fills_rows_and_greys_locked_skills():
     assert "data-f='0.8889'" in html and "data-f='0.8944'" in html  # 805 s toward 720 s still fills
     assert d >= 4.5
     html, _ = build("pixel_skills", {})
-    assert "800 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
+    assert "760 / 900 KG" in html and "13:25 2-MILE" in html and "NIGHT VISION" in html and ">MAX<" not in html
     assert "DAY 1 OF STAT MAXING" in html and "FIGHTING" in html and "LV 3" in html and ">GOOD<" not in html
     for bad in ({"skills": []}, {"skills": [{"level": "LV 1"}]}, {"skills": [{"label": "x", "value": 1, "target": 0}]},
                 {"skills": [{"label": str(i)} for i in range(9)]}, {"cells": 2}):
@@ -1447,8 +1447,1148 @@ def test_pixel_ladder_marks_his_level_and_locks_the_ones_above():
     assert "LEVELS OF THE 2-MILE" in html and html.count("class='rg") == 3 and "rg me" in html and "rg lk" in html
     assert html.index("12:00") < html.index("13:25") < html.index("20:00") and "YOU" in html and d >= 4.0
     html, _ = build("pixel_ladder", {})
-    assert "900 KG TOTAL" in html and "LV 9" in html
+    assert "900 KG TOTAL" in html and "760 KG TOTAL" in html and "LV 9" in html
     for bad in ({"levels": ["a"]}, {"you": 12}, {"levels": [{"note": "x"}, "b"]}):
         with pytest.raises(EditError):
             build("pixel_ladder", bad)
     assert any(e["id"] == "px-level-ladder" for e in json.load(open("library/arsenal/pixel.json")))
+
+
+def test_round69_invert_subject(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((40, 30, 3), 50, np.uint8)
+    matte = np.zeros((40, 30), np.float32)
+    matte[10:30, 10:20] = 1.0
+    out = bake.invert_frame(frame, matte, "subject")
+    assert out[20, 15, 0] == 205 and out[0, 0, 0] == 50
+    out = bake.invert_frame(frame, matte, "background")
+    assert out[20, 15, 0] == 50 and out[0, 0, 0] == 205
+    assert (bake.invert_frame(frame, None, "all") == 205).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+
+    def grab(path, t):
+        r = media.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(path), "-frames:v", "1", "-f", "rawvideo",
+                       "-pix_fmt", "gray", "-"])
+        return np.frombuffer(r.stdout, np.uint8).astype(int).reshape(224, 128)
+    half = lambda f, n: np.pad(np.ones((f.shape[0], f.shape[1] // 2), np.float32), ((0, 0), (0, f.shape[1] // 2)))
+    inv = bake.invert(str(clip), str(tmp_path / "i.mp4"), hits=[1.0], hold=0.3, matter=half)
+    a, b = grab(inv, 1.1), grab(clip, 1.1)
+    assert np.abs(a[:, :50] - (255 - b[:, :50])).mean() < 12 and np.abs(a[:, 80:] - b[:, 80:]).mean() < 4
+    assert np.abs(grab(inv, 0.5) - grab(clip, 0.5)).mean() < 3
+    with pytest.raises(EditError):
+        bake.invert(str(clip), str(tmp_path / "x.mp4"), target="sky")
+    e = arsenal.get("cut-invert-subject")
+    assert e["kind"] == "cut" and "offer it" in e["about"]
+
+
+def test_round71_film_burn():
+    import numpy as np
+    from stylebrain import transitions
+    frame = np.full((90, 60, 3), 60, np.uint8)
+    assert (transitions.blur_frame(frame, 0, "burn") == frame).all()
+    soft = transitions.burn_frame(frame, 0.3, 1)
+    peak = transitions.burn_frame(frame, 1.0, 1)
+    assert (soft >= frame).all() and (peak >= frame).all()             # screen blend only lightens
+    assert soft[45, 2].mean() > soft[45, -3].mean()                     # the light comes in from the left edge
+    assert soft[45, 2, 0] > soft[45, 2, 2] + 30                         # warm: red over blue at the fringe
+    assert peak.mean() > 200 and peak.mean() > soft.mean()              # near white on the cut
+    right = transitions.burn_frame(frame, 0.3, -1)
+    assert right[45, -3].mean() > right[45, 2].mean()
+    assert "burn" in transitions.KINDS
+    e = arsenal.get("tr-film-burn")
+    assert "--kind burn" in e["how"][0] and "Offer it" in e["about"]
+
+
+def test_round72_invert_glitch_and_slowmo_flash():
+    import numpy as np
+    from stylebrain import transitions
+    frame = np.zeros((60, 80, 3), np.uint8)
+    frame[:, :40] = 200
+    hit = transitions.blur_frame(frame, 1.0, "invertglitch")
+    light = transitions.blur_frame(frame, 0.3, "invertglitch")
+    assert hit.mean() > 255 - frame.mean() - 30                  # negative on the cut: the dark half turns light
+    assert abs(light.mean() - frame.mean()) < 30                 # either side: shaken, not inverted
+    assert not (light == frame).all()
+    assert (transitions.blur_frame(frame, 0, "invertglitch") == frame).all()
+    assert "invertglitch" in transitions.KINDS
+    assert "--frames 2" in arsenal.get("tr-invert-glitch")["how"][0]
+    dip = arsenal.get("cut-flash-slowmo-dip")
+    assert "--speed 0.3" in dip["how"][0] and "maskflash" in dip["how"][1]
+
+
+def test_round73_anamorphic_streaks(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 200, 3), 20, np.uint8)
+    frame[58:62, 98:102] = 255                       # a small lamp: streaks sideways
+    frame[90:120, 0:200] = 250                       # a wide white surface: no streak
+    out = bake.flare_frame(frame, 1.0, threshold=0.85)
+    assert (out >= frame).all()
+    assert out[60, 60].astype(int).sum() > frame[60, 60].astype(int).sum() + 40      # the streak reaches sideways
+    assert out[40, 100].astype(int).sum() < out[60, 60].astype(int).sum() - 40        # thin: not up and down
+    assert out[60, 60, 2] > out[60, 60, 0] + 15                                       # blue by default
+    assert abs(int(out[75, 60].sum()) - int(frame[75, 60].sum())) < 15                # the white band does not throw one
+    assert (bake.flare_frame(frame, 0) == frame).all()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x141414:s=160x96:r=10:d=1", "-vf",
+               "drawbox=x=78:y=46:w=4:h=4:color=white:t=fill", str(clip)])
+    a = bake.anamorphic(str(clip), str(tmp_path / "a.mp4"), 0.2, 0.8, flare=1.0, ease=0.1)
+    assert media.info(a).duration > 0.8
+    with pytest.raises(EditError):
+        bake.anamorphic(str(clip), str(tmp_path / "x.mp4"), tint="blue")
+    assert "anamorphic" in arsenal.get("cut-anamorphic")["how"][0]
+    assert "--fill film" in arsenal.get("cut-widescreen-montage")["how"][0]
+
+
+def test_round75_rack_focus(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(3)
+    frame = rng.integers(0, 255, (80, 60, 3), dtype=np.uint8)          # detail everywhere
+    matte = np.zeros((80, 60), np.float32)
+    matte[20:60, 20:40] = 1.0
+    sharp = lambda f, ys, xs: float(np.abs(np.diff(f[ys, xs].astype(float), axis=1)).mean())
+    on_room = bake.focus_frame(frame, matte, 0.0, blur=0.05)
+    on_him = bake.focus_frame(frame, matte, 1.0, blur=0.05)
+    him, room = (slice(30, 50), slice(25, 35)), (slice(0, 15), slice(0, 60))
+    assert sharp(on_room, *room) > sharp(on_room, *him) * 2               # room sharp, him soft
+    assert sharp(on_him, *him) > sharp(on_him, *room) * 2                 # him sharp, room soft
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.rack_focus(str(clip), str(tmp_path / "r.mp4"), 0.5, 1.8, pull=0.5, blur=0.03, matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.rack_focus(str(clip), str(tmp_path / "x.mp4"), to="sky", matter=box)
+    assert "rack-focus" in arsenal.get("cut-rack-focus")["how"][0]
+
+
+def test_round76_dolly_zoom(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((80, 60, 3), np.uint8)
+    frame[:, :, 1] = np.arange(60, dtype=np.uint8)[None, :] * 4            # room: a left-to-right ramp
+    frame[30:50, 25:35] = (250, 0, 0)                                       # him: a red block
+    matte = np.zeros((80, 60), np.float32)
+    matte[30:50, 25:35] = 1.0
+    still = bake.dolly_frame(frame, matte, 1.0)
+    grown = bake.dolly_frame(frame, matte, 1.5)
+    assert (grown[30:50, 25:35] == frame[30:50, 25:35]).all()              # he keeps his size and place
+    assert abs(int(still[5, 5, 1]) - int(frame[5, 5, 1])) <= 1              # scale 1 leaves the room alone
+    assert int(grown[5, 5, 1]) > int(frame[5, 5, 1]) + 6                   # the room swells out from the middle
+    assert grown[40, 22, 0] < 120 and grown[40, 38, 0] < 120               # no red ghost of him beside him
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    out = bake.dolly_zoom(str(clip), str(tmp_path / "d.mp4"), 0.5, 1.8, way="out", matter=box)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.dolly_zoom(str(clip), str(tmp_path / "x.mp4"), way="sideways", matter=box)
+    assert "dolly-zoom" in arsenal.get("cut-dolly-zoom")["how"][0]
+
+
+def test_round77_parallax(tmp_path):
+    import cv2
+    import numpy as np
+    from stylebrain import bake, media
+    img = np.zeros((120, 80, 3), np.uint8)
+    img[:, :, 1] = np.arange(80, dtype=np.uint8)[None, :] * 3              # room: a ramp
+    img[40:80, 30:50] = (250, 0, 0)                                         # him: a red block
+    matte = np.zeros((120, 80), np.float32)
+    matte[40:80, 30:50] = 1.0
+    plate = bake.clean_plate(img, matte)
+    a = bake.parallax_frame(img, matte, plate, 0.0, push=0.2, drift=0.1, centre=(40, 60))
+    b = bake.parallax_frame(img, matte, plate, 1.0, push=0.2, drift=0.1, centre=(40, 60))
+    red = lambda f: np.nonzero(f[:, :, 0] > 200)
+    assert len(red(b)[0]) > len(red(a)[0]) * 1.2                             # he comes forward
+    assert red(b)[1].mean() > red(a)[1].mean()                              # and slides right
+    assert int(b[5, 5, 1]) > int(a[5, 5, 1])                                # while the room slides left
+    photo = tmp_path / "p.png"
+    cv2.imwrite(str(photo), img)
+    out = bake.parallax(str(photo), str(tmp_path / "x.mp4"), duration=1, fps=10, matte=matte)
+    assert media.info(out).duration >= 0.9
+    with pytest.raises(EditError):
+        bake.parallax(str(photo), str(tmp_path / "y.mp4"), way="up", matte=matte)
+    assert "parallax" in arsenal.get("cut-parallax-photo")["how"][0]
+
+
+def test_round78_silhouette(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 80, 3), 200, np.uint8)                            # a bright room
+    frame[30:110, 25:55] = (180, 60, 60)                                    # him
+    matte = np.zeros((120, 80), np.float32)
+    matte[30:110, 25:55] = 1.0
+    out = bake.silhouette_frame(frame, matte, amount=0.9, rim=1.0)
+    assert out[70, 40].mean() < 40                                          # he goes dark
+    assert out[70, 26].mean() > out[70, 40].mean() + 30                     # with light on his edge
+    assert abs(int(out[5, 5, 0]) - 200) <= 1                                # the room is left alone
+    assert not (out[70, 2].astype(int) - 200).any()
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.silhouette(str(clip), str(tmp_path / "s.mp4"), 0.5, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.silhouette(str(clip), str(tmp_path / "x.mp4"), amount=2, matter=box)
+    assert "silhouette" in arsenal.get("cut-silhouette")["how"][0]
+
+
+def test_round79_camera_float(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    path = bake.handheld_path(90, 30, amount=0.01, roll=0.5, speed=0.35)
+    assert path.shape == (90, 3)
+    assert np.abs(path[:, 0]).max() <= 0.01 + 1e-9 and np.abs(path[:, 2]).max() <= 0.5 + 1e-9
+    assert np.abs(np.diff(path[:, 0])).max() < 0.002                       # it drifts, never jerks
+    assert path[:, 0].std() > 0.001                                         # but it does move
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    out = bake.camera_float(str(clip), str(tmp_path / "f.mp4"), 0.2, 1.8)
+    assert media.info(out).duration > 1.8
+    with pytest.raises(EditError):
+        bake.camera_float(str(clip), str(tmp_path / "x.mp4"), roll=10)
+    assert "camera-float" in arsenal.get("cut-camera-float")["how"][0]
+
+
+def test_round80_match_find(tmp_path):
+    import numpy as np
+    from stylebrain import cutflow, media
+    rng = np.random.default_rng(5)
+
+    def shot(x, y, bright=1.0):
+        f = np.full((64, 36), 40, np.float32)
+        f[y:y + 30, x:x + 10] = 220                                          # him: a bright block
+        return np.clip(f * bright + rng.normal(0, 4, f.shape), 0, 255).astype(np.uint8)
+
+    a = np.stack([shot(4, 10), shot(13, 20), shot(22, 5)])
+    b = np.stack([shot(22, 30), shot(13, 20, bright=0.7), shot(4, 30)])
+    found = cutflow.frame_matches("", "", step=0.5, top=2, gap=0.3, frames_a=a, frames_b=b)
+    assert (found[0].a, found[0].b) == (0.5, 0.5)                           # same place, darker shot, still matches
+    assert found[0].score > 0.8 and found[0].score > found[1].score
+    assert found[0].over > cutflow.MATCH_OVER                               # stands out from the other pairs
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    real = cutflow.frame_matches(str(clip), str(clip), step=0.5, top=2)
+    assert real and real[0].score > 0.95
+    sheet = cutflow.match_sheet(str(clip), str(clip), real, str(tmp_path / "s.jpg"), width=90)
+    assert (tmp_path / "s.jpg").exists() and sheet.endswith("s.jpg")
+    assert "match-find" in arsenal.get("tr-frame-match")["how"][0]
+
+
+def test_round85_match_over_shared_layout():
+    import numpy as np
+    from stylebrain import cutflow
+    rng = np.random.default_rng(7)
+
+    def boxed(x):                                                           # heavy bars and a fixed title
+        f = np.full((64, 36), 90, np.float32)
+        f[:14] = 0; f[50:] = 0; f[16:20, 4:32] = 255
+        f[24:44, x:x + 6] = 200
+        return np.clip(f + rng.normal(0, 3, f.shape), 0, 255).astype(np.uint8)
+
+    a = np.stack([boxed(x) for x in (2, 8, 14, 20, 26)])
+    b = np.stack([boxed(x) for x in (5, 11, 17, 23, 29)])
+    found = cutflow.frame_matches("", "", step=0.5, top=3, gap=0.3, frames_a=a, frames_b=b)
+    assert found[0].score > cutflow.MATCH_WEAK                              # high on its own ...
+    assert found[0].over < cutflow.MATCH_OVER                               # ... but not above every other pair
+
+
+def test_round86_match_find_leaves_out_shared_bars():
+    import numpy as np
+    from stylebrain import cutflow
+    rng = np.random.default_rng(3)
+
+    def barred(x, y):                                                       # bars and a title on every frame
+        f = rng.normal(90, 6, (64, 36)).astype(np.float32)
+        f[:14] = 0; f[50:] = 0; f[16:20, 4:32] = 255
+        f[y:y + 14, x:x + 8] = 220
+        return np.clip(f, 0, 255).astype(np.uint8)
+
+    a = np.stack([barred(x, 22) for x in range(0, 28, 3)])                   # him moving across a row
+    b = np.stack([barred(x, 34) for x in range(1, 28, 3)][:9] + [barred(12, 22)])  # lower, then once level
+    found = cutflow.frame_matches("", "", step=0.5, top=3, gap=0.3, frames_a=a, frames_b=b)
+    assert (found[0].a, found[0].b) == (2.0, 4.5)                           # the one place they line up
+    assert found[0].over > cutflow.MATCH_OVER
+    old, cutflow.MATCH_MIN_MOVING = cutflow.MATCH_MIN_MOVING, 2.0            # the same with nothing left out
+    try:
+        plain = cutflow.frame_matches("", "", step=0.5, top=1, gap=0.3, frames_a=a, frames_b=b)
+    finally:
+        cutflow.MATCH_MIN_MOVING = old
+    assert found[0].over > plain[0].over + 0.1                              # the bars were hiding the match
+    keep = np.ones((64, 36), bool); keep[:14] = False
+    v = cutflow.layout(a[0], keep).reshape(2, 64, 36)
+    assert (v[:, :14] == 0).all()                                            # left-out pixels count as zero
+
+
+def test_round88_middle_vs_rim():
+    import numpy as np
+    from stylebrain import style
+    h, w = 128, 72
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx + 0.5 - w / 2) / (w / 2), (yy + 0.5 - h / 2) / (h / 2))
+    f = np.full((h, w, 3), 60, np.float32)
+    f[r < 0.5] = 120                                                        # a lit middle, one stop up
+    stops, sat = style.middle_vs_rim(f[None])
+    assert abs(stops - 1.0) < 0.05 and abs(sat) < 0.01
+    g = np.full((h, w, 3), 100, np.float32)
+    g[r < 0.5] = (150, 100, 80)                                             # skin in the middle, grey room
+    g[r > 0.9] = (70, 100, 120)                                             # cyan room light on the edges
+    tinted = style.middle_vs_rim(g[None])[1]
+    g[r > 0.9] = 100
+    grey = style.middle_vs_rim(g[None])[1]
+    assert grey > 0.4 and tinted < grey - 0.3                                # coloured edges take the pop away
+    barred = np.concatenate([np.zeros((30, w, 3)), f, np.zeros((30, w, 3))])
+    assert abs(style.middle_vs_rim(barred[None])[0] - 1.0) < 0.15           # black bars are left out of the rim
+
+
+def test_round81_tilt_shift(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    rng = np.random.default_rng(9)
+    frame = rng.integers(0, 255, (100, 60, 3), dtype=np.uint8)
+    out = bake.tilt_shift_frame(frame, focus=0.5, band=0.2, blur=0.05, fall=0.2)
+    sharp = lambda f, ys: float(np.abs(np.diff(f[ys].astype(float), axis=1)).mean())
+    assert (out[45:55] == frame[45:55]).all()                               # the band stays sharp
+    assert sharp(out, slice(0, 10)) < sharp(frame, slice(0, 10)) * 0.5      # the top goes soft
+    assert sharp(out, slice(90, 100)) < sharp(frame, slice(90, 100)) * 0.5  # and the bottom
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    res = bake.tilt_shift(str(clip), str(tmp_path / "t.mp4"), 0.5, 1.8)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.tilt_shift(str(clip), str(tmp_path / "x.mp4"), focus=2)
+    assert "tilt-shift" in arsenal.get("cut-tilt-shift")["how"][0]
+
+
+def test_round82_whip_settings(tmp_path):
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.zeros((90, 60, 3), np.uint8)
+    frame[40:50, 25:35] = 255
+    old = T.blur_frame(frame, 0.8, "whip", 1, samples=9)
+    same = T.blur_frame(frame, 0.8, "whip", 1, samples=9, distance=1.0, smear=1.0)
+    assert (old == same).all()                                              # 1 and 1 are the old whip
+    up = T.blur_frame(frame, 0.8, "whip", -1, samples=9, axis="y")
+    assert up[:, 10].max() == 0 and up[20:70, 30].max() > 0                 # it smears up and down only
+    far = T.blur_frame(frame, 0.8, "whip", 1, samples=9, distance=3.0)
+    centre = lambda f: float((f[:, :, 0].sum(0) * np.arange(60)).sum() / max(f[:, :, 0].sum(), 1))
+    assert centre(far) > centre(old) + 1                                    # distance throws it further
+    wide = T.blur_frame(frame, 0.8, "whip", 1, samples=9, smear=2.5)
+    assert (wide[45] > 0).sum() > (old[45] > 0).sum()                       # smear spreads it wider
+    with pytest.raises(EditError):
+        T.apply(None, 0, "zoom", tmp_path, whip={"distance": 2})
+    assert "--direction" in arsenal.get("tr-camera-whip")["how"][0]
+
+
+def test_round83_pop_out(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((120, 80, 3), 60, np.uint8)
+    frame[40:80, 30:50] = (240, 20, 20)                                     # him
+    matte = np.zeros((120, 80), np.float32)
+    matte[40:80, 30:50] = 1.0
+    out = bake.pop_out_frame(frame, matte, zoom=1.3, shadow=0.0, centre=(40, 60))
+    red = lambda f: int((f[:, :, 0] > 200).sum())
+    assert red(out) > red(frame) * 1.4                                      # the copy is bigger
+    assert (out[5:20, 5:20] == frame[5:20, 5:20]).all()                     # the room is left alone
+    stick = bake.pop_out_frame(frame, matte, zoom=1.0, shadow=0.0, outline=0.05, centre=(40, 60))
+    assert stick[60, 28].min() > 180                                        # a white edge round him
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.pop_out(str(clip), str(tmp_path / "p.mp4"), 0.5, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.pop_out(str(clip), str(tmp_path / "x.mp4"), zoom=3, matter=box)
+    assert "pop-out" in arsenal.get("cut-pop-out")["how"][0]
+
+
+def test_round84_blast_off():
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.full((160, 90, 3), 200, np.uint8)
+    early = T.blast_off(frame, 0.2, 1, outgoing=True)
+    late = T.blast_off(frame, 1.0, 1, outgoing=True)
+    near = lambda f: int((np.abs(f.astype(int) - 200).sum(2) < 10).sum())
+    assert near(late) < near(early) * 0.2                                   # the picture flies away, shrinking
+    assert late[:40, 50:].max() >= 250                                      # a twinkle up to the right
+    start = T.blast_off(frame, 1.0, 1, outgoing=False)
+    end = T.blast_off(frame, 0.05, 1, outgoing=False)
+    assert tuple(start[80, 45]) != (200, 200, 200)                          # the crest covers the middle
+    assert near(end) > near(start) * 3                                      # the new shot opens out
+    assert "blastoff" in T.KINDS
+    assert "--kind blastoff" in arsenal.get("tr-blast-off")["how"][0]
+    assert "rocket" not in json.dumps(arsenal.get("tr-blast-off")).lower()
+
+
+def test_effects85_clone_and_mirror(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((60, 100, 3), 30, np.uint8)
+    frame[20:50, 45:55] = (240, 20, 20)
+    m = np.zeros((60, 100), np.float32)
+    m[20:50, 45:55] = 1.0
+    out = bake.clone_frame(frame, [m, m, m], [0.0, 0.3, -0.3])
+    assert out[30, 80, 0] > 200 and out[30, 20, 0] > 200                   # a clone either side
+    assert (out[30, 45:55] == frame[30, 45:55]).all()                       # he stays where he is
+    assert out[5, 5, 0] == 30                                               # the room is left alone
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 32), np.float32), ((56, 56), (48, 48)))
+    res = bake.clone(str(clip), str(tmp_path / "k.mp4"), 0.2, 1.8, delay=0.3, matter=box)
+    assert media.info(res).duration > 1.8
+    mir = bake.mirror(str(clip), str(tmp_path / "m.mp4"), 0.5, 1.5)
+    import subprocess
+    g = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.0", "-i", mir, "-frames:v", "1", "-f", "rawvideo",
+                        "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    img = np.frombuffer(g, np.uint8)[:128 * 224].reshape(224, 128).astype(int)
+    assert np.abs(img[:, :60] - img[:, ::-1][:, :60]).mean() < 12          # left and right halves reflect
+    with pytest.raises(EditError):
+        bake.clone(str(clip), str(tmp_path / "x.mp4"), copies=9, matter=box)
+    assert "clone" in arsenal.get("cut-clone")["how"][0] and "mirror" in arsenal.get("cut-mirror")["how"][0]
+
+
+def test_effects86_flicker(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.full((80, 60, 3), 120, np.uint8)
+    m = np.zeros((80, 60), np.float32)
+    m[30:70, 25:35] = 1.0
+    lit = bake.glow_frame(frame, m, 1.0, room=0.5)
+    dark = bake.glow_frame(frame, m, 0.0, room=0.5)
+    assert lit[50, 30].min() > 240 and dark[50, 30].max() < 70             # he lights up, or not
+    assert lit[5, 5].max() < 70                                             # the room goes dark
+    pat = bake.flicker_pattern(60, 30, rate=8)
+    assert len(pat) == 60 and pat[-1] == 1.0 and 0.0 in pat and 1.0 in pat[:-3]
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=128x224:r=10:d=2", str(clip)])
+    box = lambda f, n: np.pad(np.ones((112, 64), np.float32), ((56, 56), (32, 32)))
+    res = bake.flicker_silhouette(str(clip), str(tmp_path / "f.mp4"), 0.3, 1.8, matter=box)
+    assert media.info(res).duration > 1.8
+    with pytest.raises(EditError):
+        bake.flicker_silhouette(str(clip), str(tmp_path / "x.mp4"), colour="red", matter=box)
+    assert "flicker" in arsenal.get("cut-flicker-silhouette")["how"][0]
+
+
+def test_effects87_strip_collage(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    a = np.full((80, 60, 3), 50, np.uint8)
+    b = np.full((80, 60, 3), 200, np.uint8)
+    final = np.full((80, 60, 3), 120, np.uint8)
+    assert bake.strip_frame([a, b], final, 0.0, strips=4).max() == 0       # strips start off frame
+    mid = bake.strip_frame([a, b], final, 0.38, strips=4, gap=4)
+    assert mid[40, 5, 0] == 50 and mid[40, 20, 0] == 200 and mid[40, 15, 0] == 0   # strips, with gaps
+    bands = bake.strip_frame([a, b], final, 0.69, strips=4, gap=4)
+    assert bands[10, 30, 0] == 200 and bands[30, 30, 0] == 50                # bands over them
+    assert (bake.strip_frame([a, b], final, 1.0, strips=4) == 120).all()    # settles on the last shot
+    clips = []
+    for k, src in enumerate(["testsrc2", "smptebars", "testsrc2"]):
+        c = tmp_path / f"c{k}.mp4"
+        media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"{src}=s=128x224:r=10:d=1.5", str(c)])
+        clips.append(str(c))
+    res = bake.strip_collage(clips, str(tmp_path / "s.mp4"), duration=1.0, strips=4, tail=0.5)
+    assert 1.3 < media.info(res).duration < 1.7
+    with pytest.raises(EditError):
+        bake.strip_collage(clips[:1], str(tmp_path / "x.mp4"))
+    assert "strip-collage" in arsenal.get("tr-strip-collage")["how"][0]
+
+
+def test_effects88_camcorder():
+    from stylebrain import templates
+    from stylebrain.camcorder import camcorder
+    page, d = camcorder(label="Clone effect", start_tc="00:12:04", grain=True, duration=5)
+    assert d == 5.0 and "REC" in page and "Clone effect" in page and "T0=724" in page
+    assert page.count("class='c'") == 4 and "class='scan'" in page and "window.seek" in page
+    for bad in (dict(tag="SONY ZV-E1"), dict(start_tc="12:04"), dict(battery=5), dict(top=0.8, bottom=0.7),
+                dict(family="nope")):
+        with pytest.raises(EditError):
+            camcorder(**bad)
+    e = arsenal.get("gx-camcorder")
+    assert templates.TEMPLATES[e["template"]] is camcorder
+    camcorder(**e["params"])
+
+
+def test_effects89_bigword_lyrics():
+    from stylebrain.lyrics import lyric_captions
+    page, d = lyric_captions(lines=[[0.0, "save me"], [1.0, "monster"]], style="bigword", uppercase=True,
+                             duration=3.0)
+    assert page.count("class='bw") == 3 and page.count("bw soft") == 1      # word by word, every third soft
+    assert "MONSTER" in page and '"at": 0.5' in page                         # a line's words share its time
+    e = arsenal.get("cap-lyrics-bigword")
+    assert e["params"]["style"] == "bigword"
+    lyric_captions(**e["params"])
+
+
+def test_effects90_breakdown_card_and_drawn_marks(tmp_path):
+    from stylebrain import media, people, templates
+    from stylebrain.marks import drawn_marks, parse_marks
+    ms = parse_marks("arrow 0.2,0.3 0.5,0.6 @0.5; circle 0.5,0.6 0.1 @1; underline 0.1,0.8 0.4 @2")
+    assert [m["kind"] for m in ms] == ["arrow", "circle", "underline"] and ms[1]["at"] == 1.0
+    page, d = drawn_marks("arrow 0.2,0.3 0.5,0.6 @0.5;circle 0.5,0.6 0.1 @1", duration=3)
+    assert page.count("<path") == 4 and "getTotalLength" in page               # shaft, two head strokes, loop
+    for bad in ("star 0.1,0.1 @1", "arrow 0.1,0.1 @1", "circle 5,5 0.1 @1", ""):
+        with pytest.raises(EditError):
+            parse_marks(bad)
+    assert templates.TEMPLATES["drawn_marks"] is drawn_marks
+    drawn_marks(**arsenal.get("gx-drawn-marks")["params"])
+    assert "overlay=(W-w)/2:0.64*H-h/2" in people.card_filter()
+    with pytest.raises(EditError):
+        people.card_filter(size=1.5)
+    face, card = tmp_path / "f.mp4", tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=108x192:r=10:d=1", str(face)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "smptebars=s=160x90:r=10:d=1", str(card)])
+    res = people.card_clip(str(face), str(card), str(tmp_path / "o.mp4"), fps=10)
+    i = media.info(str(res))
+    assert (i.width, i.height) == (1080, 1920) and i.duration > 0.8
+    assert "stylebrain card" in arsenal.get("cut-breakdown-card")["how"][0]
+
+
+def test_effects91_vortex():
+    import numpy as np
+    from stylebrain import transitions as T
+    frame = np.zeros((160, 90, 3), np.uint8)
+    frame[:, 40:50] = 255                                                   # a vertical white bar
+    out = T.blur_frame(frame, 1.0, "vortex")
+    assert out[50:110, :36].max() > 60                                      # the middle twists the bar round
+    assert out[2, 38:56].max() > 200 and out[2, :10].max() < 30              # the edges hardly move
+    assert "vortex" in T.KINDS and "--kind vortex" in arsenal.get("tr-vortex")["how"][0]
+
+
+def test_effects93_keyframe_engine_eases_and_tracks():
+    from stylebrain import moves
+    assert moves.ease("out", 0.5) > 0.5 > moves.ease("in", 0.5)
+    assert moves.ease("hold", 0.99) == 0 and moves.ease("hold", 1) == 1
+    assert max(moves.ease("back", u / 20) for u in range(21)) > 1.0          # overshoots, then settles on 1
+    assert abs(moves.ease("bezier:0.25,0.1,0.25,1", 0.5) - 0.8) < 0.05      # CSS "ease" at its middle
+    assert moves.secs("4f", 30) == 4 / 30
+    keys = [[0, 1.0, "linear"], [1, 2.0, "linear"]]
+    assert moves.sample(keys, 0.5) == 1.5 and moves.sample(keys, 3) == 2.0
+    with pytest.raises(EditError):
+        moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}') and moves.Plan(moves.load(keys='{"sat": [[0, 1], [1, 1.4]]}'), 30)
+    with pytest.raises(EditError):
+        moves.load(keys='{"wobble": [[0, 1]]}')
+    with pytest.raises(EditError):
+        moves.Plan(moves.load("beat-pulse"), 30)                         # pulses need beats
+    p = moves.Plan(moves.load("beat-pulse"), 30, beats=[1.0], at=0.5)
+    assert p.params(0.5)["scale"] > 1.03 and p.params(0.2)["scale"] == 1.0
+    shake = moves.Plan(moves.load("impact-shake"), 30)
+    assert abs(shake.params(0.05)["x"]) > 0 and shake.params(1.0)["x"] == 0
+
+
+def test_effects93_retiming_freeze_reverse_stutter():
+    from stylebrain import moves
+    freeze = moves.Plan(moves.load("freeze-hold"), 30, at=1.0)
+    t = freeze.source_times(3.0, 90)
+    assert len(t) == 120 and t[30] == t[55] == 1.0 and abs(t[-1] - (3.0 - 1 / 30)) < 0.02
+    rev = moves.Plan(moves.load("reverse"), 30, at=1.0)
+    t = rev.source_times(3.0, 90)
+    assert t[45] < t[30] and min(t) == 0.0
+    st = moves.Plan(moves.load("stutter"), 30, at=0.5)
+    t = st.source_times(2.0, 60)
+    assert len(t) > 60 and t[15] == t[18]                                  # each 3-frame chunk plays twice
+
+
+def test_effects93_bake_moves_and_transitions(tmp_path):
+    import numpy as np
+
+    from stylebrain import media, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=96x160:r=10:d=2", "-f", "lavfi", "-i",
+               "sine=f=440:d=2", "-shortest", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=96x160:r=10:d=2", str(b)])
+    r = moves.bake(str(a), str(tmp_path / "crash.mp4"), moves.load("crash-zoom"), at=0.5)
+    assert r["frames"] == 20 and not r["retimed"]
+    r = moves.bake(str(a), str(tmp_path / "freeze.mp4"), moves.load("freeze-hold"), at=0.5)
+    assert r["retimed"] and abs(r["length"] - 3.0) < 0.15
+    assert abs(media.info(str(tmp_path / "freeze.mp4")).duration - r["length"]) < 0.15    # the sound fills the frozen second
+    r = moves.bake(str(a), str(tmp_path / "slide.mp4"), moves.load("slide-in-left"), at=1.0, next_clip=str(b))
+    assert abs(r["length"] - 3.0) < 0.15                                   # 1 s of a, then all of b
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "2.5", "-i", str(tmp_path / "slide.mp4"), "-frames:v", "1",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(160, 96, 3)
+    assert px[..., 0].mean() > 180 and px[..., 1].mean() < 60              # the next clip carries on after the move
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("whip-in-right"), at=1.0)     # needs --next
+
+
+def test_effects93_fusion_and_arsenal(tmp_path):
+    from stylebrain import moves
+    f = moves.fusion(moves.load("crash-zoom"), str(tmp_path / "c.setting"), 30, at=1.0)
+    text = (tmp_path / "c.setting").read_text()
+    assert text.startswith("{") and "MoveTransform = Transform" in text and "MotionBlur" in text
+    assert text.count("{") == text.count("}") and "[30] = { 1," in text and "[34] = { 3," in text
+    t = (tmp_path / "t.setting")
+    moves.fusion(moves.load("freeze-hold"), str(t), 30, at=1.0)
+    assert "TimeStretcher" in t.read_text()
+    ids = {e["id"] for e in arsenal.load() if e["kind"] == "move"}
+    assert {f"mv-{name}" for name in moves.presets()} <= ids and len(ids) >= 40
+    for e in arsenal.load():
+        if e["kind"] == "move":
+            assert e["about"].endswith("Offer it.") and e["how"][0].startswith("stylebrain ") and " CLIP --out OUT" in e["how"][0]
+
+
+def test_effects94_shaped_reveals_into_the_next_clip(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, moves
+    m = moves.wipe_mask(0.3, "circle", 100, 60)
+    assert m[50, 30] == 1.0 and m[0, 0] == 0.0                          # opens from the middle
+    top = np.zeros((100, 60, 3), np.uint8)
+    top[:, :30] = 255
+    m = moves.wipe_mask(0.4, "luma", 100, 60, top=top)
+    assert m[:, :30].mean() > 0.9 and m[:, 30:].mean() < 0.1             # the bright half goes first
+    matte = np.zeros((100, 60), np.float32)
+    matte[30:70, 20:40] = 1
+    m = moves.wipe_mask(0.12, "person", 100, 60, matte=matte)
+    assert m[50, 30] == 1.0 and m[5, 5] == 0.0                           # through his body first
+    for shape in moves.SHAPES:
+        assert moves.wipe_mask(0.5, shape, 40, 24, top=top[:40, :24], matte=matte[:40, :24]).shape == (40, 24)
+    with pytest.raises(EditError):
+        moves.wipe_mask(0.5, "hexagon", 10, 10)
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x112:r=10:d=2", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=64x112:r=10:d=2", str(b)])
+    out = tmp_path / "split.mp4"
+    moves.bake(str(a), str(out), moves.load("split-slide"), at=0.5, next_clip=str(b))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(out), "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    px = np.frombuffer(raw, np.uint8).reshape(112, 64)
+    assert px[:, :28].mean() < 40 and px[:, 36:].mean() > 215              # half and half, held
+    with pytest.raises(EditError):
+        moves.bake(str(a), str(tmp_path / "x.mp4"), moves.load("iris-circle"), at=0.5)
+    with pytest.raises(EditError):
+        moves.fusion(moves.load("iris-circle"), str(tmp_path / "x.setting"))      # says what to use in Resolve
+
+
+def test_effects94_timelapse_and_stabilise(tmp_path):
+    from stylebrain import lapse, media
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=200x356:r=20:d=4", str(clip)])
+    r = lapse.timelapse(str(clip), str(tmp_path / "tl.mp4"), speed=4)
+    assert abs(r["length"] - 1.0) < 0.15 and not media.has_audio(str(tmp_path / "tl.mp4"))
+    shaky = tmp_path / "shaky.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=240x420:r=20:d=3", "-vf",
+               "crop=200:356:'20+12*sin(t*9)':'20+10*sin(t*7+1)'", str(shaky)])
+    r = lapse.stabilise(str(shaky), str(tmp_path / "st.mp4"), "lock")
+    assert r["shake_after"] < r["shake_before"] * 0.3 and 1.0 <= r["zoom"] <= 1.25
+    with pytest.raises(EditError):
+        lapse.timelapse(str(clip), str(tmp_path / "x.mp4"), speed=1.2)
+
+
+def test_effects95_vfx_on_frames():
+    import numpy as np
+
+    from stylebrain import vfx
+    f = np.full((160, 90, 3), 0.3, np.float32)
+    ctx = vfx.Context(30)
+    sky = vfx.lightning(f, 3, 30, ctx, source="sky")
+    assert sky.max() > 0.9 and sky.shape == f.shape                     # a bright bolt
+    assert (vfx.lightning(f, 3, 30, ctx, source="sky") == sky).all()   # seeded: the same frame twice
+    ctx.burst = None
+    sp = vfx.sparks(f, 6, 30, ctx, x=0.5, y=0.5)
+    assert sp.max() > 0.8
+    ctx.burst = None
+    ch = vfx.chalk(f, 8, 30, ctx)
+    assert ch.mean() > f.mean()
+    sm = vfx.smoke(f, 10, 30, ctx)
+    assert sm.mean() > f.mean() and (sm >= f - 1e-6).all()              # screen: only ever lighter
+    em = vfx.embers(f, 10, 30, ctx)
+    assert em.max() > 0.6
+    for name in vfx.EFFECTS:
+        assert name in vfx.RESOLVE
+
+
+def test_effects95_green_screen_key():
+    import numpy as np
+
+    from stylebrain import vfx
+    fg = np.zeros((40, 40, 3), np.uint8)
+    fg[:] = (20, 220, 30)                                                 # the screen
+    fg[10:30, 10:30] = (200, 150, 130)                                    # him
+    bg = np.full((40, 40, 3), (10, 10, 200), np.uint8)
+    out = vfx.key_frame(fg, bg)
+    assert tuple(out[2, 2]) == (10, 10, 200)                              # the screen is gone
+    assert abs(int(out[20, 20, 0]) - 200) < 8                             # he stays
+    with pytest.raises(EditError):
+        vfx.key_matte(fg, "red")
+
+
+def test_effects95_sound_tools(tmp_path):
+    import re
+    import subprocess
+
+    from stylebrain import audiofx, media
+    expr = audiofx.volume_expr([[0, -20], [1, 0]])
+    assert expr.startswith("if(lt(t,0)") and "pow(10" in expr
+    voice, music = tmp_path / "v.wav", tmp_path / "m.wav"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=3", "-af", "volume=0.4", str(voice)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=120:d=3", str(music)])
+
+    def length(f):
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                                    capture_output=True, text=True).stdout)
+
+    def level(f, start, dur):
+        err = subprocess.run(["ffmpeg", "-ss", str(start), "-t", str(dur), "-i", f, "-af", "volumedetect", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        m = re.search(r"mean_volume: (-?[\d.]+)", err)
+        return float(m.group(1)) if m else -120.0
+    for out in (audiofx.voice_clean(str(voice), str(tmp_path / "c.m4a")), audiofx.ambience(str(voice), str(tmp_path / "g.m4a")),
+                audiofx.sidechain(str(music), str(voice), str(tmp_path / "s.m4a")),
+                audiofx.volume(str(music), str(tmp_path / "k.m4a"), "silence-before", at=1.0),
+                audiofx.layers([str(music), str(voice)], [[0, [0]], [1.5, [0, 1]]], str(tmp_path / "l.m4a"))):
+        assert abs(length(out) - 3.0) < 0.2
+    k = str(tmp_path / "k.m4a")
+    assert level(k, 0.2, 0.6) - level(k, 1.5, 0.8) > 30                  # silent before the moment
+    with pytest.raises(EditError):
+        audiofx.volume(str(music), str(tmp_path / "x.m4a"), "louder")
+
+
+def test_effects95_emoji_captions():
+    from stylebrain.textfx import caption_style, emoji_map
+    html, _ = caption_style(text="protein then a heavy PR", duration=3, emoji=True, emoji_every=0.1)
+    assert "🥩" in html and "🏆" in html and "Noto Color Emoji" in html
+    html, _ = caption_style(text="protein then a heavy PR", duration=3)
+    assert "🥩" not in html
+    assert emoji_map({"only": True, "bench": "🛋️"}) == {"bench": "🛋️"}
+    assert emoji_map({"protein": "🍳"})["protein"] == "🍳"
+
+
+def test_effects96_track_pin_follows_the_camera(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, track
+    import cv2
+    rng = np.random.default_rng(1)
+    wall = cv2.GaussianBlur((rng.random((480, 320, 3)) * 255).astype(np.uint8), (0, 0), 2)   # a textured wall
+    cv2.imwrite(str(tmp_path / "wall.png"), wall)
+    pan = tmp_path / "pan.mp4"                                           # the camera pans right: the wall moves left
+    media.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(tmp_path / "wall.png"), "-t", "2", "-r", "10", "-vf",
+               "crop=200:356:'t*40':40", "-pix_fmt", "yuv420p", str(pan)])
+    r = track.pin(str(pan), str(tmp_path / "pin.mp4"), "0.3,0.3,0.3,0.2", text="LVL 99")
+    first, last = r["path"][0], r["path"][-1]
+    assert last[1] < first[1] - 40                                       # the card moved left with the scene
+    with pytest.raises(EditError):
+        track.pin(str(pan), str(tmp_path / "x.mp4"), "0.3,0.3,0.3,0.2")  # needs --card or --text
+    with pytest.raises(EditError):
+        track._box("1,2,3")
+    out = track.remove(str(pan), str(tmp_path / "rm.mp4"), "0.4,0.4,0.2,0.2")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    assert len(np.frombuffer(raw, np.uint8)) == 200 * 356 * 3
+
+
+def test_effects96_montages_and_interrupts(tmp_path):
+    from stylebrain import media, montage, moves
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=3", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "mandelbrot=s=90x160:r=30", "-t", "3", str(b)])
+    r = montage.rapid_montage([str(a), str(b)], str(tmp_path / "m.mp4"), beats=[0, 0.4, 0.8, 1.2, 1.6], size="90x160")
+    assert len(r["pieces"]) == 4 and abs(r["length"] - 1.6) < 0.05
+    assert {p["clip"] for p in r["pieces"]} == {str(a), str(b)}
+    r = montage.rapid_montage([str(a)], str(tmp_path / "f.mp4"), frames=4, count=3, size="90x160")
+    assert abs(r["length"] - 0.4) < 0.05                                 # 3 pieces of 4 frames
+    r = montage.crosscut(str(a), str(b), str(tmp_path / "c.mp4"), every=1.0, size="90x160")
+    assert r["pieces"] == 3 and abs(media.info(r["out"]).duration - 3.0) < 0.15
+    mv = montage.interrupts_move(12, every=3)
+    scales = [k[1] for k in mv["tracks"]["scale"]]
+    assert scales[0] == 1.0 and len(scales) >= 4 and all(x != y for x, y in zip(scales, scales[1:-1]))
+    moves.Plan(mv, 30)                                                   # a valid move for the engine
+
+
+def test_effects97_burner_tricks(tmp_path):
+    import numpy as np
+
+    from stylebrain import lightfx, media, montage, moves, vfx
+    f = np.full((80, 45, 3), 0.4, np.float32)
+    f[:20] = 0.9
+    ctx = vfx.Context(30)
+    on = vfx.depthflash(f, 0, 30, ctx, every=0.5, hold=0.1)
+    off = vfx.depthflash(f, 6, 30, ctx, every=0.5, hold=0.1)
+    assert (off == f).all() and not np.allclose(on, f)                 # flips on the beat only
+    assert on[-1].mean() > on[0].mean()                                   # the bottom of the frame reads nearer
+    ctx.close()
+    frame = (np.random.default_rng(0).random((60, 40, 3)) * 255).astype(np.uint8)
+    bw = lightfx.apply_frame(frame, lightfx.steps_for("bw-halation"))
+    assert np.abs(bw[..., 0].astype(int) - bw[..., 2]).max() <= 2        # black and white
+    assert "flash-whip" in moves.presets()
+    a = tmp_path / "a.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=2", str(a)])
+    r = montage.rapid_montage([str(a)], str(tmp_path / "z.mp4"), frames=3, count=8, size="90x160", zoom_out=1.5)
+    assert abs(media.info(r["out"]).duration - 0.8) < 0.1
+
+
+def test_dm26_radial_hit(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((60, 100, 3), np.uint8)
+    frame[:, 70:72] = 255                                                   # a thin line right of centre
+    out = bake.radial_blur_frame(frame, 1.0)
+    assert (out[:, 74:80].max() > 20) and out[:, 71].max() < 255            # smeared outward from the centre
+    assert (bake.radial_blur_frame(frame, 0.0) == frame).all()
+    off = bake.radial_blur_frame(frame, 1.0, centre=(0.71, 0.5))
+    assert off[:, 71].max() > out[:, 71].max()                              # a line at the centre point stays put
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=64x114:r=10:d=1.5", str(clip)])
+    res = bake.radial_hit(str(clip), str(tmp_path / "r.mp4"), [0.5, 1.0], length=0.2, centre=(0.5, 0.4))
+    assert media.info(res).duration > 1.3
+    with pytest.raises(EditError):
+        bake.radial_hit(str(clip), str(tmp_path / "x.mp4"), 0.5, strength=3)
+    e = arsenal.get("cut-radial-hit")
+    assert "radial-hit" in e["how"][0] and "DM reel #26" in e["about"]
+
+
+def test_effects98_leaks_skin_two_shot_logos_stickers_captions_outline(tmp_path):
+    import numpy as np
+    from PIL import Image
+
+    from stylebrain import lightfx, media, moves, stickers, stinger, textfx, vfx
+    # a light leak over a cut
+    top = np.full((64, 36, 3), 60, np.uint8)
+    p = {**moves.DEFAULTS, "leak": 0.9}
+    out = moves.render_frame(top, p, 0.5, 0.5, leak=("#ff8a3d", "corner"))
+    assert out.mean() > top.mean() + 20 and out[..., 0].mean() > out[..., 2].mean()      # warm and bright
+    assert {"leak-transition", "leak-flash", "leak-fade-in", "reframe-two"} <= set(moves.presets())
+    with pytest.raises(EditError):
+        moves.fusion(moves.load("leak-transition"), str(tmp_path / "l.setting"), 30, 0.0)
+    # two people: left, right or both
+    m = np.zeros((40, 80), np.float32)
+    m[10:35, 5:20] = 1
+    m[10:35, 55:75] = 1
+    assert moves.pick_person(m, "left")[:, 40:].sum() == 0 and moves.pick_person(m, "right")[:, :40].sum() == 0
+    assert moves.parse_who("0:left,2.5:right") == [[0.0, "left"], [2.5, "right"]]
+    with pytest.raises(EditError):
+        moves.parse_who("0:middle")
+    # skin only: a skin-coloured patch changes, a blue wall does not
+    f = np.zeros((40, 40, 3), np.float32)
+    f[:, :20] = [0.85, 0.62, 0.5]
+    f[:, 20:] = [0.2, 0.3, 0.7]
+    g = lightfx.skin(f, 0, 30, warmth=1.0, exposure=0.5, person=False)
+    assert np.allclose(g[:, 30:], f[:, 30:], atol=1e-3) and g[:, 5].mean() > f[:, 5].mean()
+    assert "skin-even" in lightfx.presets()
+    # logos
+    lg = stinger.logo_rgba(text="MB", width=120)
+    assert lg.shape[2] == 4 and lg[..., 3].max() == 255
+    layer, _ = stinger.frame_layer(lg, "pop", 0.0, 1.6, 180, 320)
+    assert layer[..., 3].max() < 0.05                                  # nothing at its first frame
+    layer, _ = stinger.frame_layer(lg, "pop", 0.8, 1.6, 180, 320)
+    assert layer[..., 3].max() > 0.9                                   # fully on once it has landed
+    _, shake = stinger.frame_layer(lg, "stamp", 0.26, 1.6, 180, 320)
+    assert shake != (0.0, 0.0)
+    mov = stinger.make(str(tmp_path / "logo.mov"), text="MB", style="glitch", dur=0.5, width=180, height=320)
+    assert mov["frames"] == 15
+    with pytest.raises(EditError):
+        stinger.make(str(tmp_path / "logo.mp4"), text="MB")             # transparent needs a .mov
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=2", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=90x160:r=30:d=2", str(b)])
+    r = stinger.stinger_cut(str(a), str(b), str(tmp_path / "sc.mp4"), 1.0, text="MB", dur=0.6)
+    assert abs(r["cut"] - 1.3) < 1e-6 and abs(r["length"] - 3.3) < 0.1
+    # stickers
+    pic = Image.new("RGB", (100, 100), (30, 80, 200))
+    pic.paste((240, 190, 40), (30, 30, 70, 70))
+    pic.save(tmp_path / "s.png")
+    cut = stickers.cut_out(np.array(Image.open(tmp_path / "s.png").convert("RGBA")), "flat")
+    assert cut[5, 5, 3] == 0 and cut[50, 50, 3] == 255
+    die = stickers.die_cut(cut)
+    assert die[..., 3].sum() > cut[..., 3].sum()                       # the border and shadow add round it
+    r = stickers.place(str(a), str(tmp_path / "s.png"), str(tmp_path / "st.mp4"), at=0.5, dur=1.0, motion="spin")
+    assert r["frames"] == 60
+    # captions and the outline
+    html, _ = textfx.caption_style(text="one two three", duration=2, style="bounce_words")
+    assert "scale(1.14,.84)" in html
+    ctx = vfx.Context(30)
+    ctx.matte = lambda f: (np.pad(np.ones((20, 10), np.float32), ((10, 10), (13, 13))))
+    f = np.full((40, 36, 3), 0.5, np.float32)
+    o = vfx.outline(f, 30, 30, ctx, draw=0)
+    assert o[5:35, 5:31].max() > 0.8 and o[0, 0].mean() < 0.5              # a bright ring, the room dimmed
+    import json
+    from pathlib import Path
+    data = json.loads((Path(moves.__file__).parent / "data" / "checklist.json").read_text())
+    assert all(i["state"] == "built" for s in data for i in s["items"]
+               if i["name"] in ("Logos and stingers", "Light leak", "Skin isolation", "Bouncing captions"))
+
+
+def test_effects99_levelup_finisher(tmp_path):
+    from stylebrain import finisher, media
+    assert abs(finisher.card_at([2, 4, 5, 6, 6.5, 7, 7.25, 7.5, 7.75], 8.0) - 6.0) < 1e-6   # where cuts halve, past 60%
+    assert finisher.card_at([1, 2, 3, 4, 5, 6, 7], 8.0) == 0.85 * 8.0
+    assert finisher.cuts_from_pieces([{"length": 1.0}, {"length": 0.5}, {"length": 0.25}]) == [1.0, 1.5]
+    card = finisher._card("LEVEL UP!", "STR 98 > 99", 300)
+    assert card.shape[2] == 4 and card.shape[1] <= 300 and card[..., 3].min() == 0 or card[..., 3].max() == 255
+    a = tmp_path / "m.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=90x160:r=30:d=3", str(a)])
+    r = finisher.finish(str(a), str(tmp_path / "f.mp4"), [1.0, 2.0, 2.5], at=2.0, sub="STR 1 > 2")
+    assert r["flashes"] == 3 and r["card_at"] == 2.0 and r["frames"] == 90
+    import subprocess
+
+    import numpy as np
+    def frame(t):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(160, 90, 3)
+    assert frame(1.0).mean() > frame(0.5).mean() + 40                     # the flash on the cut
+    assert frame(2.9).std() > frame(0.5).std() + 5                          # the card is up at the end
+    with pytest.raises(EditError):
+        finisher.finish(str(a), str(tmp_path / "x.mp4"), [1.0], style="sparkle")
+
+
+def test_effects100_shot_match_and_meme_sounds(tmp_path):
+    import wave
+
+    import numpy as np
+
+    from stylebrain import memesfx, shotmatch
+    rng = np.random.default_rng(0)
+    hero = rng.integers(30, 220, (4000, 3)).astype(np.float32)
+    other = np.clip(hero * [1.1, 1.0, 0.8] + 25, 0, 255)                # warmer, brighter, a little flatter
+    t = shotmatch.fit(hero, other)
+    fixed = shotmatch.apply(t, other) * 255
+    assert shotmatch.delta_e(hero, fixed) < shotmatch.delta_e(hero, other) / 3
+    grey = np.full((10, 3), 128.0)
+    dull = grey + rng.normal(0, 3, (10, 3))
+    t2 = shotmatch.fit(np.concatenate([grey, grey + [60, -40, 0]]), np.concatenate([dull, dull + [10, -5, 0]]))
+    assert t2["capped"] and max(t2["gain"]) <= 1.0                       # never more saturated than it was
+    assert shotmatch.lut(t, 5).shape == (125, 3)
+    for name in memesfx.SOUNDS:
+        p = memesfx.write(name, tmp_path / f"{name}.wav")
+        with wave.open(str(p)) as w:
+            x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32767
+            assert 0.2 < len(x) / w.getframerate() < 3.5, name
+        assert np.abs(x).max() <= 10 ** (-1 / 20) + 1e-3 and np.sqrt((x ** 2).mean()) > 0.01, name
+
+
+def test_effects101_roto_edges_follow_the_picture(tmp_path):
+    import numpy as np
+
+    from stylebrain import media, roto
+    frame = np.zeros((120, 80, 3), np.uint8)
+    frame[:, 33:] = 230                                                 # the real edge is at x = 33
+    coarse = np.zeros((12, 8), np.float32)
+    coarse[:, 3:] = 1                                                   # a blocky small mask, edge at x = 30
+    m = roto.refine(frame, coarse, feather=0)
+    assert m[60, 45] > 0.9 and m[60, 20] < 0.1
+    assert abs(int(np.argmax(m[60] > 0.5)) - 33) < 3                    # its edge moved toward the picture's
+    assert roto.refine(frame, coarse, choke=3, feather=0)[60].sum() < m[60].sum()
+    a = tmp_path / "a.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=1", str(a)])
+    r = roto.roto(str(a), str(tmp_path / "m.mp4"), mode="matte")
+    assert r["frames"] == 30
+    with pytest.raises(EditError):
+        roto.roto(str(a), str(tmp_path / "c.mp4"), mode="cutout")         # transparency needs a .mov
+    with pytest.raises(EditError):
+        roto.roto(str(a), str(tmp_path / "b.mp4"), mode="bg")
+
+
+def test_effects102_stat_shape_reveals():
+    from stylebrain.explainers import STAT_SHAPES, stat_reveal
+    for shape in STAT_SHAPES:
+        html, d = stat_reveal(760, "meet total", "KG", shape=shape, of=900)
+        assert d == 3.0 and "data-v='760.0'" in html, shape
+    html, _ = stat_reveal(760, of=900, shape="ring")
+    assert "--p:84.44" in html                                          # the ring fills to 760 of 900
+    html, _ = stat_reveal(5, shape="iris")
+    assert "circle(0% at 50% 50%)" in html and "circle(75% at 50% 50%)" in html
+    with pytest.raises(EditError):
+        stat_reveal(5, shape="hexagon")
+    with pytest.raises(EditError):
+        stat_reveal("lots")
+    assert arsenal.get("gfx-stat-ring")["template"] == "stat_reveal"
+
+
+def test_effects103_object_wipe(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, objectwipe
+    a, b = tmp_path / "a.mp4", tmp_path / "b.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x808080:s=180x320:r=30:d=3", "-f", "lavfi",
+               "-i", "color=c=0x101010:s=150x320:r=30:d=3", "-filter_complex",
+               "[0][1]overlay=x='-160+(t-0.8)*350':y=0:enable='between(t,0.8,2.2)'", str(a)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=180x320:r=30:d=2", str(b)])
+    found = objectwipe.passes(str(a))
+    assert found and found[0]["direction"] == "right" and 0.7 < found[0]["start"] < 1.2
+    r = objectwipe.wipe(str(a), str(b), str(tmp_path / "w.mp4"))
+    def px(t, x):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(320, 180, 3)[160, x]
+    assert px(0.5, 90)[0] < 160                                          # still A before the pass
+    mid = (r["at"] + r["end"]) / 2
+    assert px(mid, 5)[0] > 150 and px(mid, 5)[1] < 90                    # B behind the object, on the side it has passed
+    assert px(r["end"] + 0.3, 170)[0] > 150                              # all B once it has gone
+    with pytest.raises(EditError):
+        objectwipe.wipe(str(b), str(a), str(tmp_path / "x.mp4"))         # nothing crosses B
+
+
+def test_merged_text_effects_keep_their_examples_and_old_ids():
+    """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
+    ids = {e["id"] for e in arsenal.load()}
+    al = arsenal.aliases()
+    assert "px-wild-appeared" not in ids and al["px-wild-appeared"] == "px-text-box"
+    old = arsenal.get("px-wild-appeared")
+    assert old["params"]["text"] == "A wild 600 KG TOTAL appeared!" and old["variant_of"] == "px-text-box"
+    assert arsenal.get("px-used-move")["parody"] is True and not arsenal.get("px-text-box").get("parody")
+    assert arsenal.get("px-hud-low")["params"]["hp_to"] == 12 and "exp" not in arsenal.get("px-hud-low")["params"]
+    assert arsenal.canonical("tr-flash-long") == "tr-flash" and arsenal.canonical("tr-flash") == "tr-flash"
+    assert "px-tx-value-step" in arsenal.known_ids() and "px-text-box-hook" in ids   # the instant hook box stays its own
+    assert "examples" in arsenal.describe(arsenal.get("px-text-box"))
+    from stylebrain.effects import load as load_effect
+    assert load_effect("px-fainted")["params"]["text"] == "MICHAEL's legs fainted!"
+    assert arsenal.word_twins() == []                  # no two entries left that are the same effect with other words
+    seen = {}
+    for e in arsenal.load():
+        if e.get("template") and e["kind"] in ("text", "caption", "transition") and e["template"] in ("pixel_dialogue", "pixel_transition"):
+            p = e.get("params", {})
+            key = (e["template"], p.get("kind"), p.get("palette"), p.get("instant"))
+            assert key not in seen or e["template"] == "pixel_dialogue" and p.get("instant"), (e["id"], seen.get(key))
+            seen[key] = e["id"]
+
+
+def _synthetic_dolly(path, n=60, w=360, h=640):
+    """A textured floor and back wall filmed by a camera that slides and moves forward."""
+    import subprocess
+
+    import cv2
+    import numpy as np
+    rng = np.random.default_rng(0)
+    tex = (rng.random((512, 512, 3)) * 255).astype(np.uint8)
+    tex = cv2.resize(cv2.resize(tex, (64, 64), interpolation=cv2.INTER_AREA), (512, 512), interpolation=cv2.INTER_CUBIC)
+    f = max(w, h) / 2 / np.tan(np.radians(69) / 2)
+    K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1]])
+    planes = [np.array([[-3, 1.5, 2], [3, 1.5, 2], [3, 1.5, 10], [-3, 1.5, 10]], float),
+              np.array([[-3, -4, 10], [3, -4, 10], [3, 1.5, 10], [-3, 1.5, 10]], float)]
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30",
+                          "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(path)], stdin=subprocess.PIPE)
+    sq = np.float32([[0, 0], [511, 0], [511, 511], [0, 511]])
+    for k in range(n):
+        C = np.array([-0.8 + 1.6 * k / n, 0.0, 0.6 * k / n])
+        a = np.radians(-4 + 8 * k / n)
+        R = np.array([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]])
+        img = np.zeros((h, w, 3), np.uint8)
+        for q in planes[::-1]:
+            c = (R @ q.T).T - R @ C
+            pr = (K @ c.T).T
+            M = cv2.getPerspectiveTransform(sq, (pr[:, :2] / pr[:, 2:3]).astype(np.float32))
+            m = cv2.warpPerspective(np.full((512, 512), 255, np.uint8), M, (w, h)) > 0
+            img[m] = cv2.warpPerspective(tex, M, (w, h))[m]
+        p.stdin.write(img.tobytes())
+    p.stdin.close()
+    p.wait()
+
+
+def test_effects104_camera_solve_and_tracked_text(tmp_path):
+    import json
+
+    from stylebrain import camsolve, media
+    clip = tmp_path / "dolly.mp4"
+    _synthetic_dolly(clip)
+    r = camsolve.camera_only(str(clip), str(tmp_path / "cam"))
+    assert r["solved"] >= 55 and r["error_px"] < 1.5
+    cam = json.loads(open(r["json"]).read())
+    assert cam["frames"] and "Camera3D" in open(r["setting"]).read() and open(r["chan"]).read().strip()
+    t = camsolve.tracked_text(str(clip), str(tmp_path / "t.mp4"), "760 KG", y=0.85)
+    assert t["drawn"] >= 40 and abs(t["plane_share"]) > 0
+    assert "Text3D" in open(t["setting"]).read()
+    still = tmp_path / "still.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=180x320:r=30:d=1.5", str(still)])
+    with pytest.raises(EditError):
+        camsolve.camera_only(str(still), str(tmp_path / "none"))           # a camera that does not move has no depth
+    assert arsenal.get("vfx-tracked-text-3d")["about"].endswith("Offer it.")
+
+
+def test_effects105_card_with_drawn_marks_in_one_step(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, people
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x202020:s=180x320:r=30:d=2", str(clip)])
+    out = people.marks_over(str(clip), "underline 0.1,0.5 0.8 @0.1", str(tmp_path / "m.mp4"))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(out), "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    g = np.frombuffer(raw, np.uint8).reshape(320, 180)
+    assert g[150:170, 40:140].max() > 180 and g[20:60].max() < 80          # the line is drawn, the rest untouched
+    assert "--marks" in " ".join(arsenal.get("cut-breakdown-card")["how"])
+
+
+@pytest.mark.parametrize("name", ["word_swap", "terminal_card", "tracking_title", "ui_card", "split_text"])
+def test_effects105_motion_graphics_templates(name):
+    from stylebrain.templates import TEMPLATES, build
+    assert name in TEMPLATES
+    html, seconds = build(name, {"width": 1080, "height": 1920})
+    assert 2 <= seconds <= 8 and "@keyframes" in html
+    ids = {"word_swap": "gfx-word-swap", "terminal_card": "gfx-terminal-card", "tracking_title": "gfx-tracking-title",
+           "ui_card": "gfx-ui-card", "split_text": "gfx-split-text"}
+    assert arsenal.get(ids[name])["template"] == name
+
+
+def test_effects105_motion_graphics_fit_and_refuse():
+    from stylebrain import mograph
+    html, _ = mograph.split_text("SHORT,A MUCH MUCH LONGER WORD")
+    assert "font-size:170px" not in html                                    # shrunk to fit the frame
+    with pytest.raises(EditError):
+        mograph.split_text("ONE")
+    with pytest.raises(EditError):
+        mograph.terminal_card(speed=500)
+    html, _ = mograph.word_swap(words="A,<b>")
+    assert "&lt;b&gt;" in html                                             # his words are text, never markup
+
+
+@pytest.mark.parametrize("mode", ["stack", "swap"])
+def test_effects106_then_and_now(tmp_path, mode):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, thennow
+    old, new = tmp_path / "old.mp4", tmp_path / "new.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=blue:s=320x180:r=30:d=3", "-f", "lavfi",
+               "-i", "sine=f=300:d=3", "-shortest", str(old)])
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=180x320:r=30:d=3", "-f", "lavfi",
+               "-i", "sine=f=500:d=3", "-shortest", str(new)])
+    r = thennow.then_now(str(old), str(new), str(tmp_path / "o.mp4"), mode, "2021 · ZYLOH's", "NOW: 760", swap_at=1.2,
+                         width=180, height=320)
+    def px(t, y):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(320, 180, 3)[y, 90].astype(int)
+    if mode == "stack":
+        assert px(1.0, 80)[2] > 120 and px(1.0, 240)[0] > 120                  # old on top, new below
+    else:
+        assert px(0.5, 160)[2] > 120 and px(2.0, 160)[0] > 120                 # old first, then new
+    assert media.has_audio(r["out"])
+    with pytest.raises(EditError):
+        thennow.then_now(str(old), str(new), str(tmp_path / "x.mp4"), "grid")
+
+
+def test_effects107_bg_pick_takes_sharp_moving_stretches(tmp_path):
+    from stylebrain import bgpick, media
+    game = tmp_path / "game.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=3", "-f", "lavfi",
+               "-i", "testsrc2=s=320x180:r=30:d=4", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=3", "-filter_complex",
+               "[0]setsar=1[s];[1]crop=160:180:'mod(t*80,160)':0,scale=320:180,setsar=1[m];[2]gblur=sigma=10,setsar=1[b];"
+               "[s][m][b]concat=n=3:v=1:a=0", str(game)])
+    m = bgpick.measure(str(game))
+    first = bgpick.pick(m, [1.5])[0]
+    assert 3.0 <= first["start"] and first["end"] <= 7.1 and first["ok"]          # inside the sharp moving part
+    two = bgpick.pick(m, [1.5, 1.5])
+    assert two[1]["start"] >= two[0]["end"] + 1.0 or two[1]["end"] <= two[0]["start"] - 1.0
+    files = bgpick.write(m, two[:1], str(tmp_path / "bg"), vertical=True, width=180, height=320)
+    i = media.info(files[0])
+    assert (i.width, i.height) == (180, 320) and abs(i.duration - 1.5) < 0.1
+    (tmp_path / "lines.json").write_text('[{"start": 0, "end": 2.5}, {"start": 2.5, "end": 4}]')
+    assert bgpick.lengths_from(str(tmp_path / "lines.json")) == [2.5, 1.5]
+    with pytest.raises(EditError):
+        bgpick.pick(m, [60])

@@ -5,15 +5,25 @@ The edit is kept as an edit list in `.stylebrain/`; Resolve timelines are built
 from it. Read `.claude/skills/talk-edit/SKILL.md` before editing, and
 `.claude/skills/animate/SKILL.md` before making any animation, and
 `.claude/skills/copy-effect/SKILL.md` before recreating an effect from a link or
-screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks, and
+screenshots, and `.claude/skills/script/SKILL.md` before writing a script or hooks (then run `.claude/skills/humanizer/SKILL.md` over every script, caption or line he will say), and
 `.claude/skills/long-form/SKILL.md` before planning, cutting or checking a long YouTube video. Other skills in `.claude/skills/` cover styles, colour, autopilot, reviews,
-sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`).
+sound, music, reframing, export, house rules, the content calendar, social posts, cross-posting and trend scouting on the burner Instagram account (`docs/trend-scout.md`; `data/trend-scout/reels_scout.js` scrolls the Reels tab and logs each reel).
 `docs/aesthetic-shots.md` covers flex, pose and physique moments (light, angle, grade, pacing).
 `docs/cinematic-editing.md` covers cinematic military and sports edits (Blaze Kennedy study: titles, captions, transitions, pacing).
 `docs/techniques/` is the how-to-edit knowledge base (cut timing against sound and voice, J and L cuts, sound effects on the frame, where text and pop-ups go on screen, speed ramps, cutting on action; grows each research round). Read the matching note before timing cuts, sounds or text.
 `docs/template-plan.md` is the plan for templates (a proven formula saved with blanks), recipes (one video's filled-in variables, saved beside every output), the proof rule and the virality projection. Read it before building anything that mass-produces videos.
 `docs/creature-photos-playbook.md` is the template for creature photos (every step and rule as a script would follow it; his grades in `data/creature-photos/grades.json`): read it before making one, and log each grade he gives.
 `docs/looks.md` covers the two caption looks Michael chooses between (`house`, `cinematic`), text behind people, wide lift shots and muting a source's music.
+`docs/assets.md` is the media asset library (stills, B-roll, background videos, trending sounds, songs): before downloading any photo, clip, background or sound run `uv run stylebrain asset-find WORDS`; file every download the same turn with `asset-add`; when a video is finished log what it used and how with `asset-use ID VIDEO --how "..."` (assets, songs and effects) or `asset-import MANIFEST.json`. A research run ends with `uv run stylebrain research-log STREAM "what it found"` so the dashboard shows when it last ran.
+
+Do not read these whole to find something. Two commands print only what a job needs:
+
+- `uv run stylebrain brief JOB` (`brief` alone lists the jobs: edit, lift, hook, script, animation, effect, grade,
+  export, calendar, trials, crosspost, photo, creature, story, longform, autoclip, technique-research,
+  growth-research, trend-scout, dashboard, templates, code): what to read, the first commands, his rules for that
+  job and what is owed afterwards.
+- `uv run stylebrain where KEYWORD`: which module, command, document or skill covers something. The full list of
+  modules is `docs/layout.md`; add a line there with every new module.
 
 `docs/system.md` is the map of the whole machine (what makes a good video, how it is edited, how it is distributed, how results come back) and the roadmap; read it before adding a new piece.
 
@@ -30,6 +40,19 @@ sound, music, reframing, export, house rules, the content calendar, social posts
   tier, S to D, and put `intent` in its recipe. When he grades a finished video, log it: `uv run stylebrain verdict NAME TIER
   --words "..."`.
 - Test any hook line, on-screen text, script, caption or idea with `uv run stylebrain know-check` before showing it to him.
+
+## Hard stops (14 Dec 2026; read `docs/hard-stops.md` before any edit, render or code change)
+
+- One edit at a time on his machine. Before Resolve or any render: `uv run stylebrain edit-lock take NAME --resolve
+  "Resolve project"`. If it refuses, stop and say who holds it; never work around it. Switch Resolve's project only
+  with `resolve-open`. Release when finished or parked.
+- Never fill his memory ("You just blew up my computer"). Heavy commands run under `stylebrain run-capped -- CMD`;
+  pools take their size from `stylebrain workers`, never the core count; stream frames, never hold them.
+- His markers are never lost and never asked for twice: `markers --everywhere` reads every timeline, and
+  `markers-saved` is the copy on disk. Never tell him they may not have saved.
+- Nothing reaches him unreviewed: `stylebrain preshow FILE ...` must pass on the exact file (blips, sync, pauses,
+  grade against the source, overlays, a second reviewer). Not checked is not a pass; say "checked" only with it.
+- Code is never changed in the checkout a running edit uses. Music is his: add no song he did not name.
 
 ## Rules
 
@@ -58,76 +81,28 @@ sound, music, reframing, export, house rules, the content calendar, social posts
   were not asked for. Autopilot is the exception he asked for: it may cut retakes
   and pauses, and must list every cut it made.
 
-## Layout
+## Rules that go with a part of the editor
 
-- `src/stylebrain/edl.py`: the edit list and its operations
-- `src/stylebrain/transcript.py`: phrase search and pause finding
-- `src/stylebrain/store.py`: saved versions and undo
-- `src/stylebrain/resolve_builder.py`: builds and verifies a Resolve timeline
-- `src/stylebrain/resolve_notes.py`: his markers and playhead read as edit times, review notes written as markers, and the check for hand-made changes before a rebuild
-- `src/stylebrain/render.py`: HTML animation to transparent video
-- `src/stylebrain/templates.py`, `anatomy.py`: animation templates and the body figure
-- `src/stylebrain/kinetic.py`, `explainers.py`, `pagekit.py`: type templates (kinetic type, mid captions, counters, end cards, clipper), lift explainers (lift presets, form cues, tempo, charts), and the shared stage and caption safe zone
-- `src/stylebrain/looks.py`: the house look templates (house captions, frame-1 hook, big title for behind the person, floating notification banner), fonts in `src/stylebrain/fonts/` (OFL; `stylebrain fonts` lists them, any template takes `--set font=`)
-- `src/stylebrain/people.py`: wide lift shots in a vertical frame (`wide-clip`), text behind the person (`behind`, MediaPipe), a source's sound muted between spoken lines (`speech-only`), a face-cam reaction layout (`react`) and two clips at once, stacked or side by side (`split`)
-- `src/stylebrain/effects.py`: the saved effect library (`library/effects/`)
-- `src/stylebrain/arsenal.py`, `textfx.py`: the effects arsenal (`library/arsenal/*.json`, `stylebrain arsenal`): every text entrance, caption style, transition, cut recipe and sound pairing, indexed by story beat, energy and creator; `text_fx`, `caption_style` and `wipe` are its templates. Pick from it before building anything by hand
-- `src/stylebrain/volume.py`: phone UI over the video: the swipe-down Control Center with the song playing (`control_center`), the volume slider that moves with the song (`volume_slider`) and the brightness slider (`brightness_slider`; `bake.brightness` / `stylebrain brightness` brighten the clip itself); levels from `music.slider_levels`
-- `src/stylebrain/lyrics.py`: lyric captions in time with the song (`lyric_captions`; .lrc files, `lyrics-lrc` drafts timings from the song)
-- `src/stylebrain/follow.py`: a label that follows him around the frame (`follow_label`, `follow-label`: body tracking from `bodypose`, tag, bubble or pixel name plate)
-- `src/stylebrain/hud.py`: the HUD tracker (`hud`): green boxes on body points, dotted lines, a grey zoom panel and glitches on the beat, baked into a copy of the clip
-- `src/stylebrain/bilingual.py`: captions in two languages (`bilingual_captions`: his words word by word, a translation under them from lines or an .srt)
-- `src/stylebrain/maproute.py`: a route drawn across a map, stop by stop (`map_route`: drawn town or a map screenshot, atlas or night)
-- `src/stylebrain/series.py`: the day-counter series header (`series_header`: "day {n} of ... until ...", the day rolling up) and the odometer digit roll (`digit_roll`)
-- `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
-- `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
-- `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`
-- `src/stylebrain/look.py`: colour looks: a LUT made from a reference or a measured style, saved in `library/looks/`
-- `src/stylebrain/signature.py`, `grade.py`: Michael's signature look. His default is `neon` (his pick, 28 Nov 2026), the calm night-city variant of `film`: a grade built in fixed stages like a colourist's node tree (input to scene light, exposure, contrast on luminance, saturation, density, display curve; then halation, relight and grain baked on export), with a colour budget per stage (`signature-trace`). Depth: a person matte per clip (MediaPipe) keeps the finish on the room and brings him forward. `neon` adds to the same stages (a little cyan and magenta room light, soft bloom; keep it subtle, skin never tinted). A LUT per clip, evened out first and softened in hard light (`signature-*`). `blaze`, `iron-gold`, `night-ops`, `chalk-steel` were rejected (oversaturated, "not aesthetic"). Read `docs/signature-look.md` and `docs/grading-pipeline.md`; never add a saturation boost
-- `src/stylebrain/transcribe.py`: word-timing transcripts from a local speech-to-text tool
-- `src/stylebrain/autopilot.py`: first cut in one command (retakes, pauses, look, captions, build, review)
-- `src/stylebrain/presets.py`: ready-made first-cut styles (caption treatment and pause length under one name) and their previews
-- `src/stylebrain/autoclip.py`: auto-clipping a long recording into scored 9:16 reel candidates (`clip-find`, then judging, then `clip-cut` with a review sheet); read `.claude/skills/auto-clip/SKILL.md` first
-- `src/stylebrain/review.py`: timestamped suggestions from comparing a cut with a style
-- `src/stylebrain/story.py`: hook check, beat map, "and then" pass, hook types (sorting a line into a type, its hook layers, the researched examples in `library/hooks/`), reading a retention curve, script checks
-- `library/hooks/`: researched hook patterns with proven YouTube examples and views, video ideas ready for `idea-import`, and creator playbooks in `library/hooks/playbooks/` (Robert McKeaveney's reel rules); `data/hook-research/youtube_hooks.js` refreshes them in the browser pane
-- `src/stylebrain/score.py`: the virality rubric: a 0 to 100 score for a short clip, part by part
-- `src/stylebrain/learn.py`: clip attributes, the private clip dataset (`library/clips/`, not committed) and the model that finds what goes with performance
-- `src/stylebrain/sfx.py`: the sound library (`library/sfx/`, not committed), automatic placement with a cap per minute, and the mixes that go on audio tracks above the ones the clips use (A2 up)
-- `src/stylebrain/music.py`: a music track under the edit: tempo and beats, cuts moved onto the beat, the bed lowered under speech
-- `src/stylebrain/songs.py`: the song library: a list of links (YouTube, SoundCloud, an Instagram reel) with tags, energy and looks, downloaded only when an edit uses the song (`song-add`, `song-list`, `song-get`, `song-set`; `music-add SONG_ID`; `library/songs/`, not committed)
-- `src/stylebrain/recipes.py`: recipes: every command that changes a project is journalled, `export` writes NAME.recipe.json beside the file (footage, hook, look, song, effects, cuts and the commands that made it), `recipe-set` adds what the edit cannot know (goal, hook line and type, hook clip, what it tests, parent), `recipe-run FILE NAME --swap OLD=NEW` rebuilds one with new footage or words. Set `recipe-set` before every export so the recipe is complete
-- `src/stylebrain/rules.py`: house rules: his standing corrections as settings and notes (`library/house-rules.json`, not committed)
-- `src/stylebrain/reframe.py`: finds the subject and sets each clip's framing (`x`, `y`, `zoom`) for vertical crops and punch-ins
-- `src/stylebrain/export.py`: renders the edit list to a postable file with ffmpeg, and checks any finished file (frame, length, loudness, black frames)
-- `src/stylebrain/summon.py`: a real creature (downloaded by name, several official poses) or any character image with him in a photo, pixelated in the house look: placed by its real size and how it moves (flies, floats or walks, from its body shape) with camera-height perspective (shoulder, at his feet, beside, behind, air, sky), never through his body (`docs/creature-photos.md`), with shared glow, shadow and rim light, and drawn pixel backgrounds (`summon`, `--options` for takes to pick from)
-- `src/stylebrain/posematch.py`: his pose read from a still (MediaPipe pose landmarks) and real creatures in official poses that answer it (`summon-pose`: mirrored flex, backs, side stances, where he points; `--theme` for what he is doing, such as tongue or punch; feet on his floor line; the room carried on beside him when he fills the frame (`--room`); outline match; finished in his look with the depth matte)
-- `src/stylebrain/compose.py`: composition for creature photos: the creature's body colour, picking creatures whose colour suits the photo (`summon-pick`, `summon PHOTO auto`), the composition score (balance, heads on a diagonal, thirds), room staging (`--stage pop|dusk|tint`) and groups (`--together`)
-- `src/stylebrain/social.py`: stills for Instagram and YouTube: photo edits, carousels, covers, story suggestions, and the package a reel becomes
-- `src/stylebrain/content.py`: the content plan: idea backlog, series, calendar, weekly plans, shoot lists, calls to action (`library/content/`, not committed; never posts)
-- `src/stylebrain/formats.py`: formats (reel, short, longform): the frame, loudness and checks for where a video is posted
-- `src/stylebrain/longform.py`: long-form YouTube: chapter rules, the structure check (opening, re-hooks, pace, payoff), chapter outlines; targets in `docs/long-form.md`
-- `src/stylebrain/crosspost.py`: one reel made ready for each platform (Instagram, TikTok, Shorts, YouTube): captions, titles, hashtags, calls to action, chapters and checks, tied to calendar posts (`library/crosspost/`, not committed; never posts)
-- `src/stylebrain/ledger.py`: the hook ledger: stable ids for reused hook clips, hook lines and b-roll, which posts used them (typed, from trial specs, or found by fingerprinting his reels), scored against the posts around them, with `ledger-prescribe` and `ledger-predict` for remixes; `ledger-recipes` files every recipe as a post, `ledger-posted` ties it to its link, `ledger-formulas` counts hits by template, series or hook type on the combined `viral` score (`library/ledger/`, not committed); read `docs/hook-ledger.md`
-- `src/stylebrain/trials.py`: Instagram Trial Reels: every finished reel made into five versions (control plus one change each: hook text, opening, length, pace, audio or caption), labelled, scheduled, scored and learned from (`trial-*`; `library/trials/`, not committed); read `.claude/skills/trial-reels/SKILL.md` and `docs/trial-reels.md`
-- `src/stylebrain/publish.py`: the one-button poster: a prepared reel to Instagram, TikTok, YouTube Shorts and Facebook Reels through their official APIs, only when Michael asks (`publish`, `connect`, `publish-shortcut`; sign-ins in `library/accounts/`, not committed; setup in `docs/publishing-setup.md`)
-- `src/stylebrain/footage.py`: his own footage: the Google Drive inbox (`My Drive/Style Brain/Inbox`) and camera cards pulled into the footage library (PC, later the SSD), one folder per shoot day and device, every copy checked; finals back to Drive for the phone. Read `docs/footage.md` before touching his footage
-- `src/stylebrain/placement.py`: where text goes on a vertical video: the apps' covered areas (Reels, TikTok, Shorts), the measured slots (hook, tracker, callout, pop-up, caption, text box), the guide picture and the check `build` and `export` run on overlays (`placement`, `placement-guide`, `placement-check`)
-- `src/stylebrain/bodypose.py`: body joints in every frame (MediaPipe, local, `people` extra), the one person followed, saved in `.stylebrain/pose/`
-- `src/stylebrain/lifts.py`: a lift read from the body: squat, bench, conventional or sumo deadlift, each rep's phases, and the idle time (walkout, setup, rests) to trim (`reps --method pose`; results in `data/pose-research/RESULTS.md`)
-- `src/stylebrain/posing.py`: bodybuilding poses held in a clip (`poses`: mandatories, vacuum, classic, relaxed turns), from the model in `src/stylebrain/data/pose_model.json`; 66% right on unseen channels (double biceps and abs and thigh reliable, vacuum and relaxed side not); trust only `sure` poses
-- `src/stylebrain/reps.py`: where each rep of a lift starts and ends in a clip, found by a local script (`reps`), the check that no cut lands inside a rep (`rep-check`, also run by `build` and `export`), and dead air after a lift listed and trimmed (`rep-trim`)
-- `src/stylebrain/cutflow.py`: cut on action: how much the picture moves either side of each cut, the cuts made on a still moment, and which way the picture travels across each cut (`cut-motion`)
-- `src/stylebrain/bake.py`: ffmpeg zooms and speed changes, the ghost pose stack (`ghost-stack`) and the rolling-shutter wobble on a hit (`rolling-shutter`)
-- `src/stylebrain/speed.py`: slow motion and speed ramps on part of the timeline (`speed`), baked as new clips
-- `src/stylebrain/transitions.py`: transitions over a cut baked as new clips (`transition`: whip, zoom, spin, stretch, ripple, flip, glitch, displace, particles, pixel, `maskflash`, `slice` band slice) and blackout cut points (`cover-find`)
-- `src/stylebrain/maskglitch.py`: the mask glitch over a cut (`mask-glitch`): the next shot's subject, cut out by a person matte or GrabCut, blinks over the last frames before it
-- `src/stylebrain/ps2.py`, `ps2_engine.js`: true stories retold as PS2-style low-poly cutscenes (`ps2-story`, `ps2-stills`; scenes in `library/ps2/`), made with our own WebGL engine, free and offline; read `docs/ps2-stories.md` (the format, and cutting to real footage at the end)
-- `src/stylebrain/knowledge.py`: the knowledge base (`library/knowledge/directives.json`): his rules as data, the brief for a job (`know`), the word check (`know-check`), the proof that code holds each rule (`know-verify`), and `know-add`
-- `src/stylebrain/intent.py`: intent lenses and tiers (`library/knowledge/intents.json`): the rubric score re-read for reach, follows, consistency, coaching or community, a tier S to D, results weighed by intent, and his verdicts (`intents`, `score --intent`, `verdict`)
-- `src/stylebrain/record.py`: the video record (`library/records/`, not committed): one row per video joining its recipe, intent, measured features, cached judgements, score and tier, his verdict, posts and results at 24h, 72h and 7d (`record-add RECIPE`, `record-post`, `record-result`, `records`, `learn --records`). After every export run `record-add`; when he posts, `record-post`; `records --due` lists the readings owed
-- `src/stylebrain/clipindex.py`: the footage index (`library/footage-index.json`, not committed): one row per clip (length, frame, talking, lift, reps, tags, which videos used it). Before picking footage run `footage-find` (`--lift --min-reps --speech --unused --vertical`); after a pull run `footage-index --shoot NAME`. `look-next` (in `record.py`) names the look for the next video so the last three differ; `plan-intents WEEK` shows a week's posts by intent
-- `src/stylebrain/cli.py`: the `stylebrain` command
+- Pick an effect, text entrance, caption style or transition from the arsenal (`uv run stylebrain arsenal`) before
+  building anything by hand. New words on an existing effect are `--set text=...`, never a new entry;
+  `uv run stylebrain arsenal-twins` must list nothing (`--merge` folds twins, keeping old ids).
+- The house pixel look never shows the franchise's name or logo on screen. Story scenes in the overworld look use
+  our own pixel art, never the franchise's name.
+- His default look is `neon`, kept subtle, skin never tinted. `blaze`, `iron-gold`, `night-ops` and `chalk-steel`
+  were rejected (oversaturated, "not aesthetic"). Never add a saturation boost. Read `docs/signature-look.md` and
+  `docs/grading-pipeline.md` before grading.
+- Set `recipe-set` before every export so the recipe is complete. After every export run `record-add`; when he
+  posts, `record-post`; `records --due` lists the readings owed. `uv run stylebrain finish` does the recipe check,
+  export, check, record and preview in one command.
+- Before picking footage run `footage-find`; after a pull run `footage-index --shoot NAME`. Read `docs/footage.md`
+  before touching his footage. `look-next` names the look for the next video so the last three differ.
+- Nothing is ever posted without his confirmed click: the calendar, cross-post and dashboard never post, and
+  `publish` runs only when Michael asks.
+- Trust only `sure` poses from the pose reader (`poses`).
+- Read `docs/hook-ledger.md` before the ledger, `docs/trial-reels.md` and the trial-reels skill before trials,
+  the auto-clip skill before clipping a long recording, `docs/ps2-stories.md` before a story scene, and
+  `docs/dashboard.md` before the dashboard.
+
 
 ## Development
 
