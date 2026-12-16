@@ -539,7 +539,7 @@ def cmd_build(args) -> None:
         mixed = (mixed or []) + [("music", str(bed.resolve()), 1)]
     from . import resolve_notes as notes
     _health_guard()
-    resolve = connect()
+    resolve = connect(store.project)
     project = resolve.GetProjectManager().GetCurrentProject()
     if project is not None:
         last, changed = notes.hand_changes(project, store)
@@ -760,12 +760,106 @@ def cmd_rep_check(args) -> None:
         sys.exit(1)
 
 
+def _keep_markers(resolve) -> None:
+    """Write every timeline's markers to disk each time Resolve is read, and point at his new ones elsewhere."""
+    from . import resolve_notes as notes
+    try:
+        kept = notes.save_markers(resolve)
+    except Exception as e:      # keeping a copy must never stop the edit, but a failure is said
+        print(f"warning: his markers could not be saved to disk ({e})")
+        return
+    project = resolve.GetProjectManager().GetCurrentProject()
+    now = project.GetCurrentTimeline().GetName() if project.GetCurrentTimeline() is not None else None
+    for name, marks in kept["new"].items():
+        if name != now:
+            print(f"note: {len(marks)} new marker(s) of his are on ANOTHER timeline, {name!r}: read them with "
+                  f"`stylebrain markers --everywhere` before building")
+
+
+def cmd_markers_saved(args) -> None:
+    """His markers as last saved to disk: for getting them back without asking him to place them again."""
+    from . import resolve_notes as notes
+    found = notes.saved_markers(args.resolve_project, back=args.back)
+    if found is None:
+        raise EditError("no markers have been saved to disk" + (f" for {args.resolve_project!r}" if args.resolve_project else ""))
+    print(json.dumps(found, indent=2) if args.json else notes.markers_text(found))
+
+
+def cmd_edit_lock(args) -> None:
+    from . import machine
+    if args.action == "take":
+        if not args.name:
+            raise EditError("name the edit: `stylebrain edit-lock take NAME --resolve \"Resolve project\"`")
+        _, said = machine.take(args.name, args.resolve or "", args.note or "")
+        print(said)
+    elif args.action == "release":
+        if not args.name:
+            raise EditError("name the edit that lets go: `stylebrain edit-lock release NAME`")
+        print(machine.release(args.name, args.his_ok or ""))
+    else:
+        print(machine.lock_text())
+
+
+def cmd_resolve_open(args) -> None:
+    """Switch Resolve's project: only for the edit that holds the machine, his markers and the project saved first."""
+    from . import machine
+    from . import resolve_notes as notes
+    from .resolve_builder import connect
+    lock = machine.require(args.edit)
+    _health_guard(args)
+    for line in notes.open_project(connect(lock=False), args.name, create=args.create):
+        print(line)
+    if lock:
+        machine.bind_project(args.name)
+
+
+def cmd_preshow(args) -> None:
+    """The review before he sees anything; exit 1 unless every check passed."""
+    from . import preshow
+    if args.status:
+        ok, why = preshow.receipt_ok(args.video)
+        print(("may be shown: " if ok else "DO NOT SHOW HIM: ") + why)
+        if not ok:
+            sys.exit(1)
+        return
+    frame = None if args.frame == "any" else tuple(int(x) for x in args.frame.lower().split("x"))
+    report = preshow.review(args.video, kind=args.kind, source=args.source, voice=args.voice, overlays=args.overlays,
+                            no_overlays=args.no_overlays, reviewer=args.reviewer or "", same_light=args.same_light,
+                            frame=frame, max_pause=args.max_pause, no_grade=args.no_grade)
+    print(json.dumps(report, indent=2) if args.json else preshow.text(report))
+    if not report["passed"]:
+        sys.exit(1)
+
+
+def cmd_machine(args) -> None:
+    from . import machine
+    print(machine.lock_text())
+    print(machine.memory_text())
+
+
+def cmd_workers(args) -> None:
+    from . import machine
+    print(machine.workers(args.per_worker_mb, args.ask))
+
+
+def cmd_run_capped(args) -> None:
+    from . import machine
+    cmd = [c for c in args.cmd if c != "--"] if args.cmd[:1] == ["--"] else args.cmd
+    if not cmd:
+        raise EditError("give the command after --, for example: stylebrain run-capped --edit NAME -- python render.py")
+    code = machine.run_capped(cmd, args.edit, args.max_gb)
+    if code:
+        sys.exit(code)
+
+
 def _resolve_timeline(store, edit):
     """The current Resolve timeline, with a warning line when it is not the latest build of this edit."""
     from . import resolve_notes as notes
     from .resolve_builder import connect
     _health_guard()
-    _, timeline = notes.current(connect())
+    resolve = connect(store.project)
+    _keep_markers(resolve)
+    _, timeline = notes.current(resolve)
     name = timeline.GetName()
     warn = ""
     if not name.startswith(f"{store.project} v{store.head()}"):
@@ -776,13 +870,18 @@ def _resolve_timeline(store, edit):
 
 def cmd_resolve_api(args) -> None:
     from .resolve_builder import api_check, api_check_text, connect
-    found = api_check(connect())
+    found = api_check(connect(lock=False))
     print(json.dumps(found, indent=2) if args.json else api_check_text(found))
 
 
 def cmd_markers(args) -> None:
     from . import resolve_notes as notes
     store = _store(args); edit = store.load()
+    if args.everywhere:
+        from .resolve_builder import connect
+        _health_guard()
+        print(notes.markers_text(notes.save_markers(connect(store.project))))
+        return
     timeline, warn = _resolve_timeline(store, edit)
     if args.clear:
         print(f"removed {notes.clear_notes(timeline)} review marker(s); his own markers were not touched")
@@ -867,7 +966,7 @@ def cmd_stage_takes(args) -> None:
     from .resolve_builder import connect
     _health_guard(args)
     with health.watchdog(args.work_timeout, "the raw takes build"):
-        report = stages.build_takes(connect(), store, edit, plan["lines"], args.timeline, checks)
+        report = stages.build_takes(connect(store.project), store, edit, plan["lines"], args.timeline, checks)
     print(report.text())
     if not report.ok:
         sys.exit(1)
@@ -906,7 +1005,7 @@ def cmd_stage_build(args) -> None:
     from .resolve_builder import connect
     _health_guard(args)
     with health.watchdog(args.work_timeout, f"the stage {stage} build"):
-        report = stages.build_stage(connect(), store, edit, stage, args.name, args.version)
+        report = stages.build_stage(connect(store.project), store, edit, stage, args.name, args.version)
     print(report.text())
     cut_reps = _rep_problems(edit)
     if not report.ok or cut_reps:
@@ -930,7 +1029,9 @@ def cmd_stage_fixes(args) -> None:
     from .resolve_builder import connect
     store = _store(args)
     _health_guard(args)
-    project, timeline = notes.current(connect())
+    resolve = connect(store.project)
+    _keep_markers(resolve)
+    project, timeline = notes.current(resolve)
     if args.timeline:
         timeline = notes.find_timeline(project, args.timeline)
         if timeline is None:
@@ -1648,7 +1749,7 @@ def cmd_rapid_montage(args) -> None:
     beats = [float(b) for b in args.beats.split(",")] if args.beats else None
     r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
                               args.slow, args.size, music_start=args.music_start, count=args.count,
-                              zoom_out=args.zoom_out)
+                              zoom_out=args.zoom_out, build_up=args.build_up)
     slow = sum(1 for p in r["pieces"] if p["slow"])
     print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
 
@@ -4723,7 +4824,40 @@ def main(argv: list[str] | None = None) -> None:
     add("markers", cmd_markers, "read his markers and playhead from the open Resolve timeline",
         A("--all", action="store_true", help="include review markers written by this tool"),
         A("--clear", action="store_true", help="remove the review markers this tool wrote"),
+        A("--everywhere", action="store_true", help="his markers on EVERY timeline of the open project, new ones flagged"),
         A("--json", action="store_true"))
+    add("markers-saved", cmd_markers_saved, "his markers as last saved to disk (every read saves them): get them back, never ask him to redo them",
+        A("--resolve-project", help="Resolve project name (default: the one saved last)"),
+        A("--back", type=int, default=0, help="an earlier save: 1 is the one before the last"), A("--json", action="store_true"))
+    add("edit-lock", cmd_edit_lock, "one edit at a time on his machine: show, take or release the lock every Resolve call and render asks first",
+        A("action", nargs="?", choices=["show", "take", "release"], default="show"), A("name", nargs="?", help="the edit (the stylebrain project name)"),
+        A("--resolve", help="the Resolve project this edit works in; builds into any other project are refused"),
+        A("--note", help="what the edit is doing, for the thread that finds the machine taken"),
+        A("--his-ok", help="release ANOTHER edit's lock: Michael's own words saying to move on"))
+    add("resolve-open", cmd_resolve_open, "switch Resolve to another project safely: his markers to disk and the open project saved first (lock holder only)",
+        A("name", help="Resolve project name"), A("--create", action="store_true", help="make the project if it is not there"),
+        A("--edit", help="the edit that holds the machine"), A("--timeout", type=float, default=8.0))
+    add("preshow", cmd_preshow, "the review BEFORE Michael sees a render: blips, sync, pauses, grade against the source, overlays, a second look; writes the receipt",
+        A("video", help="the exact file he would be shown"),
+        A("--kind", choices=["talking", "lift", "other"], default="talking", help="talking also checks pauses in his speech"),
+        A("--source", help="the ungraded export of this same cut, to judge the grade against"),
+        A("--no-grade", action="store_true", help="the picture's colour was not touched"),
+        A("--same-light", action="store_true", help="one room, one light: brightness must hold steady across the video"),
+        A("--voice", help="his voice-only track (music hides pauses)"),
+        A("--overlays", help="JSON list of every picture or clip laid over the video (name, file, box, says, shows, him, looked)"),
+        A("--no-overlays", action="store_true", help="nothing is laid over the video"),
+        A("--reviewer", help="who other than the maker looked at the frame sheet against the source, and what they found"),
+        A("--max-pause", type=float, default=0.6, help="seconds of silence allowed in his speech"),
+        A("--frame", default="1080x1920", help="the shape the video must be, or `any`"),
+        A("--status", action="store_true", help="only say whether this file has a passing review"),
+        A("--json", action="store_true"))
+    add("machine", cmd_machine, "who holds the machine, its memory, and the limits every job runs under")
+    add("workers", cmd_workers, "how many workers a job may run at once on this machine right now (never all cores)",
+        A("--per-worker-mb", type=float, default=1500, help="memory one worker needs (a 4K frame job: 1500)"),
+        A("--ask", type=int, help="the most you want"))
+    add("run-capped", cmd_run_capped, "run any heavy command (a render script, ffmpeg) under the memory watch: stopped before it can fill the machine",
+        A("--edit", help="the edit that holds the machine"), A("--max-gb", type=float, help="a lower limit for this job"),
+        A("cmd", nargs=argparse.REMAINDER, help="-- then the command"))
     add("music-add", cmd_music_add, "put a music track under the edit: a file, or a song id from the library", A("file"),
         A("--start", type=float, default=0.0, help="seconds into the song where the edit begins"),
         A("--gain", type=float, default=-21.0, help="level in dB (default -21: clearly under his voice)"),
@@ -5067,7 +5201,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--beats", help="beat times instead of reading the song"), A("--frames", type=int, default=4),
         A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
         A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"),
-        A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"))
+        A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"),
+        A("--build-up", action="store_true", help="speed the cutting up toward the end: 4 beats a cut, then 2, 1, then half a beat"))
     add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
         A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
         A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))

@@ -226,6 +226,14 @@ grade.
 House look: a skit in the pixel style can mimic the pool of light with a dark vignette and
 the dialogue box lit, like a night scene in an overworld.
 
+## Alex Eubank (round 106, 7 Dec 2026)
+
+`colpop.js` on the same six Shorts (table in `pacing-shape.md`): the middle is more colourful
+than the edges in 5 of 6 (median +0.09, the exception -0.07), and about level in light
+(median +0.08 stops, -0.38 to +0.30). Pooled with rounds 88, 98 and 103, **21 gym and lifestyle
+Shorts, the middle more colourful in 20**. Staged skits (round 105) remain the exception
+that pops by light.
+
 ## Next to measure
 
 - Measure `film` on his real gym footage (`signature-assess`) against the `gym` numbers.

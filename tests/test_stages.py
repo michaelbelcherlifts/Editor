@@ -23,7 +23,7 @@ def reel(tmp_path, monkeypatch):
     """A takes plan, and Resolve reachable from the commands."""
     monkeypatch.chdir(tmp_path)
     project = Project(fps="30")
-    monkeypatch.setattr(resolve_builder, "connect", lambda: Resolve(project))
+    monkeypatch.setattr(resolve_builder, "connect", lambda *a, **k: Resolve(project))
     (tmp_path / "plan.json").write_text(json.dumps({"name": "boosters", "fps": 30, "lines": LINES,
                                                     "unmatched": ["oh, but"]}))
     return project
@@ -177,7 +177,7 @@ def test_stage_2_then_3_put_every_layer_on_its_own_named_track(reel, tmp_path, c
 
 def test_stage_build_works_out_whether_end_frames_are_inclusive(reel, tmp_path, monkeypatch):
     project = Project(fps="30", end_inclusive=False)
-    monkeypatch.setattr(resolve_builder, "connect", lambda: Resolve(project))
+    monkeypatch.setattr(resolve_builder, "connect", lambda *a, **k: Resolve(project))
     main(["stage-takes", "plan.json"])
     main(["stage-layer", "background", layer(tmp_path, "snow.mov"), "--length", "6.5"])
     main(["stage-build", "2"])
