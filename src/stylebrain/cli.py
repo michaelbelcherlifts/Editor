@@ -783,8 +783,62 @@ def cmd_edit_lock(args) -> None:
         if not args.name:
             raise EditError("name the edit that lets go: `stylebrain edit-lock release NAME`")
         print(machine.release(args.name, args.his_ok or ""))
+        from . import gc
+        said = gc.after_release(args.name)
+        if said:
+            print(said)
     else:
         print(machine.lock_text())
+
+
+def cmd_gc(args) -> None:
+    """The garbage man: one-use files left by finished jobs, listed, and deleted only with --yes."""
+    from . import gc
+    s = gc.load()
+    if args.hold or args.finish or args.unhold or args.auto is not None:
+        for name in args.hold or []:
+            s.hold = sorted(set(s.hold) | {name})
+        for name in args.unhold or []:
+            s.hold = [h for h in s.hold if h != name]
+        for name in args.finish or []:
+            s.finished = sorted(set(s.finished) | {name})
+        if args.auto is not None:
+            s.auto = args.auto == "on"
+        gc.save(s)
+        print(f"saved: auto {'on' if s.auto else 'off'}, on hold {s.hold or 'none'}, finished {s.finished or 'none'}")
+        return
+    if args.rules:
+        print(gc.__doc__)
+        return
+    report = gc.sweep(s, only=args.reel)
+    found = gc.garbage(report)
+    if args.json:
+        print(json.dumps({"garbage": [v.__dict__ for v in found], "skipped": report["skipped"]}, indent=1))
+        return
+    for name, why in report["skipped"].items():
+        print(f"  {name}: left alone ({why})")
+    by: dict = {}
+    for v in found:
+        key = next((n for n in report["reels"] if f"/{n}/" in v.path), "caches and old staged layers")
+        by.setdefault(key, {}).setdefault(v.rule, [0, 0])
+        by[key][v.rule][0] += 1
+        by[key][v.rule][1] += v.size
+    for name, rules in by.items():
+        done = report["reels"].get(name, {}).get("finished")
+        print(f"{name}{' (finished)' if done else ''}:")
+        for rule, (n, size) in sorted(rules.items(), key=lambda r: -r[1][1]):
+            print(f"  {n:5d} files {_gb(size):>9}  {rule}")
+    total = sum(v.size for v in found)
+    if not found:
+        print("nothing to throw out")
+        return
+    if args.yes:
+        freed = gc.delete(found, s.roots)
+        print(f"deleted {len(found)} files, {_gb(freed)} freed; each is listed in {gc.log_path()}. "
+              f"{gc.free_disk():.0f} GB free now")
+    else:
+        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: run again with --yes "
+              "(`gc --rules` prints what is kept and why)")
 
 
 def cmd_resolve_open(args) -> None:
@@ -5316,6 +5370,13 @@ def main(argv: list[str] | None = None) -> None:
     add("look-next", cmd_look_next, "the look for the next video, so neighbouring videos differ",
         A("--avoid", type=int, help="how many of the last videos' looks to leave out (3 by default)"),
         A("--fits", help="looks that suit this video, separated by commas"), A("--json", action="store_true"))
+    add("gc", cmd_gc, "the garbage man: list (and with --yes delete) one-use renders, frame dumps and downloads; "
+        "keeps footage, exports, assets, markers and plans",
+        A("reel", nargs="?", help="only this reel folder"), A("--yes", action="store_true"),
+        A("--json", action="store_true"), A("--rules", action="store_true", help="print what is kept and what goes"),
+        A("--hold", action="append", help="never sweep this reel"), A("--unhold", action="append"),
+        A("--finish", action="append", help="mark a reel finished: its working files may go"),
+        A("--auto", choices=["on", "off"], help="sweep by itself after every edit-lock release"))
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",
