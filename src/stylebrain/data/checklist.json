@@ -361,8 +361,8 @@
    {
     "n": 11,
     "name": "Colour matching cameras",
-    "state": "partial",
-    "where": "look-make from a reference"
+    "state": "built",
+    "where": "shot-match HERO OTHER --name NAME (a .cube look; delta E before/after)"
    },
    {
     "n": 12,
@@ -610,8 +610,8 @@
    {
     "n": 6,
     "name": "Meme sound effects",
-    "state": "partial",
-    "where": "library by tag, sounds to fetch"
+    "state": "built",
+    "where": "sfx-memes (14 made here: boom, scratch, airhorn, dun-dun, sad-trombone ...), sfx-place TAG"
    },
    {
     "n": 7,

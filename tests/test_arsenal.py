@@ -2260,6 +2260,31 @@ def test_effects99_levelup_finisher(tmp_path):
         finisher.finish(str(a), str(tmp_path / "x.mp4"), [1.0], style="sparkle")
 
 
+def test_effects100_shot_match_and_meme_sounds(tmp_path):
+    import wave
+
+    import numpy as np
+
+    from stylebrain import memesfx, shotmatch
+    rng = np.random.default_rng(0)
+    hero = rng.integers(30, 220, (4000, 3)).astype(np.float32)
+    other = np.clip(hero * [1.1, 1.0, 0.8] + 25, 0, 255)                # warmer, brighter, a little flatter
+    t = shotmatch.fit(hero, other)
+    fixed = shotmatch.apply(t, other) * 255
+    assert shotmatch.delta_e(hero, fixed) < shotmatch.delta_e(hero, other) / 3
+    grey = np.full((10, 3), 128.0)
+    dull = grey + rng.normal(0, 3, (10, 3))
+    t2 = shotmatch.fit(np.concatenate([grey, grey + [60, -40, 0]]), np.concatenate([dull, dull + [10, -5, 0]]))
+    assert t2["capped"] and max(t2["gain"]) <= 1.0                       # never more saturated than it was
+    assert shotmatch.lut(t, 5).shape == (125, 3)
+    for name in memesfx.SOUNDS:
+        p = memesfx.write(name, tmp_path / f"{name}.wav")
+        with wave.open(str(p)) as w:
+            x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32767
+            assert 0.2 < len(x) / w.getframerate() < 3.5, name
+        assert np.abs(x).max() <= 10 ** (-1 / 20) + 1e-3 and np.sqrt((x ** 2).mean()) > 0.01, name
+
+
 def test_merged_text_effects_keep_their_examples_and_old_ids():
     """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
     ids = {e["id"] for e in arsenal.load()}

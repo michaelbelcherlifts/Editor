@@ -2018,6 +2018,31 @@ def cmd_style_list(args) -> None:
         print(f"{name}: {p.get('about') or Path(p['source']).name}")
 
 
+def cmd_sfx_memes(args) -> None:
+    from . import memesfx
+    if args.out:
+        for name in memesfx.SOUNDS:
+            memesfx.write(name, f"{args.out}/{name}.wav")
+        print(f"wrote {len(memesfx.SOUNDS)} sounds to {args.out}")
+        return
+    items = memesfx.make_all()
+    print(f"added {len(items)} meme sounds to the library: " + ", ".join(t for _, (_, tags) in memesfx.SOUNDS.items() for t in tags[:1]))
+    print("  place one: stylebrain sfx-place TAG --at TIME (e.g. boom, scratch, dun-dun, rimshot)")
+
+
+def cmd_shot_match(args) -> None:
+    from . import shotmatch
+    span = lambda v: tuple(_secs(x) for x in v.split("-", 1)) if v else None   # noqa: E731
+    r = shotmatch.match(args.hero, args.other, args.name, bake=args.bake, hero_span=span(args.hero_span),
+                        other_span=span(args.other_span))
+    print(f"saved {r['look']}: the clips' average colour was {r['before']} apart (delta E), now {r['after']}")
+    if r["capped"]:
+        print("  the hero is more saturated; the other clip kept its own saturation (no saturation boost)")
+    if r["baked"]:
+        print(f"  baked: {r['baked']}")
+    print(f"  put it on: stylebrain look-use {args.name}, or load the .cube on the clip's first node in Resolve")
+
+
 def cmd_look_make(args) -> None:
     from . import look
     path = look.make(args.name, args.reference, args.footage, args.strength)
@@ -4404,6 +4429,13 @@ def main(argv: list[str] | None = None) -> None:
     add("style-list", cmd_style_list, "list saved styles")
     add("style-from-study", cmd_style_from_study, "save one style per creator from the creator study",
         A("folder", nargs="?", default="data/creator-study"))
+    add("sfx-memes", cmd_sfx_memes, "make the meme and comedy sounds (boom, record scratch, air horn, boing, slide whistles, "
+        "dun dun, sad trombone, ding, crickets, bonk, rimshot, buzzer, slow-mo drop) into the sound library, all synthesised here",
+        A("--out", help="write the .wav files to this folder instead of the library"))
+    add("shot-match", cmd_shot_match, "match one camera's colour to another (A and B cam, phone and camera) as a look (.cube)",
+        A("hero", help="the clip whose colour the other should take"), A("other"), A("--name", required=True),
+        A("--bake", help="also write a copy of the other clip with the match on"),
+        A("--hero-span", help="only sample this stretch of the hero, e.g. 2-6"), A("--other-span"))
     add("look-make", cmd_look_make, "make a colour look (LUT) that moves your footage toward a reference",
         A("name"), A("--reference", required=True), A("--footage", required=True, help="your own clip"),
         A("--strength", type=float, default=1.0, help="0 to 1"))
