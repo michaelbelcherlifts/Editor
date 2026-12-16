@@ -84,6 +84,8 @@ def watchlist(base: str | Path = ".") -> list[dict]:
 def _handle(handle: str) -> str:
     h = handle.strip()
     h = re.sub(r"^https?://(www\.)?(youtube\.com|instagram\.com|tiktok\.com)/", "", h).strip("/")
+    if re.fullmatch(r"(channel/)?UC[\w-]{22}", h):       # a YouTube channel id: discovery finds these before a handle
+        return h if h.startswith("channel/") else "channel/" + h
     return h if h.startswith("@") else "@" + h
 
 
@@ -494,7 +496,10 @@ def scan_channel(handle: str, tab: str = "shorts", pages: int = 2, post=_post) -
     if not be.get("browseId"):
         return {"handle": h, "tab": tab, "error": "no such channel"}
     page = post("browse", {"browseId": be["browseId"], "params": be.get("params")})
-    title = ((page.get("metadata") or {}).get("channelMetadataRenderer") or {}).get("title", "")
+    meta = (page.get("metadata") or {}).get("channelMetadataRenderer") or {}
+    title = meta.get("title", "")
+    vanity = re.search(r"/(@[\w.-]+)", meta.get("vanityChannelUrl") or "")
+    subs = re.search(r"([\d.,]+\s*[KMB]?) subscribers?", json.dumps((_walk(page, "pageHeaderViewModel") or [{}])[0]))
     items: list[dict] = []
 
     def take(p):
@@ -509,7 +514,8 @@ def scan_channel(handle: str, tab: str = "shorts", pages: int = 2, post=_post) -
             break
         page = post("browse", {"continuation": token})
         take(page)
-    return {"handle": h, "channel_id": be["browseId"], "title": title, "tab": tab, "items": items}
+    return {"handle": vanity.group(1) if vanity and h.startswith("channel/") else h, "channel_id": be["browseId"], "title": title,
+            "subs": count(subs.group(1)) if subs else 0, "description": (meta.get("description") or "")[:400], "tab": tab, "items": items}
 
 
 def details(ids: list[str], post=_post) -> list[dict]:

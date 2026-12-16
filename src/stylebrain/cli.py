@@ -7,7 +7,9 @@ Times are timeline times: seconds ("83.5"), "1:23.5", timecode "00:01:23:12", or
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -4911,16 +4913,65 @@ def cmd_outlier_study(args) -> None:
     if not todo:
         print("nothing to study: every outlier in that window has been read")
         return
-    for v in todo:
-        try:
-            got = outlierstudy.study(v, where / "study", keep_video=args.keep, people=args.people)
-        except EditError as err:
-            print(f"{v['key']}: not studied ({err})")
-            continue
-        stored = data["videos"][v["key"]]
-        stored["auto"], stored["study"] = got["auto"], {"words": got["words"], "map": got["map"]}
-        outliers.save(where, data)        # after each one: a stopped run keeps what it finished
-        print(f"{v['key']}  {v['title'][:60]}\n    " + "\n    ".join(outlierstudy.measure_text(got["auto"])))
+    import time
+    start, minutes = time.monotonic(), getattr(args, "minutes", None)
+    with _study_slot():
+        for v in todo:
+            if minutes and (time.monotonic() - start) / 60 >= minutes:
+                print(f"out of time after {minutes:g} minutes; the rest wait for the next round")
+                break
+            try:
+                _study_room(where)
+                got = outlierstudy.study(v, where / "study", keep_video=args.keep, people=args.people)
+            except machine_stop() as err:
+                print(f"stopped before {v['key']}: {err}")
+                break
+            except EditError as err:
+                print(f"{v['key']}: not studied ({err})")
+                continue
+            stored = data["videos"][v["key"]]
+            stored["auto"], stored["study"] = got["auto"], {"words": got["words"], "map": got["map"]}
+            outliers.save(where, data)        # after each one: a stopped run keeps what it finished
+            print(f"{v['key']}  {v['title'][:60]}\n    " + "\n    ".join(outlierstudy.measure_text(got["auto"])))
+
+
+STUDY_LOCK = "outlier-study"
+STUDY_FREE_GB = 5        # disk that must stay free while outliers are downloaded and read
+
+
+def machine_stop():
+    from . import machine
+    return machine.MemoryStop
+
+
+@contextlib.contextmanager
+def _study_slot():
+    """Downloading and transcribing is a heavy job, and his machine runs one at a time: take the one-edit lock
+    for the length of the study, and refuse while an edit holds it."""
+    from . import machine
+    if os.environ.get(machine.SKIP_ENV):
+        yield
+        return
+    held = machine.read_lock()
+    if held and held["edit"] != STUDY_LOCK:
+        raise EditError(f"one job at a time: {machine.held_text(held)}. The outliers are read when that edit releases the machine; "
+                        "scans and counts are light and can still run.")
+    machine.take(STUDY_LOCK, note="reading outliers by script: download, transcribe, on-screen text")
+    try:
+        yield
+    finally:
+        machine.release(STUDY_LOCK)
+
+
+def _study_room(where) -> None:
+    """Memory and disk before each download: stop the round, never fill the machine."""
+    import shutil
+    from . import machine
+    machine.ready(need_mb=3000)
+    Path(where).mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(where).free / 1e9
+    if free < STUDY_FREE_GB:
+        raise machine.MemoryStop(f"only {free:.1f} GB of disk is free and {STUDY_FREE_GB} GB must stay free")
 
 
 def cmd_outlier_captions(args) -> None:
@@ -4970,6 +5021,104 @@ def cmd_outlier_run(args) -> None:
     cmd_outlier_scan(argparse.Namespace(handles=[], watch=True, niche=args.niche, tab=args.tab, pages=args.pages, details=args.details, min=args.min))
     cmd_outlier_study(argparse.Namespace(ref=None, min=args.min, days=args.days, top=args.study, again=False, keep=False, people=False))
     cmd_outlier_patterns(argparse.Namespace(min=args.min, days=args.days, json=False))
+
+
+# Creators: the outlier scripts at the size of every creator (universe.py) -------------------------
+
+def _creator_db():
+    from . import universe as creators
+    outliers, where, data = _outlier_store()
+    db = creators.open_db(where)
+    creators.seed_watchlist(db, outliers.watchlist("."))
+    return creators, outliers, where, data, db
+
+
+def cmd_creators(args) -> None:
+    creators, outliers, where, data, db = _creator_db()
+    if args.due is not None:
+        rows = creators.due(db, limit=args.due)
+        print(json.dumps([creators.scan_ref(r) for r in rows]) if args.json else "\n".join(creators.scan_ref(r) for r in rows))
+        return
+    print(creators.status_text(creators.status(db)))
+    if args.list:
+        print(creators.listing(db, None if args.list == "all" else args.list, args.top))
+
+
+def cmd_creator_discover(args) -> None:
+    creators, outliers, where, data, db = _creator_db()
+    if args.file:
+        for f in args.file:
+            got = json.loads(Path(f).read_text())
+            print(f"{f}: {creators.add_found(db, got.get('found', got) if isinstance(got, dict) else got, source='pane')} new candidates")
+    else:
+        rep = creators.discover(db, creators.seeds("."), queries=args.queries, related=args.related, resolve=args.resolve, pause=args.pause)
+        print(f"{rep.get('sources', 0)} places looked, {rep.get('found', 0)} channels seen, {rep.get('new', 0)} new candidates"
+              + (f". {rep['stopped']}" if rep.get("stopped") else ""))
+    print(creators.status_text(creators.status(db)))
+
+
+def cmd_creator_crawl(args) -> None:
+    creators, outliers, where, data, db = _creator_db()
+    sd = creators.seeds(".")
+    if args.file:
+        for f in args.file:
+            got = json.loads(Path(f).read_text())
+            if isinstance(got, list):
+                print(f"{f}: details for {creators.add_details(db, got)} videos")
+            else:
+                seen = creators.ingest_scan(db, got, sd)
+                print(f"{f}: {seen.get('channels', 0)} channels, {seen.get('videos', 0)} videos, {seen.get('new', 0)} new, {seen.get('outliers', 0)} outliers")
+    else:
+        rep = creators.crawl(db, sd, max_channels=args.max, minutes=args.minutes, pages=args.pages, backfill_pages=args.backfill_pages,
+                             tab=args.tab, details=args.details, pause=args.pause)
+        print(f"{rep.get('channels', 0)} creators scanned, {rep.get('videos', 0)} videos read, {rep.get('new', 0)} new; candidates judged: "
+              f"{rep.get('watched', 0)} kept, {rep.get('off-niche', 0)} off-niche, {rep.get('small', 0)} too small; "
+              f"{rep.get('failed', 0)} failed; {rep.get('left', 0)} still due" + (f". {rep['stopped']}" if rep.get("stopped") else ""))
+    n = creators.to_store(db, data, min_x=args.min, days=args.days, top=args.shortlist)
+    outliers.save(where, data)
+    print(f"{n} current outliers are on the shortlist (`outliers --days {args.days}`, `outlier-study`)")
+
+
+def cmd_outlier_terms(args) -> None:
+    creators, outliers, where, data, db = _creator_db()
+    t = creators.terms(db, min_x=args.min, min_videos=args.videos, min_creators=args.creators, days=args.days or None, kind=args.kind, top=args.top)
+    print(json.dumps(t, indent=1) if args.json else creators.terms_text(t, args.min))
+
+
+def cmd_outlier_search(args) -> None:
+    creators, outliers, where, data, db = _creator_db()
+    rows = creators.search(db, " ".join(args.words), min_x=args.min, part=args.part, top=args.top)
+    print(json.dumps(rows, indent=1) if args.json else creators.search_text(rows))
+
+
+def cmd_creator_round(args) -> None:
+    """Everything, by script, inside a budget: find creators, scan the ones due, shortlist the outliers, read
+    the new ones (only when no edit holds his machine), index the words, count what they share."""
+    creators, outliers, where, data, db = _creator_db()
+    sd = creators.seeds(".")
+    got = creators.from_store(db, data)
+    if got:
+        print(f"taken in from the store: {got.get('videos', 0)} videos, {got.get('studies', 0)} studies")
+    if args.discover:
+        print("Looking for creators:")
+        rep = creators.discover(db, sd, queries=args.queries, related=args.related, resolve=args.resolve, pause=args.pause)
+        print(f"  {rep.get('new', 0)} new candidates" + (f". {rep['stopped']}" if rep.get("stopped") else ""))
+    print("Scanning the creators that are due:")
+    cmd_creator_crawl(argparse.Namespace(file=None, max=args.max, minutes=args.minutes, pages=args.pages, backfill_pages=args.backfill_pages,
+                                         tab="shorts", details=args.details, pause=args.pause, min=args.min, days=args.days, shortlist=args.shortlist))
+    if args.study:
+        print("Reading the new outliers:")
+        try:
+            cmd_outlier_study(argparse.Namespace(ref=None, min=args.min, days=args.days, top=args.study, again=False, keep=False, people=False,
+                                                 minutes=args.study_minutes))
+        except EditError as err:
+            print(f"  not read this round: {err}")
+    outliers_, where, data = _outlier_store()
+    got = creators.from_store(db, data)
+    print(f"{got.get('studies', 0)} new studies in the search index")
+    cmd_outlier_patterns(argparse.Namespace(min=args.min, days=args.days, json=False))
+    print(creators.terms_text(creators.terms(db, min_x=args.min), args.min))
+    print(creators.status_text(creators.status(db)))
 
 
 def cmd_outlier_remix(args) -> None:
@@ -5412,7 +5561,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--take", help="take counts from a JSON file instead (a list of id and views) and fetch nothing"))
     add("reel-measure", cmd_reel_measure, "measure his posted reels' length, cuts a minute and first cut from the files, for the Analytics page",
         A("files", nargs="+", help="reel files or folders; a file is matched to its post by the post id in its name"),
-        A("--post", help="the post id, for one file whose name does not carry it"), A("--again", action="store_true", help="measure again what is already measured"))
+        A("--post", help="the post id, for one file whose name does not carry it"), A("--minutes", type=float, help="stop starting new ones after this long"), A("--again", action="store_true", help="measure again what is already measured"))
     add("asset-previews", cmd_asset_previews, "a small moving preview of every B-roll and background clip, for the dashboard's Media library to play on hover",
         A("--all", action="store_true", help="make again what is already there"))
     add("asset-thumbs", cmd_asset_thumbs, "fetch pictures from source links for assets whose file is on another computer (after asset-merge)")
@@ -5762,7 +5911,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--json", action="store_true"))
     add("ledger-print", cmd_ledger_print, "fingerprint posts' videos so reused shots can be found",
         A("videos", nargs="*", help="files named by their shortcode"), A("--thumbs", help="an npz made elsewhere"),
-        A("--again", action="store_true"))
+        A("--minutes", type=float, help="stop starting new ones after this long"), A("--again", action="store_true"))
     add("ledger-find", cmd_ledger_find, "shots that recur across posts (reused hooks and b-roll)",
         A("--match", type=float, default=0.92), A("--min-seconds", type=float, default=1.0),
         A("--top", type=int, default=20), A("--json", action="store_true"))
@@ -6464,7 +6613,7 @@ def main(argv: list[str] | None = None) -> None:
         A("ref", help="youtube:ID, the id or its URL"), A("--hook"), A("--hook-type"), A("--idea"), A("--format"), A("--why"), A("--payoff"))
     add("outlier-study", cmd_outlier_study, "read outliers by script, no model: download, transcribe, read the on-screen text, measure the hook, pacing and format, delete the download",
         A("ref", nargs="?", help="one video (youtube:ID, id or URL); default: the top outliers not yet read"), A("--top", type=int, default=10),
-        A("--days", type=int, default=60), A("--min", type=float, default=3.0), A("--again", action="store_true", help="read ones already read"),
+        A("--days", type=int, default=60), A("--min", type=float, default=3.0), A("--minutes", type=float, help="stop starting new ones after this long"), A("--again", action="store_true", help="read ones already read"),
         A("--keep", action="store_true", help="keep the downloaded video"), A("--people", action="store_true", help="also find faces and lifts (slower)"))
     add("outlier-captions", cmd_outlier_captions, "measure outliers from captions read in the browser pane (OF.captions): the transcript with no download",
         A("files", nargs="+"), A("--platform", default="youtube"))
@@ -6474,6 +6623,32 @@ def main(argv: list[str] | None = None) -> None:
     add("outlier-run", cmd_outlier_run, "the whole round by script: scan the watch list, date the outliers, study the new ones, print the patterns",
         A("--niche"), A("--tab", choices=["shorts", "videos"], default="shorts"), A("--pages", type=int, default=2), A("--details", type=int, default=30),
         A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--study", type=int, default=10, help="outliers to read this round"))
+    add("creators", cmd_creators, "the creator database: how many are watched, candidates, off-niche; what is due for a scan",
+        A("--list", nargs="?", const="all", help="list them (all, or one of candidate, watched, off-niche, small, gone)"), A("--top", type=int, default=40),
+        A("--due", type=int, nargs="?", const=40, help="only print the handles due for a scan (for the browser script)"), A("--json", action="store_true"))
+    add("creator-discover", cmd_creator_discover, "find creators by script: searches, hashtag pages and the videos beside his outliers (library/knowledge/creator-seeds.json)",
+        A("--queries", type=int, default=6, help="searches and hashtags this round (the ones run longest ago)"), A("--related", type=int, default=6),
+        A("--resolve", type=int, default=20, help="Shorts to look up for their channel"), A("--pause", type=float, default=1.0, help="seconds between requests"),
+        A("--file", nargs="+", help="channels found in the browser pane (OF.find) instead of asking YouTube from here"))
+    add("creator-crawl", cmd_creator_crawl, "scan the creators that are due, inside a budget; stops and resumes, judges candidates by the niche word list, shortlists the outliers",
+        A("--max", type=int, default=40, help="creators this round"), A("--minutes", type=float, default=20), A("--pages", type=int, default=2),
+        A("--backfill-pages", dest="backfill_pages", type=int, default=6, help="pages on a creator's first scan (48 Shorts a page)"),
+        A("--tab", choices=["shorts", "videos"], default="shorts"), A("--details", type=int, default=30), A("--pause", type=float, default=1.0),
+        A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--shortlist", type=int, default=200, help="outliers kept in store.json"),
+        A("--file", nargs="+", help="scan files from the browser pane (OF.scan) instead of asking YouTube from here"))
+    add("outlier-terms", cmd_outlier_terms, "title words and phrases outliers carry more often than ordinary videos, across creators (a count over every scanned video)",
+        A("--days", type=int, default=90), A("--min", type=float, default=3.0), A("--videos", type=int, default=5), A("--creators", type=int, default=3),
+        A("--kind", choices=["short", "long"], default="short"), A("--top", type=int, default=30), A("--json", action="store_true"))
+    add("outlier-search", cmd_outlier_search, "search every title, transcript and on-screen word in the creator database",
+        A("words", nargs="+"), A("--min", type=float, default=0, help="only videos at this many x their creator's usual"),
+        A("--part", choices=["title", "said", "shown", "description"]), A("--top", type=int, default=20), A("--json", action="store_true"))
+    add("creator-round", cmd_creator_round, "the whole loop at any size, no model: find creators, scan those due, shortlist, read the new outliers, index, count",
+        A("--no-discover", dest="discover", action="store_false"), A("--queries", type=int, default=6), A("--related", type=int, default=6),
+        A("--resolve", type=int, default=20), A("--max", type=int, default=40), A("--minutes", type=float, default=20), A("--pages", type=int, default=2),
+        A("--backfill-pages", dest="backfill_pages", type=int, default=6), A("--details", type=int, default=30), A("--pause", type=float, default=1.0),
+        A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--shortlist", type=int, default=200),
+        A("--study", type=int, default=10, help="outliers to download and read this round (0: none)"),
+        A("--study-minutes", dest="study_minutes", type=float, default=30))
     add("outlier-remix", cmd_outlier_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
         A("ref"), A("--out", help="write the blank batch here"), A("-n", type=int, default=3), A("--pillar", default="strength"))
     add("outlier-remix-check", cmd_outlier_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))

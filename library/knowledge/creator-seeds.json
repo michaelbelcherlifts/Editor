@@ -1,0 +1,23 @@
+{
+ "about": "Where creator discovery looks (creator-discover) and the word list a script uses to judge whether a found channel is in his space. No model reads a channel: a candidate is kept when at least min_share of its titles carry one of the terms and its usual video has at least min_baseline views. Add a query, hashtag or term here; nothing else needs changing.",
+ "queries": [
+  "powerlifting shorts", "powerlifter day in the life", "bench press pr", "squat pr", "deadlift pr", "gym challenge with strangers",
+  "testing strangers strength", "powerlifter tries", "bodybuilder vs powerlifter", "gym bet", "lifting tips for beginners",
+  "bulking what i eat in a day", "hybrid athlete training", "strong lifter runs", "natural bodybuilding physique update",
+  "gym humor", "powerlifting meet day", "drug tested powerlifting", "strongman shorts", "calisthenics vs weights",
+  "learning a new skill every day fitness", "day 1 of getting strong", "gym transformation", "lifter reacts"
+ ],
+ "hashtags": [
+  "powerlifting", "powerlifter", "benchpress", "deadlift", "squat", "gymtok", "gymhumor", "bulking", "hybridathlete",
+  "strengthtraining", "naturalbodybuilding", "strongman", "gymmotivation", "liftingtips"
+ ],
+ "terms": [
+  "powerlift", "bench", "squat", "deadlift", "lift", "gym", "pr ", "pr!", "kg", "lbs", "pounds", "plates", "barbell", "dumbbell",
+  "bulk", "cut ", "shredded", "physique", "bodybuild", "natty", "natural", "strength", "strong", "muscle", "workout", "training",
+  "hybrid", "protein", "calories", "pull-up", "pull up", "pullup", "push-up", "pushup", "press", "curl", "biceps", "chest", "back day",
+  "leg day", "arm day", "lats", "delts", "quads", "glutes", "abs", "creatine", "hypertrophy", "reps", "sets", "max", "fitness", "athlete",
+  "#gym", "#fitness", "#powerlifting", "#bodybuilding", "#lifting", "#workout", "#strength", "strongman", "calisthenics", "meet day"
+ ],
+ "min_share": 0.3,
+ "min_baseline": 1000
+}

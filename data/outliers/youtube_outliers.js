@@ -106,6 +106,19 @@ OF.caption = async id => {
   return {id, seconds: +vd.lengthSeconds || 0, captions: !!en, lines};
 };
 OF.captions = async ids => { const out = []; for (const id of ids) { try { out.push(await OF.caption(id)); } catch (e) { out.push({id, error: String(e)}); } } return out; };
+// Creator discovery for `stylebrain creator-discover --file FILE`: every channel a search, a hashtag page or the
+// videos beside a video link to. Any link whose target is a channel id counts, whatever the layout.
+//   OF.json(await OF.find({queries: ['powerlifting shorts'], hashtags: ['powerlifting'], related: ['videoId']}))
+const chans = (page, source, out) => { for (const be of walk(page, 'browseEndpoint')) { const id = be?.browseId || '';
+  if (!/^UC[\w-]{22}$/.test(id)) continue; const h = (be.canonicalBaseUrl || '').startsWith('/@') ? be.canonicalBaseUrl.slice(1) : '';
+  const key = id + '|' + source; if (!out.has(key)) out.set(key, {channel_id: id, handle: h, source}); else if (h) out.get(key).handle = h; } };
+OF.find = async ({queries = [], hashtags = [], related = []} = {}) => { const out = new Map(), errors = [];
+  const go = async (source, f) => { try { chans(await f(), source, out); } catch (e) { errors.push(source + ': ' + e); } await sleep(700); };
+  for (const q of queries) await go('search:' + q, () => post('/youtubei/v1/search', {query: q}));
+  for (const h of hashtags) await go('hashtag:' + h, async () => { const r = await post('/youtubei/v1/navigation/resolve_url', {url: 'https://www.youtube.com/hashtag/' + h});
+    const be = r.endpoint?.browseEndpoint; return be?.browseId ? post('/youtubei/v1/browse', {browseId: be.browseId, params: be.params}) : {}; });
+  for (const id of related) await go('related:' + id, () => post('/youtubei/v1/next', {videoId: id}));
+  return {found: [...out.values()], errors}; };
 OF.json = scan => JSON.stringify(scan);
 })();
 'OF ready'
