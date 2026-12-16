@@ -2317,6 +2317,110 @@ def cmd_srt(args) -> None:
     print(f"{len(words)} words of the current cut written to {args.out}")
 
 
+def _cut_list(args) -> tuple[list[float], float, float]:
+    """Cut times, length and fps from --cuts/--seconds, --video, or the current edit."""
+    if args.cuts is not None:
+        if not args.seconds:
+            raise EditError("--cuts needs --seconds")
+        return [float(x) for x in args.cuts.replace(" ", "").split(",") if x], args.seconds, 30.0
+    if args.video:
+        from . import style
+        m = style.measure(args.video, None)
+        return m["cuts"], m["frame"]["seconds"], m["frame"]["fps"]
+    from . import review
+    edit = _store(args).load()
+    return review.profile_of_edit(edit, None)["cuts"], edit.duration / edit.fps, edit.fps
+
+
+def cmd_technique_targets(args) -> None:
+    from . import techtargets as tt
+    if not args.kind:
+        for k in tt.kinds():
+            print(f"{k:14} {tt.target(k)['what']}")
+        return
+    t = tt.target(args.kind)
+    if args.json:
+        print(json.dumps(t, indent=1)); return
+    print(f"{args.kind}: {t['what']}")
+    for k in ("length_seconds", "cuts_per_minute", "last_fifth", "setup_shot_seconds"):
+        if k in t:
+            v = t[k]
+            print(f"  {k.replace('_', ' ')}: {v[0]:g}-{v[1]:g}" + (f" ({v[2]})" if len(v) > 2 else ""))
+    for s, why in t.get("shapes", []):
+        print(f"  shape {s}: {why}")
+    for k, v in tt.follow(args.kind):
+        print(f"  {k}: {v}")
+
+
+def cmd_technique_check(args) -> None:
+    from . import techtargets as tt
+    cuts, seconds, fps = _cut_list(args)
+    beats = None
+    if args.music:
+        from . import music
+        beats = [b - args.music_start for b in music.analyse(args.music)["beats"] if b >= args.music_start]
+    elif args.cuts is None and not args.video:
+        from . import music
+        edit = _store(args).load()
+        if edit.music is not None:
+            beats = music.timeline_beats(edit)
+    p, found = tt.check(args.kind, cuts, seconds, fps, beats)
+    if args.json:
+        print(json.dumps(tt.to_json(p, found), indent=1)); return
+    from . import pace_shape as ps
+    print(ps.describe(p))
+    for f in found:
+        print(f"  {'ok ' if f.ok else 'off'} {f.check}: {f.text}")
+    print("to follow by hand:")
+    for k, v in tt.follow(args.kind):
+        print(f"  {k}: {v}")
+
+
+def cmd_pace_shape(args) -> None:
+    from . import pace_shape as ps
+    refs = ps.library()
+    if args.library:
+        t = ps.shape_table(refs)
+        if args.json:
+            print(json.dumps(t, indent=1)); return
+        print("shape            clips  median reach vs own creator (x)  share above own median")
+        for s, v in t["shapes"].items():
+            r = "" if v["median_reach"] is None else f"{10 ** v['median_reach']:.2f}x"
+            a = "" if v["share_above_median"] is None else f"{v['share_above_median'] * 100:.0f}%"
+            print(f"{s:16} {v['clips']:5}  {r:>8}  {a:>6}")
+        print("\nby creator (or round):")
+        for c, v in sorted(t["creators"].items()):
+            print(f"  {c:14} " + ", ".join(f"{k} {n}" for k, n in v.items() if n))
+        print("\nThe creator study scanned at a low frame rate and rarely sees 0.3 s bursts; rounds 97 on measure every frame.")
+        return
+    if args.plan:
+        if not args.seconds:
+            raise EditError("--plan needs --seconds")
+        cuts = ps.plan(args.plan, args.seconds, args.per_minute)
+        p = ps.profile(cuts, args.seconds)
+        if args.json:
+            print(json.dumps({"cuts": cuts, "profile": p.to_dict()})); return
+        print(f"{args.plan} plan, {len(cuts)} cuts: " + ", ".join(f"{c:g}" for c in cuts))
+        print(ps.describe(p))
+        return
+    cuts, seconds, _ = _cut_list(args)
+    p = ps.profile(cuts, seconds)
+    near = ps.nearest(p, refs, args.near)
+    plan = ps.burst_plan(seconds) if args.burst else None
+    if args.json:
+        print(json.dumps({"profile": p.to_dict(), "nearest": [{"distance": d, **{k: r[k] for k in ("source", "creator", "id", "title", "shape", "seconds", "reach")}} for d, r in near], "burst": plan}, indent=1))
+        return
+    print(ps.describe(p))
+    print("closest measured Shorts:")
+    for d, r in near:
+        who = r["creator"] or r["source"]
+        reach = "" if r["reach"] is None else f", {10 ** r['reach']:.2f}x its creator's median"
+        print(f"  {who} {r['id']} \"{r['title'][:50]}\" ({r['shape']}, {r['seconds']:g}s{reach})")
+    if plan:
+        print(("burst: " + f"{plan['shots']} shots of {plan['shot_seconds']:g}s from {plan['start']:g}s to {plan['end']:g}s. "
+               + plan["command"]) if plan["burst"] else "burst: none, " + plan["why"])
+
+
 def cmd_review(args) -> None:
     from . import review, story, style
     target = style.load(args.style) if args.style else None
@@ -2361,7 +2465,16 @@ def cmd_review(args) -> None:
             print(f.line())
     elif words:
         print("No hook problems measured.")
+    if args.kind:   # pacing against the measured Shorts of its kind (technique-check)
+        from . import techtargets as tt
+        _, checks = tt.check(args.kind, list(cuts or []), duration, fps)
+        off = [f for f in checks if not f.ok]
+        print(f"Against measured {args.kind} Shorts: " + ("on target." if not off else f"{len(off)} off:"))
+        for f in off:
+            print(f"  {f.check}: {f.text}")
     if not target:
+        if args.kind:
+            return
         if not words and not args.video:
             raise EditError("give --transcript for the hook check, or a style to compare against")
         if not words:
@@ -2539,9 +2652,24 @@ def cmd_research_kit(args) -> None:
           "At the end of the round: kit.dump(), saved to a file for `stylebrain research-digest`.")
 
 
+def cmd_research_next(args) -> None:
+    from . import researchnext as rn
+    p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
+    if not p:
+        print("no gap left" + ("" if args.ig else "; try --ig for Instagram-only creators")); return
+    where = p["yt"] or ("instagram " + p["ig"])
+    print(f"next: {p['name']} ({where}, {p['kind']}) with {', '.join(p['tools'])}; not yet measured: {', '.join(p['missing'])}")
+    for line in rn.steps(p, args.round):
+        print("  " + line)
+
+
 def cmd_research_digest(args) -> None:
     from . import researchkit as research
     text = research.digest(Path(args.file).read_text(), only=args.only, title=args.title or "")
+    from . import pace_shape as ps
+    shapes = ps.round_shapes(Path(args.file))
+    if shapes:   # avsync kept the cut times: name each video's pacing shape (docs/techniques/pacing-shape.md)
+        text += "\nPacing shape (`stylebrain pace-shape`):\n" + "".join(f"- {line}\n" for line in shapes)
     if args.save:
         out = Path(args.file).with_suffix(".digest.md")
         out.write_text(text)
@@ -2781,6 +2909,74 @@ def cmd_asset_merge(args) -> None:
     from . import assets
     r = assets.merge(json.loads(Path(args.bundle).read_text(encoding="utf-8")))
     print(f"took in {r['assets']} new assets, {r['songs']} new songs and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
+
+
+def cmd_dashboard_data(args) -> None:
+    from . import dashdata
+    few = lambda names: (": " + ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")) if names else ""      # noqa: E731
+    if args.action == "push":
+        r = dashdata.push(args.folder)
+        print(f"sent {len(r['sent'])} files to {args.folder}{few(r['sent'])}; {r['same']} were already there")
+        if r["kept"]:
+            print(f"left alone, the shared copy is newer (pull first){few(r['kept'])}")
+    elif args.action == "pull":
+        r = dashdata.pull(args.folder, dry=args.dry_run)
+        print(("would take" if args.dry_run else "took") + f" in {len(r['new'])} new files{few(r['new'])}; replaced {len(r['replaced'])}{few(r['replaced'])}; "
+              f"{r['same']} the same; {len(r['mine_newer'])} newer here{few(r['mine_newer'])}")
+        if r["assets"]:
+            a = r["assets"]
+            print(f"media library: {a['assets']} new assets, {a['songs']} new songs, {a['uses']} new uses")
+        if r["aside"]:
+            print(f"the replaced copies are kept in {r['aside']}")
+    elif args.action == "status":
+        r = dashdata.status(args.folder)
+        print(f"{r['same']} files the same; only here {len(r['only_here'])}{few(r['only_here'])}; only in {args.folder} {len(r['only_there'])}{few(r['only_there'])}; "
+              f"different {len(r['differ'])}{few(r['differ'])}; the shared folder holds {r['bytes'] / 1e6:.1f} MB")
+    elif args.action == "pack":
+        made = dashdata.pack(args.folder, args.out or args.folder, args.max_mb)
+        print(f"packed {args.folder} into {len(made)} zips: " + ", ".join(str(m) for m in made))
+    else:
+        if not args.zips:
+            raise EditError("name the zips: dashboard-data unpack FOLDER --zips A.zip B.zip")
+        print(f"unpacked {dashdata.unpack(args.zips, args.folder)} files into {args.folder}; now `dashboard-data pull {args.folder}`")
+
+
+def cmd_creator_views(args) -> None:
+    from . import analytics
+    if args.take:
+        data = json.loads(Path(args.take).read_text(encoding="utf-8"))
+        rows = data if isinstance(data, list) else data.get("items") or data.get("videos") or []
+        rows = [{"id": r.get("id"), "views": r.get("views") or (r.get("details") or {}).get("view_count_int") or r.get("view_count_int")} for r in rows]
+        print(f"kept {analytics.add_readings(rows, args.day)} view counts from {args.take}")
+        return
+    them = [t for t in analytics.theirs() if not args.creator or t["creator"] in args.creator]
+    ids = [t["link"].rsplit("/", 1)[-1].replace("watch?v=", "") for t in sorted(them, key=lambda t: -t["views"])][:args.limit or None]
+    rows, failed = analytics.fetch_views(ids, pause=args.pause, log=print)
+    kept = analytics.add_readings(rows, args.day)
+    print(f"read {kept} of {len(ids)} view counts from YouTube and kept them in data/creator-study/views.json" + (f"; {len(failed)} would not read" if failed else "")
+          + ". The Analytics page's Moving now chart reads them; commit the file.")
+
+
+def cmd_reel_measure(args) -> None:
+    from . import analytics
+    files = []
+    for f in args.files:
+        p = Path(f)
+        files += sorted(x for x in p.iterdir() if x.suffix.lower() in {".mp4", ".mov", ".m4v", ".webm"}) if p.is_dir() else [p]
+    r = analytics.measure_all(files, post=args.post, again=args.again)
+    print(f"measured {len(r['made'])} reels (length, cuts a minute, first cut); {r['total']} of his posts are measured now. The Analytics page reads them.")
+    if r["unknown"]:
+        print(f"could not tell which post these are (name the post with --post ID): {', '.join(r['unknown'][:10])}")
+    for line in r["failed"]:
+        print(f"  would not read: {line}")
+
+
+def cmd_asset_previews(args) -> None:
+    from . import assets
+    r = assets.make_previews(only_missing=not args.all)
+    print(f"made {len(r['made'])} moving previews of clips in the media library ({r['skipped']} were there already)" + (": " + ", ".join(r["made"][:8]) if r["made"] else ""))
+    for line in r["failed"]:
+        print(f"  would not read: {line}")
 
 
 def cmd_asset_thumbs(args) -> None:
@@ -3342,9 +3538,14 @@ def cmd_idea_set(args) -> None:
     fields = _kv(args.set)
     if args.status:
         fields["status"] = args.status
+    if not fields and not args.add_note:
+        raise SystemExit("nothing to change: give --status, --set KEY=VALUE or --add-note TEXT")
     i = plan.set_idea(args.id, **fields)
+    if args.add_note:
+        plan.add_note(args.id, args.add_note)
     plan.save()
-    print(f"{i['id']}: " + ", ".join(f"{k} = {i[k]}" for k in fields))
+    done = [f"{k} = {i[k]}" for k in fields] + (["note += " + args.add_note.strip()] if args.add_note else [])
+    print(f"{i['id']}: " + ", ".join(done))
 
 
 def cmd_series_add(args) -> None:
@@ -4339,6 +4540,37 @@ def cmd_idea_find(args) -> None:
     print(plansync.find_text(_plan(), " ".join(args.words), args.top))
 
 
+def cmd_trend_stale(args) -> None:
+    from . import plansync
+    print(plansync.stale_text(_plan(), args.days))
+
+
+def cmd_listicle_plan(args) -> None:
+    from . import listicle
+    p = listicle.plan(args.title, listicle.parse_items(args.items), secs=args.secs, hook=args.hook,
+                      last=args.last, tease=args.tease, tiers=args.tiers or "")
+    print(listicle.text(p))
+    if args.save:
+        Path(args.save).write_text(json.dumps(p["graphic"]["params"], indent=1))
+        print(f"graphic params saved to {args.save}")
+
+
+def cmd_trend_sources(args) -> None:
+    import datetime as dt
+    from . import trendsources as ts
+    sources = ts.load()
+    today = dt.date.today()
+    if args.read:
+        try:
+            ts.mark(args.read, sources, today)
+        except ValueError as e:
+            raise SystemExit(str(e))
+        print(f"marked read today: {', '.join(args.read)}")
+        return
+    rows = ts.due(sources, ts.read_dates(), today)
+    print(ts.prompt(rows) if args.prompt else ts.text(rows))
+
+
 def cmd_plan_sync(args) -> None:
     from . import plansync
     shared = Path(args.shared) if args.shared else plansync.SHARED
@@ -4612,7 +4844,22 @@ def main(argv: list[str] | None = None) -> None:
     add("review", cmd_review, "hook check, then compare the current cut (or a video file) with a saved style", A("style", nargs="?"),
         A("--video", help="a finished video file to review, not the current edit"),
         A("--transcript"), A("--source"), A("--limit", type=int, default=8), A("--json", action="store_true"),
-        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"))
+        A("--markers", action="store_true", help="also write the notes onto the Resolve timeline as markers"),
+        A("--kind", help="also check pacing against measured Shorts of this kind (talk, music-montage, challenge, skit ...)"))
+    add("pace-shape", cmd_pace_shape, "name the pacing shape of the current cut, a video or cut times (eased, crescendo, mid-burst ...) and the closest measured creator Shorts",
+        A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
+        A("--near", type=int, default=3), A("--burst", action="store_true", help="also plan a mid-video fast run (talks of 30 s or more)"),
+        A("--library", action="store_true", help="shapes across every measured Short and how each did against its creator's median"),
+        A("--plan", help="write cut times for a shape (eased, even, crescendo, mid-burst, setup-then-busy, one-take) with --seconds"),
+        A("--per-minute", type=float, default=24.0, help="cuts a minute for --plan"),
+        A("--json", action="store_true"))
+    add("technique-targets", cmd_technique_targets, "measured editing targets for a kind of Short (talk, music-montage, challenge, skit, lift, daily-log, explainer), each with its research round",
+        A("kind", nargs="?"), A("--json", action="store_true"))
+    add("technique-check", cmd_technique_check, "check the current cut (or a video, or cut times) against the measured targets for its kind of Short",
+        A("kind"), A("--video"), A("--cuts", help="cut times in seconds, comma separated"), A("--seconds", type=float),
+        A("--music", help="the song, to check cuts against its beats (the current edit's song is used by default)"),
+        A("--music-start", type=float, default=0.0, help="where in the song the video starts"),
+        A("--json", action="store_true"))
     add("auto", cmd_auto, "first cut in one go: retakes, pauses, look, captions, build, review", A("name"),
         A("--source", required=True), A("--transcript"), A("--style"), A("--look"),
         A("--captions", action="store_true"), A("--keep-retakes", action="store_true"),
@@ -4674,6 +4921,19 @@ def main(argv: list[str] | None = None) -> None:
     add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
     add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
     add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("dashboard-data", cmd_dashboard_data, "carry everything the dashboard reads that is not committed between this computer and a shared folder",
+        A("action", choices=["push", "pull", "status", "pack", "unpack"]), A("folder", help="the shared folder (project files dashboard/data in the cloud)"),
+        A("--dry-run", action="store_true", help="pull: say what would change"), A("--out", help="pack: where the zips go (default the folder)"),
+        A("--max-mb", type=float, default=20.0, help="pack: biggest zip"), A("--zips", nargs="*", help="unpack: the zips"))
+    add("creator-views", cmd_creator_views, "read the niche creators' view counts again from YouTube, so the Analytics page can show which videos are moving now",
+        A("--creator", action="append", help="only this creator's videos (repeat)"), A("--limit", type=int, help="only the N biggest"),
+        A("--pause", type=float, default=1.0, help="seconds between requests"), A("--day", help="the day of the reading (default today)"),
+        A("--take", help="take counts from a JSON file instead (a list of id and views) and fetch nothing"))
+    add("reel-measure", cmd_reel_measure, "measure his posted reels' length, cuts a minute and first cut from the files, for the Analytics page",
+        A("files", nargs="+", help="reel files or folders; a file is matched to its post by the post id in its name"),
+        A("--post", help="the post id, for one file whose name does not carry it"), A("--again", action="store_true", help="measure again what is already measured"))
+    add("asset-previews", cmd_asset_previews, "a small moving preview of every B-roll and background clip, for the dashboard's Media library to play on hover",
+        A("--all", action="store_true", help="make again what is already there"))
     add("asset-thumbs", cmd_asset_thumbs, "fetch pictures from source links for assets whose file is on another computer (after asset-merge)")
     add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
         A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),
@@ -4710,6 +4970,9 @@ def main(argv: list[str] | None = None) -> None:
     add("research-kit", cmd_research_kit, "the one line (or one file) that loads the measuring tools in the browser pane",
         A("--tools", help="comma separated, such as avsync,rampfind (default: all)"), A("--out", help="write one file holding everything instead"),
         A("--sha", help="the commit to load from (default: origin/main)"))
+    add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
+        A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
+        A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
     add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",
         A("file"), A("--only", nargs="*", help="keep rows whose name holds one of these"), A("--title"),
         A("--save", action="store_true", help="also write FILE.digest.md beside it"))
@@ -4869,7 +5132,8 @@ def main(argv: list[str] | None = None) -> None:
         A("file"), A("--source"))
     add("idea-list", cmd_idea_list, "list the idea backlog", A("--status"), A("--pillar"), A("--format"),
         A("--json", action="store_true"))
-    add("idea-set", cmd_idea_set, "change an idea (status, hook, score, draft ...)", A("id"), A("--status"), sets)
+    add("idea-set", cmd_idea_set, "change an idea (status, hook, score, draft, one_off ...)", A("id"), A("--status"), sets,
+        A("--add-note", metavar="TEXT", help="add a sentence to the end of the idea's note (dated evidence, re-checks)"))
     add("series-add", cmd_series_add, "start a series", A("key"), A("--name", required=True),
         A("--premise", required=True))
     add("series-list", cmd_series_list, "list series and their episodes")
@@ -5615,6 +5879,18 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
+    add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",
+        A("title"), A("items", nargs="+", help="ITEM or ITEM=NOTE, best (#1) first"),
+        A("--secs", type=float, default=2.0, help="seconds per item (default 2)"),
+        A("--hook", type=float, default=1.5, help="seconds of title card before the first reveal"),
+        A("--last", type=float, default=1.5, help="#1 stays this many times longer"),
+        A("--tease", default="WAIT FOR #1"), A("--tiers", help="tier letters such as SABC for a tier list instead"),
+        A("--save", help="write the graphic params JSON here"))
+    add("trend-sources", cmd_trend_sources, "trend roundup pages due for a read, the web-fetch prompt for them, and marking them read",
+        A("--prompt", action="store_true", help="print the instructions for a web-fetch agent"),
+        A("--read", nargs="+", metavar="NAME", help="mark these pages read today"))
+    add("trend-stale", cmd_trend_stale, "trend ideas not yet posted whose newest dated evidence is old (re-check or drop them)",
+        A("--days", type=int, default=14, help="older than this many days (default 14)"))
     add("plan-sync", cmd_plan_sync, "fetch the shared plan, send it back (refused if someone else changed it), or pack old backups into one zip",
         A("action", choices=["pull", "push", "pack"]), A("--label", help="what this push was for, kept with its backup"),
         A("--shared", help="the shared folder (default /mnt/project-files/content-calendar)"),

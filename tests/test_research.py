@@ -69,3 +69,69 @@ def test_commands(tmp_path, monkeypatch, capsys):
     main(["research-runs"])
     out = capsys.readouterr().out
     assert "logged a burner run" in out and "Instagram auto-scroller: last ran" in out and "38 reels" in out
+
+
+def test_trend_stale_lists_old_trend_ideas_with_their_next_post(tmp_path):
+    import datetime as dt
+    from stylebrain import plansync
+    from stylebrain.content import Plan
+    plan = Plan(tmp_path)
+    old = plan.add_idea("GTA gym", "humour", source="trend", note="Trend: 394K in 4 days (29 Nov 2026).")
+    fresh = plan.add_idea("Glow-up", "strength", source="trend", note="Virlo, 15 Dec 2026: fresh.")
+    ever = plan.add_idea("Quiz", "strength", source="trend", note="Nippard quiz 7.6M (13 Nov 2026). Evergreen.")
+    own = plan.add_idea("Own idea", "strength", source="own", note="2 Nov 2026")
+    month = plan.add_idea("Wrapped", "strength", source="trend", note="Spotify Wrapped lands in Nov 2026.")
+    for i in (old, fresh, ever, own, month):
+        i["added"] = "2026-11-20"
+    plan.schedule(old["id"], "2026-12-20")
+    rows = plansync.stale(plan, 14, today=dt.date(2026, 12, 16))
+    ids = [r["id"] for r in rows]
+    assert old["id"] in ids and month["id"] in ids
+    assert fresh["id"] not in ids and ever["id"] not in ids and own["id"] not in ids
+    row = next(r for r in rows if r["id"] == old["id"])
+    assert row["newest"] == "2026-11-29" and row["age"] == 17 and row["post"] == "2026-12-20"
+    assert next(r for r in rows if r["id"] == month["id"])["newest"] == "2026-11-30"
+    assert plansync.note_dates("seen 2026-12-07 and 3 Dec 2026") == [dt.date(2026, 12, 3), dt.date(2026, 12, 7)]
+    assert "over 14 days old" in plansync.stale_text(plan, 14, today=dt.date(2026, 12, 16))
+
+
+def test_trend_sources_due_prompt_and_mark(tmp_path):
+    import datetime as dt
+    import pytest
+    from stylebrain import trendsources as ts
+    sources = [{"name": "weekly", "url": "https://a.example/", "every": 7, "gives": "w"},
+               {"name": "xmas", "url": "https://b.example/", "every": 7, "gives": "x", "season": [12]}]
+    state = tmp_path / "read.json"
+    today = dt.date(2026, 12, 16)
+    assert [r["name"] for r in ts.due(sources, {}, today)] == ["weekly", "xmas"]
+    assert [r["name"] for r in ts.due(sources, {}, dt.date(2026, 7, 1))] == ["weekly"]
+    ts.mark(["weekly"], sources, today, state)
+    dates = ts.read_dates(state)
+    assert dates == {"weekly": "2026-12-16"}
+    assert [r["name"] for r in ts.due(sources, dates, dt.date(2026, 12, 20))] == ["xmas"]
+    assert [r["name"] for r in ts.due(sources, dates, dt.date(2026, 12, 23))] == ["weekly", "xmas"]
+    assert "1. https://a.example/" in ts.prompt(ts.due(sources, {}, today))
+    with pytest.raises(ValueError):
+        ts.mark(["nope"], sources, today, state)
+    assert len(ts.load()) >= 5
+
+
+def test_listicle_plan_reveals_bottom_up_and_feeds_the_countdown(tmp_path):
+    import pytest
+    from stylebrain import listicle
+    from stylebrain.edl import EditError
+    items = listicle.parse_items(["Total=760 kg", "Squat", "2-mile=13:25"])
+    p = listicle.plan("Every stat ranked", items, secs=2, hook=1.5, last=1.5)
+    assert [s["rank"] for s in p["shots"]] == [3, 2, 1]
+    assert p["shots"][0]["at"] == 1.5 and p["shots"][-1]["secs"] == 3.0 and p["length"] == 8.5
+    g = p["graphic"]
+    assert g["template"] == "countdown" and [x["label"] for x in g["params"]["picks"]] == ["2-mile", "Squat", "Total"]
+    assert g["params"]["picks"][0]["note"] == "13:25" and "note" not in g["params"]["picks"][1]
+    assert not p["warnings"]
+    late = listicle.plan("Late", items, hook=7)
+    assert any("loop 1" in w for w in late["warnings"])
+    tiers = listicle.plan("Tiers", items, tiers="SA")["graphic"]
+    assert tiers["template"] == "pixel_tiers" and tiers["params"]["picks"][-1] == ["S", "Total"]
+    with pytest.raises(EditError):
+        listicle.parse_items(["only one"])
+    assert "#1 Total (760 kg)" in listicle.text(p)

@@ -123,6 +123,39 @@ def file_of(asset: dict, base: str | Path = ".") -> Path | None:
     return p if p.exists() else None
 
 
+def clip_of(asset: dict, base: str | Path = ".") -> Path | None:
+    """The small moving preview of a clip (`asset-previews` makes it), if this computer has one."""
+    p = root(base) / "thumbs" / f"{asset['id']}.mp4"
+    return p if p.exists() else None
+
+
+def make_previews(base: str | Path = ".", only_missing: bool = True, seconds: float = 4.0, run=None) -> dict:
+    """A small silent clip of every B-roll and background video whose file is on this computer, for the dashboard to
+    play on hover. They sit in `thumbs/` beside the pictures, so `dashboard-data` carries them to other computers."""
+    if run is None:
+        from .media import run
+    made, skipped, failed = [], 0, []
+    (root(base) / "thumbs").mkdir(parents=True, exist_ok=True)
+    for a in load(base):
+        f = file_of(a, base)
+        if not f or f.suffix.lower() not in VIDEOS:
+            continue
+        out = root(base) / "thumbs" / f"{a['id']}.mp4"
+        if only_missing and out.exists():
+            skipped += 1
+            continue
+        start = max(0.0, min(float(a.get("seconds") or 0) * 0.2, float(a.get("seconds") or 0) - seconds))
+        try:
+            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{seconds:.2f}", "-i", str(f), "-an", "-vf",
+                 "scale=320:320:force_original_aspect_ratio=decrease:force_divisible_by=2,fps=12", "-c:v", "libx264", "-crf", "30", "-preset", "veryfast",
+                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)])
+            made.append(a["id"])
+        except Exception as err:      # one clip that will not read must not stop the rest
+            out.unlink(missing_ok=True)
+            failed.append(f"{a['id']}: {type(err).__name__}")
+    return {"made": made, "skipped": skipped, "failed": failed}
+
+
 def thumb_of(asset: dict, base: str | Path = ".") -> Path | None:
     if asset.get("thumb"):
         p = root(base) / asset["thumb"]
