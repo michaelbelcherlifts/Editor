@@ -152,6 +152,20 @@ run of luck. Creators did not all speed up over time either: 5 of 12 cut faster 
 to 18.9 a minute; Alex Eubank and Noah Anderson slowed, 18.4 to 3.5 and 15.0 to 4.2). Run:
 `uv run stylebrain drivers --halves`.
 
+## Movement with pace held (round 119, 16 Dec 2026)
+
+3,000 shuffles, age and cuts per minute held:
+
+| Attribute | Reach per SD more | p | Creators the same way |
+|---|---|---|---|
+| motion (whole Short) | 1.19x | 0.015 | 8/11 |
+| motion inside held shots | 1.16x | 0.04 | 7/11 |
+| share of time zooming | 1.01x | 0.93 | 3/9 |
+
+Movement keeps a lean of its own beyond cutting (just inside the bar for three tests), and some of it is movement
+inside shots, not cuts. Zooms add nothing, so it is the subject or a moving camera, not a push-in. For his shoots:
+film the moving part (walking in, the lift, the handheld follow) rather than adding digital zooms afterwards.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the

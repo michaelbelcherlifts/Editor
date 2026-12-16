@@ -78,6 +78,25 @@ Against ours:
   the rule stays.
 - Length bands are the guide's opinion; his own insights decide length (`backtest`).
 
+## The opening metrics (round 118, web, 16 Dec 2026)
+
+- **Instagram skip rate:** the share of a Reel's views where the viewer skips within the first 3 seconds. It
+  replaced "view rate" (watched past 3 s) in Reels insights in 2025, beside a per-Reel retention chart, and joined
+  the Insights API in December 2025 ([Meta for Developers](https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/),
+  [Social Media Today](https://www.socialmediatoday.com/news/instagram-adds-retention-insights-reels/758464/)).
+  Meta says it shows how engaging the opening is. Instagram gives no "good" skip rate; tiers on third-party sites
+  ([Metricool](https://metricool.com/instagram-reel-analytics/)) are their own opinion.
+- **YouTube:** the Studio help page names "Stayed to watch", the share of times viewers stayed past the first
+  seconds of a Short ([YouTube Help](https://support.google.com/youtube/answer/12220281)). A swipe past is not a
+  view: a view needs a "meaningful threshold" of watching that YouTube does not publish, and Shorts recommendations
+  run on the swipe feed. YouTube's Shorts lead also said length should fit the story, and that posting time,
+  volume, and deleting and reposting are not ways up
+  ([TechCrunch, 2023](https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/)).
+
+What it means for us: both platforms score the first 3 seconds on their own, which is why `hook-check` and the
+round 114 result (cuts in seconds 3-6 go with reach) matter. Neither platform says what moves the number. When he
+reads a reel's insights, log its skip rate (`trial-result REEL VERSION --skip-rate` for trial versions) so his own reels can answer that later.
+
 ## Next to measure
 
 - Hook text length (words on frame 1) against reach, from frame sheets.
