@@ -3173,9 +3173,14 @@ def cmd_idea_set(args) -> None:
     fields = _kv(args.set)
     if args.status:
         fields["status"] = args.status
+    if not fields and not args.add_note:
+        raise SystemExit("nothing to change: give --status, --set KEY=VALUE or --add-note TEXT")
     i = plan.set_idea(args.id, **fields)
+    if args.add_note:
+        plan.add_note(args.id, args.add_note)
     plan.save()
-    print(f"{i['id']}: " + ", ".join(f"{k} = {i[k]}" for k in fields))
+    done = [f"{k} = {i[k]}" for k in fields] + (["note += " + args.add_note.strip()] if args.add_note else [])
+    print(f"{i['id']}: " + ", ".join(done))
 
 
 def cmd_series_add(args) -> None:
@@ -4650,7 +4655,8 @@ def main(argv: list[str] | None = None) -> None:
         A("file"), A("--source"))
     add("idea-list", cmd_idea_list, "list the idea backlog", A("--status"), A("--pillar"), A("--format"),
         A("--json", action="store_true"))
-    add("idea-set", cmd_idea_set, "change an idea (status, hook, score, draft ...)", A("id"), A("--status"), sets)
+    add("idea-set", cmd_idea_set, "change an idea (status, hook, score, draft, one_off ...)", A("id"), A("--status"), sets,
+        A("--add-note", metavar="TEXT", help="add a sentence to the end of the idea's note (dated evidence, re-checks)"))
     add("series-add", cmd_series_add, "start a series", A("key"), A("--name", required=True),
         A("--premise", required=True))
     add("series-list", cmd_series_list, "list series and their episodes")
