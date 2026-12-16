@@ -3006,6 +3006,138 @@
     }
    ],
    "note": "DM study 7 Dec 2026, reel #32 (gannonbreslin, 14.9K): take a format that works in one niche into another. The case for bringing editing-creator formats into lifting."
+  },
+  {
+   "id": "send-him-the-clip-list",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Send him the clip list and the raw cut for approval before any cut-out, background, graphics or render work",
+   "state": "gap",
+   "quote": "You didn't run by the clips before you went through this entire process with me",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "background-gameplay-stays-sharp-no",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Background gameplay stays sharp (no blur) and the crop follows the action so the movement is visible",
+   "state": "gap",
+   "quote": "the background gameplay, it's pretty blurry. it would be ideal if you could track the gameplay and like movement",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "his-cut-out-shows-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "His cut-out shows his whole torso down to the table; never push in or move him down so far that the lower torso is cut off",
+   "state": "gap",
+   "quote": "The bottom half of my torso is cut off, so that is an issue",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "transitions-never-go-to-black",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Transitions never go to black: something is always on screen (wipe or zoom into the next shot, not a black fill)",
+   "state": "gap",
+   "quote": "transistion goes black... Should always be something on screen",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "pop-up-effects-and-cards",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "text"
+   ],
+   "rule": "Pop-up effects and cards stay short on screen (about 1.5 to 2 s) and never pile up; one thing on screen at a time",
+   "state": "gap",
+   "quote": "A lot of these effects stay on the screen way too long",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "when-he-names-a-thing",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "When he names a thing (an injury, a deck, a card), pull a real image of it from the web for a cutaway sticker (PG)",
+   "state": "gap",
+   "quote": "You're not pulling images from online when you could be",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "before-cutting-read-the-cut",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Before cutting, read the cut's own words line by line and check each line makes logical sense and matches the script; drop lines that add nothing",
+   "state": "gap",
+   "quote": "I don't think you pulled the script from the video and checked it if it made logical sense",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "gameplay-shown-when-he-names",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "look"
+   ],
+   "rule": "Gameplay shown when he names a card must visibly show that card on the board; check the frame, not the video title",
+   "state": "gap",
+   "quote": "The Clash Royale gameplay that you're putting in literally doesn't show an expo being used at all",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "shorten-small-pauses-inside-his",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Shorten small pauses inside his lines (about 0.25 s or more) down to about 0.13 s to keep pace",
+   "state": "gap",
+   "quote": "I'm curious if we can speed up those pauses to minimize that gap just so we keep people engaged",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "picture-jumps-pause-cuts-punch",
+   "said": "2026-12-09",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Picture jumps (pause cuts, punch-ins) at most one every 3.5 s; skip pause cuts that would land closer",
+   "state": "gap",
+   "quote": "Dont so much jumping around only 1 jump every 3.5 sec or more",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "scripts-and-keep-lists-use",
+   "said": "2026-12-11",
+   "who": "michael",
+   "scope": [
+    "edit"
+   ],
+   "rule": "Scripts and keep lists use his whole sentences in his own word order; never splice part of a sentence or drop words a sentence needs. Only false starts, doubled words and abandoned retakes are trimmed.",
+   "state": "gap",
+   "quote": "you don't keep my word flow in the script... you need to consider parts of speech and the actual flow of a sentence",
+   "gap": "nothing reads this yet"
   }
  ]
 }
