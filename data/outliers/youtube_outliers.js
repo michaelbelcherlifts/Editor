@@ -7,6 +7,8 @@
 //   OF.json(scan)              // the whole scan as text for outlier-ingest (large: about 1 KB a video)
 //   OF.json(OF.pack(scan))     // small: each channel's baseline and only its videos at 3x or more
 //   await OF.dates(['videoId'])  // publish date, length and description of a few videos (for a breakdown)
+//   await OF.captions(['videoId'])  // on a /watch page only: each video's own captions as [[seconds, text], ...],
+//                                   // for `stylebrain outlier-captions FILE` (the transcript with no download)
 //
 // tab: 'shorts' or 'videos'. pages: 1 page is about 48 Shorts or 30 videos, newest first.
 window.OF = window.OF || {};
@@ -76,6 +78,34 @@ OF.pack = (scan, {min = 3} = {}) => ({...scan, packed: 1, channels: scan.channel
   const base = OF.baseline(c.items || []);
   return {...c, baseline: base, videos: (c.items || []).length,
           items: (c.items || []).filter(i => base && OF.count(i.views) / base >= min).map(i => [i.id, i.title, OF.count(i.views), i.pos])}; })});
+// Captions come from the player's own caption request (the transcript API refuses signed-out calls), so this
+// needs the player of a /watch page. The pane throttles timers when hidden, so sleeps run on a MessageChannel.
+let ch = null; const q = [];
+const sleep = ms => new Promise(r => { if (!ch) { ch = new MessageChannel();
+    ch.port1.onmessage = () => { const now = performance.now(); for (let i = q.length - 1; i >= 0; i--) if (q[i].at <= now) { q[i].r(); q.splice(i, 1); } if (q.length) ch.port2.postMessage(0); }; }
+  q.push({at: performance.now() + ms, r}); ch.port2.postMessage(0); });
+if (!OF.hooked && typeof XMLHttpRequest !== 'undefined') { OF.hooked = 1; OF.tt = [];
+  const of = window.fetch; window.fetch = async function (...a) { const r = await of.apply(this, a);
+    try { const u = (a[0] && a[0].url) || String(a[0]); if (u.includes('timedtext')) r.clone().text().then(t => OF.tt.push({u, t})); } catch (e) {} return r; };
+  const oo = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) {
+    if (String(u).includes('timedtext')) this.addEventListener('load', () => OF.tt.push({u: String(u), t: this.responseText})); return oo.apply(this, arguments); }; }
+OF.lines = json => { let j; try { j = JSON.parse(json); } catch (e) { return []; }
+  return (j.events || []).filter(e => e.segs).map(e => [(e.tStartMs || 0) / 1000, e.segs.map(s => s.utf8 || '').join('').replace(/\n/g, ' ').trim(), ((e.tStartMs || 0) + (e.dDurationMs || 0)) / 1000]).filter(x => x[1]); };
+OF.caption = async id => {
+  const p = document.getElementById('movie_player'); if (!p) return {id, error: 'open a /watch page first'};
+  p.mute(); OF.tt = OF.tt.filter(x => !x.u.includes('v=' + id)); p.loadVideoById(id);
+  for (let i = 0; i < 40; i++) { await sleep(400); const v = p.querySelector('video');
+    if (document.querySelector('.ad-showing')) { document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern')?.click(); continue; }
+    if (p.getVideoData().video_id === id && v && v.readyState >= 2) break; }
+  const pr = p.getPlayerResponse(), vd = pr.videoDetails || {};
+  const en = (pr.captions?.playerCaptionsTracklistRenderer?.captionTracks || []).find(t => /^en/.test(t.languageCode));
+  let lines = [];
+  if (en) { try { p.loadModule('captions'); p.setOption('captions', 'track', {languageCode: en.languageCode, kind: en.kind || ''}); } catch (e) {}
+    p.playVideo(); for (let i = 0; i < 20; i++) { await sleep(400); const hit = OF.tt.find(x => x.u.includes('v=' + id) && x.t.length > 50); if (hit) { lines = OF.lines(hit.t); break; } } }
+  p.pauseVideo();
+  return {id, seconds: +vd.lengthSeconds || 0, captions: !!en, lines};
+};
+OF.captions = async ids => { const out = []; for (const id of ids) { try { out.push(await OF.caption(id)); } catch (e) { out.push({id, error: String(e)}); } } return out; };
 OF.json = scan => JSON.stringify(scan);
 })();
 'OF ready'

@@ -219,6 +219,36 @@ def add_details(data: dict, rows: list[dict], platform: str = "youtube") -> int:
     return n
 
 
+def merge(data: dict, other: dict) -> int:
+    """Fold another store into this one (his Mac's into the shared one, or back): scans, studies and
+    breakdowns from both are kept; for one video the newer scan's numbers win. Returns videos touched."""
+    n = 0
+    for key, theirs in (other.get("videos") or {}).items():
+        mine = data["videos"].get(key)
+        if not mine:
+            data["videos"][key] = theirs
+            n += 1
+            continue
+        hist = {d: views for d, views in mine.get("history", [])} | {d: views for d, views in theirs.get("history", [])}
+        newer = theirs if theirs.get("last_seen", "") > mine.get("last_seen", "") else mine
+        older = mine if newer is theirs else theirs
+        merged = {**older, **newer, "history": sorted([d, views] for d, views in hist.items())}
+        firsts = [x["first_seen"] for x in (mine, theirs) if x.get("first_seen")]
+        if firsts:
+            merged["first_seen"] = min(firsts)
+        for k in ("auto", "breakdown", "published", "seconds", "description", "study"):
+            if not merged.get(k) and (mine.get(k) or theirs.get(k)):
+                merged[k] = mine.get(k) or theirs.get(k)
+        if merged != mine:
+            data["videos"][key] = merged
+            n += 1
+    for key, c in (other.get("channels") or {}).items():
+        if key not in data["channels"] or c.get("scanned", "") > data["channels"][key].get("scanned", ""):
+            data["channels"][key] = c
+    data.setdefault("breakdowns", {}).update(other.get("breakdowns") or {})
+    return n
+
+
 # ------------------------------------------------------------------ ranking
 
 def age_days(v: dict, today: dt.date) -> int | None:
@@ -305,6 +335,10 @@ def break_card(v: dict, today: dt.date | None = None) -> str:
              f"  title reads as hook type: {', '.join(types) if types else 'none of the 19'}"]
     if v.get("description"):
         lines.append(f"  description: {v['description'][:200]}")
+    if v.get("auto"):
+        from . import outlierstudy
+        lines.append("  read by script:")
+        lines += [f"    {ln}" for ln in outlierstudy.measure_text(v["auto"])]
     bd = v.get("breakdown")
     if bd:
         lines.append("  breakdown:")
@@ -345,13 +379,13 @@ def remix_batch(v: dict, n: int = 3, pillar: str = "strength") -> list[dict]:
     bd = v.get("breakdown") or {}
     item = {"title": "", "pillar": pillar, "source": "outlier", "hook": "", "hook_type": bd.get("hook_type", ""),
             "premise": "", "loop1": "", "close": 5, "loop2": "", "rehook": "", "length": "", "shots": [],
-            "extra": evidence(v)}
+            "spin": "", "changed": [], "extra": evidence(v)}
     return [dict(item) for _ in range(n)]
 
 
 def remix_brief(v: dict) -> str:
     """What a remix keeps, what it swaps, and his rules it has to pass."""
-    from . import box
+    from . import box, outlierstudy
     bd = v.get("breakdown") or {}
     keep = [f"  {k}: {bd[k]}" for k in ("hook_type", "format", "why", "payoff") if bd.get(k)]
     return "\n".join([
@@ -362,14 +396,17 @@ def remix_brief(v: dict) -> str:
         f"Box rules the remix must pass (`box-check`): {box.BOX_LINE}",
         "  The hook is the twist: never his lift, physique or knowledge first. Loop 1 closes by 6 s.",
         "  Inside his programmed session, fitness only, no coding twist, no machine-writing tells (voice-check).",
-        "Never copy the video bar for bar: keep the premise shape and the hook type, change the people, the stat and the payoff.",
+        "His own spin (his rule, 16 Dec): fill `spin` (what is his, in a line) and `changed` with at least 2 of "
+        + ", ".join(outlierstudy.AXES) + "; 3 when the creator is a friend, and then the structure or the frame too.",
+        "Never copy the video bar for bar, and never share a run of 4 words with its hook or title.",
         "Then: fill the batch, `outlier-remix-check FILE`, `idea-loop --file FILE` (adds it to the calendar as an idea), `box-check ID`.",
     ])
 
 
-def remix_check(items: list[dict]) -> list[tuple[str, list[str]]]:
-    """Problems with a filled remix batch before it touches the calendar: blanks, his box, his rules."""
-    from . import box
+def remix_check(items: list[dict], data: dict | None = None, watched: list[dict] | None = None) -> list[tuple[str, list[str]]]:
+    """Problems with a filled remix batch before it touches the calendar: blanks, his box, his rules, and
+    whether it is his own (`outlierstudy.spin_check` against the outlier it names, stricter for a friend's)."""
+    from . import box, outlierstudy
     from . import knowledge as kb
     out = []
     for it in items:
@@ -383,6 +420,12 @@ def remix_check(items: list[dict]) -> list[tuple[str, list[str]]]:
                 bad.append(f"breaks {b['id']}: {b['rule']}")
         if "EVIDENCE:" not in (it.get("extra") or ""):
             bad.append("no EVIDENCE line naming the outlier it remixes")
+        else:
+            try:
+                src = video(data or {"videos": {}}, outlierstudy.check_item_source(it))
+            except EditError:
+                src = {}       # the outlier is not in this store: the words cannot be compared, the changes still can
+            bad += outlierstudy.spin_check(it, src, outlierstudy.is_friend(watched or [], src.get("handle", "")))
         out.append((title, bad))
     return out
 

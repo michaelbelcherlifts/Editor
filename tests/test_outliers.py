@@ -105,7 +105,8 @@ def test_remix_batch_is_what_idea_loop_reads_and_remix_check_holds_the_box():
     good = {**batch[0], "title": "Beat my dead hang, I buy your pre-workout",
             "hook": "How long do you think you can hang from this bar? Beat my time and your pre-workout is on me.",
             "premise": "Between his sets he bets gym-goers they cannot outhang him", "loop1": "the stranger names a number",
-            "close": 4, "loop2": "does the claim hold?", "rehook": "stopwatch on screen", "length": "25 to 35 s"}
+            "close": 4, "loop2": "does the claim hold?", "rehook": "stopwatch on screen", "length": "25 to 35 s",
+            "spin": "grip is the stat, and the prize is a tub", "changed": ["stat", "stake"]}
     assert outliers.remix_check([good]) == [(good["title"], [])]
     lift_led = {**good, "hook": "PR: 760 kg total, and here is how I did it."}
     assert any("hook leads with the lift" in b for b in outliers.remix_check([lift_led])[0][1])

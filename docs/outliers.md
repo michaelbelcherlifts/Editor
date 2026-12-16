@@ -19,16 +19,30 @@ own video. A paid tool does this; this is the free version, inside the editor.
    (Shorts against Shorts). The newest 3 are left out of the median because they are still growing. The median,
    not the mean, so one giant old video does not set the bar. 3x is an outlier; 10x and up is rare.
    A channel with fewer than 8 videos has no baseline. Old outliers are history; `--days` keeps what is current.
-4. **Break down.** Watch it (the pane reads its captions: `HR.one(id)` from `data/hook-research/youtube_hooks.js`
-   on a /watch page), then `outlier-break ID --hook "..." --hook-type TYPE --idea "..." --format "..." --why "..."
-   --payoff "..."`. The hook type is one of the 19 in `story.HOOK_TYPES`.
-5. **Remix.** `stylebrain outlier-remix ID --out FILE` prints what to keep and his box rules, and writes blank items in
-   the shape `idea-loop --file` reads, with an EVIDENCE line naming the outlier. Fill them (keep the premise
-   shape and hook type; change the people, the stat and the payoff; never copy bar for bar), then
-   `stylebrain outlier-remix-check FILE` (blanks, `box-check`, his knowledge rules). With his OK, `idea-loop --file FILE`
-   puts them on the calendar.
+4. **Study, by script.** `stylebrain outlier-study --top 10` downloads each new outlier (yt-dlp), transcribes it
+   with the local speech tool (YouTube's own captions when none is installed), reads the words burned into the
+   picture and the cuts through the video map (the Mac's text recogniser), measures it, and deletes the download.
+   What is measured, with no model asked: what is said and shown in the first 3 s, the hook types, whether the hook
+   has a question, "you" or a number, when a stake is named (inside 10 s or it is not a hook stake), the first cut,
+   cuts per 10 s, words a minute, the share that is talk, changes of speaker, and a format named by rule.
+   From a cloud thread, `OF.captions(ids)` on a /watch page plus `outlier-captions FILE` gives the same from the
+   transcript alone (no cuts, no on-screen text). `outlier-patterns` counts what the studied outliers share.
+   `stylebrain outlier-run` does steps 2 to 4 in one command; that is the round to schedule.
+5. **Break down.** `outlier-break ID` prints the card with what the scripts measured. `--why`, `--idea` and the
+   rest are for what a script cannot see; they are optional.
+6. **Remix, with his own spin.** `stylebrain outlier-remix ID --out FILE` prints what to keep and his rules, and
+   writes blank items in the shape `idea-loop --file` reads, with an EVIDENCE line naming the outlier. Each item
+   names its `spin` (what is his, in a line) and what it `changed`: at least two of stat, stake, people, setting,
+   structure, payoff, frame. For a creator marked `"friend": true` on the watch list it is three, and one must be
+   the structure or the frame. Its hook and title may not share a run of four words with the original's, and most
+   of the hook's words must be its own. `stylebrain outlier-remix-check FILE` holds all of that, the box and his
+   knowledge rules. With his OK, `idea-loop --file FILE` puts it on the calendar.
 
-The thinking in steps 4 and 5 is Claude's, in the thread, on his subscription. No paid model or API is called.
+Steps 1 to 5 use no language model. Only writing the remix itself (step 6) is Claude's, in the thread, on his
+subscription, and the check on it is a script. No paid model or API is called.
+
+Two stores: his Mac's (`library/outliers/`) and the shared one. `outlier-merge OTHER/store.json` folds one into
+the other and keeps both sides' scans, studies and breakdowns.
 
 ## Where things are
 
@@ -44,4 +58,6 @@ The thinking in steps 4 and 5 is Claude's, in the thread, on his subscription. N
 - `outlier-scan` in Python has not run against YouTube (the cloud is blocked); its parsing is tested on the same
   JSON shapes the pane read on 16 Dec. If YouTube refuses a bare client, set `STYLEBRAIN_YT_CLIENT` to the
   current web client version from the pane (`ytcfg.get('INNERTUBE_CONTEXT').client.clientVersion`).
+- `outlier-study` (download, whisper, Vision text reading) has not run on his Mac yet; it is tested with stand-in
+  tools. The transcript-only route ran for real on 16 Dec (3 outliers).
 - Shorts lists carry no dates; `outlier-scan` fetches them for the top outliers (`--details`).

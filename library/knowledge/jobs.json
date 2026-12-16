@@ -534,19 +534,21 @@
    "about": "find videos that beat their own creator's usual, break down why, remix them for him (the free outlier studio)",
    "scopes": [
     "hook",
-    "calendar"
+    "calendar",
+    "remix"
    ],
    "read": [
     "docs/outliers.md"
    ],
    "first": [
     "stylebrain watch",
-    "stylebrain outlier-scan --watch   (his Mac; from the cloud: data/outliers/youtube_outliers.js in the browser pane, then outlier-ingest FILE)",
-    "stylebrain outliers --days 60"
+    "stylebrain outlier-run   (his Mac, no model: scan the watch list, date the outliers, download + transcribe + read on-screen text for the new ones, print the patterns)",
+    "from the cloud instead: data/outliers/youtube_outliers.js in the browser pane (OF.scan, OF.pack, OF.dates, OF.captions), then outlier-ingest FILE and outlier-captions FILE",
+    "stylebrain outliers --days 60, stylebrain outlier-patterns"
    ],
    "after": [
-    "stylebrain outlier-break ID --hook ... --hook-type ... --why ...  (after watching it)",
-    "stylebrain outlier-remix ID --out FILE, fill it, stylebrain outlier-remix-check FILE",
+    "stylebrain outlier-break ID  (the card: what the scripts measured; add --why only for what a script cannot see)",
+    "stylebrain outlier-remix ID --out FILE, fill it with a spin and what changed, stylebrain outlier-remix-check FILE",
     "stylebrain idea-loop --file FILE only with his OK on the remix, then plan-sync push",
     "stylebrain research-log outliers \"what it found\""
    ]

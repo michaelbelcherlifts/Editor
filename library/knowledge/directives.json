@@ -3737,6 +3737,60 @@
     "check:script-check",
     "code:src/stylebrain/box.py"
    ]
+  },
+  {
+   "id": "remix-own-spin",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "A remix of another creator's video must be his own: it names its spin, changes at least two of stat, stake, people, setting, structure, payoff, frame (three for a friend's video, and then the structure or the frame), and shares no run of four words with the original's hook or title",
+   "state": "built",
+   "quote": "a lot of these guys are my friends. I don't want to be, quote, stealing content, even though that is the game. We want it to be different enough to where I have my own spin on it.",
+   "held": [
+    "check:outlier-remix-check",
+    "code:src/stylebrain/outlierstudy.py"
+   ],
+   "verify": [
+    {
+     "command": "outlier-remix-check"
+    },
+    {
+     "file": "src/stylebrain/outlierstudy.py"
+    }
+   ]
+  },
+  {
+   "id": "outlier-pipeline-scripts",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "The outlier pipeline is scripts, not a language model: pulling every watched creator, transcribing and reading on-screen text are commands that run with no model in the loop, starting with a small watch list and built to grow to every creator",
+   "state": "built",
+   "quote": "the goal is to not use an LLM just yet and have scripts that can pull everything and then transcribe and do OCR",
+   "held": [
+    "check:outlier-run",
+    "check:outlier-study",
+    "check:outlier-patterns",
+    "code:src/stylebrain/outlierstudy.py"
+   ],
+   "verify": [
+    {
+     "command": "outlier-run"
+    },
+    {
+     "command": "outlier-study"
+    },
+    {
+     "command": "outlier-patterns"
+    },
+    {
+     "file": "src/stylebrain/outlierstudy.py"
+    }
+   ]
   }
  ]
 }
