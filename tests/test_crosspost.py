@@ -172,3 +172,17 @@ def test_facebook_added_to_older_reels_unless_turned_off(tmp_path):
     p2 = plan.schedule(a["id"], MON, platforms=["instagram"])
     crosspost.make(plan, p2["id"], base=tmp_path)
     assert plan.post(p2["id"])["platforms"] == ["instagram"]
+
+
+def test_ai_made_parts_ask_for_each_apps_ai_label():
+    recipe = {"steps": ["ps2-voices story.json --engine chatterbox"], "effects": [{"id": "pixel_box"}],
+              "sounds": [], "assets": [], "song": None, "hook": "runway walk", "ai": ["background scene"]}
+    parts = crosspost.ai_parts(recipe)
+    assert parts[0] == "background scene" and "chatterbox" in parts and "ps2-voices" in parts
+    assert crosspost.ai_parts({"steps": ["cut 3.2"], "hook": "runway walk", "ai": "none"}) == []
+    vs = crosspost.build(idea(hook="A hook"), ["instagram", "tiktok", "youtube-shorts"], "follow", ai=parts)
+    for v in vs:
+        assert any(p.startswith("AI made parts") for p in v.problems), v.platform
+    assert "2 Dec 2026" in next(v for v in vs if v.platform == "instagram").paste()
+    clean = crosspost.build(idea(hook="A hook"), ["instagram"], "follow")
+    assert not any("AI made" in p for p in clean[0].problems)

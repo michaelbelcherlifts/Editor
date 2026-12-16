@@ -2857,6 +2857,25 @@
      "file": "tests/test_dashdata.py"
     }
    ]
+  },
+  {
+   "id": "ai-label-realistic",
+   "said": "2026-12-16",
+   "who": "research",
+   "scope": [
+    "distribution"
+   ],
+   "rule": "Realistic AI (cloned or stock AI voice, AI-generated photo or video) gets the app's AI label before posting; Instagram keeps unlabeled realistic AI out of recommendations from 2 Dec 2026 and repeat cases bar the whole profile, while a labeled post is not held back. Pixel art and minor AI edits are exempt.",
+   "state": "built",
+   "quote": "MacRumors and Android Headlines, 2 Dec 2026, on Instagram's creators blog post",
+   "verify": [
+    {
+     "command": "crosspost"
+    },
+    {
+     "file": "tests/test_crosspost.py"
+    }
+   ]
   }
  ]
 }

@@ -92,7 +92,8 @@
     "stylebrain know-check \"THE LINE\""
    ],
    "after": [
-    "stylebrain hook-check"
+    "stylebrain hook-check",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "script": {
@@ -114,7 +115,8 @@
    ],
    "after": [
     "stylebrain script-check",
-    "stylebrain shoot-list"
+    "stylebrain shoot-list",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "animation": {
