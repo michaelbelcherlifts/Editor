@@ -41,6 +41,19 @@ Do not read these whole to find something. Two commands print only what a job ne
   --words "..."`.
 - Test any hook line, on-screen text, script, caption or idea with `uv run stylebrain know-check` before showing it to him.
 
+## Hard stops (14 Dec 2026; read `docs/hard-stops.md` before any edit, render or code change)
+
+- One edit at a time on his machine. Before Resolve or any render: `uv run stylebrain edit-lock take NAME --resolve
+  "Resolve project"`. If it refuses, stop and say who holds it; never work around it. Switch Resolve's project only
+  with `resolve-open`. Release when finished or parked.
+- Never fill his memory ("You just blew up my computer"). Heavy commands run under `stylebrain run-capped -- CMD`;
+  pools take their size from `stylebrain workers`, never the core count; stream frames, never hold them.
+- His markers are never lost and never asked for twice: `markers --everywhere` reads every timeline, and
+  `markers-saved` is the copy on disk. Never tell him they may not have saved.
+- Nothing reaches him unreviewed: `stylebrain preshow FILE ...` must pass on the exact file (blips, sync, pauses,
+  grade against the source, overlays, a second reviewer). Not checked is not a pass; say "checked" only with it.
+- Code is never changed in the checkout a running edit uses. Music is his: add no song he did not name.
+
 ## Rules
 
 - Never edit a Resolve timeline in place to cut, trim or move clips. Change the

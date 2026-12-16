@@ -7,18 +7,22 @@
     "edit"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/talk-edit/SKILL.md",
     ".claude/skills/house-rules/SKILL.md",
     "docs/techniques/sound-and-cut-timing.md"
    ],
    "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
     "stylebrain rules",
-    "stylebrain markers",
     "stylebrain show"
    ],
    "after": [
     "stylebrain build  (relay the report; say the new length in one line)",
-    "after a re-render: stylebrain glance NEW --against OLD, and look only at what changed"
+    "after a re-render: stylebrain glance NEW --against OLD, and look only at what changed",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
    ]
   },
   "first-cut": {
@@ -27,17 +31,22 @@
     "edit"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/autopilot/SKILL.md",
     ".claude/skills/house-rules/SKILL.md"
    ],
    "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
     "stylebrain rules",
     "stylebrain presets",
     "stylebrain auto"
    ],
    "after": [
     "list every cut autopilot made",
-    "stylebrain build"
+    "stylebrain build",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
    ]
   },
   "lift": {
@@ -47,17 +56,22 @@
     "footage"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/talk-edit/SKILL.md",
     "docs/techniques/cut-on-action.md"
    ],
    "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
     "stylebrain footage-find --lift NAME",
     "stylebrain reps CLIP --sheet",
     "stylebrain rep-check"
    ],
    "after": [
     "stylebrain rep-trim",
-    "stylebrain build"
+    "stylebrain build",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
    ]
   },
   "hook": {
@@ -156,6 +170,7 @@
     "look"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/colour-look/SKILL.md",
     "docs/signature-look.md",
     "docs/grading-pipeline.md",
@@ -167,7 +182,8 @@
     "stylebrain signature-trace"
    ],
    "after": [
-    "stylebrain signature-sheet"
+    "stylebrain signature-sheet",
+    "stylebrain preshow GRADED --source UNGRADED --same-light  (the grade against the source: not darker, not greyer, light as even; before he sees it)"
    ]
   },
   "sound": {
@@ -200,6 +216,7 @@
     ".claude/skills/export/SKILL.md"
    ],
    "first": [
+    "stylebrain preshow FILE --status  (the file he approved has a passing review)",
     "stylebrain recipe-set --intent NAME --hook-line \"...\" --hook-type TYPE --look NAME",
     "stylebrain finish"
    ],
@@ -330,16 +347,21 @@
     "story"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/long-form/SKILL.md",
     "docs/long-form.md",
     "docs/techniques/most-replayed.md"
    ],
    "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
     "stylebrain outline",
     "stylebrain chapters"
    ],
    "after": [
-    "stylebrain longform-check"
+    "stylebrain longform-check",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
    ]
   },
   "autoclip": {
@@ -349,13 +371,18 @@
     "model"
    ],
    "read": [
+    "docs/hard-stops.md",
     ".claude/skills/auto-clip/SKILL.md"
    ],
    "first": [
+    "stylebrain edit-lock take NAME --resolve \"Resolve project\" (if refused, stop)",
+    "stylebrain markers --everywhere",
     "stylebrain clip-find VIDEO"
    ],
    "after": [
-    "stylebrain clip-cut"
+    "stylebrain clip-cut",
+    "stylebrain preshow FILE ... (before he sees it)",
+    "stylebrain edit-lock release NAME"
    ]
   },
   "review": {
@@ -478,16 +505,19 @@
     "process"
    ],
    "read": [
+    "docs/hard-stops.md",
     "docs/system.md"
    ],
    "first": [
+    "work in a separate clone or worktree, never in the checkout a running edit uses (stylebrain edit-lock shows who holds the machine)",
     "stylebrain where KEYWORD",
     "stylebrain know --gaps"
    ],
    "after": [
     "uv run pytest",
     "add the module's line to docs/layout.md",
-    "stylebrain know-verify"
+    "stylebrain know-verify",
+    "any pool takes its size from machine.workers(); any heavy command goes through machine.watched or `stylebrain run-capped`"
    ]
   }
  }

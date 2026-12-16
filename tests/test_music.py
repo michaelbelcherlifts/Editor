@@ -151,7 +151,7 @@ def test_music_commands_and_build(song, tmp_path, monkeypatch, capsys):
 
     from stylebrain import cli, resolve_builder
     project = Project(fps="30")
-    monkeypatch.setattr(resolve_builder, "connect", lambda: Resolve(project))
+    monkeypatch.setattr(resolve_builder, "connect", lambda *a, **k: Resolve(project))
     main(["build"])
     out = capsys.readouterr().out
     assert "not lowered under the voice" in out and "music on A2: 1" in out      # /v/a.mov is not a real file here

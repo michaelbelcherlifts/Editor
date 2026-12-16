@@ -28,9 +28,14 @@ class Info:
 
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
-    """Run a command, turning failure into an EditError with the tool's own message."""
+    """Run a command, turning failure into an EditError with the tool's own message.
+
+    Every call is under the memory watch (`machine.watched`): a command that passes the limit for one
+    job, or that leaves the machine short of memory, is stopped with everything it started.
+    """
+    from .machine import watched
     try:
-        return subprocess.run(cmd, capture_output=True, check=True, **kw)
+        return watched(cmd, check=True, **kw)
     except FileNotFoundError:
         raise EditError(f"{cmd[0]} is not installed") from None
     except subprocess.CalledProcessError as e:
