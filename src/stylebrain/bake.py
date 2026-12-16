@@ -1408,6 +1408,78 @@ def mirror(src: str, out: str, start: float = 0.0, end: float | None = None, kee
     return out
 
 
+def radial_blur_frame(frame, amount: float, centre=(0.5, 0.5), samples: int = 12):
+    """One frame of the radial blur: copies of the frame scaled up round `centre` (shares of width and
+    height) by up to 1 + 0.3 * `amount`, averaged, so it smears outward from that point. 0 is the frame."""
+    import cv2
+    import numpy as np
+    if amount <= 0:
+        return frame
+    h, w = frame.shape[:2]
+    cx, cy = centre[0] * w, centre[1] * h
+    f = np.asarray(frame, np.float32)
+    acc = np.zeros_like(f)
+    top = 1 + 0.3 * amount
+    for k in range(samples):
+        s = 1 + (top - 1) * k / max(samples - 1, 1)
+        M = np.float32([[s, 0, cx * (1 - s)], [0, s, cy * (1 - s)]])
+        acc += cv2.warpAffine(f, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return np.clip(acc / samples + 0.5, 0, 255).astype(np.uint8)
+
+
+def radial_hit(src: str, out: str, at, length: float = 0.2, strength: float = 0.7, centre=(0.5, 0.5),
+               max_width: int = 1080) -> str:
+    """The radial blur hit (DM reel #26, simon__saad's 'viral effects, gym edition'): on each beat in `at`
+    (seconds, one or a list) the shot smears outward from `centre` for `length` seconds, hardest on the beat
+    and easing out, inside one shot rather than as a cut transition. `strength` 0.1 to 1. Frames are
+    streamed; audio is kept."""
+    import subprocess
+
+    import numpy as np
+    beats = sorted(float(a) for a in (at if isinstance(at, (list, tuple)) else [at]))
+    if not beats or not 0.03 <= length <= 1.0 or not 0.1 <= strength <= 1.0:
+        raise EditError("radial hit needs a beat, length 0.03 to 1 s and strength 0.1 to 1")
+    if not (0 <= centre[0] <= 1 and 0 <= centre[1] <= 1):
+        raise EditError("the centre is x,y as shares of the frame, 0 to 1")
+    i = info(src)
+    w, h = i.width, i.height
+    if w > max_width:
+        h, w = int(round(h * max_width / w / 2) * 2), max_width
+    w, h = w - w % 2, h - h % 2
+    fps = i.fps or 30
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
+           "-i", "-"]
+    if has_audio(src):
+        cmd += ["-i", src, "-map", "0:v", "-map", "1:a", "-c:a", "copy", "-shortest"]
+    enc = subprocess.Popen(cmd + _VIDEO_OUT + [out], stdin=subprocess.PIPE)
+    size, n = w * h * 3, 0
+    try:
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            t = n / fps
+            n += 1
+            e = max((1 - (t - b) / length) ** 2 for b in beats if b - 0.5 / fps <= t < b + length) \
+                if any(b - 0.5 / fps <= t < b + length for b in beats) else 0.0
+            if e <= 0:
+                enc.stdin.write(buf)
+                continue
+            f = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+            enc.stdin.write(radial_blur_frame(f, strength * min(1.0, e), centre).tobytes())
+    finally:
+        dec.stdout.close()
+        dec.wait()
+        enc.stdin.close()
+        enc.wait()
+    if enc.returncode != 0:
+        raise EditError("could not write the radial hit clip")
+    return out
+
+
 def glow_frame(frame, matte, on: float = 1.0, room: float = 0.55, glow: float = 0.03, colour=(255, 255, 255)):
     """One frame of the flicker silhouette: the room pulled darker by `room` (0 leaves it, 1 is black) and
     his shape filled with a bright `colour` and a soft glow `glow` of the width wide, at strength `on`

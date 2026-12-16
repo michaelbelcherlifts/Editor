@@ -2279,5 +2279,69 @@
   "looks": [
    "cinematic"
   ]
+ },
+ "film-emulation": {
+  "title": "Film emulation node (Resolve's print LUT, turned down)",
+  "about": "DM reel #35 (maxt.xp): grade in DaVinci Wide Gamut, then Resolve's built-in Kodak 2383 print LUT on its own node, its strength lowered with Key Output Gain instead of run at 100%. The top comment's fix is kept: every adjustment happens in wide gamut before the conversion out. No node raises saturation (his rule); his default look stays neon.",
+  "project": "Project: DaVinci YRGB, timeline colour space DaVinci Wide Gamut / DaVinci Intermediate, output Rec.709 Gamma 2.4 (docs/grading-pipeline.md). Build the nodes in this order, serial, at the timeline level for a whole video. Grade under the print LUT, never after it.",
+  "nodes": [
+   {
+    "name": "Into wide gamut",
+    "op": "cst",
+    "set": {
+     "frm": "Rec.709 Gamma 2.4 (or the camera: S-Gamut3.Cine / S-Log3)",
+     "to": "DaVinci Wide Gamut / DaVinci Intermediate"
+    },
+    "why": "every adjustment is made in wide gamut, before any conversion to Rec.709 (the top comment's correction on #35)"
+   },
+   {
+    "name": "Balance",
+    "op": "balance",
+    "set": {
+     "temp": 0,
+     "tint": 0
+    },
+    "why": "neutralise the light first so the print sits on clean colour"
+   },
+   {
+    "name": "Contrast",
+    "op": "contrast",
+    "set": {
+     "amount": 1.05,
+     "pivot": 0.43
+    },
+    "why": "a little shape on luminance only; the print LUT brings most of the contrast"
+   },
+   {
+    "name": "Saturation",
+    "op": "saturation",
+    "set": {
+     "amount": 0.95
+    },
+    "why": "the RGB/HSV mixer step from #35, kept at or below unity: never a saturation boost"
+   },
+   {
+    "name": "Out to Cineon",
+    "op": "cst",
+    "set": {
+     "frm": "DaVinci Wide Gamut / DaVinci Intermediate",
+     "to": "Rec.709 / Cineon Film Log"
+    },
+    "why": "the print LUT expects Cineon Film Log with Rec.709 primaries; fed wide gamut it pushes colours far out"
+   },
+   {
+    "name": "Film emulation",
+    "op": "filmprint",
+    "set": {
+     "lut": "Rec709 Kodak 2383 D65",
+     "gain": 0.6
+    },
+    "why": "Resolve's built-in print emulation at reduced Key Output Gain (50 to 70%), so it flavours rather than takes over; Rec709 Fujifilm 3513DI D65 for a cooler print"
+   }
+  ],
+  "mix": 1.0,
+  "looks": [
+   "cinematic"
+  ]
  }
 }
