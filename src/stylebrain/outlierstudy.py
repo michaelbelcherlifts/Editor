@@ -223,7 +223,16 @@ def study(v: dict, work: str | Path, keep_video: bool = False, people: bool = Fa
     from . import transcribe as tr
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    video = Path((fetch or reference.fetch)(v["url"], work, max_height=720))
+    try:
+        if fetch:
+            video = Path(fetch(v["url"], work, max_height=720))
+        else:       # with a local transcript the captions are not needed, and asking for them is what YouTube rate-limits
+            video = Path(reference.fetch(v["url"], work, max_height=720, subs=not tr.available()))
+    except Exception:
+        for f in work.glob(f"{v['id']}.*"):         # a failed download leaves parts behind; the study files are kept
+            if not f.name.endswith((".words.json", ".map.json")):
+                f.unlink(missing_ok=True)
+        raise
     words_file = work / f"{v['id']}.words.json"
     segs: list[dict] = []
     try:
