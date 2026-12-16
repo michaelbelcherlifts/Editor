@@ -114,3 +114,24 @@ def test_trend_sources_due_prompt_and_mark(tmp_path):
     with pytest.raises(ValueError):
         ts.mark(["nope"], sources, today, state)
     assert len(ts.load()) >= 5
+
+
+def test_listicle_plan_reveals_bottom_up_and_feeds_the_countdown(tmp_path):
+    import pytest
+    from stylebrain import listicle
+    from stylebrain.edl import EditError
+    items = listicle.parse_items(["Total=760 kg", "Squat", "2-mile=13:25"])
+    p = listicle.plan("Every stat ranked", items, secs=2, hook=1.5, last=1.5)
+    assert [s["rank"] for s in p["shots"]] == [3, 2, 1]
+    assert p["shots"][0]["at"] == 1.5 and p["shots"][-1]["secs"] == 3.0 and p["length"] == 8.5
+    g = p["graphic"]
+    assert g["template"] == "countdown" and [x["label"] for x in g["params"]["picks"]] == ["2-mile", "Squat", "Total"]
+    assert g["params"]["picks"][0]["note"] == "13:25" and "note" not in g["params"]["picks"][1]
+    assert not p["warnings"]
+    late = listicle.plan("Late", items, hook=7)
+    assert any("loop 1" in w for w in late["warnings"])
+    tiers = listicle.plan("Tiers", items, tiers="SA")["graphic"]
+    assert tiers["template"] == "pixel_tiers" and tiers["params"]["picks"][-1] == ["S", "Total"]
+    with pytest.raises(EditError):
+        listicle.parse_items(["only one"])
+    assert "#1 Total (760 kg)" in listicle.text(p)

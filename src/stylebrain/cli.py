@@ -4337,6 +4337,16 @@ def cmd_trend_stale(args) -> None:
     print(plansync.stale_text(_plan(), args.days))
 
 
+def cmd_listicle_plan(args) -> None:
+    from . import listicle
+    p = listicle.plan(args.title, listicle.parse_items(args.items), secs=args.secs, hook=args.hook,
+                      last=args.last, tease=args.tease, tiers=args.tiers or "")
+    print(listicle.text(p))
+    if args.save:
+        Path(args.save).write_text(json.dumps(p["graphic"]["params"], indent=1))
+        print(f"graphic params saved to {args.save}")
+
+
 def cmd_trend_sources(args) -> None:
     import datetime as dt
     from . import trendsources as ts
@@ -5567,6 +5577,13 @@ def main(argv: list[str] | None = None) -> None:
     add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
+    add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",
+        A("title"), A("items", nargs="+", help="ITEM or ITEM=NOTE, best (#1) first"),
+        A("--secs", type=float, default=2.0, help="seconds per item (default 2)"),
+        A("--hook", type=float, default=1.5, help="seconds of title card before the first reveal"),
+        A("--last", type=float, default=1.5, help="#1 stays this many times longer"),
+        A("--tease", default="WAIT FOR #1"), A("--tiers", help="tier letters such as SABC for a tier list instead"),
+        A("--save", help="write the graphic params JSON here"))
     add("trend-sources", cmd_trend_sources, "trend roundup pages due for a read, the web-fetch prompt for them, and marking them read",
         A("--prompt", action="store_true", help="print the instructions for a web-fetch agent"),
         A("--read", nargs="+", metavar="NAME", help="mark these pages read today"))
