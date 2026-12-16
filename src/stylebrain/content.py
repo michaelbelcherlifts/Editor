@@ -256,7 +256,7 @@ class Plan:
                 "draft": draft, "status": status, "hold": hold, "added": dt.date.today().isoformat(),
                 **{k: bet.get(k) for k in BET_FIELDS}}
         if series:
-            idea["episode"] = 1 + max((i["episode"] or 0 for i in self.ideas if i.get("series") == series), default=0)
+            idea["episode"] = 1 + max((int(i["episode"] or 0) for i in self.ideas if i.get("series") == series), default=0)
         self.ideas.append(idea)
         return idea
 
@@ -280,18 +280,38 @@ class Plan:
         self._check(**{k: v for k, v in fields.items() if k in ("pillar", "format", "cta", "series", "status")})
         self._check_bet(fields)
         for k, v in fields.items():
-            if k not in idea and k != "hold" and k not in BET_FIELDS:
+            if k not in idea and k not in ("hold", "one_off") and k not in BET_FIELDS:
                 raise EditError(f"ideas have no field {k!r} (fields: {', '.join(idea)})")
             if k == "score" and v is not None:
                 v = float(v)
+            if k == "episode" and v is not None:
+                try:
+                    v = int(v)
+                except (TypeError, ValueError):
+                    raise EditError(f"episode is a whole number, not {v!r}")
+            if k == "one_off" and isinstance(v, str):
+                if v.lower() not in ("true", "false", "yes", "no", "1", "0"):
+                    raise EditError(f"one_off is true or false, not {v!r}")
+                v = v.lower() in ("true", "yes", "1")
             if k == "shots" and isinstance(v, str):
                 v = [s.strip() for s in v.split(";") if s.strip()]
             idea[k] = v
         return idea
 
+    def add_note(self, idea_id: str, text: str) -> dict:
+        """Add a sentence to the end of an idea's note (research re-checks, dated evidence)."""
+        idea = self.idea(idea_id)
+        text = text.strip()
+        if not text:
+            raise EditError("nothing to add to the note")
+        old = (idea.get("note") or "").rstrip()
+        idea["note"] = f"{old} {text}" if old else text
+        return idea
+
     def _check_bet(self, bet: dict) -> None:
         extra = set(bet) - set(BET_FIELDS) - {"pillar", "format", "cta", "series", "status", "title", "hook", "source",
-                                              "location", "shots", "note", "score", "draft", "hold", "episode"}
+                                              "location", "shots", "note", "score", "draft", "hold", "episode",
+                                              "one_off"}
         if extra:
             raise EditError(f"unknown field(s) {', '.join(sorted(extra))}")
         if bet.get("goal") is not None and bet["goal"] not in GOALS:

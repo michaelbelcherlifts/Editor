@@ -92,7 +92,8 @@
     "stylebrain know-check \"THE LINE\""
    ],
    "after": [
-    "stylebrain hook-check"
+    "stylebrain hook-check",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "script": {
@@ -114,7 +115,8 @@
    ],
    "after": [
     "stylebrain script-check",
-    "stylebrain shoot-list"
+    "stylebrain shoot-list",
+    "stylebrain listicle-plan \"TITLE\" \"ITEM=NOTE\" ...  (a ranked list as shots + countdown params; listicles break out most often)"
    ]
   },
   "animation": {
@@ -414,12 +416,14 @@
     "data/technique-research/README.md"
    ],
    "first": [
+    "stylebrain research-next --round N  (the creator and tools with the biggest gap, and every pane call for the round)",
     "stylebrain research-kit --tools avsync,rampfind  (once per change of tools; then one loader line per page)",
-    "in the pane: kit.start(['avsync','rampfind'], 30), then kit.poll() until it returns results, on each video; kit.dump() once at the end"
+    "stylebrain pace-shape --library and technique-targets  (what is measured already; add new numbers to data/technique-research/targets.json with their round)"
    ],
    "after": [
     "stylebrain research-digest ROUND.json --save  (the table for the note and the PR; never paste raw rows)",
-    "stylebrain research-log technique \"what it found\""
+    "stylebrain research-log technique \"what it found\"",
+    "add the round number to data/technique-research/coverage.json for that creator and tool"
    ]
   },
   "growth-research": {
@@ -436,13 +440,16 @@
    "first": [
     "stylebrain plan-sync pull",
     "stylebrain plan-brief  (never open plan.json)",
+    "stylebrain trend-stale  (trend ideas whose evidence is over 14 days old: re-check the coming posts first)",
+    "stylebrain trend-sources  (roundup pages due; --prompt for a web-fetch agent, then --read NAME ...)",
     "in the pane, after the kit loader: kit.scout(['query one','query two'], 'week'), then kit.poll(), then kit.dump()",
     "stylebrain research-digest SCOUT.json --save"
    ],
    "after": [
     "stylebrain know-check \"IDEA TEXT\" --context idea",
     "stylebrain idea-find WORDS  (a duplicate? change it with idea-set)",
-    "stylebrain idea-add",
+    "stylebrain idea-add  (a trend one-off: idea-set ID --set one_off=true)",
+    "stylebrain idea-set ID --add-note \"Re-check DATE (source): ...\"  (dated evidence on an existing idea)",
     "stylebrain plan-sync push --label \"growth rN\"  (backs up into one zip; no plan.before files)",
     "stylebrain research-log growth \"what it found\""
    ]
@@ -474,10 +481,12 @@
     "docs/dashboard.md"
    ],
    "first": [
+    "stylebrain dashboard-data pull /mnt/project-files/dashboard/data   (in the cloud; on a computer, the folder the zips were unpacked into)",
     "stylebrain dashboard"
    ],
    "after": [
-    "uv run pytest tests/test_dashboard.py"
+    "uv run pytest tests/test_dashboard.py tests/test_dashdata.py",
+    "stylebrain dashboard-data push FOLDER   (when data changed, so it does not live on one computer only)"
    ]
   },
   "templates": {

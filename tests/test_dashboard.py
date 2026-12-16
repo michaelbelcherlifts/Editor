@@ -367,3 +367,18 @@ def test_the_blank_frame_is_a_real_picture():
     png = dash._BLANK_PNG
     assert png[:8] == b"\x89PNG\r\n\x1a\n" and png[12:16] == b"IHDR"
     assert struct.unpack(">I", png[29:33])[0] == zlib.crc32(png[12:29])
+
+
+def test_a_media_library_clip_plays_on_hover(tmp_path):
+    from stylebrain import assets
+    clip = tmp_path / "snow.mp4"
+    clip.write_bytes(b"video")
+    a = assets.add(clip, kind="background", type="minecraft", title="Snow biome", base=tmp_path)
+    assert "data-clip" not in dash.respond(tmp_path, "GET", "/assets")[1].split("<script>")[0]
+    thumbs = assets.root(tmp_path) / "thumbs"
+    thumbs.mkdir(exist_ok=True)
+    (thumbs / f"{a['id']}.jpg").write_bytes(b"jpg")
+    (thumbs / f"{a['id']}.mp4").write_bytes(b"small")
+    body = dash.respond(tmp_path, "GET", "/assets")[1]
+    assert f'data-clip="/clip/{a["id"]}"' in body and "mouseenter" in body
+    assert dash.static_file(tmp_path, f"/clip/{a['id']}")[0] == "video/mp4" and dash.static_file(tmp_path, "/clip/nothing") is None

@@ -262,6 +262,38 @@ song (the liveliest moment of each clip, 10 frames a shot at 30 fps); drop it un
 House look: the burst is a "training montage" sequence: each 0.3 s clip a battle-transition
 flash frame in, the talk resuming in the dialogue box.
 
+## Round 108: the shape library (`pace-shape`)
+
+Every cut timeline measured so far, 243 Shorts (the creator study plus rounds 101 to 107, round data used where
+a round re-measured a study clip), named by `uv run stylebrain pace-shape --library` (`src/stylebrain/pace_shape.py`):
+
+| shape | Shorts | median reach against own creator | above own median |
+|---|---|---|---|
+| eased (last fifth under 0.8x) | 95 | 1.02x | 51% |
+| even | 62 | 1.05x | 50% |
+| one take | 50 | 0.78x | 41% |
+| setup then busy (first shot 4 s or more) | 27 | 1.07x (p 0.68) | 58% |
+| crescendo (last fifth 1.8x or more, 8 cuts or more) | 6 | 1.02x | 60% |
+| mid-burst | 3 (all round 107) | | |
+
+- **No cutting shape beats another on reach** within a creator. One takes sit lower (0.78x; permutation
+  p about 0.05, one of five tests, so weak). Crescendos are rare (6) and not worse than eased endings (1.02x each), so `review`'s
+  end-heavy warning is a nudge, not a rule. A crescendo needs 8 cuts or more: with fewer, one late cut makes one by chance.
+- The creator study sampled a few frames a second and finds fast runs in only 2 of 232 Shorts; the rounds read every
+  frame. Mid-bursts are likely more common than 3; re-measure in the pane before counting them.
+- Every creator mixes shapes; MekLuvin is the most fixed (21 of 27 eased, never a one take).
+
+`pace-shape` on the current edit (or `--video FILE`, or `--cuts ... --seconds N`) prints the shape and the three
+closest measured Shorts; `--burst` places round 107's mid-video fast run for a talk of 30 s or more.
+`pace-shape --plan SHAPE --seconds N --per-minute R` writes cut times that give a shape (a skeleton for a first cut
+or a template; `profile` names each plan back as its shape, which a test holds).
+
+`uv run stylebrain technique-check KIND` (talk, music-montage, challenge, skit, lift, daily-log, explainer) holds a cut
+against the measured targets for its kind (`data/technique-research/targets.json`, each number with its round), and
+`technique-targets KIND` prints them with what to follow by hand: sound lead, captions, colour. With a song
+(`--music SONG`, or the edit's own) it also counts the cuts within a frame of a beat against chance; a music montage
+below 1.5x chance is pointed at `music-snap`.
+
 ## Next to measure
 
 - More "Day N" daily logs (Vince's #100daylockin and others) to test round 77's
