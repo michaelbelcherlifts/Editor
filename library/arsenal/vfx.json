@@ -788,5 +788,55 @@
   "looks": [],
   "resolve": "Fusion: Magic Mask him, ErodeDilate minus the matte for the ring, coloured Background through it, SoftGlow, Merge Screen; Freeze Frame first.",
   "about": "He freezes and a glowing outline traces round him while the room dims (the player-intro look). Offer it."
+ },
+ {
+  "id": "cut-build-up-montage",
+  "kind": "cut",
+  "name": "Crescendo montage",
+  "how": [
+   "stylebrain rapid-montage CLIP NEXT --out OUT --beats 0.0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.4,4.8,5.2,5.6,6.0,6.4,6.8,7.2,7.6,8.0 --build-up",
+   "--music SONG reads the beats from the song; four beats a cut, then two, one, then two cuts a beat over the last 15%"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "ending",
+   "motivation"
+  ],
+  "energy": 5,
+  "creators": [
+   "alexeubank"
+  ],
+  "sfx": [],
+  "looks": [],
+  "about": "A montage that speeds up into the end, every cut on a beat: long shots first, then 0.6 s, then 0.3 s cuts into the last frame (Alex Eubank's motivational Shorts). Offer it."
+ },
+ {
+  "id": "px-levelup-finish",
+  "kind": "cut",
+  "name": "Level-up finisher",
+  "style": "pixel",
+  "how": [
+   "stylebrain rapid-montage CLIP NEXT --out OUT --beats 0.0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.4,4.8,5.2,5.6,6.0,6.4,6.8,7.2,7.6,8.0 --build-up --finish levelup --finish-sub \"STR 98 > 99\"",
+   "stylebrain montage-finish MONTAGE --out OUT --cuts auto --sub \"STR 98 > 99\"  (on a montage made elsewhere; --text for other words)"
+  ],
+  "beats": [
+   "montage",
+   "payoff",
+   "ending",
+   "levelup"
+  ],
+  "energy": 5,
+  "creators": [
+   "alexeubank"
+  ],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "In the pixel look: a blocky white flash on every montage cut and, over the fast last cuts, a LEVEL UP card (his stat line typed under it) that steps in and bumps on every cut to the last frame. Offer it."
  }
 ]

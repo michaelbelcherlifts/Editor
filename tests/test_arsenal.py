@@ -2236,6 +2236,30 @@ def test_effects98_leaks_skin_two_shot_logos_stickers_captions_outline(tmp_path)
                if i["name"] in ("Logos and stingers", "Light leak", "Skin isolation", "Bouncing captions"))
 
 
+def test_effects99_levelup_finisher(tmp_path):
+    from stylebrain import finisher, media
+    assert abs(finisher.card_at([2, 4, 5, 6, 6.5, 7, 7.25, 7.5, 7.75], 8.0) - 6.0) < 1e-6   # where cuts halve, past 60%
+    assert finisher.card_at([1, 2, 3, 4, 5, 6, 7], 8.0) == 0.85 * 8.0
+    assert finisher.cuts_from_pieces([{"length": 1.0}, {"length": 0.5}, {"length": 0.25}]) == [1.0, 1.5]
+    card = finisher._card("LEVEL UP!", "STR 98 > 99", 300)
+    assert card.shape[2] == 4 and card.shape[1] <= 300 and card[..., 3].min() == 0 or card[..., 3].max() == 255
+    a = tmp_path / "m.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=90x160:r=30:d=3", str(a)])
+    r = finisher.finish(str(a), str(tmp_path / "f.mp4"), [1.0, 2.0, 2.5], at=2.0, sub="STR 1 > 2")
+    assert r["flashes"] == 3 and r["card_at"] == 2.0 and r["frames"] == 90
+    import subprocess
+
+    import numpy as np
+    def frame(t):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", r["out"], "-frames:v", "1", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(160, 90, 3)
+    assert frame(1.0).mean() > frame(0.5).mean() + 40                     # the flash on the cut
+    assert frame(2.9).std() > frame(0.5).std() + 5                          # the card is up at the end
+    with pytest.raises(EditError):
+        finisher.finish(str(a), str(tmp_path / "x.mp4"), [1.0], style="sparkle")
+
+
 def test_merged_text_effects_keep_their_examples_and_old_ids():
     """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
     ids = {e["id"] for e in arsenal.load()}

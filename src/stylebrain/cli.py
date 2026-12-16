@@ -1785,8 +1785,26 @@ def cmd_rapid_montage(args) -> None:
     r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
                               args.slow, args.size, music_start=args.music_start, count=args.count,
                               zoom_out=args.zoom_out, build_up=args.build_up)
+    if args.finish:
+        from pathlib import Path as _P2
+        from . import finisher
+        raw = str(_P2(r["out"]).with_suffix(".raw.mp4"))
+        _P2(r["out"]).replace(raw)
+        f = finisher.finish(raw, r["out"], finisher.cuts_from_pieces(r["pieces"]), args.finish, args.finish_text,
+                            args.finish_sub)
+        _P2(raw).unlink(missing_ok=True)
+        print(f"  {args.finish} finisher: {f['flashes']} flashes" + (f", the card in at {f['card_at']:.2f} s" if f["card_at"] is not None else ""))
     slow = sum(1 for p in r["pieces"] if p["slow"])
     print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
+
+
+def cmd_montage_finish(args) -> None:
+    from . import finisher
+    cuts = finisher.detect_cuts(args.clip) if args.cuts == "auto" else [_secs(c) for c in args.cuts.split(",") if c.strip()]
+    f = finisher.finish(args.clip, args.out, cuts, args.style, args.text, args.sub, _secs(args.at) if args.at else None,
+                        args.flash, args.colour)
+    print(f"wrote {f['out']}: {len(cuts)} cuts, {f['flashes']} flashes"
+          + (f", the card in at {f['card_at']:.2f} s" if f["card_at"] is not None else ""))
 
 
 def cmd_crosscut(args) -> None:
@@ -5263,7 +5281,15 @@ def main(argv: list[str] | None = None) -> None:
         A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
         A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"),
         A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"),
-        A("--build-up", action="store_true", help="speed the cutting up toward the end: 4 beats a cut, then 2, 1, then half a beat"))
+        A("--build-up", action="store_true", help="speed the cutting up toward the end: 4 beats a cut, then 2, 1, then half a beat"),
+        A("--finish", choices=["levelup", "flashes"], help="a finisher over the cuts: levelup (pixel flash on each cut, LEVEL UP card on the fast end) or flashes"),
+        A("--finish-text", default="LEVEL UP!"), A("--finish-sub", help="a stat line under the card, e.g. 'STR 98 > 99'"))
+    add("montage-finish", cmd_montage_finish, "a finisher over a montage's cuts: a flash on every cut and, in the pixel look, a LEVEL UP "
+        "card over the fast end that bumps on each cut",
+        A("clip"), A("--out", required=True), A("--cuts", default="auto", help="cut times 1.2,1.8,... or auto (found in the video)"),
+        A("--style", default="levelup", choices=["levelup", "flashes"]), A("--text", default="LEVEL UP!"), A("--sub"),
+        A("--at", help="when the card comes in (default: where the fast cuts start)"), A("--flash", type=float, default=0.85),
+        A("--colour", default="#ffffff"))
     add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
         A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
         A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))
