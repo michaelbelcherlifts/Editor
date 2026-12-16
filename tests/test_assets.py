@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -143,3 +144,24 @@ def test_pictures_come_from_source_links_when_the_file_is_elsewhere(tmp_path):
     assert asked == ["https://i.ytimg.com/vi/bqjAJvIOyKY/hqdefault.jpg", "https://x.test/a/lifter.jpg?v=2"]
     assert made == ["bg-snow-biome", "st-a-lifter"] and assets.thumb_of(assets.get("st-a-lifter", tmp_path), tmp_path).exists()
     assert assets.fetch_thumbs(tmp_path, lambda url: pic.read_bytes()) == []
+
+
+def test_clips_get_a_moving_preview_once(tmp_path):
+    clip = tmp_path / "snow.mp4"
+    clip.write_bytes(b"video")
+    photo = tmp_path / "shoe.jpg"
+    photo.write_bytes(b"picture")
+    a = assets.add(clip, kind="background", type="minecraft", title="Snow biome", base=tmp_path)
+    assets.add(photo, kind="still", type="shoes", title="Shoe", base=tmp_path)
+    calls = []
+
+    def run(cmd):
+        calls.append(cmd)
+        Path(cmd[-1]).write_bytes(b"small")
+
+    r = assets.make_previews(tmp_path, run=run)
+    assert r["made"] == [a["id"]] and len(calls) == 1 and "-an" in calls[0]            # stills get none; the preview is silent
+    assert assets.clip_of(assets.get(a["id"], tmp_path), tmp_path).name == f"{a['id']}.mp4"
+    assert assets.make_previews(tmp_path, run=run) == {"made": [], "skipped": 1, "failed": []}
+    assert assets.make_previews(tmp_path, only_missing=False, run=lambda cmd: (_ for _ in ()).throw(OSError("no ffmpeg")))["failed"] == [f"{a['id']}: OSError"]
+    assert assets.clip_of(assets.get(a["id"], tmp_path), tmp_path) is None

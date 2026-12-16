@@ -10,6 +10,8 @@ each one a line in every thread's file list. These commands replace that by hand
   nobody else changed the shared copy since the pull (two rounds used to overwrite each other), and files
   the copy it replaces in ONE zip of backups (`plan-backups.zip`), keeping the newest 200.
 - `plan-sync pack`: the old loose `plan.before-*.json` files moved into that zip.
+- `trend-stale`: trend ideas still waiting to be posted whose newest dated evidence is old, so a round
+  re-checks them (or drops them) without reading every note.
 """
 
 from __future__ import annotations
@@ -90,6 +92,79 @@ def brief(plan, today: dt.date | None = None, newest: int = 6) -> str:
     lines.append(f"Newest {min(newest, len(ideas))} ideas:")
     lines += [f"  {i['id']:<5}{i.get('added', ''):<11}{i['pillar']:<9}{i['title'][:80]}" for i in ideas[-newest:]]
     lines.append("Look for a duplicate with `idea-find WORDS`; add with `idea-add`, change with `idea-set ID`. Do not open plan.json.")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- trend ideas whose evidence is old
+
+_MONTHS = {m: n for n, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+_DMY = re.compile(r"\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(20\d\d)\b", re.I)
+_MY = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(20\d\d)\b", re.I)
+_ISO = re.compile(r"\b(20\d\d)-(\d\d)-(\d\d)\b")
+
+
+def note_dates(text: str) -> list[dt.date]:
+    """Every date written in a note: '7 Dec 2026', '2026-12-07', or 'Nov 2026' (read as the month's last day)."""
+    out = []
+    for d, m, y in _DMY.findall(text or ""):
+        try:
+            out.append(dt.date(int(y), _MONTHS[m[:3].lower()], int(d)))
+        except ValueError:
+            pass
+    for y, m, d in _ISO.findall(text or ""):
+        try:
+            out.append(dt.date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    stripped = _DMY.sub(" ", text or "")
+    for m, y in _MY.findall(stripped):
+        month = _MONTHS[m[:3].lower()]
+        nxt = dt.date(int(y) + (month == 12), month % 12 + 1, 1)
+        out.append(nxt - dt.timedelta(days=1))
+    return out
+
+
+def stale(plan, days: int = 14, today: dt.date | None = None) -> list[dict]:
+    """Trend ideas (source trend, or marked one_off) not yet posted or dropped, whose newest dated evidence (a
+    date in the note, hook or title, or the day it was added) is older than `days`. Ideas whose note calls
+    them evergreen are left out unless they are one-offs."""
+    today = today or dt.date.today()
+    live = {}
+    for p in plan.posts:
+        if p.get("status") != "dropped" and p.get("idea"):
+            live.setdefault(p["idea"], []).append(p)
+    out = []
+    for i in plan.ideas:
+        if not (i.get("source") == "trend" or i.get("one_off")):
+            continue
+        if i.get("status") in ("posted", "dropped", "done") or i.get("hold"):
+            continue
+        if re.search(r"\bevergreen\b", str(i.get("note") or ""), re.I) and not i.get("one_off"):
+            continue       # a format that does not age; nothing to re-check
+        dates = [d for d in note_dates(" ".join(str(i.get(k) or "") for k in ("note", "hook", "title", "added"))) if d <= today]
+        newest = max(dates) if dates else None
+        age = (today - newest).days if newest else None
+        if newest is None or age > days:
+            dates_on = sorted(p.get("date", "") for p in live.get(i["id"], []))
+            ahead = [d for d in dates_on if d >= today.isoformat()]
+            out.append({"id": i["id"], "title": i["title"], "newest": newest.isoformat() if newest else None, "age": age,
+                        "post": ahead[0] if ahead else None, "was_due": dates_on[-1] if dates_on and not ahead else None,
+                        "one_off": bool(i.get("one_off"))})
+    return sorted(out, key=lambda r: (r["post"] is None, r["was_due"] is None, r["post"] or r["was_due"] or "",
+                                      -(r["age"] if r["age"] is not None else 10**6)))
+
+
+def stale_text(plan, days: int = 14, today: dt.date | None = None) -> str:
+    rows = stale(plan, days, today)
+    if not rows:
+        return f"No trend idea waits on evidence older than {days} days."
+    lines = [f"{len(rows)} trend idea(s) whose newest dated evidence is over {days} days old (coming posts first, then past"
+             " posts never marked posted, then backlog):"]
+    for r in rows:
+        when = f"{r['age']} days old ({r['newest']})" if r["newest"] else "no date in the note"
+        slot = f"post {r['post']}" if r["post"] else (f"was due {r['was_due']}" if r["was_due"] else "backlog")
+        lines.append(f"  {r['id']:<5}{slot:<20}{when:<27}{r['title'][:70]}")
+    lines.append("Re-check the ones with a post first: `idea-set ID --add-note \"Re-check DATE: ...\"`, or move or drop the post if it faded.")
     return "\n".join(lines)
 
 

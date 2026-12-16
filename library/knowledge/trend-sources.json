@@ -1,0 +1,75 @@
+{
+ "about": "Free pages that publish Instagram/TikTok trend roundups. The cloud cannot fetch them with curl (proxy 403), so a round hands the due ones to a web-fetch agent with `stylebrain trend-sources --prompt`, then marks them read with `--read NAME ...`.",
+ "sources": [
+  {
+   "name": "newengen-ig",
+   "url": "https://newengen.com/insights/instagram-trends/",
+   "every": 7,
+   "gives": "weekly Instagram formats and audios with Reel counts"
+  },
+  {
+   "name": "newengen-xmas",
+   "url": "https://newengen.com/insights/christmas-tiktok-instagram-trends/",
+   "every": 7,
+   "gives": "holiday formats",
+   "season": [
+    11,
+    12
+   ]
+  },
+  {
+   "name": "napoleoncat",
+   "url": "https://napoleoncat.com/blog/instagram-reels-trends/",
+   "every": 14,
+   "gives": "monthly Reels trends with example views"
+  },
+  {
+   "name": "creatordb-audio",
+   "url": "https://creatordb.app/free-tools/trending-instagram-audio/",
+   "every": 7,
+   "gives": "trending audio with heat score, status (rising/peaking/returning) and Reel counts"
+  },
+  {
+   "name": "lightreel-ig",
+   "url": "https://lightreel.ai/blogs/whats-trending-on-instagram",
+   "every": 7,
+   "gives": "weekly winners and emerging formats"
+  },
+  {
+   "name": "sosial",
+   "url": "https://sosial.app/blog/instagram-reels-community-replies",
+   "every": 14,
+   "gives": "monthly Reels formats"
+  },
+  {
+   "name": "startups-monthly",
+   "url": "https://startups.co.uk/news/social-media-trends-december-2026/",
+   "every": 30,
+   "gives": "monthly audio list (URL changes each month: swap the month name)"
+  },
+  {
+   "name": "puregym-trends",
+   "url": "https://www.ausleisure.com.au/news/puregym-reveals-fitness-trends-set-to-shape-2027",
+   "every": 90,
+   "gives": "fitness search-interest growth (yearly report)"
+  },
+  {
+   "name": "virlo-fitness-formats",
+   "url": "https://virlo.ai/tiktok-ideas/fitness",
+   "every": 14,
+   "gives": "fitness formats ranked by breakout rate (share beating 2x the account's usual views)"
+  },
+  {
+   "name": "virlo-fitness-tags",
+   "url": "https://virlo.ai/data/hashtags/fitness",
+   "every": 7,
+   "gives": "gym hashtags with weekly video/view change"
+  },
+  {
+   "name": "socialpilot-tiktok",
+   "url": "https://www.socialpilot.co/blog/tiktok-trends",
+   "every": 7,
+   "gives": "TikTok sounds and templates with stage (rising/peak) and video counts"
+  }
+ ]
+}
