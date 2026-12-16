@@ -90,3 +90,27 @@ def test_the_page_charts_him_against_niche_creators_only(tmp_path, monkeypatch):
     empty = tmp_path / "empty"
     monkeypatch.setattr(analytics, "REPO", empty)
     assert "Nothing to chart" in dash.respond(empty, "GET", "/analytics", today=TODAY)[1]
+
+
+def test_his_reels_are_measured_from_the_files_and_shown(tmp_path):
+    repo = base_with(tmp_path)
+
+    class Out:
+        def __init__(self, stdout="", stderr=""):
+            self.stdout, self.stderr = stdout, stderr
+
+    def run(cmd):
+        if cmd[0] == "ffprobe":
+            return Out(stdout="20.0\n")
+        return Out(stderr="[Parsed_showinfo] n:0 pts_time:0.05 x\n[Parsed_showinfo] n:1 pts_time:2.5 x\n[Parsed_showinfo] n:2 pts_time:9.0 x\n pts_time:19.95\n")
+
+    r = analytics.measure_all([tmp_path / "2026-11-02_R1.mp4", tmp_path / "holiday.mp4"], tmp_path, run=run)
+    assert r["made"] == ["R1"] and r["unknown"] == ["holiday.mp4"] and r["total"] == 1
+    m = analytics.measures(tmp_path)["R1"]
+    assert (m["seconds"], m["cuts"], m["cuts_per_minute"], m["first_cut_at"]) == (20.0, 2, 6.0, 2.5)       # cuts on the first and last frames are not cuts
+    assert analytics.measure_all([tmp_path / "R1.mp4"], tmp_path, run=run)["made"] == []                   # measured once
+    assert analytics.measure_all([tmp_path / "x.mp4"], tmp_path, post="R0", run=run)["made"] == ["R0"]
+    d = analytics.view(tmp_path, repo, today=TODAY)
+    cuts = next(t for t in d["traits"] if t["what"] == "Cuts a minute")
+    assert cuts["you"] == 6.0 and any("2 of your 3 reels" in x for x in d["missing"])
+    assert analytics.post_for("reel_DdnMeQgxD2e_v2.mp4", ["DdnMeQ", "DdnMeQgxD2e", "zzz"]) == "DdnMeQgxD2e"

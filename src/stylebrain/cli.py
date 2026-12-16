@@ -2614,6 +2614,58 @@ def cmd_asset_merge(args) -> None:
     print(f"took in {r['assets']} new assets, {r['songs']} new songs and {r['uses']} new uses" + (f" ({r['renamed']} given a new id, theirs was taken)" if r["renamed"] else ""))
 
 
+def cmd_dashboard_data(args) -> None:
+    from . import dashdata
+    few = lambda names: (": " + ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")) if names else ""      # noqa: E731
+    if args.action == "push":
+        r = dashdata.push(args.folder)
+        print(f"sent {len(r['sent'])} files to {args.folder}{few(r['sent'])}; {r['same']} were already there")
+        if r["kept"]:
+            print(f"left alone, the shared copy is newer (pull first){few(r['kept'])}")
+    elif args.action == "pull":
+        r = dashdata.pull(args.folder, dry=args.dry_run)
+        print(("would take" if args.dry_run else "took") + f" in {len(r['new'])} new files{few(r['new'])}; replaced {len(r['replaced'])}{few(r['replaced'])}; "
+              f"{r['same']} the same; {len(r['mine_newer'])} newer here{few(r['mine_newer'])}")
+        if r["assets"]:
+            a = r["assets"]
+            print(f"media library: {a['assets']} new assets, {a['songs']} new songs, {a['uses']} new uses")
+        if r["aside"]:
+            print(f"the replaced copies are kept in {r['aside']}")
+    elif args.action == "status":
+        r = dashdata.status(args.folder)
+        print(f"{r['same']} files the same; only here {len(r['only_here'])}{few(r['only_here'])}; only in {args.folder} {len(r['only_there'])}{few(r['only_there'])}; "
+              f"different {len(r['differ'])}{few(r['differ'])}; the shared folder holds {r['bytes'] / 1e6:.1f} MB")
+    elif args.action == "pack":
+        made = dashdata.pack(args.folder, args.out or args.folder, args.max_mb)
+        print(f"packed {args.folder} into {len(made)} zips: " + ", ".join(str(m) for m in made))
+    else:
+        if not args.zips:
+            raise EditError("name the zips: dashboard-data unpack FOLDER --zips A.zip B.zip")
+        print(f"unpacked {dashdata.unpack(args.zips, args.folder)} files into {args.folder}; now `dashboard-data pull {args.folder}`")
+
+
+def cmd_reel_measure(args) -> None:
+    from . import analytics
+    files = []
+    for f in args.files:
+        p = Path(f)
+        files += sorted(x for x in p.iterdir() if x.suffix.lower() in {".mp4", ".mov", ".m4v", ".webm"}) if p.is_dir() else [p]
+    r = analytics.measure_all(files, post=args.post, again=args.again)
+    print(f"measured {len(r['made'])} reels (length, cuts a minute, first cut); {r['total']} of his posts are measured now. The Analytics page reads them.")
+    if r["unknown"]:
+        print(f"could not tell which post these are (name the post with --post ID): {', '.join(r['unknown'][:10])}")
+    for line in r["failed"]:
+        print(f"  would not read: {line}")
+
+
+def cmd_asset_previews(args) -> None:
+    from . import assets
+    r = assets.make_previews(only_missing=not args.all)
+    print(f"made {len(r['made'])} moving previews of clips in the media library ({r['skipped']} were there already)" + (": " + ", ".join(r["made"][:8]) if r["made"] else ""))
+    for line in r["failed"]:
+        print(f"  would not read: {line}")
+
+
 def cmd_asset_thumbs(args) -> None:
     from . import assets
     made = assets.fetch_thumbs()
@@ -4455,6 +4507,15 @@ def main(argv: list[str] | None = None) -> None:
     add("asset-check", cmd_asset_check, "the media library's counts, and any file missing or not in the index")
     add("asset-export", cmd_asset_export, "the asset index and use log as one file for another computer (no media)", A("out"))
     add("asset-merge", cmd_asset_merge, "take in another computer's asset index and use log", A("bundle"))
+    add("dashboard-data", cmd_dashboard_data, "carry everything the dashboard reads that is not committed between this computer and a shared folder",
+        A("action", choices=["push", "pull", "status", "pack", "unpack"]), A("folder", help="the shared folder (project files dashboard/data in the cloud)"),
+        A("--dry-run", action="store_true", help="pull: say what would change"), A("--out", help="pack: where the zips go (default the folder)"),
+        A("--max-mb", type=float, default=20.0, help="pack: biggest zip"), A("--zips", nargs="*", help="unpack: the zips"))
+    add("reel-measure", cmd_reel_measure, "measure his posted reels' length, cuts a minute and first cut from the files, for the Analytics page",
+        A("files", nargs="+", help="reel files or folders; a file is matched to its post by the post id in its name"),
+        A("--post", help="the post id, for one file whose name does not carry it"), A("--again", action="store_true", help="measure again what is already measured"))
+    add("asset-previews", cmd_asset_previews, "a small moving preview of every B-roll and background clip, for the dashboard's Media library to play on hover",
+        A("--all", action="store_true", help="make again what is already there"))
     add("asset-thumbs", cmd_asset_thumbs, "fetch pictures from source links for assets whose file is on another computer (after asset-merge)")
     add("research-log", cmd_research_log, "log one finished research run for the dashboard: what it found and which ideas it speaks to",
         A("stream", help="burner, growth, technique, effects"), A("summary", help="one line: what the run found"),

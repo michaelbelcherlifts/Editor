@@ -176,3 +176,34 @@ of the existing functionality as well and improve upon it."
   and the niche reels the trend reports noted. The last card lists what the charts cannot show yet. Nothing is
   fetched: the page reads what is on the computer. Their numbers are YouTube views and his are Instagram views,
   and the page says so.
+
+## Where the data lives (16 Dec 2026)
+
+"There shouldn't be any PC-only items. I want everything to live either here or on the GitHub." The dashboard's
+home is the Mac. Code and the committed libraries are on GitHub; everything else the dashboard reads is carried by
+one command, `uv run stylebrain dashboard-data ACTION FOLDER` (`src/stylebrain/dashdata.py`), to and from a shared
+folder. In the cloud that folder is project files `dashboard/data/`.
+
+- `push FOLDER` writes what this computer has (follower counts, posted list, notes, niche list, reel measures,
+  effect pictures and clips, example footage, style previews, asset pictures and clip previews, the research log,
+  trend reports, the ledger, video records, private rules) and a manifest. The asset index and use log go as a
+  bundle so rows from two computers merge. A file the shared folder holds newer is left alone and named.
+- `pull FOLDER` takes it in: a new file is copied, of two different files the newer wins and the replaced one is
+  kept under `library/dashboard/replaced/`, logs are joined, the asset bundle is merged. `--dry-run` only reports.
+- `status FOLDER` says what differs. `pack FOLDER --out DIR --max-mb 20` makes zips small enough to hand over one
+  at a time; `unpack FOLDER --zips ...` puts them back, then `pull`.
+- Not carried: sprites (fetched again at start), the originals of photos and clips (they stay where `asset-add`
+  filed them; the index says which computer), and the content plan (`plan-sync`).
+
+A new computer is set up with: clone, `uv sync`, `dashboard-data unpack data --zips ...`, `dashboard-data pull data`,
+`stylebrain dashboard`.
+
+Also built on 16 Dec:
+
+- **Media library clips play on hover.** `uv run stylebrain asset-previews` makes a small silent clip of every
+  B-roll and background video whose file is on the computer (`library/assets/thumbs/ID.mp4`); the page plays it
+  on hover the way the Effects page does, and `dashboard-data` carries the clips.
+- **His reels measured.** `uv run stylebrain reel-measure FILES_OR_FOLDERS` reads each posted reel's length, cuts a
+  minute and first cut with ffmpeg alone and keeps them by post id (`library/dashboard/reel-measures.json`; a file
+  is matched by the post id in its name, or `--post ID`). The Analytics page then fills the "Your reels" column of
+  "What niche hits have in common".

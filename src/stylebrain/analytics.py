@@ -55,13 +55,15 @@ def _f(v) -> float | None:
 
 def mine(base: str | Path = ".") -> list[dict]:
     """His posted reels that have results, oldest first."""
-    out = []
+    out, measured = [], measures(base)
     for pid, p in ledger.load(base)["posts"].items():
         r = p.get("results") or {}
         if not r.get("views") or not p.get("posted"):
             continue
         about = (p.get("about") or "").strip().splitlines()
-        out.append({"id": pid, "title": (about[0] if about else pid)[:80], "day": p["posted"][:10], "seconds": _f(p.get("seconds")),
+        m = measured.get(pid) or {}
+        out.append({"id": pid, "title": (about[0] if about else pid)[:80], "day": p["posted"][:10], "seconds": _f(p.get("seconds")) or m.get("seconds"),
+                    "cuts": m.get("cuts_per_minute"), "first_cut": m.get("first_cut_at"),
                     "link": f"https://www.instagram.com/reel/{pid}/", **{k: r.get(k) or 0 for k in ("views", "reach", "likes", "shares", "saves", "follows")}})
     return sorted(out, key=lambda x: x["day"])
 
@@ -90,6 +92,69 @@ def theirs(base: str | Path = ".", repo: str | Path | None = None) -> list[dict]
 def in_niche(reel: dict) -> bool:
     text = " ".join(str(reel.get(k) or "") for k in ("creator", "hook", "format", "why")).lower()
     return any(w in text for w in NICHE_WORDS)
+
+
+# His own reels measured the way the creators' Shorts were -------------------------------------------
+
+def measures_path(base: str | Path = ".") -> Path:
+    return Path(base) / "library" / "dashboard" / "reel-measures.json"
+
+
+def measures(base: str | Path = ".") -> dict:
+    p = measures_path(base)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def cut_times(text: str) -> list[float]:
+    """The cut times in what ffmpeg's `select=gt(scene,..),showinfo` prints."""
+    import re
+    return [float(m) for m in re.findall(r"pts_time:([\d.]+)", text)]
+
+
+def measure(file: str | Path, sense: float = 0.3, run=None) -> dict:
+    """Length, cuts a minute and the first cut of one video, by ffmpeg alone (no looking)."""
+    import subprocess
+    file = Path(file)
+    if run is None:
+        def run(cmd):
+            return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    probe = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(file)])
+    seconds = _f((probe.stdout or "").strip())
+    if not seconds:
+        raise ValueError(f"cannot read the length of {file.name}")
+    found = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(file), "-an", "-vf", f"scale=160:-2,select='gt(scene,{sense})',showinfo", "-f", "null", "-"])
+    cuts = [t for t in cut_times(found.stderr or "") if 0.2 < t < seconds - 0.2]
+    return {"seconds": round(seconds, 2), "cuts": len(cuts), "cuts_per_minute": round(60.0 * len(cuts) / seconds, 2),
+            "first_cut_at": round(cuts[0], 2) if cuts else None, "file": file.name}
+
+
+def post_for(name: str, ids) -> str | None:
+    """Which of his posts a file is, when its name carries the post's id (the way the reel downloads are named)."""
+    hits = [i for i in ids if i and i in name]
+    return max(hits, key=len) if hits else None
+
+
+def measure_all(files: list[str | Path], base: str | Path = ".", post: str | None = None, again: bool = False, run=None) -> dict:
+    """Measure reel files and keep the numbers by post id. A file whose post cannot be told is named, not guessed."""
+    have, ids = measures(base), list(ledger.load(base)["posts"])
+    made, unknown, failed = [], [], []
+    for f in files:
+        pid = post or post_for(Path(f).name, ids)
+        if not pid:
+            unknown.append(Path(f).name)
+            continue
+        if pid in have and not again:
+            continue
+        try:
+            have[pid] = {**measure(f, run=run), "measured": dt.date.today().isoformat()}
+            made.append(pid)
+        except Exception as err:      # one unreadable file must not stop the rest
+            failed.append(f"{Path(f).name}: {err}")
+    if made:
+        p = measures_path(base)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(have, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {"made": made, "unknown": unknown, "failed": failed, "total": len(have)}
 
 
 def _quart(vals: list[float]) -> tuple[float, float, float]:
@@ -144,7 +209,7 @@ def view(base: str | Path = ".", repo: str | Path | None = None, trending: list[
         vals = [c[key] for c in clips if c.get(key) is not None]
         return statistics.median(vals) if vals else None
 
-    traits = [{"what": label, "hits": mid_of(hits, key), "rest": mid_of(rest, key), "you": mid_of(me, key) if key == "seconds" else None, "unit": unit}
+    traits = [{"what": label, "hits": mid_of(hits, key), "rest": mid_of(rest, key), "you": mid_of(me, key), "unit": unit}
               for label, key, unit in (("Length", "seconds", "s"), ("Cuts a minute", "cuts", ""), ("Words a minute", "words", ""), ("First cut at", "first_cut", "s"))]
     months: dict[str, list[float]] = {}
     for m in me:
@@ -165,7 +230,12 @@ def view(base: str | Path = ".", repo: str | Path | None = None, trending: list[
     if fol is None:
         missing.append("Your follower count (stats-set instagram --followers N), which the views-per-follower chart needs for your row.")
     missing.append("Your YouTube, TikTok and Facebook numbers: no exports from those apps yet.")
-    missing.append("Cuts a minute, words a minute and first cut for your own reels: they have not been measured the way the creators' Shorts were.")
+    cut_n = sum(1 for m in me if m.get("cuts") is not None)
+    if cut_n < len(me):
+        missing.append(f"Cuts a minute and first cut are measured for {cut_n} of your {len(me)} reels (reel-measure FILES reads the rest from the reel files). "
+                       "Words a minute for your reels are not measured yet.")
+    else:
+        missing.append("Words a minute for your own reels are not measured yet.")
     return {"mine": me, "theirs": them, "creators": rows, "buckets": buckets, "traits": traits, "hits": len(hits), "rest": len(rest),
             "months": [{"month": k, "n": len(v), "median": statistics.median(v)} for k, v in sorted(months.items())],
             "niche_median": statistics.median(t["views"] for t in niche) if niche else None,

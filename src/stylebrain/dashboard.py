@@ -1031,6 +1031,7 @@ def assets_view(base: str | Path = ".", kind: str = "", type_: str = "", q: str 
     for a in rows:
         a["thumb"] = assets.thumb_of(a, base) is not None
         a["here"] = assets.file_of(a, base) is not None
+        a["clip"] = assets.clip_of(a, base) is not None
         a["count"] = len(a["uses"])
     rows.sort(key=lambda a: (list(ASSET_KINDS).index(a["kind"]), a["type"], a["title"].lower()))
     return {"counts": counts, "total": len(everything), "types": assets.types(base), "rows": rows,
@@ -1045,6 +1046,13 @@ def asset_file(base: str | Path, asset_id: str, thumb: bool) -> Path | None:
     except EditError:
         return None
     return assets.thumb_of(a, base) if thumb else assets.file_of(a, base)
+
+
+def asset_clip(base: str | Path, asset_id: str) -> Path | None:
+    try:
+        return assets.clip_of(assets.get(urllib.parse.unquote(asset_id), base), base)
+    except EditError:
+        return None
 
 
 # Research ------------------------------------------------------------------------------------
@@ -1116,6 +1124,10 @@ def static_file(base: str | Path, path: str) -> tuple[str, Path] | None:
         p = Path(__file__).parent / "fonts" / name
     elif kind == "fx" and re.fullmatch(r"[\w:.-]+\.(jpg|mp4)", name) and not name.startswith("_"):
         p = home(base) / "effects" / name
+    elif kind == "clip":
+        p = asset_clip(base, name)
+        if p is None:
+            return None
     elif kind in ("thumb", "file"):
         p = asset_file(base, name, kind == "thumb")
         if p is None:
@@ -1553,14 +1565,17 @@ def _where(a: dict, computer: str) -> str:
 
 
 def _asset_tile(a: dict, computer: str) -> str:
+    aid = urllib.parse.quote(a["id"])
     if a.get("thumb"):
         tall = a.get("height") and a.get("width") and a["height"] > a["width"]
-        img = f'<img class="pic{" tall" if tall else ""}" loading="lazy" src="/thumb/{urllib.parse.quote(a["id"])}" alt="">'
-        pic = f'<a href="/file/{urllib.parse.quote(a["id"])}" target="_blank">{img}</a>' if a.get("here") else img
+        img = f'<img class="pic{" tall" if tall else ""}" loading="lazy" src="/thumb/{aid}" alt="">'
+        pic = f'<a href="/file/{aid}" target="_blank">{img}</a>' if a.get("here") else img
     elif a["kind"] in ("song", "sound"):
-        pic = ""
+        img = pic = ""
     else:
-        pic = f'<div class="pic none">NO PICTURE<br>ON THIS COMPUTER</div>'
+        img = pic = '<div class="pic none">NO PICTURE<br>ON THIS COMPUTER</div>'
+    if a.get("clip"):               # a clip plays on hover, like an effect
+        pic = f'<div class="pv" data-clip="/clip/{aid}">{img or '<div class="pic none"></div>'}<span>&#9654; hover to play</span></div>'
     size = " · ".join(x for x in (f'{a["width"]}x{a["height"]}' if a.get("width") else "", f'{a["seconds"]:.0f} s' if a.get("seconds") else "",
                                   f'energy {a["energy"]}' if a.get("energy") else "") if x)
     tags = "".join(f'<span class="tag">{e(t)}</span> ' for t in a.get("tags") or [])
@@ -1601,7 +1616,7 @@ def assets_page(d: dict) -> str:
         wrong = '<div class="msg">' + "<br>".join(e((p["id"] + ": " if p["id"] else "") + p["problem"]) for p in d["problems"][:8]) + "</div>"
     return page("Media library", "/assets", '<h1>Media library</h1><p class="dim">Every still, B-roll clip, background video, sound and song gathered so far, '
                 'so nothing is scraped twice. Each one shows when it was last used, in which video and how.</p>'
-                f'{wrong}{chips}{search}<p class="dim">{len(d["rows"]) + len(d["songs"])} shown.</p>{grid}{by_video}')
+                f'{wrong}{chips}{search}<p class="dim">{len(d["rows"]) + len(d["songs"])} shown.</p>{grid}{by_video}{HOVER_JS}')
 
 
 def _local(at: str) -> str:
