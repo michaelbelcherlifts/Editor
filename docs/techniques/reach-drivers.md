@@ -50,6 +50,24 @@ actually, instead ...), a question, a number, a stakes word. None goes with reac
 the opening says, measured this simply, does not separate a creator's better Shorts. How fast it is said does
 (words per minute, above). `stylebrain drivers --attrs open_number,open_turn,...` reruns it.
 
+## What published work says (round 110, web, 16 Dec 2026)
+
+- **Feature films got faster, and moved more inside the shot.** Cutting and colleagues measured 160 Hollywood films,
+  1935 to 2010. Average shot length fell from about 10 s to under 4 s after 2000 (r -0.75). Motion inside the shot
+  rose (r 0.58), and in recent films shorter shots carry more motion (r -0.46). Camera moves fell, so the motion is
+  in the subject. Source: "Quicker, faster, darker", *i-Perception* 2011,
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC3485803. A follow-up on 295 films, 1915 to 2015, finds the same trend:
+  "Temporal fractals in movies and mind", *Cognitive Research* 2018, https://pmc.ncbi.nlm.nih.gov/articles/PMC5849648.
+  Neither study has viewer data; the link to attention is the authors' inference.
+- **No peer-reviewed study tying cut rate to Shorts retention turned up.** An arXiv preprint (Upfluence, 2024, 250
+  creators) measures only views, likes and comments around a channel's first Short:
+  https://arxiv.org/pdf/2402.18208. Vendor blogs ("one cut every 2-4 seconds", "captions raise retention 15-25%";
+  OpusClip, https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention) give no data or method: unverified.
+- **Against ours**: the creator study's median shot is 3.75 s (201 Shorts with a cut; median 9 cuts a minute at the
+  study's frame rate, which misses fast runs), close to the films' under-4 s. The within-creator lean above, faster
+  cutting and a moving picture going with reach, is the same direction as the films' century-long drift, and it is
+  the only evidence in hand that ties pace to an outcome.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the

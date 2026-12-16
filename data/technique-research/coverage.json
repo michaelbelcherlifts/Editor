@@ -255,7 +255,7 @@
    "question": "What does published research say about shot length, cut rate and attention or retention in short video? Compare with reach-drivers.md.",
    "method": "web",
    "run": "web search: average shot length attention study; cut rate engagement short-form video study; visual change rate retention",
-   "done": null,
+   "done": 110,
    "note": "docs/techniques/reach-drivers.md"
   },
   {
