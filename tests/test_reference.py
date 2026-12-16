@@ -108,3 +108,13 @@ def test_motion_in_a_box_ignores_movement_elsewhere(ref):
     # The square slides along the top half; the bottom half never changes.
     assert reference.motion(ref[0], 0.0, 2.5, box=[0, 0.75, 1, 0.25]).bursts == []
     assert len(reference.motion(ref[0], 0.0, 2.5, box=[0, 0.3, 1, 0.4]).bursts) == 1
+
+
+def test_contact_sheet_stamps_the_time_of_the_picture(monkeypatch, tmp_path):
+    # fps gives out frame n stamped n * step but holding the picture from the middle of the step:
+    # the stamp must say the middle, as the returned times do, or a sheet reads up to half a step early.
+    calls = []
+    monkeypatch.setattr(reference, "run", lambda args, *a, **k: calls.append(args))
+    times = reference.contact_sheet("in.mp4", 0.0, 40.0, tmp_path / "s.png", count=20, columns=5)
+    vf = calls[0][calls[0].index("-vf") + 1]
+    assert times[0] == 1.0 and "pts\\:hms\\:1.000" in vf

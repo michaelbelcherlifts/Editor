@@ -250,3 +250,26 @@ def format_gaps(g: dict) -> str:
         if g[k]:
             lines.append(f"  {len(g[k])} {label} ({fix}): " + ", ".join(g[k][:8]) + (" ..." if len(g[k]) > 8 else ""))
     return "\n".join(lines)
+
+
+def whole_reps(index: dict, lift: str | None = None, sure_only: bool = True, pad: float = 0.2,
+               base: str | Path = ".") -> list[dict]:
+    """Every whole rep in the index (optionally of one lift), with a little air, as {file, from, to, lift}: the
+    cutaways the remix engine may use. Rep times come from the saved `reps` reading of each clip; a reading
+    marked unsure is left out (unsure reps are checked by eye first)."""
+    from . import reps as rp
+    out = []
+    for row in (index.get("clips") or {}).values():
+        if lift and row.get("lift") != lift:
+            continue
+        if not row.get("reps") or (sure_only and row["reps"].get("unsure")):
+            continue
+        p = rp.path_for(row["path"], base)
+        if not p.exists():
+            continue
+        found = json.loads(p.read_text()).get("reps", [])
+        for rep in found:
+            a, b = max(0.0, rep["start"] - pad), min(row.get("seconds") or rep["end"] + pad, rep["end"] + pad)
+            if 0.6 <= b - a <= 4.0:
+                out.append({"file": row["path"], "from": round(a, 3), "to": round(b, 3), "lift": row.get("lift")})
+    return out
