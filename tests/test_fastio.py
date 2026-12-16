@@ -111,3 +111,36 @@ def test_timed_logs_steps_slowest_first(tmp_path):
     steps = [e["step"] for e in fastio.timings(log)]
     assert steps == ["slow", "quick"]
     assert json.loads(log.read_text().splitlines()[0])["step"] == "quick"
+
+
+def test_workers_fit_the_memory_budget(monkeypatch):
+    monkeypatch.setenv("STYLEBRAIN_MEM_GB", "4")
+    assert fastio.safe_workers(16, per_worker=fastio.GB) <= 4
+    monkeypatch.setenv("STYLEBRAIN_MAX_WORKERS", "2")
+    assert fastio.safe_workers(16, per_worker=1) == 2
+    assert fastio.tree_rss() > 0 and 0 < fastio.total_ram()
+
+
+def test_watchdog_stops_a_render_that_outgrows_its_limit(tmp_path):
+    hog = []
+
+    def frame(i):
+        hog.append(np.ones(64 << 20, np.uint8))          # 64 MB more every frame, kept
+        return colour(i)
+
+    with pytest.raises(fastio.EditError, match="protect the Mac"):
+        fastio.render_frames(frame, 400, tmp_path / "hog.mov", FPS, W, H, chunk=400, workers=1, quiet=True,
+                             mem_limit=fastio.tree_rss() + 512 * (1 << 20))
+    assert len(hog) < 60                                   # stopped well before 400 frames (25 GB)
+    hog.clear()
+    assert not list(tmp_path.glob("*.mov")) and not list((tmp_path / ".chunks-hog").glob("*.part*"))
+
+
+def test_watchdog_kills_forked_workers(tmp_path):
+    def frame(i):
+        frame.keep = getattr(frame, "keep", []) + [np.ones(64 << 20, np.uint8)]
+        return colour(i)
+
+    with pytest.raises(fastio.EditError, match="protect the Mac"):
+        fastio.render_frames(frame, 400, tmp_path / "hog2.mov", FPS, W, H, chunk=200, workers=2, quiet=True,
+                             mem_per_worker=1, mem_limit=fastio.tree_rss() + 1024 * (1 << 20))

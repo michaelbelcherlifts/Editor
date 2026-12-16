@@ -17,6 +17,11 @@ what a frame looks like:
   from the start and throwing frames away with `trim`.
 - `draft()` is on when STYLEBRAIN_DRAFT=1: render scripts check it to work at half size for a look-see,
   and render full size only for the final.
+- Memory is capped. The number of workers is bounded by the RAM the Mac has free (each worker is counted as
+  big as the script itself), and a watchdog stops the render, every worker and every ffmpeg it started,
+  before it can push the Mac into swap: when the render's processes pass their share of RAM, when the
+  Mac's free memory drops under 10 %, or when swap grows by 2 GB. Michael had to force-restart his Mac
+  once after a job reached about 1 TB of swap; a render here stops with a message instead.
 - `timed` logs how long each step took to `timings.jsonl` beside the reel, so the slow step is a number,
   not a guess.
 
@@ -34,6 +39,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -85,6 +91,158 @@ def timings(log: str | Path) -> list[dict]:
                 e = json.loads(line)
                 last[e["step"]] = e
     return sorted(last.values(), key=lambda e: -e["seconds"])
+
+
+# ---------- memory caps ----------
+
+GB = 1 << 30
+
+
+def _sysctl(name: str) -> str:
+    r = subprocess.run(["sysctl", "-n", name], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def total_ram() -> int:
+    v = _sysctl("hw.memsize")
+    if v.isdigit():
+        return int(v)
+    with contextlib.suppress(Exception):
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    return 16 * GB
+
+
+def free_percent() -> int | None:
+    """The share of RAM the Mac counts as free (kern.memorystatus_level), or None off a Mac."""
+    v = _sysctl("kern.memorystatus_level")
+    if v.isdigit():
+        return int(v)
+    with contextlib.suppress(Exception):
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(100 * int(line.split()[1]) * 1024 / total_ram())
+    return None
+
+
+def swap_used() -> int:
+    """Bytes of swap in use (0 when unknown)."""
+    v = _sysctl("vm.swapusage")  # "total = 12288.00M  used = 11052.50M  free = ..."
+    with contextlib.suppress(Exception):
+        num = v.split("used =")[1].split()[0]
+        return int(float(num[:-1]) * {"K": 1 << 10, "M": 1 << 20, "G": GB}[num[-1]])
+    return 0
+
+
+def tree_rss(root: int | None = None) -> int:
+    """Bytes of RAM used by `root` (this process) and everything it started, workers and ffmpeg included."""
+    root = root or os.getpid()
+    r = subprocess.run(["ps", "-Ao", "pid=,ppid=,rss="], capture_output=True, text=True)
+    kids: dict[int, list[int]] = {}
+    rss: dict[int, int] = {}
+    for line in r.stdout.splitlines():
+        with contextlib.suppress(ValueError):
+            pid, ppid, kb = map(int, line.split())
+            kids.setdefault(ppid, []).append(pid)
+            rss[pid] = kb * 1024
+    seen, todo, total = set(), [root], 0
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        total += rss.get(p, 0)
+        todo += kids.get(p, [])
+    return total
+
+
+def mem_budget() -> int:
+    """Bytes a render may use: STYLEBRAIN_MEM_GB, else what is free now (never over half the RAM, never under 2 GB)."""
+    env = os.environ.get("STYLEBRAIN_MEM_GB")
+    if env:
+        return int(float(env) * GB)
+    ram = total_ram()
+    free = (free_percent() or 30) / 100 * ram
+    return int(max(2 * GB, min(0.5 * ram, 0.8 * free)))
+
+
+def safe_workers(want: int, per_worker: int | None = None) -> int:
+    """How many workers fit in the memory budget. A forked worker is counted as big as this process
+    (it can end up touching as much) plus 0.5 GB for its own frames and ffmpeg; STYLEBRAIN_MAX_WORKERS caps it."""
+    per = per_worker or tree_rss(os.getpid()) + GB // 2
+    fit = max(1, int((mem_budget() - tree_rss(os.getpid())) // max(per, 1)))
+    cap = int(os.environ.get("STYLEBRAIN_MAX_WORKERS") or CPUS)
+    return max(1, min(want, fit, cap))
+
+
+class MemoryWatch:
+    """A thread that stops a render before it swaps the Mac to a halt. Every `every` seconds it checks this
+    process and everything it started; past the limit it kills them all and the render raises EditError.
+    Limits: their RAM over `budget`, the Mac's free memory under `min_free` %, or swap grown by `swap_growth`."""
+
+    def __init__(self, budget: int | None = None, min_free: int = 10, swap_growth: int = 2 * GB, every: float = 1.0):
+        # RSS counts pages a forked worker still shares with its parent once per process, so it overstates use:
+        # the sure signs are the Mac's own (free memory, swap); the RSS limit is only a backstop for a runaway.
+        env = os.environ.get("STYLEBRAIN_MEM_GB")
+        self.budget = budget or (int(float(env) * GB) if env else int(0.75 * total_ram()))
+        self.min_free, self.swap_growth, self.every = min_free, swap_growth, every
+        self.reason: str | None = None
+        self.peak = 0
+        self._stop = threading.Event()
+        self._swap0 = swap_used()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def _over(self) -> str | None:
+        use = tree_rss(os.getpid())
+        self.peak = max(self.peak, use)
+        if use > self.budget:
+            return f"the render used {use / GB:.1f} GB of RAM, over its {self.budget / GB:.1f} GB limit"
+        free = free_percent()
+        if free is not None and free < self.min_free:
+            return f"the Mac was down to {free} % free memory"
+        grew = swap_used() - self._swap0
+        if grew > self.swap_growth:
+            return f"swap grew by {grew / GB:.1f} GB while it ran"
+        return None
+
+    def _run(self):
+        while not self._stop.wait(self.every):
+            why = self._over()
+            if why:
+                self.reason = why
+                _kill_tree(os.getpid())
+                return
+
+    def check(self):
+        if self.reason:
+            raise EditError(f"stopped to protect the Mac: {self.reason}. Render with fewer workers "
+                            f"(STYLEBRAIN_MAX_WORKERS) or in draft (STYLEBRAIN_DRAFT=1), or free memory first")
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join(timeout=5)
+        return False
+
+
+def _kill_tree(root: int):
+    """Kill every process `root` started (not root itself), deepest first."""
+    r = subprocess.run(["ps", "-Ao", "pid=,ppid="], capture_output=True, text=True)
+    kids: dict[int, list[int]] = {}
+    for line in r.stdout.splitlines():
+        with contextlib.suppress(ValueError):
+            pid, ppid = map(int, line.split())
+            kids.setdefault(ppid, []).append(pid)
+    order, todo = [], list(kids.get(root, []))
+    while todo:
+        p = todo.pop()
+        order.append(p)
+        todo += kids.get(p, [])
+    for p in reversed(order):
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.kill(p, 9)
 
 
 # ---------- encoders ----------
@@ -199,6 +357,8 @@ def _render_chunk(k: int) -> tuple[int, str, float]:
     try:
         with ctx as c:
             for i in range(i0, i1):
+                if j.get("watch") is not None and j["watch"].reason:
+                    raise EditError("stopped by the memory watchdog")
                 f = j["frame"](i, c) if j["setup"] else j["frame"](i)
                 enc.stdin.write(f if isinstance(f, (bytes, bytearray, memoryview)) else f.tobytes())
     finally:
@@ -214,7 +374,8 @@ def _render_chunk(k: int) -> tuple[int, str, float]:
 def render_frames(frame: Callable, n: int, out: str | Path, fps: float, width: int, height: int, *,
                   pix: str = "rgba", codec: list[str] | None = None, key: Callable[[int, int], object] | None = None,
                   chunk: int = 60, workers: int | None = None, setup: Callable | None = None,
-                  cache: str | Path | None = None, quiet: bool = False) -> dict:
+                  cache: str | Path | None = None, quiet: bool = False, mem_per_worker: int | None = None,
+                  mem_limit: int | None = None) -> dict:
     """Render frames 0..n-1 with `frame(i)` into `out`, in parallel chunks of `chunk` frames.
 
     `frame(i)` returns the frame as bytes or anything with .tobytes() (a numpy array, a PIL image) in `pix`
@@ -224,7 +385,10 @@ def render_frames(frame: Callable, n: int, out: str | Path, fps: float, width: i
     `setup`: a context manager factory run once per chunk (open a browser, load a model); then `frame(i, ctx)`.
 
     Workers are forked, so `frame` can use the script's globals; set up what every frame needs (load footage,
-    fonts, cards) before calling this, once, not per frame. Returns {"chunks", "rendered", "reused", "seconds"}.
+    fonts, cards) before calling this, once, not per frame. Frames are streamed to ffmpeg one at a time, never
+    held. Memory is capped: the worker count fits the free RAM (`safe_workers`; `mem_per_worker` overrides the
+    estimate of one worker's size) and a watchdog (`MemoryWatch`, `mem_limit` bytes) kills the render and raises
+    EditError before the Mac swaps. Returns {"chunks", "rendered", "reused", "seconds"}.
     """
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -245,25 +409,37 @@ def render_frames(frame: Callable, n: int, out: str | Path, fps: float, width: i
     _JOB.clear()
     _JOB.update(frame=frame, n=n, chunk=chunk, paths=[str(p) for p in paths], pix=pix, w=width, h=height,
                 rate=f"{fps:.6f}", codec=codec, setup=setup, threads1=True)
-    workers = max(1, min(workers or CPUS, len(todo) or 1))
+    workers = safe_workers(max(1, min(workers or CPUS, len(todo) or 1)), mem_per_worker)
     done = 0
-    if todo:
-        if workers == 1 or len(todo) == 1:
-            _JOB["threads1"] = False
-            for k in todo:
-                _render_chunk(k)
-                done += 1
-        else:
-            pool = mp.get_context("fork").Pool(workers)
-            try:
-                for _k, _p, _s in pool.imap_unordered(_render_chunk, todo):
-                    done += 1
-                    if not quiet and (done % max(1, len(todo) // 10) == 0 or done == len(todo)):
-                        print(f"chunks {done}/{len(todo)}", flush=True)
-            finally:
-                pool.terminate()
-                pool.join()
-    _JOB.clear()
+    try:
+        with MemoryWatch(budget=mem_limit) as watch:
+            if todo and (workers == 1 or len(todo) == 1):
+                _JOB.update(threads1=False, watch=watch)   # in this process: the frame loop checks the watchdog
+                try:
+                    for k in todo:
+                        _render_chunk(k)
+                        done += 1
+                except Exception:
+                    watch.check()
+                    raise
+            elif todo:
+                pool = mp.get_context("fork").Pool(workers, maxtasksperchild=4)
+                try:
+                    for _k, _p, _s in pool.imap_unordered(_render_chunk, todo):
+                        done += 1
+                        if not quiet and (done % max(1, len(todo) // 10) == 0 or done == len(todo)):
+                            print(f"chunks {done}/{len(todo)}", flush=True)
+                except Exception:
+                    watch.check()     # killed by the watchdog: say why, not "a worker died"
+                    raise
+                finally:
+                    pool.terminate()
+                    pool.join()
+            watch.check()
+    finally:
+        _JOB.clear()
+        for p in cache.glob("*.part*"):
+            p.unlink(missing_ok=True)
     lst = cache / "list.txt"
     lst.write_text("".join(f"file '{p.name}'\n" for p in paths))
     tmp = out.with_name(out.stem + ".part" + ext)
