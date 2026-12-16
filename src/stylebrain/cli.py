@@ -1885,8 +1885,16 @@ def cmd_card(args) -> None:
     from . import people
     out = people.card_clip(args.face, args.card, args.out, y=args.y, size=args.size, dim=args.dim,
                            face_start=args.face_start, card_start=args.card_start, duration=args.duration)
-    print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle. Point at it with the "
-          "`drawn_marks` template (arrows and circles), then `add-source` or `broll` it in.")
+    if args.marks:
+        bare = Path(str(out)).with_name(Path(str(out)).stem + ".nomarks.mp4")
+        Path(str(out)).replace(bare)
+        people.marks_over(str(bare), args.marks, str(out))
+        bare.unlink(missing_ok=True)
+        print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle and the marks drawn on it. "
+              "`add-source` or `broll` it in.")
+        return
+    print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle. Point at it with --marks "
+          "(arrows and circles), then `add-source` or `broll` it in.")
 
 
 def cmd_react(args) -> None:
@@ -5424,7 +5432,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--y", type=float, default=0.64, help="the card's centre as a share of the height (0.3 to 0.8)"),
         A("--size", type=float, default=0.9, help="card width as a share of the frame width (0.4 to 1)"),
         A("--dim", type=float, default=0.7, help="how bright the room stays behind the card (0.2 to 1)"),
-        A("--face-start", type=float, default=0.0), A("--card-start", type=float, default=0.0), A("--duration", type=float))
+        A("--face-start", type=float, default=0.0), A("--card-start", type=float, default=0.0), A("--duration", type=float),
+        A("--marks", help="hand-drawn marks over the card, e.g. 'arrow 0.2,0.45 0.4,0.6 @0.5;circle 0.6,0.66 0.1 @1.4' "
+          "(shares of the frame, @ seconds)"))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),

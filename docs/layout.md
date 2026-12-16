@@ -30,6 +30,7 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/statcard.py`: the stats card (`stats_card`): an app-style activity card for a meet result or a run, its numbers counting up
 - `src/stylebrain/camcorder.py`: the camcorder HUD (`camcorder`): a camera viewfinder over a clip (blinking REC, running timecode, corner brackets, battery, format tag, a label naming the effect); never a camera maker's name
 - `src/stylebrain/marks.py`: hand-drawn marks (`drawn_marks`): white arrows, circles and underlines that draw themselves on, to point at a card or the frame
+- `src/stylebrain/mograph.py`: code-built motion graphics from DM reels #04/#07/#08: `word_swap`, `terminal_card`, `tracking_title`, `ui_card`, `split_text` templates
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`

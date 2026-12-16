@@ -277,6 +277,10 @@ TEMPLATES.update({"camcorder": camcorder})
 from .marks import drawn_marks  # noqa: E402
 
 TEMPLATES.update({"drawn_marks": drawn_marks})
+from .mograph import split_text, terminal_card, tracking_title, ui_card, word_swap  # noqa: E402
+
+TEMPLATES.update({"word_swap": word_swap, "terminal_card": terminal_card, "tracking_title": tracking_title,
+                  "ui_card": ui_card, "split_text": split_text})
 TEMPLATES.update({"volume_slider": volume_slider, "brightness_slider": brightness_slider,
                   "control_center": control_center})
 

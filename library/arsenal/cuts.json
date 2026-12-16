@@ -1234,7 +1234,7 @@
   "name": "Breakdown layout: him talking, a screen card below",
   "how": [
    "stylebrain card FACE CARD --out OUT --y 0.64 --size 0.9 --dim 0.7",
-   "then the drawn_marks template over it to point at the card"
+   "--marks \"arrow 0.2,0.45 0.4,0.6 @0.5;circle 0.6,0.66 0.1 @1.4\" draws the hand-drawn arrows and circles on in the same step (or `marks_over` on any finished clip)"
   ],
   "beats": [
    "value",

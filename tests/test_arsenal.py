@@ -2423,3 +2423,42 @@ def test_effects104_camera_solve_and_tracked_text(tmp_path):
     with pytest.raises(EditError):
         camsolve.camera_only(str(still), str(tmp_path / "none"))           # a camera that does not move has no depth
     assert arsenal.get("vfx-tracked-text-3d")["about"].endswith("Offer it.")
+
+
+def test_effects105_card_with_drawn_marks_in_one_step(tmp_path):
+    import subprocess
+
+    import numpy as np
+
+    from stylebrain import media, people
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x202020:s=180x320:r=30:d=2", str(clip)])
+    out = people.marks_over(str(clip), "underline 0.1,0.5 0.8 @0.1", str(tmp_path / "m.mp4"))
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(out), "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    g = np.frombuffer(raw, np.uint8).reshape(320, 180)
+    assert g[150:170, 40:140].max() > 180 and g[20:60].max() < 80          # the line is drawn, the rest untouched
+    assert "--marks" in " ".join(arsenal.get("cut-breakdown-card")["how"])
+
+
+@pytest.mark.parametrize("name", ["word_swap", "terminal_card", "tracking_title", "ui_card", "split_text"])
+def test_effects105_motion_graphics_templates(name):
+    from stylebrain.templates import TEMPLATES, build
+    assert name in TEMPLATES
+    html, seconds = build(name, {"width": 1080, "height": 1920})
+    assert 2 <= seconds <= 8 and "@keyframes" in html
+    ids = {"word_swap": "gfx-word-swap", "terminal_card": "gfx-terminal-card", "tracking_title": "gfx-tracking-title",
+           "ui_card": "gfx-ui-card", "split_text": "gfx-split-text"}
+    assert arsenal.get(ids[name])["template"] == name
+
+
+def test_effects105_motion_graphics_fit_and_refuse():
+    from stylebrain import mograph
+    html, _ = mograph.split_text("SHORT,A MUCH MUCH LONGER WORD")
+    assert "font-size:170px" not in html                                    # shrunk to fit the frame
+    with pytest.raises(EditError):
+        mograph.split_text("ONE")
+    with pytest.raises(EditError):
+        mograph.terminal_card(speed=500)
+    html, _ = mograph.word_swap(words="A,<b>")
+    assert "&lt;b&gt;" in html                                             # his words are text, never markup

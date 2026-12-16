@@ -751,5 +751,130 @@
    }
   ],
   "about": "A column fills from the bottom to the share reached while the number counts up: macros, reps, days done. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "word_swap",
+  "energy": 3,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-word-swap",
+  "name": "Word swap (one word keeps changing)",
+  "params": {
+   "lead": "I'M A",
+   "words": "LIFTER,RUNNER,CODER,CHESS NERD"
+  },
+  "beats": [
+   "intro",
+   "hook",
+   "identity"
+  ],
+  "sfx": [
+   {
+    "tag": "tick",
+    "at": 0.3
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A fixed lead line with one word that rolls up out of a slot and keeps changing, the last one stays: who he is in one beat (stat maxing: lifter, runner, coder). Words with --set words=A,B,C; pace with --set every=0.6. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "terminal_card",
+  "energy": 2,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-terminal-card",
+  "name": "Terminal that types",
+  "params": {
+   "lines": "$ uv run stylebrain build|building timeline v5 ...|done: 42 cuts, 0 problems"
+  },
+  "beats": [
+   "story",
+   "explain",
+   "value"
+  ],
+  "sfx": [
+   {
+    "tag": "keyboard",
+    "at": 0.45
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A dark code terminal window that types its command and prints the answer, cursor blinking: for tool-building and behind-the-scenes moments. Lines with --set lines='$ cmd|output'. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "tracking_title",
+  "energy": 1,
+  "creators": [],
+  "looks": [
+   "cinematic"
+  ],
+  "id": "gfx-tracking-title",
+  "name": "Cinematic title, letters drifting apart",
+  "params": {
+   "text": "STAT MAXING",
+   "sub": "day 1 of 100"
+  },
+  "beats": [
+   "intro",
+   "chapter",
+   "vibe"
+  ],
+  "sfx": [
+   {
+    "tag": "riser",
+    "at": 0
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A calm cinematic title: it comes out of a blur and its letters drift slowly apart, with a small spaced line under it. Words with --set text=... sub=...; serif with --set font=instrument. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "ui_card",
+  "energy": 2,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-ui-card",
+  "name": "App-style stats card",
+  "params": {
+   "title": "TODAY",
+   "rows": "Squat:330 kg|Bench:160 kg|Deadlift:270 kg|2-mile:13:25"
+  },
+  "beats": [
+   "stat",
+   "progress",
+   "value"
+  ],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.35
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A clean app-style card, rows sliding in one after another with the numbers in the accent colour: a day's log, a program, a comparison. Rows with --set rows='Label:value|...'. Offer it."
+ },
+ {
+  "kind": "graphic",
+  "template": "split_text",
+  "energy": 4,
+  "creators": [],
+  "looks": [],
+  "id": "gfx-split-text",
+  "name": "Split text reveal",
+  "params": {
+   "words": "MID,ELITE,STAT MAXED"
+  },
+  "beats": [
+   "hook",
+   "payoff",
+   "punchline"
+  ],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0.5
+   }
+  ],
+  "about": "DM reels #04/#07/#08 (29 Nov 2026: motion graphics and text intros built in code). A word splits along its middle, the halves sliding off either way to show the next word underneath: before/after, a turn in the story. Words with --set words=A,B,C. Offer it."
  }
 ]
