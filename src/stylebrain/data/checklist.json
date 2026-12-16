@@ -485,8 +485,8 @@
    {
     "n": 1,
     "name": "Rotoscoping",
-    "state": "partial",
-    "where": "person matte per frame"
+    "state": "built",
+    "where": "roto CLIP --mode cutout|matte|bg (full-size, guided-filter edge, steadied)"
    },
    {
     "n": 2,

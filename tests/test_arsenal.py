@@ -2285,6 +2285,28 @@ def test_effects100_shot_match_and_meme_sounds(tmp_path):
         assert np.abs(x).max() <= 10 ** (-1 / 20) + 1e-3 and np.sqrt((x ** 2).mean()) > 0.01, name
 
 
+def test_effects101_roto_edges_follow_the_picture(tmp_path):
+    import numpy as np
+
+    from stylebrain import media, roto
+    frame = np.zeros((120, 80, 3), np.uint8)
+    frame[:, 33:] = 230                                                 # the real edge is at x = 33
+    coarse = np.zeros((12, 8), np.float32)
+    coarse[:, 3:] = 1                                                   # a blocky small mask, edge at x = 30
+    m = roto.refine(frame, coarse, feather=0)
+    assert m[60, 45] > 0.9 and m[60, 20] < 0.1
+    assert abs(int(np.argmax(m[60] > 0.5)) - 33) < 3                    # its edge moved toward the picture's
+    assert roto.refine(frame, coarse, choke=3, feather=0)[60].sum() < m[60].sum()
+    a = tmp_path / "a.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=90x160:r=30:d=1", str(a)])
+    r = roto.roto(str(a), str(tmp_path / "m.mp4"), mode="matte")
+    assert r["frames"] == 30
+    with pytest.raises(EditError):
+        roto.roto(str(a), str(tmp_path / "c.mp4"), mode="cutout")         # transparency needs a .mov
+    with pytest.raises(EditError):
+        roto.roto(str(a), str(tmp_path / "b.mp4"), mode="bg")
+
+
 def test_merged_text_effects_keep_their_examples_and_old_ids():
     """Michael, 7 Dec: effects that differ only by their words are one effect with example text he swaps."""
     ids = {e["id"] for e in arsenal.load()}

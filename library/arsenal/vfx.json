@@ -883,5 +883,26 @@
   "looks": [],
   "resolve": "Colour page: Shot Match (right-click the B clip > Shot Match to This Clip) does a rougher version; the .cube from here is exact and repeatable.",
   "about": "Makes a second camera (phone, B cam) look like the first before the grade goes on: exposure and contrast by quantiles, white balance and tint by colour means; saturation never pushed up. Prints how far apart they were (delta E) before and after. Offer it."
+ },
+ {
+  "id": "vfx-roto",
+  "kind": "vfx",
+  "name": "Rotoscope him",
+  "how": [
+   "stylebrain roto CLIP --out OUT --mode bg --bg NEXT --end 3",
+   "--mode cutout writes him on transparency (.mov ProRes 4444) for a track above anything in Resolve; --mode matte the black-and-white matte; --who left|right in a two-shot; --choke/--feather for the edge"
+  ],
+  "beats": [
+   "intro",
+   "vibe",
+   "story",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Colour page: Magic Mask (Person) on a node, Better quality, track both ways; an Alpha Output for Edit-page compositing. The .mov from here drops straight on a track above.",
+  "about": "Him cut out of every frame at full size: the edge follows the picture (hair, fingers, the bar) and holds still over time, ready to put over any background or to layer text behind him. Offer it."
  }
 ]

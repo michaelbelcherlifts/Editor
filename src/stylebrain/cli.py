@@ -2018,6 +2018,15 @@ def cmd_style_list(args) -> None:
         print(f"{name}: {p.get('about') or Path(p['source']).name}")
 
 
+def cmd_roto(args) -> None:
+    from . import roto
+    r = roto.roto(args.clip, args.out, args.mode, args.bg, args.who, args.choke, args.feather, args.steady,
+                  _secs(args.start), _secs(args.end) if args.end else None)
+    print(f"wrote {r['out']}: {r['frames']} frames, someone found in {r['coverage'] * 100:.0f}% of them")
+    if r["coverage"] < 0.9:
+        print("  he is missing from some frames: check those with `matte-scan` before using it")
+
+
 def cmd_sfx_memes(args) -> None:
     from . import memesfx
     if args.out:
@@ -4429,6 +4438,13 @@ def main(argv: list[str] | None = None) -> None:
     add("style-list", cmd_style_list, "list saved styles")
     add("style-from-study", cmd_style_from_study, "save one style per creator from the creator study",
         A("folder", nargs="?", default="data/creator-study"))
+    add("roto", cmd_roto, "rotoscope him out of a clip at full size (edges follow the picture, steady over time): a transparent "
+        "ProRes 4444 .mov, the matte, or him over a new background",
+        A("clip"), A("--out", required=True), A("--mode", default="cutout", choices=["cutout", "matte", "bg"]),
+        A("--bg", help="a picture or clip to put behind him (mode bg)"), A("--who", default="both", choices=["both", "left", "right"]),
+        A("--choke", type=float, default=0.0, help="pixels to pull the edge in (negative grows it)"),
+        A("--feather", type=float, default=1.5), A("--steady", type=float, default=0.5, help="0..0.9 how much the edge holds over time"),
+        A("--start", default="0"), A("--end"))
     add("sfx-memes", cmd_sfx_memes, "make the meme and comedy sounds (boom, record scratch, air horn, boing, slide whistles, "
         "dun dun, sad trombone, ding, crickets, bonk, rimshot, buzzer, slow-mo drop) into the sound library, all synthesised here",
         A("--out", help="write the .wav files to this folder instead of the library"))
