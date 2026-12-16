@@ -53,12 +53,34 @@ def checks(ws: Path | None = None) -> list[tuple[bool, str, str]]:
     code, said = _run(["git", "push", "--dry-run", "origin", "HEAD:refs/heads/doctor-push-check"], repo)
     out.append((code == 0, "the Mac can push to GitHub",
                 "sign the Mac into GitHub once (GitHub CLI `gh auth login`, or a token in the keychain)"))
+    for ok, what, todo in stranded(repo):
+        out.append((ok, what, todo))
     m = machine.memory()
     out.append((m.get("free_mb", 0) > 8000, f"{m.get('free_mb', 0) / 1000:.0f} GB memory free", "close apps"))
     s = gc.load()
     out.append((s.auto, "garbage man on after every edit", "after he OKs `gc --rules`: `stylebrain gc --auto on`"))
     lock = machine.read_lock()
     out.append((True, f"edit lock: {machine.held_text(lock) if lock else 'free'}", ""))
+    return out
+
+
+def stranded(repo: Path) -> list[tuple[bool, str, str]]:
+    """Work that exists only on this Mac: uncommitted changes and commits no GitHub branch holds, per worktree."""
+    code, said = _run(["git", "worktree", "list", "--porcelain"], repo)
+    if code:
+        return []
+    out = []
+    trees = [line[9:] for line in said.splitlines() if line.startswith("worktree ")]
+    for tree in trees:
+        name = Path(tree).name
+        _, dirty = _run(["git", "status", "--porcelain", "--untracked-files=no"], Path(tree))
+        n = len([x for x in dirty.splitlines() if x.strip()])
+        out.append((n == 0, f"{name}: {n} uncommitted change(s)" if n else f"{name}: nothing uncommitted",
+                    "commit them on a branch (a change only on the Mac breaks 'everything on the Mac or GitHub')"))
+        _, ahead = _run(["git", "rev-list", "HEAD", "--not", "--remotes"], Path(tree))
+        k = len(ahead.split())
+        out.append((k == 0, f"{name}: {k} commit(s) on no GitHub branch" if k else f"{name}: every commit is on GitHub",
+                     "push the branch (`git push -u origin BRANCH`)"))
     return out
 
 
