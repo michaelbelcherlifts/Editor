@@ -41,6 +41,15 @@ the reach multiple for one standard deviation more of the attribute. 65 attribut
   1.17x, none under p 0.03. A question in the spoken hook leans up (1.17x, p 0.03, 7 of 9 creators), too weak for 65 tests.
 - Music, the share of the Short spent talking, the loop gap and where the text sits on screen: no clear lean.
 
+## The spoken opening (round 109)
+
+The same test on the words of the opening (the first ~450 characters of speech, `transcript_start`, 196 Shorts with
+speech): first-sentence length, starting on "I"/"my" or on "so"/"today", the share of "you", a turn word (but,
+actually, instead ...), a question, a number, a stakes word. None goes with reach: a number leans up (1.16x, p 0.05,
+7 of 10 creators), everything else sits between 0.90x and 1.07x. This matches the blind story scores of 27 Nov: what
+the opening says, measured this simply, does not separate a creator's better Shorts. How fast it is said does
+(words per minute, above). `stylebrain drivers --attrs open_number,open_turn,...` reruns it.
+
 ## What it means, and what it does not
 
 These are leans, not rules. The effects are steady but small next to everything else that sets a Short's views (the

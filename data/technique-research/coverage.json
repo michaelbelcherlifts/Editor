@@ -1,19 +1,278 @@
 {
- "about": "Which creator has been measured with which kit tool, and in which round (from the round notes in docs/techniques/). `stylebrain research-next` picks the biggest gap from this. Add a round number here at the end of every round.",
+ "about": "Which creator has been measured with which kit tool (browser rounds), and the rounds that run in the cloud with no browser (data already in the repo, or web search). `stylebrain research-next` picks the next round: cloud by default, `--browser` for a video round (needs a browser that reaches YouTube or Instagram: the Claude browser pane on the Mac; the Windows PC is gone). Add the round number here at the end of every round.",
  "creators": {
-  "cbum": {"name": "Chris Bumstead", "yt": "@ChrisBumstead", "kind": "talk", "tools": {"avsync": [107], "colpop": [88], "rampfind": [71, 72], "direction": [83], "matchcut": [85, 86], "cutmotion": [107]}},
-  "alex": {"name": "Alex Eubank", "yt": "@officialalexeubank", "kind": "music-montage", "tools": {"avsync": [106], "colpop": [106], "rampfind": [72], "direction": [84]}},
-  "vince": {"name": "Vince Wilkinson", "yt": "@vince.wilkinson", "ig": "vince.wilkinson", "kind": "daily-log", "tools": {"avsync": [95], "colpop": [88], "rampfind": [72], "direction": [84], "texthold": [80, 82], "cutmotion": [76]}},
-  "mekluvin": {"name": "MekLuvin", "yt": "@LaithMekdad", "kind": "challenge", "tools": {"avsync": [101], "colpop": [103], "rampfind": [100], "punchin": [100], "texthold": [102], "cutmotion": [100, 101]}},
-  "tren": {"name": "The Tren Twins", "yt": "@TheTrenTwins", "kind": "skit", "tools": {"avsync": [104], "colpop": [105], "texthold": [105]}},
-  "russel": {"name": "Russel Orhii", "yt": "@RusselOrhii", "kind": "lift", "tools": {"avsync": [94, 95], "colpop": [98], "rampfind": [96], "texthold": [99], "cutmotion": [97]}},
-  "noah": {"name": "Noah Anderson", "yt": "@noahanderson14", "kind": "talk", "tools": {"avsync": [93]}},
-  "jun": {"name": "Jun Yuh", "yt": "@jun_yuh", "kind": "talk", "tools": {}},
-  "luka": {"name": "Luka Hocevar", "yt": "@luka-hocevar", "kind": "talk", "tools": {}},
-  "dylan": {"name": "Dylan Turner", "ig": "dt.1k", "kind": "talk", "tools": {"texthold": [80, 82], "rampfind": [74], "punchin": [73], "capsize": [90]}},
-  "blaze": {"name": "Blaze Kennedy", "ig": "blazekennedy", "kind": "music-montage", "tools": {"direction": [78, 79], "matchcut": [85, 86]}},
-  "adam": {"name": "Adam Yu", "ig": "adamkyu", "kind": "music-montage", "tools": {"rampfind": [74], "punchin": [73], "igcolour": [41]}},
-  "jeff": {"name": "Jeff Nippard", "ig": "jeffnippard", "kind": "explainer", "tools": {"punchin": [91, 92]}}
+  "cbum": {
+   "name": "Chris Bumstead",
+   "yt": "@ChrisBumstead",
+   "kind": "talk",
+   "tools": {
+    "avsync": [
+     107
+    ],
+    "colpop": [
+     88
+    ],
+    "rampfind": [
+     71,
+     72
+    ],
+    "direction": [
+     83
+    ],
+    "matchcut": [
+     85,
+     86
+    ],
+    "cutmotion": [
+     107
+    ]
+   }
+  },
+  "alex": {
+   "name": "Alex Eubank",
+   "yt": "@officialalexeubank",
+   "kind": "music-montage",
+   "tools": {
+    "avsync": [
+     106
+    ],
+    "colpop": [
+     106
+    ],
+    "rampfind": [
+     72
+    ],
+    "direction": [
+     84
+    ]
+   }
+  },
+  "vince": {
+   "name": "Vince Wilkinson",
+   "yt": "@vince.wilkinson",
+   "ig": "vince.wilkinson",
+   "kind": "daily-log",
+   "tools": {
+    "avsync": [
+     95
+    ],
+    "colpop": [
+     88
+    ],
+    "rampfind": [
+     72
+    ],
+    "direction": [
+     84
+    ],
+    "texthold": [
+     80,
+     82
+    ],
+    "cutmotion": [
+     76
+    ]
+   }
+  },
+  "mekluvin": {
+   "name": "MekLuvin",
+   "yt": "@LaithMekdad",
+   "kind": "challenge",
+   "tools": {
+    "avsync": [
+     101
+    ],
+    "colpop": [
+     103
+    ],
+    "rampfind": [
+     100
+    ],
+    "punchin": [
+     100
+    ],
+    "texthold": [
+     102
+    ],
+    "cutmotion": [
+     100,
+     101
+    ]
+   }
+  },
+  "tren": {
+   "name": "The Tren Twins",
+   "yt": "@TheTrenTwins",
+   "kind": "skit",
+   "tools": {
+    "avsync": [
+     104
+    ],
+    "colpop": [
+     105
+    ],
+    "texthold": [
+     105
+    ]
+   }
+  },
+  "russel": {
+   "name": "Russel Orhii",
+   "yt": "@RusselOrhii",
+   "kind": "lift",
+   "tools": {
+    "avsync": [
+     94,
+     95
+    ],
+    "colpop": [
+     98
+    ],
+    "rampfind": [
+     96
+    ],
+    "texthold": [
+     99
+    ],
+    "cutmotion": [
+     97
+    ]
+   }
+  },
+  "noah": {
+   "name": "Noah Anderson",
+   "yt": "@noahanderson14",
+   "kind": "talk",
+   "tools": {
+    "avsync": [
+     93
+    ]
+   }
+  },
+  "jun": {
+   "name": "Jun Yuh",
+   "yt": "@jun_yuh",
+   "kind": "talk",
+   "tools": {}
+  },
+  "luka": {
+   "name": "Luka Hocevar",
+   "yt": "@luka-hocevar",
+   "kind": "talk",
+   "tools": {}
+  },
+  "dylan": {
+   "name": "Dylan Turner",
+   "ig": "dt.1k",
+   "kind": "talk",
+   "tools": {
+    "texthold": [
+     80,
+     82
+    ],
+    "rampfind": [
+     74
+    ],
+    "punchin": [
+     73
+    ],
+    "capsize": [
+     90
+    ]
+   }
+  },
+  "blaze": {
+   "name": "Blaze Kennedy",
+   "ig": "blazekennedy",
+   "kind": "music-montage",
+   "tools": {
+    "direction": [
+     78,
+     79
+    ],
+    "matchcut": [
+     85,
+     86
+    ]
+   }
+  },
+  "adam": {
+   "name": "Adam Yu",
+   "ig": "adamkyu",
+   "kind": "music-montage",
+   "tools": {
+    "rampfind": [
+     74
+    ],
+    "punchin": [
+     73
+    ],
+    "igcolour": [
+     41
+    ]
+   }
+  },
+  "jeff": {
+   "name": "Jeff Nippard",
+   "ig": "jeffnippard",
+   "kind": "explainer",
+   "tools": {
+    "punchin": [
+     91,
+     92
+    ]
+   }
+  }
  },
- "tools": ["avsync", "colpop", "texthold", "rampfind", "direction", "punchin", "matchcut"]
+ "tools": [
+  "avsync",
+  "colpop",
+  "texthold",
+  "rampfind",
+  "direction",
+  "punchin",
+  "matchcut"
+ ],
+ "cloud": [
+  {
+   "id": "edit-drivers",
+   "question": "Which edit attributes go with reach inside a creator?",
+   "method": "data",
+   "run": "uv run stylebrain drivers",
+   "done": 108,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "opening-words",
+   "question": "Do the words of the spoken opening (first sentence length, I/so starts, you, turn, question, number, stakes) go with reach?",
+   "method": "data",
+   "run": "uv run stylebrain drivers --attrs open_first_sentence_words,open_starts_with_i,open_starts_with_so,open_you_share,open_turn,open_question,open_number,open_stakes --shuffles 3000",
+   "done": 109,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "literature-cut-rate",
+   "question": "What does published research say about shot length, cut rate and attention or retention in short video? Compare with reach-drivers.md.",
+   "method": "web",
+   "run": "web search: average shot length attention study; cut rate engagement short-form video study; visual change rate retention",
+   "done": null,
+   "note": "docs/techniques/reach-drivers.md"
+  },
+  {
+   "id": "platform-guidance",
+   "question": "What do the platforms' own creative guides say about the first seconds, captions, text on screen and length (YouTube Shorts, Instagram Reels, TikTok creative guidance)?",
+   "method": "web",
+   "run": "web search: Instagram Reels best practices official; YouTube Shorts creator tips official; TikTok creative best practices first 3 seconds",
+   "done": null,
+   "note": "docs/techniques/hook-timing.md"
+  },
+  {
+   "id": "loudness-and-pace",
+   "question": "Do louder or quieter Shorts cut faster, and does loudness go with reach once pace is held?",
+   "method": "data",
+   "run": "join data/technique-research/shorts_loudness.csv with the study records; uv run stylebrain drivers --hold cuts_per_minute",
+   "done": null,
+   "note": "docs/techniques/voice-sound.md"
+  }
+ ]
 }

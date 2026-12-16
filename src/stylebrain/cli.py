@@ -2500,6 +2500,15 @@ def cmd_drivers(args) -> None:
 
 def cmd_research_next(args) -> None:
     from . import researchnext as rn
+    if not (args.browser or args.ig or args.creator):
+        r = rn.cloud_pick(which=args.cloud)
+        if not r:
+            print("every cloud round is done; add one to data/technique-research/coverage.json, or run a --browser round")
+            return
+        print(f"next cloud round ({r['method']}, no browser): {r['id']}")
+        for line in rn.cloud_steps(r, args.round):
+            print("  " + line)
+        return
     p = rn.pick(ig=args.ig, n_tools=args.tools, creator=args.creator)
     if not p:
         print("no gap left" + ("" if args.ig else "; try --ig for Instagram-only creators")); return
@@ -4770,6 +4779,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--attrs", help="only these, comma separated"), A("--hold", help="also hold these attributes, comma separated"),
         A("--shuffles", type=int, default=1000), A("--top", type=int, default=20), A("--json", action="store_true"))
     add("research-next", cmd_research_next, "the next research round by script: the creator and kit tools with the biggest gap, and the pane calls",
+        A("--browser", action="store_true", help="a video round in the browser pane on the Mac (default: a cloud round)"),
+        A("--cloud", help="a named cloud round from coverage.json"),
         A("--ig", action="store_true", help="also offer Instagram-only creators"), A("--creator"),
         A("--tools", type=int, default=2, help="how many tools this round"), A("--round", type=int))
     add("research-digest", cmd_research_digest, "a research round's results (what kit.dump() returned) as one short table",

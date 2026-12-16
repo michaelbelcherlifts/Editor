@@ -7,7 +7,9 @@ least-squares fit. The p value comes from shuffling the attribute inside each cr
 `creators_up` counts the creators whose own clips lean the same way. `effect` is the reach multiple for one
 standard deviation more of the attribute.
 
-Extra attributes come from the per-second timeline: `still_motion` (median movement in seconds with no cut: the
+Opening words (`open_*`, from the first ~450 characters of speech in `transcript_start`): first sentence length,
+starting on "I"/"my" or on "so"/"today", the share of "you", a turn word (but, actually, instead ...), a question, a
+number, a stakes word. Extra attributes come from the per-second timeline: `still_motion` (median movement in seconds with no cut: the
 picture moving, not cutting), `text_first_second`, `cuts_first_3s_tl`. Rerun when new clips or his own insights
 arrive (`stylebrain drivers`), so the table is never worked out by hand again.
 """
@@ -24,6 +26,30 @@ from pathlib import Path
 import numpy as np
 
 STUDY = Path(__file__).resolve().parents[2] / "data" / "creator-study" / "records"
+import re
+
+_TURN = re.compile(r"\b(but|however|instead|actually|turns out|until|except)\b", re.I)
+_STAKES = re.compile(r"\b(never|first|last|only|impossible|fail\w*|record|max|pr|died|broke|hurt|mistake|wrong)\b", re.I)
+
+
+def opening_features(text: str) -> dict[str, float]:
+    """Simple counts on the first ~450 characters of speech (`transcript_start`): the opening's shape in words."""
+    text = re.sub(r"\[[^\]]*\]", " ", text or "").strip()
+    if len(text) < 40:
+        return {}
+    first = re.split(r"(?<=[.?!])\s+", text)[0]
+    words = text.split()
+    low = text.lower()
+    return {"open_first_sentence_words": float(len(first.split())),
+            "open_starts_with_i": float(bool(re.match(r"(i|i'm|i've|my)\b", low))),
+            "open_starts_with_so": float(bool(re.match(r"(so|okay|ok|alright|today)\b", low))),
+            "open_you_share": sum(w.lower().strip(",.?!") in ("you", "your", "you're") for w in words) / len(words),
+            "open_turn": float(bool(_TURN.search(text))),
+            "open_question": float("?" in text),
+            "open_number": float(bool(re.search(r"\d", text))),
+            "open_stakes": float(bool(_STAKES.search(text)))}
+
+
 SKIP = {"vertical", "has_transcript", "scanned_seconds", "seconds"}   # not editing choices, or the same for all
 
 
@@ -50,6 +76,7 @@ def rows(study: Path = STUDY) -> list[dict]:
     for r in recs:
         age = (newest - dt.datetime.fromisoformat(r["meta"]["published"])).days + 1
         a = {k: float(v) for k, v in r.get("attributes", {}).items() if isinstance(v, (int, float)) and k not in SKIP}
+        a.update(opening_features(r.get("transcript_start", "")))
         t = _timeline(r)
         if len(t) >= 6:
             still = [x.get("motion", 0.0) for x in t if not x.get("cuts")]

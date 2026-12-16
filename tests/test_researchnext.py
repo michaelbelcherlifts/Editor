@@ -29,3 +29,12 @@ def test_coverage_tools_are_kit_tools():
     for c in data["creators"].values():
         assert set(c["tools"]) <= known
     assert set(data["tools"]) <= known
+
+
+def test_cloud_round_is_the_default_and_names_no_pc():
+    data = rn.load()
+    r = rn.cloud_pick(data)
+    assert r and r["done"] is None and r["method"] in ("data", "web")
+    text = "\n".join(rn.cloud_steps(r, 110)) + "\n".join(rn.steps(rn.pick(creator="tren"), 110))
+    assert " PC" not in text and "coverage.json" in text
+    assert rn.cloud_pick(data, "opening-words")["done"] == 109
