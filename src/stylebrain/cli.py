@@ -4704,6 +4704,26 @@ def cmd_box_check(args) -> None:
         raise SystemExit(1)
 
 
+def cmd_frames(args) -> None:
+    from . import frames
+    if not args.id:
+        print(frames.format_list(frames.load(args.creator))); return
+    fr = frames.get(args.id)
+    if not (args.example or args.fill or args.out):
+        print(frames.format_frame(fr)); return
+    vals = {}
+    for kv in args.fill or []:
+        key, _, val = kv.partition("=")
+        vals[key.strip().upper()] = val
+    text = frames.fill(fr, vals, example=args.example)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text)
+        print(f"wrote {args.out}; {len(frames.SLOT.findall(text))} slots left for him. Next: stylebrain voice-check {args.out}")
+    else:
+        print(text, end="")
+
+
 def cmd_voice_check(args) -> None:
     from . import box
     if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
@@ -6180,6 +6200,11 @@ def main(argv: list[str] | None = None) -> None:
     add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
         A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("frames", cmd_frames, "proven creators' scripts as line-by-line frames with [SLOTS] (Vince Wilkinson's Shorts, 16 Dec): list, show one, or write a script from one",
+        A("id", nargs="?", help="a frame id; none lists them by views"), A("--creator", help="only this creator's frames (file stem, such as vince)"),
+        A("--example", action="store_true", help="fill the stat maxing example values"),
+        A("--fill", nargs="*", metavar="SLOT=TEXT", help="values for slots; a slot left out stays in brackets for him"),
+        A("--out", help="write the script here (one spoken line per line, # opens: under each)"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
         A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
     add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),

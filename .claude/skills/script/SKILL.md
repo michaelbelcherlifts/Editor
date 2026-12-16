@@ -74,6 +74,11 @@ To rewrite the hook of a clip that already exists, read its transcript, run
 the clip actually shows. Each rewrite can be cut from words he already said
 (name the time) or needs a new line recorded (say so).
 
+Before writing a talking script from scratch, look for a proven frame: `uv run stylebrain frames` lists
+creators' Shorts kept line by line with [SLOTS] (Vince Wilkinson's first; Michael, 16 Dec 2026: "almost word for
+word, but obviously placeholders for what I'm saying"). `frames ID --fill SLOT=TEXT --out FILE` writes the script
+with its `# opens:` notes; fill only with his real facts and leave the rest in brackets for him.
+
 ## 3. Write the lines
 
 Shape it as hook, buildup, payoff. The hook asks the question, the buildup keeps
