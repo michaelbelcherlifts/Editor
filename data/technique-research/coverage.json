@@ -263,7 +263,7 @@
    "question": "What do the platforms' own creative guides say about the first seconds, captions, text on screen and length (YouTube Shorts, Instagram Reels, TikTok creative guidance)?",
    "method": "web",
    "run": "web search: Instagram Reels best practices official; YouTube Shorts creator tips official; TikTok creative best practices first 3 seconds",
-   "done": null,
+   "done": 111,
    "note": "docs/techniques/hook-timing.md"
   },
   {
