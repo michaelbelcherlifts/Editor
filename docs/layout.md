@@ -32,6 +32,7 @@ Add a line here whenever a module is added; a test fails when one is missing.
 - `src/stylebrain/marks.py`: hand-drawn marks (`drawn_marks`): white arrows, circles and underlines that draw themselves on, to point at a card or the frame
 - `src/stylebrain/mograph.py`: code-built motion graphics from DM reels #04/#07/#08: `word_swap`, `terminal_card`, `tracking_title`, `ui_card`, `split_text` templates
 - `src/stylebrain/thennow.py`: `then-now`: an old clip (his 2021 Bedwars TikToks) against now, stacked or swapped, with year tags
+- `src/stylebrain/bgpick.py`: `bg-pick`: background stretches from a long gameplay or B-roll recording, picked by sharpness and motion with no cut inside, one per line, optionally cropped 9:16 following the action
 - `src/stylebrain/pixel.py`: the house look (retro handheld RPG pixels): text boxes, HP bars, level-up, menus, signs, emotes, our own sprites, battle transitions; fonts Pixelify Sans and Press Start 2P (OFL). Never the franchise's name or logo on screen
 - `src/stylebrain/reference.py`: studying a reference video (frame sheets, motion timing, colours, side-by-side check)
 - `src/stylebrain/style.py`: measuring a video's style (cuts, opening, speech pace, picture, sound) into `library/styles/`

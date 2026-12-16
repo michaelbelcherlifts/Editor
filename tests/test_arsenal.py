@@ -2489,3 +2489,24 @@ def test_effects106_then_and_now(tmp_path, mode):
     assert media.has_audio(r["out"])
     with pytest.raises(EditError):
         thennow.then_now(str(old), str(new), str(tmp_path / "x.mp4"), "grid")
+
+
+def test_effects107_bg_pick_takes_sharp_moving_stretches(tmp_path):
+    from stylebrain import bgpick, media
+    game = tmp_path / "game.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=30:d=3", "-f", "lavfi",
+               "-i", "testsrc2=s=320x180:r=30:d=4", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=3", "-filter_complex",
+               "[0]setsar=1[s];[1]crop=160:180:'mod(t*80,160)':0,scale=320:180,setsar=1[m];[2]gblur=sigma=10,setsar=1[b];"
+               "[s][m][b]concat=n=3:v=1:a=0", str(game)])
+    m = bgpick.measure(str(game))
+    first = bgpick.pick(m, [1.5])[0]
+    assert 3.0 <= first["start"] and first["end"] <= 7.1 and first["ok"]          # inside the sharp moving part
+    two = bgpick.pick(m, [1.5, 1.5])
+    assert two[1]["start"] >= two[0]["end"] + 1.0 or two[1]["end"] <= two[0]["start"] - 1.0
+    files = bgpick.write(m, two[:1], str(tmp_path / "bg"), vertical=True, width=180, height=320)
+    i = media.info(files[0])
+    assert (i.width, i.height) == (180, 320) and abs(i.duration - 1.5) < 0.1
+    (tmp_path / "lines.json").write_text('[{"start": 0, "end": 2.5}, {"start": 2.5, "end": 4}]')
+    assert bgpick.lengths_from(str(tmp_path / "lines.json")) == [2.5, 1.5]
+    with pytest.raises(EditError):
+        bgpick.pick(m, [60])

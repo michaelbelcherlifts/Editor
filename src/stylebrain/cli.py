@@ -2048,6 +2048,21 @@ def cmd_tracked_text(args) -> None:
     print(f"  Fusion: {r['setting']} has the solved camera and a Text3D placed on that surface")
 
 
+def cmd_bg_pick(args) -> None:
+    from . import bgpick
+    m = bgpick.measure(args.video, args.rate)
+    lengths = bgpick.lengths_from(args.lengths)
+    picks = bgpick.pick(m, lengths, args.gap)
+    for n, p in enumerate(picks, 1):
+        flag = "" if p["ok"] else "   (weak: little sharp movement left; check it or give another recording)"
+        print(f"  {n:2d}. {p['start']:.2f}-{p['end']:.2f} s  score {p['score']:+.2f}  sharp {p['sharp']:.0f}  motion {p['motion']:.1f}{flag}")
+    if args.write:
+        files = bgpick.write(m, picks, args.write, args.vertical)
+        print(f"wrote {len(files)} backgrounds to {args.write}" + (" (9:16, following the action)" if args.vertical else ""))
+    if args.json:
+        Path(args.json).write_text(json.dumps(picks, indent=1), encoding="utf-8")
+
+
 def cmd_then_now(args) -> None:
     from . import thennow
     r = thennow.then_now(args.old, args.new, args.out, args.mode, args.then, args.now, _secs(args.old_start),
@@ -4506,6 +4521,12 @@ def main(argv: list[str] | None = None) -> None:
         help="width of the words as a share of their distance from the camera"), A("--font"),
         A("--colour", default="#ffffff"), A("--fov", type=float, default=69.0),
         A("--shadow", type=float, default=0.5, help="0 for no contact shadow"), A("--start", default="0"), A("--end"))
+    add("bg-pick", cmd_bg_pick, "pick background stretches from a long gameplay or B-roll recording by script: sharp, moving, "
+        "no cut inside, one per line; --write cuts them, --vertical follows the action in a 9:16 crop",
+        A("video"), A("lengths", help="seconds like 3.2,2.5,4, or a lines.json (one background per line)"),
+        A("--write", help="folder to cut the picks into (bg-01.mp4 ...)"), A("--vertical", action="store_true"),
+        A("--gap", type=float, default=1.0, help="seconds kept between picks"),
+        A("--rate", type=float, default=6.0, help="samples a second to measure"), A("--json", help="save the picks"))
     add("then-now", cmd_then_now, "then and now: an old clip (his 2021 Bedwars TikToks) against what he does now, "
         "stacked or one after the other, with a year tag on each",
         A("old"), A("new"), A("--out", required=True), A("--mode", default="stack", choices=["stack", "swap"]),

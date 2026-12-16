@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "directives": [
   {
    "id": "system-not-memory",
@@ -2841,6 +2841,29 @@
     },
     {
      "file": "library/arsenal/pixel.json"
+    }
+   ]
+  },
+  {
+   "id": "gameplay-backgrounds-sharp-moving",
+   "said": "2026-12-10",
+   "who": "michael",
+   "scope": [
+    "footage"
+   ],
+   "rule": "Gameplay backgrounds: sharp, moving, action in frame, a new one each line (bg-pick)",
+   "state": "built",
+   "quote": "sharp, moving gameplay backgrounds tracked to the action",
+   "held": [
+    "code:src/stylebrain/bgpick.py",
+    "check:bg-pick"
+   ],
+   "verify": [
+    {
+     "command": "bg-pick"
+    },
+    {
+     "file": "src/stylebrain/bgpick.py"
     }
    ]
   }
