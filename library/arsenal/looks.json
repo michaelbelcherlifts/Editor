@@ -1249,5 +1249,39 @@
    "Roll-off"
   ],
   "about": "City night: cool streets, warm signs, deep blacks. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
+ },
+ {
+  "id": "look-film-emulation",
+  "kind": "look",
+  "name": "Film emulation node (Resolve print LUT, turned down)",
+  "grade": "film-emulation",
+  "how": [
+   "stylebrain grade-export film-emulation && stylebrain look-use film-emulation",
+   "stylebrain grade-apply film-emulation   (in Resolve, node by node)",
+   "stylebrain grade-steps film-emulation   (the node tree to build by hand)",
+   "stylebrain grade-clip CLIP film-emulation --out OUT"
+  ],
+  "beats": [
+   "vibe",
+   "story",
+   "montage"
+  ],
+  "energy": 2,
+  "creators": [
+   "maxt.xp"
+  ],
+  "sfx": [],
+  "looks": [
+   "cinematic"
+  ],
+  "nodes": [
+   "Into wide gamut",
+   "Balance",
+   "Contrast",
+   "Saturation",
+   "Out to Cineon",
+   "Film emulation"
+  ],
+  "about": "DM reel #35 (maxt.xp): work in DaVinci Wide Gamut, CST to Cineon Film Log, then Resolve's built-in Film Looks LUT (Rec709 Kodak 2383 D65, or Rec709 Fujifilm 3513DI D65) at Key Output Gain 0.6 instead of 100%. Never a saturation boost. 6 nodes. An option for a video, not his default (his default stays neon). Offer it."
  }
 ]

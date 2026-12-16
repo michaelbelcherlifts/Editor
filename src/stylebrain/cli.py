@@ -796,8 +796,62 @@ def cmd_edit_lock(args) -> None:
         if not args.name:
             raise EditError("name the edit that lets go: `stylebrain edit-lock release NAME`")
         print(machine.release(args.name, args.his_ok or ""))
+        from . import gc
+        said = gc.after_release(args.name)
+        if said:
+            print(said)
     else:
         print(machine.lock_text())
+
+
+def cmd_gc(args) -> None:
+    """The garbage man: one-use files left by finished jobs, listed, and deleted only with --yes."""
+    from . import gc
+    s = gc.load()
+    if args.hold or args.finish or args.unhold or args.auto is not None:
+        for name in args.hold or []:
+            s.hold = sorted(set(s.hold) | {name})
+        for name in args.unhold or []:
+            s.hold = [h for h in s.hold if h != name]
+        for name in args.finish or []:
+            s.finished = sorted(set(s.finished) | {name})
+        if args.auto is not None:
+            s.auto = args.auto == "on"
+        gc.save(s)
+        print(f"saved: auto {'on' if s.auto else 'off'}, on hold {s.hold or 'none'}, finished {s.finished or 'none'}")
+        return
+    if args.rules:
+        print(gc.__doc__)
+        return
+    report = gc.sweep(s, only=args.reel)
+    found = gc.garbage(report)
+    if args.json:
+        print(json.dumps({"garbage": [v.__dict__ for v in found], "skipped": report["skipped"]}, indent=1))
+        return
+    for name, why in report["skipped"].items():
+        print(f"  {name}: left alone ({why})")
+    by: dict = {}
+    for v in found:
+        key = next((n for n in report["reels"] if f"/{n}/" in v.path), "caches and old staged layers")
+        by.setdefault(key, {}).setdefault(v.rule, [0, 0])
+        by[key][v.rule][0] += 1
+        by[key][v.rule][1] += v.size
+    for name, rules in by.items():
+        done = report["reels"].get(name, {}).get("finished")
+        print(f"{name}{' (finished)' if done else ''}:")
+        for rule, (n, size) in sorted(rules.items(), key=lambda r: -r[1][1]):
+            print(f"  {n:5d} files {_gb(size):>9}  {rule}")
+    total = sum(v.size for v in found)
+    if not found:
+        print("nothing to throw out")
+        return
+    if args.yes:
+        freed = gc.delete(found, s.roots)
+        print(f"deleted {len(found)} files, {_gb(freed)} freed; each is listed in {gc.log_path()}. "
+              f"{gc.free_disk():.0f} GB free now")
+    else:
+        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: run again with --yes "
+              "(`gc --rules` prints what is kept and why)")
 
 
 def cmd_resolve_open(args) -> None:
@@ -1414,6 +1468,45 @@ def cmd_mirror(args) -> None:
     from .bake import mirror
     out = mirror(args.clip, args.out, _secs(args.start), _secs(args.end) if args.end else None, args.keep)
     print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_radial_hit(args) -> None:
+    from .bake import radial_hit
+    try:
+        centre = tuple(float(v) for v in args.centre.split(","))
+        assert len(centre) == 2
+    except (ValueError, AssertionError):
+        raise EditError("--centre is x,y as shares of the frame, e.g. 0.5,0.4") from None
+    out = radial_hit(args.clip, args.out, [_secs(a) for a in args.at.split(",")], args.length, args.strength,
+                     centre)
+    print(f"wrote {out}; put it in with `broll` or `replace`")
+
+
+def cmd_story_bank(args) -> None:
+    from . import storybank as sb
+    bank = sb.load()
+    if args.story_command == "add":
+        e = sb.add(bank, args.text, args.lesson, args.pillar)
+        print(f"{e['id']}: {e['text']}" + (f" (lesson {e['lessons'][0]})" if e["lessons"] else "")
+              + f"; saved in {sb.save(bank)}")
+    elif args.story_command == "lesson":
+        les = sb.add_lesson(bank, args.text)
+        print(f"{les['id']}: {les['text']}; saved in {sb.save(bank)}")
+    elif args.story_command == "use":
+        sb.mark_used(bank, args.ids)
+        sb.save(bank)
+        print(f"marked used: {', '.join(args.ids)}")
+    elif args.story_command == "ideas":
+        made = sb.ideas(bank, args.count)
+        text = json.dumps(made, indent=2, ensure_ascii=False)
+        if args.out:
+            Path(args.out).write_text(text + "\n")
+            print(f"wrote {len(made)} ideas to {args.out}; add them with `stylebrain idea-import {args.out} "
+                  "--source story-bank`, then `story-bank use ID` for the experiences you film")
+        else:
+            print(text)
+    else:
+        print(sb.list_text(bank))
 
 
 def cmd_flicker(args) -> None:
@@ -3270,7 +3363,11 @@ def cmd_script_check(args) -> None:
     from . import box
     raw = Path(args.script).read_text()
     text = box.spoken(raw)
-    out = story.check_script(text)
+    if args.intent:
+        from . import intent as intent_mod
+        if args.intent not in intent_mod.names():
+            raise EditError(f"unknown intent {args.intent!r}; use {', '.join(intent_mod.names())}")
+    out = story.check_script(text, intent=args.intent, order=args.pain_value_cta)
     from . import knowledge as kb
     out["rule_breaks"] = kb.check_text(text, "script")
     out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
@@ -3292,6 +3389,16 @@ def cmd_script_check(args) -> None:
     if "story_points" in out:
         print(f"story {out['story_points']:g} / 25" + ("" if out["story_points"] >= 20 else ": under 20, rework the story before the lines"))
     print("\n".join(f"  {n}" for n in out["notes"]) if out["notes"] else "  no problems measured")
+    # Story Loop, second half (DM reel #34): the first line is tested, not guessed. Three openings go out as
+    # trial reels of the finished video and the one with the best hold wins.
+    print("  then test three first lines as trial reels: stylebrain trial-suggest FINAL.mp4 --reel NAME "
+          "--hook \"first line A\" --hook \"first line B\" (the control keeps the original)")
+
+
+def cmd_unslop(args) -> None:
+    from . import unslop
+    r = unslop.lint(args.file)
+    print(json.dumps(r, indent=2) if args.json else unslop.format_report(r))
 
 
 def cmd_clip_add(args) -> None:
@@ -4745,6 +4852,28 @@ def cmd_footage_clear(args) -> None:
               "run again with --yes to remove them")
 
 
+def cmd_dm_log(args) -> None:
+    """Merge a dm_scout.js list into the private catalog of reels he DMed to the burner; print what is unstudied."""
+    from . import dmreels
+    if args.mark:
+        r = dmreels.mark(args.mark, args.note or "studied", args.built or [])
+        print(f"{r['code']} marked studied ({r['studied']})" + (f", built: {', '.join(r['built'])}" if r["built"] else ""))
+        return
+    scouted = json.loads(Path(args.file).read_text()) if args.file else []
+    if isinstance(scouted, dict):
+        scouted = scouted.get("log", [])
+    todo, added = dmreels.merge(scouted, args.sender or "")
+    print(f"{added} new in the catalog ({dmreels.catalog_path()}); {len(todo)} not studied yet")
+    for r in todo:
+        print(f"  {r['href']}  {r['creator']}  {r['text'][:80]}")
+
+
+def cmd_doctor(args) -> None:
+    """Is this Mac ready to be the only machine: tools, drives, folders, GitHub push, garbage man, space."""
+    from . import doctor
+    print(doctor.report())
+
+
 def cmd_footage_final(args) -> None:
     from . import footage
     print(f"copied to {footage.final(args.file)}; it shows in the Drive app under Style Brain/Finals")
@@ -5192,7 +5321,16 @@ def main(argv: list[str] | None = None) -> None:
         help="video length (default: the last point)"), A("--json", action="store_true"))
     add("script-check", cmd_script_check, "measured checks on a written script (one spoken line per line)", A("script", nargs="?"),
         A("--questions", action="store_true", help="list the five story questions"),
-        A("--story", help="your answers to the five story questions, JSON or @file"), A("--json", action="store_true"))
+        A("--story", help="your answers to the five story questions, JSON or @file"),
+        A("--intent", help="what the video is for (`intents`); coaching warns on an info hook and offers a desire hook"),
+        A("--pain-value-cta", action="store_true",
+          help="check it runs pain point, then value, then the ask (heydominik's trial reel ad order)"),
+        A("--json", action="store_true"))
+    add("unslop", cmd_unslop, "flag machine-made signs in captions, on-screen text or a text plan (hugomxnning's list): "
+        "emojis and icons, every word animated, one italic font everywhere, everything popping in, rounded boxes; "
+        "dead space over 100 ms needs the cut (preshow)",
+        A("file", help="a .txt (one text per line), .srt, or a plan .json (objects with text, entry, family, look, radius)"),
+        A("--json", action="store_true"))
     add("clip-add", cmd_clip_add, "add a clip's attributes and results to the learning set", A("id"),
         A("--transcript"), A("--video"), A("--seconds", type=float), A("--judge"), A("--about"),
         A("--views", type=float), A("--subscribers", type=float), A("--retention", type=float),
@@ -5237,6 +5375,22 @@ def main(argv: list[str] | None = None) -> None:
         A("--gain", type=float, help="default: the house rule, else -14"),
         A("--duck", type=float, default=6.0), A("--min-cut-gap", type=float, default=2.5), A("--ad", action="store_true", help="paid ad: use only your own, made-here, CC0 or public-domain sounds"))
     add("sfx-remove", cmd_sfx_remove, "remove a sound by name, or 'auto' or 'all'", A("name"))
+
+    sb = sub.add_parser("story-bank", help="his experiences and lessons, paired into reel ideas (private, ~/.stylebrain)")
+    sbsub = sb.add_subparsers(dest="story_command", required=True)
+    for name, hlp, extra in (
+            ("add", "an experience (what happened), with its lesson", [
+                A("text"), A("--lesson", help="the lesson it taught"),
+                A("--pillar", default="life", choices=["strength", "run", "humour", "life"])]),
+            ("lesson", "a lesson on its own, to pair with any experience", [A("text")]),
+            ("list", "the experiences and lessons", []),
+            ("use", "mark experiences as used (filmed)", [A("ids", nargs="+")]),
+            ("ideas", "unused experiences paired with lessons, as idea-import JSON", [
+                A("--count", type=int, default=5), A("--out", help="write the JSON here (else print it)")])):
+        s_ = sbsub.add_parser(name, help=hlp)
+        for flags, kw in extra:
+            s_.add_argument(*flags, **kw)
+        s_.set_defaults(fn=cmd_story_bank)
 
     soc = sub.add_parser("social", help="photos, carousels, covers and stories for Instagram and YouTube")
     ssub = soc.add_subparsers(dest="social_command", required=True)
@@ -5671,6 +5825,12 @@ def main(argv: list[str] | None = None) -> None:
     add("mirror", cmd_mirror, "a copy of a clip with one half of the frame reflected onto the other (the mirror effect)",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--keep", default="left", choices=["left", "right", "top", "bottom"], help="the half that is kept"))
+    add("radial-hit", cmd_radial_hit, "a copy of a clip with a radial (zoom) blur smear on the beat, inside the shot",
+        A("clip"), A("--out", required=True),
+        A("--at", required=True, help="the beat time(s), comma separated (seconds or m:ss)"),
+        A("--length", type=float, default=0.2, help="seconds the smear lasts, easing out (0.03 to 1)"),
+        A("--strength", type=float, default=0.7, help="how hard it smears, 0.1 to 1"),
+        A("--centre", default="0.5,0.5", help="the point it smears out from, x,y as shares of the frame"))
     add("flicker", cmd_flicker, "a copy of a clip where the room goes dark and he flickers as a glowing white silhouette, like a failing light",
         A("clip"), A("--out", required=True), A("--start", default="0"), A("--end"),
         A("--rate", type=float, default=8.0, help="flicker changes a second, 1 to 20"),
@@ -5990,6 +6150,17 @@ def main(argv: list[str] | None = None) -> None:
     add("look-next", cmd_look_next, "the look for the next video, so neighbouring videos differ",
         A("--avoid", type=int, help="how many of the last videos' looks to leave out (3 by default)"),
         A("--fits", help="looks that suit this video, separated by commas"), A("--json", action="store_true"))
+    add("gc", cmd_gc, "the garbage man: list (and with --yes delete) one-use renders, frame dumps and downloads; "
+        "keeps footage, exports, assets, markers and plans",
+        A("reel", nargs="?", help="only this reel folder"), A("--yes", action="store_true"),
+        A("--json", action="store_true"), A("--rules", action="store_true", help="print what is kept and what goes"),
+        A("--hold", action="append", help="never sweep this reel"), A("--unhold", action="append"),
+        A("--finish", action="append", help="mark a reel finished: its working files may go"),
+        A("--auto", choices=["on", "off"], help="sweep by itself after every edit-lock release"))
+    add("dm-log", cmd_dm_log, "the reels he DMs to the burner: merge a dm_scout.js list, list the unstudied ones",
+        A("file", nargs="?", help="JSON from dm_scout.js (window.__dm.log)"), A("--sender"),
+        A("--mark", help="a shortcode to mark studied"), A("--note"), A("--built", action="append"))
+    add("doctor", cmd_doctor, "is this Mac ready: tools, drives, folders, GitHub push, garbage man, free space")
     add("footage-clear", cmd_footage_clear, "remove inbox files that are safely copied, to free Drive space",
         A("--yes", action="store_true"))
     add("footage-final", cmd_footage_final, "copy a finished export to Drive Style Brain/Finals for posting from the phone",

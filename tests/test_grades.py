@@ -120,3 +120,26 @@ def test_checklist_covers_his_150_items():
     assert len(items) == 150
     assert {i["state"] for i in items} <= {"built", "partial", "missing"}
     assert all(i["where"] for i in items if i["state"] == "built")
+
+
+def test_film_emulation_node_names_resolve_lut_at_reduced_gain():
+    g = grades.get("film-emulation")
+    ops = [n["op"] for n in g["nodes"]]
+    assert ops[0] == "cst" and "Wide Gamut" in g["nodes"][0]["set"]["to"]          # wide gamut first
+    film = g["nodes"][-1]
+    assert film["op"] == "filmprint" and film["set"]["lut"] in grades.FILM_LUTS
+    assert "Rec709 Kodak 2383 D65" in grades.FILM_LUTS and "Rec709 Fujifilm 3513DI D65" in grades.FILM_LUTS
+    assert 0 < film["set"]["gain"] < 1                                              # Key Output gain, reduced
+    assert all(n["set"].get("amount", 1) <= 1 for n in g["nodes"] if n["op"] == "saturation")
+    sheet = grades.step_sheet("film-emulation")
+    assert "Film Looks > Rec709 Kodak 2383 D65" in sheet and "Key Output Gain 0.60" in sheet
+    assert "Cineon Film Log" in sheet and "DaVinci Wide Gamut" in sheet
+    c = _colours()
+    full = grades.op_filmprint(c, gain=1.0)
+    half = grades.op_filmprint(c, gain=0.5)
+    assert np.allclose(half, c + (full - c) * 0.5, atol=1e-5)                       # gain mixes the node
+    assert (_chroma(full[2:4]) <= _chroma(c[2:4]) + 0.01).all()                     # never a saturation boost
+    with pytest.raises(EditError):
+        grades.op_filmprint(c, lut="Made Up Print")
+    with pytest.raises(EditError):
+        grades.op_filmprint(c, gain=1.5)

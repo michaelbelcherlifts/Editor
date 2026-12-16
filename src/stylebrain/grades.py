@@ -201,9 +201,43 @@ def op_night(x, amount=0.8, blue="#6f8fc8"):
     return np.clip(out, 0, 1)
 
 
+# Resolve's built-in film emulation LUTs (LUT folder "Film Looks"); each expects Cineon Film Log in front of it.
+FILM_LUTS = tuple(f"{space} {stock} {white}" for space in ("Rec709", "DCI-P3")
+                  for stock in ("Kodak 2383", "Fujifilm 3513DI") for white in ("D55", "D60", "D65"))
+
+
+def op_cst(x, frm="Rec.709 Gamma 2.4", to="DaVinci Wide Gamut / DaVinci Intermediate"):
+    """A Color Space Transform node. In the baked LUT (display values in, display values out) the round trip
+    into the working space and back is the identity; the step sheet says which CST to build in Resolve."""
+    return x
+
+
+def op_filmprint(x, lut="Rec709 Kodak 2383 D65", gain=0.6):
+    """Resolve's film emulation LUT (`lut`, one of FILM_LUTS) on its own node at Key Output Gain `gain`
+    (DM reel #35, maxt.xp). The baked version keeps the print's useful behaviours: a soft toe and shoulder,
+    strong colours darker (density), blue bent towards cyan, red held off orange, a warm (Kodak) or cooler
+    (Fuji) cast in the shadows, colour falling away towards white and black. Never a saturation boost."""
+    import numpy as np
+    if lut not in FILM_LUTS:
+        raise EditError(f"film LUT is one of Resolve's Film Looks: {', '.join(FILM_LUTS)}")
+    if not 0 < gain <= 1:
+        raise EditError("Key Output Gain is above 0 and at most 1 (lower it, never push the print past 100%)")
+    fuji = "Fujifilm" in lut
+    y = op_scurve(x, 0.3 if fuji else 0.35)
+    y = op_density(y, 0.25 if fuji else 0.3)
+    y = op_hue(y, centre=220, width=50, shift=-12, sat=0.95)
+    y = op_hue(y, centre=15, width=20, shift=-5, sat=1.0)
+    y = op_split(y, shadows="#2f6a70" if fuji else "#2a4f5a", highlights="#e8d0a8" if fuji else "#f0c090",
+                 amount=0.04, protect=0.6)
+    y = op_rolloff(y, knee=0.8, shadows=0.08)
+    y = op_saturation(y, 0.95)
+    return np.clip(x + (y - x) * gain, 0, 1)
+
+
 OPS = {"exposure": op_exposure, "balance": op_balance, "cdl": op_cdl, "contrast": op_contrast, "scurve": op_scurve,
        "saturation": op_saturation, "density": op_density, "split": op_split, "hue": op_hue, "rolloff": op_rolloff,
-       "fade": op_fade, "bleach": op_bleach, "mono": op_mono, "night": op_night}
+       "fade": op_fade, "bleach": op_bleach, "mono": op_mono, "night": op_night,
+       "cst": op_cst, "filmprint": op_filmprint}
 
 RESOLVE = {
     "exposure": "Primaries, HDR palette Global Exposure {stops:+.2f} stops (or a node with gamma set to Linear and Gain).",
@@ -219,6 +253,9 @@ RESOLVE = {
     "fade": "Custom curve: lift the black point by {pct:.0f}% (matte blacks).",
     "bleach": "Layer mixer: a black-and-white node composited in Overlay at {pct:.0f}%.",
     "mono": "Saturation 0, then Gain tinted towards {tint} for the tone.",
+    "cst": "Color Space Transform: input {frm}, output {to}, Tone Mapping None, Gamut Mapping None.",
+    "filmprint": "LUT node: Film Looks > {lut} (Resolve's built-in film emulation), Key Output Gain {gain:.2f} "
+                 "(Node Key panel), so the print shows at {gainpct:.0f}%. Nothing after it raises saturation.",
     "night": "Exposure about {stops:.1f} stops down, Saturation 20 to 30, Gain cooled towards {blue}, sky window darker.",
 }
 
@@ -234,6 +271,10 @@ def _guide(op: str, s: dict) -> str:
     v["pct"] = 100 * float(v.get("amount", v.get("lift", 0)) if op != "fade" else v["lift"])
     if op == "night":
         v["stops"] = -2.2 * float(v["amount"])
+    if op == "filmprint":
+        v.setdefault("lut", "Rec709 Kodak 2383 D65")
+        v.setdefault("gain", 0.6)
+        v["gainpct"] = 100 * float(v["gain"])
     try:
         return RESOLVE[op].format(**v)
     except (KeyError, ValueError, IndexError):
@@ -298,9 +339,9 @@ def export(name: str, folder: str | Path = "library/grades", looks: str | Path =
 def step_sheet(name: str) -> str:
     g = get(name)
     lines = [f"# {g['title']} ({name})", "", g["about"], "",
-             "Project: DaVinci YRGB, timeline Rec.709 Gamma 2.4 (or DaVinci Wide Gamut with a CST in and out round "
-             "these nodes). Build the nodes in this order, serial, on the clip (or the timeline level for a whole "
-             "video).", "", "| # | Node | What it does | In Resolve |", "|---|---|---|---|"]
+             g.get("project") or "Project: DaVinci YRGB, timeline Rec.709 Gamma 2.4 (or DaVinci Wide Gamut with a "
+             "CST in and out round these nodes). Build the nodes in this order, serial, on the clip (or the timeline "
+             "level for a whole video).", "", "| # | Node | What it does | In Resolve |", "|---|---|---|---|"]
     for i, n in enumerate(g["nodes"], 1):
         lines.append(f"| {i} | {n.get('name', n['op'])} | {n.get('why', '')} | {_guide(n['op'], n.get('set', {}))} |")
     if g.get("mix", 1.0) < 1:

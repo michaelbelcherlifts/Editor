@@ -2165,6 +2165,26 @@ def test_effects97_burner_tricks(tmp_path):
     assert abs(media.info(r["out"]).duration - 0.8) < 0.1
 
 
+def test_dm26_radial_hit(tmp_path):
+    import numpy as np
+    from stylebrain import bake, media
+    frame = np.zeros((60, 100, 3), np.uint8)
+    frame[:, 70:72] = 255                                                   # a thin line right of centre
+    out = bake.radial_blur_frame(frame, 1.0)
+    assert (out[:, 74:80].max() > 20) and out[:, 71].max() < 255            # smeared outward from the centre
+    assert (bake.radial_blur_frame(frame, 0.0) == frame).all()
+    off = bake.radial_blur_frame(frame, 1.0, centre=(0.71, 0.5))
+    assert off[:, 71].max() > out[:, 71].max()                              # a line at the centre point stays put
+    clip = tmp_path / "c.mp4"
+    media.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=64x114:r=10:d=1.5", str(clip)])
+    res = bake.radial_hit(str(clip), str(tmp_path / "r.mp4"), [0.5, 1.0], length=0.2, centre=(0.5, 0.4))
+    assert media.info(res).duration > 1.3
+    with pytest.raises(EditError):
+        bake.radial_hit(str(clip), str(tmp_path / "x.mp4"), 0.5, strength=3)
+    e = arsenal.get("cut-radial-hit")
+    assert "radial-hit" in e["how"][0] and "DM reel #26" in e["about"]
+
+
 def test_effects98_leaks_skin_two_shot_logos_stickers_captions_outline(tmp_path):
     import numpy as np
     from PIL import Image

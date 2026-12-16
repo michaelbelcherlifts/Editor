@@ -409,6 +409,8 @@ HOOK_TYPES = {
     "how-to": ("How to X in a few steps", "How to deadlift: 3 cues, 30 seconds."),
     "tribe": ("An in-joke only one group gets", "Powerlifters will genuinely defend this."),
     "constraint": ("A hard limit: money, time, calories, a rule", "Every mile I run buys 10 minutes of my phone."),
+    "desire": ("An outcome the viewer wants, tied to a person: how X went from A to B",
+               "Here's how Tony went from a 315 to a 405 squat in 12 weeks."),
 }
 
 # Words and shapes that mark each hook type, for sorting a written or spoken
@@ -431,6 +433,9 @@ HOOK_MARKS = {
     "ranking": r"\b(rank|ranking|ranked|tier list|best to worst|worst to best)\b",
     "how-to": r"^how to\b|\b\d+ (simple )?steps\b",
     "tribe": r"\bonly \w+ (understand|know|get)\b|\bwill (genuinely )?defend\b|\b\w+ers be like\b|\bevery \w+er\b",
+    # kallawaymarketing's Desire hook (DM reel #28): a wanted outcome tied to a person, "how X went from A to B"
+    "desire": r"\bhow (i|he|she|they|we|you|my \w+|\w+) (went|got|grew|built|added|hit|turned|took|gained|lost|dropped)\b"
+              r".*\b(from|to)\b|\bwent from\b.*\bto\b",
     "constraint": r"\$\d|\bon a budget\b|\bcheap\b|\bfor \d+ (days|hours)\b|=\s*\d|\bonly (eat|ate|eating|use|using)\b",
 }
 
@@ -440,7 +445,7 @@ HOOK_LIBRARY = Path("library/hooks")
 def classify_hook(text: str) -> list[str]:
     """Hook types a line fits, most specific first. Empty when it fits none."""
     low = _low(text).strip()
-    order = ["test", "how-many", "underdog", "versus", "challenge", "ranking", "how-to", "tribe", "constraint",
+    order = ["desire", "test", "how-many", "underdog", "versus", "challenge", "ranking", "how-to", "tribe", "constraint",
              "stakes", "result", "number", "mistake", "contrarian", "curiosity", "proof", "pov", "question"]
     return [k for k in order if re.search(HOOK_MARKS[k], low)]
 
@@ -604,12 +609,92 @@ def check_hook_option(spoken: str, on_screen: str) -> list[str]:
     return out
 
 
-def check_script(text: str) -> dict:
+# ---- many.talks.biz's Story Loop (DM reel #34): every line that closes a question opens the next one.
+# A line "closes" when it gives an answer or a reason; it "opens" when it leaves something unknown.
+# Plain word lists so a flag can be explained by the word that caused it.
+LOOP_OPENERS = (r"\?\s*$|\b(but|until|except|unless|yet|what if|turns out|wait|watch|guess what|nobody|no one|"
+                r"here'?s the (thing|catch|problem|twist|kicker)|here'?s (why|how|what)|the (problem|catch|twist|question|"
+                r"secret|real reason) (is|was)|the (secret|real reason)|tested|test|tried|attempt\w*|bet|against|vs\.?|"
+                r"can i|could i|will i|would it|then something|that'?s when|only to)\b|^(why|how|what|which|who|when)\b|"
+                r"\b\d+ (things|ways|reasons|mistakes|steps|rules|cues|tips|exercises|signs|questions|lessons)\b|"
+                r"\b(first|second|third|next|last) (one|thing|mistake|reason|step|cue|lesson)\b")
+LOOP_CLOSERS = (r"(^|[,;:] ?)so\b|\b(because|cause|that'?s (why|how|what|the answer|the reason|it)|the answer (is|was)|"
+                r"the reason (is|was)|which is why|the fix (is|was)|the trick (is|was)|turned out|that'?s all|"
+                r"and that'?s|problem solved|done)\b")
+CTA_MARKS = (r"\b(follow|comment|dm me|message me|link in (my )?bio|subscribe|save this|share this|sign up|apply|"
+             r"book a call|join|coaching|click|tap|download|grab|get my|send this)\b")
+
+
+def story_loop(lines: list[str]) -> list[dict]:
+    """Lines that close a question without opening a new one (the last line, the call to action, is left
+    alone). Each flag carries the closing word that triggered it and a direction for the rewrite."""
+    out = []
+    for i, line in enumerate(lines[:-1]):
+        low = _low(line).strip()
+        if re.search(CTA_MARKS, low):
+            continue
+        closer = re.search(LOOP_CLOSERS, low)
+        if closer and not re.search(LOOP_OPENERS, low):
+            word = closer.group(0).strip(" ,;:")
+            out.append({"line": i + 1, "text": line, "closes_with": word,
+                        "rewrite": f"line {i + 1} closes with \"{word}\" and opens nothing: end it on a new gap "
+                                   "(\"... but that only fixed half of it\", \"... until week 3\", a question, or "
+                                   "\"the second reason is worse\")"})
+    return out
+
+
+# kallawaymarketing (DM reel #28): info hooks draw viewers who never buy; a desire hook draws ones who might.
+INFO_HOOKS = {"how-to", "number", "mistake", "contrarian", "curiosity", "question", "ranking", "proof", "tribe"}
+
+
+def desire_check(hook: str, intent: str | None) -> str | None:
+    """A warning when a coaching script opens on a pure info hook, with a desire version to try."""
+    if (intent or "").lower() != "coaching":
+        return None
+    kinds = set(classify_hook(hook))
+    if not kinds or not kinds <= INFO_HOOKS:
+        return None
+    return ("coaching script opens on an info hook (" + ", ".join(sorted(kinds)) + "): info hooks get views from "
+            "people who never buy. Try a desire hook, an outcome tied to a person: \"Here's how [a client] went from "
+            "[where the viewer is] to [what they want] in [time]\"")
+
+
+# heydominik's trial reel ad (DM reel #22): pain point, a bit of value, then the ask.
+PAIN_MARKS = (r"\b(struggl|stuck|plateau|tired of|sick of|can'?t|cannot|hurt|pain|injur|fail|wast|problem|frustrat|"
+              r"stall|weak|losing|hate|worst|mistake|still not|never)\w*")
+
+
+def pain_value_cta(lines: list[str]) -> dict:
+    """Whether a script runs pain, then value, then the call to action. Each line is labelled pain, value or cta
+    from its words (a cta mark wins, then a pain mark; everything else is value)."""
+    labels = []
+    for ln in lines:
+        low = _low(ln)
+        labels.append("cta" if re.search(CTA_MARKS, low) else "pain" if re.search(PAIN_MARKS, low) else "value")
+    problems = []
+    if not labels:
+        return {"sections": [], "problems": ["empty script"], "ok": False}
+    if labels[0] != "pain":
+        problems.append("opens without a pain point: say the problem the viewer has first")
+    first_value = next((i for i, lab in enumerate(labels) if lab == "value" and i > 0), None)
+    if first_value is None:
+        problems.append("no value between the pain and the ask: give one real fix before asking")
+    if labels[-1] != "cta":
+        problems.append("does not end on the ask: put the call to action last")
+    early = [i + 1 for i, lab in enumerate(labels[:-1]) if lab == "cta" and "value" in labels[i + 1:]]
+    if early:
+        problems.append("the ask comes before the value is done (line " + ", ".join(map(str, early)) + ")")
+    return {"sections": labels, "problems": problems, "ok": not problems}
+
+
+def check_script(text: str, intent: str | None = None, order: bool = False) -> dict:
     """Measured checks on a written script: one spoken line per line of text.
 
     Returns the hook line's problems, sentence lengths, "and then" runs,
     where the new questions fall, whether there are concrete numbers, and
-    whether the ending echoes the opening.
+    whether the ending echoes the opening; lines that close a question without opening one (the Story
+    Loop); with intent "coaching", an info hook gets a desire version; with order, whether it runs pain,
+    value, then the ask.
     """
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     words = from_text("\n".join(lines))
@@ -629,7 +714,11 @@ def check_script(text: str) -> dict:
         "has_numbers": bool(re.search(r"\d", text)),
         "ending_echoes_opening": len(lines) > 1 and _overlap(lines[0], lines[-1]) >= 0.25,
         "three_questions": three_questions(" ".join(lines[:2])) if lines else None,
+        "story_loop": story_loop(lines),
+        "desire": desire_check(lines[0], intent) if lines else None,
     }
+    if order:
+        out["pain_value_cta"] = pain_value_cta(lines)
     notes = list(out["hook_problems"])
     if out["average_sentence_words"] > 14:
         notes.append(f"sentences average {out['average_sentence_words']} words; aim for 14 or fewer")
@@ -639,6 +728,11 @@ def check_script(text: str) -> dict:
         notes.append("no new question or turn between 45% and 85% of the way through; add one about two thirds in")
     if not out["has_numbers"]:
         notes.append("no concrete numbers; a weight, a time or a count makes it feel true")
+    notes += [f["rewrite"] for f in out["story_loop"]]
+    if out["desire"]:
+        notes.append(out["desire"])
+    if order:
+        notes += [f"pain, value, CTA: {p}" for p in out["pain_value_cta"]["problems"]]
     out["notes"] = notes
     return out
 

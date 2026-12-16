@@ -106,3 +106,12 @@ nothing about what the maker thinks is fixed. What they found goes in `--reviewe
 - None of this has run on the Mac yet. It was built and tested in the cloud while Remote Control was shut
   down; the first Mac thread runs `stylebrain machine` and `stylebrain edit-lock` before anything else and
   reports what they print.
+
+## The garbage man (15 Dec 2026)
+
+Michael: "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use
+them that will not be used again". `stylebrain gc` lists one-use files; `gc --rules` prints exactly what is kept and
+what goes. It deletes only with `--yes`, or by itself after `edit-lock release` once he has turned `gc --auto on`.
+It never touches an external drive, camera originals, exports, downloads, the asset library, markers, text files,
+media a saved Resolve timeline points at, the reel the edit lock names, or a reel on hold (`gc --hold REEL`). Every
+deletion is logged in `~/.stylebrain/gc-log.jsonl`.

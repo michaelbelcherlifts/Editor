@@ -67,7 +67,8 @@ def test_brief_prints_only_that_jobs_rules(capsys):
     assert "growth-research" in capsys.readouterr().out
     main(["brief", "lift"])
     assert "stylebrain reps CLIP" in capsys.readouterr().out
-    assert len(guide.brief("edit")) < 6000
+    # 8000: six more of his edit rules (X-Bow and squat reels) came over on 15 Dec; still one screen of rules
+    assert len(guide.brief("edit")) < 8000
 
 
 def test_recipe_lacks_names_the_flags():
