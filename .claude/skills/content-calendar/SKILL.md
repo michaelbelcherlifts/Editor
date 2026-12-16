@@ -147,3 +147,8 @@ and before any push run `uv run stylebrain box-check --start DATE --days N`. It 
 note has no loop chain, whose first loop closes after 6 s, whose hook leads with the lift, his physique or his
 knowledge, or that leaves his program or fitness. Fix what it lists; do not push around it.
 `uv run stylebrain zyloh-ideas maybezyloh-tiktok.tsv` writes then-and-now ideas from his old Minecraft clips for `idea-import`.
+
+His eleven content laws (16 Dec 2026, `content-laws`): give each idea a `laws` list in the `idea-loop` batch (or
+`uv run stylebrain box-laws --tag ID=before,gap`), then run `uv run stylebrain box-laws --start DATE --days N`. It
+counts the planned reels serving each law and names any law nothing serves. A law with nothing is a gap to raise
+with him, not a reason to bend an idea.

@@ -4597,6 +4597,19 @@ def cmd_box_check(args) -> None:
         raise SystemExit(1)
 
 
+def cmd_box_laws(args) -> None:
+    from . import box
+    plan = _plan()
+    if args.tag:
+        try:
+            box.tag_laws(plan, {k: [w.strip() for w in v.split(",") if w.strip()] for k, v in _kv(args.tag).items()})
+        except ValueError as e:
+            raise EditError(str(e)) from e
+        plan.save()
+    c = box.law_cover(plan, start=args.start, days=args.days)
+    print(json.dumps(c, indent=2) if args.json else box.format_law_cover(c))
+
+
 def cmd_voice_check(args) -> None:
     from . import box
     if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
@@ -6009,6 +6022,10 @@ def main(argv: list[str] | None = None) -> None:
     add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
         A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
+        A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
+        A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
+        A("--json", action="store_true"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
         A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
     add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),

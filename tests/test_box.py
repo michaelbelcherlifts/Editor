@@ -121,3 +121,19 @@ def test_apply_loops_keeps_the_old_note_as_evidence():
 def test_a_machine_written_hook_is_caught():
     bad = box.check_idea(idea(hook="It's not about the weight. It's about the patience."))
     assert any("machine-written" in b for b in bad)
+
+
+def test_laws_are_tagged_and_counted():
+    ideas = [idea(id="i1", format="reel"), idea(id="i2", format="reel")]
+    plan = FakePlan(ideas, [{"idea": "i1", "date": "2026-12-20"}, {"idea": "i2", "date": "2026-12-21"}])
+    plan.set_idea = lambda iid, **f: (plan.idea(iid).update(f), plan.idea(iid))[1]
+    box.tag_laws(plan, {"i1": ["before", "transformation"]})
+    box.tag_laws(plan, {"i1": ["before", "gap"]})
+    assert box.idea_laws(plan.idea("i1")) == ["before", "gap"] and plan.idea("i1")["note"].count("LAWS:") == 1
+    assert box.check_idea(plan.idea("i1")) == []
+    c = box.law_cover(plan, start="2026-12-16", days=14)
+    assert c["cover"]["before"] == ["i1"] and c["cover"]["enemy"] == [] and c["untagged"] == ["i2"]
+    assert "nothing planned serves this" in box.format_law_cover(c)
+    import pytest
+    with pytest.raises(ValueError):
+        box.tag_laws(plan, {"i2": ["vibes"]})
