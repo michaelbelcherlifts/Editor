@@ -2644,6 +2644,22 @@ def cmd_dashboard_data(args) -> None:
         print(f"unpacked {dashdata.unpack(args.zips, args.folder)} files into {args.folder}; now `dashboard-data pull {args.folder}`")
 
 
+def cmd_creator_views(args) -> None:
+    from . import analytics
+    if args.take:
+        data = json.loads(Path(args.take).read_text(encoding="utf-8"))
+        rows = data if isinstance(data, list) else data.get("items") or data.get("videos") or []
+        rows = [{"id": r.get("id"), "views": r.get("views") or (r.get("details") or {}).get("view_count_int") or r.get("view_count_int")} for r in rows]
+        print(f"kept {analytics.add_readings(rows, args.day)} view counts from {args.take}")
+        return
+    them = [t for t in analytics.theirs() if not args.creator or t["creator"] in args.creator]
+    ids = [t["link"].rsplit("/", 1)[-1].replace("watch?v=", "") for t in sorted(them, key=lambda t: -t["views"])][:args.limit or None]
+    rows, failed = analytics.fetch_views(ids, pause=args.pause, log=print)
+    kept = analytics.add_readings(rows, args.day)
+    print(f"read {kept} of {len(ids)} view counts from YouTube and kept them in data/creator-study/views.json" + (f"; {len(failed)} would not read" if failed else "")
+          + ". The Analytics page's Moving now chart reads them; commit the file.")
+
+
 def cmd_reel_measure(args) -> None:
     from . import analytics
     files = []
@@ -4511,6 +4527,10 @@ def main(argv: list[str] | None = None) -> None:
         A("action", choices=["push", "pull", "status", "pack", "unpack"]), A("folder", help="the shared folder (project files dashboard/data in the cloud)"),
         A("--dry-run", action="store_true", help="pull: say what would change"), A("--out", help="pack: where the zips go (default the folder)"),
         A("--max-mb", type=float, default=20.0, help="pack: biggest zip"), A("--zips", nargs="*", help="unpack: the zips"))
+    add("creator-views", cmd_creator_views, "read the niche creators' view counts again from YouTube, so the Analytics page can show which videos are moving now",
+        A("--creator", action="append", help="only this creator's videos (repeat)"), A("--limit", type=int, help="only the N biggest"),
+        A("--pause", type=float, default=1.0, help="seconds between requests"), A("--day", help="the day of the reading (default today)"),
+        A("--take", help="take counts from a JSON file instead (a list of id and views) and fetch nothing"))
     add("reel-measure", cmd_reel_measure, "measure his posted reels' length, cuts a minute and first cut from the files, for the Analytics page",
         A("files", nargs="+", help="reel files or folders; a file is matched to its post by the post id in its name"),
         A("--post", help="the post id, for one file whose name does not carry it"), A("--again", action="store_true", help="measure again what is already measured"))

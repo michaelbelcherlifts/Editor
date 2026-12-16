@@ -114,3 +114,40 @@ def test_his_reels_are_measured_from_the_files_and_shown(tmp_path):
     cuts = next(t for t in d["traits"] if t["what"] == "Cuts a minute")
     assert cuts["you"] == 6.0 and any("2 of your 3 reels" in x for x in d["missing"])
     assert analytics.post_for("reel_DdnMeQgxD2e_v2.mp4", ["DdnMeQ", "DdnMeQgxD2e", "zzz"]) == "DdnMeQgxD2e"
+
+
+def test_view_counts_read_again_show_which_videos_are_moving(tmp_path, monkeypatch):
+    repo = base_with(tmp_path)
+    assert analytics.moving(tmp_path, repo) == [] and any("read once only" in m for m in analytics.view(tmp_path, repo, today=TODAY)["missing"])
+    pages = {"v1": 'x"viewCount":"26000"y', "v2": '"viewCount":"480000"', "n1": "nothing here"}
+
+    def get(url):
+        vid = url.split("v=")[1]
+        if vid not in pages:
+            raise OSError("gone")
+        return pages[vid]
+
+    rows, failed = analytics.fetch_views(["v1", "v2", "n1", "v3"], get=get, pause=0)
+    assert rows == [{"id": "v1", "views": 26000}, {"id": "v2", "views": 480000}] and failed == ["n1", "v3"]
+    assert analytics.add_readings(rows, "2026-12-16", repo) == 2 and analytics.add_readings(rows, "2026-12-16", repo) == 2
+    assert [len(v) for v in analytics.readings(repo).values()] == [1, 1]                       # one reading a day
+    now = analytics.moving(tmp_path, repo)
+    assert [(r["title"], r["gained"], r["days"]) for r in now] == [("Deadlift", 400000, 20), ("Strongman", 6000, 20)]
+    assert now[0]["per_day"] == 20000
+    d = analytics.view(tmp_path, repo, today=TODAY)
+    assert any("2 of the 5 videos" in m for m in d["missing"])
+    chart = analytics.bar_rows(now, "per_day", "views a day")
+    assert chart.count("<path") == 2 and "Vince Wilkinson: Deadlift" in chart
+    monkeypatch.setattr(analytics, "REPO", repo)
+    assert "Moving now: views gained a day" in dash.respond(tmp_path, "GET", "/analytics", today=TODAY)[1]
+
+
+def test_reading_views_gives_up_when_nothing_gets_through():
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        raise OSError("no network")
+
+    rows, failed = analytics.fetch_views([f"v{k}" for k in range(40)], get=get, pause=0)
+    assert rows == [] and len(failed) == 40 and len(asked) == 5

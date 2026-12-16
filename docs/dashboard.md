@@ -207,3 +207,9 @@ Also built on 16 Dec:
   minute and first cut with ffmpeg alone and keeps them by post id (`library/dashboard/reel-measures.json`; a file
   is matched by the post id in its name, or `--post ID`). The Analytics page then fills the "Your reels" column of
   "What niche hits have in common".
+- **Moving now.** `uv run stylebrain creator-views` reads every niche and near-niche video's public view count
+  again from its YouTube watch page (plain requests, one a second; `--limit N`, `--creator SLUG`) and keeps the
+  reading in `data/creator-study/views.json`, which is committed. `--take FILE.json` keeps counts from a file
+  instead. The Analytics page's "Moving now" chart ranks videos by views gained a day between two readings, beside
+  his own recent reels' pace. The cloud cannot reach YouTube, so run it on the Mac (weekly is enough) and commit
+  the file. Not yet run against the live site: the first run should confirm the counts read.

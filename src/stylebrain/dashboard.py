@@ -1658,6 +1658,11 @@ def analytics_page(d: dict) -> str:
              f'{a.legend(groups)}{a.range_chart(rows)}'
              f'<details><summary class="dim small">The same as a table</summary><table><tr><th>Creator</th><th>Group</th><th>Videos</th><th>Lower quarter</th>'
              f'<th>Middle</th><th>Upper quarter</th><th>Best</th></tr>{table}</table></details></div>')
+    if d.get("moving"):
+        mine_now = (f' Your reels from the last 60 days sit at about {a.short(d["my_recent_per_day"])} views a day since posting.') if d.get("my_recent_per_day") else ""
+        body += (f'<div class="card"><h2>Moving now: views gained a day</h2><p class="dim small">How fast each video is still gaining views, from two readings of its '
+                 f'public count (last read {_day(d["moving"][0]["read"])}). {len(d["moving"])} videos read twice so far.{mine_now}</p>'
+                 f'{a.legend(tuple(g for g in ("niche", "near") if any(r["group"] == g for r in d["moving"])))}{a.bar_rows(d["moving"], "per_day", "views a day")}</div>')
     per = [r for r in rows if r.get("per_follower")]
     if per:
         note = "" if any(r["group"] == "you" for r in per) else ' Your row appears once your follower count is set.'

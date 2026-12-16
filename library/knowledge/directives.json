@@ -2501,6 +2501,9 @@
     },
     {
      "command": "reel-measure"
+    },
+    {
+     "command": "creator-views"
     }
    ]
   },

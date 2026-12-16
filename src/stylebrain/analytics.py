@@ -94,6 +94,86 @@ def in_niche(reel: dict) -> bool:
     return any(w in text for w in NICHE_WORDS)
 
 
+# View counts read again later: which videos are moving now ---------------------------------------------
+
+FIRST_READ = "2026-11-26"       # about when the creator study's view counts were read
+
+
+def views_path(repo: str | Path | None = None) -> Path:
+    return Path(repo or REPO) / "data" / "creator-study" / "views.json"
+
+
+def readings(repo: str | Path | None = None) -> dict:
+    """Later readings of the study's videos: {video id: [{"day", "views"}, ...]}, oldest first. Committed."""
+    p = views_path(repo)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def add_readings(rows: list[dict], day: str | None = None, repo: str | Path | None = None) -> int:
+    """Keep view counts read today (or on `day`). One reading a day per video; a later one that day replaces it."""
+    day = day or dt.date.today().isoformat()
+    have, n = readings(repo), 0
+    for r in rows:
+        vid, views = r.get("id"), _f(r.get("views") if r.get("views") is not None else r.get("view_count_int"))
+        if not vid or not views:
+            continue
+        mine = [x for x in have.get(vid, []) if x["day"] != (r.get("day") or day)]
+        have[vid] = sorted(mine + [{"day": r.get("day") or day, "views": int(views)}], key=lambda x: x["day"])
+        n += 1
+    if n:
+        p = views_path(repo)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(have, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    return n
+
+
+def _page(url: str) -> str:
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.8", "Cookie": "CONSENT=YES+1"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def fetch_views(ids: list[str], get=None, pause: float = 1.0, log=None) -> tuple[list[dict], list[str]]:
+    """Today's public view count of each video, read from its watch page by script. Returns (readings, ids that failed)."""
+    import re
+    import time
+    get, out, failed = get or _page, [], []
+    for k, vid in enumerate(ids):
+        try:
+            m = re.search(r'"viewCount":"(\d+)"', get(f"https://www.youtube.com/watch?v={vid}"))
+            if not m:
+                raise ValueError("no view count on the page")
+            out.append({"id": vid, "views": int(m.group(1))})
+        except Exception as err:      # a video taken down or a blocked request must not stop the rest
+            failed.append(vid)
+            if log:
+                log(f"  {vid}: {type(err).__name__}: {err}")
+            if len(failed) >= 5 and not out:
+                failed += ids[k + 1:]          # nothing is getting through (no network to YouTube here): stop asking
+                break
+        if pause and k + 1 < len(ids):
+            time.sleep(pause)
+    return out, failed
+
+
+def moving(base: str | Path = ".", repo: str | Path | None = None) -> list[dict]:
+    """Niche and near-niche videos by views gained a day between the study's reading and the latest one, fastest first."""
+    later, out = readings(repo), []
+    for t in theirs(base, repo):
+        got = later.get(t["link"].rsplit("/", 1)[-1].replace("watch?v=", ""))
+        if not got:
+            continue
+        last = got[-1]
+        first = got[0] if len(got) > 1 else {"day": max(FIRST_READ, t["day"] or FIRST_READ), "views": t["views"]}
+        days = (dt.date.fromisoformat(last["day"]) - dt.date.fromisoformat(first["day"])).days
+        if days <= 0:
+            continue
+        gained = last["views"] - first["views"]
+        out.append({**t, "views": last["views"], "gained": gained, "days": days, "per_day": gained / days, "read": last["day"]})
+    return sorted(out, key=lambda r: -r["per_day"])
+
+
 # His own reels measured the way the creators' Shorts were -------------------------------------------
 
 def measures_path(base: str | Path = ".") -> Path:
@@ -236,7 +316,14 @@ def view(base: str | Path = ".", repo: str | Path | None = None, trending: list[
                        "Words a minute for your reels are not measured yet.")
     else:
         missing.append("Words a minute for your own reels are not measured yet.")
-    return {"mine": me, "theirs": them, "creators": rows, "buckets": buckets, "traits": traits, "hits": len(hits), "rest": len(rest),
+    now = moving(base, repo)
+    if not now:
+        missing.append("Which niche videos are gaining views right now: the view counts have been read once only (creator-views reads them again, on a computer that can reach YouTube).")
+    elif len(now) < len(them):
+        missing.append(f"Views gained a day is known for {len(now)} of the {len(them)} videos so far (creator-views reads the rest, on a computer that can reach YouTube).")
+    recent = [m for m in me if (today - dt.date.fromisoformat(m["day"])).days <= 60]
+    return {"moving": now, "my_recent_per_day": statistics.median(m["views"] / max((today - dt.date.fromisoformat(m["day"])).days, 1) for m in recent) if recent else None,
+            "mine": me, "theirs": them, "creators": rows, "buckets": buckets, "traits": traits, "hits": len(hits), "rest": len(rest),
             "months": [{"month": k, "n": len(v), "median": statistics.median(v)} for k, v in sorted(months.items())],
             "niche_median": statistics.median(t["views"] for t in niche) if niche else None,
             "trending": [r for r in trending or [] if in_niche(r)], "followers": fol, "missing": missing}
@@ -405,6 +492,28 @@ def bucket_chart(buckets: list[dict]) -> str:
                 out.append(f'<text x="{x + bw / 2:.1f}" y="{y - 5:.1f}" text-anchor="middle" fill="{INK}">{short(mid)}</text>')
         out.append(f'<text x="{cx:.1f}" y="{h - 10}" text-anchor="middle" fill="{INK}">{e(b["label"])}</text>')
     return _svg(w, h, "".join(out), "share of videos by length")
+
+
+def bar_rows(rows: list[dict], key: str, unit: str, top: int = 12) -> str:
+    """Horizontal bars from zero, biggest first: one row per video."""
+    rows = [r for r in rows if r.get(key) and r[key] > 0][:top]
+    if not rows:
+        return ""
+    left, right, step, w = 300, 70, 26, 760
+    plot, peak = w - left - right, max(r[key] for r in rows)
+    out = []
+    for k, r in enumerate(rows):
+        y = 6 + step * k
+        bw = max(plot * r[key] / peak, 2)
+        rad = min(4.0, bw / 2)
+        label = f'{r["name"]}: {r["title"]}'
+        short_label = label if len(label) <= 44 else label[:43] + "…"
+        tip = f'{label} ({short(r[key])} {unit}; {short(r["views"])} views now, {short(r["gained"])} gained in {r["days"]} days)'
+        out.append(f'<text x="{left - 10}" y="{y + 14}" text-anchor="end" fill="{INK}">{e(short_label)}</text>'
+                   f'<path d="M{left},{y + 3} H{left + bw - rad:.1f} q{rad:.1f},0 {rad:.1f},{rad:.1f} V{y + 17 - rad:.1f} q0,{rad:.1f} -{rad:.1f},{rad:.1f} H{left} Z" '
+                   f'fill="{GROUPS[r["group"]][1]}"><title>{e(tip)}</title></path>'
+                   f'<text x="{left + bw + 8:.1f}" y="{y + 14}" fill="{INK}">{short(r[key])}</text>')
+    return _svg(w, 12 + step * len(rows), "".join(out), f"{unit} by video")
 
 
 def month_chart(months: list[dict]) -> str:
