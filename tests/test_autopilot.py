@@ -147,6 +147,8 @@ def test_commands_retakes_srt_and_review(project, capsys):
     assert "[long_shot]" in out and out.index("hook") < out.index("[long_shot]")
     main(["review", "--transcript", t])
     assert "against" not in capsys.readouterr().out
+    main(["review", "--kind", "talk"])
+    assert "Against measured talk Shorts" in capsys.readouterr().out
 
 
 def test_phantom_speech_over_music_is_dropped():
