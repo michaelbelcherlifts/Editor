@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "directives": [
   {
    "id": "system-not-memory",
@@ -2497,6 +2497,12 @@
     },
     {
      "file": "tests/test_analytics.py"
+    },
+    {
+     "command": "reel-measure"
+    },
+    {
+     "command": "creator-views"
     }
    ]
   },
@@ -3138,6 +3144,36 @@
    "state": "gap",
    "quote": "you don't keep my word flow in the script... you need to consider parts of speech and the actual flow of a sentence",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "nothing-on-one-computer-only",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "process"
+   ],
+   "rule": "Nothing the system needs lives on one computer only: code and committed libraries are on GitHub, and everything else (dashboard data, effect clips, the asset index, research log, reports, ledger) is kept in the shared project files and carried by script",
+   "state": "built",
+   "quote": "There shouldn't be any PC-only items. I want everything to live either here or on the GitHub.",
+   "held": [
+    "code: `dashboard-data push|pull|status|pack|unpack FOLDER` (src/stylebrain/dashdata.py) carries every uncommitted file the dashboard reads between a computer and the shared folder (project files dashboard/data)",
+    "doc: docs/dashboard.md, Where the data lives"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashdata:push"
+    },
+    {
+     "attr": "stylebrain.dashdata:pull"
+    },
+    {
+     "command": "dashboard-data"
+    },
+    {
+     "file": "tests/test_dashdata.py"
+    }
+   ]
   }
  ]
 }
