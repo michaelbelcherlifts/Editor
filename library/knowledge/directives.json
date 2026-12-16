@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "directives": [
   {
    "id": "system-not-memory",
@@ -1823,7 +1823,8 @@
    "rule": "The dashboard is built on the Windows PC first and moves to the Mac later, so it must run on both",
    "state": "gap",
    "quote": "build it on this computer first, but obviously it's going to eventually move over to the Mac later",
-   "gap": "the dashboard itself"
+   "gap": "the dashboard itself",
+   "note": "Superseded 16 Dec 2026: all operations moved to the Mac and nothing may live on the PC only; the dashboard's home is the Mac. See nothing-on-one-computer-only."
   },
   {
    "id": "dashboard-next-up",
@@ -2497,6 +2498,12 @@
     },
     {
      "file": "tests/test_analytics.py"
+    },
+    {
+     "command": "reel-measure"
+    },
+    {
+     "command": "creator-views"
     }
    ]
   },
@@ -2820,6 +2827,36 @@
     }
    ],
    "note": "14 Dec 2026: the speed-up thread rewrote the render scripts to use every core, unmeasured, in the checkout two edits were running from, an hour before the memory blow-up."
+  },
+  {
+   "id": "nothing-on-one-computer-only",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "process"
+   ],
+   "rule": "Nothing the system needs lives on one computer only: code and committed libraries are on GitHub, and everything else (dashboard data, effect clips, the asset index, research log, reports, ledger) is kept in the shared project files and carried by script",
+   "state": "built",
+   "quote": "There shouldn't be any PC-only items. I want everything to live either here or on the GitHub.",
+   "held": [
+    "code: `dashboard-data push|pull|status|pack|unpack FOLDER` (src/stylebrain/dashdata.py) carries every uncommitted file the dashboard reads between a computer and the shared folder (project files dashboard/data)",
+    "doc: docs/dashboard.md, Where the data lives"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.dashdata:push"
+    },
+    {
+     "attr": "stylebrain.dashdata:pull"
+    },
+    {
+     "command": "dashboard-data"
+    },
+    {
+     "file": "tests/test_dashdata.py"
+    }
+   ]
   }
  ]
 }

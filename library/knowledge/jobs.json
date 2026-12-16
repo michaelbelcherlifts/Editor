@@ -474,10 +474,12 @@
     "docs/dashboard.md"
    ],
    "first": [
+    "stylebrain dashboard-data pull /mnt/project-files/dashboard/data   (in the cloud; on a computer, the folder the zips were unpacked into)",
     "stylebrain dashboard"
    ],
    "after": [
-    "uv run pytest tests/test_dashboard.py"
+    "uv run pytest tests/test_dashboard.py tests/test_dashdata.py",
+    "stylebrain dashboard-data push FOLDER   (when data changed, so it does not live on one computer only)"
    ]
   },
   "templates": {
