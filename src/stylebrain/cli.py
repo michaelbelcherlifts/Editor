@@ -3273,6 +3273,9 @@ def cmd_script_check(args) -> None:
     out["rule_breaks"] = kb.check_text(text, "script")
     out["notes"] = list(out.get("notes", [])) + [f"breaks his rule {b['id']}: {b['rule']} (found: {', '.join(b['found'])})"
                                                   for b in out["rule_breaks"]]
+    from . import box
+    out["voice"] = box.voice_check(text)
+    out["notes"] += [f"reads as machine-written, line {v['line']}: {v['tell']} ({v['found']})" for v in out["voice"]]
     if args.story:
         try:
             out["story_points"] = story.story_points(_json_arg(args.story, {}))
@@ -4070,7 +4073,7 @@ def cmd_publish_shortcut(args) -> None:
 def cmd_shoot_list(args) -> None:
     from .content import format_shoot_list
     sl = _plan().shoot_list(args.week)
-    print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl))
+    print(json.dumps(sl, indent=2) if args.json else format_shoot_list(sl, scripts=args.scripts))
 
 
 def cmd_angles(args) -> None:
@@ -4580,6 +4583,75 @@ def cmd_glance(args) -> None:
 def cmd_plan_brief(args) -> None:
     from . import plansync
     print(plansync.brief(_plan()))
+
+
+def cmd_box_check(args) -> None:
+    from . import box
+    plan = _plan()
+    ids = args.ids or None
+    found = box.check_plan(plan, ids=ids, start=args.start, days=args.days, held=args.held)
+    if args.json:
+        print(json.dumps(found, indent=2)); return
+    print(box.format_plan_check(plan, found))
+    if found:
+        raise SystemExit(1)
+
+
+def cmd_voice_check(args) -> None:
+    from . import box
+    if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
+        from . import knowledge as kb, story
+        bad = 0
+        for f in sorted(Path(args.script).glob("*.txt")):
+            text = f.read_text()
+            said = "\n".join(ln for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("["))
+            tells = box.voice_check(text)
+            breaks = kb.check_text(text, "script")
+            secs = story.check_script(said)["seconds"] if said.strip() else 0
+            blanks = text.count("[")
+            bad += bool(tells or breaks)
+            print(f"{f.name:<44}{secs:>4.0f} s  {blanks:>2} blanks  " + ("clean" if not (tells or breaks) else
+                  "; ".join([f"line {t['line']} {t['tell']}" for t in tells] + [f"rule {b['id']}" for b in breaks])))
+        if bad:
+            raise SystemExit(1)
+        return
+    text = Path(args.script).read_text() if Path(args.script).exists() else args.script
+    found = box.voice_check(text)
+    if args.json:
+        print(json.dumps(found, indent=2)); return
+    print(box.format_voice(found))
+    if found:
+        raise SystemExit(1)
+
+
+def cmd_idea_loop(args) -> None:
+    from . import box
+    plan = _plan()
+    if args.file:
+        done = box.apply_loops(plan, json.loads(Path(args.file).read_text()))
+        plan.save()
+        for iid, bad in done:
+            print(f"{iid}: loop chain written" + "".join(f"\n    {b}" for b in bad))
+        return
+    if not all((args.id, args.premise, args.loop1, args.close is not None, args.loop2, args.rehook, args.length)):
+        raise EditError("give an idea id with --premise --loop1 --close --loop2 --rehook --length, or --file BATCH.json")
+    note = box.loop_note(args.premise, args.loop1, args.close, args.loop2, args.rehook, args.length, args.extra or "")
+    fields = {"note": note}
+    if args.hook:
+        fields["hook"] = args.hook
+    i = plan.set_idea(args.id, **fields)
+    bad = box.check_idea(i)
+    plan.save()
+    print(f"{i['id']}: note written as a loop chain" + ("" if not bad else "\n" + "\n".join(f"    {b}" for b in bad)))
+
+
+def cmd_zyloh_ideas(args) -> None:
+    from . import box
+    ideas = box.zyloh_ideas(box.read_clips(args.tsv), top=args.top)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(ideas, indent=2))
+    print(f"{len(ideas)} then-and-now ideas written to {out}; add them with `idea-import {out} --source zyloh`")
 
 
 def cmd_idea_find(args) -> None:
@@ -5301,7 +5373,8 @@ def main(argv: list[str] | None = None) -> None:
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
-    add("shoot-list", cmd_shoot_list, "what to film for a week, by location", week, A("--json", action="store_true"))
+    add("shoot-list", cmd_shoot_list, "what to film for a week, by location (each idea's script draft is named; --scripts prints its lines)", week,
+        A("--scripts", action="store_true", help="print each script draft under its idea"), A("--json", action="store_true"))
     add("angles", cmd_angles, "camera angles and in-camera transitions for a shoot day (cinematography), or check shot lines for angle coverage",
         A("--check", nargs="+", help="shot lines to check: which angles they cover and what to add"),
         A("--json", action="store_true"))
@@ -5933,6 +6006,18 @@ def main(argv: list[str] | None = None) -> None:
         A("--out", help="where the picture goes (default .stylebrain/glance/NAME.jpg)"),
         A("--no-check", action="store_true", help="skip the loudness and black-frame check"), A("--json", action="store_true"))
     add("plan-brief", cmd_plan_brief, "the content plan in a screenful: counts, the next two weeks, the newest ideas")
+    add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
+        A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
+        A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
+        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
+    add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),
+        A("--file", help="many at once: a JSON list of {id, premise, loop1, close, loop2, rehook, length, hook, title, shots}; no id but a title and pillar adds a new idea, and date schedules it"),
+        A("--premise"), A("--loop1"), A("--close", type=float, help="the second loop 1 closes"),
+        A("--loop2"), A("--rehook"), A("--length", help='such as "40 to 50 s"'),
+        A("--hook", help="the first line said or shown"), A("--extra", help="anything else for the note"))
+    add("zyloh-ideas", cmd_zyloh_ideas, "then-and-now reel ideas from the list of his old Minecraft clips (maybezyloh-tiktok.tsv), ready for idea-import",
+        A("tsv"), A("--top", type=int, default=20), A("--out", default=".stylebrain/zyloh-ideas.json"))
     add("idea-find", cmd_idea_find, "the ideas most like some words (check for a duplicate before adding one)",
         A("words", nargs="+"), A("--top", type=int, default=8))
     add("listicle-plan", cmd_listicle_plan, "a ranked list planned as shots, length and the countdown or tier graphic's params (items best first)",
