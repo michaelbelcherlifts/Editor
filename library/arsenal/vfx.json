@@ -540,5 +540,412 @@
   ],
   "looks": [],
   "about": "Many 3-frame cuts with one smooth zoom-out running across all of them, so it feels like one move. Offer it."
+ },
+ {
+  "id": "gfx-logo-pop",
+  "kind": "vfx",
+  "name": "Logo pop",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style pop --at 0.3",
+   "stylebrain stinger --out logo-pop.mov --logo LOGO.png --style pop  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo scales in past full size and settles while a ring flashes out behind it. Offer it."
+ },
+ {
+  "id": "gfx-logo-shine",
+  "kind": "vfx",
+  "name": "Logo shine",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style shine --at 0.3",
+   "stylebrain stinger --out logo-shine.mov --logo LOGO.png --style shine  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "calm"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "chime",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo fades in, then a light sweeps across it like polished metal. Offer it."
+ },
+ {
+  "id": "gfx-logo-glitch",
+  "kind": "vfx",
+  "name": "Logo glitch",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style glitch --at 0.3",
+   "stylebrain stinger --out logo-glitch.mov --logo LOGO.png --style glitch  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "glitch",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo glitches on (RGB split and sliced), then settles clean. Offer it."
+ },
+ {
+  "id": "gfx-logo-stamp",
+  "kind": "vfx",
+  "name": "Logo stamp",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style stamp --at 0.3",
+   "stylebrain stinger --out logo-stamp.mov --logo LOGO.png --style stamp  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "impact"
+  ],
+  "energy": 5,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "impact",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo slams down from big with a frame shake. Offer it."
+ },
+ {
+  "id": "gfx-logo-sweep",
+  "kind": "vfx",
+  "name": "Logo sweep",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style sweep --at 0.3",
+   "stylebrain stinger --out logo-sweep.mov --logo LOGO.png --style sweep  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "calm"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo is wiped on from the left behind a glowing edge. Offer it."
+ },
+ {
+  "id": "gfx-logo-spin",
+  "kind": "vfx",
+  "name": "Logo spin",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style spin --at 0.3",
+   "stylebrain stinger --out logo-spin.mov --logo LOGO.png --style spin  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo spins in from small with motion blur. Offer it."
+ },
+ {
+  "id": "gfx-logo-flicker",
+  "kind": "vfx",
+  "name": "Logo neon flicker",
+  "how": [
+   "stylebrain stinger --over CLIP --out OUT --text MB --style flicker --at 0.3",
+   "stylebrain stinger --out logo-flicker.mov --logo LOGO.png --style flicker  (transparent ProRes 4444 for a track above the video in DaVinci)",
+   "--text WORDS or --logo PNG, --font, --colour, --outline, --glow, --y, --hold-out to stay on"
+  ],
+  "beats": [
+   "opener",
+   "brand",
+   "night"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "flicker",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "His logo strikes on like a neon tube, flickering, then glows. Offer it."
+ },
+ {
+  "id": "gfx-stinger-cut",
+  "kind": "transition",
+  "name": "Logo stinger transition",
+  "how": [
+   "stylebrain stinger-cut CLIP NEXT --out OUT --at {at} --text MB --style pop",
+   "--panel COLOUR, --direction left|right|up|down, --logo PNG; the cut happens under the panel"
+  ],
+  "beats": [
+   "transition",
+   "brand",
+   "chapter"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "whoosh",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "A coloured panel sweeps across the cut with his logo popping on it, then leaves on the next clip (a branded chapter change). Offer it."
+ },
+ {
+  "id": "vfx-sticker",
+  "kind": "vfx",
+  "name": "Meme sticker",
+  "how": [
+   "stylebrain sticker CLIP PHOTO --out OUT --at 0.3 --dur 2.2 --cut person --motion rock",
+   "--motion rock|spin|bob|pulse|still, --cut auto|person|flat|none, --x --y --size --tilt; sticker-png PHOTO --out S.png for a DaVinci track"
+  ],
+  "beats": [
+   "joke",
+   "reaction",
+   "meme"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "A picture made into a die-cut sticker (background off, white border, shadow) slapped on with a pop and left rocking, spinning, bobbing or pulsing. Offer it."
+ },
+ {
+  "id": "vfx-outline-freeze",
+  "kind": "vfx",
+  "name": "Freeze with outline glow",
+  "how": [
+   "stylebrain vfx CLIP --out OUT --effect outline --at 0.3 --dur 1.5",
+   "freeze first: stylebrain keyframe CLIP --out F.mp4 --preset freeze-hold --at {at}, then outline on F.mp4 over the freeze; --set colour=#ffd54a width=0.008 dim=0.5 draw=0.3"
+  ],
+  "beats": [
+   "intro",
+   "hype",
+   "name"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "hit",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "resolve": "Fusion: Magic Mask him, ErodeDilate minus the matte for the ring, coloured Background through it, SoftGlow, Merge Screen; Freeze Frame first.",
+  "about": "He freezes and a glowing outline traces round him while the room dims (the player-intro look). Offer it."
+ },
+ {
+  "id": "cut-build-up-montage",
+  "kind": "cut",
+  "name": "Crescendo montage",
+  "how": [
+   "stylebrain rapid-montage CLIP NEXT --out OUT --beats 0.0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.4,4.8,5.2,5.6,6.0,6.4,6.8,7.2,7.6,8.0 --build-up",
+   "--music SONG reads the beats from the song; four beats a cut, then two, one, then two cuts a beat over the last 15%"
+  ],
+  "beats": [
+   "montage",
+   "hype",
+   "ending",
+   "motivation"
+  ],
+  "energy": 5,
+  "creators": [
+   "alexeubank"
+  ],
+  "sfx": [],
+  "looks": [],
+  "about": "A montage that speeds up into the end, every cut on a beat: long shots first, then 0.6 s, then 0.3 s cuts into the last frame (Alex Eubank's motivational Shorts). Offer it."
+ },
+ {
+  "id": "px-levelup-finish",
+  "kind": "cut",
+  "name": "Level-up finisher",
+  "style": "pixel",
+  "how": [
+   "stylebrain rapid-montage CLIP NEXT --out OUT --beats 0.0,0.4,0.8,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.4,4.8,5.2,5.6,6.0,6.4,6.8,7.2,7.6,8.0 --build-up --finish levelup --finish-sub \"STR 98 > 99\"",
+   "stylebrain montage-finish MONTAGE --out OUT --cuts auto --sub \"STR 98 > 99\"  (on a montage made elsewhere; --text for other words)"
+  ],
+  "beats": [
+   "montage",
+   "payoff",
+   "ending",
+   "levelup"
+  ],
+  "energy": 5,
+  "creators": [
+   "alexeubank"
+  ],
+  "sfx": [
+   {
+    "tag": "blip",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "In the pixel look: a blocky white flash on every montage cut and, over the fast last cuts, a LEVEL UP card (his stat line typed under it) that steps in and bumps on every cut to the last frame. Offer it."
+ },
+ {
+  "id": "audio-meme-sounds",
+  "kind": "audio",
+  "name": "Meme sound effects",
+  "how": [
+   "stylebrain sfx-memes  (adds 14 to the sound library, tagged meme)",
+   "stylebrain sfx-place boom --at {at}  (also scratch, airhorn, boing, slide-up, slide-down, dun-dun, sad-trombone, ding, crickets, bonk, rimshot, buzzer, slowmo)"
+  ],
+  "beats": [
+   "joke",
+   "punchline",
+   "fail",
+   "reveal"
+  ],
+  "energy": 4,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "boom",
+    "at": 0
+   }
+  ],
+  "looks": [],
+  "about": "Comedy sounds made here from oscillators and noise (no downloads): a sub boom on the punchline, a record scratch on a freeze, dun-dun on a reveal, a sad trombone on a miss, crickets for an awkward pause. Offer it."
+ },
+ {
+  "id": "vfx-shot-match",
+  "kind": "vfx",
+  "name": "Match two cameras",
+  "how": [
+   "stylebrain shot-match HERO OTHER --name cam-b-match --bake OTHER-matched.mp4",
+   "then stylebrain look-use cam-b-match, or load library/looks/cam-b-match.cube on the B clip's first node in Resolve; --hero-span/--other-span sample only part of each"
+  ],
+  "beats": [
+   "multicam",
+   "story",
+   "talk"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Colour page: Shot Match (right-click the B clip > Shot Match to This Clip) does a rougher version; the .cube from here is exact and repeatable.",
+  "about": "Makes a second camera (phone, B cam) look like the first before the grade goes on: exposure and contrast by quantiles, white balance and tint by colour means; saturation never pushed up. Prints how far apart they were (delta E) before and after. Offer it."
+ },
+ {
+  "id": "vfx-roto",
+  "kind": "vfx",
+  "name": "Rotoscope him",
+  "how": [
+   "stylebrain roto CLIP --out OUT --mode bg --bg NEXT --end 3",
+   "--mode cutout writes him on transparency (.mov ProRes 4444) for a track above anything in Resolve; --mode matte the black-and-white matte; --who left|right in a two-shot; --choke/--feather for the edge"
+  ],
+  "beats": [
+   "intro",
+   "vibe",
+   "story",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Colour page: Magic Mask (Person) on a node, Better quality, track both ways; an Alpha Output for Edit-page compositing. The .mov from here drops straight on a track above.",
+  "about": "Him cut out of every frame at full size: the edge follows the picture (hair, fingers, the bar) and holds still over time, ready to put over any background or to layer text behind him. Offer it."
+ },
+ {
+  "id": "vfx-tracked-text-3d",
+  "kind": "vfx",
+  "name": "3D tracked text on the floor or wall",
+  "how": [
+   "stylebrain tracked-text CLIP --out OUT --text \"760 KG\" --y 0.8",
+   "--x/--y pick the surface point on screen (frame --at); --size scales it; the Fusion .setting beside OUT holds the solved camera and a Text3D"
+  ],
+  "beats": [
+   "intro",
+   "story",
+   "hype"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "params": {
+   "text": "760 KG"
+  },
+  "resolve": "Fusion page: Camera Tracker (Track, Solve, Export) then Text3D on the ground plane; or paste the .setting written here (camera from this solve; not yet checked inside Resolve).",
+  "about": "Words that lie on the gym floor or sit on the wall and stay glued there while the camera moves past, with a soft contact shadow. Needs a shot where the camera travels (walk-in, dolly), not a tripod. Offer it."
+ },
+ {
+  "id": "vfx-camera-solve",
+  "kind": "vfx",
+  "name": "3D camera solve",
+  "how": [
+   "stylebrain camera-solve CLIP --out OUT_BASE",
+   "writes OUT_BASE.camera.json, .chan (Blender/Nuke/Fusion import) and .setting (Fusion Camera3D); --end stops before the shot loses its track"
+  ],
+  "beats": [
+   "intro",
+   "story",
+   "hype"
+  ],
+  "energy": 2,
+  "creators": [],
+  "sfx": [],
+  "looks": [],
+  "resolve": "Fusion page: Camera Tracker node does the same inside Resolve; the .setting from here pastes a keyed Camera3D (not yet checked inside Resolve).",
+  "about": "The moving camera of a shot rebuilt in 3D, so 3D text, graphics or particles can be placed in the room and move with it. Offer it."
  }
 ]

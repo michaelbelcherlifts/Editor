@@ -18,6 +18,9 @@ from pathlib import Path
 from .edl import EditError
 
 RESOLVE = {
+    "outline": "Fusion: Magic Mask him on the Colour page (or Delta Keyer), then in Fusion an ErodeDilate (Amount +) minus "
+               "the matte for the ring, Background coloured through it, SoftGlow, Merge Screen; key the ring's Polygon "
+               "or a Wipe for the draw-on. Freeze first with a Freeze Frame (Retime).",
     "depthflash": "Colour page: ResolveFX Depth Map (Studio) on a node, Output Depth Map, then a Colorize or a 2-point "
                   "gradient map (Curves) to sepia, pink or orange; turn the node on for 3-4 frames on each beat (keyframe "
                   "its Key Output Gain 0/1).",
@@ -373,7 +376,36 @@ def depthflash(f, n, fps, ctx, beats=None, every=0.5, hold=0.12, tint="#ffb36b",
     return back + (near - back) * d ** 1.2
 
 
-EFFECTS = {"depthflash": depthflash, "lightning": lightning, "sparks": sparks, "chalk": chalk, "smoke": smoke, "embers": embers, "pump": pump,
+def outline(f, n, fps, ctx, colour="#7fd3ff", width=0.006, glow=0.9, dim=0.35, draw=0.25):
+    """A glowing outline traced round him (the freeze-frame player intro): a bright stroke on his edge with a
+    glow, the room dimmed by `dim`. The stroke draws on round him over the first `draw` seconds (0 = at once).
+    Put it after `keyframe --preset freeze-hold` for the freeze with outline glow."""
+    import cv2
+    import numpy as np
+    m = ctx.matte(f)
+    if m is None or m.mean() < 0.005:
+        return f
+    h, w = f.shape[:2]
+    hard = (m > 0.5).astype(np.uint8)
+    px = max(2, int(width * w))
+    ring = cv2.dilate(hard, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px + 1, 2 * px + 1))) - hard
+    ring = ring.astype(np.float32)
+    if draw > 0:
+        v = min(1.0, max(0.0, n / fps / draw))               # n counts from the effect's start
+        if v < 1:                                            # sweeps round him clockwise from the top
+            ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+            cy, cx = (ys * m).sum() / m.sum(), (xs * m).sum() / m.sum()
+            ang = (np.arctan2(xs - cx, -(ys - cy)) / (2 * np.pi)) % 1.0
+            ring = ring * (ang <= v)
+    tint = np.array(_hex(colour), np.float32)
+    out = f * (1 - dim * (1 - m))[..., None]
+    halo = np.clip(_glow(ring, 0.012 * w) * glow * 2.2, 0, 1)
+    out = 1 - (1 - out) * (1 - halo[..., None] * tint)
+    out = out + (tint * 0.6 + 0.4 - out) * ring[..., None] * 0.95
+    return out
+
+
+EFFECTS = {"outline": outline, "depthflash": depthflash, "lightning": lightning, "sparks": sparks, "chalk": chalk, "smoke": smoke, "embers": embers, "pump": pump,
            "definition": definition}
 
 

@@ -297,6 +297,19 @@ def cmd_arsenal(args) -> None:
     print(f"{len(found)} of {len(arsenal.load())} entries (* = house pixel style)")
 
 
+def cmd_arsenal_twins(args) -> None:
+    from . import arsenal
+    if args.merge:
+        r = arsenal.merge_twins()
+        print(f"{r['before']} entries became {r['after']}: {len(r['merged'])} folded into the effect they repeat "
+              "(their words kept as examples; their old ids still work)")
+        return
+    groups = arsenal.word_twins()
+    for g in groups:
+        print(f"  {g[0]}: same effect as {', '.join(g[1:])}")
+    print(f"{len(groups)} groups of entries that differ only by their words" + (" (arsenal-twins --merge folds them)" if groups else ""))
+
+
 def cmd_arsenal_show(args) -> None:
     from . import arsenal
     e = arsenal.get(args.id)
@@ -1613,6 +1626,8 @@ def cmd_fx_list(args) -> None:
 def cmd_keyframe(args) -> None:
     from . import moves
     move = moves.load(args.preset, args.keys)
+    if args.who:
+        move = {**move, "who": moves.parse_who(args.who), "follow": True}
     r = moves.bake(args.clip, args.out, move, _secs(args.at), args.beats, args.next, args.stretch, args.strength)
     extra = " (re-timed: silent through the move, sound back in sync after)" if r["retimed"] else ""
     print(f"wrote {r['out']}: {r['length']:.2f} s, the move runs {r['span']:.2f} s from {_secs(args.at):g}{extra}")
@@ -1623,6 +1638,39 @@ def cmd_keyframe(args) -> None:
                          (i.width, i.height), r["path"] or None)
         print(f"wrote {f}: paste it on the clip's Fusion page in DaVinci (Ctrl+V), then wire MediaIn1 into the first "
               "Move node and the last one into MediaOut1")
+
+
+def cmd_stinger(args) -> None:
+    from . import stinger
+    r = stinger.make(args.out, args.logo, args.text, args.style, args.dur, args.size, args.over, _secs(args.at),
+                     args.bg, args.font, args.colour, args.outline, args.glow, args.y, hold_out=args.hold_out)
+    where = f"over {args.over} from {_secs(args.at):g} s" if args.over else ("transparent: drop it on a track above the "
+                                                                              "video in DaVinci" if not args.bg else f"on {args.bg}")
+    print(f"wrote {r['out']}: {r['length']:.2f} s, {args.style} reveal, {where}")
+
+
+def cmd_stinger_cut(args) -> None:
+    from . import stinger
+    r = stinger.stinger_cut(args.a, args.b, args.out, _secs(args.at), args.logo, args.text, args.style, args.panel,
+                            args.dur, args.size, args.font, args.colour, args.outline, args.glow, args.direction)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the panel covers the cut at {r['cut']:.2f} s")
+
+
+def cmd_sticker(args) -> None:
+    from . import stickers
+    r = stickers.place(args.clip, args.image, args.out, _secs(args.at), args.dur, args.x, args.y, args.size, args.cut,
+                       args.motion, args.tilt, args.border, args.colour)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, the sticker is on from {_secs(args.at):g} s for {args.dur:g} s ({args.motion})")
+
+
+def cmd_sticker_png(args) -> None:
+    from . import stickers
+    print(f"wrote {stickers.make_png(args.image, args.out, args.cut, args.border, args.colour)}")
+
+
+def cmd_stinger_list(args) -> None:
+    from . import stinger
+    print(stinger.list_text())
 
 
 def cmd_keyframe_fusion(args) -> None:
@@ -1737,8 +1785,26 @@ def cmd_rapid_montage(args) -> None:
     r = montage.rapid_montage(args.clips, args.out, args.music, beats, args.frames, args.per_beat, args.slow_every,
                               args.slow, args.size, music_start=args.music_start, count=args.count,
                               zoom_out=args.zoom_out, build_up=args.build_up)
+    if args.finish:
+        from pathlib import Path as _P2
+        from . import finisher
+        raw = str(_P2(r["out"]).with_suffix(".raw.mp4"))
+        _P2(r["out"]).replace(raw)
+        f = finisher.finish(raw, r["out"], finisher.cuts_from_pieces(r["pieces"]), args.finish, args.finish_text,
+                            args.finish_sub)
+        _P2(raw).unlink(missing_ok=True)
+        print(f"  {args.finish} finisher: {f['flashes']} flashes" + (f", the card in at {f['card_at']:.2f} s" if f["card_at"] is not None else ""))
     slow = sum(1 for p in r["pieces"] if p["slow"])
     print(f"wrote {r['out']}: {len(r['pieces'])} pieces in {r['length']:.2f} s" + (f", {slow} slow-motion holds" if slow else ""))
+
+
+def cmd_montage_finish(args) -> None:
+    from . import finisher
+    cuts = finisher.detect_cuts(args.clip) if args.cuts == "auto" else [_secs(c) for c in args.cuts.split(",") if c.strip()]
+    f = finisher.finish(args.clip, args.out, cuts, args.style, args.text, args.sub, _secs(args.at) if args.at else None,
+                        args.flash, args.colour)
+    print(f"wrote {f['out']}: {len(cuts)} cuts, {f['flashes']} flashes"
+          + (f", the card in at {f['card_at']:.2f} s" if f["card_at"] is not None else ""))
 
 
 def cmd_crosscut(args) -> None:
@@ -1819,8 +1885,16 @@ def cmd_card(args) -> None:
     from . import people
     out = people.card_clip(args.face, args.card, args.out, y=args.y, size=args.size, dim=args.dim,
                            face_start=args.face_start, card_start=args.card_start, duration=args.duration)
-    print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle. Point at it with the "
-          "`drawn_marks` template (arrows and circles), then `add-source` or `broll` it in.")
+    if args.marks:
+        bare = Path(str(out)).with_name(Path(str(out)).stem + ".nomarks.mp4")
+        Path(str(out)).replace(bare)
+        people.marks_over(str(bare), args.marks, str(out))
+        bare.unlink(missing_ok=True)
+        print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle and the marks drawn on it. "
+              "`add-source` or `broll` it in.")
+        return
+    print(f"wrote {out}: you full frame, dimmed, with the card over the lower middle. Point at it with --marks "
+          "(arrows and circles), then `add-source` or `broll` it in.")
 
 
 def cmd_react(args) -> None:
@@ -1950,6 +2024,101 @@ def cmd_style_list(args) -> None:
     for name in style.list_styles():
         p = style.load(name)
         print(f"{name}: {p.get('about') or Path(p['source']).name}")
+
+
+def cmd_camera_solve(args) -> None:
+    from . import camsolve
+    r = camsolve.camera_only(args.clip, args.out, args.fov, _secs(args.start), _secs(args.end) if args.end else None)
+    print(f"solved the camera in {r['solved']} of {r['frames']} frames ({r['points']} points in 3D, "
+          f"{r['error_px']:.2f} px error at full size)")
+    if r["lost_at"] is not None:
+        print(f"  lost the track at frame {r['lost_at']}: use --end to stop before it, or cut there")
+    print(f"  wrote {r['json']}, {r['chan']} (Nuke/Blender/Fusion camera) and {r['setting']} (paste into Fusion)")
+
+
+def cmd_tracked_text(args) -> None:
+    from . import camsolve
+    r = camsolve.tracked_text(args.clip, args.out, args.text, args.x, args.y, _secs(args.at) if args.at else None,
+                              args.size, args.font, args.colour, args.fov, args.shadow, _secs(args.start),
+                              _secs(args.end) if args.end else None)
+    print(f"wrote {r['out']}: the words sit on the surface in {r['drawn']} of {r['frames']} frames "
+          f"(camera solved in {r['solved']}, {r['error_px']:.2f} px error)")
+    if r["lost_at"] is not None:
+        print(f"  the solve lost the track at frame {r['lost_at']}: the words stop there")
+    print(f"  Fusion: {r['setting']} has the solved camera and a Text3D placed on that surface")
+
+
+def cmd_bg_pick(args) -> None:
+    from . import bgpick
+    m = bgpick.measure(args.video, args.rate)
+    lengths = bgpick.lengths_from(args.lengths)
+    picks = bgpick.pick(m, lengths, args.gap)
+    for n, p in enumerate(picks, 1):
+        flag = "" if p["ok"] else "   (weak: little sharp movement left; check it or give another recording)"
+        print(f"  {n:2d}. {p['start']:.2f}-{p['end']:.2f} s  score {p['score']:+.2f}  sharp {p['sharp']:.0f}  motion {p['motion']:.1f}{flag}")
+    if args.write:
+        files = bgpick.write(m, picks, args.write, args.vertical)
+        print(f"wrote {len(files)} backgrounds to {args.write}" + (" (9:16, following the action)" if args.vertical else ""))
+    if args.json:
+        Path(args.json).write_text(json.dumps(picks, indent=1), encoding="utf-8")
+
+
+def cmd_then_now(args) -> None:
+    from . import thennow
+    r = thennow.then_now(args.old, args.new, args.out, args.mode, args.then, args.now, _secs(args.old_start),
+                         _secs(args.new_start), _secs(args.duration) if args.duration else None, args.swap_at,
+                         args.sound, args.soft)
+    print(f"wrote {r['out']}: {r['length']:.2f} s, then and now ({r['mode']})")
+
+
+def cmd_object_wipe(args) -> None:
+    from . import objectwipe
+    if args.find:
+        found = objectwipe.passes(args.a)
+        for p in found[:8]:
+            print(f"  {p['start']:.2f}-{p['end']:.2f} s: covers {p['cover'] * 100:.0f}% at its most, travelling {p['direction']}")
+        print(f"{len(found)} passes in {args.a}" + (" (the first is the best: give its times to --at/--end)" if found else ""))
+        return
+    if not args.b or not args.out:
+        raise SystemExit("give the next clip and --out (or --find to list the passes)")
+    r = objectwipe.wipe(args.a, args.b, args.out, _secs(args.at) if args.at else None, _secs(args.end) if args.end else None,
+                        args.direction)
+    print(f"wrote {r['out']}: {r['length']:.2f} s; the next clip comes in behind the object from {r['at']:.2f} to {r['end']:.2f} s "
+          f"(travelling {r['direction']})")
+
+
+def cmd_roto(args) -> None:
+    from . import roto
+    r = roto.roto(args.clip, args.out, args.mode, args.bg, args.who, args.choke, args.feather, args.steady,
+                  _secs(args.start), _secs(args.end) if args.end else None)
+    print(f"wrote {r['out']}: {r['frames']} frames, someone found in {r['coverage'] * 100:.0f}% of them")
+    if r["coverage"] < 0.9:
+        print("  he is missing from some frames: check those with `matte-scan` before using it")
+
+
+def cmd_sfx_memes(args) -> None:
+    from . import memesfx
+    if args.out:
+        for name in memesfx.SOUNDS:
+            memesfx.write(name, f"{args.out}/{name}.wav")
+        print(f"wrote {len(memesfx.SOUNDS)} sounds to {args.out}")
+        return
+    items = memesfx.make_all()
+    print(f"added {len(items)} meme sounds to the library: " + ", ".join(t for _, (_, tags) in memesfx.SOUNDS.items() for t in tags[:1]))
+    print("  place one: stylebrain sfx-place TAG --at TIME (e.g. boom, scratch, dun-dun, rimshot)")
+
+
+def cmd_shot_match(args) -> None:
+    from . import shotmatch
+    span = lambda v: tuple(_secs(x) for x in v.split("-", 1)) if v else None   # noqa: E731
+    r = shotmatch.match(args.hero, args.other, args.name, bake=args.bake, hero_span=span(args.hero_span),
+                        other_span=span(args.other_span))
+    print(f"saved {r['look']}: the clips' average colour was {r['before']} apart (delta E), now {r['after']}")
+    if r["capped"]:
+        print("  the hero is more saturated; the other clip kept its own saturation (no saturation boost)")
+    if r["baked"]:
+        print(f"  baked: {r['baked']}")
+    print(f"  put it on: stylebrain look-use {args.name}, or load the .cube on the clip's first node in Resolve")
 
 
 def cmd_look_make(args) -> None:
@@ -4612,6 +4781,9 @@ def main(argv: list[str] | None = None) -> None:
             A("--look", help="one named look (see arsenal-looks), e.g. cinematic or clean-teaching")]
     add("arsenal", cmd_arsenal, "browse the effects arsenal by kind, story beat, energy and creator",
         *pick, A("--json", action="store_true"))
+    add("arsenal-twins", cmd_arsenal_twins, "entries that are the same effect with other words (should be one entry "
+        "with example text); --merge folds them into one, keeping the words as examples and the old ids working",
+        A("--merge", action="store_true"))
     add("arsenal-show", cmd_arsenal_show, "one arsenal entry: what it is, its sounds, how to place it",
         A("id"), A("--at", help="where it would go, to print the matching sfx-place commands"))
     add("arsenal-sheet", cmd_arsenal_sheet, "a preview sheet of arsenal graphics", *pick,
@@ -4686,6 +4858,53 @@ def main(argv: list[str] | None = None) -> None:
     add("style-list", cmd_style_list, "list saved styles")
     add("style-from-study", cmd_style_from_study, "save one style per creator from the creator study",
         A("folder", nargs="?", default="data/creator-study"))
+    add("camera-solve", cmd_camera_solve, "solve the 3D camera move of a shot (it must move, not just pan): writes the camera "
+        "as JSON, a .chan file and a Fusion .setting with a Camera3D",
+        A("clip"), A("--out", required=True, help="path without extension for the camera files"),
+        A("--fov", type=float, default=69.0, help="horizontal field of view in degrees (phone main lens about 69)"),
+        A("--start", default="0"), A("--end"))
+    add("tracked-text", cmd_tracked_text, "3D tracked text: words laid on a floor or wall in the shot that stay put as the "
+        "camera moves (a camera solve, not a 2D pin)",
+        A("clip"), A("--out", required=True), A("--text", required=True),
+        A("--x", type=float, default=0.5, help="where on screen the words sit, 0..1 across"),
+        A("--y", type=float, default=0.7, help="0..1 down (the floor is usually low in frame)"),
+        A("--at", help="the time whose frame --x/--y refer to"), A("--size", type=float, default=0.35,
+        help="width of the words as a share of their distance from the camera"), A("--font"),
+        A("--colour", default="#ffffff"), A("--fov", type=float, default=69.0),
+        A("--shadow", type=float, default=0.5, help="0 for no contact shadow"), A("--start", default="0"), A("--end"))
+    add("bg-pick", cmd_bg_pick, "pick background stretches from a long gameplay or B-roll recording by script: sharp, moving, "
+        "no cut inside, one per line; --write cuts them, --vertical follows the action in a 9:16 crop",
+        A("video"), A("lengths", help="seconds like 3.2,2.5,4, or a lines.json (one background per line)"),
+        A("--write", help="folder to cut the picks into (bg-01.mp4 ...)"), A("--vertical", action="store_true"),
+        A("--gap", type=float, default=1.0, help="seconds kept between picks"),
+        A("--rate", type=float, default=6.0, help="samples a second to measure"), A("--json", help="save the picks"))
+    add("then-now", cmd_then_now, "then and now: an old clip (his 2021 Bedwars TikToks) against what he does now, "
+        "stacked or one after the other, with a year tag on each",
+        A("old"), A("new"), A("--out", required=True), A("--mode", default="stack", choices=["stack", "swap"]),
+        A("--then", default="2021", help="the old clip's tag, e.g. '2021 · ZYLOH · 266K'"),
+        A("--now", default="NOW", help="the new clip's tag, e.g. '2026 · 760 KG'"),
+        A("--old-start", default="0"), A("--new-start", default="0"), A("--duration"),
+        A("--swap-at", type=float, default=2.5, help="swap mode: when the new clip comes in (s)"),
+        A("--sound", default="both", choices=["old", "new", "both"]),
+        A("--soft", type=float, default=0.5, help="0..1 how much the old clip looks like an old upload"))
+    add("object-wipe", cmd_object_wipe, "an object wipe: something big crosses the lens (someone walking past, a plate, a pillar) "
+        "and the next clip appears behind it; --find lists the passes in a clip",
+        A("a"), A("b", nargs="?"), A("--out"), A("--find", action="store_true"), A("--at"), A("--end"),
+        A("--direction", choices=["left", "right"], help="the way the object travels (found when not given)"))
+    add("roto", cmd_roto, "rotoscope him out of a clip at full size (edges follow the picture, steady over time): a transparent "
+        "ProRes 4444 .mov, the matte, or him over a new background",
+        A("clip"), A("--out", required=True), A("--mode", default="cutout", choices=["cutout", "matte", "bg"]),
+        A("--bg", help="a picture or clip to put behind him (mode bg)"), A("--who", default="both", choices=["both", "left", "right"]),
+        A("--choke", type=float, default=0.0, help="pixels to pull the edge in (negative grows it)"),
+        A("--feather", type=float, default=1.5), A("--steady", type=float, default=0.5, help="0..0.9 how much the edge holds over time"),
+        A("--start", default="0"), A("--end"))
+    add("sfx-memes", cmd_sfx_memes, "make the meme and comedy sounds (boom, record scratch, air horn, boing, slide whistles, "
+        "dun dun, sad trombone, ding, crickets, bonk, rimshot, buzzer, slow-mo drop) into the sound library, all synthesised here",
+        A("--out", help="write the .wav files to this folder instead of the library"))
+    add("shot-match", cmd_shot_match, "match one camera's colour to another (A and B cam, phone and camera) as a look (.cube)",
+        A("hero", help="the clip whose colour the other should take"), A("other"), A("--name", required=True),
+        A("--bake", help="also write a copy of the other clip with the match on"),
+        A("--hero-span", help="only sample this stretch of the hero, e.g. 2-6"), A("--other-span"))
     add("look-make", cmd_look_make, "make a colour look (LUT) that moves your footage toward a reference",
         A("name"), A("--reference", required=True), A("--footage", required=True, help="your own clip"),
         A("--strength", type=float, default=1.0, help="0 to 1"))
@@ -5541,10 +5760,36 @@ def main(argv: list[str] | None = None) -> None:
     add("keyframe", cmd_keyframe, "keyframed moves on a clip: zooms, crash zooms, shakes, whips, slides, tilts, spins, freezes, reverses, speed ramps, "
         "ghost echo, spotlight that follows him, blur, glow, grade and RGB ramps (presets in move-list; any keys with --keys)",
         A("clip"), A("--out", required=True), *mv, A("--next", help="the next clip, for a move that is a transition"),
+        A("--who", help="in a two-shot, who the move follows when: 0:left,2.5:right (left, right or both)"),
         A("--fusion", help="also write the move as a Fusion .setting for DaVinci"))
     add("keyframe-fusion", cmd_keyframe_fusion, "a keyframed move as Fusion tools (.setting) to paste on a clip's Fusion page in DaVinci",
         A("--out", required=True), *mv, A("--fps", type=float, default=30.0), A("--size", default="1080x1920"))
     add("keyframe-list", cmd_keyframe_list, "the keyframed moves")
+    lg = [A("--logo", help="a PNG logo (its alpha is kept)"), A("--text", help="or words set in one of our fonts (his initials, name)"),
+          A("--style", default="pop", help="pop, shine, glitch, stamp, sweep, spin or flicker"),
+          A("--font"), A("--colour", default="#ffffff"), A("--outline"), A("--glow", default="#ffffff"),
+          A("--size", type=float, default=0.5, help="logo width as a share of the frame")]
+    add("stinger", cmd_stinger, "an animated logo: revealed (pop, shine, glitch, stamp, sweep, spin, flicker), held and gone; "
+        "transparent .mov for a DaVinci track, on a colour, or over a clip",
+        A("--out", required=True), *lg, A("--dur", type=float, default=1.6), A("--over", help="a clip to put it over"),
+        A("--at", default="0"), A("--bg", help="a background colour instead of transparent"),
+        A("--y", type=float, default=0.5, help="height of its centre, 0 top to 1 bottom"),
+        A("--hold-out", action="store_true", help="stay on at the end instead of leaving"))
+    add("stinger-cut", cmd_stinger_cut, "a stinger transition: a panel sweeps across the cut with the logo on it and leaves on the next clip",
+        A("a"), A("b"), A("--out", required=True), A("--at", required=True, help="when in A the panel starts"), *lg,
+        A("--panel", default="#111111"), A("--dur", type=float, default=1.0),
+        A("--direction", default="left", choices=["left", "right", "up", "down"], help="the side the panel comes in from"))
+    sk = [A("--cut", default="auto", choices=["auto", "person", "flat", "none"],
+            help="how the background comes off: its own alpha or a flat backdrop (auto), the person mask, or none"),
+          A("--border", type=float, default=0.035), A("--colour", default="#ffffff", help="the die-cut border colour")]
+    add("sticker", cmd_sticker, "a meme or reaction sticker slapped on a clip: background off, white die-cut border, shadow, "
+        "pops on and rocks, spins, bobs or pulses",
+        A("clip"), A("image"), A("--out", required=True), A("--at", default="0"), A("--dur", type=float, default=2.0),
+        A("--x", type=float, default=0.5), A("--y", type=float, default=0.3), A("--size", type=float, default=0.35),
+        A("--motion", default="rock", choices=["rock", "spin", "bob", "pulse", "still"]), A("--tilt", type=float, default=-6.0), *sk)
+    add("sticker-png", cmd_sticker_png, "a picture made into a sticker PNG (background off, die-cut border, shadow) for a DaVinci track",
+        A("image"), A("--out", required=True), *sk)
+    add("stinger-list", cmd_stinger_list, "the logo reveals and how each is done in DaVinci")
     add("vfx", cmd_vfx, "VFX on a clip: lightning round him, sparks, a chalk clap, drifting smoke, embers, a muscle pump glow, "
         "muscle definition (vfx-list for the settings)",
         A("clip"), A("--out", required=True), A("--effect", required=True), A("--at", default="0"), A("--dur"),
@@ -5579,7 +5824,15 @@ def main(argv: list[str] | None = None) -> None:
         A("--per-beat", type=int, default=1), A("--slow-every", type=int, default=0, help="every Nth piece a slow-motion hold"),
         A("--slow", type=float, default=2.5), A("--count", type=int), A("--size", default="1080x1920"),
         A("--zoom-out", type=float, default=0.0, help="one smooth zoom from this scale to 100%% across all the cuts (1.5)"),
-        A("--build-up", action="store_true", help="speed the cutting up toward the end: 4 beats a cut, then 2, 1, then half a beat"))
+        A("--build-up", action="store_true", help="speed the cutting up toward the end: 4 beats a cut, then 2, 1, then half a beat"),
+        A("--finish", choices=["levelup", "flashes"], help="a finisher over the cuts: levelup (pixel flash on each cut, LEVEL UP card on the fast end) or flashes"),
+        A("--finish-text", default="LEVEL UP!"), A("--finish-sub", help="a stat line under the card, e.g. 'STR 98 > 99'"))
+    add("montage-finish", cmd_montage_finish, "a finisher over a montage's cuts: a flash on every cut and, in the pixel look, a LEVEL UP "
+        "card over the fast end that bumps on each cut",
+        A("clip"), A("--out", required=True), A("--cuts", default="auto", help="cut times 1.2,1.8,... or auto (found in the video)"),
+        A("--style", default="levelup", choices=["levelup", "flashes"]), A("--text", default="LEVEL UP!"), A("--sub"),
+        A("--at", help="when the card comes in (default: where the fast cuts start)"), A("--flash", type=float, default=0.85),
+        A("--colour", default="#ffffff"))
     add("crosscut", cmd_crosscut, "cross-cut two scenes on one clock (twin A vs twin B, the lift and the crowd)",
         A("a"), A("b"), A("--out", required=True), A("--every", type=float, default=1.5),
         A("--sound", choices=["a", "b", "both"], default="a"), A("--size", default="1080x1920"))
@@ -5610,7 +5863,9 @@ def main(argv: list[str] | None = None) -> None:
         A("--y", type=float, default=0.64, help="the card's centre as a share of the height (0.3 to 0.8)"),
         A("--size", type=float, default=0.9, help="card width as a share of the frame width (0.4 to 1)"),
         A("--dim", type=float, default=0.7, help="how bright the room stays behind the card (0.2 to 1)"),
-        A("--face-start", type=float, default=0.0), A("--card-start", type=float, default=0.0), A("--duration", type=float))
+        A("--face-start", type=float, default=0.0), A("--card-start", type=float, default=0.0), A("--duration", type=float),
+        A("--marks", help="hand-drawn marks over the card, e.g. 'arrow 0.2,0.45 0.4,0.6 @0.5;circle 0.6,0.66 0.1 @1.4' "
+          "(shares of the frame, @ seconds)"))
     add("react", cmd_react, "a reaction layout: a clip full frame with your face-cam boxed in a corner",
         A("clip", help="what you react to"), A("face", help="your face-cam recording"), A("--out", required=True),
         A("--corner", default="bottom-left", choices=["bottom-left", "bottom-right", "top-left", "top-right"]),

@@ -11,9 +11,17 @@
       "hook",
       "talk",
       "value",
-      "setup"
+      "setup",
+      "turn",
+      "stakes",
+      "lift",
+      "payoff",
+      "joke",
+      "cta",
+      "title",
+      "emotion"
     ],
-    "energy": 3,
+    "energy": 5,
     "creators": [],
     "sfx": [
       {
@@ -22,30 +30,116 @@
       }
     ],
     "style": "pixel",
-    "about": "The house text box with his own line typed on. The default way to put a sentence on screen."
-  },
-  {
-    "id": "px-text-box-two",
-    "kind": "text",
-    "name": "Two-page text box",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "Most people bench with flared elbows. | Tuck them and the bar moves."
-    },
-    "beats": [
-      "value",
-      "turn"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+    "about": "The house text box with his own line typed on. The default way to put a sentence on screen. One effect, your words: 13 examples kept as variants (arsenal-show px-text-box); any old id still works.",
+    "variants": [
       {
-        "tag": "blip",
-        "at": 0.25
+        "id": "px-text-box-two",
+        "name": "Two-page text box",
+        "params": {
+          "text": "Most people bench with flared elbows. | Tuck them and the bar moves."
+        },
+        "about": "Two of his lines, one page each: a setup and its turn."
+      },
+      {
+        "id": "px-wild-appeared",
+        "name": "\"A wild ... appeared!\"",
+        "params": {
+          "text": "A wild 600 KG TOTAL appeared!"
+        },
+        "parody": true,
+        "about": "The encounter line in the RPG text box, typed on. Introduces the challenge. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-used-move",
+        "name": "\"MICHAEL used ...!\"",
+        "params": {
+          "text": "MICHAEL used DEADLIFT!"
+        },
+        "parody": true,
+        "about": "Announces the lift like a battle move, right before the rep. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-super-effective",
+        "name": "\"It's super effective!\"",
+        "params": {
+          "text": "It's super effective!"
+        },
+        "parody": true,
+        "about": "The payoff line after a good rep or a tip that works. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-critical-hit",
+        "name": "\"A critical hit!\"",
+        "params": {
+          "text": "A critical hit!"
+        },
+        "parody": true,
+        "about": "For the PR or the punchline. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-not-effective",
+        "name": "\"It's not very effective...\"",
+        "params": {
+          "text": "It's not very effective..."
+        },
+        "parody": true,
+        "about": "For the mistake, the myth or the failed attempt. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-fainted",
+        "name": "\"... fainted!\"",
+        "params": {
+          "text": "MICHAEL's legs fainted!"
+        },
+        "parody": true,
+        "about": "After leg day, a hard set, a fail. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-got-away",
+        "name": "\"Got away safely!\"",
+        "params": {
+          "text": "Got away safely!"
+        },
+        "parody": true,
+        "about": "Bailing on a rep, skipping cardio, the ending gag. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-obtained",
+        "name": "Item get",
+        "params": {
+          "text": "MICHAEL obtained a PROTEIN SHAKE! | MICHAEL put the PROTEIN SHAKE in the BAG."
+        },
+        "parody": true,
+        "about": "The item-get pair of lines, for food, gear and supplements. Game-script parody line: opt-in, use rarely."
+      },
+      {
+        "id": "px-coach-says",
+        "name": "Speaker text box",
+        "params": {
+          "text": "Keep your elbows under the bar. | Every rep. No exceptions.",
+          "speaker": "COACH"
+        },
+        "about": "His own words in the text box with a name tab, for a coaching line or a quote."
+      },
+      {
+        "id": "px-dialogue-dmg",
+        "name": "Four-green handheld box",
+        "params": {
+          "text": "Day 1 of cutting.",
+          "palette": "dmg"
+        },
+        "about": "The earliest handheld's four greens."
+      },
+      {
+        "id": "px-dialogue-night",
+        "name": "Night box",
+        "params": {
+          "text": "It's 4 AM. The gym is empty.",
+          "palette": "night"
+        },
+        "about": "Dark box with light text, for late or early sessions."
       }
-    ],
-    "style": "pixel",
-    "about": "Two of his lines, one page each: a setup and its turn."
+    ]
   },
   {
     "id": "px-text-box-hook",
@@ -101,249 +195,6 @@
     "about": "A short teaching point popping in, in a pixel box."
   },
   {
-    "id": "px-wild-appeared",
-    "kind": "text",
-    "name": "\"A wild ... appeared!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "A wild 600 KG TOTAL appeared!"
-    },
-    "beats": [
-      "hook",
-      "stakes"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "blip",
-        "at": 0.25
-      }
-    ],
-    "style": "pixel",
-    "about": "The encounter line in the RPG text box, typed on. Introduces the challenge. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-used-move",
-    "kind": "text",
-    "name": "\"MICHAEL used ...!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "MICHAEL used DEADLIFT!"
-    },
-    "beats": [
-      "setup",
-      "lift"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "blip",
-        "at": 0.25
-      }
-    ],
-    "style": "pixel",
-    "about": "Announces the lift like a battle move, right before the rep. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-super-effective",
-    "kind": "text",
-    "name": "\"It's super effective!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "It's super effective!"
-    },
-    "beats": [
-      "payoff"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "hit",
-        "at": 0.1
-      }
-    ],
-    "style": "pixel",
-    "about": "The payoff line after a good rep or a tip that works. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-critical-hit",
-    "kind": "text",
-    "name": "\"A critical hit!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "A critical hit!"
-    },
-    "beats": [
-      "payoff",
-      "joke"
-    ],
-    "energy": 5,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "hit",
-        "at": 0.05
-      }
-    ],
-    "style": "pixel",
-    "about": "For the PR or the punchline. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-not-effective",
-    "kind": "text",
-    "name": "\"It's not very effective...\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "It's not very effective..."
-    },
-    "beats": [
-      "joke",
-      "turn"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "For the mistake, the myth or the failed attempt. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-fainted",
-    "kind": "text",
-    "name": "\"... fainted!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "MICHAEL's legs fainted!"
-    },
-    "beats": [
-      "joke",
-      "payoff"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "thud",
-        "at": 0.6
-      }
-    ],
-    "style": "pixel",
-    "about": "After leg day, a hard set, a fail. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-got-away",
-    "kind": "text",
-    "name": "\"Got away safely!\"",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "Got away safely!"
-    },
-    "beats": [
-      "joke",
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Bailing on a rep, skipping cardio, the ending gag. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-obtained",
-    "kind": "text",
-    "name": "Item get",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "MICHAEL obtained a PROTEIN SHAKE! | MICHAEL put the PROTEIN SHAKE in the BAG."
-    },
-    "beats": [
-      "value",
-      "joke"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "chime",
-        "at": 0.2
-      }
-    ],
-    "style": "pixel",
-    "about": "The item-get pair of lines, for food, gear and supplements. Game-script parody line: opt-in, use rarely.",
-    "parody": true
-  },
-  {
-    "id": "px-coach-says",
-    "kind": "text",
-    "name": "Speaker text box",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "Keep your elbows under the bar. | Every rep. No exceptions.",
-      "speaker": "COACH"
-    },
-    "beats": [
-      "value",
-      "talk"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "blip",
-        "at": 0.25
-      }
-    ],
-    "style": "pixel",
-    "about": "His own words in the text box with a name tab, for a coaching line or a quote."
-  },
-  {
-    "id": "px-dialogue-dmg",
-    "kind": "text",
-    "name": "Four-green handheld box",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "Day 1 of cutting.",
-      "palette": "dmg"
-    },
-    "beats": [
-      "setup",
-      "title"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The earliest handheld's four greens."
-  },
-  {
-    "id": "px-dialogue-night",
-    "kind": "text",
-    "name": "Night box",
-    "template": "pixel_dialogue",
-    "params": {
-      "text": "It's 4 AM. The gym is empty.",
-      "palette": "night"
-    },
-    "beats": [
-      "setup",
-      "emotion"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Dark box with light text, for late or early sessions."
-  },
-  {
     "id": "px-hud-boss",
     "kind": "graphic",
     "name": "Boss HP bar draining",
@@ -391,13 +242,32 @@
     },
     "beats": [
       "stakes",
-      "joke"
+      "joke",
+      "emotion",
+      "turn"
     ],
     "energy": 3,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "His own HP and EXP. HP drops through the set, for fatigue jokes."
+    "about": "His own HP and EXP. HP drops through the set, for fatigue jokes. One effect, your words: 2 examples kept as variants (arsenal-show px-hud-player); any old id still works.",
+    "variants": [
+      {
+        "id": "px-hud-low",
+        "name": "HP nearly out",
+        "params": {
+          "hp_from": 60,
+          "hp_to": 12,
+          "drain_at": 0.3,
+          "drain": 0.8,
+          "duration": 3.0
+        },
+        "unset": [
+          "exp"
+        ],
+        "about": "His HP bar drains into the red and blinks. The last set of a long day, the end of a cut, a run he regrets."
+      }
+    ]
   },
   {
     "id": "px-levelup",
@@ -444,10 +314,15 @@
     "beats": [
       "setup",
       "joke",
-      "cta"
+      "cta",
+      "stakes",
+      "value",
+      "loop"
     ],
     "energy": 3,
-    "creators": [],
+    "creators": [
+      "noah anderson"
+    ],
     "sfx": [
       {
         "tag": "select",
@@ -463,45 +338,88 @@
       }
     ],
     "style": "pixel",
-    "about": "A four-option menu; the cursor moves and one gets picked. For choices, plans, this-or-that."
-  },
-  {
-    "id": "px-menu-yesno",
-    "kind": "graphic",
-    "name": "Yes / No",
-    "template": "pixel_menu",
-    "params": {
-      "options": [
-        "YES",
-        "NO"
-      ],
-      "columns": 1,
-      "x": 0.66,
-      "y": 0.62,
-      "moves": [
-        0.9
-      ],
-      "pick_at": 1.3,
-      "duration": 2.2
-    },
-    "beats": [
-      "joke",
-      "stakes"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
+    "about": "A four-option menu; the cursor moves and one gets picked. For choices, plans, this-or-that. One effect, your words: 5 examples kept as variants (arsenal-show px-menu-choice); any old id still works.",
+    "variants": [
       {
-        "tag": "select",
-        "at": 0.9
+        "id": "px-menu-yesno",
+        "name": "Yes / No",
+        "params": {
+          "options": [
+            "YES",
+            "NO"
+          ],
+          "columns": 1,
+          "x": 0.66,
+          "y": 0.62,
+          "moves": [
+            0.9
+          ],
+          "pick_at": 1.3,
+          "duration": 2.2
+        },
+        "unset": [
+          "prompt"
+        ],
+        "about": "The yes/no prompt. Cursor hops to NO (or YES) for the joke."
       },
       {
-        "tag": "select",
-        "at": 1.3
+        "id": "px-save-prompt",
+        "name": "Save this? prompt",
+        "params": {
+          "prompt": "Save this for leg day?",
+          "options": [
+            "YES",
+            "NO"
+          ],
+          "columns": 1,
+          "moves": [],
+          "pick_at": 1.2,
+          "duration": 2.6
+        },
+        "about": "A save call to action as a menu choice, YES picked. His teaching reels get saved about 10x more (instagram-insights), so ask on the value beat. Write the prompt in his words."
+      },
+      {
+        "id": "px-comment-prompt",
+        "name": "Comment picks the next episode",
+        "params": {
+          "prompt": "What should I max next?",
+          "options": [
+            "SQUAT",
+            "BENCH",
+            "DEADLIFT",
+            "MILE"
+          ],
+          "moves": [
+            0.7,
+            1.1,
+            1.5
+          ],
+          "duration": 3.0,
+          "x": 0.42,
+          "size": 48
+        },
+        "unset": [
+          "pick_at"
+        ],
+        "about": "A menu of what comes next with the cursor moving, and his question to answer in the comments. Series mechanic: the comment prompt feeds the next episode."
+      },
+      {
+        "id": "px-follow-yesno",
+        "name": "Follow for part 2? YES / NO",
+        "params": {
+          "prompt": "Follow for part 2?",
+          "options": [
+            "YES",
+            "NO"
+          ],
+          "columns": 1,
+          "moves": [],
+          "pick_at": 1.2,
+          "duration": 2.6
+        },
+        "about": "A yes/no box with the cursor on YES, which blinks as picked. The follow ask at the end of a part 1."
       }
-    ],
-    "style": "pixel",
-    "about": "The yes/no prompt. Cursor hops to NO (or YES) for the joke."
+    ]
   },
   {
     "id": "px-banner-sign",
@@ -638,7 +556,9 @@
     },
     "beats": [
       "payoff",
-      "value"
+      "value",
+      "emotion",
+      "joke"
     ],
     "energy": 3,
     "creators": [],
@@ -649,34 +569,18 @@
       }
     ],
     "style": "pixel",
-    "about": "A star pops in on a good point."
-  },
-  {
-    "id": "px-heart",
-    "kind": "graphic",
-    "name": "Heart pop",
-    "template": "pixel_sprite",
-    "params": {
-      "sprite": "heart",
-      "motion": "pop",
-      "x": 0.7,
-      "y": 0.3,
-      "scale": 12
-    },
-    "beats": [
-      "emotion",
-      "joke"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+    "about": "A star pops in on a good point. One effect, your words: 2 examples kept as variants (arsenal-show px-star); any old id still works.",
+    "variants": [
       {
-        "tag": "pop",
-        "at": 0.1
+        "id": "px-heart",
+        "name": "Heart pop",
+        "params": {
+          "sprite": "heart",
+          "x": 0.7
+        },
+        "about": "A pixel heart for the food he loves."
       }
-    ],
-    "style": "pixel",
-    "about": "A pixel heart for the food he loves."
+    ]
   },
   {
     "id": "px-dumbbell",
@@ -715,7 +619,9 @@
     },
     "beats": [
       "hook",
-      "turn"
+      "turn",
+      "joke",
+      "emotion"
     ],
     "energy": 4,
     "creators": [],
@@ -726,64 +632,34 @@
       }
     ],
     "style": "pixel",
-    "about": "The ! bubble over his head when he spots something."
-  },
-  {
-    "id": "px-emote-question",
-    "kind": "graphic",
-    "name": "\"?\" bubble",
-    "template": "pixel_emote",
-    "params": {
-      "kind": "?",
-      "y": 0.25
-    },
-    "beats": [
-      "joke",
-      "turn"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Confused bubble."
-  },
-  {
-    "id": "px-emote-dots",
-    "kind": "graphic",
-    "name": "\"...\" bubble",
-    "template": "pixel_emote",
-    "params": {
-      "kind": "...",
-      "y": 0.25,
-      "duration": 1.6
-    },
-    "beats": [
-      "joke"
-    ],
-    "energy": 1,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Speechless bubble, held for the awkward beat."
-  },
-  {
-    "id": "px-emote-heart",
-    "kind": "graphic",
-    "name": "Heart bubble",
-    "template": "pixel_emote",
-    "params": {
-      "kind": "heart",
-      "y": 0.25
-    },
-    "beats": [
-      "emotion",
-      "joke"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Heart bubble over his head."
+    "about": "The ! bubble over his head when he spots something. One effect, your words: 4 examples kept as variants (arsenal-show px-emote-exclaim); any old id still works.",
+    "variants": [
+      {
+        "id": "px-emote-question",
+        "name": "\"?\" bubble",
+        "params": {
+          "kind": "?"
+        },
+        "about": "Confused bubble."
+      },
+      {
+        "id": "px-emote-dots",
+        "name": "\"...\" bubble",
+        "params": {
+          "kind": "...",
+          "duration": 1.6
+        },
+        "about": "Speechless bubble, held for the awkward beat."
+      },
+      {
+        "id": "px-emote-heart",
+        "name": "Heart bubble",
+        "params": {
+          "kind": "heart"
+        },
+        "about": "Heart bubble over his head."
+      }
+    ]
   },
   {
     "id": "px-tr-flashes",
@@ -796,7 +672,9 @@
     },
     "beats": [
       "hook",
-      "stakes"
+      "stakes",
+      "lift",
+      "joke"
     ],
     "energy": 5,
     "creators": [],
@@ -807,8 +685,26 @@
       }
     ],
     "style": "pixel",
-    "about": "Three white flashes then black: the encounter start.",
-    "cut_at": 0.5
+    "about": "Three white flashes then black: the encounter start. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-flashes); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-walkup",
+        "name": "Flash cut to the lift",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "A short three-flash cut from the walk-up or chalk to the first frame of the lift. Put the cut on a beat; the lift itself plays whole after it."
+      },
+      {
+        "id": "px-tr-joke-flash",
+        "name": "Quick flash to the punchline",
+        "params": {
+          "duration": 0.5
+        },
+        "about": "A half-second triple flash that cuts from the setup to the reveal. Shorter than the encounter flash so it reads as a beat, not a scene."
+      }
+    ]
   },
   {
     "id": "px-tr-bars",
@@ -821,7 +717,10 @@
     },
     "beats": [
       "stakes",
-      "chapter"
+      "chapter",
+      "lift",
+      "escalation",
+      "hook"
     ],
     "energy": 4,
     "creators": [],
@@ -832,8 +731,26 @@
       }
     ],
     "style": "pixel",
-    "about": "Rows slide in from both sides in steps.",
-    "cut_at": 0.5
+    "about": "Rows slide in from both sides in steps. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-bars); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-lift-bars",
+        "name": "Bars slam into the lift",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "Short stepped bars from both sides into the set itself, on the music hit. The lift then plays whole."
+      },
+      {
+        "id": "px-tr-hook-bars",
+        "name": "Bars from the cold open into the story",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "After a cold-open payoff shot, fast bars close and open on the start of the story. Place with --hit on the cut, within the first 2 s."
+      }
+    ]
   },
   {
     "id": "px-tr-grid",
@@ -846,14 +763,34 @@
     },
     "beats": [
       "chapter",
-      "stakes"
+      "stakes",
+      "payoff",
+      "cta"
     ],
-    "energy": 3,
+    "energy": 4,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "Squares fill the screen in a spiral to the middle.",
-    "cut_at": 0.5
+    "about": "Squares fill the screen in a spiral to the middle. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-grid); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-reveal-grid",
+        "name": "Grid reveal of the result",
+        "params": {
+          "duration": 0.8
+        },
+        "about": "Squares fill in over the last frame before the result and clear off it: the reveal of a number, a before-and-after or the judges' lights. Cut on the music hit."
+      },
+      {
+        "id": "px-tr-cta-grid",
+        "name": "Grid into the ask",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "Squares fill in a spiral from the last story shot and clear on him asking. Place with --hit; one transition into the ask at most."
+      }
+    ]
   },
   {
     "id": "px-tr-ball",
@@ -866,7 +803,8 @@
     },
     "beats": [
       "hook",
-      "stakes"
+      "stakes",
+      "payoff"
     ],
     "energy": 5,
     "creators": [],
@@ -877,8 +815,18 @@
       }
     ],
     "style": "pixel",
-    "about": "Our ball sprite spins and grows to fill the screen.",
-    "cut_at": 0.5
+    "about": "Our ball sprite spins and grows to fill the screen. One effect, your words: 2 examples kept as variants (arsenal-show px-tr-ball); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-payoff-ball",
+        "name": "Ball spin into the result",
+        "params": {
+          "duration": 0.8
+        },
+        "about": "Our ball sprite spins up to cover the cut from the lift to his reaction or the result screen. Once per reel, at the payoff; place with --hit."
+      }
+    ]
   },
   {
     "id": "px-tr-vs",
@@ -917,14 +865,25 @@
     },
     "beats": [
       "chapter",
-      "time"
+      "time",
+      "joke"
     ],
     "energy": 3,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "Black sweeps round from the centre in steps.",
-    "cut_at": 0.5
+    "about": "Black sweeps round from the centre in steps. One effect, your words: 2 examples kept as variants (arsenal-show px-tr-swirl); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-joke-swirl",
+        "name": "Fast swirl to the punchline",
+        "params": {
+          "duration": 0.5
+        },
+        "about": "A half-second swirl from the setup to the punchline, like a scene jump. Use one per reel at most."
+      }
+    ]
   },
   {
     "id": "px-tr-checker",
@@ -937,14 +896,36 @@
     },
     "beats": [
       "list",
-      "beat"
+      "beat",
+      "joke",
+      "turn",
+      "lift",
+      "escalation"
     ],
-    "energy": 3,
+    "energy": 4,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "A checkerboard fills in and clears.",
-    "cut_at": 0.5
+    "about": "A checkerboard fills in and clears. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-checker); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-joke-cut",
+        "name": "Quick checker cut to the punchline",
+        "params": {
+          "duration": 0.5
+        },
+        "about": "A half-second checkerboard over the cut from the setup to the punchline. Fast enough not to step on the timing; cut on the last word of the setup."
+      },
+      {
+        "id": "px-tr-lift-checker",
+        "name": "Checker into the next set",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "A fast checkerboard between two sets of a montage, cut in the middle with --hit. Between sets only, never inside a rep."
+      }
+    ]
   },
   {
     "id": "px-tr-shrink",
@@ -956,14 +937,34 @@
       "duration": 1.0
     },
     "beats": [
-      "chapter"
+      "chapter",
+      "cta",
+      "lift"
     ],
-    "energy": 2,
+    "energy": 4,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "Black closes in from the edges in blocky steps.",
-    "cut_at": 0.5
+    "about": "Black closes in from the edges in blocky steps. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-shrink); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-cta-shrink",
+        "name": "Close in to the ask",
+        "params": {
+          "duration": 0.7
+        },
+        "about": "Black closes in from the edges in steps and opens on him saying the ask, so the end reads as its own short scene."
+      },
+      {
+        "id": "px-tr-lift-shrink",
+        "name": "Close in on the attempt",
+        "params": {
+          "duration": 0.5
+        },
+        "about": "The black closes in from the edges in steps from the walk-up and opens on the set-up for the attempt. Before the lift, never inside it; place with --hit."
+      }
+    ]
   },
   {
     "id": "px-cap-box",
@@ -1569,9 +1570,11 @@
     },
     "beats": [
       "value",
-      "list"
+      "list",
+      "stakes",
+      "setup"
     ],
-    "energy": 2,
+    "energy": 3,
     "creators": [],
     "sfx": [
       {
@@ -1588,7 +1591,23 @@
       }
     ],
     "style": "pixel",
-    "about": "Each cue gets a pixel tick as he says it (set ticks to his words). Form cues, warm-ups, meet-day lists."
+    "about": "Each cue gets a pixel tick as he says it (set ticks to his words). Form cues, warm-ups, meet-day lists. One effect, your words: 2 examples kept as variants (arsenal-show px-checklist); any old id still works.",
+    "variants": [
+      {
+        "id": "px-quest-log",
+        "name": "Quest log",
+        "params": {
+          "title": "QUEST: 600 TOTAL",
+          "items": [
+            "SQUAT 230",
+            "BENCH 150",
+            "DEADLIFT 220"
+          ],
+          "reward": "REWARD: MEET DAY"
+        },
+        "about": "A goal with its steps ticked off and a reward line blinking in. Opens a quest (the underdog launch: 'day 1, follow along') or recaps one."
+      }
+    ]
   },
   {
     "id": "px-rep-tally",
@@ -1649,7 +1668,8 @@
     "beats": [
       "value",
       "list",
-      "number"
+      "number",
+      "cta"
     ],
     "energy": 2,
     "creators": [],
@@ -1668,41 +1688,32 @@
       }
     ],
     "style": "pixel",
-    "about": "A day's macros, a meal or a supplement stack as a bag window with the cursor moving down."
-  },
-  {
-    "id": "px-bag-endcard",
-    "kind": "graphic",
-    "name": "End card bag",
-    "template": "pixel_bag",
-    "params": {
-      "title": "FULL PLAN",
-      "items": [
-        [
-          "PROGRAM",
-          "12 WK"
-        ],
-        [
-          "COACHING",
-          "LINK"
-        ]
-      ],
-      "line": "Full plan is in my bio.",
-      "duration": 4.5
-    },
-    "beats": [
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+    "about": "A day's macros, a meal or a supplement stack as a bag window with the cursor moving down. One effect, your words: 2 examples kept as variants (arsenal-show px-bag-macros); any old id still works.",
+    "variants": [
       {
-        "tag": "chime",
-        "at": 0.2
+        "id": "px-bag-endcard",
+        "name": "End card bag",
+        "params": {
+          "title": "FULL PLAN",
+          "items": [
+            [
+              "PROGRAM",
+              "12 WK"
+            ],
+            [
+              "COACHING",
+              "LINK"
+            ]
+          ],
+          "line": "Full plan is in my bio.",
+          "duration": 4.5
+        },
+        "unset": [
+          "moves"
+        ],
+        "about": "The end card: what he offers as items, his own call to action typed in the text box below."
       }
-    ],
-    "style": "pixel",
-    "about": "The end card: what he offers as items, his own call to action typed in the text box below."
+    ]
   },
   {
     "id": "px-trainer-card",
@@ -1827,37 +1838,24 @@
       }
     ],
     "style": "pixel",
-    "about": "A real exchange with someone in the gym, each line in a bubble on the speaker's side, typed on from its first word. Their hits are stranger moments captioned as quoted dialogue, with fewer text changes than their flops. Fill lines from the transcript times."
-  },
-  {
-    "id": "px-talk-solo",
-    "kind": "caption",
-    "name": "Speech bubble line",
-    "template": "pixel_talk",
-    "params": {
-      "lines": [
-        {
-          "who": "ME",
-          "text": "Nobody warns you about week 3.",
-          "start": 0.1,
-          "end": 1.8
-        }
-      ]
-    },
-    "beats": [
-      "hook",
-      "joke"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+    "about": "A real exchange with someone in the gym, each line in a bubble on the speaker's side, typed on from its first word. Their hits are stranger moments captioned as quoted dialogue, with fewer text changes than their flops. Fill lines from the transcript times. One effect, your words: 2 examples kept as variants (arsenal-show px-talk); any old id still works.",
+    "variants": [
       {
-        "tag": "blip",
-        "at": 0.1
+        "id": "px-talk-solo",
+        "name": "Speech bubble line",
+        "params": {
+          "lines": [
+            {
+              "who": "ME",
+              "text": "Nobody warns you about week 3.",
+              "start": 0.1,
+              "end": 1.8
+            }
+          ]
+        },
+        "about": "One of his lines as a speech bubble pointing at him: a hook or an aside, instead of the bottom text box."
       }
-    ],
-    "style": "pixel",
-    "about": "One of his lines as a speech bubble pointing at him: a hook or an aside, instead of the bottom text box."
+    ]
   },
   {
     "id": "px-nametag",
@@ -2108,71 +2106,6 @@
     "about": "The footage itself looks like an old handheld's screen for a moment: a flashback, a 'loading' beat, an intro."
   },
   {
-    "id": "px-save-prompt",
-    "kind": "graphic",
-    "name": "Save this? prompt",
-    "template": "pixel_menu",
-    "params": {
-      "prompt": "Save this for leg day?",
-      "options": [
-        "YES",
-        "NO"
-      ],
-      "columns": 1,
-      "moves": [],
-      "pick_at": 1.2,
-      "duration": 2.6
-    },
-    "beats": [
-      "cta",
-      "value"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "select",
-        "at": 1.2
-      }
-    ],
-    "style": "pixel",
-    "about": "A save call to action as a menu choice, YES picked. His teaching reels get saved about 10x more (instagram-insights), so ask on the value beat. Write the prompt in his words."
-  },
-  {
-    "id": "px-quest-log",
-    "kind": "graphic",
-    "name": "Quest log",
-    "template": "pixel_checklist",
-    "params": {
-      "title": "QUEST: 600 TOTAL",
-      "items": [
-        "SQUAT 230",
-        "BENCH 150",
-        "DEADLIFT 220"
-      ],
-      "reward": "REWARD: MEET DAY"
-    },
-    "beats": [
-      "stakes",
-      "setup",
-      "list"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "blip",
-        "at": 0.6
-      },
-      {
-        "tag": "chime",
-        "at": 2.2
-      }
-    ],
-    "style": "pixel",
-    "about": "A goal with its steps ticked off and a reward line blinking in. Opens a quest (the underdog launch: 'day 1, follow along') or recaps one."
-  },
-  {
     "id": "px-clock",
     "kind": "text",
     "name": "Time-of-day card",
@@ -2249,53 +2182,6 @@
     "about": "Names the next episode and asks for the follow in his words. Series mechanic: every episode ends on the next one."
   },
   {
-    "id": "px-comment-prompt",
-    "kind": "graphic",
-    "name": "Comment picks the next episode",
-    "template": "pixel_menu",
-    "params": {
-      "prompt": "What should I max next?",
-      "options": [
-        "SQUAT",
-        "BENCH",
-        "DEADLIFT",
-        "MILE"
-      ],
-      "moves": [
-        0.7,
-        1.1,
-        1.5
-      ],
-      "duration": 3.0,
-      "x": 0.42,
-      "size": 48
-    },
-    "beats": [
-      "cta",
-      "loop"
-    ],
-    "energy": 2,
-    "creators": [
-      "noah anderson"
-    ],
-    "sfx": [
-      {
-        "tag": "select",
-        "at": 0.7
-      },
-      {
-        "tag": "select",
-        "at": 1.1
-      },
-      {
-        "tag": "select",
-        "at": 1.5
-      }
-    ],
-    "style": "pixel",
-    "about": "A menu of what comes next with the cursor moving, and his question to answer in the comments. Series mechanic: the comment prompt feeds the next episode."
-  },
-  {
     "id": "px-rain",
     "kind": "graphic",
     "name": "Pixel rain",
@@ -2333,42 +2219,6 @@
     "sfx": [],
     "style": "pixel",
     "about": "Square flakes drifting down. Winter Arc episodes, cold early mornings."
-  },
-  {
-    "id": "px-hud-low",
-    "kind": "graphic",
-    "name": "HP nearly out",
-    "template": "pixel_hud",
-    "params": {
-      "name": "MICHAEL",
-      "level": 51,
-      "hp_from": 60,
-      "hp_to": 12,
-      "max_hp": 180,
-      "side": "player",
-      "drain_at": 0.3,
-      "drain": 0.8,
-      "duration": 3.0
-    },
-    "beats": [
-      "emotion",
-      "turn",
-      "joke"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "lowhp",
-        "at": 1.2
-      },
-      {
-        "tag": "lowhp",
-        "at": 1.7
-      }
-    ],
-    "style": "pixel",
-    "about": "His HP bar drains into the red and blinks. The last set of a long day, the end of a cut, a run he regrets."
   },
   {
     "id": "px-damage-number",
@@ -2552,7 +2402,7 @@
   {
     "kind": "caption",
     "template": "pixel_captions",
-    "energy": 2,
+    "energy": 4,
     "creators": [],
     "sfx": [],
     "style": "pixel",
@@ -2566,9 +2416,46 @@
     "beats": [
       "setup",
       "value",
-      "story"
+      "story",
+      "cta",
+      "loop",
+      "payoff",
+      "emotion",
+      "low point"
     ],
-    "about": "Each word types out letter by letter as he says it, on a dark plate, with the box's blinking arrow at the end of a chunk. For talking parts; slower to read, so best on calm lines."
+    "about": "Each word types out letter by letter as he says it, on a dark plate, with the box's blinking arrow at the end of a chunk. For talking parts; slower to read, so best on calm lines. One effect, your words: 4 examples kept as variants (arsenal-show px-cap-typed); any old id still works.",
+    "variants": [
+      {
+        "id": "px-cap-cta",
+        "name": "Typed call-to-action caption",
+        "params": {
+          "text": "Follow for the rest of the meet prep"
+        },
+        "about": "His spoken ask typed on in the house box as he says it. Only on a line he says; one ask per reel."
+      },
+      {
+        "id": "px-cap-payoff-box",
+        "name": "Typed payoff line in the box",
+        "params": {
+          "text": "Two years for this one lift",
+          "accent_words": [
+            "two",
+            "years"
+          ]
+        },
+        "about": "The payoff line typed on in the dark plate, the number in the accent colour. For a quieter payoff where the line matters more than a stamp."
+      },
+      {
+        "id": "px-cap-low-box",
+        "name": "Low point in a plain box",
+        "params": {
+          "text": "I didn't hit a single PR today",
+          "max_words": 4,
+          "palette": "night"
+        },
+        "about": "His low-point line typed slowly in a dark box, four words at a time. No accent colour and no sound."
+      }
+    ]
   },
   {
     "kind": "caption",
@@ -2585,14 +2472,88 @@
     },
     "beats": [
       "value",
-      "setup"
+      "setup",
+      "loop",
+      "cta",
+      "turn",
+      "emotion",
+      "low point",
+      "hook",
+      "lift"
     ],
-    "about": "The menu cursor jumps to the word he's saying, and that word lights up. For lists and steps (\"brace, breathe, push\")."
+    "about": "The menu cursor jumps to the word he's saying, and that word lights up. For lists and steps (\"brace, breathe, push\"). One effect, your words: 7 examples kept as variants (arsenal-show px-cap-cursor); any old id still works.",
+    "variants": [
+      {
+        "id": "px-cap-loop-line",
+        "name": "Loop line captions",
+        "params": {
+          "text": "And that's why I start every session like this",
+          "max_words": 3
+        },
+        "about": "The last line, written to run straight into the first one, with the menu cursor on the word being said. Check the join with `stylebrain loop-check`."
+      },
+      {
+        "id": "px-cap-turn",
+        "name": "Turn-line captions",
+        "params": {
+          "text": "But then the bar didn't move",
+          "accent_words": [
+            "but",
+            "didn't"
+          ]
+        },
+        "about": "The cursor captions with the turn words (but, then, didn't) in the accent colour, so the change reads even with the sound off."
+      },
+      {
+        "id": "px-cap-low-cursor",
+        "name": "Low point, a few words at a time",
+        "params": {
+          "text": "Three misses in a row",
+          "max_words": 3,
+          "size": 60
+        },
+        "about": "While he says what went wrong: a blinking cursor types three words at a time, quiet and slow. No sound effect on a low point."
+      },
+      {
+        "id": "px-cap-hook-cursor",
+        "name": "Hook typed three words at a time",
+        "params": {
+          "text": "Nobody tells you this about the squat",
+          "max_words": 3,
+          "accent_words": [
+            "nobody"
+          ]
+        },
+        "about": "His spoken hook typed behind a blinking cursor, three words at a time, from frame 1. Quieter than the drop captions for a calm opener."
+      },
+      {
+        "id": "px-cap-lift-cursor",
+        "name": "What he says under the bar",
+        "params": {
+          "text": "Last rep here we go",
+          "max_words": 2,
+          "size": 70
+        },
+        "about": "His words right before or between reps, two at a time behind the cursor. Only real speech; never over wordless lifting."
+      },
+      {
+        "id": "px-cap-cta-cursor",
+        "name": "The follow ask, a few words at a time",
+        "params": {
+          "text": "Follow if you want to see the meet",
+          "max_words": 3,
+          "accent_words": [
+            "follow"
+          ]
+        },
+        "about": "His follow ask typed behind the cursor, three words at a time, with the reason (what comes next) in the same line."
+      }
+    ]
   },
   {
     "kind": "caption",
     "template": "pixel_captions",
-    "energy": 3,
+    "energy": 4,
     "creators": [],
     "sfx": [],
     "style": "pixel",
@@ -2608,14 +2569,81 @@
     },
     "beats": [
       "value",
-      "payoff"
+      "payoff",
+      "cta",
+      "number",
+      "lift",
+      "stakes"
     ],
-    "about": "Words appear as said; his key words (accent_words) sit in palette tag boxes like a move's type badge. Set accent_words to the numbers and lift names."
+    "about": "Words appear as said; his key words (accent_words) sit in palette tag boxes like a move's type badge. Set accent_words to the numbers and lift names. One effect, your words: 6 examples kept as variants (arsenal-show px-cap-tag); any old id still works.",
+    "variants": [
+      {
+        "id": "px-cap-cta-tag",
+        "name": "Keyword call-to-action caption",
+        "params": {
+          "text": "Comment PROGRAM and I'll send it",
+          "accent_words": [
+            "PROGRAM"
+          ]
+        },
+        "about": "The comment-keyword ask: his words appear as said and the keyword sits in a type badge so it's easy to copy. Set accent_words to the keyword."
+      },
+      {
+        "id": "px-cap-payoff-tag",
+        "name": "Payoff captions with the number in a badge",
+        "params": {
+          "text": "Two hundred kilo squat finally",
+          "accent_words": [
+            "two",
+            "hundred",
+            "kilo"
+          ]
+        },
+        "about": "The payoff line as said, the number and unit sitting in type badges. Set accent_words to his number's words."
+      },
+      {
+        "id": "px-cap-lift-tag",
+        "name": "Lift numbers captions",
+        "params": {
+          "text": "Two twenty for a triple paused",
+          "accent_words": [
+            "two",
+            "twenty",
+            "triple"
+          ]
+        },
+        "about": "While he says the set before or during a lift: the weight and reps in type badges. Never over wordless lifting."
+      },
+      {
+        "id": "px-cap-value-tag",
+        "name": "Teaching captions with cue badges",
+        "params": {
+          "text": "Brace first then breathe into your belt",
+          "accent_words": [
+            "brace",
+            "belt"
+          ]
+        },
+        "about": "While he explains a cue: the key words sit in badges so the cue is the thing a viewer reads and saves."
+      },
+      {
+        "id": "px-cap-stakes-tag",
+        "name": "Stakes said out loud",
+        "params": {
+          "text": "Two misses so far so this is it",
+          "accent_words": [
+            "two",
+            "misses"
+          ]
+        },
+        "about": "While he says what is on the line: the facts (misses, weight, what it means) in badges."
+      }
+    ]
   },
   {
     "kind": "caption",
     "template": "pixel_captions",
-    "energy": 4,
+    "energy": 5,
     "creators": [],
     "sfx": [],
     "style": "pixel",
@@ -2628,9 +2656,77 @@
     "beats": [
       "hook",
       "escalation",
-      "joke"
+      "joke",
+      "lift",
+      "value",
+      "payoff",
+      "number",
+      "cta"
     ],
-    "about": "Each word drops in, in three hard steps, as it is said. The fastest of the house caption styles; for hooks and quick lines."
+    "about": "Each word drops in, in three hard steps, as it is said. The fastest of the house caption styles; for hooks and quick lines. One effect, your words: 6 examples kept as variants (arsenal-show px-cap-drop); any old id still works.",
+    "variants": [
+      {
+        "id": "px-cap-lift-call",
+        "name": "Lift cue captions",
+        "params": {
+          "text": "Big air brace and drive",
+          "accent_words": [
+            "brace",
+            "drive"
+          ]
+        },
+        "about": "Short cue words drop in one at a time over a lift he talks through, key cues in the accent colour. Only where he speaks; no captions over wordless lifting."
+      },
+      {
+        "id": "px-cap-payoff-number",
+        "name": "Payoff number captions",
+        "params": {
+          "text": "Eight hundred eleven kilos",
+          "max_words": 2,
+          "size": 90,
+          "accent_words": [
+            "eight",
+            "hundred",
+            "eleven"
+          ]
+        },
+        "about": "Two words at a time, dropping in big, the number in the accent colour. For the line where he says the result."
+      },
+      {
+        "id": "px-cap-joke-drop",
+        "name": "Punchline drop captions",
+        "params": {
+          "text": "And that's why I don't deload",
+          "max_words": 2
+        },
+        "about": "The punchline two words at a time, dropping on each word. Only the punchline; setup lines get the normal captions."
+      },
+      {
+        "id": "px-cap-cta-drop",
+        "name": "Ask drops in word by word",
+        "params": {
+          "text": "Save this for leg day",
+          "accent_words": [
+            "save"
+          ]
+        },
+        "about": "While he says the ask: each word drops in with a step bounce, the action word in the accent colour."
+      },
+      {
+        "id": "px-cap-payoff-drop",
+        "name": "Payoff words slam in",
+        "params": {
+          "text": "Six hundred. Finally.",
+          "max_words": 2,
+          "size": 96,
+          "accent_words": [
+            "six",
+            "hundred"
+          ]
+        },
+        "about": "The words he says after the lift dropping in two at a time, big, the number in the accent colour. After lockout, never over the rep."
+      }
+    ]
   },
   {
     "id": "px-tx-step-pop",
@@ -2709,7 +2805,9 @@
     },
     "beats": [
       "setup",
-      "escalation"
+      "escalation",
+      "value",
+      "list"
     ],
     "energy": 3,
     "creators": [],
@@ -2720,7 +2818,20 @@
       }
     ],
     "style": "pixel",
-    "about": "The line slides in from the left in six hard frames and out to the right. Section titles between parts."
+    "about": "The line slides in from the left in six hard frames and out to the right. Section titles between parts. One effect, your words: 2 examples kept as variants (arsenal-show px-tx-step-slide); any old id still works.",
+    "variants": [
+      {
+        "id": "px-tx-value-step",
+        "name": "Point number, sliding in",
+        "params": {
+          "text": "TIP 2",
+          "size": 96,
+          "y": 0.2,
+          "duration": 1.6
+        },
+        "about": "The number of the point he's on (TIP 2, STEP 3, MISTAKE 1) slides in and back out in steps. One per point, same spot each time, so the list reads as progress."
+      }
+    ]
   },
   {
     "id": "px-tx-step-grow",
@@ -2819,14 +2930,47 @@
     },
     "beats": [
       "setup",
-      "chapter"
+      "chapter",
+      "loop",
+      "cta",
+      "value",
+      "list",
+      "low point",
+      "emotion"
     ],
-    "energy": 1,
+    "energy": 2,
     "creators": [],
     "sfx": [],
     "style": "pixel",
-    "about": "Fades to black and back in four hard levels through a dither, like walking out of a building into the next area. Changing location: gym to kitchen, home to meet.",
-    "cut_at": 0.5
+    "about": "Fades to black and back in four hard levels through a dither, like walking out of a building into the next area. Changing location: gym to kitchen, home to meet. One effect, your words: 4 examples kept as variants (arsenal-show px-tr-fade); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-loop",
+        "name": "Loop seam (fade to frame 1)",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "A short stepped fade on the very end, covered on the last frame. Pair it with the same fade's second half on frame 1 only if the hook isn't text; otherwise end covered and let the loop cut straight to the hook."
+      },
+      {
+        "id": "px-tr-value-fade",
+        "name": "Quick stepped fade between points",
+        "params": {
+          "duration": 0.5
+        },
+        "about": "A half-second four-step fade between two points of a teaching reel when the shot changes place (rack to bench). Not between every point; a straight cut is the default."
+      },
+      {
+        "id": "px-tr-low-fade",
+        "name": "Slow fade into the low point",
+        "params": {
+          "duration": 1.0,
+          "palette": "night"
+        },
+        "about": "A one-second stepped fade to dark into the bad day or the miss, so the mood drops with the picture. No sound."
+      }
+    ]
   },
   {
     "id": "px-tr-doors",
@@ -2839,7 +2983,8 @@
     },
     "beats": [
       "chapter",
-      "stakes"
+      "stakes",
+      "cta"
     ],
     "energy": 3,
     "creators": [],
@@ -2850,8 +2995,18 @@
       }
     ],
     "style": "pixel",
-    "about": "Two framed halves slide shut on the cut and open on the next scene. Into the gym, into the meet, behind the scenes.",
-    "cut_at": 0.5
+    "about": "Two framed halves slide shut on the cut and open on the next scene. Into the gym, into the meet, behind the scenes. One effect, your words: 2 examples kept as variants (arsenal-show px-tr-doors); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-cta-doors",
+        "name": "Doors shut into the ask",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "Two halves slide shut on the last story shot and open on the ask, so the ask reads as its own scene. Place with --hit."
+      }
+    ]
   },
   {
     "id": "px-tr-drip",
@@ -2864,7 +3019,10 @@
     },
     "beats": [
       "chapter",
-      "turn"
+      "turn",
+      "emotion",
+      "value",
+      "list"
     ],
     "energy": 2,
     "creators": [],
@@ -2875,8 +3033,26 @@
       }
     ],
     "style": "pixel",
-    "about": "Columns fall down the screen at staggered times, cover it, then lift away. A softer chapter change.",
-    "cut_at": 0.5
+    "about": "Columns fall down the screen at staggered times, cover it, then lift away. A softer chapter change. One effect, your words: 3 examples kept as variants (arsenal-show px-tr-drip); any old id still works.",
+    "cut_at": 0.5,
+    "variants": [
+      {
+        "id": "px-tr-low-drip",
+        "name": "Slow drip into the low point",
+        "params": {
+          "duration": 1.2
+        },
+        "about": "Columns fall in slowly over the cut into the bad news or the miss, the slowest transition in the house look. No sound on it."
+      },
+      {
+        "id": "px-tr-value-drip",
+        "name": "Drip into the next teaching point",
+        "params": {
+          "duration": 0.6
+        },
+        "about": "Columns drip down and away between two teaching points when the place changes. No sound, so his voice carries; a straight cut stays the default."
+      }
+    ]
   },
   {
     "id": "px-party",
@@ -3007,7 +3183,7 @@
     "name": "Missed lift",
     "how": [
       "stylebrain effect-place px-hit-flash-red --at {at} --hit",
-      "stylebrain effect-place px-hud-low --at {at}",
+      "stylebrain effect-place px-hud-player --at {at}",
       "stylebrain effect-place px-rain --at {end}",
       "stylebrain sfx-place miss --at {at}"
     ],
@@ -3079,7 +3255,7 @@
     "name": "Deadpan joke",
     "how": [
       "stylebrain effect-place px-tx-blink --at {at} --set text=\"...\" (his punchline)",
-      "stylebrain effect-place px-emote-dots --at {end}"
+      "stylebrain effect-place px-emote-exclaim --at {end}"
     ],
     "beats": [
       "joke"
@@ -3455,37 +3631,6 @@
     "about": "One rung per level, level 1 at the bottom, rising one by one; his rung lights up with a blinking YOU tag and the levels he hasn't reached are greyed with a lock. For 'Levels of ...' reels: Pierre Dalati's 'Levels of' Shorts hit 1 to 7M (Levels of Learning New Skills 3.1M, Nov 2026). Ends a levels reel by placing him on the ladder with his real number."
   },
   {
-    "id": "px-follow-yesno",
-    "kind": "graphic",
-    "name": "Follow for part 2? YES / NO",
-    "template": "pixel_menu",
-    "params": {
-      "prompt": "Follow for part 2?",
-      "options": [
-        "YES",
-        "NO"
-      ],
-      "columns": 1,
-      "moves": [],
-      "pick_at": 1.2,
-      "duration": 2.6
-    },
-    "beats": [
-      "cta",
-      "loop"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "select",
-        "at": 1.2
-      }
-    ],
-    "style": "pixel",
-    "about": "A yes/no box with the cursor on YES, which blinks as picked. The follow ask at the end of a part 1."
-  },
-  {
     "id": "px-continue",
     "kind": "graphic",
     "name": "Continue? countdown",
@@ -3705,29 +3850,6 @@
     "about": "A pixel barbell; plates slide on one per side at a time while the total counts up (bar plus both sides) to the weight of the set. The weight reveal before a heavy single; set plates and bar to the real load (bar 20, or 45 with unit LB)."
   },
   {
-    "id": "px-cap-lift-call",
-    "kind": "caption",
-    "name": "Lift cue captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Big air brace and drive",
-      "kind": "drop",
-      "accent_words": [
-        "brace",
-        "drive"
-      ]
-    },
-    "beats": [
-      "lift",
-      "value"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Short cue words drop in one at a time over a lift he talks through, key cues in the accent colour. Only where he speaks; no captions over wordless lifting."
-  },
-  {
     "id": "px-pair-low-point",
     "kind": "pairing",
     "name": "The low point",
@@ -3804,67 +3926,6 @@
     "about": "Arrows blink while a clock runs back from the video's length to 0:00, with his line under it. The last second of a reel, so it ends where it starts and plays again. Set start to the reel's length."
   },
   {
-    "id": "px-tr-loop",
-    "kind": "transition",
-    "name": "Loop seam (fade to frame 1)",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "fade",
-      "duration": 0.6
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "loop",
-      "cta"
-    ],
-    "energy": 1,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "A short stepped fade on the very end, covered on the last frame. Pair it with the same fade's second half on frame 1 only if the hook isn't text; otherwise end covered and let the loop cut straight to the hook."
-  },
-  {
-    "id": "px-cap-cta",
-    "kind": "caption",
-    "name": "Typed call-to-action caption",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Follow for the rest of the meet prep",
-      "kind": "typed",
-      "box": true
-    },
-    "beats": [
-      "cta",
-      "loop"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "His spoken ask typed on in the house box as he says it. Only on a line he says; one ask per reel."
-  },
-  {
-    "id": "px-cap-cta-tag",
-    "kind": "caption",
-    "name": "Keyword call-to-action caption",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Comment PROGRAM and I'll send it",
-      "kind": "tag",
-      "accent_words": [
-        "PROGRAM"
-      ]
-    },
-    "beats": [
-      "cta"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The comment-keyword ask: his words appear as said and the keyword sits in a type badge so it's easy to copy. Set accent_words to the keyword."
-  },
-  {
     "id": "px-pair-save-cta",
     "kind": "pairing",
     "name": "Save ask on a teaching reel",
@@ -3893,7 +3954,7 @@
     "name": "Rewind into the loop",
     "how": [
       "stylebrain effect-place px-rewind --at {at}",
-      "stylebrain effect-place px-tr-loop --at {end} --hit"
+      "stylebrain effect-place px-tr-fade --at {end} --hit"
     ],
     "beats": [
       "loop"
@@ -3915,7 +3976,7 @@
     "name": "Next episode, then follow",
     "how": [
       "stylebrain effect-place px-next-episode --at {at}",
-      "stylebrain effect-place px-follow-yesno --at {end}"
+      "stylebrain effect-place px-menu-choice --at {end}"
     ],
     "beats": [
       "cta",
@@ -3974,32 +4035,6 @@
     ],
     "style": "pixel",
     "about": "His old bests in a high-score list, then the new number pushes them down and blinks in at first. Use his real numbers (total, a lift, a mile time). Place with --hit on the frame the PR is confirmed."
-  },
-  {
-    "id": "px-cap-payoff-number",
-    "kind": "caption",
-    "name": "Payoff number captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Eight hundred eleven kilos",
-      "kind": "drop",
-      "max_words": 2,
-      "size": 90,
-      "accent_words": [
-        "eight",
-        "hundred",
-        "eleven"
-      ]
-    },
-    "beats": [
-      "payoff",
-      "number"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Two words at a time, dropping in big, the number in the accent colour. For the line where he says the result."
   },
   {
     "id": "px-cap-hook-drop",
@@ -4164,9 +4199,13 @@
       "duration": 2.2
     },
     "beats": [
-      "stakes"
+      "stakes",
+      "lift",
+      "payoff",
+      "turn",
+      "loop"
     ],
-    "energy": 3,
+    "energy": 4,
     "creators": [],
     "sfx": [
       {
@@ -4175,62 +4214,39 @@
       }
     ],
     "style": "pixel",
-    "about": "A short stakes line (LAST ATTEMPT, 3RD TRY, 1 WEEK OUT) blinks in like a warning, with the low-HP beep. His words; keep it to two or three."
-  },
-  {
-    "id": "px-tx-value-step",
-    "kind": "text",
-    "name": "Point number, sliding in",
-    "template": "text_fx",
-    "params": {
-      "text": "TIP 2",
-      "entry": "step_slide",
-      "exit": "step_slide_out",
-      "look": "pixel",
-      "family": "pixel",
-      "size": 96,
-      "y": 0.2,
-      "duration": 1.6
-    },
-    "beats": [
-      "value",
-      "list"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+    "about": "A short stakes line (LAST ATTEMPT, 3RD TRY, 1 WEEK OUT) blinks in like a warning, with the low-HP beep. His words; keep it to two or three. One effect, your words: 4 examples kept as variants (arsenal-show px-tx-stakes); any old id still works.",
+    "variants": [
       {
-        "tag": "tick",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "The number of the point he's on (TIP 2, STEP 3, MISTAKE 1) slides in and back out in steps. One per point, same spot each time, so the list reads as progress."
-  },
-  {
-    "id": "px-tr-walkup",
-    "kind": "transition",
-    "name": "Flash cut to the lift",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "flashes",
-      "duration": 0.6
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "lift",
-      "stakes"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
+        "id": "px-tx-lockout",
+        "name": "LOCKOUT blinking on",
+        "params": {
+          "text": "LOCKOUT",
+          "size": 80,
+          "duration": 1.4
+        },
+        "about": "One word blinking on at lockout, a coin chip with it. Swap the word for DEPTH or PAUSED to call a squat or bench standard."
+      },
       {
-        "tag": "hit8",
-        "at": 0.0
+        "id": "px-tx-but",
+        "name": "BUT... blinking in",
+        "params": {
+          "text": "BUT...",
+          "size": 90,
+          "duration": 1.4
+        },
+        "about": "One word on the turn, blinking like a warning. Over the half-second of silence before the bad news or the twist."
+      },
+      {
+        "id": "px-tx-again",
+        "name": "AGAIN? blinking at the end",
+        "params": {
+          "text": "AGAIN?",
+          "size": 90,
+          "duration": 1.2
+        },
+        "about": "AGAIN? blinks on the last second, inviting the replay. Works when the reel is short (under 15 s) and has a detail worth a second look."
       }
-    ],
-    "style": "pixel",
-    "about": "A short three-flash cut from the walk-up or chalk to the first frame of the lift. Put the cut on a beat; the lift itself plays whole after it."
+    ]
   },
   {
     "id": "px-cut-value-punch",
@@ -4270,7 +4286,7 @@
     "kind": "pairing",
     "name": "Numbered points",
     "how": [
-      "stylebrain effect-place px-tx-value-step --at {at}",
+      "stylebrain effect-place px-tx-step-slide --at {at}",
       "stylebrain reframe --from {at} --to {end} --zoom 1.15"
     ],
     "beats": [
@@ -4313,31 +4329,6 @@
     "about": "A pixel border closes in, PAUSE blinks and his label types in low left: the freeze-frame joke (the guy doing the dumb thing is him). Over a held or frozen frame; he picks the line."
   },
   {
-    "id": "px-tr-joke-cut",
-    "kind": "transition",
-    "name": "Quick checker cut to the punchline",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "checker",
-      "duration": 0.5
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "joke",
-      "turn"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "A half-second checkerboard over the cut from the setup to the punchline. Fast enough not to step on the timing; cut on the last word of the setup."
-  },
-  {
     "id": "px-cap-low",
     "kind": "caption",
     "name": "Quiet typed captions",
@@ -4357,30 +4348,6 @@
     "sfx": [],
     "style": "pixel",
     "about": "Smaller, plain typed captions with no box or accent for a low line, so the picture carries it."
-  },
-  {
-    "id": "px-cap-payoff-tag",
-    "kind": "caption",
-    "name": "Payoff captions with the number in a badge",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Two hundred kilo squat finally",
-      "kind": "tag",
-      "accent_words": [
-        "two",
-        "hundred",
-        "kilo"
-      ]
-    },
-    "beats": [
-      "payoff",
-      "number"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The payoff line as said, the number and unit sitting in type badges. Set accent_words to his number's words."
   },
   {
     "id": "px-pair-stakes-set",
@@ -4490,32 +4457,12 @@
     "about": "PART 2 with an arrow slides in on the last line and blinks out. Only when a part 2 is filmed or planned for the calendar; it promises one."
   },
   {
-    "id": "px-cap-loop-line",
-    "kind": "caption",
-    "name": "Loop line captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "And that's why I start every session like this",
-      "kind": "cursor",
-      "max_words": 3
-    },
-    "beats": [
-      "loop",
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The last line, written to run straight into the first one, with the menu cursor on the word being said. Check the join with `stylebrain loop-check`."
-  },
-  {
     "id": "px-pair-deadpan-loop",
     "kind": "pairing",
     "name": "Deadpan end that loops",
     "how": [
       "stylebrain effect-place px-dots-only --at {at}",
-      "stylebrain effect-place px-tr-loop --at {end} --hit"
+      "stylebrain effect-place px-tr-fade --at {end} --hit"
     ],
     "beats": [
       "loop",
@@ -4599,30 +4546,6 @@
     ],
     "style": "pixel",
     "about": "The same stamp in grey for a miss: the goal isn't met yet. Over the goal card at the low point, so the payoff later lands harder."
-  },
-  {
-    "id": "px-tr-reveal-grid",
-    "kind": "transition",
-    "name": "Grid reveal of the result",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "grid",
-      "duration": 0.8
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "payoff"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "tick",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "Squares fill in over the last frame before the result and clear off it: the reveal of a number, a before-and-after or the judges' lights. Cut on the music hit."
   },
   {
     "id": "px-cut-hook-midline",
@@ -4736,7 +4659,8 @@
     },
     "beats": [
       "lift",
-      "number"
+      "number",
+      "cta"
     ],
     "energy": 4,
     "creators": [],
@@ -4747,61 +4671,48 @@
       }
     ],
     "style": "pixel",
-    "about": "The rep number pops in at the top of each rep that matters (the last two of a set). Place from `stylebrain reps CLIP` so it lands as the rep starts."
-  },
-  {
-    "id": "px-tx-lockout",
-    "kind": "text",
-    "name": "LOCKOUT blinking on",
-    "template": "text_fx",
-    "params": {
-      "text": "LOCKOUT",
-      "entry": "blink_in",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 80,
-      "y": 0.24,
-      "duration": 1.4
-    },
-    "beats": [
-      "lift",
-      "payoff"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
+    "about": "The rep number pops in at the top of each rep that matters (the last two of a set). Place from `stylebrain reps CLIP` so it lands as the rep starts. One effect, your words: 5 examples kept as variants (arsenal-show px-tx-rep-call); any old id still works.",
+    "variants": [
       {
-        "tag": "coin",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "One word blinking on at lockout, a coin chip with it. Swap the word for DEPTH or PAUSED to call a squat or bench standard."
-  },
-  {
-    "id": "px-tr-cta-shrink",
-    "kind": "transition",
-    "name": "Close in to the ask",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "shrink",
-      "duration": 0.7
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
+        "id": "px-tx-follow",
+        "name": "FOLLOW popping in",
+        "params": {
+          "text": "FOLLOW ▶",
+          "duration": 1.6
+        },
+        "about": "One word with an arrow for the follow ask, on the word as he says it. Series reels only; one ask per reel."
+      },
       {
-        "tag": "tick",
-        "at": 0.0
+        "id": "px-tx-lift-name",
+        "name": "Lift name pops in",
+        "params": {
+          "text": "DEADLIFT",
+          "size": 90,
+          "y": 0.2,
+          "duration": 1.6
+        },
+        "about": "The lift's name pops in over the set-up, upper left, gone before the first rep. Weight and reps go in a caption tag instead."
+      },
+      {
+        "id": "px-tx-cta-save",
+        "name": "SAVE popping in",
+        "params": {
+          "text": "SAVE ▶",
+          "duration": 1.6
+        },
+        "about": "One word for the save ask on teaching reels, on the word as he says it. Teaching reels get saved most, so this is the ask to use there; one ask per reel."
+      },
+      {
+        "id": "px-tx-lift-depth",
+        "name": "Depth call",
+        "params": {
+          "text": "GOOD DEPTH",
+          "size": 70,
+          "y": 0.22
+        },
+        "about": "A short call on the bottom of a squat when he hits depth. Upper left, gone in a second; only where depth is clearly visible."
       }
-    ],
-    "style": "pixel",
-    "about": "Black closes in from the edges in steps and opens on him saying the ask, so the end reads as its own short scene."
+    ]
   },
   {
     "id": "px-cut-loop-trim",
@@ -4848,78 +4759,6 @@
     ],
     "style": "pixel",
     "about": "His setup line types on and gets cut off mid-word, a red ! pops, then the turn line types in. Both lines are his; set cut to when he's interrupted in the footage."
-  },
-  {
-    "id": "px-tx-but",
-    "kind": "text",
-    "name": "BUT... blinking in",
-    "template": "text_fx",
-    "params": {
-      "text": "BUT...",
-      "entry": "blink_in",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 90,
-      "y": 0.24,
-      "duration": 1.4
-    },
-    "beats": [
-      "turn"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "lowhp",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "One word on the turn, blinking like a warning. Over the half-second of silence before the bad news or the twist."
-  },
-  {
-    "id": "px-cap-turn",
-    "kind": "caption",
-    "name": "Turn-line captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "But then the bar didn't move",
-      "kind": "cursor",
-      "accent_words": [
-        "but",
-        "didn't"
-      ]
-    },
-    "beats": [
-      "turn",
-      "emotion"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The cursor captions with the turn words (but, then, didn't) in the accent colour, so the change reads even with the sound off."
-  },
-  {
-    "id": "px-tr-value-fade",
-    "kind": "transition",
-    "name": "Quick stepped fade between points",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "fade",
-      "duration": 0.5
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "value",
-      "list"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "A half-second four-step fade between two points of a teaching reel when the shot changes place (rack to bench). Not between every point; a straight cut is the default."
   },
   {
     "id": "px-pair-turn",
@@ -5021,25 +4860,6 @@
     "about": "The meme label: ME drops in over the guy doing the dumb thing (it's him). Move y and x to sit just above his head."
   },
   {
-    "id": "px-cap-joke-drop",
-    "kind": "caption",
-    "name": "Punchline drop captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "And that's why I don't deload",
-      "kind": "drop",
-      "max_words": 2
-    },
-    "beats": [
-      "joke"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The punchline two words at a time, dropping on each word. Only the punchline; setup lines get the normal captions."
-  },
-  {
     "id": "px-cut-value-broll",
     "kind": "cut",
     "name": "Show it as he says it",
@@ -5115,55 +4935,6 @@
     "about": "The same scan on gear or food with his verdict (WORTH IT? NO, 40 G PROTEIN). A review beat or a joke about overpriced kit."
   },
   {
-    "id": "px-tr-lift-bars",
-    "kind": "transition",
-    "name": "Bars slam into the lift",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "bars",
-      "duration": 0.6
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "lift",
-      "escalation"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "hit8",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "Short stepped bars from both sides into the set itself, on the music hit. The lift then plays whole."
-  },
-  {
-    "id": "px-cap-payoff-box",
-    "kind": "caption",
-    "name": "Typed payoff line in the box",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Two years for this one lift",
-      "kind": "typed",
-      "box": true,
-      "accent_words": [
-        "two",
-        "years"
-      ]
-    },
-    "beats": [
-      "payoff",
-      "emotion"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The payoff line typed on in the dark plate, the number in the accent colour. For a quieter payoff where the line matters more than a stamp."
-  },
-  {
     "id": "px-pair-hook-scan",
     "kind": "pairing",
     "name": "Scan hook",
@@ -5235,85 +5006,12 @@
     "about": "COMMENT over blank slots, then each letter of the keyword rolls and locks in like an arcade high-score name. For 'comment PROGRAM and I'll send it'; the word is the one his auto-reply listens for."
   },
   {
-    "id": "px-tx-follow",
-    "kind": "text",
-    "name": "FOLLOW popping in",
-    "template": "text_fx",
-    "params": {
-      "text": "FOLLOW ▶",
-      "entry": "step_pop",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 80,
-      "y": 0.24,
-      "duration": 1.6
-    },
-    "beats": [
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "tick",
-        "at": 0.1
-      }
-    ],
-    "style": "pixel",
-    "about": "One word with an arrow for the follow ask, on the word as he says it. Series reels only; one ask per reel."
-  },
-  {
-    "id": "px-tx-again",
-    "kind": "text",
-    "name": "AGAIN? blinking at the end",
-    "template": "text_fx",
-    "params": {
-      "text": "AGAIN?",
-      "entry": "blink_in",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 90,
-      "y": 0.24,
-      "duration": 1.2
-    },
-    "beats": [
-      "loop"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "AGAIN? blinks on the last second, inviting the replay. Works when the reel is short (under 15 s) and has a detail worth a second look."
-  },
-  {
-    "id": "px-tr-low-drip",
-    "kind": "transition",
-    "name": "Slow drip into the low point",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "drip",
-      "duration": 1.2
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "emotion",
-      "turn"
-    ],
-    "energy": 1,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Columns fall in slowly over the cut into the bad news or the miss, the slowest transition in the house look. No sound on it."
-  },
-  {
     "id": "px-pair-value-scan",
     "kind": "pairing",
     "name": "Scan, then the fix",
     "how": [
       "stylebrain effect-place px-scan --at {at}",
-      "stylebrain effect-place px-tx-value-step --at {end}"
+      "stylebrain effect-place px-tx-step-slide --at {end}"
     ],
     "beats": [
       "value",
@@ -5395,54 +5093,6 @@
     "about": "The same banner as a joke label over a struggle (leg day, the last rep of a set, the Uber Eats bag)."
   },
   {
-    "id": "px-tr-joke-swirl",
-    "kind": "transition",
-    "name": "Fast swirl to the punchline",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "swirl",
-      "duration": 0.5
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "joke"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "A half-second swirl from the setup to the punchline, like a scene jump. Use one per reel at most."
-  },
-  {
-    "id": "px-cap-lift-tag",
-    "kind": "caption",
-    "name": "Lift numbers captions",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Two twenty for a triple paused",
-      "kind": "tag",
-      "accent_words": [
-        "two",
-        "twenty",
-        "triple"
-      ]
-    },
-    "beats": [
-      "lift",
-      "number"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "While he says the set before or during a lift: the weight and reps in type badges. Never over wordless lifting."
-  },
-  {
     "id": "px-cut-lift-angle",
     "kind": "cut",
     "name": "Second angle on the last rep",
@@ -5510,72 +5160,6 @@
     "about": "The low point told as a message from his coach (or anyone real: set sender). Works as the turn too, when the message is what changes his plan. Use only a message he really got."
   },
   {
-    "id": "px-cap-cta-drop",
-    "kind": "caption",
-    "name": "Ask drops in word by word",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Save this for leg day",
-      "kind": "drop",
-      "accent_words": [
-        "save"
-      ]
-    },
-    "beats": [
-      "cta"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "While he says the ask: each word drops in with a step bounce, the action word in the accent colour."
-  },
-  {
-    "id": "px-tr-cta-doors",
-    "kind": "transition",
-    "name": "Doors shut into the ask",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "doors",
-      "duration": 0.6
-    },
-    "cut_at": 0.3,
-    "beats": [
-      "cta"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "thud",
-        "at": 0.3
-      }
-    ],
-    "style": "pixel",
-    "about": "Two halves slide shut on the last story shot and open on the ask, so the ask reads as its own scene. Place with --hit."
-  },
-  {
-    "id": "px-cap-low-cursor",
-    "kind": "caption",
-    "name": "Low point, a few words at a time",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Three misses in a row",
-      "kind": "cursor",
-      "max_words": 3,
-      "size": 60
-    },
-    "beats": [
-      "low point",
-      "emotion"
-    ],
-    "energy": 1,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "While he says what went wrong: a blinking cursor types three words at a time, quiet and slow. No sound effect on a low point."
-  },
-  {
     "id": "px-cut-stakes-walkup",
     "kind": "cut",
     "name": "Slow the walk to the bar",
@@ -5618,124 +5202,6 @@
     ],
     "style": "pixel",
     "about": "A segmented bar fills in uneven game-like steps while he sets up, then READY blinks as the first rep starts. Set fill to the walk-up length; never cover the bar path."
-  },
-  {
-    "id": "px-tx-lift-name",
-    "kind": "text",
-    "name": "Lift name pops in",
-    "template": "text_fx",
-    "params": {
-      "text": "DEADLIFT",
-      "entry": "step_pop",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 90,
-      "y": 0.2,
-      "duration": 1.6
-    },
-    "beats": [
-      "lift"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "hit8",
-        "at": 0.1
-      }
-    ],
-    "style": "pixel",
-    "about": "The lift's name pops in over the set-up, upper left, gone before the first rep. Weight and reps go in a caption tag instead."
-  },
-  {
-    "id": "px-tr-lift-checker",
-    "kind": "transition",
-    "name": "Checker into the next set",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "checker",
-      "duration": 0.6
-    },
-    "cut_at": 0.3,
-    "beats": [
-      "lift",
-      "escalation"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "A fast checkerboard between two sets of a montage, cut in the middle with --hit. Between sets only, never inside a rep."
-  },
-  {
-    "id": "px-cap-hook-cursor",
-    "kind": "caption",
-    "name": "Hook typed three words at a time",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Nobody tells you this about the squat",
-      "kind": "cursor",
-      "max_words": 3,
-      "accent_words": [
-        "nobody"
-      ]
-    },
-    "beats": [
-      "hook"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "His spoken hook typed behind a blinking cursor, three words at a time, from frame 1. Quieter than the drop captions for a calm opener."
-  },
-  {
-    "id": "px-cap-value-tag",
-    "kind": "caption",
-    "name": "Teaching captions with cue badges",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Brace first then breathe into your belt",
-      "kind": "tag",
-      "accent_words": [
-        "brace",
-        "belt"
-      ]
-    },
-    "beats": [
-      "value"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "While he explains a cue: the key words sit in badges so the cue is the thing a viewer reads and saves."
-  },
-  {
-    "id": "px-tr-value-drip",
-    "kind": "transition",
-    "name": "Drip into the next teaching point",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "drip",
-      "duration": 0.6
-    },
-    "cut_at": 0.3,
-    "beats": [
-      "value",
-      "list"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "Columns drip down and away between two teaching points when the place changes. No sound, so his voice carries; a straight cut stays the default."
   },
   {
     "id": "px-cut-hook-punch",
@@ -5804,108 +5270,6 @@
     ],
     "style": "pixel",
     "about": "The call to action as loot: the chest opens on what he gives away and the keyword. Only when there is a real free thing to send."
-  },
-  {
-    "id": "px-cap-payoff-drop",
-    "kind": "caption",
-    "name": "Payoff words slam in",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Six hundred. Finally.",
-      "kind": "drop",
-      "max_words": 2,
-      "size": 96,
-      "accent_words": [
-        "six",
-        "hundred"
-      ]
-    },
-    "beats": [
-      "payoff"
-    ],
-    "energy": 5,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "The words he says after the lift dropping in two at a time, big, the number in the accent colour. After lockout, never over the rep."
-  },
-  {
-    "id": "px-tr-payoff-ball",
-    "kind": "transition",
-    "name": "Ball spin into the result",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "ball",
-      "duration": 0.8
-    },
-    "cut_at": 0.4,
-    "beats": [
-      "payoff"
-    ],
-    "energy": 5,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      },
-      {
-        "tag": "hit8",
-        "at": 0.4
-      }
-    ],
-    "style": "pixel",
-    "about": "Our ball sprite spins up to cover the cut from the lift to his reaction or the result screen. Once per reel, at the payoff; place with --hit."
-  },
-  {
-    "id": "px-tx-cta-save",
-    "kind": "text",
-    "name": "SAVE popping in",
-    "template": "text_fx",
-    "params": {
-      "text": "SAVE ▶",
-      "entry": "step_pop",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 80,
-      "y": 0.24,
-      "duration": 1.6
-    },
-    "beats": [
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "tick",
-        "at": 0.1
-      }
-    ],
-    "style": "pixel",
-    "about": "One word for the save ask on teaching reels, on the word as he says it. Teaching reels get saved most, so this is the ask to use there; one ask per reel."
-  },
-  {
-    "id": "px-tr-low-fade",
-    "kind": "transition",
-    "name": "Slow fade into the low point",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "fade",
-      "duration": 1.0,
-      "palette": "night"
-    },
-    "cut_at": 0.5,
-    "beats": [
-      "low point",
-      "emotion"
-    ],
-    "energy": 1,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "A one-second stepped fade to dark into the bad day or the miss, so the mood drops with the picture. No sound."
   },
   {
     "id": "px-thought",
@@ -5982,54 +5346,6 @@
     "sfx": [],
     "style": "pixel",
     "about": "A quiet narrator-style aside in brackets that blinks in after the setup line, like a game's small print. No sound; the silence is the joke."
-  },
-  {
-    "id": "px-tr-joke-flash",
-    "kind": "transition",
-    "name": "Quick flash to the punchline",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "flashes",
-      "duration": 0.5
-    },
-    "cut_at": 0.25,
-    "beats": [
-      "joke"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "hit8",
-        "at": 0.25
-      }
-    ],
-    "style": "pixel",
-    "about": "A half-second triple flash that cuts from the setup to the reveal. Shorter than the encounter flash so it reads as a beat, not a scene."
-  },
-  {
-    "id": "px-tr-hook-bars",
-    "kind": "transition",
-    "name": "Bars from the cold open into the story",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "bars",
-      "duration": 0.6
-    },
-    "cut_at": 0.3,
-    "beats": [
-      "hook"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "After a cold-open payoff shot, fast bars close and open on the start of the story. Place with --hit on the cut, within the first 2 s."
   },
   {
     "id": "px-cut-value-slow",
@@ -6152,7 +5468,7 @@
     "name": "Ranking, then the save ask",
     "how": [
       "stylebrain effect-place px-tiers --at {at}",
-      "stylebrain effect-place px-tx-cta-save --at {end}"
+      "stylebrain effect-place px-tx-rep-call --at {end}"
     ],
     "beats": [
       "value",
@@ -6163,28 +5479,6 @@
     "sfx": [],
     "style": "pixel",
     "about": "A finished tier list is the thing people save; ask for the save once the last pick lands."
-  },
-  {
-    "id": "px-cap-low-box",
-    "kind": "caption",
-    "name": "Low point in a plain box",
-    "template": "pixel_captions",
-    "params": {
-      "text": "I didn't hit a single PR today",
-      "kind": "typed",
-      "box": true,
-      "max_words": 4,
-      "palette": "night"
-    },
-    "beats": [
-      "low point",
-      "emotion"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "His low-point line typed slowly in a dark box, four words at a time. No accent colour and no sound."
   },
   {
     "id": "px-cut-low-linger",
@@ -6269,79 +5563,6 @@
     "about": "The same lights on a failed or turned-down lift: one white, two red, NO LIFT. The low point of a meet story; let it sit, then cut to the turn."
   },
   {
-    "id": "px-tr-lift-shrink",
-    "kind": "transition",
-    "name": "Close in on the attempt",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "shrink",
-      "duration": 0.5
-    },
-    "cut_at": 0.25,
-    "beats": [
-      "lift"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "jump",
-        "at": 0.0
-      }
-    ],
-    "style": "pixel",
-    "about": "The black closes in from the edges in steps from the walk-up and opens on the set-up for the attempt. Before the lift, never inside it; place with --hit."
-  },
-  {
-    "id": "px-tx-lift-depth",
-    "kind": "text",
-    "name": "Depth call",
-    "template": "text_fx",
-    "params": {
-      "text": "GOOD DEPTH",
-      "entry": "step_pop",
-      "exit": "step_out",
-      "look": "pixel",
-      "family": "press",
-      "size": 70,
-      "y": 0.22,
-      "duration": 1.2
-    },
-    "beats": [
-      "lift"
-    ],
-    "energy": 4,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "tick",
-        "at": 0.05
-      }
-    ],
-    "style": "pixel",
-    "about": "A short call on the bottom of a squat when he hits depth. Upper left, gone in a second; only where depth is clearly visible."
-  },
-  {
-    "id": "px-cap-lift-cursor",
-    "kind": "caption",
-    "name": "What he says under the bar",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Last rep here we go",
-      "kind": "cursor",
-      "max_words": 2,
-      "size": 70
-    },
-    "beats": [
-      "lift"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "His words right before or between reps, two at a time behind the cursor. Only real speech; never over wordless lifting."
-  },
-  {
     "id": "px-odds",
     "kind": "graphic",
     "name": "Odds roll",
@@ -6400,28 +5621,6 @@
     "about": "Two words that slide in over the walk-up when it is his last chance (third attempt, last set). Only when true."
   },
   {
-    "id": "px-cap-stakes-tag",
-    "kind": "caption",
-    "name": "Stakes said out loud",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Two misses so far so this is it",
-      "kind": "tag",
-      "accent_words": [
-        "two",
-        "misses"
-      ]
-    },
-    "beats": [
-      "stakes"
-    ],
-    "energy": 3,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "While he says what is on the line: the facts (misses, weight, what it means) in badges."
-  },
-  {
     "id": "px-pair-stakes-odds",
     "kind": "pairing",
     "name": "Odds, then the verdict",
@@ -6438,53 +5637,6 @@
     "sfx": [],
     "style": "pixel",
     "about": "Set the odds before the lift and answer them with the judging lights after it, so the reel opens a question and closes it."
-  },
-  {
-    "id": "px-cap-cta-cursor",
-    "kind": "caption",
-    "name": "The follow ask, a few words at a time",
-    "template": "pixel_captions",
-    "params": {
-      "text": "Follow if you want to see the meet",
-      "kind": "cursor",
-      "max_words": 3,
-      "accent_words": [
-        "follow"
-      ]
-    },
-    "beats": [
-      "cta",
-      "loop"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [],
-    "style": "pixel",
-    "about": "His follow ask typed behind the cursor, three words at a time, with the reason (what comes next) in the same line."
-  },
-  {
-    "id": "px-tr-cta-grid",
-    "kind": "transition",
-    "name": "Grid into the ask",
-    "template": "pixel_transition",
-    "params": {
-      "kind": "grid",
-      "duration": 0.6
-    },
-    "cut_at": 0.3,
-    "beats": [
-      "cta"
-    ],
-    "energy": 2,
-    "creators": [],
-    "sfx": [
-      {
-        "tag": "blip",
-        "at": 0.3
-      }
-    ],
-    "style": "pixel",
-    "about": "Squares fill in a spiral from the last story shot and clear on him asking. Place with --hit; one transition into the ask at most."
   },
   {
     "id": "px-volume",

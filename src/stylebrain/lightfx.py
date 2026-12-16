@@ -248,7 +248,86 @@ def soften(f, n, fps, radius=0.004, mix=0.5):
     return f + (_blur(f, radius * max(h, w)) - f) * mix
 
 
-EFFECTS = {"mono": mono, "soften": soften, "halation": halation, "bloom": bloom, "diffusion": diffusion, "light_leak": light_leak, "grain": grain,
+_SEG: list = []
+
+
+def _person(f):
+    """The person matte of a float frame (0..1), or None without MediaPipe. One image segmenter, kept."""
+    import cv2
+    import numpy as np
+    if not _SEG:
+        try:
+            from .people import _segmenter
+            _SEG.append(_segmenter(False))
+        except Exception:
+            _SEG.append(None)
+    if _SEG[0] is None:
+        return None
+    mp, seg = _SEG[0]
+    h, w = f.shape[:2]
+    small = cv2.resize((np.clip(f, 0, 1) * 255).astype(np.uint8), (256, max(2, int(256 * h / w))))
+    r = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(small)))
+    m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
+    m = np.clip((m.astype(np.float32) - 0.35) / 0.4, 0, 1)        # tight to his edge: no halo on the wall
+    return cv2.resize(m, (w, h))
+
+
+def skin_mask(f, person: bool = True):
+    """0..1 where the picture is skin (YCrCb skin range, softened), for a secondary on skin only. With
+    `person` it is skin on him only (a wall or floor in a skin colour is left out), when MediaPipe is there."""
+    import cv2
+    import numpy as np
+    u8 = (np.clip(f, 0, 1) * 255).astype(np.uint8)
+    ycc = cv2.cvtColor(u8, cv2.COLOR_RGB2YCrCb).astype(np.float32)
+    cr, cb, y = ycc[..., 1], ycc[..., 2], ycc[..., 0]
+    m = (np.clip((cr - 131) / 6, 0, 1) * np.clip((182 - cr) / 8, 0, 1) * np.clip((cb - 77) / 8, 0, 1)
+         * np.clip((142 - cb) / 8, 0, 1) * np.clip((y - 40) / 20, 0, 1))
+    if person:
+        pm = _person(f)
+        if pm is not None:
+            m = m * pm
+    h, w = m.shape
+    return np.clip(_blur(m, 0.004 * max(h, w)), 0, 1)
+
+
+def skin(f, n, fps, even=0.5, smooth=0.25, warmth=0.0, exposure=0.0, sat=1.0, bg_cool=0.0, bg_exposure=0.0,
+         person=True, show=False):
+    """A secondary on his skin only (the rest untouched): `even` pulls blotchy reds toward the face's own average
+    tone, `smooth` softens texture a little, `warmth` -1..1 shifts it cooler or warmer, `exposure` in stops,
+    `sat` at most 1 (it can calm skin, never boost it); `bg_cool` 0..1 and `bg_exposure` (stops) act on everything
+    that is not skin, for separation. show=True paints the mask white to check it."""
+    import numpy as np
+    m = skin_mask(f, person)
+    if show:
+        return np.repeat(m[..., None], 3, axis=2)
+    if m.mean() < 1e-4:
+        return f
+    k = m[..., None]
+    g = f
+    lum = _luma(g)[..., None]
+    chroma = g - lum
+    wsum = m.sum()
+    mean_chroma = (chroma * k).reshape(-1, 3).sum(0) / wsum
+    chroma = chroma + (mean_chroma - chroma) * even * 0.6           # blotches drift to the face's own tone
+    chroma = chroma * min(1.0, max(0.0, sat))
+    if warmth:
+        chroma = chroma + np.array([0.025, 0.006, -0.03], np.float32) * warmth
+    g = lum + chroma
+    if smooth > 0:
+        h, w = f.shape[:2]
+        soft = _blur(g, 0.0025 * max(h, w))
+        detail = g - soft
+        g = soft + detail * (1 - 0.7 * smooth)
+    if exposure:
+        g = g * (2.0 ** exposure)
+    out = f + (g - f) * k
+    if bg_cool or bg_exposure:
+        bg = f * (2.0 ** bg_exposure) + np.array([-0.03, 0.0, 0.035], np.float32) * bg_cool * _luma(f)[..., None] * 2
+        out = out + (bg - out) * (1 - k)
+    return out
+
+
+EFFECTS = {"skin": skin, "mono": mono, "soften": soften, "halation": halation, "bloom": bloom, "diffusion": diffusion, "light_leak": light_leak, "grain": grain,
            "gate_weave": gate_weave, "flicker": flicker, "vignette": vignette, "aberration": aberration,
            "lens_distort": lens_distort, "dust": dust}
 

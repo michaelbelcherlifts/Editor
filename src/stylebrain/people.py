@@ -135,6 +135,23 @@ def card_filter(y: float = 0.64, size: float = 0.9, border: int = 4, dim: float 
             f"[bg][card]overlay=(W-w)/2:{y}*H-h/2:shortest=1[v]")
 
 
+def marks_over(clip: str, marks: str, out: str, colour: str = "#ffffff", stroke: float = 9.0) -> Path:
+    """Hand-drawn arrows, circles and underlines (`marks.drawn_marks` text) drawn on over a finished clip, in one
+    step: the marks are rendered at the clip's size and length with transparency, then laid on top. Sound kept."""
+    from .effects import render_template
+    from .media import info
+    i = info(clip)
+    w, h = i.width - i.width % 2, i.height - i.height % 2
+    layer = render_template("drawn_marks", {"marks": marks, "colour": colour, "stroke": stroke,
+                                            "duration": round(i.duration, 3)}, fps=i.fps or 30, width=w, height=h)
+    path = getattr(layer, "path", layer)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    run(["ffmpeg", "-v", "error", "-y", "-i", clip, "-i", str(path), "-filter_complex",
+         f"[0:v]scale={w}:{h}[b];[b][1:v]overlay=0:0:shortest=1:format=auto[v]", "-map", "[v]", "-map", "0:a?",
+         "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "copy", out])
+    return Path(out)
+
+
 def card_clip(face: str, card: str, out: str, y: float = 0.64, size: float = 0.9, border: int = 4, dim: float = 0.7,
               face_start: float = 0.0, card_start: float = 0.0, duration: float | None = None,
               fps: float = 30.0) -> Path:
