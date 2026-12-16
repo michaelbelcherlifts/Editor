@@ -4182,6 +4182,22 @@ def cmd_box_check(args) -> None:
 
 def cmd_voice_check(args) -> None:
     from . import box
+    if Path(args.script).is_dir():  # a folder of scripts: one line each, so a batch costs one command
+        from . import knowledge as kb, story
+        bad = 0
+        for f in sorted(Path(args.script).glob("*.txt")):
+            text = f.read_text()
+            said = "\n".join(ln for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("["))
+            tells = box.voice_check(text)
+            breaks = kb.check_text(text, "script")
+            secs = story.check_script(said)["seconds"] if said.strip() else 0
+            blanks = text.count("[")
+            bad += bool(tells or breaks)
+            print(f"{f.name:<44}{secs:>4.0f} s  {blanks:>2} blanks  " + ("clean" if not (tells or breaks) else
+                  "; ".join([f"line {t['line']} {t['tell']}" for t in tells] + [f"rule {b['id']}" for b in breaks])))
+        if bad:
+            raise SystemExit(1)
+        return
     text = Path(args.script).read_text() if Path(args.script).exists() else args.script
     found = box.voice_check(text)
     if args.json:
@@ -5418,7 +5434,7 @@ def main(argv: list[str] | None = None) -> None:
         A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
     add("voice-check", cmd_voice_check, "machine-writing tells in a script or a line (not-X-but-Y, closers, dashes, stock words); run before the humanizer skill",
-        A("script", help="a file, one spoken line per line, or the text itself"), A("--json", action="store_true"))
+        A("script", help="a file, one spoken line per line, the text itself, or a folder of .txt scripts (one line per script: seconds, blanks left for him, tells, rules broken)"), A("--json", action="store_true"))
     add("idea-loop", cmd_idea_loop, "write an idea's note as a loop chain in the one shape box-check reads", A("id", nargs="?"),
         A("--file", help="many at once: a JSON list of {id, premise, loop1, close, loop2, rehook, length, hook, title, shots}; no id but a title and pillar adds a new idea, and date schedules it"),
         A("--premise"), A("--loop1"), A("--close", type=float, help="the second loop 1 closes"),
