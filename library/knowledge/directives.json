@@ -3375,6 +3375,24 @@
     "check:box-laws",
     "code:src/stylebrain/box.py"
    ]
+  },
+  {
+   "id": "loop-every-line",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook"
+   ],
+   "rule": "Every line of a talking script answers the question the line before opened and opens a new one, so loops open and close line by line for the whole video, not only in the hook",
+   "state": "partial",
+   "quote": "Open and close loops... you say something that makes people go, wait, what? So they stay to find out. Then you answer it, and that answer makes them go, wait, what, again? And you do that over and over and over... My brother went missing for 2 days... We found his car at the airport... He bought a one-way ticket to Vegas... He flew there to marry a girl that week... Every line, answer something, and gave you something to wonder about.",
+   "gap": "voice-check and script-check refuse a script line with no `# opens:` question under it and print the chain; whether the next line truly answers it is still a reader's judgment",
+   "held": [
+    "check:voice-check",
+    "check:script-check",
+    "code:src/stylebrain/box.py"
+   ]
   }
  ]
 }

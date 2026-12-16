@@ -893,7 +893,8 @@ def format_shoot_list(sl: dict, scripts: bool = False) -> str:
                 lines.append(f"      script: {it['draft']}")
                 if scripts and Path(it["draft"]).is_file():
                     lines += [f"        {n}. {ln.strip()}" for n, ln in
-                              enumerate((x for x in Path(it["draft"]).read_text().splitlines() if x.strip()), 1)]
+                              enumerate((x for x in Path(it["draft"]).read_text().splitlines()
+                                         if x.strip() and not x.lstrip().startswith("#")), 1)]
     if b and b.get("angles") and not b["angles"]["ok"]:
         from .cinematography import angle
         a = b["angles"]

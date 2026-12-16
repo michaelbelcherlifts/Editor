@@ -137,3 +137,11 @@ def test_laws_are_tagged_and_counted():
     import pytest
     with pytest.raises(ValueError):
         box.tag_laws(plan, {"i2": ["vibes"]})
+
+
+def test_every_line_opens_a_question():
+    good = "My brother went missing for 2 days.\n# opens: what happened to him?\nWe found his car at the airport.\n# opens: why the airport?\nHe flew to Vegas to get married."
+    assert box.loop_check(good) == [] and "-> why the airport?" in box.format_loops(good)
+    assert box.spoken(good).count("\n") == 2 and box.voice_check(box.spoken(good)) == []
+    bad = box.loop_check("Line one.\nLine two.\n# opens: he said so\n[his blank]\nLast.")
+    assert any("line 1 opens nothing" in b for b in bad) and any("not a question" in b for b in bad) and len(bad) == 2

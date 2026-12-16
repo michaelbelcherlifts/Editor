@@ -231,6 +231,48 @@ def format_law_cover(c: dict) -> str:
     return "\n".join(lines)
 
 
+# A loop on every line (`loop-every-line`, 16 Dec 2026) ------------------------------------------
+
+def spoken(text: str) -> str:
+    """A script without its `# opens:` notes, for anything that times or reads the spoken lines."""
+    return "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+
+
+def loop_lines(text: str) -> list[dict]:
+    """[{"line", "said", "opens"}]: each spoken line and the question its `# opens:` note says it leaves."""
+    out: list[dict] = []
+    for ln in (x.strip() for x in text.splitlines() if x.strip()):
+        m = re.match(r"#\s*opens:\s*(.+)", ln, re.IGNORECASE)
+        if m and out:
+            out[-1]["opens"] = m.group(1).strip()
+        elif not ln.startswith("#"):
+            out.append({"line": len(out) + 1, "said": ln, "opens": None})
+    return out
+
+
+def loop_check(text: str) -> list[str]:
+    """Lines that leave the viewer nothing to wonder about. Every spoken line but the last needs a
+    `# opens: the question` note under it; a line that is only a [blank for him] is his to fill and is skipped.
+    The note is the writer's claim, so the output prints the chain for a reader to judge."""
+    lines = loop_lines(text)
+    bad = []
+    for it in lines[:-1]:
+        if re.fullmatch(r"\[[^\]]*\]", it["said"]):
+            continue
+        if not it["opens"]:
+            bad.append(f"line {it['line']} opens nothing: \"{it['said'][:70]}\"")
+        elif not it["opens"].rstrip().endswith("?"):
+            bad.append(f"line {it['line']}: the opens note is not a question (\"{it['opens'][:60]}\")")
+    seen = [it["opens"].lower() for it in lines if it["opens"]]
+    if len(seen) != len(set(seen)):
+        bad.append("the same question is opened twice; each answer should open a new one")
+    return bad
+
+
+def format_loops(text: str) -> str:
+    return "\n".join(f"{it['line']:>3}. {it['said']}\n       -> {it['opens'] or '(nothing)'}" for it in loop_lines(text))
+
+
 # The voice lint --------------------------------------------------------------------------------
 
 STOCK = ("additionally", "crucial", "delve", "testament", "pivotal", "robust", "showcase", "tapestry", "landscape", "vibrant",
