@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-18",
  "directives": [
   {
    "id": "system-not-memory",
@@ -3815,6 +3815,20 @@
      "file": "src/stylebrain/universe.py"
     }
    ]
+  },
+  {
+   "id": "ideas-only-he-speaks-the-script",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "Do not write scripts or lines for him. Give ideas only: the premise, the loops and the shots. He speaks the script himself, and Claude then polishes his spoken words (keeping his sentences and flow). This holds until he says Claude understands pacing, natural flow and opening and closing hooks.",
+   "state": "gap",
+   "quote": "No I dont trust your scripts. They are too robotic and they dont flow. Until you understand pacing and natural flow and how to open and close hooks. You just give ideas. Then I will speak the script to you and the you will polish it",
+   "gap": "nothing reads this yet"
   }
  ]
 }
