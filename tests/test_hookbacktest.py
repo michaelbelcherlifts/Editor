@@ -59,7 +59,7 @@ def test_the_sample_pairs_each_outlier_with_the_ordinary_video_posted_nearest_to
     assert [g["id"] for g in hb.sample(db, per_creator=2)] == ["c1v9", "c1v8"]         # studied ones are not asked for again
 
 
-def test_study_reads_only_the_head_stores_traits_and_leaves_no_files(db, tmp_path):
+def test_study_reads_only_the_head_stores_traits_and_leaves_no_files(db, tmp_path, monkeypatch):
     creator(db, 1, [1000] * 6 + [40_000] + [1000] * 6)
     v = hb.sample(db)[0]
     seen = {}
@@ -80,6 +80,11 @@ def test_study_reads_only_the_head_stores_traits_and_leaves_no_files(db, tmp_pat
     assert hb.studied(db)[0]["group"] == "outlier" and universe.search(db, "bet", part="hook")[0]["key"] == "youtube:c1v6"
     assert "--download-sections" in reference.fetch_command("u", tmp_path, 720, False, 12) and "*0-12" in reference.fetch_command("u", tmp_path, 720, False, 12)
     assert "--download-sections" not in reference.fetch_command("u", tmp_path, 720, False)
+    monkeypatch.setattr(reference, "CERTS", tmp_path)            # a Mac: ffmpeg is told where the certificates are
+    cmd = reference.fetch_command("u", tmp_path, 720, False, 12)
+    assert cmd[cmd.index("--downloader-args") + 1] == f"ffmpeg_i:-ca_file {tmp_path}"
+    monkeypatch.setattr(reference, "CERTS", tmp_path / "none")
+    assert "--downloader-args" not in reference.fetch_command("u", tmp_path, 720, False, 12)
 
 
 def filled(db, creators_n=6, pairs=4):
@@ -146,6 +151,10 @@ def test_outliers_read_in_full_give_their_hooks_for_free_and_the_commands_run(db
     db.commit()
     assert hb.from_studies(db) == 1 and hb.from_studies(db) == 0
     assert hb.studied(db)[0]["traits"]["a question in the hook"] and hb.studied(db)[0]["traits"]["loop 1 closes by 6 s"] is None
+    assert [v["id"] for v in hb.sample(db)][0] == "c1v6"          # no lift reading from a full study: its head is read again
+    (tmp_path / "study").mkdir()
+    (tmp_path / "study" / "w.json").write_text(json.dumps([{"start": 0.2, "end": 2, "text": "Can you beat me?"}, {"start": 4, "end": 5, "text": "Five reps."}]))
+    assert hb._find("some/other/checkout/w.json", tmp_path) == tmp_path / "study" / "w.json" and hb._find("gone.json", tmp_path) is None
     monkeypatch.setenv("STYLEBRAIN_OUTLIERS", str(tmp_path))
     cli.main(["hook-backtest"])
     cli.main(["hook-score", "--said", "Can you beat me?", "--first-cut", "1.2"])

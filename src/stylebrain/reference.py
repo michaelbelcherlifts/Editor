@@ -44,11 +44,21 @@ def fetch(url: str, dest: str | Path = "references", max_height: int = 1080, sub
     return path
 
 
+CERTS = Path("/etc/ssl/cert.pem")
+
+
+def _section_certs() -> list[str]:
+    """A part download is fetched by ffmpeg itself, and a standalone ffmpeg build on a Mac does not know where
+    the system's certificates are (his Mac, 18 Dec 2026: "certificate verify failed", ffmpeg exit 251). Point
+    it at them; checking stays on."""
+    return ["--downloader-args", f"ffmpeg_i:-ca_file {CERTS}"] if CERTS.exists() else []
+
+
 def fetch_command(url: str, dest: Path, max_height: int, subs: bool, seconds: float | None = None) -> list[str]:
     return (["yt-dlp", "--no-playlist", "-f", f"bv*[height<={max_height}]+ba/b[height<={max_height}]/b",
              "--merge-output-format", "mp4", "--write-info-json"]
             + (["--write-auto-subs", "--sub-langs", "en.*"] if subs else [])
-            + (["--download-sections", f"*0-{seconds:g}"] if seconds else [])
+            + (["--download-sections", f"*0-{seconds:g}"] + _section_certs() if seconds else [])
             + ["-o", str(dest / "%(id)s.%(ext)s"), "--print", "after_move:filepath", url])
 
 

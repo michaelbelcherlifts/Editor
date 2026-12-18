@@ -5127,7 +5127,7 @@ def cmd_hook_study(args) -> None:
     import time
     from . import hookbacktest as hb
     creators, outliers, where, data, db = _creator_db()
-    free = hb.from_studies(db)
+    free = hb.from_studies(db, where)
     if free:
         print(f"{free} hooks taken from outliers already read in full")
     todo = hb.sample(db, per_creator=args.per_creator, min_x=args.min)[:args.max]
@@ -5160,7 +5160,7 @@ def cmd_hook_study(args) -> None:
 def cmd_hook_backtest(args) -> None:
     from . import hookbacktest as hb
     creators, outliers, where, data, db = _creator_db()
-    hb.from_studies(db)
+    hb.from_studies(db, where)
     bt = hb.backtest(hb.studied(db, args.min))
     print(json.dumps(bt, indent=1) if args.json else hb.backtest_text(bt, thin=not args.solid))
 
@@ -5168,7 +5168,7 @@ def cmd_hook_backtest(args) -> None:
 def cmd_hook_score(args) -> None:
     from . import hookbacktest as hb
     creators, outliers, where, data, db = _creator_db()
-    hb.from_studies(db)
+    hb.from_studies(db, where)
     hook = hb.new_hook(args.said or "", args.shown or "", first_cut=args.first_cut, speaks_at=args.speaks_at,
                        lift_first=True if args.lift_first else False if args.no_lift_first else None, then=args.then or "")
     s = hb.score(hook, hb.backtest(hb.studied(db, args.min)))

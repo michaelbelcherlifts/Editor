@@ -34,6 +34,7 @@ from pathlib import Path
 from . import outliers, outlierstudy, universe
 
 HEAD_S = 12.0           # how much of each video is downloaded: the hook and the seconds that close its first loop
+HEAD_HEIGHT = 1280      # a Short is upright: 720 wide is 1280 tall, and at 360x640 on-screen text is too small to read
 LOOP_S = 6.0            # his rule: loop 1 closes by six seconds
 ORDINARY = (0.5, 1.6)   # an ordinary video is between these multiples of its creator's usual
 SOLID_VIDEOS = 15       # a trait is solid when this many videos have it, this many lack it...
@@ -109,7 +110,8 @@ def sample(db, per_creator: int = 4, min_x: float = outliers.OUTLIER, kind: str 
     """What to study next: for each watched creator, its biggest outliers not yet studied and, for each, the
     ordinary video of theirs nearest to it in time. Pairs come out together so a stopped run stays balanced."""
     ready(db)
-    done = {r["video"] for r in db.execute("SELECT video FROM hooks")}
+    # a hook taken from a full study has no lift reading, so it is read again here
+    done = {r["video"] for r in db.execute("SELECT video FROM hooks WHERE source='head'")}
     out = []
     for c in db.execute("SELECT * FROM creators WHERE status='watched' AND platform='youtube' ORDER BY pinned DESC, key"):
         rows = db.execute("SELECT * FROM videos WHERE creator=? AND kind=? AND x IS NOT NULL ORDER BY last_seen DESC, pos ASC LIMIT ?",
@@ -138,7 +140,7 @@ def sample(db, per_creator: int = 4, min_x: float = outliers.OUTLIER, kind: str 
 def head_fetch(url: str, dest, max_height: int = 720):
     """Only the first HEAD_S seconds of a video: the hook is all the backtest reads, and it is a tenth of the download."""
     from . import reference
-    return reference.fetch(url, dest, max_height=max_height, subs=False, seconds=HEAD_S)
+    return reference.fetch(url, dest, max_height=HEAD_HEIGHT, subs=False, seconds=HEAD_S)
 
 
 def study_one(db, v: dict, work: str | Path, *, people: bool = True, fetch=None, transcribe=None, build=None, today: dt.date | None = None) -> dict:
@@ -160,7 +162,18 @@ def study_one(db, v: dict, work: str | Path, *, people: bool = True, fetch=None,
     return {"traits": t, "auto": keep}
 
 
-def from_studies(db, today: dt.date | None = None) -> int:
+def _find(path: str | None, where: str | Path | None) -> Path | None:
+    """A study's text file: as stored, or by name in the store's study folder (paths are stored relative to
+    the checkout the study ran in)."""
+    if not path:
+        return None
+    for f in (Path(path), *( [Path(where) / "study" / Path(path).name] if where else [])):
+        if f.exists():
+            return f
+    return None
+
+
+def from_studies(db, where: str | Path | None = None, today: dt.date | None = None) -> int:
     """Outliers already read in full give their hook traits for free (what the picture or the words cannot say stays unknown)."""
     ready(db)
     n = 0
@@ -168,10 +181,11 @@ def from_studies(db, today: dt.date | None = None) -> int:
         auto = json.loads(r["auto"])
         segs, vmap = None, {}
         try:
-            if r["words"] and Path(r["words"]).exists():
-                segs = outlierstudy.segments(r["words"])
-            if r["map"] and Path(r["map"]).exists():
-                vmap = json.loads(Path(r["map"]).read_text())
+            words, mapf = _find(r["words"], where), _find(r["map"], where)
+            if words:
+                segs = outlierstudy.segments(words)
+            if mapf:
+                vmap = json.loads(mapf.read_text())
         except (OSError, ValueError, KeyError, TypeError):
             pass
         keep = {k: auto.get(k) for k in ("hook_said", "hook_shown", "hook_types", "first_word_at", "first_cut_at", "stake_at")}
