@@ -3815,6 +3815,30 @@
      "file": "src/stylebrain/universe.py"
     }
    ]
+  },
+  {
+   "id": "vince-frames",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook"
+   ],
+   "rule": "Vince Wilkinson's proven Short scripts are kept as frames, almost word for word, with slots for Michael's own words, applied to stat maxing; no strongman topics, no Day N/100 check-in, not his sign-off or visuals",
+   "state": "built",
+   "quote": "I want you to also look at Vince Wilkinson's scripts and then take those structures and almost copy them, but apply them to stat maxing, right? It should be almost word for word, but obviously placeholders for what I'm saying. That way the pacing makes sense and we have a proven concept. But obviously not strongman stuff.",
+   "held": [
+    "code:src/stylebrain/frames.py",
+    "data:library/frames/vince.json"
+   ],
+   "verify": [
+    {
+     "command": "frames"
+    },
+    {
+     "file": "library/frames/vince.json"
+    }
+   ]
   }
  ]
 }
