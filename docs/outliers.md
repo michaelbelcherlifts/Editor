@@ -88,6 +88,50 @@ Size: one creator's refresh is 3 requests; 1,000 watched creators on a 3-day rhy
 day at a second each, some 20 minutes. The database holds millions of rows; the studies are the limit (about a
 minute a video on his Mac), which is why only the shortlist is read.
 
+## The hook backtest
+
+Michael, 18 Dec 2026: "how do you know if a hook is good?... you can look at backtests on other creators to see
+there hooks." `src/stylebrain/hookbacktest.py` does that with scripts, no model:
+
+1. `stylebrain hook-study` takes each watched creator's biggest outliers and, for each, the ordinary video of
+   theirs posted nearest to it (0.5x to 1.6x their usual). It downloads only the first 12 seconds of both, makes
+   the transcript, reads the on-screen text, the cuts and whether a lift is on screen, and stores yes/no traits:
+   speaks in the first second, nothing said in 3 s, a question, "you", a number said or shown, a stake by 10 s,
+   6 words or fewer, text on screen, first cut by 1.5 s, no cut in 3 s, opens on the lift, loop 1 closes by 6 s
+   (after a question: another speaker, or a number said or shown, by 6 s), and each hook type. It runs under the
+   one-edit lock with the memory and disk checks, `--max 60 --minutes 30`; `--dry` lists the sample.
+2. `stylebrain hook-backtest` compares, inside each creator, how often a trait sits on outliers against ordinary
+   videos, and pools the creators (a Mantel-Haenszel odds ratio), so a big channel's habit does not pass for a
+   winning trait. Each line gives the odds, a rough 90% range, the videos and the creators. A trait needs 15
+   videos with it, 15 without and 5 creators to be solid; the rest are marked thin.
+3. `stylebrain hook-score --said "..." --shown "..." --then "..." --first-cut 1.2 --lift-first` scores a hook he
+   has not filmed: each solid trait it has or lacks multiplies the odds, with the videos behind it.
+
+First real run, his Mac, 18 Dec 2026: 134 hooks from 37 creators (66 outliers, 68 ordinary) in 40 minutes, 8
+failed. What it showed, and what changed because of it:
+
+- Music was counted as speech (12 hooks whose words were only "!", "Music" or a note sign), which made "nothing
+  said" look like a winning trait. `spoken` drops those, and `repair` (run by `hook-backtest` and `hook-score`)
+  works the speech traits out again from the stored words. A misheard song or a language the transcriber
+  guesses at is still read as speech; nothing here catches that yet.
+- Outliers taken from full studies have no ordinary twin, so they are left out of the backtest
+  (`hook-backtest --unpaired` puts them back).
+- The score counts only traits that are solid and lean clearly, and one of two names for the same fact
+  (first cut by 1.5 s / no cut in 3 s; the three speech traits).
+- A failed download is tried once more; a frame asked for on the last frame steps back a quarter second; the
+  one-use text files are removed also when a read fails.
+- Not fixed: on-screen text came back on 110 of 134 hooks because signs, plates and machine brands are read as
+  text, so "text on screen" says little and "a number said or shown" is inflated by plates. The lift reading
+  has not been checked by eye.
+
+Second run, 18 Dec 2026: 271 paired hooks from 38 creators. Doubling the sample undid the first run's finding:
+"opens on the lift" fell from 3.22x to 1.49x (0.97 to 2.28) and "a number" from 2.02x to 1.16x. The only clear
+lean left is "no cut in the first 3 s" at 0.49x (0.32 to 0.74). Read a first-run lean as a hint until a second
+batch repeats it. The lift reading fired on a talking video and still has to be checked by eye.
+
+What it is not: the sample is half outliers by design, so the numbers are odds ratios, not view forecasts; the
+traits are counted as if independent; and it sees what a script can see. It cannot tell whether a line is funny.
+
 ## Where things are
 
 - Store: `/mnt/project-files/outliers/store.json` from a cloud thread, `library/outliers/store.json` on his Mac
@@ -114,3 +158,27 @@ minute a video on his Mac), which is why only the shortlist is read.
 - A creator with fewer than 8 Shorts has no usual and stays `small` however strong it is (Mitchell Hooper, 6 Shorts).
 - On-screen text reading is noisy on gym footage ("315 1bs", signs on the wall read as titles).
 - Shorts lists carry no dates; `outlier-scan` fetches them for the top outliers (`--details`).
+
+## Fast growers against long-established creators
+
+Michael, 18 Dec 2026: "We also want to see what differences between long established creators and people who
+grew rapidly like nirvdoesfitness and milesanddmiles." No model; everything comes from the creator database.
+
+- `uv run stylebrain growth --dates` (his Mac) reads the upload dates each watched creator still lacks, two light
+  requests a creator, then prints every creator's group and the comparison. Without `--dates` it only reads the
+  database, so it also runs in the cloud on a copy.
+- Groups. `fast`: first upload inside 24 months and 10,000 subscribers or more, or recent videos running at twice
+  the views of the older ones. `established`: first upload 36 months ago or more and no such climb. Everything
+  else is `between` and is left out of the comparison. A creator with no upload date yet is listed as
+  unknown, never guessed, and one whose scan stopped early shows "at least N months".
+- The comparison counts creators, not videos, on each line (share of titles in a numbered series, median length,
+  posts a week, hook traits from `hook-study`) and prints both counts, so a line resting on two or three creators can be read as that.
+- `uv run stylebrain creator-card @nirvdoesfitness @milesanddmiles` prints one creator: group and why, the
+  series found in the titles (numbers folded to N), the biggest outliers with what the hook said and showed when
+  `hook-study` has read them, and the title words the outliers carry more than that creator's ordinary videos.
+- First run, 18 Dec 2026: 8 fast, 22 established, 53 between. Fast creators post about 3 times as often (1.15
+  against 0.35 Shorts a week); outlier rate, length and title length are near equal. @nirvdoesfitness has an
+  empty YouTube channel, so he can only come from Instagram or TikTok. After that run a rising trend counts as
+  fast only on a channel with 10,000 subscribers.
+- What to take from a card is a structure (a counted series, a stake, a title shape), never a line. Anything
+  built from it still passes `outlier-remix-check`.

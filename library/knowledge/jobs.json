@@ -89,7 +89,8 @@
    "first": [
     "stylebrain hooks",
     "stylebrain ledger-prescribe",
-    "stylebrain know-check \"THE LINE\""
+    "stylebrain know-check \"THE LINE\"",
+    "stylebrain hook-score --said \"THE LINE\" --shown \"FRAME-1 TEXT\"  (the backtest on other creators' hooks; hook-backtest prints the table)"
    ],
    "after": [
     "stylebrain hook-check",
@@ -545,7 +546,9 @@
     "stylebrain outlier-run   (his Mac, no model: scan the watch list, date the outliers, download + transcribe + read on-screen text for the new ones, print the patterns)",
     "from the cloud instead: data/outliers/youtube_outliers.js in the browser pane (OF.scan, OF.pack, OF.dates, OF.captions), then outlier-ingest FILE and outlier-captions FILE",
     "stylebrain outliers --days 60, stylebrain outlier-patterns",
-    "every creator, not only the watch list: stylebrain creator-round (his Mac: find creators, scan those due, shortlist, read, index, count), stylebrain creators, stylebrain outlier-terms, stylebrain outlier-search WORDS; from the cloud: creators --due --json, OF.scan / OF.find in the pane, creator-crawl --file, creator-discover --file"
+    "every creator, not only the watch list: stylebrain creator-round (his Mac: find creators, scan those due, shortlist, read, index, count), stylebrain creators, stylebrain outlier-terms, stylebrain outlier-search WORDS; from the cloud: creators --due --json, OF.scan / OF.find in the pane, creator-crawl --file, creator-discover --file",
+    "is a hook good: stylebrain hook-backtest (traits of the first 3 s, outliers against the same creator's ordinary videos), stylebrain hook-score --said \"...\" --shown \"...\"; more data: stylebrain hook-study on his Mac",
+    "fast growers against long-established creators: stylebrain growth --dates (his Mac), stylebrain growth, stylebrain creator-card @handle"
    ],
    "after": [
     "stylebrain outlier-break ID  (the card: what the scripts measured; add --why only for what a script cannot see)",

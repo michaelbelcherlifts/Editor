@@ -3990,6 +3990,64 @@
    "state": "gap",
    "quote": "That sounds good.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "hook-backtest-other-creators",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A hook is judged by backtest, not opinion: its first-3-second traits are scored against how other creators' outliers differ from their own ordinary videos, with the sample size shown",
+   "state": "built",
+   "quote": "Ok but how do you know if a hook is good? ... you can look at backtests on other creators to see there hooks. This is what I dont think you understand",
+   "held": [
+    "check:hook-study",
+    "check:hook-backtest",
+    "check:hook-score",
+    "code:src/stylebrain/hookbacktest.py"
+   ],
+   "verify": [
+    {
+     "command": "hook-study"
+    },
+    {
+     "command": "hook-backtest"
+    },
+    {
+     "command": "hook-score"
+    },
+    {
+     "file": "src/stylebrain/hookbacktest.py"
+    }
+   ]
+  },
+  {
+   "id": "fast-growers-vs-established",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "Compare creators who grew fast with long-established ones and take what the fast growers do differently, starting with nirvdoesfitness and milesanddmiles (Ironman creators), with his own spin",
+   "state": "built",
+   "quote": "We also want to see what differences between long established creators and people who grew rapidly like nirvdoesfitness and milesanddmiles. These two creators do ironmans and grew rapidly so stuff to steal from them as well",
+   "held": [
+    "check:growth",
+    "check:creator-card",
+    "code:src/stylebrain/growth.py"
+   ],
+   "verify": [
+    {
+     "command": "growth"
+    },
+    {
+     "command": "creator-card"
+    },
+    {
+     "file": "src/stylebrain/growth.py"
+    }
+   ]
   }
  ]
 }

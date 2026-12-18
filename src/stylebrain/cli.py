@@ -5154,6 +5154,90 @@ def cmd_creator_round(args) -> None:
     print(creators.status_text(creators.status(db)))
 
 
+# Hook backtest: which traits of the first 3 s go with beating a creator's usual (hookbacktest.py) ---
+
+def cmd_hook_study(args) -> None:
+    import time
+    from . import hookbacktest as hb
+    creators, outliers, where, data, db = _creator_db()
+    free = hb.from_studies(db, where)
+    if free:
+        print(f"{free} hooks taken from outliers already read in full")
+    todo = hb.sample(db, per_creator=args.per_creator, min_x=args.min)[:args.max]
+    if args.dry or not todo:
+        print(f"{len(todo)} hooks to study" + (":" if todo else ": every outlier of a watched creator and its ordinary twin has been read"))
+        for v in todo:
+            print(f"  {v['role']:<8} {v['x']:>6.1f}x  {v['channel'][:20]:<20} {v['title'][:60]}")
+        return
+    start, n = time.monotonic(), 0
+    with _study_slot():
+        for v in todo:
+            if (time.monotonic() - start) / 60 >= args.minutes:
+                print(f"out of time after {args.minutes:g} minutes; the rest wait for the next run")
+                break
+            try:
+                _study_room(where)
+                got = hb.study_one(db, v, where / "hooks", people=not args.no_people)
+            except machine_stop() as err:
+                print(f"stopped before {v['key']}: {err}")
+                break
+            except EditError as err:
+                print(f"{v['key']}: not studied ({err})")
+                continue
+            n += 1
+            a = got["auto"]
+            print(f"{v['role']:<8} {v['x']:>6.1f}x  {v['channel'][:18]:<18} said: \"{(a.get('hook_said') or '')[:60]}\"" + (f"  shown: {' / '.join(a['hook_shown'])[:50]}" if a.get("hook_shown") else ""))
+    print(f"{n} hooks studied in {(time.monotonic() - start) / 60:.0f} minutes; `hook-backtest` counts them")
+
+
+def cmd_hook_backtest(args) -> None:
+    from . import hookbacktest as hb
+    creators, outliers, where, data, db = _creator_db()
+    hb.from_studies(db, where)
+    hb.repair(db)
+    bt = hb.backtest(hb.studied(db, args.min, paired=not args.unpaired))
+    print(json.dumps(bt, indent=1) if args.json else hb.backtest_text(bt, thin=not args.solid))
+
+
+def cmd_hook_score(args) -> None:
+    from . import hookbacktest as hb
+    creators, outliers, where, data, db = _creator_db()
+    hb.from_studies(db, where)
+    hb.repair(db)
+    hook = hb.new_hook(args.said or "", args.shown or "", first_cut=args.first_cut, speaks_at=args.speaks_at,
+                       lift_first=True if args.lift_first else False if args.no_lift_first else None, then=args.then or "")
+    s = hb.score(hook, hb.backtest(hb.studied(db, args.min)))
+    if args.json:
+        print(json.dumps({**s, "traits": hook}, indent=1))
+        return
+    print("This hook: " + (", ".join(k for k, v in hook.items() if v) or "no trait the scripts know"))
+    print(hb.score_text(s))
+
+
+# Growth: fast growers against long-established creators (growth.py) -------------------------------
+
+def cmd_growth(args) -> None:
+    from . import growth
+    creators, outliers, where, data, db = _creator_db()
+    if args.dates:
+        print(f"{growth.dates(db, pause=args.pause)} upload dates read")
+    ps = growth.profiles(db)
+    if args.json:
+        print(json.dumps({"profiles": ps, "compare": growth.compare(db, ps)}, indent=1))
+        return
+    print(growth.profiles_text(ps) if not args.compare else growth.compare_text(growth.compare(db, ps)))
+    if not args.compare:
+        print(growth.compare_text(growth.compare(db, ps)))
+
+
+def cmd_creator_card(args) -> None:
+    from . import growth
+    creators, outliers, where, data, db = _creator_db()
+    for ref in args.creators:
+        cd = growth.card(db, ref, top=args.top)
+        print(json.dumps(cd, indent=1) if args.json else growth.card_text(cd))
+
+
 def cmd_outlier_remix(args) -> None:
     outliers, where, data = _outlier_store()
     v = outliers.video(data, args.ref)
@@ -6693,6 +6777,24 @@ def main(argv: list[str] | None = None) -> None:
         A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--shortlist", type=int, default=200),
         A("--study", type=int, default=10, help="outliers to download and read this round (0: none)"),
         A("--study-minutes", dest="study_minutes", type=float, default=30))
+    add("hook-study", cmd_hook_study, "read the first 12 s of each watched creator's outliers and their ordinary twins by script (no model): what is said, shown, cut and lifted",
+        A("--per-creator", dest="per_creator", type=int, default=4, help="outliers per creator (each brings one ordinary video)"),
+        A("--max", type=int, default=60), A("--minutes", type=float, default=30), A("--min", type=float, default=3.0),
+        A("--no-people", dest="no_people", action="store_true", help="skip finding the lift (faster; 'opens on the lift' stays unknown)"),
+        A("--dry", action="store_true", help="only list what would be studied"))
+    add("hook-backtest", cmd_hook_backtest, "which hook traits sit on outliers more often than on the same creator's ordinary videos: odds, range, videos, creators",
+        A("--min", type=float, default=3.0), A("--solid", action="store_true", help="leave out traits on too few videos"),
+        A("--unpaired", action="store_true", help="also count outliers read in full, which have no ordinary twin"), A("--json", action="store_true"))
+    add("hook-score", cmd_hook_score, "score a hook he has not filmed against the backtest: what he says and shows in the first 3 s, the first cut, the lift",
+        A("--said", help="what is said in the first 3 s"), A("--shown", help="on-screen text in the first 3 s (/ between lines)"),
+        A("--then", help="what is said next, by 6 s (closes the loop)"), A("--first-cut", dest="first_cut", type=float, help="seconds to the first cut"),
+        A("--speaks-at", dest="speaks_at", type=float, default=0.2), A("--lift-first", dest="lift_first", action="store_true"),
+        A("--no-lift-first", dest="no_lift_first", action="store_true"), A("--min", type=float, default=3.0), A("--json", action="store_true"))
+    add("growth", cmd_growth, "which watched creators grew fast and which are long established (upload history, view trend), and what the two groups do differently",
+        A("--dates", action="store_true", help="first read the upload dates it needs from YouTube (his Mac; two light requests a creator)"),
+        A("--compare", action="store_true", help="only the comparison"), A("--pause", type=float, default=1.0), A("--json", action="store_true"))
+    add("creator-card", cmd_creator_card, "one creator to take from: growth numbers, their series and how each does, their biggest outliers with the hook as read, their winning title words",
+        A("creators", nargs="+", help="@handles"), A("--top", type=int, default=8), A("--json", action="store_true"))
     add("outlier-remix", cmd_outlier_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
         A("ref"), A("--out", help="write the blank batch here"), A("-n", type=int, default=3), A("--pillar", default="strength"))
     add("outlier-remix-check", cmd_outlier_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))

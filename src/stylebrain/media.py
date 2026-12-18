@@ -85,8 +85,11 @@ def read_frame(path: str, t: float, width: int | None = None):
     i = info(path)
     w = width or i.width
     h = round(i.height * w / i.width / 2) * 2 if width else i.height
-    raw = run(["ffmpeg", "-v", "error", "-ss", f"{t:.4f}", "-i", str(path), "-frames:v", "1",
-               "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).stdout
+    for at in (t, max(0.0, t - 0.25)):          # a time on the very last frame can come back empty: step back once
+        raw = run(["ffmpeg", "-v", "error", "-ss", f"{at:.4f}", "-i", str(path), "-frames:v", "1",
+                   "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).stdout
+        if len(raw) == w * h * 3:
+            break
     if len(raw) != w * h * 3:
         raise EditError(f"no frame at {t:.2f}s in {path}")
     return np.frombuffer(raw, np.uint8).reshape(h, w, 3)

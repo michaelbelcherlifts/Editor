@@ -514,8 +514,9 @@ def scan_channel(handle: str, tab: str = "shorts", pages: int = 2, post=_post) -
             break
         page = post("browse", {"continuation": token})
         take(page)
+    more = bool(_walk(page, "continuationItemRenderer"))       # videos older than this scan read
     return {"handle": vanity.group(1) if vanity and h.startswith("channel/") else h, "channel_id": be["browseId"], "title": title,
-            "subs": count(subs.group(1)) if subs else 0, "description": (meta.get("description") or "")[:400], "tab": tab, "items": items}
+            "more": more, "subs": count(subs.group(1)) if subs else 0, "description": (meta.get("description") or "")[:400], "tab": tab, "items": items}
 
 
 def details(ids: list[str], post=_post) -> list[dict]:
