@@ -150,14 +150,69 @@ def test_outliers_read_in_full_give_their_hooks_for_free_and_the_commands_run(db
     db.execute("INSERT INTO study VALUES ('youtube:c1v6', ?, NULL, NULL, ?)", (json.dumps(auto), TODAY.isoformat()))
     db.commit()
     assert hb.from_studies(db) == 1 and hb.from_studies(db) == 0
-    assert hb.studied(db)[0]["traits"]["a question in the hook"] and hb.studied(db)[0]["traits"]["loop 1 closes by 6 s"] is None
+    assert hb.studied(db) == []                    # an outlier with no ordinary twin stays out of the backtest
+    full = hb.studied(db, paired=False)
+    assert full[0]["traits"]["a question in the hook"] and full[0]["traits"]["loop 1 closes by 6 s"] is None
     assert [v["id"] for v in hb.sample(db)][0] == "c1v6"          # no lift reading from a full study: its head is read again
     (tmp_path / "study").mkdir()
     (tmp_path / "study" / "w.json").write_text(json.dumps([{"start": 0.2, "end": 2, "text": "Can you beat me?"}, {"start": 4, "end": 5, "text": "Five reps."}]))
     assert hb._find("some/other/checkout/w.json", tmp_path) == tmp_path / "study" / "w.json" and hb._find("gone.json", tmp_path) is None
     monkeypatch.setenv("STYLEBRAIN_OUTLIERS", str(tmp_path))
     cli.main(["hook-backtest"])
+    cli.main(["hook-backtest", "--unpaired"])
     cli.main(["hook-score", "--said", "Can you beat me?", "--first-cut", "1.2"])
     cli.main(["hook-study", "--dry"])
     out = capsys.readouterr().out
-    assert "1 hooks studied: 1 outliers and 0 ordinary" in out and "This hook: " in out and "No score yet" in out and "hooks to study" in out
+    assert "No hooks studied yet" in out and "1 hooks studied: 1 outliers and 0 ordinary" in out and "This hook: " in out and "No score yet" in out and "hooks to study" in out
+
+
+def test_music_is_not_speech_and_old_rows_are_repaired_without_a_second_download(db):
+    assert hb.spoken("!") == "" and hb.spoken("[Music]") == "" and hb.spoken("♪ Music ♪") == "" and hb.spoken("*laughs* Let's go, Lucy!") == "Let's go Lucy"
+    assert hb.speech_traits("Music", 0.1) == {"speaks in the first second": False, "nothing said in the first 3 s": True, "6 words or fewer said in 3 s": False}
+    assert hb.speech_traits("How many pull-ups can you do?", 0.2)["6 words or fewer said in 3 s"]
+    creator(db, 1, [1000] * 6 + [40_000] + [1000] * 6)
+    old = {"speaks in the first second": True, "nothing said in the first 3 s": False, "6 words or fewer said in 3 s": True, "says you": False}
+    db.execute("INSERT INTO hooks VALUES ('youtube:c1v6', ?, ?, 'head', ?)", (json.dumps(old), json.dumps({"hook_said": "!", "first_word_at": 0.0}), TODAY.isoformat()))
+    db.commit()
+    assert hb.repair(db) == 1 and hb.repair(db) == 0
+    t = hb.studied(db)[0]["traits"]
+    assert t["nothing said in the first 3 s"] is True and t["speaks in the first second"] is False and t["says you"] is False
+
+
+def test_the_score_counts_only_clear_traits_and_one_of_two_names_for_the_same_fact():
+    row = lambda name, a, c, clear=True: {"trait": name, "solid": True, "clear": clear, "outliers_with": a, "outliers": 40, "ordinary_with": c, "ordinary": 40}   # noqa: E731
+    bt = {"videos": 80, "creators": 10, "traits": [row("first cut by 1.5 s", 30, 10), row("no cut in the first 3 s", 12, 28), row("says you", 22, 18, clear=False)]}
+    s = hb.score({"first cut by 1.5 s": True, "no cut in the first 3 s": False, "says you": True}, bt)
+    assert [p["trait"] for p in s["parts"]] == ["first cut by 1.5 s"] and s["odds"] == s["parts"][0]["ratio"]
+
+
+def test_a_failed_read_leaves_no_files_and_a_failed_download_is_tried_once_more(db, tmp_path, monkeypatch):
+    from stylebrain import reference
+    creator(db, 1, [1000] * 6 + [40_000] + [1000] * 6)
+    v = {"key": "youtube:c1v6", "id": "c1v6", "url": "u", "title": "t"}
+
+    def fetch(url, dest, **kw):
+        f = tmp_path / "work" / "c1v6.mp4"
+        f.write_bytes(b"x")
+        return f
+
+    def transcribe(video, out):
+        out.write_text(json.dumps([{"word": "Go", "start": 0.1, "end": 0.3}]))
+
+    def build(video, **kw):
+        raise hb.universe.EditError("no frame at 11.98s")
+
+    with pytest.raises(hb.universe.EditError):
+        hb.study_one(db, v, tmp_path / "work", fetch=fetch, transcribe=transcribe, build=build)
+    assert list((tmp_path / "work").iterdir()) == []
+    calls = []
+
+    def flaky(url, dest, **kw):
+        calls.append(kw.get("seconds"))
+        if len(calls) == 1:
+            raise hb.universe.EditError("ffmpeg exited with code 8")
+        return "ok.mp4"
+
+    monkeypatch.setattr(reference, "fetch", flaky)
+    monkeypatch.setattr(hb, "RETRY_PAUSE", 0)
+    assert hb.head_fetch("u", tmp_path) == "ok.mp4" and calls == [hb.HEAD_S, hb.HEAD_S]

@@ -107,6 +107,23 @@ there hooks." `src/stylebrain/hookbacktest.py` does that with scripts, no model:
 3. `stylebrain hook-score --said "..." --shown "..." --then "..." --first-cut 1.2 --lift-first` scores a hook he
    has not filmed: each solid trait it has or lacks multiplies the odds, with the videos behind it.
 
+First real run, his Mac, 18 Dec 2026: 134 hooks from 37 creators (66 outliers, 68 ordinary) in 40 minutes, 8
+failed. What it showed, and what changed because of it:
+
+- Music was counted as speech (12 hooks whose words were only "!", "Music" or a note sign), which made "nothing
+  said" look like a winning trait. `spoken` drops those, and `repair` (run by `hook-backtest` and `hook-score`)
+  works the speech traits out again from the stored words. A misheard song or a language the transcriber
+  guesses at is still read as speech; nothing here catches that yet.
+- Outliers taken from full studies have no ordinary twin, so they are left out of the backtest
+  (`hook-backtest --unpaired` puts them back).
+- The score counts only traits that are solid and lean clearly, and one of two names for the same fact
+  (first cut by 1.5 s / no cut in 3 s; the three speech traits).
+- A failed download is tried once more; a frame asked for on the last frame steps back a quarter second; the
+  one-use text files are removed also when a read fails.
+- Not fixed: on-screen text came back on 110 of 134 hooks because signs, plates and machine brands are read as
+  text, so "text on screen" says little and "a number said or shown" is inflated by plates. The lift reading
+  has not been checked by eye.
+
 What it is not: the sample is half outliers by design, so the numbers are odds ratios, not view forecasts; the
 traits are counted as if independent; and it sees what a script can see. It cannot tell whether a line is funny.
 

@@ -5161,7 +5161,8 @@ def cmd_hook_backtest(args) -> None:
     from . import hookbacktest as hb
     creators, outliers, where, data, db = _creator_db()
     hb.from_studies(db, where)
-    bt = hb.backtest(hb.studied(db, args.min))
+    hb.repair(db)
+    bt = hb.backtest(hb.studied(db, args.min, paired=not args.unpaired))
     print(json.dumps(bt, indent=1) if args.json else hb.backtest_text(bt, thin=not args.solid))
 
 
@@ -5169,6 +5170,7 @@ def cmd_hook_score(args) -> None:
     from . import hookbacktest as hb
     creators, outliers, where, data, db = _creator_db()
     hb.from_studies(db, where)
+    hb.repair(db)
     hook = hb.new_hook(args.said or "", args.shown or "", first_cut=args.first_cut, speaks_at=args.speaks_at,
                        lift_first=True if args.lift_first else False if args.no_lift_first else None, then=args.then or "")
     s = hb.score(hook, hb.backtest(hb.studied(db, args.min)))
@@ -6737,7 +6739,8 @@ def main(argv: list[str] | None = None) -> None:
         A("--no-people", dest="no_people", action="store_true", help="skip finding the lift (faster; 'opens on the lift' stays unknown)"),
         A("--dry", action="store_true", help="only list what would be studied"))
     add("hook-backtest", cmd_hook_backtest, "which hook traits sit on outliers more often than on the same creator's ordinary videos: odds, range, videos, creators",
-        A("--min", type=float, default=3.0), A("--solid", action="store_true", help="leave out traits on too few videos"), A("--json", action="store_true"))
+        A("--min", type=float, default=3.0), A("--solid", action="store_true", help="leave out traits on too few videos"),
+        A("--unpaired", action="store_true", help="also count outliers read in full, which have no ordinary twin"), A("--json", action="store_true"))
     add("hook-score", cmd_hook_score, "score a hook he has not filmed against the backtest: what he says and shows in the first 3 s, the first cut, the lift",
         A("--said", help="what is said in the first 3 s"), A("--shown", help="on-screen text in the first 3 s (/ between lines)"),
         A("--then", help="what is said next, by 6 s (closes the loop)"), A("--first-cut", dest="first_cut", type=float, help="seconds to the first cut"),

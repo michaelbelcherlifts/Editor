@@ -28,6 +28,7 @@ import datetime as dt
 import json
 import math
 import re
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -37,6 +38,7 @@ HEAD_S = 12.0           # how much of each video is downloaded: the hook and the
 HEAD_HEIGHT = 1280      # a Short is upright: 720 wide is 1280 tall, and at 360x640 on-screen text is too small to read
 LOOP_S = 6.0            # his rule: loop 1 closes by six seconds
 ORDINARY = (0.5, 1.6)   # an ordinary video is between these multiples of its creator's usual
+RETRY_PAUSE = 3.0       # seconds before the one second try at a download
 SOLID_VIDEOS = 15       # a trait is solid when this many videos have it, this many lack it...
 SOLID_CREATORS = 5      # ...and this many creators have both kinds of video studied
 Z90 = 1.645
@@ -70,22 +72,39 @@ def loop_closes(segs: list[dict], vmap: dict | None = None, by: float = LOOP_S) 
     return False
 
 
+NOT_SPEECH = {"music", "applause", "laughter", "laughs", "laughing", "cheering", "silence", "inaudible", "sighs", "grunts", "grunting"}
+SPEECH = ("speaks in the first second", "nothing said in the first 3 s", "6 words or fewer said in 3 s")
+OVERLAP = (("first cut by 1.5 s", "no cut in the first 3 s"), SPEECH)         # the same fact twice: the score counts one
+
+
+def spoken(text: str | None) -> str:
+    """What was really said. A transcriber writes "Music", "!" or a note sign over a song, and that is not a
+    hook line (first run on his Mac, 18 Dec 2026: 12 of 134 hooks were only that)."""
+    text = re.sub(r"\([^)]*\)|\[[^\]]*\]|\*[^*]*\*", " ", text or "")
+    words = [w for w in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*|\d+", text) if w.lower() not in NOT_SPEECH]
+    return " ".join(words)
+
+
+def speech_traits(said: str | None, first_word_at) -> dict:
+    said = spoken(said)
+    return {"speaks in the first second": bool(said) and first_word_at is not None and first_word_at < 1.0,
+            "nothing said in the first 3 s": not said,
+            "6 words or fewer said in 3 s": 0 < len(said.split()) <= 6}
+
+
 def traits(auto: dict, segs: list[dict] | None = None, vmap: dict | None = None) -> dict:
     """The yes/no facts of one hook from its measured breakdown. None means the source cannot say (no picture
     was read, or nobody was looked for), and that video is left out of that trait's count."""
     has_map = "map" in (auto.get("sources") or [])
-    said = auto.get("hook_said") or ""
     cut = auto.get("first_cut_at")
     shots = (vmap or {}).get("shots") or []
     lift_known = bool(shots) and any("lift" in s for s in shots)
     t = {
-        "speaks in the first second": auto.get("first_word_at") is not None and auto["first_word_at"] < 1.0,
-        "nothing said in the first 3 s": not said.strip(),
+        **speech_traits(auto.get("hook_said"), auto.get("first_word_at")),
         "a question in the hook": bool(auto.get("question_in_hook")),
         "says you": bool(auto.get("you_in_hook")),
         "a number said or shown": bool(auto.get("number_in_hook")),
         "a stake named by 10 s": auto.get("stake_at") is not None,
-        "6 words or fewer said in 3 s": 0 < len(said.split()) <= 6,
         "text on screen in the first 3 s": bool(auto.get("hook_shown")) if has_map else None,
         "first cut by 1.5 s": (cut is not None and cut <= 1.5) if has_map else None,
         "no cut in the first 3 s": (cut is None or cut > 3.0) if has_map else None,
@@ -140,20 +159,25 @@ def sample(db, per_creator: int = 4, min_x: float = outliers.OUTLIER, kind: str 
 def head_fetch(url: str, dest, max_height: int = 720):
     """Only the first HEAD_S seconds of a video: the hook is all the backtest reads, and it is a tenth of the download."""
     from . import reference
-    return reference.fetch(url, dest, max_height=HEAD_HEIGHT, subs=False, seconds=HEAD_S)
+    try:
+        return reference.fetch(url, dest, max_height=HEAD_HEIGHT, subs=False, seconds=HEAD_S)
+    except Exception:           # the cut download fails now and then and works a moment later (4 of 140 on the first run)
+        time.sleep(RETRY_PAUSE)
+        return reference.fetch(url, dest, max_height=HEAD_HEIGHT, subs=False, seconds=HEAD_S)
 
 
 def study_one(db, v: dict, work: str | Path, *, people: bool = True, fetch=None, transcribe=None, build=None, today: dt.date | None = None) -> dict:
     """Download the head of one video, read it by script, store its traits. The download is deleted."""
     ready(db)
     work = Path(work)
-    got = outlierstudy.study({**v, "seconds": None}, work, people=people, fetch=fetch or head_fetch, transcribe=transcribe, build=build)
-    segs = outlierstudy.segments(got["words"]) if got.get("words") else []
-    vmap = json.loads(Path(got["map"]).read_text()) if got.get("map") else {}
-    t = traits(got["auto"], segs, vmap)
-    for f in (got.get("words"), got.get("map")):        # the traits are the record; the text files are one-use
-        if f:
-            Path(f).unlink(missing_ok=True)
+    try:
+        got = outlierstudy.study({**v, "seconds": None}, work, people=people, fetch=fetch or head_fetch, transcribe=transcribe, build=build)
+        segs = outlierstudy.segments(got["words"]) if got.get("words") else []
+        vmap = json.loads(Path(got["map"]).read_text()) if got.get("map") else {}
+        t = traits(got["auto"], segs, vmap)
+    finally:            # the traits are the record; the text files are one-use, also when the read failed or found no speech
+        for f in (work / f"{v['id']}.words.json", work / f"{v['id']}.map.json"):
+            f.unlink(missing_ok=True)
     keep = {k: got["auto"].get(k) for k in ("hook_said", "hook_shown", "hook_types", "first_word_at", "first_cut_at", "stake_at")}
     db.execute("INSERT OR REPLACE INTO hooks VALUES (?, ?, ?, 'head', ?)",
                (v["key"], json.dumps(t), json.dumps(keep, ensure_ascii=False), (today or dt.date.today()).isoformat()))
@@ -198,11 +222,29 @@ def from_studies(db, where: str | Path | None = None, today: dt.date | None = No
 
 # ------------------------------------------------------------------ the backtest
 
-def studied(db, min_x: float = outliers.OUTLIER) -> list[dict]:
-    """Every studied hook with its video's multiple and its group: outlier, ordinary, or between (not counted)."""
+def repair(db) -> int:
+    """Hooks read before `spoken` existed counted music as speech; their speech traits are worked out again
+    from the stored words, so nothing has to be downloaded twice."""
+    ready(db)
+    n = 0
+    for r in db.execute("SELECT video, traits, auto FROM hooks").fetchall():
+        t, a = json.loads(r["traits"]), json.loads(r["auto"] or "{}")
+        new = {**t, **speech_traits(a.get("hook_said"), a.get("first_word_at"))}
+        if new != t:
+            db.execute("UPDATE hooks SET traits=? WHERE video=?", (json.dumps(new), r["video"]))
+            n += 1
+    db.commit()
+    return n
+
+
+def studied(db, min_x: float = outliers.OUTLIER, paired: bool = True) -> list[dict]:
+    """Every studied hook with its video's multiple and its group: outlier, ordinary, or between (not counted).
+    `paired` keeps only hooks read by `hook-study`, where each outlier came with an ordinary twin; hooks taken
+    from full studies are outliers alone and tilt every trait that outliers and that reader share."""
     ready(db)
     out = []
-    for r in db.execute("SELECT h.*, v.x, v.creator, v.title, v.views FROM hooks h JOIN videos v ON v.key=h.video WHERE v.x IS NOT NULL"):
+    for r in db.execute("SELECT h.*, v.x, v.creator, v.title, v.views FROM hooks h JOIN videos v ON v.key=h.video WHERE v.x IS NOT NULL"
+                        + (" AND h.source='head'" if paired else "")):
         group = "outlier" if r["x"] >= min_x else "ordinary" if r["x"] <= ORDINARY[1] else "between"
         out.append({"key": r["video"], "x": r["x"], "creator": r["creator"], "title": r["title"], "group": group,
                     "traits": json.loads(r["traits"]), "auto": json.loads(r["auto"] or "{}")})
@@ -289,18 +331,24 @@ def score(hook: dict, bt: dict) -> dict:
             if has:
                 thin.append(r["trait"])
             continue
+        if not r["clear"]:              # solid sample, no lean either way: counting it only adds noise
+            continue
         p_out = (r["outliers_with"] + 0.5) / (r["outliers"] + 1)
         p_ord = (r["ordinary_with"] + 0.5) / (r["ordinary"] + 1)
         ratio = p_out / p_ord if has else (1 - p_out) / (1 - p_ord)
         total += math.log(ratio)
         parts.append({"trait": r["trait"], "has": has, "ratio": round(ratio, 2), "videos": r["outliers_with"] + r["ordinary_with"], "clear": r["clear"]})
     parts.sort(key=lambda p: -abs(math.log(p["ratio"])))
+    for family in OVERLAP:              # the same fact under two names counts once, by its stronger reading
+        for extra in [p for p in parts if p["trait"] in family][1:]:
+            parts.remove(extra)
+            total -= math.log(extra["ratio"])
     return {"odds": round(math.exp(total), 2), "parts": parts, "thin": thin, "videos": bt["videos"], "creators": bt["creators"]}
 
 
 def score_text(s: dict) -> str:
     if not s["parts"]:
-        return (f"No score yet: the backtest has {s['videos']} hooks from {s['creators']} creators and no trait is solid. "
+        return (f"No score yet: the backtest has {s['videos']} hooks from {s['creators']} creators and no trait leans clearly either way. "
                 "Run `hook-study` for more." + (f" This hook has: {', '.join(s['thin'])} (all thin)." if s["thin"] else ""))
     out = [f"{s['odds']:g}x the odds of beating a creator's usual, against a hook with none of this known "
            f"(from {s['videos']} hooks, {s['creators']} creators; traits counted as if independent, so read it as a lean, not a forecast)"]
