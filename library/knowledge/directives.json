@@ -2873,7 +2873,7 @@
    "scope": [
     "process"
    ],
-   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are deleted automatically after use by the garbage man (stylebrain gc), whose rules he sees before it runs for real",
+   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are found automatically by the garbage man (stylebrain gc), which asks before deleting: nothing is deleted by itself, not on edit-lock release either, and gc --yes runs only on his yes to the list (18 Dec 2026: \"it can ask before deleting\")",
    "state": "built",
    "quote": "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use them that will not be used again, almost like an automatic garbage man",
    "held": [
@@ -3294,7 +3294,7 @@
    "scope": [
     "hook"
    ],
-   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist)",
+   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist). Loosened 18 Dec 2026: a lift opening is allowed with a note (see lift-opening-allowed-as-note); physique and knowledge openers still fail",
    "state": "built",
    "quote": "I don't think a heavy lift anymore. My physique is decent, but not great. And in my expert level knowledge, it doesn't help as much as it used to because, again, the market's oversaturated, which is why we need to find something interesting to capture attention in the first 3 seconds outside of those 3 things.",
    "held": [
@@ -3815,6 +3815,181 @@
      "file": "src/stylebrain/universe.py"
     }
    ]
+  },
+  {
+   "id": "vince-frames",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook"
+   ],
+   "rule": "Vince Wilkinson's proven Short scripts are kept as frames, almost word for word, with slots for Michael's own words, applied to stat maxing; no strongman topics, no Day N/100 check-in, not his sign-off or visuals",
+   "state": "built",
+   "quote": "I want you to also look at Vince Wilkinson's scripts and then take those structures and almost copy them, but apply them to stat maxing, right? It should be almost word for word, but obviously placeholders for what I'm saying. That way the pacing makes sense and we have a proven concept. But obviously not strongman stuff.",
+   "held": [
+    "code:src/stylebrain/frames.py",
+    "data:library/frames/vince.json"
+   ],
+   "verify": [
+    {
+     "command": "frames"
+    },
+    {
+     "file": "library/frames/vince.json"
+    }
+   ]
+  },
+  {
+   "id": "ideas-only-he-speaks-the-script",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "Do not write scripts or lines for him. Give ideas only: the premise, the loops and the shots. He speaks the script himself, and Claude then polishes his spoken words (keeping his sentences and flow). This holds until he says Claude understands pacing, natural flow and opening and closing hooks.",
+   "state": "gap",
+   "quote": "No I dont trust your scripts. They are too robotic and they dont flow. Until you understand pacing and natural flow and how to open and close hooks. You just give ideas. Then I will speak the script to you and the you will polish it",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "core-message-and-ego-twist",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "Core message candidates he likes: 'I maxed one stat, now I'm leveling the rest in public' or 'the only limit is the mind'. The persona carries an almost egotistical twist on purpose, so he is polarizing: it brings haters and people who are along for the ride.",
+   "state": "gap",
+   "quote": "I like the maxing one stat now I'm leveling the rest in public, or even the second one, the only limit is the mind. But also want to have some added twist where it's like I'm almost egotistical. And so this can make me polarizing which will both bring haters and then people who are genuinely along for the ride.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "calls-his-shot-enemy-is-the-mind",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "Persona: delusional about his own capabilities and he calls his shot in public (states the result before he has it). Not 'already a maxed game character'. The enemy is your own mind, close to how Togi thinks about it. Focus is powerlifting for now; running may come in later if it makes sense. Example claims he gives ('a 15-minute 3-mile after a year of training') are the flavour of a called shot, not goals he has set.",
+   "state": "gap",
+   "quote": "I think I'm delusional about my capabilities. So I don't want to say I'm already a max game character, but more so like a call your shot type thing. Or like, I believe that I can run a 15-minute 3-mile after only a year of training, stuff like that. Not that I actually want to do the running... right now, focusing on powerlifting, but also I'm going to incorporate some running down the road if it makes sense. The enemy is your own mind. Almost how Togi thinks about it.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "called-shot-900-before-24",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "His first called shot: a 900 kg total by the time he turns 24 (he wrote 'SEP 2024'; the year is being confirmed, September 2027 assumed). Series framing borrowed from Miles and Miles (YouTube/TikTok @milesanddmiles, 'Can I become an Ironman before X'): 'Can I total 900 kg before I turn 24?'",
+   "state": "gap",
+   "quote": "900kg by the time I turn 24 on SEP 2024. This actually has a nice framing because we can steal the videos from Miles and Miles on how he has his series on Can I Become an Iron Man before XYZ.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "gym-lifts-count-toward-900",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Gym lifts count toward the 900 kg called shot, so a training-day lift can move the total; a meet is not required",
+   "state": "gap",
+   "quote": "Gym lifts count.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "athletic-side-series-443-forty",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Side series in the style of Dylan Shannon's PowerJacked: how athletic he is at his bodyweight (sprint, jump, speed), anchored on his 4.43 s 40-yard dash; a side series beside the 900 kg called shot, not a replacement",
+   "state": "gap",
+   "quote": "I want to incorporate as a side series something like Dylanshannons powerjacked as to how I am so athletic at my bodywieght having run a 4.43s 40yd dash.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-laser-timed-sprints-fit-program",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The 4.43 s 40-yard dash was laser timed, and sprints and jumps can go into his program without a problem, so the athletic side series does not break stay-on-program",
+   "state": "gap",
+   "quote": "Laser. I can incorporate them into my program no problem",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-run-feb-2026",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "His laser-timed 4.43 s 40-yard dash was run in February 2026; say the month when the time is quoted",
+   "state": "gap",
+   "quote": "I ran my 40-yard dash this February.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-bodyweight-about-179",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "He weighed about 179 lb when he ran the laser-timed 4.43 forty in February 2026; say 'about 179' and use his weight on the day for the now side",
+   "state": "gap",
+   "quote": "I was like 179lbs",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "lift-opening-allowed-as-note",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A reel may open on the lift itself: box-check prints a note (put a question or a stake on screen with the lift) and never fails it. Physique-led and knowledge-led hooks still fail. The hook backtest does NOT prove lift openings help: about 3x the odds on the first 134 hooks fell to 1.5x on 271 hooks, not a clear result (corrected 18 Dec 2026). The note-only rule stays as his choice. This loosens box-hook-not-lift-physique-knowledge.",
+   "state": "built",
+   "quote": "Chose 'Allow it, as a note only' on the card 'Allow a reel to open on the lift itself in the box check?' (18 Dec 2026)",
+   "held": [
+    "check:box-check",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
+  },
+  {
+   "id": "series-900-on-miles-skeleton",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The calendar is built around the 900 before 24 series on the Miles and Miles skeleton: every episode opens with the same goal and deadline line in his words, then one promise of its own (a slice of the journey); build-up episodes are expected to be small and the payoff is the hit",
+   "state": "gap",
+   "quote": "That sounds good.",
+   "gap": "nothing reads this yet"
   },
   {
    "id": "hook-backtest-other-creators",

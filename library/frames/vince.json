@@ -1,0 +1,810 @@
+{
+ "creator": "Vince Wilkinson",
+ "channel": "UCLu4g6GGGHIe1ERUinp8ASA",
+ "read": "2026-12-16, from the YouTube auto-captions of 15 of his Shorts (17K to 1.78M views). Line order, length and joins are kept nearly word for word, as Michael asked; every strongman topic, his numbers, his sign-off and his Day N/100 check-in are taken out and left as [SLOTS].",
+ "asked": "Michael, 16 Dec 2026: look at Vince's scripts, take those structures and almost copy them, applied to stat maxing, almost word for word with placeholders for what he is saying, so the pacing is proven. Not strongman stuff.",
+ "never": [
+  "his sign-off line (use [SIGN_OFF], Michael's own, the same every video)",
+  "a Day N/100 counter or a 'drop your check-in' ask",
+  "strongman objects or events (stones, logs, yokes, Scotland stones)",
+  "his visuals or edit: these are the words and the order only"
+ ],
+ "frames": [
+  {
+   "id": "bet-ladder",
+   "name": "The bet ladder",
+   "source": {
+    "id": "Yq-ZtEow_DY",
+    "title": "Rules are rules",
+    "views": 1022405,
+    "seconds": 75
+   },
+   "why": "The first three lines make a deal with the viewer (like, comment, or go to the gym), so the viewer has a stake in every number after it. Then he only calls the number and one complaint per step, and the last step admits it was hard.",
+   "pace": "Deal said in 8 s. A new number every 2 to 3 s at first, then every 6 to 10 s as it gets hard, with one aside between. Honest line before the last attempt. About 75 s.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "Will he hit the first target? Closes when the first number lands, about 6 to 8 s; keep the deal tight so it closes by 6 s.",
+   "box": "The hook is the deal with the viewer, not the lift. Use a stat that is not his maxed lift (pull-ups, a shooting drill, a carry, a sprint split).",
+   "slots": {
+    "TEST": "the test in two or three words, said flat (Vince: the lift name)",
+    "TARGET_A": "the easy bar, tied to the viewer (Vince: your body weight)",
+    "TARGET_B": "the hard bar, double the first",
+    "PENALTY": "what the viewer has to do if he misses (Vince: go to the gym)",
+    "STEPS_1": "the first three or four numbers, called one per cut",
+    "ASIDE": "a hassle the weight or the place causes him",
+    "WHO": "a group he teases for it",
+    "STEP_A": "the number that meets TARGET_A",
+    "STEP_HARD": "the next number",
+    "BODY_PART": "the part that complained",
+    "STEP_LAST": "the last number before the final one",
+    "STEP_FINAL": "the final number",
+    "RESULT": "whether TARGET_B fell, in his words",
+    "SELF_JAB": "a jab at himself (Vince: I really need to go to the gym more)",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "[TEST].",
+     "opens": "what is he testing?"
+    },
+    {
+     "say": "If I hit [TARGET_A], you have to like the video.",
+     "opens": "what if he does more than that?"
+    },
+    {
+     "say": "If I hit [TARGET_B], you have to drop a comment.",
+     "opens": "and if he misses?"
+    },
+    {
+     "say": "And if I don't hit [TARGET_A], you need to [PENALTY].",
+     "opens": "so does he hit it?"
+    },
+    {
+     "say": "[STEPS_1].",
+     "opens": "when does it get hard?"
+    },
+    {
+     "say": "[STEP_A].",
+     "opens": "the like is earned, can he get the comment?"
+    },
+    {
+     "say": "I now have to [ASIDE], because [WHO] only [WHO_JOKE].",
+     "opens": "how much more is there?"
+    },
+    {
+     "say": "[STEP_HARD]. That was probably my last easy one.",
+     "opens": "how bad is the next one?"
+    },
+    {
+     "say": "[STEP_LAST]. My [BODY_PART] hated every minute of that.",
+     "opens": "is he going to stop?"
+    },
+    {
+     "say": "That should not have been as hard as I'm making it. That unfortunately felt pretty much like a max effort.",
+     "opens": "so does he try the last one?"
+    },
+    {
+     "say": "[STEP_FINAL].",
+     "opens": "did he hit the comment number?"
+    },
+    {
+     "say": "[RESULT]. [SELF_JAB].",
+     "opens": "what does he say to end it?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "TEST": "Pull-ups",
+    "TARGET_A": "[n]",
+    "TARGET_B": "[2n]",
+    "PENALTY": "go do one more set than you planned today",
+    "WHO": "the guys on the cable machines",
+    "WHO_JOKE": "leave me one bar"
+   }
+  },
+  {
+   "id": "max-hunt",
+   "name": "The max hunt",
+   "source": {
+    "id": "1HN1gtHV90M",
+    "title": "Stone to shoulder",
+    "views": 639414,
+    "seconds": 121
+   },
+   "why": "Name, one odd love, one mission line: the viewer knows the whole video in 5 s. Each step gets a number and a joke that compares it to someone. He refuses the easy help, fails once, says one stubborn line, then wins, and a friend beats him in the last second so the ending lands as a laugh.",
+   "pace": "Mission said by 4 s. A step every 10 to 15 s. The miss at about 60 percent through. The friend's bigger number in the last 8 s. About 2 min.",
+   "length": "stake with checkpoints, 90 to 150 s",
+   "loop1": "How far can he go? Opens at 2 s, the first step closes it by 9 s; trim the warm-up joke to close by 6 s.",
+   "box": "A stat that is not his maxed lift, climbed in steps: shooting distance, sprint time, carry weight, a fight drill.",
+   "slots": {
+    "NAME": "Michael",
+    "LIKE": "the stat he is levelling, said like a kid would say it",
+    "MISSION": "the most of something he can do (Vince: the heaviest rock I can put on my shoulder)",
+    "WARM_JOKE": "the obvious answer to how he warms up",
+    "STEP_1": "first number",
+    "STEP_2": "second number",
+    "COMPARE": "the X of your average Y joke",
+    "REALM_FROM": "the group the comparison teased",
+    "REALM_TO": "the stat he is levelling",
+    "STEP_3": "third number",
+    "EFFORT": "one word for how hard it got (Vince: oomph)",
+    "STEP_4": "fourth number",
+    "HELP": "the aid most people use for this",
+    "OBJECT": "the thing beating him",
+    "RESULT": "the win, said short",
+    "FRIEND": "a friend or teammate",
+    "FRIEND_NUMBER": "their bigger number"
+   },
+   "lines": [
+    {
+     "say": "My name's [NAME]. I like [LIKE].",
+     "opens": "what is he doing with it today?"
+    },
+    {
+     "say": "Today, we're going to find the [MISSION].",
+     "opens": "how does he even start?"
+    },
+    {
+     "say": "People ask me how I warm up for this. You just [WARM_JOKE].",
+     "opens": "what is the first number?"
+    },
+    {
+     "say": "[STEP_1]. All right, that was pretty easy.",
+     "opens": "what comes next?"
+    },
+    {
+     "say": "Now, we got the [STEP_2], [COMPARE].",
+     "opens": "when does it get serious?"
+    },
+    {
+     "say": "Out of the realm of [REALM_FROM], into the realm of [REALM_TO]. Next up, we got [STEP_3].",
+     "opens": "can he still do it easy?"
+    },
+    {
+     "say": "Actually, I had to use some [EFFORT]. All right, [STEP_4].",
+     "opens": "is he getting help on this one?"
+    },
+    {
+     "say": "Normally, you would use [HELP]. I hate it, so I'm not going to use any.",
+     "opens": "does skipping it cost him?"
+    },
+    {
+     "say": "Not my best.",
+     "opens": "is that where he stops?"
+    },
+    {
+     "say": "This [OBJECT] is simply not hard enough to beat me.",
+     "opens": "so what does he do?"
+    },
+    {
+     "say": "So, we're going to do it one more time and get it. Let's go.",
+     "opens": "does he get it?"
+    },
+    {
+     "say": "[RESULT]. Anyhoo, I hope you guys have a great day.",
+     "opens": "is there anything after that?"
+    },
+    {
+     "say": "Also, [FRIEND] just did this with [FRIEND_NUMBER]."
+    }
+   ],
+   "example": {
+    "NAME": "Michael",
+    "LIKE": "hitting targets",
+    "MISSION": "farthest target I can hit [n] times in a row",
+    "WARM_JOKE": "shoot the close ones before you shoot the far ones",
+    "REALM_FROM": "Call of Duty",
+    "REALM_TO": "actually aiming",
+    "HELP": "a rest for the gun",
+    "OBJECT": "target"
+   }
+  },
+  {
+   "id": "new-area",
+   "name": "New area unlocked",
+   "source": {
+    "id": "Cg13MzTaQbI",
+    "title": "Day 57/100 drop your check in!",
+    "views": 1779803,
+    "seconds": 77
+   },
+   "why": "His biggest Short. Place and task in the first line, a told-you fact plus a pun, a mock warm-up, then the legend: 'never been done, might stay that way'. He fails it honestly and the joke carries the miss. Fits stat maxing exactly: a new area and its boss.",
+   "pace": "Place and task by 2 s. The fact and pun by 8 s. The mock warm-up 8 to 22 s. The legend at 22 s. Attempts with almost no talk from 32 to 66 s. Sign-off and a place joke in the last 10 s. About 77 s.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "What is in this place? Opens at 0 s, the fact closes it at about 5 s and the pun opens the next.",
+   "box": "The hook is the place and its legend. His lifting can be the proof he walks in with, never the first line.",
+   "slots": {
+    "PLACE": "the new area",
+    "TASK": "what he will do there, in two words",
+    "FACT": "what he was told about the main thing (a number if there is one)",
+    "PUN": "how it looks to him instead",
+    "EASY": "a small easy warm-up thing",
+    "SILLY": "a silly second warm-up thing",
+    "LEGEND": "the one everyone talks about here",
+    "NEVER": "what has never been done with it",
+    "SNAG": "what makes it harder today",
+    "WEAK": "the word for what he has to stop being",
+    "RESULT": "the honest result",
+    "PLACE_FINISH": "the local way to finish the day",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "Today, we're at [PLACE]. Let's [TASK].",
+     "opens": "what is there to do here?"
+    },
+    {
+     "say": "I've been told this one [FACT], but to me it looks more like [PUN].",
+     "opens": "how does he get ready for it?"
+    },
+    {
+     "say": "When you're doing [TASK] at [PLACE], you really need to make sure you warm up.",
+     "opens": "what does that warm-up look like?"
+    },
+    {
+     "say": "So, you're going to do like three of these [EASY]. And then at least two of these [SILLY].",
+     "opens": "and then what?"
+    },
+    {
+     "say": "And then you're just going to look at the view. That's about it.",
+     "opens": "what is the real test?"
+    },
+    {
+     "say": "This one's [LEGEND]. I was told it's never been [NEVER]. It might stay that way.",
+     "opens": "does he do it?"
+    },
+    {
+     "say": "[SNAG]. All right. The answer is to stop being [WEAK].",
+     "opens": "does that work?"
+    },
+    {
+     "say": "Great view, though, huh?",
+     "opens": "is he giving up?"
+    },
+    {
+     "say": "Yeah, I need a breather.",
+     "opens": "does he get it in the end?"
+    },
+    {
+     "say": "[RESULT], but that was fun.",
+     "opens": "how does he close it?"
+    },
+    {
+     "say": "[SIGN_OFF], and when at [PLACE], [TASK].",
+     "opens": "what is left to do?"
+    },
+    {
+     "say": "Now I got to [PLACE_FINISH]."
+    }
+   ],
+   "example": {
+    "PLACE": "a boxing gym",
+    "TASK": "go a round",
+    "SNAG": "He's a lot faster than me",
+    "WEAK": "slow"
+   }
+  },
+  {
+   "id": "do-this-instead",
+   "name": "Stop wasting your time, do this instead",
+   "source": {
+    "id": "RkGYBs11LXQ",
+    "title": "Workout Routine for Strength",
+    "views": 336613,
+    "seconds": 72
+   },
+   "also": [
+    {
+     "id": "ZjygnIdOEf0",
+     "title": "Train your core like a strongman",
+     "views": 219345,
+     "seconds": 19
+    },
+    {
+     "id": "yfL1EBlTaC0",
+     "title": "How to grow the arms",
+     "views": 182781,
+     "seconds": 23
+    },
+    {
+     "id": "XsuDvaD73gg",
+     "title": "How to grow the arms",
+     "views": 152911,
+     "seconds": 29
+    }
+   ],
+   "why": "His most repeated hit shape. Enemy line, credential, 'anyone can do this', then three moves each with a dose and a progression rule, one honest aside per move, a running visual gag, and 'stop complaining, find a way'. Value earns saves and follows.",
+   "pace": "Claim and credential by 5 s. A new move every 10 to 20 s. Dose said in one breath. Finisher left to the viewer. About 70 s; the 20 to 30 s version is the claim plus three moves named fast.",
+   "length": "counted loop, 40 to 90 s (short version: two beats, 18 to 35 s)",
+   "loop1": "Do what instead? Opens at 0 s, the credential and first move close it by 8 s; cut 'you don't need' to close by 6 s.",
+   "box": "box-check refuses 'stop wasting' as a hook, because it leads with knowledge. Use the stat maxing hook line instead (an elite lifter's plan for a stat he is still levelling), and keep 'stop wasting' as a trial variant only.",
+   "box_hook": "My [MAXED_STAT] is maxed. My [STAT] is level [LEVEL]. This is what I'm doing about it.",
+   "short_hook": "Your [ROUTINE] is a genuine waste of time. If you want [RESULT], this is what you're going to do.",
+   "slots": {
+    "WASTE": "what the viewer is wasting time on",
+    "INSTEAD": "the plan",
+    "CREDENTIAL": "his real credential",
+    "STAT": "the stat this plan trains",
+    "ANYWHERE": "where anyone can do it",
+    "DONT_NEED": "the gear they think they need",
+    "MOVE_1": "first move",
+    "DOSE_1": "sets, reps or time",
+    "TOP_1": "the top of the range",
+    "PROGRESS_1": "what to do when they hit it",
+    "MOVE_2": "second move",
+    "FANCY": "the fancy version people think they need",
+    "WHY_FANCY": "the honest reason he uses it today",
+    "BENEFIT_2": "what move two does",
+    "DOSE_2": "dose for move two",
+    "GAG": "what looks off about him on camera",
+    "GAG_WHY": "the embarrassing reason",
+    "MOVE_3": "third move",
+    "DOSE_3": "dose for move three",
+    "TOP_3": "the top number",
+    "LOW_3": "the bottom number",
+    "EASIER_3": "the easier option for anyone who can't",
+    "FINISH": "the open choice to finish",
+    "LAST_JOKE": "the only thing left to do",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "Stop wasting your time [WASTE]. Do this [INSTEAD] instead.",
+     "opens": "who is he to say that?"
+    },
+    {
+     "say": "I'm [CREDENTIAL]. This is how I train [STAT], but anyone can do this [ANYWHERE]. You don't need [DONT_NEED].",
+     "opens": "so what is first?"
+    },
+    {
+     "say": "First up is [MOVE_1]. We're doing [DOSE_1].",
+     "opens": "how do you know when to go harder?"
+    },
+    {
+     "say": "If you get [TOP_1], [PROGRESS_1] and see what you can do.",
+     "opens": "what is the second one?"
+    },
+    {
+     "say": "Exercise two is [MOVE_2]. You don't have to use [FANCY] for this.",
+     "opens": "then why is he using it?"
+    },
+    {
+     "say": "I'm only using it because [WHY_FANCY].",
+     "opens": "what does move two even do?"
+    },
+    {
+     "say": "But [MOVE_2] is great to [BENEFIT_2]. Again, [DOSE_2], and move on.",
+     "opens": "why does he look like that?"
+    },
+    {
+     "say": "If you're wondering why I'm [GAG], it's because [GAG_WHY].",
+     "opens": "what is the third one?"
+    },
+    {
+     "say": "Third is [MOVE_3]. You're going to do [DOSE_3].",
+     "opens": "what if that is too easy or too hard?"
+    },
+    {
+     "say": "If you get all [TOP_3], go harder. If you don't get [LOW_3], do as many as you can or [EASIER_3].",
+     "opens": "what if you think you can't?"
+    },
+    {
+     "say": "Stop complaining. Find a way.",
+     "opens": "is that the whole plan?"
+    },
+    {
+     "say": "After those three, you're going to go ahead and do [FINISH].",
+     "opens": "how does he end it?"
+    },
+    {
+     "say": "And that, ladies and gentlemen, is the [INSTEAD]. Only thing left to do is [LAST_JOKE].",
+     "opens": "anything else?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "CREDENTIAL": "a 760 kilo powerlifter",
+    "STAT": "my two-mile",
+    "INSTEAD": "run session",
+    "ANYWHERE": "on any track",
+    "DONT_NEED": "a running coach",
+    "LAST_JOKE": "lie on the track for a minute"
+   }
+  },
+  {
+   "id": "same-answer",
+   "name": "Same answer three times",
+   "source": {
+    "id": "V44tXkMi3-Y",
+    "title": "Any questions?",
+    "views": 262694,
+    "seconds": 22
+   },
+   "why": "A serious setup, then three goals that get the same three things in a new order. The viewer catches the joke on the second goal and stays for the third. 22 s, so it replays.",
+   "pace": "Setup 4 s, each goal about 5 s, sign-off 3 s. 20 to 25 s, ends straight into the first line for the replay.",
+   "length": "two beats, 18 to 35 s",
+   "loop1": "What are the right picks for each goal? Opens at 0 s, goal one closes it at about 8 s and opens 'and for other goals?'.",
+   "box": "Make the three things his stats (lift, run, sleep, fight), so the joke is the stat maxing message: you need all of them whatever you want.",
+   "slots": {
+    "CHOICES": "what the viewer is choosing (Vince: the exercises you're choosing)",
+    "GOAL_A": "first goal",
+    "GOAL_B": "second goal",
+    "GOAL_C": "the plainest goal",
+    "X": "first thing",
+    "Y": "second thing",
+    "Z": "third thing",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "The [CHOICES] you're making need to match your goals.",
+     "opens": "so what matches which goal?"
+    },
+    {
+     "say": "If you want to [GOAL_A], you need to be doing [X], [Y], and [Z].",
+     "opens": "what about other goals?"
+    },
+    {
+     "say": "If you're trying to [GOAL_B], you need to be doing [Y], [Z], and [X].",
+     "opens": "wait, is it the same list?"
+    },
+    {
+     "say": "If you're just trying to [GOAL_C], you need to be doing [Z]. [X]. And [Y].",
+     "opens": "is there a catch?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "CHOICES": "stats you're training",
+    "GOAL_A": "get strong",
+    "GOAL_B": "look good",
+    "GOAL_C": "be healthy",
+    "X": "lifting",
+    "Y": "running",
+    "Z": "sleeping eight hours"
+   }
+  },
+  {
+   "id": "receipt",
+   "name": "The receipt",
+   "source": {
+    "id": "bP-IxpAmtck",
+    "title": "How low can I get this?",
+    "views": 64022,
+    "seconds": 77
+   },
+   "why": "Every line is an amount and a price, so the running total is the loop. One aside every three items. The total is compared to one thing everyone buys, and the last line sets a lower target, which is the next video.",
+   "pace": "One item every 2 to 3 s, almost no pauses. Total at about 60 s. The target for next time in the last 10 s. About 75 s.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "How much does all this cost? Opens at 0 s on a silly first item, closes on its price at 3 s.",
+   "box": "The stat is the bulk (to 90 kg) or a side skill's gear. The hook is the price, never the lift.",
+   "slots": {
+    "FIRST_ITEM": "the silliest item, said first",
+    "FIRST_AMOUNT": "how much of it",
+    "FIRST_PRICE": "what it costs",
+    "ITEMS": "each later item as AMOUNT of ITEM, that's PRICE (one line each)",
+    "ASIDE": "one aside every three items (cheaper than a brand, how he buys it, a joke)",
+    "TOTAL": "the grand total",
+    "SAME_AS": "one thing everyone buys that costs the same",
+    "TARGET": "the lower number he will try for next",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "I use like [FIRST_AMOUNT] of [FIRST_ITEM] a day, but that's still only like [FIRST_PRICE].",
+     "opens": "what else is in there?"
+    },
+    {
+     "say": "[ITEM_2_AMOUNT] of [ITEM_2], that's [ITEM_2_PRICE].",
+     "opens": "is it all that cheap?"
+    },
+    {
+     "say": "[ITEM_3_AMOUNT] of [ITEM_3], that's [ITEM_3_PRICE], and that's way cheaper than [BRAND].",
+     "opens": "how does he keep it that low?"
+    },
+    {
+     "say": "[ITEM_4_AMOUNT] of [ITEM_4]. I buy the [BULK_SIZE], so that's [ITEM_4_PRICE] a day.",
+     "opens": "what is the expensive one?"
+    },
+    {
+     "say": "[ITEMS]",
+     "opens": "what does it all add up to?"
+    },
+    {
+     "say": "And that's a grand total of [TOTAL], which is about the same as [SAME_AS].",
+     "opens": "can he do it for less?"
+    },
+    {
+     "say": "That being said, I think there is a way to do this for a lot cheaper.",
+     "opens": "how much cheaper?"
+    },
+    {
+     "say": "I'm going to see if I can get this down to about [TARGET].",
+     "opens": "can he get it there?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "FIRST_ITEM": "hot sauce",
+    "SAME_AS": "one delivery burger meal with tip",
+    "TARGET": "[half the total]"
+   }
+  },
+  {
+   "id": "day-in-my-life",
+   "name": "If you didn't know, this is a day in my life",
+   "source": {
+    "id": "h8ad878-vNY",
+    "title": "Day 17. Lock in",
+    "views": 54824,
+    "seconds": 67
+   },
+   "also": [
+    {
+     "id": "hNxRlZnC5zQ",
+     "title": "How'd you get after it today?",
+     "views": 72379,
+     "seconds": 42
+    }
+   ],
+   "why": "The first line is who he is and the two odd goals, so every later clip has a reason. Past tense, one action per line, each with one small quirk. A small problem halfway (no prepped food), a test of the fix, and a self-aware last question.",
+   "pace": "Who-and-what by 4 s. One action every 2 to 4 s, no pauses. The problem at about 35 percent. The taste test at 75 percent. About 65 s.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "What does a day look like for someone training for all of that? Opens at 0 s, the first action at 5 s closes it.",
+   "box": "The two odd goals are the box: his maxed lift plus the stat he is levelling. No day counter.",
+   "slots": {
+    "WHO": "what he is",
+    "GOAL_1": "the stat he is levelling",
+    "GOAL_2": "a second stat or side quest",
+    "RITUAL": "how every day starts",
+    "MEAL_1": "the first meal",
+    "SAW": "something impressive someone else did",
+    "SESSION": "the session",
+    "GEAR": "a piece of gear he likes",
+    "LIKE_WHO": "who it makes him feel like",
+    "MOVES": "what he did in the session",
+    "SIDE_GOAL": "a silly thing he practised",
+    "PROBLEM": "what went wrong",
+    "FIX": "where he went to fix it",
+    "WANTED": "what he wanted",
+    "FOUND": "the odd thing he found instead",
+    "MEAL_2": "the meal after",
+    "SMALL_THING": "what it was all for",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "So, if you didn't know, I'm [WHO] training for [GOAL_1] and [GOAL_2].",
+     "opens": "how does that even fit in one day?"
+    },
+    {
+     "say": "And this is a day in my life.",
+     "opens": "what does a day like that look like?"
+    },
+    {
+     "say": "Always got to start the day [RITUAL].",
+     "opens": "then what?"
+    },
+    {
+     "say": "Had [MEAL_1], and then watched [SAW] before getting into my [SESSION].",
+     "opens": "what is the session?"
+    },
+    {
+     "say": "I've been liking these [GEAR], mainly because they make me feel like [LIKE_WHO].",
+     "opens": "what did he train?"
+    },
+    {
+     "say": "Then got into [MOVES], and then practised to be [SIDE_GOAL].",
+     "opens": "what is the rest of the day?"
+    },
+    {
+     "say": "[PROBLEM], so I headed to [FIX].",
+     "opens": "what did he get?"
+    },
+    {
+     "say": "I wanted [WANTED], but just found [FOUND], so we gave it a shot. What could go wrong?",
+     "opens": "is it any good?"
+    },
+    {
+     "say": "I was a little skeptical right here.",
+     "opens": "so how is it?"
+    },
+    {
+     "say": "[MEAL_2]. Moment of truth on the [FOUND].",
+     "opens": "does he like it?"
+    },
+    {
+     "say": "It's not too bad. All right, I'm not going to cap. I kind of like it. Sue me.",
+     "opens": "was all this worth it?"
+    },
+    {
+     "say": "Is this a little excessive for [SMALL_THING]? Yes, but it is what it is.",
+     "opens": "how does he end it?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "WHO": "a powerlifter with a 760 kilo total",
+    "GOAL_1": "a 12-minute two-mile",
+    "GOAL_2": "my first fight"
+   }
+  },
+  {
+   "id": "three-things",
+   "name": "Two highs and three things",
+   "source": {
+    "id": "7X3woD7e7P8",
+    "title": "3 factors for getting lean",
+    "views": 64430,
+    "seconds": 64
+   },
+   "why": "Two opposite bests in two lines (leanest, then strongest) make the viewer ask how both. Then 'I would attribute that to three things' gives a counted loop, and the third thing ends on a line aimed at the viewer.",
+   "pace": "Both bests by 6 s. Three things at about 10, 18 and 35 s, the third longest. About 60 s, one take to camera.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "How is he at both at once? Opens at 3 s, closes at 8 s with 'three things', which opens the count.",
+   "box": "The two bests are two stats (strongest and fastest, strongest and leanest). The hook is the pair, never one lift.",
+   "slots": {
+    "FROM": "start month or year",
+    "TO": "end month or year",
+    "BEST_1": "first best (leanest, fastest)",
+    "BEST_2": "the opposite best (strongest)",
+    "THING_1": "first reason",
+    "PROOF_1": "a plain fact that proves it",
+    "AREA_2": "the area of the second reason (training, food, sleep)",
+    "THING_2": "second reason",
+    "RESULT_2": "what it did",
+    "THING_3": "third reason",
+    "PROOF_3": "what that looks like day to day",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "Between [FROM] and [TO], I got to one of the [BEST_1] points I've ever been at in my life.",
+     "opens": "and where is he now?"
+    },
+    {
+     "say": "And today, I'm at one of the [BEST_2] points I've ever been at in my life.",
+     "opens": "how is he both?"
+    },
+    {
+     "say": "And I would attribute that to three things.",
+     "opens": "what is the first?"
+    },
+    {
+     "say": "The first of which is just [THING_1]. [PROOF_1].",
+     "opens": "what is the second?"
+    },
+    {
+     "say": "[AREA_2]-wise, I've continued to [THING_2].",
+     "opens": "what did that do for him?"
+    },
+    {
+     "say": "And I think that helped me [RESULT_2].",
+     "opens": "and the third?"
+    },
+    {
+     "say": "And finally, it's just [THING_3]. [PROOF_3].",
+     "opens": "what does that mean for the viewer?"
+    },
+    {
+     "say": "Not every single day is going to be your best day.",
+     "opens": "so what counts?"
+    },
+    {
+     "say": "Show me your worst day. Show me what you still get done on the days that aren't perfect.",
+     "opens": "why the worst day?"
+    },
+    {
+     "say": "And that's how I can know if you're going to actually get somewhere or not.",
+     "opens": "how does he end it?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "FROM": "November 2022",
+    "BEST_1": "[fastest two-mile]",
+    "BEST_2": "strongest",
+    "AREA_2": "Training"
+   }
+  },
+  {
+   "id": "two-goals",
+   "name": "Training for two things at once",
+   "source": {
+    "id": "IbshG9xiZJo",
+    "title": "Day 98/100, drop your check in Beast!",
+    "views": 46843,
+    "seconds": 89
+   },
+   "why": "An absurd pair of goals, then 'so this session has to reflect that'. A nagging problem is 'solved' with a silly fix, then a real admission that one stat got worse as the other got better. That admission is the stat maxing story in one line.",
+   "pace": "Two goals by 3 s. The silly fix at 18 s. The top set at 25 s. The admission at 48 s. Viewer push in the last 5 s. About 90 s.",
+   "length": "counted loop, 40 to 90 s",
+   "loop1": "How do you train for both? Opens at 0 s, 'this session has to reflect that' closes it at 4 s and opens what the session is.",
+   "box": "The pair is the box: 900 kilos and a 12-minute two-mile. Keep his real numbers; never script him struggling at the run.",
+   "slots": {
+    "GOAL_A": "the big goal",
+    "GOAL_B": "the goal that does not fit with it",
+    "SESSION": "today's session",
+    "MAIN_WORK": "the main work",
+    "PROBLEM": "a small nagging problem",
+    "SILLY_FIX": "the silly fix",
+    "NUMBER": "the top number",
+    "SAFETY": "something that should be checked",
+    "BACKOFF": "the back-off work",
+    "WEAKER": "the stat that got worse",
+    "BETTER": "the stat that got better",
+    "WHY": "why one cost the other",
+    "CUE": "one real cue on the next move",
+    "SWITCH_FROM": "what he used to do",
+    "SWITCH_TO": "what he does now",
+    "SWITCH_WHY": "the funny honest reason",
+    "PUSH": "what the viewer should go do",
+    "SIGN_OFF": "Michael's own sign-off"
+   },
+   "lines": [
+    {
+     "say": "I'm training to [GOAL_A] and [GOAL_B].",
+     "opens": "how do you train for both?"
+    },
+    {
+     "say": "So, this [SESSION] has to reflect that.",
+     "opens": "what is in it?"
+    },
+    {
+     "say": "First thing we're going to do here is [MAIN_WORK].",
+     "opens": "is anything in the way?"
+    },
+    {
+     "say": "I have [PROBLEM] and it's been making me really annoyed lately.",
+     "opens": "so what does he do about it?"
+    },
+    {
+     "say": "Don't worry, guys. Problem is solved. I just [SILLY_FIX]. So, we can ignore it.",
+     "opens": "does the top set go?"
+    },
+    {
+     "say": "[NUMBER] loaded up. Do we think [SAFETY] is good enough? It'll be fine.",
+     "opens": "does it go?"
+    },
+    {
+     "say": "Now that that tomfoolery is done with, we're going to do [BACKOFF].",
+     "opens": "what is the catch with training both?"
+    },
+    {
+     "say": "Funny enough, my [WEAKER] has actually gotten worse as I've gotten better at [BETTER], by virtue of [WHY].",
+     "opens": "is he fixing it?"
+    },
+    {
+     "say": "But I really want to build that back up. [CUE].",
+     "opens": "what else changed?"
+    },
+    {
+     "say": "I recently switched from [SWITCH_FROM] to [SWITCH_TO] because honestly, [SWITCH_WHY].",
+     "opens": "what is left?"
+    },
+    {
+     "say": "I'm going to finish that up, but it's time for you to [PUSH].",
+     "opens": "how does he sign off?"
+    },
+    {
+     "say": "[SIGN_OFF]."
+    }
+   ],
+   "example": {
+    "GOAL_A": "total 900 kilos",
+    "GOAL_B": "run a 12-minute two-mile"
+   }
+  }
+ ]
+}

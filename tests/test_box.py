@@ -41,7 +41,10 @@ def test_missing_loop_chain_and_slow_close():
 
 
 def test_hook_must_not_lead_with_lift_physique_or_knowledge():
-    for hook in ("New PR: 600 deadlift", "3 cues for a bigger bench", "How to brace on a squat", "As an elite powerlifter, here is my take"):
+    lift = idea(hook="New PR: 600 deadlift")
+    assert not any("leads with" in b for b in box.check_idea(lift))      # a lift opening is allowed (hook backtest)
+    assert "question or a stake" in box.idea_notes(lift)[0] and box.idea_notes(idea()) == []
+    for hook in ("3 cues for a bigger bench", "How to brace on a squat", "As an elite powerlifter, here is my take"):
         assert any("leads with" in b for b in box.check_idea(idea(hook=hook))), hook
     assert any("placeholder" in b for b in box.check_idea(idea(hook="[hook]")))
 

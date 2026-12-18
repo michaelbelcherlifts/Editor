@@ -31,10 +31,15 @@ FILMING_LINE = "FILMING: solo tripod and mic, inside his programmed session, no 
 # Length bands from the 49-video study he confirmed (`length-from-loops`): what a structure can carry.
 LENGTH_BANDS = {"one loop": (8, 16), "two beats": (18, 35), "counted loop": (40, 90), "stake with checkpoints": (150, 180)}
 
-# A hook that leads with the lift, his body or his expertise. Each pattern is one way those openers start.
-LIFT_LED = (
+# A hook that opens on the lift itself. A note, never a fail: his choice on 18 Dec 2026. The hook backtest does not
+# prove lift openings help (3x the outlier odds on 134 hooks fell to 1.5x on 271, not a clear result).
+LIFT_FIRST = (
     r"^\s*(new |all[- ]time |lifetime )?(pr|pb|personal (record|best))\b",
     r"^\s*\d{3,4}\s*(lb|lbs|kg|kilos?|pounds?)\b",
+)
+LIFT_NOTE = "hook opens on the lift (\"{0}\"): allowed; put a question or a stake on screen with it so the lift opens a loop"
+# A hook that leads with his body or his expertise. Each pattern is one way those openers start.
+LIFT_LED = (
     r"^\s*(how to|\d+ (cues?|tips?|mistakes?|exercises?|rules?) )",
     r"^\s*(the )?(best|top \d+|only) (exercise|cue|way|tip)s?\b",
     r"^\s*(stop|never) (doing|wasting)\b",
@@ -105,7 +110,7 @@ def check_idea(idea: dict) -> list[str]:
     else:
         led = _hits(LIFT_LED, hook)
         if led:
-            out.append(f"hook leads with the lift, his physique or his knowledge (\"{led[0]}\"); the hook is the twist")
+            out.append(f"hook leads with his physique or his knowledge (\"{led[0]}\"); the hook is the twist")
         for v in voice_check(hook):
             if v["tell"] != "long-line":
                 out.append(f"hook reads as machine-written: {v['tell']} (\"{v['found']}\")")
@@ -118,6 +123,12 @@ def check_idea(idea: dict) -> list[str]:
         if found:
             out.append(f"{line} (\"{found[0]}\")")
     return out
+
+
+def idea_notes(idea: dict) -> list[str]:
+    """Reminders that never fail an idea."""
+    led = _hits(LIFT_FIRST, (idea.get("hook") or "").strip())
+    return [LIFT_NOTE.format(led[0])] if led else []
 
 
 def check_plan(plan, ids: list[str] | None = None, start: str | None = None, days: int = 14, held: bool = False) -> dict[str, list[str]]:
@@ -140,10 +151,11 @@ def check_plan(plan, ids: list[str] | None = None, start: str | None = None, day
     return out
 
 
-def format_plan_check(plan, found: dict[str, list[str]], checked: int | None = None) -> str:
+def format_plan_check(plan, found: dict[str, list[str]], checked: int | None = None, noted: list[str] | None = None) -> str:
+    notes = [f"note  {i['id']}  {n}" for i in plan.ideas if i["id"] in (noted or ()) for n in idea_notes(i)]
     if not found:
-        return "Every idea checked fits the box." if checked is None else f"All {checked} ideas checked fit the box."
-    lines = []
+        return "\n".join([("Every idea checked fits the box." if checked is None else f"All {checked} ideas checked fit the box.")] + notes)
+    lines = notes
     for iid, bad in found.items():
         lines.append(f"{iid}  {plan.idea(iid)['title'][:70]}")
         lines += [f"    {b}" for b in bad]

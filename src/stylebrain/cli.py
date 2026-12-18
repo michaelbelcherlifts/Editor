@@ -881,7 +881,7 @@ def cmd_gc(args) -> None:
         print(f"deleted {len(found)} files, {_gb(freed)} freed; each is listed in {gc.log_path()}. "
               f"{gc.free_disk():.0f} GB free now")
     else:
-        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: run again with --yes "
+        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: show him this list, and run again with --yes only on his yes "
               "(`gc --rules` prints what is kept and why)")
 
 
@@ -4734,9 +4734,42 @@ def cmd_box_check(args) -> None:
     found = box.check_plan(plan, ids=ids, start=args.start, days=args.days, held=args.held)
     if args.json:
         print(json.dumps(found, indent=2)); return
-    print(box.format_plan_check(plan, found))
+    print(box.format_plan_check(plan, found, noted=ids))
     if found:
         raise SystemExit(1)
+
+
+def cmd_frames(args) -> None:
+    from . import frames
+    if not args.id:
+        print(frames.format_list(frames.load(args.creator))); return
+    fr = frames.get(args.id)
+    if not (args.example or args.fill or args.out):
+        print(frames.format_frame(fr)); return
+    vals = {}
+    for kv in args.fill or []:
+        key, _, val = kv.partition("=")
+        vals[key.strip().upper()] = val
+    text = frames.fill(fr, vals, example=args.example)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text)
+        print(f"wrote {args.out}; {len(frames.SLOT.findall(text))} slots left for him. Next: stylebrain voice-check {args.out}")
+    else:
+        print(text, end="")
+
+
+def cmd_sprint_time(args) -> None:
+    from . import sprint
+    try:
+        cols, fps = sprint.column_motion(args.clip, start=args.start, end=args.end)
+        r = sprint.time_run(cols, fps, args.start_x, args.finish_x)
+    except sprint.SprintError as e:
+        raise EditError(str(e)) from e
+    r["start_s"], r["finish_s"] = round(r["start_s"] + args.start, 3), round(r["finish_s"] + args.start, 3)
+    if args.stills:
+        r["stills"] = sprint.stills(args.clip, r, args.start_x, args.finish_x, args.stills)
+    print(json.dumps(r, indent=2) if args.json else sprint.format_result(r) + ("\n  check by eye: " + ", ".join(r["stills"]) if args.stills else ""))
 
 
 def cmd_box_laws(args) -> None:
@@ -6616,7 +6649,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--json", action="store_true"), A("--rules", action="store_true", help="print what is kept and what goes"),
         A("--hold", action="append", help="never sweep this reel"), A("--unhold", action="append"),
         A("--finish", action="append", help="mark a reel finished: its working files may go"),
-        A("--auto", choices=["on", "off"], help="sweep by itself after every edit-lock release"))
+        A("--auto", choices=["on", "off"], help="after every edit-lock release, say what could go (it never deletes by itself)"))
     add("dm-log", cmd_dm_log, "the reels he DMs to the burner: merge a dm_scout.js list, list the unstudied ones",
         A("file", nargs="?", help="JSON from dm_scout.js (window.__dm.log)"), A("--sender"),
         A("--mark", help="a shortcode to mark studied"), A("--note"), A("--built", action="append"))
@@ -6666,6 +6699,17 @@ def main(argv: list[str] | None = None) -> None:
     add("box-check", cmd_box_check, "does each planned idea fit the box: loop chain in the note, loop 1 closed by 6 s, hook not the lift, on program, fitness only",
         A("ids", nargs="*", help="idea ids (default: every reel posted in the window)"), A("--start", help="first day, YYYY-MM-DD (default today)"),
         A("--days", type=int, default=14), A("--held", action="store_true", help="check ideas on hold too"), A("--json", action="store_true"))
+    add("frames", cmd_frames, "proven creators' scripts as line-by-line frames with [SLOTS] (Vince Wilkinson's Shorts, 16 Dec): list, show one, or write a script from one",
+        A("id", nargs="?", help="a frame id; none lists them by views"), A("--creator", help="only this creator's frames (file stem, such as vince)"),
+        A("--example", action="store_true", help="fill the stat maxing example values"),
+        A("--fill", nargs="*", metavar="SLOT=TEXT", help="values for slots; a slot left out stays in brackets for him"),
+        A("--out", help="write the script here (one spoken line per line, # opens: under each)"))
+    add("sprint-time", cmd_sprint_time, "time a sprint from a side-on tripod clip by counting frames (first movement at the start cone to the finish cone)",
+        A("clip"), A("--start-x", type=float, required=True, help="where the start line is across the frame, 0 (left) to 1 (right)"),
+        A("--finish-x", type=float, required=True, help="where the finish line is across the frame, 0 to 1"),
+        A("--from", dest="start", type=float, default=0.0, help="start looking here (seconds), after he has settled on the line"),
+        A("--to", dest="end", type=float, help="stop looking here (seconds)"),
+        A("--stills", metavar="DIR", help="save the start and finish frames with both lines drawn"), A("--json", action="store_true"))
     add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
         A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
         A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
