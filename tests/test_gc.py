@@ -77,3 +77,14 @@ def test_delete_stays_inside_roots_and_logs(tmp_path):
 
 def test_auto_off_by_default_deletes_nothing_on_release(tmp_path):
     assert gc.after_release("anything") == ""
+
+
+def test_release_never_deletes_even_with_auto_on(tmp_path, monkeypatch):
+    junk = tmp_path / "junk.png"
+    junk.write_bytes(b"x" * 10)
+    monkeypatch.setattr(gc, "load", lambda: gc.Settings(roots=[str(tmp_path)], auto=True))
+    monkeypatch.setattr(gc, "sweep", lambda s, only=None: {"reels": {}, "skipped": {}})
+    monkeypatch.setattr(gc, "garbage", lambda report: [gc.Verdict(str(junk), 10, "check still", True)])
+    monkeypatch.setattr(gc, "delete", lambda *a, **k: (_ for _ in ()).throw(AssertionError("deleted on release")))
+    said = gc.after_release("anything")
+    assert "Nothing was deleted" in said and "his yes" in said and junk.exists()

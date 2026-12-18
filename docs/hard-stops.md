@@ -111,7 +111,7 @@ nothing about what the maker thinks is fixed. What they found goes in `--reviewe
 
 Michael: "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use
 them that will not be used again". `stylebrain gc` lists one-use files; `gc --rules` prints exactly what is kept and
-what goes. It deletes only with `--yes`, or by itself after `edit-lock release` once he has turned `gc --auto on`.
+what goes. It deletes only with `--yes`, and `--yes` is run only after he has seen the list and said yes (18 Dec 2026: "it can ask before deleting"). `edit-lock release` never deletes; with `gc --auto on` it only says what could go.
 It never touches an external drive, camera originals, exports, downloads, the asset library, markers, text files,
 media a saved Resolve timeline points at, the reel the edit lock names, or a reel on hold (`gc --hold REEL`). Every
 deletion is logged in `~/.stylebrain/gc-log.jsonl`.
