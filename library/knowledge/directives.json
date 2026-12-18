@@ -3978,6 +3978,18 @@
      "file": "src/stylebrain/box.py"
     }
    ]
+  },
+  {
+   "id": "series-900-on-miles-skeleton",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The calendar is built around the 900 before 24 series on the Miles and Miles skeleton: every episode opens with the same goal and deadline line in his words, then one promise of its own (a slice of the journey); build-up episodes are expected to be small and the payoff is the hit",
+   "state": "gap",
+   "quote": "That sounds good.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
