@@ -3,6 +3,12 @@ name: script
 description: Use when Michael wants a video planned or written before he films, or wants better hooks, such as "write me a script", "what should I say", "give me hook ideas", "plan this video", "rewrite this hook", "help me find the story" or "prep me for this shoot".
 ---
 
+> **Standing rule, 18 Dec 2026 (`ideas-only-he-speaks-the-script`).** Michael: "I dont trust your scripts. They are too
+> robotic and they dont flow... You just give ideas. Then I will speak the script to you and then you will polish it."
+> Until he lifts this, do not write lines for him. Give the premise, the loop chain and the shots. When he sends his
+> spoken take, polish that: keep his sentences and word flow, cut repeats, fix the order of loops. The script drafts in
+> project files `scripts/box-2026-12-16/` are not to be shown to him as lines to say.
+
 # Writing a script: story first, then the hook, then the lines
 
 The look of a video never rescues a weak story. So write in this order and

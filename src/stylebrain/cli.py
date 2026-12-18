@@ -4759,6 +4759,19 @@ def cmd_frames(args) -> None:
         print(text, end="")
 
 
+def cmd_sprint_time(args) -> None:
+    from . import sprint
+    try:
+        cols, fps = sprint.column_motion(args.clip, start=args.start, end=args.end)
+        r = sprint.time_run(cols, fps, args.start_x, args.finish_x)
+    except sprint.SprintError as e:
+        raise EditError(str(e)) from e
+    r["start_s"], r["finish_s"] = round(r["start_s"] + args.start, 3), round(r["finish_s"] + args.start, 3)
+    if args.stills:
+        r["stills"] = sprint.stills(args.clip, r, args.start_x, args.finish_x, args.stills)
+    print(json.dumps(r, indent=2) if args.json else sprint.format_result(r) + ("\n  check by eye: " + ", ".join(r["stills"]) if args.stills else ""))
+
+
 def cmd_box_laws(args) -> None:
     from . import box
     plan = _plan()
@@ -6607,6 +6620,12 @@ def main(argv: list[str] | None = None) -> None:
         A("--example", action="store_true", help="fill the stat maxing example values"),
         A("--fill", nargs="*", metavar="SLOT=TEXT", help="values for slots; a slot left out stays in brackets for him"),
         A("--out", help="write the script here (one spoken line per line, # opens: under each)"))
+    add("sprint-time", cmd_sprint_time, "time a sprint from a side-on tripod clip by counting frames (first movement at the start cone to the finish cone)",
+        A("clip"), A("--start-x", type=float, required=True, help="where the start line is across the frame, 0 (left) to 1 (right)"),
+        A("--finish-x", type=float, required=True, help="where the finish line is across the frame, 0 to 1"),
+        A("--from", dest="start", type=float, default=0.0, help="start looking here (seconds), after he has settled on the line"),
+        A("--to", dest="end", type=float, help="stop looking here (seconds)"),
+        A("--stills", metavar="DIR", help="save the start and finish frames with both lines drawn"), A("--json", action="store_true"))
     add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
         A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
         A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
