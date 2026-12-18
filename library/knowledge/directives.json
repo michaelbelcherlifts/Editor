@@ -3843,6 +3843,20 @@
    "state": "gap",
    "quote": "I like the maxing one stat now I'm leveling the rest in public, or even the second one, the only limit is the mind. But also want to have some added twist where it's like I'm almost egotistical. And so this can make me polarizing which will both bring haters and then people who are genuinely along for the ride.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "calls-his-shot-enemy-is-the-mind",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "Persona: delusional about his own capabilities and he calls his shot in public (states the result before he has it). Not 'already a maxed game character'. The enemy is your own mind, close to how Togi thinks about it. Focus is powerlifting for now; running may come in later if it makes sense. Example claims he gives ('a 15-minute 3-mile after a year of training') are the flavour of a called shot, not goals he has set.",
+   "state": "gap",
+   "quote": "I think I'm delusional about my capabilities. So I don't want to say I'm already a max game character, but more so like a call your shot type thing. Or like, I believe that I can run a 15-minute 3-mile after only a year of training, stuff like that. Not that I actually want to do the running... right now, focusing on powerlifting, but also I'm going to incorporate some running down the road if it makes sense. The enemy is your own mind. Almost how Togi thinks about it.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
