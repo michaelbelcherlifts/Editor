@@ -3931,6 +3931,18 @@
    "state": "gap",
    "quote": "Laser. I can incorporate them into my program no problem",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-run-feb-2026",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "His laser-timed 4.43 s 40-yard dash was run in February 2026; say the month when the time is quoted",
+   "state": "gap",
+   "quote": "I ran my 40-yard dash this February.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
