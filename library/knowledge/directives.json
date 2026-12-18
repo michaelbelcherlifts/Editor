@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-18",
  "directives": [
   {
    "id": "system-not-memory",
@@ -3918,6 +3918,18 @@
    "rule": "Side series in the style of Dylan Shannon's PowerJacked: how athletic he is at his bodyweight (sprint, jump, speed), anchored on his 4.43 s 40-yard dash; a side series beside the 900 kg called shot, not a replacement",
    "state": "gap",
    "quote": "I want to incorporate as a side series something like Dylanshannons powerjacked as to how I am so athletic at my bodywieght having run a 4.43s 40yd dash.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-laser-timed-sprints-fit-program",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The 4.43 s 40-yard dash was laser timed, and sprints and jumps can go into his program without a problem, so the athletic side series does not break stay-on-program",
+   "state": "gap",
+   "quote": "Laser. I can incorporate them into my program no problem",
    "gap": "nothing reads this yet"
   }
  ]
