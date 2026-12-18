@@ -3775,7 +3775,13 @@
     "check:outlier-run",
     "check:outlier-study",
     "check:outlier-patterns",
-    "code:src/stylebrain/outlierstudy.py"
+    "code:src/stylebrain/outlierstudy.py",
+    "check:creator-round",
+    "check:creator-crawl",
+    "check:creator-discover",
+    "check:outlier-terms",
+    "check:outlier-search",
+    "code:src/stylebrain/universe.py"
    ],
    "verify": [
     {
@@ -3789,6 +3795,24 @@
     },
     {
      "file": "src/stylebrain/outlierstudy.py"
+    },
+    {
+     "command": "creator-round"
+    },
+    {
+     "command": "creator-crawl"
+    },
+    {
+     "command": "creator-discover"
+    },
+    {
+     "command": "outlier-terms"
+    },
+    {
+     "command": "outlier-search"
+    },
+    {
+     "file": "src/stylebrain/universe.py"
     }
    ]
   }
