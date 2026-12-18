@@ -51,6 +51,8 @@ MIN_BASELINE = 1000     # a usual under this many views is too small to learn fr
 MIN_LIFT = 1.5          # a phrase is worth listing when outliers carry it at least this much more often
 MAX_FAILS = 5           # failed scans in a row before a creator is marked gone
 REFUSALS = 3            # refusals in a row (HTTP 403 or 429) that end a round
+NEAR = 0.1              # an off-niche creator this close to the bar is judged again later; so is every small one
+RECHECK_DAYS = 30
 STATUSES = ("candidate", "watched", "off-niche", "small", "gone")
 STOP = set("a an and are as at be but by can do for from get got has have he her his how i i'm if in is it its just like me "
            "my of on or so that the then there they this to up was we what when who will with you your vs shorts short".split())
@@ -167,10 +169,17 @@ def scan_ref(c) -> str:
 
 
 def due(db, today: dt.date | None = None, limit: int = 50, platform: str = "youtube") -> list:
-    """Creators whose next scan is due: his own list first, then the longest overdue, then the most-sighted candidates."""
+    """Creators whose next scan is due: his own list first, then the longest overdue, then candidates.
+
+    Candidates found by a search, a hashtag or a Short come before those found beside an outlier: on the
+    first real run (18 Dec 2026) 14 of 15 off-niche channels came from "beside an outlier" (MrBeast, SNL), and
+    being sighted often they took the scan slots from lifters. A small creator, and an off-niche one that
+    was close to the bar, come due again after RECHECK_DAYS."""
     return db.execute(
-        "SELECT * FROM creators WHERE platform=? AND status IN ('watched', 'candidate') AND (next_due IS NULL OR next_due<=?) "
-        "ORDER BY pinned DESC, COALESCE(next_due, '') ASC, hits DESC, key LIMIT ?", (platform, _day(today).isoformat(), limit)).fetchall()
+        "SELECT * FROM creators WHERE platform=? AND (status IN ('watched', 'candidate', 'small') OR (status='off-niche' AND next_due IS NOT NULL)) "
+        "AND (next_due IS NULL OR next_due<=?) "
+        "ORDER BY pinned DESC, COALESCE(next_due, '') ASC, (source LIKE 'related:%') ASC, hits DESC, key LIMIT ?",
+        (platform, _day(today).isoformat(), limit)).fetchall()
 
 
 def relevance(titles: list[str], terms: list[str]) -> float:
@@ -221,9 +230,10 @@ def failed(db, c, error: str, today: dt.date | None = None) -> None:
                (fails, nxt.isoformat(), fails, MAX_FAILS, f"scan failed: {error}"[:200], c["key"]))
 
 
-def ingest_channel(db, ch: dict, platform: str = "youtube", day: str | None = None, sd: dict | None = None) -> dict:
+def ingest_channel(db, ch: dict, platform: str = "youtube", day: str | None = None, sd: dict | None = None, deep: bool = True) -> dict:
     """One scanned channel (the shape `outliers.scan_channel` and the browser script write) into the database.
-    Returns {"key", "new", "videos", "outliers", "status", "baseline"}."""
+    Returns {"key", "new", "videos", "outliers", "status", "baseline"}. `deep` says this scan read the
+    creator's back catalogue; a candidate is judged on a short scan and read deep only once it is kept."""
     day = day or dt.date.today().isoformat()
     sd = sd or {"terms": [], "min_share": MIN_SHARE, "min_baseline": MIN_BASELINE}
     handle = ch.get("handle") or ""
@@ -275,11 +285,14 @@ def ingest_channel(db, ch: dict, platform: str = "youtube", day: str | None = No
         status = ("small" if len(titles) < outliers.MIN_ITEMS or not base or base < sd["min_baseline"]
                   else "watched" if share >= sd["min_share"] else "off-niche")
     c = db.execute("SELECT * FROM creators WHERE key=?", (c["key"],)).fetchone()
-    nxt = dt.date.fromisoformat(day) + dt.timedelta(days=_interval(db, c, new, day) if status == "watched" else 30)
+    again = status == "small" or (status == "off-niche" and (share or 0) >= sd["min_share"] - NEAR)
+    nxt = (dt.date.fromisoformat(day) + dt.timedelta(days=_interval(db, c, new, day) if status == "watched" else RECHECK_DAYS)
+           if status == "watched" or again else None)
     vanity = handle if handle.startswith("@") else c["handle"]
     db.execute("UPDATE creators SET handle=?, channel_id=CASE WHEN ?<>'' THEN ? ELSE channel_id END, name=CASE WHEN ?<>'' THEN ? ELSE name END, "
-               "subs=COALESCE(?, subs), status=?, share=?, scanned=?, next_due=?, fails=0, backfilled=1 WHERE key=?",
-               (vanity, cid, cid, ch.get("title") or "", ch.get("title") or "", ch.get("subs") or None, status, share, day, nxt.isoformat(), c["key"]))
+               "subs=COALESCE(?, subs), status=?, share=?, scanned=?, next_due=?, fails=0, backfilled=? WHERE key=?",
+               (vanity, cid, cid, ch.get("title") or "", ch.get("title") or "", ch.get("subs") or None, status, share, day,
+                nxt.isoformat() if nxt else None, int(bool(c["backfilled"] or deep)), c["key"]))
     outs = db.execute("SELECT COUNT(*) AS n FROM videos WHERE creator=? AND kind=? AND x>=? AND last_seen=?", (c["key"], kind, outliers.OUTLIER, day)).fetchone()["n"]
     return {"key": c["key"], "new": new, "videos": len(items), "outliers": outs, "status": status, "baseline": base}
 
@@ -329,7 +342,7 @@ def polite(post, pause: float = 1.0, sleep=time.sleep, jitter=random.random):
 
 
 def crawl(db, sd: dict | None = None, *, today: dt.date | None = None, max_channels: int = 40, minutes: float = 20, pages: int = 2,
-          backfill_pages: int = 6, tab: str = "shorts", details: int = 30, post=None, pause: float = 1.0, clock=time.monotonic,
+          backfill_pages: int = 6, tab: str = "shorts", details: int = 60, post=None, pause: float = 1.0, clock=time.monotonic,
           sleep=time.sleep, say=print) -> dict:
     """Scan the creators that are due, inside a budget. Each creator is saved as soon as it is read, so a
     stopped round loses nothing and the next one picks up where this ended."""
@@ -343,7 +356,8 @@ def crawl(db, sd: dict | None = None, *, today: dt.date | None = None, max_chann
             rep["stopped"] = "out of time"
             break
         try:
-            ch = outliers.scan_channel(scan_ref(c), tab, pages if c["backfilled"] else backfill_pages, ask)
+            deep = not c["backfilled"] and c["status"] == "watched"       # a candidate is judged on a short scan first
+            ch = outliers.scan_channel(scan_ref(c), tab, backfill_pages if deep else pages, ask)
             refused = 0
         except Exception as err:      # one bad channel never stops the round; a wall of refusals does
             if _refusal(err):
@@ -353,18 +367,19 @@ def crawl(db, sd: dict | None = None, *, today: dt.date | None = None, max_chann
                     rep["stopped"] = f"YouTube refused {REFUSALS} requests in a row ({err}); stopped, try again later"
                     break
                 continue             # not this creator's fault: it stays due
-            ch = {"handle": scan_ref(c), "channel_id": c["channel_id"], "tab": tab, "error": str(err)[:160]}
+            deep, ch = False, {"handle": scan_ref(c), "channel_id": c["channel_id"], "tab": tab, "error": str(err)[:160]}
         if not ch.get("channel_id"):
             ch["channel_id"] = c["channel_id"]
-        got = ingest_channel(db, ch, c["platform"], day, sd)
+        got = ingest_channel(db, ch, c["platform"], day, sd, deep)
         db.commit()
         rep.update(channels=1, new=got["new"], videos=got["videos"], failed=bool(got.get("error")),
                    **{got["status"]: 1 if c["status"] == "candidate" else 0})
         say(f"  {(ch.get('title') or scan_ref(c))[:28]:<28} {got['videos']:>4} videos, {got['new']:>3} new, {got['outliers']:>2} at {outliers.OUTLIER:g}x"
             + (f"  [{got['status']}]" if c["status"] == "candidate" else "") + (f"  failed: {got['error']}" if got.get("error") else ""))
     if details and not rep.get("stopped"):      # publish dates for the outliers that have none, newest first
-        ids = [r["id"] for r in db.execute("SELECT id FROM videos WHERE x>=? AND published IS NULL AND last_seen=? ORDER BY pos ASC, x DESC LIMIT ?",
-                                           (outliers.OUTLIER, day, details))]
+        ids = [r["id"] for r in db.execute("SELECT v.id FROM videos v JOIN creators c ON c.key=v.creator WHERE c.status='watched' AND v.x>=? AND v.published IS NULL "
+                                           "AND v.last_seen=? AND v.pos<? ORDER BY v.x DESC LIMIT ?",
+                                           (outliers.OUTLIER, day, NEWEST, details))]
         try:
             rep["dated"] = add_details(db, outliers.details(ids, ask))
         except Exception as err:
@@ -407,9 +422,11 @@ def owners(ids: list[str], post) -> list[dict]:
 def _sources(db, sd: dict, queries: int, related: int) -> list[tuple[str, str]]:
     """This round's places to look: the searches and hashtags run longest ago, and his current top outliers."""
     last = {r["source"]: r["last_run"] or "" for r in db.execute("SELECT * FROM seeds")}
-    pool = [("search", q) for q in sd["queries"]] + [("hashtag", h.lstrip("#")) for h in sd["hashtags"]]
-    pool.sort(key=lambda s: last.get(f"{s[0]}:{s[1]}", ""))
-    top = db.execute("SELECT id FROM videos WHERE x>=? AND platform='youtube' ORDER BY last_seen DESC, x DESC LIMIT ?", (outliers.OUTLIER, related * 4)).fetchall()
+    lists = [[("search", q) for q in sd["queries"]], [("hashtag", h.lstrip("#")) for h in sd["hashtags"]]]
+    pool = [s for n in range(max(map(len, lists), default=0)) for ls in lists for s in ls[n:n + 1]]      # they take turns
+    pool.sort(key=lambda s: last.get(f"{s[0]}:{s[1]}", ""))         # stable: never-run places keep their turn order
+    top = db.execute("SELECT v.id FROM videos v JOIN creators c ON c.key=v.creator WHERE c.status='watched' AND v.x>=? AND v.platform='youtube' "
+                     "ORDER BY v.last_seen DESC, v.x DESC LIMIT ?", (outliers.OUTLIER, related * 4)).fetchall()
     rel = [("related", r["id"]) for r in top if f"related:{r['id']}" not in last][:related]
     return pool[:queries] + rel
 

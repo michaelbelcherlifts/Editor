@@ -6633,7 +6633,7 @@ def main(argv: list[str] | None = None) -> None:
     add("creator-crawl", cmd_creator_crawl, "scan the creators that are due, inside a budget; stops and resumes, judges candidates by the niche word list, shortlists the outliers",
         A("--max", type=int, default=40, help="creators this round"), A("--minutes", type=float, default=20), A("--pages", type=int, default=2),
         A("--backfill-pages", dest="backfill_pages", type=int, default=6, help="pages on a creator's first scan (48 Shorts a page)"),
-        A("--tab", choices=["shorts", "videos"], default="shorts"), A("--details", type=int, default=30), A("--pause", type=float, default=1.0),
+        A("--tab", choices=["shorts", "videos"], default="shorts"), A("--details", type=int, default=60), A("--pause", type=float, default=1.0),
         A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--shortlist", type=int, default=200, help="outliers kept in store.json"),
         A("--file", nargs="+", help="scan files from the browser pane (OF.scan) instead of asking YouTube from here"))
     add("outlier-terms", cmd_outlier_terms, "title words and phrases outliers carry more often than ordinary videos, across creators (a count over every scanned video)",
@@ -6645,7 +6645,7 @@ def main(argv: list[str] | None = None) -> None:
     add("creator-round", cmd_creator_round, "the whole loop at any size, no model: find creators, scan those due, shortlist, read the new outliers, index, count",
         A("--no-discover", dest="discover", action="store_false"), A("--queries", type=int, default=6), A("--related", type=int, default=6),
         A("--resolve", type=int, default=20), A("--max", type=int, default=40), A("--minutes", type=float, default=20), A("--pages", type=int, default=2),
-        A("--backfill-pages", dest="backfill_pages", type=int, default=6), A("--details", type=int, default=30), A("--pause", type=float, default=1.0),
+        A("--backfill-pages", dest="backfill_pages", type=int, default=6), A("--details", type=int, default=60), A("--pause", type=float, default=1.0),
         A("--min", type=float, default=3.0), A("--days", type=int, default=60), A("--shortlist", type=int, default=200),
         A("--study", type=int, default=10, help="outliers to download and read this round (0: none)"),
         A("--study-minutes", dest="study_minutes", type=float, default=30))
