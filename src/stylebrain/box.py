@@ -31,8 +31,8 @@ FILMING_LINE = "FILMING: solo tripod and mic, inside his programmed session, no 
 # Length bands from the 49-video study he confirmed (`length-from-loops`): what a structure can carry.
 LENGTH_BANDS = {"one loop": (8, 16), "two beats": (18, 35), "counted loop": (40, 90), "stake with checkpoints": (150, 180)}
 
-# A hook that opens on the lift itself. A note, never a fail: the hook backtest (134 hooks, 37 creators, Editor
-# PR 374) found lift-first openings go with outliers at about three times the odds.
+# A hook that opens on the lift itself. A note, never a fail: his choice on 18 Dec 2026. The hook backtest does not
+# prove lift openings help (3x the outlier odds on 134 hooks fell to 1.5x on 271, not a clear result).
 LIFT_FIRST = (
     r"^\s*(new |all[- ]time |lifetime )?(pr|pb|personal (record|best))\b",
     r"^\s*\d{3,4}\s*(lb|lbs|kg|kilos?|pounds?)\b",
