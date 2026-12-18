@@ -3294,7 +3294,7 @@
    "scope": [
     "hook"
    ],
-   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist)",
+   "rule": "The first 3 seconds of a video must not rely on a heavy lift, his physique or expert knowledge; the hook is the unrelated twist of his box (gym = talent/value, plus one insertable twist). Loosened 18 Dec 2026: a lift opening is allowed with a note (see lift-opening-allowed-as-note); physique and knowledge openers still fail",
    "state": "built",
    "quote": "I don't think a heavy lift anymore. My physique is decent, but not great. And in my expert level knowledge, it doesn't help as much as it used to because, again, the market's oversaturated, which is why we need to find something interesting to capture attention in the first 3 seconds outside of those 3 things.",
    "held": [
@@ -3955,6 +3955,29 @@
    "state": "gap",
    "quote": "I was like 179lbs",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "lift-opening-allowed-as-note",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A reel may open on the lift itself: box-check prints a note (put a question or a stake on screen with the lift) and never fails it. Physique-led and knowledge-led hooks still fail. Evidence: hook backtest, 134 hooks from 37 creators, lift-first openings go with outliers at about 3x the odds (Editor PR 374). This loosens box-hook-not-lift-physique-knowledge.",
+   "state": "built",
+   "quote": "Chose 'Allow it, as a note only' on the card 'Allow a reel to open on the lift itself in the box check?' (18 Dec 2026)",
+   "held": [
+    "check:box-check",
+    "code:src/stylebrain/box.py"
+   ],
+   "verify": [
+    {
+     "command": "box-check"
+    },
+    {
+     "file": "src/stylebrain/box.py"
+    }
+   ]
   }
  ]
 }
