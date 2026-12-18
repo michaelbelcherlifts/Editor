@@ -10,7 +10,7 @@ All of it is counted from the creator database by script, no model:
   stored, exact when the whole channel is stored and "at least" otherwise), uploads a week, subscribers gained
   a month over that time, and the trend: the usual views of their newest third against their oldest third.
 - `group`: **fast** when the whole Shorts history is under FAST_MONTHS old and already has FAST_SUBS
-  subscribers, or when the newest third does TREND times the oldest third; **established** when they have been
+  subscribers, or when the newest third does TREND times the oldest third on a channel that also has FAST_SUBS; **established** when they have been
   posting ESTABLISHED_MONTHS or more and are not trending up like that; otherwise **between**.
 - `compare`: the two groups side by side: posting rate, share of videos in a numbered series, outlier rate,
   title length, video length, and the hook traits of their studied outliers (`hookbacktest`), each with how
@@ -125,7 +125,8 @@ def group(p: dict) -> str:
     """fast, established, between, or unknown (no upload date yet, or too few videos)."""
     if p["months"] is None:
         return "unknown"
-    rising = p["trend"] is not None and p["trend"] >= TREND
+    # a rising trend on a tiny channel is not growth anyone can copy (first Mac run: a 1K channel came out fast)
+    rising = p["trend"] is not None and p["trend"] >= TREND and (p["subs"] or 0) >= FAST_SUBS
     if rising or (p["complete"] and p["months"] <= FAST_MONTHS and (p["subs"] or 0) >= FAST_SUBS):
         return "fast"
     if p["months"] >= ESTABLISHED_MONTHS:

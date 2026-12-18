@@ -124,6 +124,11 @@ failed. What it showed, and what changed because of it:
   text, so "text on screen" says little and "a number said or shown" is inflated by plates. The lift reading
   has not been checked by eye.
 
+Second run, 18 Dec 2026: 271 paired hooks from 38 creators. Doubling the sample undid the first run's finding:
+"opens on the lift" fell from 3.22x to 1.49x (0.97 to 2.28) and "a number" from 2.02x to 1.16x. The only clear
+lean left is "no cut in the first 3 s" at 0.49x (0.32 to 0.74). Read a first-run lean as a hint until a second
+batch repeats it. The lift reading fired on a talking video and still has to be checked by eye.
+
 What it is not: the sample is half outliers by design, so the numbers are odds ratios, not view forecasts; the
 traits are counted as if independent; and it sees what a script can see. It cannot tell whether a line is funny.
 
@@ -171,5 +176,9 @@ grew rapidly like nirvdoesfitness and milesanddmiles." No model; everything come
 - `uv run stylebrain creator-card @nirvdoesfitness @milesanddmiles` prints one creator: group and why, the
   series found in the titles (numbers folded to N), the biggest outliers with what the hook said and showed when
   `hook-study` has read them, and the title words the outliers carry more than that creator's ordinary videos.
+- First run, 18 Dec 2026: 8 fast, 22 established, 53 between. Fast creators post about 3 times as often (1.15
+  against 0.35 Shorts a week); outlier rate, length and title length are near equal. @nirvdoesfitness has an
+  empty YouTube channel, so he can only come from Instagram or TikTok. After that run a rising trend counts as
+  fast only on a channel with 10,000 subscribers.
 - What to take from a card is a structure (a counted series, a stake, a title shape), never a line. Anything
   built from it still passes `outlier-remix-check`.
