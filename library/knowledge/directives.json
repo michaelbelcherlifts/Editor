@@ -3857,6 +3857,20 @@
    "state": "gap",
    "quote": "I think I'm delusional about my capabilities. So I don't want to say I'm already a max game character, but more so like a call your shot type thing. Or like, I believe that I can run a 15-minute 3-mile after only a year of training, stuff like that. Not that I actually want to do the running... right now, focusing on powerlifting, but also I'm going to incorporate some running down the road if it makes sense. The enemy is your own mind. Almost how Togi thinks about it.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "called-shot-900-before-24",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "story",
+    "hook",
+    "calendar"
+   ],
+   "rule": "His first called shot: a 900 kg total by the time he turns 24 (he wrote 'SEP 2024'; the year is being confirmed, September 2027 assumed). Series framing borrowed from Miles and Miles (YouTube/TikTok @milesanddmiles, 'Can I become an Ironman before X'): 'Can I total 900 kg before I turn 24?'",
+   "state": "gap",
+   "quote": "900kg by the time I turn 24 on SEP 2024. This actually has a nice framing because we can steal the videos from Miles and Miles on how he has his series on Can I Become an Iron Man before XYZ.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
