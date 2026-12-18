@@ -5,8 +5,9 @@ after you use them that will not be used again, almost like an automatic garbage
 
 A sweep looks at the reel folders (`my-reels/<reel>`) and the editor's own `.stylebrain` folders in every
 checkout beside this one, sorts every file by the rules below, and deletes only what a rule names as garbage.
-It is a dry run unless `--yes` (or `auto` in `~/.stylebrain/gc.json`, which he turns on once he has read the
-rules). Every deletion is written to `~/.stylebrain/gc-log.jsonl` (path, size, rule, time).
+It is a dry run unless `--yes`, and `--yes` is run only after he has seen the list and said yes (Michael,
+18 Dec 2026: "it can ask before deleting", after a lock release deleted 48.5 GB on its own). Nothing deletes by
+itself: `auto` in `~/.stylebrain/gc.json` only makes `edit-lock release` say what could go. Every deletion is written to `~/.stylebrain/gc-log.jsonl` (path, size, rule, time).
 
 Never touched, whatever else matches (the keep rules run first):
   - anything on an external drive (`/Volumes/...`) and anything outside the swept folders
@@ -322,15 +323,16 @@ def delete(found: list[Verdict], roots: list[str]) -> int:
 
 
 def after_release(edit: str) -> str:
-    """Run by `edit-lock release`: when he has turned `auto` on, sweep now that nothing holds the machine."""
+    """Run by `edit-lock release`. It never deletes: with `auto` on it says what could go, for him to say yes to."""
     s = load()
     if not s.auto:
         return ""
     found = garbage(sweep(s))
     if not found:
         return ""
-    freed = delete(found, s.roots)
-    return f"garbage man: deleted {len(found)} one-use files, {freed / 1e9:.1f} GB freed (log: {log_path()})"
+    size = sum(v.size for v in found)
+    return (f"garbage man: {len(found)} one-use files, {size / 1e9:.1f} GB could go. Nothing was deleted. "
+            "Show him the list (`stylebrain gc`) and run `stylebrain gc --yes` only on his yes.")
 
 
 def free_disk(path: str = "/") -> float:

@@ -2873,7 +2873,7 @@
    "scope": [
     "process"
    ],
-   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are deleted automatically after use by the garbage man (stylebrain gc), whose rules he sees before it runs for real",
+   "rule": "Keep what will be used again (footage, exports, asset library, markers, plans); one-use intermediates (renders, frame dumps, check stills, old versions, caches) are found automatically by the garbage man (stylebrain gc), which asks before deleting: nothing is deleted by itself, not on edit-lock release either, and gc --yes runs only on his yes to the list (18 Dec 2026: \"it can ask before deleting\")",
    "state": "built",
    "quote": "keep stuff that you will use again, but also set up scripts to automatically delete stuff after you use them that will not be used again, almost like an automatic garbage man",
    "held": [
