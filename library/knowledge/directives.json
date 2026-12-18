@@ -1724,6 +1724,33 @@
    "gap": "sky gradient and clouds in the engine"
   },
   {
+   "id": "restyling-an-old-reel-push",
+   "said": "2026-11-29",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "Restyling an old reel: push his old burned-in captions off-frame with a punch-in when it needs no more than 1.25x and keeps his face, the lift and the old title whole; otherwise cover them with a strip in the reel's look and put the new captions on it",
+   "state": "built",
+   "quote": "Want you to zoom in when you can without cutting out most of the video. But if that doesn't work, cover it with a strip.",
+   "gap": "nothing reads this yet",
+   "held": [
+    "code:src/stylebrain/restyle.py",
+    "setting:ZOOM_CAP in src/stylebrain/restyle.py (--zoom-cap)"
+   ],
+   "verify": [
+    {
+     "file": "src/stylebrain/restyle.py"
+    },
+    {
+     "file": "tests/test_restyle.py"
+    },
+    {
+     "command": "remix"
+    }
+   ]
+  },
+  {
    "id": "ps2-stories-stay-on-free",
    "said": "2026-11-29",
    "who": "michael",
@@ -3709,6 +3736,84 @@
     "check:voice-check",
     "check:script-check",
     "code:src/stylebrain/box.py"
+   ]
+  },
+  {
+   "id": "remix-own-spin",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "A remix of another creator's video must be his own: it names its spin, changes at least three of stat, stake, people, setting, structure, payoff, frame (one of them the structure or the frame), the same for every creator, friend or not, and shares no run of four words with the original's hook or title",
+   "state": "built",
+   "quote": "a lot of these guys are my friends. I don't want to be, quote, stealing content, even though that is the game. We want it to be different enough to where I have my own spin on it.",
+   "held": [
+    "check:outlier-remix-check",
+    "code:src/stylebrain/outlierstudy.py"
+   ],
+   "verify": [
+    {
+     "command": "outlier-remix-check"
+    },
+    {
+     "file": "src/stylebrain/outlierstudy.py"
+    }
+   ]
+  },
+  {
+   "id": "outlier-pipeline-scripts",
+   "said": "2026-12-16",
+   "who": "michael",
+   "scope": [
+    "process"
+   ],
+   "rule": "The outlier pipeline is scripts, not a language model: pulling every watched creator, transcribing and reading on-screen text are commands that run with no model in the loop, starting with a small watch list and built to grow to every creator",
+   "state": "built",
+   "quote": "the goal is to not use an LLM just yet and have scripts that can pull everything and then transcribe and do OCR",
+   "held": [
+    "check:outlier-run",
+    "check:outlier-study",
+    "check:outlier-patterns",
+    "code:src/stylebrain/outlierstudy.py",
+    "check:creator-round",
+    "check:creator-crawl",
+    "check:creator-discover",
+    "check:outlier-terms",
+    "check:outlier-search",
+    "code:src/stylebrain/universe.py"
+   ],
+   "verify": [
+    {
+     "command": "outlier-run"
+    },
+    {
+     "command": "outlier-study"
+    },
+    {
+     "command": "outlier-patterns"
+    },
+    {
+     "file": "src/stylebrain/outlierstudy.py"
+    },
+    {
+     "command": "creator-round"
+    },
+    {
+     "command": "creator-crawl"
+    },
+    {
+     "command": "creator-discover"
+    },
+    {
+     "command": "outlier-terms"
+    },
+    {
+     "command": "outlier-search"
+    },
+    {
+     "file": "src/stylebrain/universe.py"
+    }
    ]
   },
   {

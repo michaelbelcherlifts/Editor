@@ -2184,5 +2184,69 @@
    "neon-night"
   ],
   "about": "Brush Script's fancy calligraphy from the fonts reel (DM #12), here Great Vibes (free, OFL): a name, a signature at the end, or one emotional word. Never for long lines; it is hard to read fast."
+ },
+ {
+  "id": "tx-sign-card",
+  "kind": "text",
+  "name": "Sign in the video's own look",
+  "template": "sign_card",
+  "params": {
+   "text": "STEAL MY|BENCH PROGRAM",
+   "rect": [
+    0.1,
+    0.09,
+    0.9,
+    0.24
+   ],
+   "family": "heavy",
+   "fill": "#111111",
+   "color": "#ffffff",
+   "duration": 3.0
+  },
+  "beats": [
+   "hook",
+   "chapter",
+   "number"
+  ],
+  "energy": 3,
+  "creators": [],
+  "sfx": [
+   {
+    "tag": "pop",
+    "at": 0.0
+   }
+  ],
+  "about": "A sign at an exact box, styled from the video it sits on: fill, type colours and family (Montserrat, Anton, Bebas, Inter, pixel) taken from the setting and the original's own title, with tilt, stripe or rounding to echo it. A frame-1 hook (entry cut), a tracker, or a cover sized to an old burned-in title while it shows. Pick its colours with ref-palette; no single template across videos.",
+  "looks": [
+   "clean-teaching",
+   "editorial",
+   "cinematic",
+   "neon-night"
+  ]
+ },
+ {
+  "id": "tx-cover-plate",
+  "kind": "text",
+  "name": "Caption plate over old captions",
+  "template": "cover_plate",
+  "params": {
+   "rect": [
+    0.28,
+    0.7,
+    0.72,
+    0.76
+   ],
+   "fill": "#111111",
+   "radius": 0.3,
+   "duration": 3.0
+  },
+  "beats": [
+   "talk"
+  ],
+  "energy": 1,
+  "creators": [],
+  "sfx": [],
+  "about": "An opaque bar cut to his old burned-in caption band, up only while they show; new captions sit on it (restyle mode).",
+  "looks": []
  }
 ]
