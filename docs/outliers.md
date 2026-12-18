@@ -88,6 +88,28 @@ Size: one creator's refresh is 3 requests; 1,000 watched creators on a 3-day rhy
 day at a second each, some 20 minutes. The database holds millions of rows; the studies are the limit (about a
 minute a video on his Mac), which is why only the shortlist is read.
 
+## The hook backtest
+
+Michael, 18 Dec 2026: "how do you know if a hook is good?... you can look at backtests on other creators to see
+there hooks." `src/stylebrain/hookbacktest.py` does that with scripts, no model:
+
+1. `stylebrain hook-study` takes each watched creator's biggest outliers and, for each, the ordinary video of
+   theirs posted nearest to it (0.5x to 1.6x their usual). It downloads only the first 12 seconds of both, makes
+   the transcript, reads the on-screen text, the cuts and whether a lift is on screen, and stores yes/no traits:
+   speaks in the first second, nothing said in 3 s, a question, "you", a number said or shown, a stake by 10 s,
+   6 words or fewer, text on screen, first cut by 1.5 s, no cut in 3 s, opens on the lift, loop 1 closes by 6 s
+   (after a question: another speaker, or a number said or shown, by 6 s), and each hook type. It runs under the
+   one-edit lock with the memory and disk checks, `--max 60 --minutes 30`; `--dry` lists the sample.
+2. `stylebrain hook-backtest` compares, inside each creator, how often a trait sits on outliers against ordinary
+   videos, and pools the creators (a Mantel-Haenszel odds ratio), so a big channel's habit does not pass for a
+   winning trait. Each line gives the odds, a rough 90% range, the videos and the creators. A trait needs 15
+   videos with it, 15 without and 5 creators to be solid; the rest are marked thin.
+3. `stylebrain hook-score --said "..." --shown "..." --then "..." --first-cut 1.2 --lift-first` scores a hook he
+   has not filmed: each solid trait it has or lacks multiplies the odds, with the videos behind it.
+
+What it is not: the sample is half outliers by design, so the numbers are odds ratios, not view forecasts; the
+traits are counted as if independent; and it sees what a script can see. It cannot tell whether a line is funny.
+
 ## Where things are
 
 - Store: `/mnt/project-files/outliers/store.json` from a cloud thread, `library/outliers/store.json` on his Mac

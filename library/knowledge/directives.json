@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-18",
  "directives": [
   {
    "id": "system-not-memory",
@@ -3813,6 +3813,37 @@
     },
     {
      "file": "src/stylebrain/universe.py"
+    }
+   ]
+  },
+  {
+   "id": "hook-backtest-other-creators",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "hook"
+   ],
+   "rule": "A hook is judged by backtest, not opinion: its first-3-second traits are scored against how other creators' outliers differ from their own ordinary videos, with the sample size shown",
+   "state": "built",
+   "quote": "Ok but how do you know if a hook is good? ... you can look at backtests on other creators to see there hooks. This is what I dont think you understand",
+   "held": [
+    "check:hook-study",
+    "check:hook-backtest",
+    "check:hook-score",
+    "code:src/stylebrain/hookbacktest.py"
+   ],
+   "verify": [
+    {
+     "command": "hook-study"
+    },
+    {
+     "command": "hook-backtest"
+    },
+    {
+     "command": "hook-score"
+    },
+    {
+     "file": "src/stylebrain/hookbacktest.py"
     }
    ]
   }

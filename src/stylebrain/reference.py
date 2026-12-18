@@ -18,12 +18,13 @@ from .edl import EditError
 from .media import info, read_frame, read_frames, run
 
 
-def fetch(url: str, dest: str | Path = "references", max_height: int = 1080, subs: bool = True) -> Path:
+def fetch(url: str, dest: str | Path = "references", max_height: int = 1080, subs: bool = True, seconds: float | None = None) -> Path:
     """Download a video for private study with yt-dlp. Returns the file path.
 
     `subs` also asks for YouTube's own captions. Captions are a second request that YouTube rate-limits on
     its own (HTTP 429), and yt-dlp then drops the whole download: so a failed try with captions is made
     once more without them. Pass `subs=False` when a local transcript will be made anyway.
+    `seconds` downloads only that much from the start (the hook backtest reads the first 12 s).
 
     Not run in automated tests: it needs the network and yt-dlp.
     """
@@ -32,7 +33,7 @@ def fetch(url: str, dest: str | Path = "references", max_height: int = 1080, sub
     out = None
     for want in ([True, False] if subs else [False]):
         try:
-            out = run(fetch_command(url, dest, max_height, want), text=True).stdout
+            out = run(fetch_command(url, dest, max_height, want, seconds), text=True).stdout
             break
         except EditError:
             if not want:
@@ -43,10 +44,11 @@ def fetch(url: str, dest: str | Path = "references", max_height: int = 1080, sub
     return path
 
 
-def fetch_command(url: str, dest: Path, max_height: int, subs: bool) -> list[str]:
+def fetch_command(url: str, dest: Path, max_height: int, subs: bool, seconds: float | None = None) -> list[str]:
     return (["yt-dlp", "--no-playlist", "-f", f"bv*[height<={max_height}]+ba/b[height<={max_height}]/b",
              "--merge-output-format", "mp4", "--write-info-json"]
             + (["--write-auto-subs", "--sub-langs", "en.*"] if subs else [])
+            + (["--download-sections", f"*0-{seconds:g}"] if seconds else [])
             + ["-o", str(dest / "%(id)s.%(ext)s"), "--print", "after_move:filepath", url])
 
 
