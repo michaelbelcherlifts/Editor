@@ -881,7 +881,7 @@ def cmd_gc(args) -> None:
         print(f"deleted {len(found)} files, {_gb(freed)} freed; each is listed in {gc.log_path()}. "
               f"{gc.free_disk():.0f} GB free now")
     else:
-        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: run again with --yes "
+        print(f"{len(found)} files, {_gb(total)} can go. Nothing was deleted: show him this list, and run again with --yes only on his yes "
               "(`gc --rules` prints what is kept and why)")
 
 
@@ -6552,7 +6552,7 @@ def main(argv: list[str] | None = None) -> None:
         A("--json", action="store_true"), A("--rules", action="store_true", help="print what is kept and what goes"),
         A("--hold", action="append", help="never sweep this reel"), A("--unhold", action="append"),
         A("--finish", action="append", help="mark a reel finished: its working files may go"),
-        A("--auto", choices=["on", "off"], help="sweep by itself after every edit-lock release"))
+        A("--auto", choices=["on", "off"], help="after every edit-lock release, say what could go (it never deletes by itself)"))
     add("dm-log", cmd_dm_log, "the reels he DMs to the burner: merge a dm_scout.js list, list the unstudied ones",
         A("file", nargs="?", help="JSON from dm_scout.js (window.__dm.log)"), A("--sender"),
         A("--mark", help="a shortcode to mark studied"), A("--note"), A("--built", action="append"))
