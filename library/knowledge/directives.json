@@ -3963,7 +3963,7 @@
    "scope": [
     "hook"
    ],
-   "rule": "A reel may open on the lift itself: box-check prints a note (put a question or a stake on screen with the lift) and never fails it. Physique-led and knowledge-led hooks still fail. Evidence: hook backtest, 134 hooks from 37 creators, lift-first openings go with outliers at about 3x the odds (Editor PR 374). This loosens box-hook-not-lift-physique-knowledge.",
+   "rule": "A reel may open on the lift itself: box-check prints a note (put a question or a stake on screen with the lift) and never fails it. Physique-led and knowledge-led hooks still fail. The hook backtest does NOT prove lift openings help: about 3x the odds on the first 134 hooks fell to 1.5x on 271 hooks, not a clear result (corrected 18 Dec 2026). The note-only rule stays as his choice. This loosens box-hook-not-lift-physique-knowledge.",
    "state": "built",
    "quote": "Chose 'Allow it, as a note only' on the card 'Allow a reel to open on the lift itself in the box check?' (18 Dec 2026)",
    "held": [
