@@ -3943,6 +3943,18 @@
    "state": "gap",
    "quote": "I ran my 40-yard dash this February.",
    "gap": "nothing reads this yet"
+  },
+  {
+   "id": "forty-bodyweight-about-179",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "He weighed about 179 lb when he ran the laser-timed 4.43 forty in February 2026; say 'about 179' and use his weight on the day for the now side",
+   "state": "gap",
+   "quote": "I was like 179lbs",
+   "gap": "nothing reads this yet"
   }
  ]
 }
