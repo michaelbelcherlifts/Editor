@@ -85,6 +85,8 @@ def open_db(where: str | Path) -> sqlite3.Connection:
     db = sqlite3.connect(where / DB, timeout=30)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    if "complete" not in {r["name"] for r in db.execute("PRAGMA table_info(creators)")}:
+        db.execute("ALTER TABLE creators ADD COLUMN complete INTEGER")      # 1: every video of theirs is stored; 0: older ones were not read
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='words'").fetchone():
         try:        # the search index; a Python built without it falls back to a plain table and LIKE
             db.execute("CREATE VIRTUAL TABLE words USING fts5(video UNINDEXED, part UNINDEXED, body)")
@@ -293,6 +295,9 @@ def ingest_channel(db, ch: dict, platform: str = "youtube", day: str | None = No
                "subs=COALESCE(?, subs), status=?, share=?, scanned=?, next_due=?, fails=0, backfilled=? WHERE key=?",
                (vanity, cid, cid, ch.get("title") or "", ch.get("title") or "", ch.get("subs") or None, status, share, day,
                 nxt.isoformat() if nxt else None, int(bool(c["backfilled"] or deep)), c["key"]))
+    if "more" in ch and kind == "short":       # a scan that reached the end holds the whole channel; a refresh cannot undo that
+        db.execute("UPDATE creators SET complete=CASE WHEN ? THEN 1 WHEN complete IS NULL AND ? THEN 0 ELSE complete END WHERE key=?",
+                   (int(not ch["more"]), int(deep), c["key"]))
     outs = db.execute("SELECT COUNT(*) AS n FROM videos WHERE creator=? AND kind=? AND x>=? AND last_seen=?", (c["key"], kind, outliers.OUTLIER, day)).fetchone()["n"]
     return {"key": c["key"], "new": new, "videos": len(items), "outliers": outs, "status": status, "baseline": base}
 

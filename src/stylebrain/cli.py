@@ -5179,6 +5179,30 @@ def cmd_hook_score(args) -> None:
     print(hb.score_text(s))
 
 
+# Growth: fast growers against long-established creators (growth.py) -------------------------------
+
+def cmd_growth(args) -> None:
+    from . import growth
+    creators, outliers, where, data, db = _creator_db()
+    if args.dates:
+        print(f"{growth.dates(db, pause=args.pause)} upload dates read")
+    ps = growth.profiles(db)
+    if args.json:
+        print(json.dumps({"profiles": ps, "compare": growth.compare(db, ps)}, indent=1))
+        return
+    print(growth.profiles_text(ps) if not args.compare else growth.compare_text(growth.compare(db, ps)))
+    if not args.compare:
+        print(growth.compare_text(growth.compare(db, ps)))
+
+
+def cmd_creator_card(args) -> None:
+    from . import growth
+    creators, outliers, where, data, db = _creator_db()
+    for ref in args.creators:
+        cd = growth.card(db, ref, top=args.top)
+        print(json.dumps(cd, indent=1) if args.json else growth.card_text(cd))
+
+
 def cmd_outlier_remix(args) -> None:
     outliers, where, data = _outlier_store()
     v = outliers.video(data, args.ref)
@@ -6719,6 +6743,11 @@ def main(argv: list[str] | None = None) -> None:
         A("--then", help="what is said next, by 6 s (closes the loop)"), A("--first-cut", dest="first_cut", type=float, help="seconds to the first cut"),
         A("--speaks-at", dest="speaks_at", type=float, default=0.2), A("--lift-first", dest="lift_first", action="store_true"),
         A("--no-lift-first", dest="no_lift_first", action="store_true"), A("--min", type=float, default=3.0), A("--json", action="store_true"))
+    add("growth", cmd_growth, "which watched creators grew fast and which are long established (upload history, view trend), and what the two groups do differently",
+        A("--dates", action="store_true", help="first read the upload dates it needs from YouTube (his Mac; two light requests a creator)"),
+        A("--compare", action="store_true", help="only the comparison"), A("--pause", type=float, default=1.0), A("--json", action="store_true"))
+    add("creator-card", cmd_creator_card, "one creator to take from: growth numbers, their series and how each does, their biggest outliers with the hook as read, their winning title words",
+        A("creators", nargs="+", help="@handles"), A("--top", type=int, default=8), A("--json", action="store_true"))
     add("outlier-remix", cmd_outlier_remix, "his version of an outlier: what to keep, his box rules, and a blank batch for idea-loop --file",
         A("ref"), A("--out", help="write the blank batch here"), A("-n", type=int, default=3), A("--pillar", default="strength"))
     add("outlier-remix-check", cmd_outlier_remix_check, "a filled remix batch against the box and his rules, before it touches the calendar", A("file"))

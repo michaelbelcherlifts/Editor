@@ -136,3 +136,23 @@ traits are counted as if independent; and it sees what a script can see. It cann
 - A creator with fewer than 8 Shorts has no usual and stays `small` however strong it is (Mitchell Hooper, 6 Shorts).
 - On-screen text reading is noisy on gym footage ("315 1bs", signs on the wall read as titles).
 - Shorts lists carry no dates; `outlier-scan` fetches them for the top outliers (`--details`).
+
+## Fast growers against long-established creators
+
+Michael, 18 Dec 2026: "We also want to see what differences between long established creators and people who
+grew rapidly like nirvdoesfitness and milesanddmiles." No model; everything comes from the creator database.
+
+- `uv run stylebrain growth --dates` (his Mac) reads the upload dates each watched creator still lacks, two light
+  requests a creator, then prints every creator's group and the comparison. Without `--dates` it only reads the
+  database, so it also runs in the cloud on a copy.
+- Groups. `fast`: first upload inside 24 months and 10,000 subscribers or more, or recent videos running at twice
+  the views of the older ones. `established`: first upload 36 months ago or more and no such climb. Everything
+  else is `between` and is left out of the comparison. A creator with no upload date yet is listed as
+  unknown, never guessed, and one whose scan stopped early shows "at least N months".
+- The comparison counts creators, not videos, on each line (share of titles in a numbered series, median length,
+  posts a week, hook traits from `hook-study`) and prints both counts, so a line resting on two or three creators can be read as that.
+- `uv run stylebrain creator-card @nirvdoesfitness @milesanddmiles` prints one creator: group and why, the
+  series found in the titles (numbers folded to N), the biggest outliers with what the hook said and showed when
+  `hook-study` has read them, and the title words the outliers carry more than that creator's ordinary videos.
+- What to take from a card is a structure (a counted series, a stake, a title shape), never a line. Anything
+  built from it still passes `outlier-remix-check`.

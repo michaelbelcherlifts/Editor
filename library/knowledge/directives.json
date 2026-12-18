@@ -3846,6 +3846,33 @@
      "file": "src/stylebrain/hookbacktest.py"
     }
    ]
+  },
+  {
+   "id": "fast-growers-vs-established",
+   "said": "2026-12-18",
+   "who": "michael",
+   "scope": [
+    "remix"
+   ],
+   "rule": "Compare creators who grew fast with long-established ones and take what the fast growers do differently, starting with nirvdoesfitness and milesanddmiles (Ironman creators), with his own spin",
+   "state": "built",
+   "quote": "We also want to see what differences between long established creators and people who grew rapidly like nirvdoesfitness and milesanddmiles. These two creators do ironmans and grew rapidly so stuff to steal from them as well",
+   "held": [
+    "check:growth",
+    "check:creator-card",
+    "code:src/stylebrain/growth.py"
+   ],
+   "verify": [
+    {
+     "command": "growth"
+    },
+    {
+     "command": "creator-card"
+    },
+    {
+     "file": "src/stylebrain/growth.py"
+    }
+   ]
   }
  ]
 }
