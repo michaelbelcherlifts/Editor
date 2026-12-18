@@ -4734,7 +4734,7 @@ def cmd_box_check(args) -> None:
     found = box.check_plan(plan, ids=ids, start=args.start, days=args.days, held=args.held)
     if args.json:
         print(json.dumps(found, indent=2)); return
-    print(box.format_plan_check(plan, found))
+    print(box.format_plan_check(plan, found, noted=ids))
     if found:
         raise SystemExit(1)
 

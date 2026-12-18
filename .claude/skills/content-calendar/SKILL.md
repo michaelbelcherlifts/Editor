@@ -144,8 +144,8 @@ posts is "too few to call", and nothing is a rule until it holds on a later expo
 Every reel idea is planned as a loop chain, not a premise. Write the note with
 `uv run stylebrain idea-loop ID --premise ... --loop1 ... --close N --loop2 ... --rehook ... --length "40 to 50 s" --hook "first line"`
 and before any push run `uv run stylebrain box-check --start DATE --days N`. It lists each planned reel whose
-note has no loop chain, whose first loop closes after 6 s, whose hook leads with the lift, his physique or his
-knowledge, or that leaves his program or fitness. Fix what it lists; do not push around it.
+note has no loop chain, whose first loop closes after 6 s, whose hook leads with his physique or his
+knowledge, or that leaves his program or fitness. A hook that opens on the lift is allowed and gets a note (his choice, 18 Dec). Fix what it lists; do not push around it.
 `uv run stylebrain zyloh-ideas maybezyloh-tiktok.tsv` writes then-and-now ideas from his old Minecraft clips for `idea-import`.
 
 His eleven content laws (16 Dec 2026, `content-laws`): give each idea a `laws` list in the `idea-loop` batch (or
