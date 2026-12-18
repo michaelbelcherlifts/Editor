@@ -109,7 +109,9 @@ def test_remix_batch_is_what_idea_loop_reads_and_remix_check_holds_the_box():
             "spin": "grip is the stat, and the prize is a tub", "changed": ["stat", "stake", "frame"]}
     assert outliers.remix_check([good]) == [(good["title"], [])]
     lift_led = {**good, "hook": "PR: 760 kg total, and here is how I did it."}
-    assert any("hook leads with the lift" in b for b in outliers.remix_check([lift_led])[0][1])
+    assert not any("hook leads with" in b for b in outliers.remix_check([lift_led])[0][1])   # a lift opening is allowed (18 Dec)
+    knowledge_led = {**good, "hook": "3 cues for a longer dead hang"}
+    assert any("hook leads with his physique or his knowledge" in b for b in outliers.remix_check([knowledge_led])[0][1])
     slow = {**good, "close": 9}
     assert any("closes at 9 s" in b for b in outliers.remix_check([slow])[0][1])
 
