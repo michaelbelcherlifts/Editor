@@ -54,12 +54,15 @@ loop at any size is `src/stylebrain/universe.py`, still with no model in it:
   reading for each day it was scanned, each study, and a search index of all the words (titles, what is said,
   what is on screen, descriptions). `stylebrain creators` says where it stands; `--list candidate` lists some.
 - **Finding creators.** `stylebrain creator-discover` runs the searches and hashtag pages in
-  `library/knowledge/creator-seeds.json` (the ones run longest ago first) and reads the videos YouTube lists
-  beside his current outliers. Every channel linked from those pages is a candidate; one found again counts one
+  `library/knowledge/creator-seeds.json` (searches and hashtags take turns, the ones run longest ago first) and
+  reads the videos YouTube lists beside the current outliers of watched creators. Candidates found beside an
+  outlier are scanned after those from a search or hashtag, because that page also lists general channels. Every channel linked from those pages is a candidate; one found again counts one
   more sighting. To widen the net, add a query, hashtag or term to that file.
 - **Judging them.** Nobody reads a candidate. Its first scan counts the share of its titles that carry a word
   from the `terms` list: 30% or more and a usual video of 1,000 views or more makes it `watched`; otherwise it is
-  `off-niche` or `small` and is not scanned again. His own watch list is pinned: always watched, never judged.
+  `off-niche` or `small`. A small creator, and an off-niche one within 10 points of the bar, are judged again
+  after 30 days; one far off-niche is not scanned again. His own watch list is pinned: always watched, never judged.
+  A candidate is judged on a short scan (2 pages) and its back catalogue is read only once it is kept.
 - **Scanning them.** `stylebrain creator-crawl` scans whoever is due, inside a budget (`--max 40` creators,
   `--minutes 20`), with a second between requests. A creator's first scan reads 6 pages (about 290 Shorts), a
   refresh 2. Each creator is saved as it is read, so a stopped round loses nothing. Next scan: tomorrow for his
@@ -104,5 +107,10 @@ minute a video on his Mac), which is why only the shortlist is read.
 - `creator-discover` and `creator-crawl` have not asked YouTube yet either. They are tested against stand-in pages
   in the shapes the pane read on 16 Dec. The search, hashtag and "next" pages were not among those, so discovery
   reads them by one rule only (any link to a channel id); if a page comes back empty the first Mac run will show it.
-- A creator judged `small` or `off-niche` is never looked at again, even if it grows or changes.
+- First real run, his Mac, 18 Dec 2026: 6 searches, 6 related pages and 20 Shorts gave 139 candidates; 40 creators
+  scanned (6,160 videos) with no refusal; of 25 new ones 3 kept, 15 off-niche (14 of them from related pages),
+  6 too small; 5 outliers downloaded, transcribed and read. Hashtag pages were not reached in that run and are
+  still unverified. The fixes above (turn-taking, related last, re-judging, short first scan) came from it.
+- A creator with fewer than 8 Shorts has no usual and stays `small` however strong it is (Mitchell Hooper, 6 Shorts).
+- On-screen text reading is noisy on gym footage ("315 1bs", signs on the wall read as titles).
 - Shorts lists carry no dates; `outlier-scan` fetches them for the top outliers (`--details`).

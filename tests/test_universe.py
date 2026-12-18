@@ -112,7 +112,33 @@ def test_a_candidate_is_judged_by_its_titles_and_its_size_with_no_model(db):
     rep = crawl(db, tube)
     got = {r["handle"]: r["status"] for r in db.execute("SELECT * FROM creators")}
     assert got == {"@gamer": "off-niche", "@tiny": "small", "@new": "small"} and rep["off-niche"] == 1 and rep["small"] == 2
-    assert creators.due(db, TODAY + dt.timedelta(days=400)) == []                # neither is scanned again
+    assert creators.due(db, TODAY + dt.timedelta(days=29)) == []
+    again = {r["handle"] for r in creators.due(db, TODAY + dt.timedelta(days=30))}
+    assert again == {"@tiny", "@new"}                       # small ones are judged again in a month; far off-niche never
+    tube.channels["n"] = chan(3, "@new", "New", LIFT)       # by then it has posted enough to have a usual
+    crawl(db, tube, today=TODAY + dt.timedelta(days=30))
+    assert creators.find_creator(db, "youtube", "@new")["status"] == "watched"
+
+
+def test_a_near_miss_is_judged_again_and_a_candidate_is_read_deep_only_once_kept(db):
+    near = [f"Bench {i}" for i in range(3)] + [f"vlog {i}" for i in range(9)]             # 25% on-niche against the 30% bar
+    tube = Tube({"a": chan(1, "@near", "Near", near), "b": chan(2, "@keep", "Keep", LIFT)})
+    creators.add_creator(db, "youtube", "@near", today=TODAY)
+    creators.add_creator(db, "youtube", "@keep", today=TODAY)
+    crawl(db, tube, details=0)
+    n, k = creators.find_creator(db, "youtube", "@near"), creators.find_creator(db, "youtube", "@keep")
+    assert n["status"] == "off-niche" and n["share"] == 0.25 and n["next_due"] == "2027-01-15"
+    assert k["status"] == "watched" and not k["backfilled"]             # judged on a short scan
+    crawl(db, tube, today=TODAY + dt.timedelta(days=3), details=0)
+    assert creators.find_creator(db, "youtube", "@keep")["backfilled"]  # kept: its next scan reads the back catalogue
+
+
+def test_candidates_found_beside_an_outlier_wait_behind_searched_ones_and_places_take_turns(db):
+    for _ in range(5):
+        creators.add_creator(db, "youtube", "@mrbig", source="related:abc", today=TODAY)       # sighted five times
+    creators.add_creator(db, "youtube", "@lifter", source="search:squat pr", today=TODAY)
+    assert [creators.scan_ref(r) for r in creators.due(db, TODAY)] == ["@lifter", "@mrbig"]
+    assert creators._sources(db, SEEDS, 3, 0) == [("search", "powerlifting shorts"), ("hashtag", "powerlifting"), ("search", "gym bet")]
     assert creators.relevance(["Squat PR", "my dog", "#powerlifting meet"], SEEDS["terms"]) == 0.67
 
 
@@ -189,8 +215,10 @@ def test_a_channel_found_by_id_is_scanned_by_id_and_merges_with_his_own_row(db):
 def test_discovery_rotates_its_searches_so_each_round_looks_somewhere_new(db):
     tube = Tube({}, {})
     creators.discover(db, SEEDS, today=TODAY, queries=1, post=tube.post, pause=0, say=lambda *_: None)
-    creators.discover(db, SEEDS, today=TODAY + dt.timedelta(days=1), queries=1, post=tube.post, pause=0, say=lambda *_: None)
-    assert [b.get("query") for p, b in tube.calls if p == "search"] == ["powerlifting shorts", "gym bet"]
+    for n in (1, 2):
+        creators.discover(db, SEEDS, today=TODAY + dt.timedelta(days=n), queries=1, post=tube.post, pause=0, say=lambda *_: None)
+    assert [b.get("query") or b.get("url", "").rsplit("/", 1)[-1] for p, b in tube.calls if p in ("search", "navigation/resolve_url")] == [
+        "powerlifting shorts", "powerlifting", "gym bet"]                 # a search, then a hashtag, then the next search
 
 
 def test_the_shortlist_goes_to_the_store_and_studies_come_back_into_the_search_index(db, tmp_path):
