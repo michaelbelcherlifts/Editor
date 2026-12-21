@@ -3112,6 +3112,23 @@ def cmd_dashboard_data(args) -> None:
         print(f"unpacked {dashdata.unpack(args.zips, args.folder)} files into {args.folder}; now `dashboard-data pull {args.folder}`")
 
 
+def cmd_inspiration(args) -> None:
+    from . import inspiration
+    if args.note is not None or args.save or args.unsave:
+        key = inspiration.find(".", args.key or "")["key"] if args.key else None
+        if not key:
+            raise EditError("name the reel: inspiration --key ID --save | --unsave | --note TEXT")
+        if args.note is not None:
+            inspiration.note(".", key, args.note)
+        if args.save or args.unsave:
+            inspiration.save(".", key, bool(args.save))
+        print(f"kept for {key}: {inspiration.saves('.').get(key) or 'nothing'}")
+        return
+    d = inspiration.feed(".", q=args.q or "", saved=args.saved, studied=args.studied, days=args.days, sort=args.sort, top=args.top)
+    print(f"{d['found']} reels fit ({d['counts']['all']} in the feed, {d['counts']['saved']} saved by him, {d['counts']['studied']} studied)")
+    print(inspiration.text(d["rows"], args.top))
+
+
 def cmd_creator_views(args) -> None:
     from . import analytics
     if args.take:
@@ -5672,6 +5689,10 @@ def main(argv: list[str] | None = None) -> None:
         A("action", choices=["push", "pull", "status", "pack", "unpack"]), A("folder", help="the shared folder (project files dashboard/data in the cloud)"),
         A("--dry-run", action="store_true", help="pull: say what would change"), A("--out", help="pack: where the zips go (default the folder)"),
         A("--max-mb", type=float, default=20.0, help="pack: biggest zip"), A("--zips", nargs="*", help="unpack: the zips"))
+    add("inspiration", cmd_inspiration, "the dashboard's inspiration feed in plain lines: viral niche reels with their numbers, his saves and his notes on their structure",
+        A("--q", help="words to search"), A("--saved", action="store_true", help="only the reels he saved"), A("--studied", action="store_true"),
+        A("--days", type=int, help="posted in the last N days"), A("--sort", default="x", choices=["x", "views", "new", "pace"]), A("--top", type=int, default=15),
+        A("--key", help="one reel, to save or note"), A("--save", action="store_true"), A("--unsave", action="store_true"), A("--note", help="his note on its structure"))
     add("creator-views", cmd_creator_views, "read the niche creators' view counts again from YouTube, so the Analytics page can show which videos are moving now",
         A("--creator", action="append", help="only this creator's videos (repeat)"), A("--limit", type=int, help="only the N biggest"),
         A("--pause", type=float, default=1.0, help="seconds between requests"), A("--day", help="the day of the reading (default today)"),

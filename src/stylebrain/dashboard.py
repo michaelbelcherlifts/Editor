@@ -33,7 +33,8 @@ from .edl import EditError
 PAGES = (("/", "Next up"), ("/ideas", "Idea board"), ("/work", "Work in progress"), ("/calendar", "Calendar"),
          ("/stats", "Stats"), ("/viral", "Going viral"), ("/sounds", "Sounds"), ("/styles", "Sprite styles"),
          ("/upload", "Upload"), ("/resolve", "Resolve"), ("/chat", "Notes to Claude"),
-         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"), ("/analytics", "Analytics"), ("/outliers", "Outliers"))
+         ("/effects", "Effects"), ("/assets", "Media library"), ("/research", "Research"), ("/analytics", "Analytics"), ("/outliers", "Outliers"),
+         ("/inspiration", "Inspiration"))
 PLATFORMS = ("instagram", "youtube", "tiktok", "facebook")
 COUNTS = ("reach", "views", "likes", "comments", "shares", "saves", "follows")
 REPORTS_SHOWN = 6     # trend reports the viral and sounds pages read, newest first
@@ -1072,7 +1073,7 @@ def research_view(base: str | Path = ".", repo: str | Path | None = None, today:
 SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/{n}.png"
 ITEM_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/{name}.png"
 MASCOTS = {"/": 25, "/ideas": 54, "/work": 66, "/calendar": 251, "/stats": 68, "/viral": 78, "/sounds": 39, "/styles": 235,
-           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164, "/analytics": 65, "/outliers": 63}
+           "/upload": 18, "/resolve": 137, "/chat": 52, "/effects": 132, "/assets": 115, "/research": 164, "/analytics": 65, "/outliers": 63, "/inspiration": 196}
 PARTY = (68, 78, 9, 94, 142, 149, 6, 130)          # one partner beside each line of the stat sheet, in order
 ITEMS = ("poke-ball", "great-ball", "ultra-ball", "master-ball", "tm-normal", "town-map", "vs-seeker", "fame-checker", "pokedex")
 FONTS = {"PixelifySans.ttf", "PressStart2P.ttf"}
@@ -1167,6 +1168,19 @@ h1{font:18px/1.5 Press,monospace;margin:0 0 6px;color:var(--ink);text-shadow:2px
 h2{font:10px/1.6 Press,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
 p.dim{margin:0 0 14px;color:#506070}
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--frame)}
+.feed{height:calc(100vh - 150px);min-height:560px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:10px;scroll-behavior:smooth}
+.reel{scroll-snap-align:start;min-height:100%;display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:18px;align-items:start;margin-bottom:16px}
+.reel .phone{position:sticky;top:0;aspect-ratio:9/16;max-height:calc(100vh - 190px);background:#202838;border-radius:18px;overflow:hidden;border:3px solid var(--frame);cursor:pointer}
+.reel .phone img,.reel .phone iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.reel .phone .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:10px Press,monospace;color:#fff;background:rgba(32,40,56,.8);padding:10px 12px;border-radius:8px}
+.reel .phone .mult{position:absolute;left:10px;top:10px;font:14px Press,monospace;color:#fff;background:var(--hi);padding:7px 9px;border-radius:8px;z-index:2}
+.reel .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.reel .facts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.reel .facts b{display:block;font-size:17px}
+.beat{border-left:4px solid var(--frame2);padding:2px 0 2px 10px;margin:8px 0}.beat h3{margin:0 0 2px;font-size:13px}
+.beat .ln{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:14px}.beat .ln span{color:var(--dim);font-variant-numeric:tabular-nums}
+.reel textarea{width:100%;min-height:74px;font:inherit;padding:8px;border:2px solid var(--frame2);border-radius:8px;box-sizing:border-box}
+@media (max-width:760px){.reel{grid-template-columns:1fr}.reel .phone{position:relative;max-height:70vh}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 10px;font-size:13px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .chart text{font-family:inherit}
@@ -1780,6 +1794,118 @@ def outliers_page(d: dict) -> str:
                 '<code>stylebrain outlier-remix ID</code>.</p>' + table + base)
 
 
+INSPIRE_JS = """<script>
+(function () {
+  var feed = document.querySelector('.feed');
+  if (!feed) return;
+  function stopAll(but) {
+    feed.querySelectorAll('.phone iframe').forEach(function (f) { if (f.parentNode !== but) { f.parentNode.classList.remove('on'); f.remove(); } });
+  }
+  feed.querySelectorAll('.phone[data-embed]').forEach(function (ph) {
+    ph.addEventListener('click', function () {
+      if (ph.querySelector('iframe')) { stopAll(null); return; }
+      stopAll(ph);
+      var f = document.createElement('iframe');
+      f.src = ph.dataset.embed; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      ph.appendChild(f); ph.classList.add('on');
+    });
+  });
+  var reels = Array.prototype.slice.call(feed.querySelectorAll('.reel'));
+  document.addEventListener('keydown', function (ev) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    var step = ev.key === 'j' || ev.key === 'ArrowDown' ? 1 : ev.key === 'k' || ev.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    ev.preventDefault();
+    var at = 0;
+    reels.forEach(function (r, i) { if (r.offsetTop - feed.offsetTop <= feed.scrollTop + 10) at = i; });
+    var next = reels[Math.max(0, Math.min(reels.length - 1, at + step))];
+    stopAll(null);
+    feed.scrollTo({top: next.offsetTop - feed.offsetTop});
+  });
+  var back = feed.dataset.at && document.getElementById(feed.dataset.at);
+  if (back) feed.scrollTop = back.offsetTop - feed.offsetTop;
+})();
+</script>"""
+
+
+def _reel_card(r: dict, keep: dict) -> str:
+    from . import inspiration
+    auto = r.get("auto") or {}
+    anchor = "r-" + re.sub(r"[^\w-]", "-", r["key"])
+    go = "/inspiration?" + urllib.parse.urlencode({k: v for k, v in keep.items() if v})
+    if r["platform"] == "youtube":
+        vid = urllib.parse.quote(r["id"])
+        phone = (f'<div class="phone" data-embed="https://www.youtube.com/embed/{vid}?autoplay=1&amp;loop=1&amp;playlist={vid}&amp;playsinline=1">'
+                 f'<img loading="lazy" src="https://i.ytimg.com/vi/{vid}/oar2.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/{vid}/hqdefault.jpg\'" alt="">'
+                 f'<span class="mult">{r["x"]:g}x</span><span class="go">&#9654; play</span></div>')
+    else:
+        phone = (f'<a class="phone" href="{e(r["url"])}" target="_blank" rel="noopener"><span class="mult">{r["x"]:g}x</span>'
+                 f'<span class="go">open on {e(r["platform"])}</span></a>')
+    facts = "".join(f'<div><span class="dim small">{e(k)}</span><b>{e(v)}</b></div>' for k, v in inspiration.facts(r))
+    chips = "".join(f'<span class="tag">{e(t)}</span> ' for t in ([r["format"]] if r["format"] else []) + r["hook_types"])
+    opening = ""
+    if auto.get("hook_shown"):
+        opening += f'<div class="small"><b>On screen in the first 3 s:</b> {e(" / ".join(auto["hook_shown"]))}</div>'
+    if r.get("traits"):
+        opening += f'<div class="small dim">Hook study: {e(", ".join(r["traits"]))}</div>'
+    if r["skeleton"]:
+        built = "".join(
+            f'<div class="beat"><h3>{e(b["beat"])} <span class="dim small">{b["from"]:g} to {b["to"]:g} s</span></h3>'
+            + "".join(f'<div class="ln"><span>{ln["at"]:g} s</span><div>{e(ln["text"])}</div></div>' for ln in b["lines"]) + "</div>" for b in r["skeleton"])
+        built = f'<h2 style="margin-top:12px">What is said, by the clock</h2>{built}'
+    elif auto.get("hook_said") or auto.get("opening"):
+        built = (f'<h2 style="margin-top:12px">How it opens</h2><div class="beat"><h3>Hook <span class="dim small">first 3 s</span></h3>'
+                 f'<div>{e(auto.get("hook_said") or "nothing said")}</div></div>'
+                 + (f'<div class="beat"><h3>Opening lines</h3><div>{e(auto["opening"])}</div></div>' if auto.get("opening") else "")
+                 + '<p class="dim small">The full transcript is not on this computer.</p>')
+    elif r.get("said"):
+        built = f'<h2 style="margin-top:12px">What is said</h2><div class="beat"><div>{e(r["said"][:1200])}</div></div>'
+    else:
+        built = '<p class="dim small">Not studied yet: only its numbers are known. <code>stylebrain outlier-study ' + e(r["key"]) + '</code> reads what is said and where the cuts are.</p>'
+    save = (f'<form method="post" action="{e(go)}#{anchor}" style="display:inline">{_hidden(key=r["key"], do="unsave" if r["saved"] else "save")}'
+            f'<button class="{"" if r["saved"] else "ghost"}">{"&#9733; Saved" if r["saved"] else "&#9734; Save"}</button></form>')
+    note = (f'<form method="post" action="{e(go)}#{anchor}">{_hidden(key=r["key"], do="note")}<h2 style="margin-top:12px">Your read of its structure</h2>'
+            f'<textarea name="note" placeholder="How the story is built, in your words. Kept with the reel, and the planning threads read it.">{e(r["note"])}</textarea>'
+            f'<button style="margin-top:6px">Keep note</button></form>')
+    return (f'<div class="reel" id="{anchor}">{phone}<div class="card" style="margin:0"><div style="float:right">{save}</div>'
+            f'<h2 style="text-transform:none;letter-spacing:0;font-size:19px"><a href="{e(r["url"])}" target="_blank" rel="noopener" style="color:inherit">{e(r["title"] or r["key"])}</a></h2>'
+            f'<div class="dim">{e(r["channel"])}{" · " + e(r["handle"]) if r.get("handle") and r["handle"] != r["channel"] else ""}</div>'
+            f'<div style="margin-top:6px">{chips}</div><div class="facts">{facts}</div>{opening}{built}{note}</div></div>')
+
+
+def inspiration_page(d: dict, message: str = "", at: str = "") -> str:
+    """Viral reels from his niche, one screen each, with the numbers and what is said when; his read goes in the note."""
+    from . import inspiration
+    keep = {"q": d["q"], "fmt": d["fmt"], "hook": d["hook"], "length": d["length"], "creator": d["creator"], "days": str(d["days"] or ""),
+            "sort": d["sort"] if d["sort"] != "x" else "", "saved": "1" if d["saved"] else "", "studied": "1" if d["studied"] else ""}
+    head = '<h1>Inspiration</h1><p class="dim">Reels from creators in your niche that beat their own usual. The numbers and the clock are here; the read of the story is yours.</p>'
+    if not d["counts"]["all"]:
+        return page("Inspiration", "/inspiration", head + '<div class="card"><div class="empty">No reels on this computer yet. The outlier scripts fill the feed: '
+                    '<code>stylebrain creator-round</code> finds them, <code>outlier-study</code> and <code>hook-study</code> read what is said and where the cuts are.</div></div>')
+    top = _chips("/inspiration", "sort", keep["sort"], [("" if k == "x" else k, n, None) for k, n in inspiration.SORTS.items()], keep)
+    chips = _chips("/inspiration", "saved", keep["saved"], [("", "All reels", d["counts"]["all"]), ("1", "Saved", d["counts"]["saved"])], keep)
+    chips += _chips("/inspiration", "studied", keep["studied"], [("", "Studied or not", None), ("1", "With what is said", d["counts"]["studied"])], keep)
+    chips += _chips("/inspiration", "length", keep["length"], [("", "Any length", None)] + [(n, n, None) for n, _, _ in inspiration.LENGTHS], keep)
+    chips += _chips("/inspiration", "days", keep["days"], [("", "Any time", None), ("30", "Last 30 days", None), ("90", "Last 90 days", None)], keep)
+    if d["formats"]:
+        chips += _chips("/inspiration", "fmt", keep["fmt"], [("", "Any format", None)] + [(n, n, c) for n, c in d["formats"][:8]], keep)
+    if d["hooks"]:
+        chips += _chips("/inspiration", "hook", keep["hook"], [("", "Any hook type", None)] + [(n, n, c) for n, c in d["hooks"][:10]], keep)
+    makers = "".join(f'<option value="{e(n)}"{" selected" if n == d["creator"] else ""}>{e(n)} ({c})</option>' for n, c in d["creators"])
+    search = (f'<form class="f" method="get"><input type="search" name="q" value="{e(d["q"])}" placeholder="Search titles, creators, what is said, your notes">'
+              f'<select name="creator"><option value="">Every creator</option>{makers}</select>'
+              + "".join(f'<input type="hidden" name="{k}" value="{e(v)}">' for k, v in keep.items() if v and k not in ("q", "creator")) + "<button>Search</button></form>")
+    narrowed = any(keep[k] for k in ("studied", "length", "days", "fmt", "hook"))
+    saved_row, _, rest = chips.partition("</div>")
+    chips = top + saved_row + f'</div><details{" open" if narrowed else ""} style="margin-bottom:10px"><summary class="dim">Filters: length, age, format, hook type</summary>{rest}</details>'
+    msg = f'<div class="msg">{e(message)}</div>' if message else ""
+    cards = "".join(_reel_card(r, keep) for r in d["rows"])
+    anchor = "r-" + re.sub(r"[^\w-]", "-", at) if at else ""
+    feed = (f'<div class="feed" data-at="{e(anchor)}">{cards}</div>' if cards else '<div class="card"><div class="empty">No reel fits those filters.</div></div>')
+    shown = f'<p class="dim">{len(d["rows"])} of {d["found"]} shown. Scroll, or press J and K, to move one reel at a time. Click a reel to play it.</p>'
+    return page("Inspiration", "/inspiration", head + msg + chips + search + shown + feed + INSPIRE_JS)
+
+
 # The server ---------------------------------------------------------------------------------
 
 STATE_CLASS = {"ready": "tag his", "posted": "tag", "needs fixes": "tag bad", "not connected": "tag bad"}
@@ -1900,7 +2026,7 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
         return 200, analytics_page(analytics.view(base, trending=viral(base)["reels"], today=today))
     form = form or {}
     field = lambda k: (form.get(k) or [""])[0]      # noqa: E731
-    if method == "POST" and url.path in ("/upload", "/chat") and field("token") != TOKEN:
+    if method == "POST" and url.path in ("/upload", "/chat", "/inspiration") and field("token") != TOKEN:
         return 403, page("Not allowed", url.path, '<div class="msg">That button did not come from this dashboard. Reload the page and press it again.</div>')
     if url.path == "/upload":
         message, confirm, report = "", None, None
@@ -1914,6 +2040,23 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
             except EditError as err:
                 message = str(err)
         return 200, upload_page(uploads(base, today), message, confirm, report)
+    if url.path == "/inspiration":
+        from . import inspiration
+        message = ""
+        if method == "POST":
+            try:
+                if field("do") in ("save", "unsave"):
+                    inspiration.save(base, field("key"), field("do") == "save", today)
+                    message = "Saved." if field("do") == "save" else "Taken out of your saved reels."
+                elif field("do") == "note":
+                    inspiration.note(base, field("key"), field("note"), today)
+                    message = "Note kept with the reel."
+            except EditError as err:
+                message = str(err)
+        days = one("days")
+        d = inspiration.feed(base, q=one("q"), fmt=one("fmt"), hook=one("hook"), length=one("length"), creator=one("creator"),
+                             days=int(days) if days.isdigit() else None, sort=one("sort") or "x", saved=bool(one("saved")), studied=bool(one("studied")), today=today)
+        return 200, inspiration_page(d, message, field("key") if method == "POST" else "")
     if url.path == "/resolve":
         return 200, resolve_page(resolve_view(base))
     if url.path == "/chat":

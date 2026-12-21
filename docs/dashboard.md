@@ -213,3 +213,29 @@ Also built on 16 Dec:
   instead. The Analytics page's "Moving now" chart ranks videos by views gained a day between two readings, beside
   his own recent reels' pace. The cloud cannot reach YouTube, so run it on the Mac (weekly is enough) and commit
   the file. Not yet run against the live site: the first run should confirm the counts read.
+
+## Inspiration (built 21 Dec 2026)
+
+"similar to the Instagram Edits app on how it has the inspiration that you can scroll through that are similar to
+your niche, I'd like our app that we've built to have these viral reels that can help me structure my reels,
+because I have a better understanding of storytelling flow and oration than you do, whereas you can see numbers
+and virality quite a bit better."
+
+`/inspiration` (`src/stylebrain/inspiration.py`) is a feed that snaps one reel to a screen (scroll, or J and K).
+A reel is in it when a watched creator's video did 3 times that creator's usual or more. It reads only what the
+outlier scripts already put on the computer: `store.json` and `universe.db` in the outlier store (`docs/outliers.md`),
+the study files and the hook study. Nothing is fetched by the page; a click on the phone plays the reel from YouTube.
+
+- Each card: the multiple of their usual, views, their usual, views a day, age, length, and for a studied reel the
+  first cut, cuts per 10 s, words a minute, when the first word and the stake come, what is burned in, what was on
+  screen in the first 3 s, the hook study's traits, and **what is said, by the clock** (hook 0 to 3 s, first loop
+  3 to 6 s, middle, last 5 s). Those names are time windows, not a reading of the story.
+- The read is his: "Your read of its structure" is a note kept with the reel, and Save keeps a reel in his list
+  (`library/dashboard/inspiration.json`, carried by `dashboard-data`). The page never writes lines or judges a story.
+- Sort by multiple, views, newest or pace; filter by saved, studied, length, age, format, hook type, creator and words
+  (titles, what is said, his notes).
+- `uv run stylebrain inspiration [--saved] [--q WORDS]` prints the feed with his notes for a planning thread;
+  `--key ID --note TEXT | --save | --unsave` writes one.
+- To fill it: `creator-round` (finds outliers), `outlier-study ID` and `hook-study` (what is said, the cuts). An
+  unstudied reel shows its numbers only. Instagram reels appear once the outlier scripts can scan Instagram; until
+  then the feed is YouTube Shorts from the same creators.
