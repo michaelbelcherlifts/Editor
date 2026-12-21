@@ -2046,8 +2046,9 @@ def _hidden(**fields) -> str:
     return "".join(f'<input type="hidden" name="{e(k)}" value="{e(v)}">' for k, v in ({"token": TOKEN} | fields).items())
 
 
-def upload_page(rows: list[dict], message: str = "", confirm: dict | None = None, report: dict | None = None) -> str:
-    out = f'<div class="msg">{e(message)}</div>' if message else ""
+def upload_page(rows: list[dict], message: str = "", confirm: dict | None = None, report: dict | None = None,
+                quick: str = "") -> str:
+    out = (f'<div class="msg">{e(message)}</div>' if message else "") + quick
     if report:
         head = "Checked, nothing was sent" if report["dry_run"] else "Posted"
         out += (f'<div class="card"><h2>{head}: {e(report["post"])}</h2>'
@@ -2166,17 +2167,23 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
     if method == "POST" and url.path in ("/upload", "/chat", "/inspiration") and field("token") != TOKEN:
         return 403, page("Not allowed", url.path, '<div class="msg">That button did not come from this dashboard. Reload the page and press it again.</div>')
     if url.path == "/upload":
-        message, confirm, report = "", None, None
+        from . import quickpost
+        message, confirm, report, shown = "", None, None, {}
         if method == "POST":
             try:
-                if field("step") == "confirm":
+                if field("step").startswith("q-"):
+                    shown = quickpost.handle(field, base)
+                elif field("step") == "confirm":
                     confirm = next((r for r in uploads(base, today) if r["post"] == field("post") and r["ready"]), None)
                     message = "" if confirm else "Nothing about that reel is ready to post."
                 elif field("step") in ("check", "post"):
                     report = upload(base, field("post"), dry_run=field("step") == "check")
             except EditError as err:
                 message = str(err)
-        return 200, upload_page(uploads(base, today), message, confirm, report)
+        kept = {"video": field("video_pick"), "video_path": field("video_path"), "caption": field("caption"),
+                "title": field("title")} if field("step") == "q-check" else {}
+        return 200, upload_page(uploads(base, today), message, confirm, report,
+                                quickpost.section(base, _hidden, shown, form=kept))
     if url.path == "/inspiration":
         from . import inspiration
         message = ""

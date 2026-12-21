@@ -3951,23 +3951,28 @@ def cmd_crosspost_week(args) -> None:
 
 
 def cmd_connect(args) -> None:
+    from getpass import getpass
+
     from . import publish as pub
+    apps = pub.app_ids()
+    if args.platform == "status":
+        for p, ok in pub.connected().items():
+            print(f"  {p}: {'connected' if ok else 'not connected'}")
+        return
     if args.platform == "youtube":
-        if not args.client:
-            raise EditError("give --client client_secret.json (a Google Cloud 'Desktop app' OAuth client)")
         pub.connect_youtube(args.client)
         print("YouTube connected: library/accounts/youtube.json")
     elif args.platform == "tiktok":
-        if not (args.key and args.secret):
-            raise EditError("give --key and --secret from your TikTok for Developers app")
-        pub.connect_tiktok(args.key, args.secret, audited=args.audited)
+        key = args.key or apps.get("tiktok_client_key") or input("TikTok client key: ").strip()
+        secret = args.secret or getpass("TikTok client secret (hidden as you paste): ").strip()
+        pub.connect_tiktok(key, secret, audited=args.audited)
         print("TikTok connected: library/accounts/tiktok.json"
               + ("" if args.audited else " (posts go up private until TikTok audits the app)"))
     else:
-        if not args.token:
-            raise EditError("give --token (a user token from Graph API Explorer), plus --app-id and --app-secret")
-        a = pub.connect_instagram(args.token, args.app_id, args.app_secret)
-        print(f"Instagram connected: @{a.get('username')} through the Page {a.get('page')!r}")
+        app_id = args.app_id or apps.get("meta_app_id") or input("Meta app id: ").strip()
+        secret = args.app_secret or getpass("Meta app secret (hidden as you paste): ").strip()
+        a = pub.connect_instagram(args.token, app_id, secret, config_id=args.config_id or apps.get("meta_config_id"))
+        print(f"Instagram connected: @{a.get('username')} through the Page {a.get('page')!r} (Facebook Reels too)")
 
 
 def cmd_publish(args) -> None:
@@ -4262,10 +4267,32 @@ def cmd_trial_publish(args) -> None:
         print(f"posted {args.reel} {args.version} as a trial reel: {got['url']}")
 
 
+def cmd_post_video(args) -> None:
+    from . import quickpost as qp
+    if args.list:
+        for v in qp.recent_videos():
+            print(f"{v['path']}  ({v['mb']} MB)")
+        return
+    if not args.video:
+        raise EditError("give the video file (or --list to see recent ones)")
+    caption = Path(args.caption_file).read_text() if args.caption_file else (args.caption or "")
+    folder = qp.prepare(args.video, caption, args.title, args.only.split(",") if args.only else None)
+    print(f"prepared in {folder}")
+    for p, st in qp.status(folder).items():
+        print(f"  {p}: {st['state']}" + "".join(f"\n    - {x}" for x in st.get("problems", [])))
+    if not args.post:
+        print("checked only, nothing sent. Read the .txt files above, then run again with --post to send.")
+        return
+    r = qp.post(folder)
+    if any(x.get("error") for x in r["results"].values()):
+        sys.exit(1)
+
+
 def cmd_publish_shortcut(args) -> None:
     from . import publish as pub
     path = pub.shortcut(args.where, ".")
-    print(f"double-click {path} to post today's reel (a Mac version sits beside it)")
+    print(f"double-click {path} to pick a video and post it everywhere; "
+          f"\"Post today's reel\" beside it posts the calendar's reel for today")
 
 
 def cmd_shoot_list(args) -> None:
@@ -6072,10 +6099,14 @@ def main(argv: list[str] | None = None) -> None:
     add("crosspost-week", cmd_crosspost_week, "which of a week's reels are ready for every platform", week,
         A("--make", action="store_true", help="prepare every approved post that has a cut and no package yet"),
         A("--json", action="store_true"))
-    add("connect", cmd_connect, "sign in to an account the poster uses (once per account)",
-        A("platform", choices=["youtube", "instagram", "tiktok"]), A("--client", help="YouTube: client_secret.json"),
-        A("--key"), A("--secret"), A("--audited", action="store_true", help="TikTok: the app passed TikTok's audit"),
-        A("--token", help="Instagram: user token"), A("--app-id"), A("--app-secret"))
+    add("connect", cmd_connect, "sign in to an account the poster uses (once per account; `connect status` lists them)",
+        A("platform", choices=["youtube", "instagram", "tiktok", "status"]),
+        A("--client", help="YouTube: client_secret.json (default: the newest one in Downloads)"),
+        A("--key", help="TikTok client key (default: library/accounts/apps.json)"), A("--secret", help="asked for when left out"),
+        A("--audited", action="store_true", help="TikTok: the app passed TikTok's audit"),
+        A("--token", help="Instagram: a user token instead of signing in"),
+        A("--app-id", help="Meta app id (default: library/accounts/apps.json)"), A("--app-secret", help="asked for when left out"),
+        A("--config-id", help="Meta: a Facebook Login for Business configuration id"))
     add("publish", cmd_publish, "post a prepared reel to Instagram, TikTok and YouTube Shorts (only when he asks)",
         A("post", help="post id, a date, today or tomorrow"), A("--only", help="comma-separated platforms"),
         A("--dry-run", action="store_true", help="check everything, send nothing"))
@@ -6145,6 +6176,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--role", default="hook", choices=["hook", "body"]),
         A("--target", default="reach", choices=["reach", "views", "shares", "saves", "follows", "likes", "comments", "watch", "viral", "pull"]), A("--json", action="store_true"))
     add("ledger-list", cmd_ledger_list, "the assets and how many posts used each")
+    add("post-video", cmd_post_video, "post any finished video everywhere with one caption (checks only unless --post; only when he asks)",
+        A("video", nargs="?"), A("--caption"), A("--caption-file"), A("--title", help="YouTube title (default: the caption's first line)"),
+        A("--only", help="comma-separated platforms"), A("--post", action="store_true", help="send it (only when he asks)"),
+        A("--list", action="store_true", help="list recent videos on this computer"))
     add("publish-shortcut", cmd_publish_shortcut, "make the double-click 'Post today's reel' button",
         A("where", nargs="?", default=".", help="folder for the shortcut, e.g. the Desktop"))
     add("shoot-list", cmd_shoot_list, "what to film for a week, by location (each idea's script draft is named; --scripts prints its lines)", week,

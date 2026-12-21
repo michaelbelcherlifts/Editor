@@ -81,9 +81,15 @@ uv run stylebrain publish POST --dry-run     # check everything, send nothing: r
 uv run stylebrain publish POST               # Instagram, TikTok, Shorts and Facebook, when he asks
 uv run stylebrain publish today              # today's approved reel
 uv run stylebrain publish POST --only tiktok
-uv run stylebrain connect youtube|instagram|tiktok ...   # once per account
-uv run stylebrain publish-shortcut DESKTOP   # the double-click "Post today's reel" file
+uv run stylebrain post-video FILE --caption "..." [--title T]   # any video, no calendar entry: checks only
+uv run stylebrain post-video FILE --caption "..." --post        # ...and sends it, when he asks
+uv run stylebrain connect youtube|instagram|tiktok|status       # once per account; secrets are asked for, hidden
+uv run stylebrain publish-shortcut ~/Desktop   # "Post a video", "Post today's reel", "Connect accounts" buttons
 ```
+
+- "Post a video" opens the dashboard's Upload page: he picks any finished video,
+  writes one caption, presses Check to see each app's version, then Post. Records
+  live in `library/crosspost/quick/` (`quickpost.py`); a second press never re-posts.
 
 - It posts the words in each `PLATFORM.txt`, so his edits there count. Each is
   checked again first; a platform with a problem is skipped, the rest go.

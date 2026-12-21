@@ -44,15 +44,19 @@ from pathlib import Path
 from .edl import EditError
 
 SHORT_FORM = ["instagram", "tiktok", "youtube-shorts", "facebook"]
-GRAPH = "https://graph.facebook.com/v23.0"
-RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v23.0"
-FB_RUPLOAD = "https://rupload.facebook.com/video-upload/v23.0"
+GRAPH = "https://graph.facebook.com/v25.0"
+RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v25.0"
+FB_RUPLOAD = "https://rupload.facebook.com/video-upload/v25.0"
 TIKTOK = "https://open.tiktokapis.com/v2"
 GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
 GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 YT_UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos"
 YT_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
 TIKTOK_AUTH = "https://www.tiktok.com/v2/auth/authorize/"
+FB_DIALOG = "https://www.facebook.com/v25.0/dialog/oauth"
+META_SCOPES = ("instagram_basic,instagram_content_publish,pages_show_list,pages_read_engagement,"
+               "pages_manage_posts,business_management")
+BLOCK = 1024 * 1024           # uploads stream from disk in blocks this size, never the whole file in memory
 CHUNK = 10 * 1024 * 1024      # TikTok chunk size (5 to 64 MB; the last may be larger)
 WAIT = 3.0                    # seconds between status checks
 WAIT_LIMIT = 600              # give up on processing after this many seconds
@@ -64,9 +68,11 @@ class PublishError(EditError):
 
 # ---------------------------------------------------------------- HTTP (swapped out in tests)
 
-def http(method: str, url: str, *, headers: dict | None = None, data: bytes | None = None,
+def http(method: str, url: str, *, headers: dict | None = None, data=None,
          params: dict | None = None, form: dict | None = None, json_body: dict | None = None) -> tuple[int, dict, bytes]:
-    """One HTTP request. Returns (status, response headers, body). Never raises on an HTTP error status."""
+    """One HTTP request. Returns (status, response headers, body). Never raises on an HTTP error status.
+
+    `data` is bytes, or blocks from `file_body` with a Content-Length header set."""
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     headers = dict(headers or {})
@@ -86,6 +92,21 @@ def http(method: str, url: str, *, headers: dict | None = None, data: bytes | No
 
 def sleep(seconds: float) -> None:
     time.sleep(seconds)
+
+
+def file_body(path: str | Path, start: int = 0, end: int | None = None):
+    """Bytes start..end of a file, read a block at a time, so a 4K export never sits whole in memory."""
+    size = Path(path).stat().st_size
+    end = size if end is None else end
+    with open(path, "rb") as f:
+        f.seek(start)
+        left = end - start
+        while left > 0:
+            block = f.read(min(BLOCK, left))
+            if not block:
+                break
+            left -= len(block)
+            yield block
 
 
 def _json(status: int, body: bytes, what: str) -> dict:
@@ -123,6 +144,13 @@ def save_account(platform: str, data: dict, base: str | Path = ".") -> Path:
     return path
 
 
+def app_ids(base: str | Path = ".") -> dict:
+    """The developer apps' public ids (not secrets), kept so setup does not ask for them again:
+    meta_app_id, meta_config_id, tiktok_client_key."""
+    p = accounts_dir(base) / "apps.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
 def _loopback_code(auth_url: str, params: dict, port: int) -> str:
     """Open the sign-in page in his browser and catch the code on http://localhost:PORT/."""
     state = secrets.token_urlsafe(16)
@@ -157,9 +185,23 @@ def _loopback_code(auth_url: str, params: dict, port: int) -> str:
     return got["code"]
 
 
-def connect_youtube(client_file: str | Path, base: str | Path = ".", port: int = 8765) -> dict:
-    """Sign in to YouTube once with a Google Cloud 'Desktop app' OAuth client (client_secret JSON)."""
-    raw = json.loads(Path(client_file).read_text())
+def find_client_file(where: str | Path | None = None) -> Path:
+    """The newest Google OAuth client file (client_secret_....json) in Downloads, as Google names it."""
+    where = Path(where or Path.home() / "Downloads")
+    found = sorted(where.glob("client_secret*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if not found:
+        raise PublishError(f"no client_secret...json in {where}: download it from Google Cloud, Clients, "
+                           "then run this again (or give --client PATH)")
+    return found[0]
+
+
+def connect_youtube(client_file: str | Path | None = None, base: str | Path = ".", port: int = 8765) -> dict:
+    """Sign in to YouTube once with a Google Cloud 'Desktop app' OAuth client (client_secret JSON).
+
+    With no file given, the newest client_secret*.json in Downloads is used and then moved into
+    library/accounts/, so the secret does not sit in Downloads."""
+    picked = Path(client_file) if client_file else find_client_file()
+    raw = json.loads(picked.read_text())
     c = raw.get("installed") or raw.get("web") or raw
     redirect = f"http://127.0.0.1:{port}/"
     code = _loopback_code(GOOGLE_AUTH, {"client_id": c["client_id"], "redirect_uri": redirect, "response_type": "code",
@@ -171,6 +213,11 @@ def connect_youtube(client_file: str | Path, base: str | Path = ".", port: int =
         raise PublishError("Google gave no refresh token; remove the app's access in your Google account and try again")
     acct = {"client_id": c["client_id"], "client_secret": c["client_secret"], "refresh_token": tok["refresh_token"]}
     save_account("youtube", acct, base)
+    if not client_file:
+        try:
+            picked.replace(accounts_dir(base) / "google-client.json")
+        except OSError:
+            pass
     return acct
 
 
@@ -193,12 +240,31 @@ def connect_tiktok(client_key: str, client_secret: str, base: str | Path = ".", 
     return acct
 
 
-def connect_instagram(token: str, app_id: str | None = None, app_secret: str | None = None,
-                      base: str | Path = ".") -> dict:
-    """Connect Instagram from a user token (Graph API Explorer, Facebook Login for Business).
+def meta_sign_in(app_id: str, app_secret: str, port: int = 8767, config_id: str | None = None) -> str:
+    """Facebook's sign-in page in his browser; the user token comes straight back to this computer.
 
+    http://localhost redirects are allowed without setup while the Meta app is in development mode.
+    A 'Facebook Login for Business' configuration id can stand in for the list of permissions."""
+    redirect = f"http://localhost:{port}/"
+    params = {"client_id": app_id, "redirect_uri": redirect, "response_type": "code"}
+    params |= {"config_id": config_id} if config_id else {"scope": META_SCOPES}
+    code = _loopback_code(FB_DIALOG, params, port)
+    return _json(*http("GET", f"{GRAPH}/oauth/access_token", params={
+        "client_id": app_id, "client_secret": app_secret, "redirect_uri": redirect, "code": code})[::2],
+        "Facebook sign-in")["access_token"]
+
+
+def connect_instagram(token: str | None = None, app_id: str | None = None, app_secret: str | None = None,
+                      base: str | Path = ".", config_id: str | None = None) -> dict:
+    """Connect Instagram and the Facebook Page linked to it (Facebook Login for Business).
+
+    With no token, his browser opens Facebook's sign-in page and the token comes back by itself.
     With the app id and secret the token is swapped for a 60-day one, and the Page
     token found from it does not expire. Finds the Instagram account linked to his Page."""
+    if not token:
+        if not (app_id and app_secret):
+            raise PublishError("give the Meta app's id and secret (App settings, Basic), or a --token")
+        token = meta_sign_in(app_id, app_secret, config_id=config_id)
     if app_id and app_secret:
         token = _json(*http("GET", f"{GRAPH}/oauth/access_token", params={
             "grant_type": "fb_exchange_token", "client_id": app_id, "client_secret": app_secret,
@@ -295,10 +361,13 @@ def post_youtube(video: str, text: dict, acct: dict) -> dict:
     where = headers.get("location")
     if not where:
         raise PublishError("YouTube did not give an upload address")
-    data = _json(*http("PUT", where, headers={**auth, "Content-Type": "video/mp4"},
-                       data=Path(video).read_bytes())[::2], "uploading to YouTube")
+    data = _json(*http("PUT", where, headers={**auth, "Content-Type": "video/mp4", "Content-Length": str(size)},
+                       data=file_body(video))[::2], "uploading to YouTube")
     vid = data["id"]
-    return {"id": vid, "url": f"https://youtube.com/shorts/{vid}", "privacy": "public"}
+    # YouTube answers with the video as it stands. If it locked the upload to private (it does that to some
+    # API projects it has not audited), say so instead of claiming it went public.
+    privacy = (data.get("status") or {}).get("privacyStatus") or "public"
+    return {"id": vid, "url": f"https://youtube.com/shorts/{vid}", "privacy": privacy}
 
 
 def post_instagram(video: str, text: dict, acct: dict, trial: bool = False) -> dict:
@@ -314,8 +383,8 @@ def post_instagram(video: str, text: dict, acct: dict, trial: bool = False) -> d
     cid = made["id"]
     size = Path(video).stat().st_size
     _json(*http("POST", f"{RUPLOAD}/{cid}", headers={"Authorization": f"OAuth {tok}", "offset": "0",
-                                                     "file_size": str(size)},
-                data=Path(video).read_bytes())[::2], "uploading to Instagram")
+                                                     "file_size": str(size), "Content-Length": str(size)},
+                data=file_body(video))[::2], "uploading to Instagram")
     waited = 0.0
     while True:
         st = _json(*http("GET", f"{GRAPH}/{cid}", params={"fields": "status_code,status",
@@ -349,9 +418,9 @@ def post_facebook(video: str, text: dict, acct: dict) -> dict:
     vid = start["video_id"]
     size = Path(video).stat().st_size
     _json(*http("POST", f"{FB_RUPLOAD}/{vid}", headers={"Authorization": f"OAuth {tok}", "offset": "0",
-                                                        "file_size": str(size),
+                                                        "file_size": str(size), "Content-Length": str(size),
                                                         "Content-Type": "application/octet-stream"},
-                data=Path(video).read_bytes())[::2], "uploading to Facebook")
+                data=file_body(video))[::2], "uploading to Facebook")
     _json(*http("POST", f"{GRAPH}/{page}/video_reels", params={
         "video_id": vid, "upload_phase": "finish", "video_state": "PUBLISHED", "description": text["caption"],
         "access_token": tok})[::2], "publishing on Facebook")
@@ -400,12 +469,12 @@ def post_tiktok(video: str, text: dict, acct: dict, base: str | Path = ".") -> d
         "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk,
                         "total_chunk_count": count}})[::2], "starting the TikTok upload").get("data", {})
     pid, where = init["publish_id"], init["upload_url"]
-    raw = Path(video).read_bytes()
     for i in range(count):
         a = i * chunk
         b = size if i == count - 1 else a + chunk
-        status, _, body = http("PUT", where, headers={"Content-Type": "video/mp4",
-                                                      "Content-Range": f"bytes {a}-{b - 1}/{size}"}, data=raw[a:b])
+        status, _, body = http("PUT", where, headers={"Content-Type": "video/mp4", "Content-Length": str(b - a),
+                                                      "Content-Range": f"bytes {a}-{b - 1}/{size}"},
+                               data=file_body(video, a, b))
         if status >= 400:
             _json(status, body, "uploading to TikTok")
     waited = 0.0
@@ -424,6 +493,32 @@ def post_tiktok(video: str, text: dict, acct: dict, base: str | Path = ".") -> d
     ids = st.get("publicaly_available_post_id") or st.get("publicly_available_post_id") or []
     url = f"https://www.tiktok.com/video/{ids[0]}" if ids else None
     return {"id": pid, "url": url, "privacy": privacy.lower()}
+
+
+def post_to(platform: str, video: str, text: dict, base: str | Path = ".") -> dict:
+    """Send one video to one platform with the account connected for it."""
+    acct = load_account(platform, base)
+    if platform == "youtube-shorts":
+        return post_youtube(video, text, acct)
+    if platform == "facebook":
+        return post_facebook(video, text, acct)
+    if platform == "instagram":
+        return post_instagram(video, text, acct)
+    if platform == "tiktok":
+        return post_tiktok(video, text, acct, base)
+    raise PublishError(f"the poster does not post to {platform}")
+
+
+def connected(base: str | Path = ".") -> dict:
+    """Which platforms have an account connected on this computer."""
+    out = {}
+    for p in SHORT_FORM:
+        try:
+            load_account(p, base)
+            out[p] = True
+        except PublishError:
+            out[p] = False
+    return out
 
 
 # ---------------------------------------------------------------- the button
@@ -478,15 +573,7 @@ def publish(plan, post_id: str, *, only: list[str] | None = None, dry_run: bool 
             log(f"  {p}: ready, would post {video}")
             continue
         try:
-            acct = load_account(p, base)
-            if p == "youtube-shorts":
-                got = post_youtube(video, text, acct)
-            elif p == "facebook":
-                got = post_facebook(video, text, acct)
-            elif p == "instagram":
-                got = post_instagram(video, text, acct)
-            else:
-                got = post_tiktok(video, text, acct, base)
+            got = post_to(p, video, text, base)
         except (PublishError, OSError) as e:
             report["results"][p] = {"error": str(e)}
             log(f"  {p}: NOT posted: {e}")
@@ -523,8 +610,12 @@ def publish_trial(reel: str, vid: str, *, dry_run: bool = False, base: str | Pat
     return got
 
 
-def shortcut(where: str | Path, project: str | Path) -> Path:
-    """A double-click file that posts today's reel: the 'one button'."""
+MAC_PATH = 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"\n'
+
+
+def shortcut(where: str | Path, project: str | Path, port: int = 8760) -> Path:
+    """The double-click buttons: 'Post a video' (pick any finished video, check it, post it everywhere)
+    and 'Post today's reel' (the calendar's reel for today). Both only post after he confirms."""
     where, project = Path(where), Path(project).resolve()
     where.mkdir(parents=True, exist_ok=True)
     bat = where / "Post today's reel.cmd"
@@ -532,10 +623,33 @@ def shortcut(where: str | Path, project: str | Path) -> Path:
                    f'cd /d "{project}"\r\n'
                    "uv run stylebrain publish today\r\n"
                    "echo.\r\npause\r\n")
-    sh = where / "post-todays-reel.command"
-    sh.write_text(f'#!/bin/sh\ncd "{project}"\nuv run stylebrain publish today\nread -p "Press Enter to close" _\n')
+    sh = where / "Post today's reel.command"
+    sh.write_text(f'#!/bin/zsh\n{MAC_PATH}cd "{project}"\nuv run stylebrain publish today\n'
+                  'read "?Press Enter to close" _\n')
     sh.chmod(0o755)
-    return bat
+    page = f"http://127.0.0.1:{port}/upload"
+    post = where / "Post a video.command"
+    post.write_text(
+        f'#!/bin/zsh\n{MAC_PATH}cd "{project}"\n'
+        f'if ! curl -s -o /dev/null "{page}"; then\n'
+        f'  nohup uv run stylebrain dashboard --port {port} --no-open > /tmp/stylebrain-dashboard.log 2>&1 &\n'
+        f'  for i in $(seq 1 40); do curl -s -o /dev/null "{page}" && break; sleep 0.5; done\n'
+        'fi\n'
+        f'open "{page}"\n')
+    post.chmod(0o755)
+    conn = where / "Connect accounts.command"
+    conn.write_text(
+        f'#!/bin/zsh\n{MAC_PATH}cd "{project}"\n'
+        'for p in youtube:youtube-shorts instagram:instagram tiktok:tiktok; do\n'
+        '  name=${p%%:*}; key=${p#*:}\n'
+        '  if uv run stylebrain connect status | grep -q "  $key: connected"; then echo "$name: already connected"; continue; fi\n'
+        '  echo "\\n== $name =="\n'
+        '  uv run stylebrain connect $name || echo "$name did not connect: double-click this again to retry"\n'
+        'done\n'
+        'echo; uv run stylebrain connect status\n'
+        'read "?Press Enter to close" _\n')
+    conn.chmod(0o755)
+    return post
 
 
 def format_report(r: dict) -> str:
