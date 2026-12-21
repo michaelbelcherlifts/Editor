@@ -4160,6 +4160,54 @@
      "command": "idea-score"
     }
    ]
+  },
+  {
+   "id": "idea-view-what-similar-hooks",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "An idea on the calendar shows what the idea is, similar reels with links he can watch, and possible hooks backed by the research numbers; it does not show shot lists or scripted lines. He plans the video himself from those",
+   "state": "gap",
+   "quote": "when I click on an idea, it doesn't give me like shots and it's super scripted. It should just give me ideas on what it is and then similar reels with links that I can see, and then that should help me plan a video and then give me possible hooks to use. Based on, all the research that we've done on what is a successful hook. The stat should be backing it up.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "hooks-rest-on-facts",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Hooks and ideas offered to him must rest on measured results (backtests, outlier numbers), never on what Claude thinks would do well; the proof need not be shown, but it must exist",
+   "state": "gap",
+   "quote": "I don't need you to prove the stat to me, but it should be based on facts and not just what you think would do good.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "calendar-fresh-from-research",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Build the content calendar fresh from the research (Miles and Miles, Noah Anderson, Vince and the other studied creators, carousels included); do not copy the old calendar plan forward. Nothing on the Windows PC is used: he is without it for two months and what is on it is end of life",
+   "state": "gap",
+   "quote": "So I don't need you to copy the old calendar plan because that didn't have all the research that we've done. I will not have my other computer for the next 2 months. So everything that's on it is moot.",
+   "gap": "nothing reads this yet"
+  },
+  {
+   "id": "idea-virality-backtest",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "Every idea gets a virality score before it is planned: the idea itself (not a script) is backtested against the research on what went viral",
+   "state": "gap",
+   "quote": "you should be looking at this virality variable that we created at the start... tries to use an ML model to predict a virality of it, and then we can back test an idea, not a script, just an idea to see if it goes viral.",
+   "gap": "nothing reads this yet"
   }
  ]
 }
