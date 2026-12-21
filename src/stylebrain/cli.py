@@ -3112,6 +3112,45 @@ def cmd_dashboard_data(args) -> None:
         print(f"unpacked {dashdata.unpack(args.zips, args.folder)} files into {args.folder}; now `dashboard-data pull {args.folder}`")
 
 
+def cmd_idea_model(args) -> None:
+    from . import ideascore, inspiration, outliers
+    if args.show:
+        m = ideascore.load(".")
+        print(ideascore.model_text(m) if m else "No idea model on this computer yet. `stylebrain idea-model` trains one from the creator database.")
+        return
+    db = inspiration._db(outliers.root("."))
+    if db is None:
+        raise EditError("no creator database here (universe.db); run `creator-round` on his Mac first")
+    try:
+        m = ideascore.train(db)
+    finally:
+        db.close()
+    print(f"saved {ideascore.save('.', m)}")
+    print(ideascore.model_text(m))
+
+
+def cmd_idea_score(args) -> None:
+    from . import content, ideascore, ideaview
+    data = ideascore.videos(".")
+    model = ideascore.load(".")
+    if args.text:
+        ideas = [{"id": "text", "title": args.text}]
+    else:
+        plan = content.Plan(".")
+        ideas = [plan.idea(i) for i in args.ids] if args.ids else [i for i in plan.ideas if i["status"] in ("idea", "planned")]
+    reads = [(i, ideascore.read(".", i, data, model)) for i in ideas]
+    if args.ids or args.text:
+        for i, r in reads:
+            print(ideascore.read_text(i, r))
+            if args.plan and i["id"] != "text":
+                print()
+                print(ideaview.text(ideaview.view(".", i["id"])))
+        return
+    reads.sort(key=lambda ir: -(ir[1]["verdict"]["times"] or 0))
+    for i, r in reads[:args.top]:
+        print(f"{r['verdict']['text']:<22} {i['id']:<6} {i['title'][:80]}")
+
+
 def cmd_inspiration(args) -> None:
     from . import inspiration
     if args.note is not None or args.save or args.unsave:
@@ -5689,6 +5728,11 @@ def main(argv: list[str] | None = None) -> None:
         A("action", choices=["push", "pull", "status", "pack", "unpack"]), A("folder", help="the shared folder (project files dashboard/data in the cloud)"),
         A("--dry-run", action="store_true", help="pull: say what would change"), A("--out", help="pack: where the zips go (default the folder)"),
         A("--max-mb", type=float, default=20.0, help="pack: biggest zip"), A("--zips", nargs="*", help="unpack: the zips"))
+    add("idea-model", cmd_idea_model, "train the idea virality model from every scanned video (title words inside each creator), test it on unseen creators and save it; --show prints the saved one",
+        A("--show", action="store_true", help="print the saved model and its test, train nothing"))
+    add("idea-score", cmd_idea_score, "virality read for ideas before any script: the model's score and a backtest on the closest scanned videos; no ids lists every open idea, best first",
+        A("ids", nargs="*", help="idea ids, e.g. i256"), A("--text", help="score a new idea typed here instead"),
+        A("--plan", action="store_true", help="also print the idea view: similar reels, openings, hook test"), A("--top", type=int, default=40))
     add("inspiration", cmd_inspiration, "the dashboard's inspiration feed in plain lines: viral niche reels with their numbers, his saves and his notes on their structure",
         A("--q", help="words to search"), A("--saved", action="store_true", help="only the reels he saved"), A("--studied", action="store_true"),
         A("--days", type=int, help="posted in the last N days"), A("--sort", default="x", choices=["x", "views", "new", "pace"]), A("--top", type=int, default=15),

@@ -239,3 +239,28 @@ the study files and the hook study. Nothing is fetched by the page; a click on t
 - To fill it: `creator-round` (finds outliers), `outlier-study ID` and `hook-study` (what is said, the cuts). An
   unstudied reel shows its numbers only. Instagram reels appear once the outlier scripts can scan Instagram; until
   then the feed is YouTube Shorts from the same creators.
+
+## Calendar and the idea view (built 21 Dec 2026)
+
+His words: "when I click on calendar, it looks totally different. It's not Pokemon themed" and "when I click on an idea, it
+doesn't give me like shots and it's super scripted. It should just give me ideas on what it is and then similar reels with
+links ... and then give me possible hooks to use ... The stat should be backing it up ... based on facts and not just what
+you think would do good."
+
+- `/calendar` is drawn by the dashboard now (`calendar_rows`, `calendar_page`): four weeks from this week's Monday in the
+  game look, one card per post with its pillar, series and status, and a virality badge when there is a number. No hook
+  lines. `content.to_html` still makes the plain page for `stylebrain calendar --html`.
+- A post, a Film row on Next up and a title on the idea board open `/idea?id=ID` (`ideaview.view`, `idea_page`):
+  - **What it is**: the idea's `what`, else the PREMISE part of its note. Never the loops, shots, hook line or draft.
+  - **Virality of the idea** (`ideascore`): the backtest stored on the idea (`backtest`, written by the calendar's
+    `idea-backtest --write`), else a live one on the 30 closest scanned videos; the model's number beside it only when
+    its test on unseen creators reaches 0.55. "No number" is an answer: nothing is guessed.
+  - **Reels like this that worked**: the idea's `similar`, else outliers sharing its rarer words, two per creator at most.
+  - **First 3 seconds of reels that worked**: what those reels said and showed, as measured, with links.
+  - **Possible hooks**: the idea's `hooks` with their odds, when the calendar wrote them.
+  - **What the hook test backs**: only traits the hook backtest marks clear, as a direction with what stands behind it;
+    the next strongest as "leaning, not settled"; the rest named as free choice. Thin traits are not shown.
+- `stylebrain idea-model` trains the model on the computer that holds the creator database (his Mac; seconds, no
+  downloads). Train again after each `creator-round`. `stylebrain idea-score` lists every open idea, best first.
+- The plan the dashboard reads is `library/content/plan.json` in its checkout. On a new computer it is empty until
+  `stylebrain plan-sync pull --shared FOLDER` installs the shared plan; the calendar says so.
