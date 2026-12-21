@@ -4789,6 +4789,31 @@ def cmd_sprint_time(args) -> None:
     print(json.dumps(r, indent=2) if args.json else sprint.format_result(r) + ("\n  check by eye: " + ", ".join(r["stills"]) if args.stills else ""))
 
 
+def cmd_idea_backtest(args) -> None:
+    from . import ideatest
+    plan = _plan()
+    creators, outliers, where, data, db = _creator_db()
+    ids = args.ids or ([i["id"] for i in plan.ideas if i.get("like")] if args.all else [])
+    if not ids:
+        raise EditError("name an idea, or --all for every idea that has its word groups (`like`)")
+    out = {}
+    for iid in ids:
+        idea = plan.idea(iid)
+        like = args.like if (args.like and len(ids) == 1) else idea.get("like")
+        if not like:
+            raise EditError(f"{iid} has no word groups yet: give --like \"full day of eating\" (one or more)")
+        bt = ideatest.backtest(db, like, kind=None if args.any_kind else "short")
+        out[iid] = bt
+        if args.write:
+            ideatest.apply(idea, bt)
+        if not args.json:
+            print(f"{iid}  {idea['title'][:70]}\n  " + ideatest.text(bt).replace("\n", "\n  "))
+    if args.write:
+        plan.save()
+    if args.json:
+        print(json.dumps(out, indent=1))
+
+
 def cmd_box_laws(args) -> None:
     from . import box
     plan = _plan()
@@ -6731,6 +6756,10 @@ def main(argv: list[str] | None = None) -> None:
         A("--from", dest="start", type=float, default=0.0, help="start looking here (seconds), after he has settled on the line"),
         A("--to", dest="end", type=float, help="stop looking here (seconds)"),
         A("--stills", metavar="DIR", help="save the start and finish frames with both lines drawn"), A("--json", action="store_true"))
+    add("idea-backtest", cmd_idea_backtest, "backtest an idea (not a script) against the creator database: how often past videos of its kind beat their creator's usual, and the similar reels with links",
+        A("ids", nargs="*"), A("--like", action="append", metavar="WORDS", help="a word group that says what kind of video it is (repeatable); kept on the idea"),
+        A("--all", action="store_true", help="every idea that already has its word groups"), A("--any-kind", action="store_true", help="count long videos too, not only shorts"),
+        A("--write", action="store_true", help="save similar reels and the reading on the idea for the dashboard"), A("--json", action="store_true"))
     add("box-laws", cmd_box_laws, "his eleven content laws against the planned reels: how many serve each, and which law nothing serves",
         A("--start", help="first day, YYYY-MM-DD (default today)"), A("--days", type=int, default=14),
         A("--tag", nargs="+", metavar="ID=law,law", help="write the LAWS line on ideas, such as i256=before,transformation"),
