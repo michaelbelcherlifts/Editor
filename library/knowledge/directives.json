@@ -4108,15 +4108,15 @@
    ]
   },
   {
-   "id": "idea-virality-read",
+   "id": "scoreboard-starts-760-official",
    "said": "2026-12-21",
    "who": "michael",
    "scope": [
-    "dashboard"
+    "calendar"
    ],
-   "rule": "An idea gets a virality read before any script exists: a model trained on all scanned videos and a backtest on the closest past videos. It reads the idea (title, premise, topic), never a script. No number is shown when the data does not stand behind one.",
-   "state": "built",
-   "quote": "you should be looking at this virality variable that we created at the start ... takes all this research that we've done and then tries to use an ML model to predict a virality of it, and then we can back test an idea, not a script, just an idea to see if it goes viral.",
+   "rule": "The 900 before 24 scoreboard starts at 760 kg, his official meet total, with 140 kg to find; the summed best lifts (about 785 kg) are not the starting number",
+   "state": "gap",
+   "quote": "Lets do 760 as my official total because its in a meet",
    "gap": "nothing reads this yet",
    "held": [
     "code: src/stylebrain/ideascore.py trains and tests the idea model and backtests an idea on the closest scanned videos",
