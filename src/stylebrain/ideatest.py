@@ -4,8 +4,8 @@ Michael, 21 Dec 2026: "we can back test an idea, not a script, just an idea to s
 the calendar should show "similar reels with links that I can see" and hooks "based on facts".
 
 An idea carries `like`: a few short word groups that say what kind of video it is ("full day of eating",
-"sprint 40 yard"). Every video of a watched creator whose title, transcript or on-screen text has all the words of
-one group is a past video of that kind. Each of those already has x = its views against its own creator's usual, so:
+"40 yard dash"). Every Short of a watched creator (his niche; off-niche channels the discovery stored are left out)
+whose title has one of the groups as an exact phrase is a past video of that kind. Each of those already has x = its views against its own creator's usual, so:
 
 - `rate`: the share of them that were outliers (3x their creator's usual or more);
 - `base`: the same share over every video in the database;
@@ -13,8 +13,9 @@ one group is a past video of that kind. Each of those already has x = its views 
 - `solid`: 15 videos from 5 creators or more (the hook backtest's bar). Under that it is `thin`: a hint, not a result;
 - `similar`: the biggest of them, with links, for him to watch.
 
-What it is not: a view forecast. Titles are matched by words, so a group that is too loose counts videos of another
-kind; `idea-backtest ID` prints the matches so that can be seen. The hook options of an idea are scored apart, by
+What it is not: a view forecast. The first run (21 Dec 2026) matched words anywhere in any creator's stored text and
+off-niche game and compilation channels led the lists, hence exact title phrases on watched creators. A phrase that
+is too loose still counts videos of another kind; `idea-backtest ID` prints the matches so that can be seen. The hook options of an idea are scored apart, by
 `hook-score`, on what the hook backtest found.
 """
 
@@ -29,40 +30,52 @@ MIN_VIDEOS, MIN_CREATORS = 15, 5
 SIMILAR = 6
 
 
-def _match(db, group: str) -> set[str]:
-    words = [w.replace('"', "") for w in group.split() if w.strip()]
-    if not words:
+WATCHED = "watched"     # creators judged in his niche; discovery also stores off-niche channels, which are not evidence
+
+
+def _match(db, group: str, part: str | None = "title") -> set[str]:
+    """Videos whose title has the words as an exact phrase (`part=None`: anywhere in what is stored for the video)."""
+    phrase = " ".join(w.replace('"', "") for w in group.split() if w.strip())
+    if not phrase:
         return set()
     fts = (db.execute("SELECT v FROM meta WHERE k='fts'").fetchone() or {"v": "0"})["v"] == "1"
-    if fts:
-        rows = db.execute("SELECT DISTINCT video FROM words WHERE words MATCH ?", (" ".join(f'"{w}"' for w in words),))
-    else:
-        rows = db.execute("SELECT DISTINCT video FROM words WHERE " + " AND ".join("body LIKE ?" for _ in words), [f"%{w}%" for w in words])
-    return {r["video"] for r in rows}
+    try:
+        rows = (db.execute("SELECT video, part FROM words WHERE words MATCH ?", (f'"{phrase}"',)) if fts
+                else db.execute("SELECT video, part FROM words WHERE body LIKE ?", (f"%{phrase}%",)))
+        return {r["video"] for r in rows if not part or r["part"] == part}
+    except Exception:
+        return set()
 
 
-def base_rate(db, kind: str | None = "short") -> tuple[float, int]:
+def base_rate(db, kind: str | None = "short", status: str | None = WATCHED) -> tuple[float, int]:
     """The share of all scored videos that are outliers, and how many videos that is."""
-    q = "SELECT COUNT(*) AS n, SUM(CASE WHEN x >= ? THEN 1 ELSE 0 END) AS hits FROM videos WHERE x IS NOT NULL"
-    r = db.execute(q + (" AND kind = ?" if kind else ""), (outliers.OUTLIER, kind) if kind else (outliers.OUTLIER,)).fetchone()
+    q = ("SELECT COUNT(*) AS n, SUM(CASE WHEN v.x >= ? THEN 1 ELSE 0 END) AS hits FROM videos v LEFT JOIN creators c ON c.key = v.creator "
+         "WHERE v.x IS NOT NULL")
+    args: list = [outliers.OUTLIER]
+    if kind:
+        q += " AND v.kind = ?"; args.append(kind)
+    if status:
+        q += " AND c.status = ?"; args.append(status)
+    r = db.execute(q, args).fetchone()
     n = r["n"] or 0
     return ((r["hits"] or 0) / n if n else 0.0), n
 
 
-def backtest(db, like: list[str], kind: str | None = "short", top: int = SIMILAR, today: dt.date | None = None) -> dict:
+def backtest(db, like: list[str], kind: str | None = "short", top: int = SIMILAR, today: dt.date | None = None,
+             status: str | None = WATCHED, part: str | None = "title") -> dict:
     """Past videos of the idea's kind and how often they beat their creator's usual."""
     keys: set[str] = set()
     per = {}
     for g in like:
-        m = _match(db, g)
+        m = _match(db, g, part)
         per[g] = len(m)
         keys |= m
     rows = []
     for k in keys:
-        v = db.execute("SELECT v.*, c.name, c.handle FROM videos v LEFT JOIN creators c ON c.key = v.creator WHERE v.key = ?", (k,)).fetchone()
-        if v and v["x"] is not None and (not kind or v["kind"] == kind):
+        v = db.execute("SELECT v.*, c.name, c.handle, c.status AS cstatus FROM videos v LEFT JOIN creators c ON c.key = v.creator WHERE v.key = ?", (k,)).fetchone()
+        if v and v["x"] is not None and (not kind or v["kind"] == kind) and (not status or v["cstatus"] == status):
             rows.append(v)
-    base, total = base_rate(db, kind)
+    base, total = base_rate(db, kind, status)
     n = len(rows)
     hits = sum(1 for v in rows if v["x"] >= outliers.OUTLIER)
     creators = len({v["creator"] for v in rows})
