@@ -1,7 +1,7 @@
 {
  "about": "Everything Michael has told the editor, as data. Read by src/stylebrain/knowledge.py; see docs/system.md. Add with `stylebrain know-add`.",
  "version": 1,
- "updated": "2026-12-18",
+ "updated": "2026-12-21",
  "directives": [
   {
    "id": "system-not-memory",
@@ -4046,6 +4046,36 @@
     },
     {
      "file": "src/stylebrain/growth.py"
+    }
+   ]
+  },
+  {
+   "id": "dashboard-inspiration-feed",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "dashboard",
+    "story"
+   ],
+   "rule": "The dashboard has an Inspiration feed like the Instagram Edits app: viral reels from his niche to scroll through, each with its numbers and how it is built, to help him structure his reels. Claude brings the numbers and the measured facts; the read of the storytelling is his",
+   "state": "built",
+   "quote": "I'd like our app that we've built to have these viral reels that can help me structure my reels, because I have a better understanding of storytelling flow and oration than you do, whereas you can see numbers and virality quite a bit better",
+   "held": [
+    "code: the dashboard's /inspiration page and `stylebrain inspiration` (src/stylebrain/inspiration.py): outliers of watched creators with views, multiple of their usual, pace and the timed transcript split by the clock; his saves and structure notes in library/dashboard/inspiration.json",
+    "check: tests/test_inspiration.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.inspiration:feed"
+    },
+    {
+     "attr": "stylebrain.dashboard:inspiration_page"
+    },
+    {
+     "command": "inspiration"
+    },
+    {
+     "file": "tests/test_inspiration.py"
     }
    ]
   }

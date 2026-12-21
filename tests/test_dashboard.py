@@ -270,7 +270,7 @@ def test_every_page_from_before_is_still_there_with_the_new_ones_after():
     names = [n for _, n in dash.PAGES]
     assert names[:11] == ["Next up", "Idea board", "Work in progress", "Calendar", "Stats", "Going viral", "Sounds", "Sprite styles",
                           "Upload", "Resolve", "Notes to Claude"]
-    assert names[11:] == ["Effects", "Media library", "Research", "Analytics", "Outliers"]
+    assert names[11:] == ["Effects", "Media library", "Research", "Analytics", "Outliers", "Inspiration"]
 
 
 def test_effects_page_shows_the_library_and_what_past_videos_used(tmp_path):
