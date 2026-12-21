@@ -125,6 +125,12 @@ def mark_reposted(led: dict, pid: str, when: str | None = None) -> dict:
     return p
 
 
+def _with_viral(base: str | Path, rows: list[dict]) -> list[dict]:
+    from . import ideascore
+    reads = ideascore.board(base, [r["idea"] for r in rows]) if rows else {}
+    return [{**r, "viral": reads.get(r["idea"])} for r in rows]
+
+
 def next_up(base: str | Path = ".", today: dt.date | None = None) -> dict:
     """Everything the home page shows: what to film, edit, post, read and repost."""
     today = today or dt.date.today()
@@ -133,7 +139,7 @@ def next_up(base: str | Path = ".", today: dt.date | None = None) -> dict:
     unposted = [{"idea": r["id"], "title": r["id"], "status": (r.get("score") or {}).get("tier") or "no tier", "post_on": None}
                 for r in records if not r["posts"]]
     return {"today": today.isoformat(),
-            "film": to_film(plan, today),
+            "film": _with_viral(base, to_film(plan, today)),
             "edit": by_status(plan, WAITING),
             "unused_clips": len(clipindex.find(index, unused=True)),
             "post": by_status(plan, READY) + unposted,
@@ -1213,9 +1219,16 @@ code{background:#eef2f4;padding:1px 4px;border-radius:3px;font-size:13px;font-fa
 .pv{position:relative;cursor:pointer}.pv video{position:absolute;inset:0;width:100%;height:100%;margin:0}.pv.on img{visibility:hidden}
 .pv span{position:absolute;left:8px;bottom:16px;font:8px Press,monospace;color:#fff;background:rgba(32,40,56,.75);padding:4px 6px;border-radius:4px}.pv.on span{display:none}
 .tile ul{margin:6px 0 0;padding-left:16px;font-size:14px}.pips{color:var(--hi);letter-spacing:2px;font-size:11px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .day{background:var(--card);border:3px solid var(--frame);border-radius:10px;box-shadow:inset 0 0 0 3px var(--frame2);padding:8px;min-height:120px;overflow-wrap:anywhere}
+.cal .day.past{opacity:.55}.cal .day.now{border-color:var(--hi)}.cal .d{font:9px/1.8 Press,monospace;color:var(--dim);margin-bottom:6px}
+.cal .post{display:block;text-decoration:none;color:var(--ink)!important;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+.cal .post:hover{border-color:var(--hi)}.cal .post b{display:block;font-size:14px;line-height:1.25;margin:4px 0 2px}.cal .post .small{font-size:12px}
+.cal .story{border-top:2px dotted var(--line);padding-top:4px;font-size:12px}
+@media (max-width:900px){.cal{grid-template-columns:1fr 1fr}}
 .ty{display:inline-block;font:9px/1.9 Press,monospace;color:#fff;border-radius:4px;padding:0 6px;text-transform:uppercase;text-shadow:1px 1px 0 rgba(0,0,0,.3);white-space:nowrap}
 .ty.text,.ty.still{background:#f08030}.ty.caption,.ty.sound{background:#f85888}.ty.graphic,.ty.broll{background:#78c850}.ty.transition,.ty.background{background:#6890f0}
-.ty.cut{background:#c03028}.ty.pairing,.ty.song{background:#a040a0}.ty.saved{background:#b8a038}.ty.burner{background:#f85888}.ty.growth{background:#78c850}.ty.technique{background:#6890f0}.ty.effects{background:#f08030}
+.ty.none{background:#98a0a8}.ty.cut{background:#c03028}.ty.pairing,.ty.song{background:#a040a0}.ty.saved{background:#b8a038}.ty.burner{background:#f85888}.ty.growth{background:#78c850}.ty.technique{background:#6890f0}.ty.effects{background:#f08030}
 """
 
 
@@ -1261,7 +1274,7 @@ def _day(iso: str | None) -> str:
 
 
 def home_page(d: dict) -> str:
-    film = [f'<tr><td class="dim small">film by {_day(i["film_by"])}</td><td>{e(i["title"])}<div class="dim small">{e(i["hook"] or "")}</div></td>'
+    film = [f'<tr><td class="dim small">film by {_day(i["film_by"])}</td><td><a href="/idea?id={e(i["idea"])}">{e(i["title"])}</a>{" " + _viral(i["viral"]) if (i.get("viral") or {}).get("times") is not None else ""}</td>'
             f'<td class="dim small">{e(i["location"])}<br>posts {_day(i["post_on"])}</td></tr>' for i in d["film"]]
     edit = [f'<tr><td>{e(i["title"])}</td><td class="dim small">posts {_day(i["post_on"])}</td></tr>' for i in d["edit"]]
     post = [f'<tr><td>{e(i["title"])}</td><td class="dim small">{e(i["status"])}</td></tr>' for i in d["post"]]
@@ -1318,7 +1331,7 @@ def ideas_page(plan: content.Plan, q: dict, message: str = "") -> str:
              f'<button>Add idea</button></form>')
     body = "".join(
         f'<tr><td><span class="tag{" his" if r["his"] else ""}">{"yours" if r["his"] else "Claude · " + e(r["source"] or "")}</span></td>'
-        f'<td>{e(r["title"])}<div class="dim small">{e(r["hook"] or "")}</div>'
+        f'<td><a href="/idea?id={e(r["id"])}">{e(r["title"])}</a>'
         + (f'<div class="warn small">on hold: {e(r["hold"])}</div>' if r["hold"] else "") + "</td>"
         f'<td class="small">{e(r["pillar"])}<br><span class="dim">{e(r["series"] or "")}</span></td>'
         f'<td class="small">{e(r["intent"] or "-")}<br><span class="dim">{e(r["hook_type"] or "")}</span></td>'
@@ -1352,10 +1365,128 @@ def work_page(d: dict) -> str:
     return page("Work in progress", "/work", f"<h1>Work in progress</h1><p class=\"dim\">Every video on its way, and footage no video has used.</p>{body}")
 
 
-def calendar_page(plan: content.Plan, today: dt.date) -> str:
-    """The existing calendar page, with the dashboard's menu on top."""
-    nav = "".join(f'<a href="{u}" style="margin-right:14px;color:{"#1d1d1f;font-weight:700" if u == "/calendar" else "#666"}">{e(n)}</a>' for u, n in PAGES)
-    return content.to_html(plan, today, 28).replace("<body>", f'<body><div style="margin-bottom:12px">{nav}</div>', 1)
+PILLAR_TYPE = {"strength": "cut", "run": "transition", "humour": "saved", "life": "graphic"}      # the type-badge colour each pillar wears
+
+
+def _viral(v: dict | None) -> str:
+    """An idea's virality read as a small badge: green above the usual rate, red below, grey when there is no number."""
+    if not v:
+        return ""
+    cls = {"above": "graphic", "below": "cut", "even": "saved"}.get(v["lean"], "none")
+    return f'<span class="ty {cls}" title="odds of beating a creator’s usual, against the usual rate ({e(v["from"] or "no number")})">viral {e(v["text"])}</span>'
+
+
+def calendar_rows(plan: content.Plan, today: dt.date, weeks: int = 4, base: str | Path | None = None) -> dict:
+    """Four weeks from this week's Monday: each day's posts and story theme. No hook lines, shots or scripts."""
+    from . import ideascore
+    start = content.monday_of(today)
+    by_day: dict[str, list[dict]] = {}
+    found = plan.rows(start, weeks * 7)
+    reads = ideascore.board(base, [r["idea"] for r in found]) if base is not None and found else {}
+    for r in found:
+        r["viral"] = reads.get(r["idea"])
+        by_day.setdefault(r["date"], []).append(r)
+    days = []
+    for n in range(weeks * 7):
+        day = start + dt.timedelta(days=n)
+        st = plan.data.get("stories", {}).get(day.isoformat()) or {}
+        days.append({"date": day.isoformat(), "posts": by_day.get(day.isoformat(), []),
+                     "stories": {"theme": st.get("theme") or "", "frames": len(st.get("frames") or [])} if st.get("frames") else None})
+    return {"start": start.isoformat(), "today": today.isoformat(), "days": days, "posts": sum(len(d["posts"]) for d in days)}
+
+
+def calendar_page(d: dict) -> str:
+    """The calendar in the dashboard's own look. A post opens its idea view."""
+    cells = []
+    for day in d["days"]:
+        cards = "".join(
+            f'<a class="post" href="/idea?id={e(r["idea"])}"><span class="ty {PILLAR_TYPE.get(r["pillar"], "text")}">{e(r["pillar"])}</span>'
+            f'{" " + _viral(r["viral"]) if (r.get("viral") or {}).get("times") is not None else ""}<b>{e(r["title"])}</b><span class="dim small">{e(r["format"])}{" · " + e(r["series"]) if r["series"] else ""}'
+            f' · {e(r["status"])}{" · proposed" if r["post_status"] == "proposed" else ""}</span></a>' for r in day["posts"])
+        if day["stories"]:
+            cards += f'<div class="story dim small">Stories · {e(day["stories"]["theme"])} · {day["stories"]["frames"]}</div>'
+        cls = "day" + (" now" if day["date"] == d["today"] else " past" if day["date"] < d["today"] else "")
+        cells.append(f'<div class="{cls}"><div class="d">{_day(day["date"])}</div>{cards}</div>')
+    empty = ('<div class="msg">The content plan is not on this computer yet, so the calendar is empty. '
+             '<code>stylebrain plan-sync pull --shared FOLDER</code> installs it.</div>') if not d["posts"] else ""
+    return page("Calendar", "/calendar", f'<h1>Calendar</h1><p class="dim">Four weeks from {_day(d["start"])}, {d["posts"]} posts. '
+                                         f'Click a post for the idea, reels like it and hooks the research backs. Nothing posts automatically.</p>'
+                                         f'{empty}<div class="cal">{"".join(cells)}</div>')
+
+
+def idea_page(v: dict) -> str:
+    """One idea to plan from: what it is, similar reels with links, and hooks backed by the hook test.
+    It shows no shot list, no written hook line and no script (Michael, 21 Dec 2026)."""
+    i = v["idea"]
+    tags = "".join(f'<span class="tag">{e(t)}</span> ' for t in (
+        i["pillar"], i["series"] and f'series {i["series"]}' + (f' #{i["episode"]}' if i["episode"] else ""), i["goal"] and f'goal: {i["goal"]}',
+        i["post_on"] and f'posts {_day(i["post_on"])}', i["status"]) if t)
+    hold = f'<div class="warn small">on hold: {e(i["hold"])}</div>' if i["hold"] else ""
+    what = (f'<div class="card"><h2>What it is</h2><p style="font-size:18px;margin:4px 0 8px">{e(i["premise"] or i["title"])}</p>{tags}{hold}</div>')
+    vr = v.get("virality") or {}
+    bt, md = vr.get("backtest") or {}, vr.get("model") or {}
+    bits = []
+    kept = vr.get("kept") or {}
+    if kept:
+        line = kept.get("reading") or (f'{kept.get("outliers", "?")} of {kept.get("videos", "?")} videos of this kind beat their creator’s usual, '
+                                       f'{kept["lift"]:g}x the usual rate.')
+        bits.append(f'<p style="margin:6px 0"><b>Backtest of this kind of video:</b> {e(line)}'
+                    + ("" if kept.get("solid") else ' <span class="dim">Thin so far: a hint, not a result.</span>') + "</p>")
+    if kept:
+        pass
+    elif bt.get("state") == "tested":
+        bits.append(f'<p style="margin:6px 0"><b>Backtest:</b> {bt["outliers"]} of the {bt["videos"]} closest videos beat their creator’s usual. '
+                    f'That is {bt["times"]:g}x the usual rate of {bt["base"]:.0%} (range {bt["low"]:g} to {bt["high"]:g}, {bt["creators"]} creators).</p>')
+        bits.append("<table>" + "".join(f'<tr><td><b>{t["x"]:.1f}x</b></td><td>{_link(t["url"], t["title"])}<div class="dim small">{e(t["channel"])} · {_n(t["views"])} views</div></td></tr>'
+                                        for t in bt["top"]) + "</table>")
+    elif bt:
+        bits.append(f'<p class="dim" style="margin:6px 0">Backtest: only {bt["videos"]} scanned videos are close to this idea, so there is no number yet.</p>')
+    else:
+        bits.append('<p class="dim" style="margin:6px 0">Backtest: the creator database is not on this computer.</p>')
+    if md.get("state") == "scored":
+        bits.append(f'<p style="margin:6px 0"><b>Model:</b> {md["times"]:g}x. Test videos that scored like this were outliers {md["rate"]:.0%} of the time against {md["base"]:.0%}.</p>')
+    elif md.get("state") == "no skill":
+        bits.append('<p class="dim small" style="margin:6px 0">Model: no number. On creators it had not seen it did not beat a coin by enough, so it is not used yet.</p>')
+    elif md.get("state") == "no model":
+        bits.append('<p class="dim small" style="margin:6px 0">Model: not trained on this computer yet (<code>stylebrain idea-model</code>).</p>')
+    if md.get("known"):
+        bits.append('<p class="dim small" style="margin:6px 0">Words in it the model knows: ' + ", ".join(f'{e(k)} ({w:+.2f})' for k, w in md["known"]) + "</p>")
+    viral = f'<div class="card">{_viral(vr.get("verdict"))}<h2>Virality of the idea</h2>{"".join(bits)}</div>' if vr else ""
+    near = [f'<tr><td><b>{r["x"]:.1f}x</b><div class="dim small">{_n(r["views"])} views</div></td>'
+            f'<td>{_link(r["url"], r["title"] or r["url"])}<div class="dim small">{e(r["channel"])}'
+            f'{" · " + format(r["seconds"], ".0f") + " s" if r.get("seconds") else ""}'
+            + (f'{" · shares: " + e(", ".join(r["shared"])) if r["shared"] else ""}</div></td>'
+               f'<td class="small">' + (f'<a href="/inspiration?q={urllib.parse.quote(r["id"])}">in the feed</a>' if r["id"] else "") + '</td></tr>') for r in v["similar"]]
+    more = f'<div class="small" style="margin-top:8px"><a href="/inspiration?q={urllib.parse.quote(i["topic"] or "")}">More in the Inspiration feed</a></div>'
+    similar = _section("Reels like this that worked", near,
+                       f'No reel among the {v["reels"]} outliers on this computer shares this idea’s words yet.',
+                       head="<tr><th>Vs their usual</th><th>Reel</th><th></th></tr>", limit=None, foot=more)
+    opens = [f'<tr><td><b>{o["x"]:.1f}x</b><div class="dim small">{_n(o["views"])} views</div></td><td>'
+             + (f'<div>Said: “{e(o["said"])}”</div>' if o["said"] else '<div class="dim">Nothing said in the first 3 s</div>')
+             + (f'<div class="small">On screen: {e(o["shown"])}</div>' if o["shown"] else "")
+             + f'<div class="dim small">{e(o["channel"])} · {_link(o["url"], "watch")} · {e(o["why"])}</div></td></tr>' for o in v["openers"]]
+    openers = _section("First 3 seconds of reels that worked", opens,
+                       "No studied reel is close to this idea yet. More hook studies fill this in.",
+                       head="<tr><th>Vs their usual</th><th>How it opened</th></tr>", limit=None)
+    r = v["rules"]
+    lines = [f'<tr><td><span class="ty graphic">backed</span></td><td>{e(x["do"])}<div class="dim small">{e(x["basis"])}</div></td></tr>' for x in r["clear"]]
+    lines += [f'<tr><td><span class="ty saved">leaning</span></td><td>{e(x["do"])}<div class="dim small">{e(x["basis"])} · not settled yet</div></td></tr>' for x in r["leans"]]
+    flat = (f'<div class="dim small" style="margin-top:8px">No lean either way, so free choice: {e(", ".join(r["flat"]))}.</div>') if r["flat"] else ""
+    basis = f'{r["videos"]} hooks from {r["creators"]} creators, outliers against ordinary videos of the same creator' if r["videos"] else ""
+    test = _section("What the hook test backs", lines,
+                    "No hook trait is clear yet on this computer." if r["videos"] else "No hooks have been studied on this computer yet (`stylebrain hook-study`).",
+                    limit=None, foot=flat + (f'<div class="dim small">{e(basis)}.</div>' if basis else ""))
+    kinds = [f'<tr><td>{e(t["type"])}{" <span class=\"tag his\">this idea</span>" if t["mine"] else ""}</td><td>{t["reels"]}</td><td>{t["median_x"]}x</td>'
+             f'<td>{t["best_x"]}x</td><td class="small">{(format(t["odds"], ".2f") + "x") if t["odds"] else "too few yet"}</td></tr>' for t in v["types"]]
+    types = _section("Hook types among studied outliers", kinds, "No studied outlier has a hook type yet.",
+                     head="<tr><th>Type</th><th>Reels</th><th>Middle</th><th>Best</th><th>Odds in the hook test</th></tr>", limit=None)
+    opts = [f'<tr><td>{(format(h["odds"], "g") + "x") if isinstance(h.get("odds"), (int, float)) else "-"}</td><td>{e(h.get("text") or "")}'
+            f'<div class="dim small">{e(" · ".join(x for x in (h.get("type") or "", h.get("basis") or "") if x))}</div></td></tr>' for h in v.get("options") or []]
+    options = _section("Possible hooks", opts, "", head="<tr><th>Odds</th><th>Hook</th></tr>", limit=None) if opts else ""
+    test = options + test
+    return page(i["title"], "/calendar", f'<h1>{e(i["title"])}</h1><p class="dim"><a href="/calendar">Calendar</a> · {e(i["id"])} · '
+                                         f'The story and the words are yours. These are the numbers.</p>'
+                                         f'{what}{viral}<div class="grid"><div>{similar}{openers}</div><div>{test}{types}</div></div>')
 
 
 def _n(v) -> str:
@@ -2004,7 +2135,13 @@ def respond(base: str | Path, method: str, path: str, form: dict | None = None, 
     if url.path == "/work":
         return 200, work_page(work(base, today))
     if url.path == "/calendar":
-        return 200, calendar_page(content.Plan(base), today)
+        return 200, calendar_page(calendar_rows(content.Plan(base), today, base=base))
+    if url.path == "/idea":
+        from . import ideaview
+        try:
+            return 200, idea_page(ideaview.view(base, (q.get("id") or [""])[0], today))
+        except EditError as err:
+            return 404, page("Idea", "/calendar", f'<h1>Idea</h1><div class="msg">{e(str(err))}</div>')
     if url.path == "/stats":
         return 200, stats_page(stats(base, today))
     if url.path == "/viral":

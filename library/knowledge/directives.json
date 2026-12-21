@@ -4080,6 +4080,34 @@
    ]
   },
   {
+   "id": "calendar-idea-view",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "Clicking an idea on the calendar shows what the idea is, similar reels with links, possible hooks backed by the hook research and a virality read of the idea; never shots, a written hook line or a script. Every hook and number on it comes from measured data, not opinion. The calendar wears the dashboard's game look.",
+   "state": "built",
+   "quote": "when I click on an idea, it doesn't give me like shots and it's super scripted. It should just give me ideas on what it is and then similar reels with links that I can see, and then that should help me plan a video and then give me possible hooks to use. Based on, all the research that we've done on what is a successful hook. The stat should be backing it up. I don't need you to prove the stat to me, but it should be based on facts and not just what you think would do good.",
+   "gap": "nothing reads this yet",
+   "held": [
+    "code: src/stylebrain/ideaview.py builds the idea view from measured data only",
+    "code: dashboard.idea_page and dashboard.calendar_page show no shots, hook line or script",
+    "check: tests/test_ideaview.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.ideaview:view"
+    },
+    {
+     "attr": "stylebrain.dashboard:idea_page"
+    },
+    {
+     "file": "tests/test_ideaview.py"
+    }
+   ]
+  },
+  {
    "id": "scoreboard-starts-760-official",
    "said": "2026-12-21",
    "who": "michael",
@@ -4089,7 +4117,49 @@
    "rule": "The 900 before 24 scoreboard starts at 760 kg, his official meet total, with 140 kg to find; the summed best lifts (about 785 kg) are not the starting number",
    "state": "gap",
    "quote": "Lets do 760 as my official total because its in a meet",
-   "gap": "nothing reads this yet"
+   "gap": "nothing reads this yet",
+   "held": [
+    "code: src/stylebrain/ideascore.py trains and tests the idea model and backtests an idea on the closest scanned videos",
+    "check: tests/test_ideaview.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.ideascore:train"
+    },
+    {
+     "attr": "stylebrain.ideascore:backtest"
+    },
+    {
+     "command": "idea-score"
+    }
+   ]
+  },
+  {
+   "id": "idea-virality-read",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "dashboard"
+   ],
+   "rule": "An idea gets a virality read before any script exists: a model trained on all scanned videos and a backtest on the closest past videos. It reads the idea (title, premise, topic), never a script. No number is shown when the data does not stand behind one.",
+   "state": "built",
+   "quote": "you should be looking at this virality variable that we created at the start ... takes all this research that we've done and then tries to use an ML model to predict a virality of it, and then we can back test an idea, not a script, just an idea to see if it goes viral.",
+   "gap": "nothing reads this yet",
+   "held": [
+    "code: src/stylebrain/ideascore.py trains and tests the idea model and backtests an idea on the closest scanned videos",
+    "check: tests/test_ideaview.py"
+   ],
+   "verify": [
+    {
+     "attr": "stylebrain.ideascore:train"
+    },
+    {
+     "attr": "stylebrain.ideascore:backtest"
+    },
+    {
+     "command": "idea-score"
+    }
+   ]
   },
   {
    "id": "idea-view-what-similar-hooks",
