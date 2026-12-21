@@ -4078,6 +4078,18 @@
      "file": "tests/test_inspiration.py"
     }
    ]
+  },
+  {
+   "id": "scoreboard-starts-760-official",
+   "said": "2026-12-21",
+   "who": "michael",
+   "scope": [
+    "calendar"
+   ],
+   "rule": "The 900 before 24 scoreboard starts at 760 kg, his official meet total, with 140 kg to find; the summed best lifts (about 785 kg) are not the starting number",
+   "state": "gap",
+   "quote": "Lets do 760 as my official total because its in a meet",
+   "gap": "nothing reads this yet"
   }
  ]
 }
