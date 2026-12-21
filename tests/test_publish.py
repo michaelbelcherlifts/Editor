@@ -20,6 +20,9 @@ class FakeApps:
         self.fail = set()
 
     def __call__(self, method, url, *, headers=None, data=None, params=None, form=None, json_body=None):
+        if data is not None and not isinstance(data, (bytes, bytearray)):
+            data = b"".join(data)   # a file streamed in blocks
+            assert int((headers or {})["Content-Length"]) == len(data)
         self.calls.append({"method": method, "url": url, "headers": headers or {}, "params": params, "form": form,
                            "json": json_body, "size": len(data) if data else 0})
         j = lambda d, code=200, h=None: (code, h or {}, json.dumps(d).encode())  # noqa: E731
@@ -187,6 +190,10 @@ def test_due_post_and_cli(tmp_path, apps, monkeypatch, capsys):
     main(["publish-shortcut", str(tmp_path / "desk")])
     bat = (tmp_path / "desk" / "Post today's reel.cmd").read_text()
     assert "stylebrain publish today" in bat
+    mac = (tmp_path / "desk" / "Post a video.command").read_text()
+    assert ".local/bin" in mac and "stylebrain dashboard" in mac and "/upload" in mac
+    conn = (tmp_path / "desk" / "Connect accounts.command").read_text()
+    assert "stylebrain connect $name" in conn
 
 
 def test_facebook_skips_reels_over_90_seconds(tmp_path, apps):
@@ -198,3 +205,57 @@ def test_facebook_skips_reels_over_90_seconds(tmp_path, apps):
     fb.write_text(fb.read_text().replace(str(tmp_path / "cut.mp4"), str(long)))
     r = publish.publish(plan, pid, only=["facebook"], base=tmp_path, log=lambda *a: None)
     assert "1 minute limit" in r["results"]["facebook"]["error"] or "limit" in r["results"]["facebook"]["error"]
+
+
+def test_youtube_reports_a_private_lock(tmp_path, apps, monkeypatch):
+    vid = tmp_path / "v.mp4"
+    _video(vid)
+    real = apps.__call__
+
+    def locked(method, url, **kw):
+        if url == "https://upload.example/yt-session":
+            apps(method, url, **kw)
+            return 200, {}, json.dumps({"id": "abc123", "status": {"privacyStatus": "private"}}).encode()
+        return real(method, url, **kw)
+
+    monkeypatch.setattr(publish, "http", locked)
+    got = publish.post_youtube(str(vid), {"title": "T"}, {"client_id": "c", "client_secret": "s", "refresh_token": "r"})
+    assert got["privacy"] == "private"
+
+
+def test_connect_youtube_finds_the_client_file_in_downloads(tmp_path, apps, monkeypatch):
+    dl = tmp_path / "Downloads"
+    dl.mkdir()
+    (dl / "client_secret_123.json").write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "cs"}}))
+    monkeypatch.setattr(publish.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(publish, "_loopback_code", lambda url, params, port: "code1")
+    real = apps.__call__
+    monkeypatch.setattr(publish, "http", lambda m, u, **kw: (200, {}, b'{"refresh_token": "rt", "access_token": "a"}')
+                        if u == publish.GOOGLE_TOKEN else real(m, u, **kw))
+    acct = publish.connect_youtube(base=tmp_path)
+    assert acct["refresh_token"] == "rt" and not list(dl.glob("client_secret*"))
+    assert (publish.accounts_dir(tmp_path) / "google-client.json").exists()
+
+
+def test_meta_sign_in_without_a_token(tmp_path, apps, monkeypatch):
+    seen = {}
+
+    def code(url, params, port):
+        seen.update(params, url=url)
+        return "c0de"
+
+    monkeypatch.setattr(publish, "_loopback_code", code)
+    real = apps.__call__
+
+    def meta(m, u, **kw):
+        if u.endswith("/oauth/access_token"):
+            return 200, {}, json.dumps({"access_token": "user-tok"}).encode()
+        if u.endswith("/me/accounts"):
+            return 200, {}, json.dumps({"data": [{"id": "99", "name": "Page", "access_token": "page-tok",
+                                                  "instagram_business_account": {"id": "17", "username": "me"}}]}).encode()
+        return real(m, u, **kw)
+
+    monkeypatch.setattr(publish, "http", meta)
+    a = publish.connect_instagram(None, "app1", "sec", base=tmp_path)
+    assert a["access_token"] == "page-tok" and "instagram_content_publish" in seen["scope"]
+    assert seen["redirect_uri"].startswith("http://localhost:")
